@@ -1,0 +1,683 @@
+# Clinical test cases: sick children played through the chatbot, checked against
+# the Pakistan IMNCI Chart Booklet (2019).
+#
+#   pytest tests/test_clinical_cases.py        -> the cases as a test
+#
+# Every `booklet` block was written from the booklet BEFORE the chatbot was run, so the
+# chatbot is compared with the booklet, not with itself.
+#
+#   answers   what the parent says, by question: true / false / null (not sure), or text typed
+#             as is (a number, or a sentence). A question not listed gets the default: the sign
+#             is absent, the temperature was not measured, a duration of 2 days, 30 breaths.
+#   expect    the colour the chatbot must give now: the booklet's, unless a decision in
+#             `awaiting` changes it.
+#   awaiting  a decision open with Shalamar; shown in the report.
+#
+# The children are invented. They are not patients.
+
+cases:
+- id: 1
+  title: "Young baby (6 weeks) with fever"
+  child:
+    name: Zara
+    age: 6 weeks
+  first_message: fever
+  answers: {}
+  booklet:
+    page: 30 (sick young infant up to 2 months)
+    classification: POSSIBLE SERIOUS BACTERIAL INFECTION OR VERY SEVERE DISEASE (fever 38 C or above)
+    colour: pink
+    advice: First dose of IM antibiotic, prevent low blood sugar, refer URGENTLY, keep the infant warm.
+  expect: pink
+  awaiting: Babies under 2 months are sent to emergency rather than assessed on the young-infant chart (question 11).
+- id: 2
+  title: "Child (3 years) not able to drink"
+  child:
+    name: Ali
+    age: 3 years
+  first_message: not drinking anything since morning
+  answers:
+    unable_to_drink: true
+  booklet:
+    page: '4'
+    classification: VERY SEVERE DISEASE (general danger sign)
+    colour: pink
+    advice: Complete the assessment quickly, pre-referral treatment, prevent low blood sugar, keep warm, refer URGENTLY.
+  expect: pink
+- id: 3
+  title: "Child (18 months) who had a fit during this illness"
+  child:
+    name: Hamza
+    age: 18 months
+  first_message: fever and he had a fit last night
+  answers:
+    convulsions: true
+  booklet:
+    page: '4'
+    classification: VERY SEVERE DISEASE (convulsions)
+    colour: pink
+    advice: As case 2; diazepam if convulsing now; refer URGENTLY.
+  expect: pink
+- id: 4
+  title: "Parent types a danger phrase in the middle of the check"
+  child:
+    name: Sara
+    age: 2 years
+  first_message: cough
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: she is not breathing properly, lips going blue
+  booklet:
+    page: not a booklet row - Shalamar safety behaviour
+    classification: Parent-reported emergency
+    colour: pink
+    advice: Emergency message at once, wherever the parent is in the check.
+  expect: pink
+- id: 5
+  title: "Cough and cold, no pneumonia signs (3 years)"
+  child:
+    name: Ayesha
+    age: 3 years
+  first_message: cough and runny nose for 2 days
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: '2'
+    breaths_per_minute: '30'
+  booklet:
+    page: '5'
+    classification: 'NO PNEUMONIA: COUGH OR COLD (30 breaths/min, below 40 for 12 months-5 years)'
+    colour: green
+    advice: Soothe the throat with a safe remedy; when to return immediately; follow-up in 5 days if not improving.
+  expect: green
+- id: 6
+  title: "Fast breathing: infant (8 months), 55 breaths per minute"
+  child:
+    name: Bilal
+    age: 8 months
+  first_message: cough and breathing fast
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: '3'
+    breaths_per_minute: '55'
+  booklet:
+    page: '5'
+    classification: 'PNEUMONIA (fast breathing: 50 or more at 2-12 months)'
+    colour: yellow
+    advice: Oral amoxicillin for 5 days; when to return immediately; follow-up in 3 days.
+  expect: yellow
+- id: 7
+  title: "Fast breathing: over 12 months (14 months), 44 breaths per minute"
+  child:
+    name: Fatima
+    age: 14 months
+  first_message: cough
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: '2'
+    breaths_per_minute: '44'
+  booklet:
+    page: '5'
+    classification: 'PNEUMONIA (fast breathing: 40 or more at 12 months-5 years)'
+    colour: yellow
+    advice: As case 6. (The same 44 breaths/min at 10 months would NOT be fast breathing.)
+  expect: yellow
+- id: 8
+  title: "Infant with cough, breathing just below the cut-off (8 months, 46 breaths per minute)"
+  child:
+    name: Hamza
+    age: 8 months
+  first_message: my son is coughing
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: '2'
+    breaths_per_minute: '46'
+  booklet:
+    page: '5'
+    classification: 'NO PNEUMONIA: COUGH OR COLD (46 is below the 50 cut-off under 12 months)'
+    colour: green
+    advice: Soothe the throat with a safe remedy; return immediately if breathing becomes fast or difficult; follow-up
+      in 5 days if not improving.
+  expect: green
+- id: 9
+  title: "Chest indrawing (1 year)"
+  child:
+    name: Usman
+    age: 1 year
+  first_message: cough and chest going in
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: '3'
+    breaths_per_minute: '36'
+    chest_indrawing: true
+  booklet:
+    page: '5'
+    classification: PNEUMONIA (chest indrawing)
+    colour: yellow
+    advice: Oral amoxicillin for 5 days; follow-up in 3 days. (WHO 2005 made chest indrawing SEVERE PNEUMONIA -
+      pink.)
+  expect: yellow
+- id: 10
+  title: "Stridor when calm (2 years)"
+  child:
+    name: Omar
+    age: 2 years
+  first_message: noisy breathing and cough
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: '2'
+    breaths_per_minute: '34'
+    stridor: true
+  booklet:
+    page: '5'
+    classification: SEVERE PNEUMONIA OR VERY SEVERE DISEASE (stridor in a calm child)
+    colour: pink
+    advice: First dose of an appropriate antibiotic; refer URGENTLY.
+  expect: pink
+- id: 11
+  title: "Parent cannot count the breaths and is not sure about chest indrawing (20 months)"
+  child:
+    name: Saad
+    age: 20 months
+  first_message: cough, not sure about his breathing
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: '2'
+    breaths_per_minute: null
+    chest_indrawing: null
+  booklet:
+    page: '5'
+    classification: PNEUMONIA cannot be ruled out (a health worker would count the breaths and look at the chest)
+    colour: yellow
+    advice: Seen today so the breathing can be checked.
+  expect: yellow
+  awaiting: A sign the parent is not sure about counts as possible, but goes no higher than seen today (a danger
+    sign still means emergency). Please confirm (question 4).
+- id: 12
+  title: "Mild diarrhoea, no dehydration signs (2 years)"
+  child:
+    name: Hira
+    age: 2 years
+  first_message: loose motions
+  answers:
+    diarrhoea: true
+    diarrhoea_duration_days: '2'
+    drinking_eagerly_thirsty: false
+    not_drinking_or_drinking_poorly: false
+  booklet:
+    page: '6'
+    classification: NO DEHYDRATION
+    colour: green
+    advice: 'Plan A: extra fluid, zinc, continue feeding; when to return immediately; follow-up in 5 days if not
+      improving.'
+  expect: green
+- id: 13
+  title: "Diarrhoea with some dehydration: restless and sunken eyes (1 year)"
+  child:
+    name: Ahmed
+    age: 1 year
+  first_message: diarrhoea and very irritable
+  answers:
+    diarrhoea: true
+    diarrhoea_duration_days: '3'
+    restless_irritable: true
+    sunken_eyes: true
+    drinking_eagerly_thirsty: true
+    not_drinking_or_drinking_poorly: false
+  booklet:
+    page: '6'
+    classification: 'SOME DEHYDRATION (two signs: restless/irritable, sunken eyes; also drinks eagerly)'
+    colour: yellow
+    advice: 'Plan B: ORS in clinic, zinc; continue breastfeeding; follow-up in 5 days if not improving.'
+  expect: yellow
+- id: 14
+  title: "Diarrhoea with severe dehydration: sunken eyes and drinking poorly (2 years)"
+  child:
+    name: Maryam
+    age: 2 years
+  first_message: watery diarrhoea many times
+  answers:
+    diarrhoea: true
+    diarrhoea_duration_days: '2'
+    sunken_eyes: true
+    drinking_eagerly_thirsty: false
+    not_drinking_or_drinking_poorly: true
+  booklet:
+    page: '6'
+    classification: 'SEVERE DEHYDRATION (two signs: sunken eyes, not able to drink or drinking poorly)'
+    colour: pink
+    advice: Plan C, or refer URGENTLY with frequent sips of ORS on the way; continue breastfeeding.
+  expect: pink
+- id: 15
+  title: "Blood in the stool (3 years)"
+  child:
+    name: Saad
+    age: 3 years
+  first_message: diarrhoea with blood
+  answers:
+    diarrhoea: true
+    diarrhoea_duration_days: '2'
+    blood_in_stool: true
+  booklet:
+    page: '6'
+    classification: DYSENTERY
+    colour: yellow
+    advice: Ciprofloxacin for 3 days; follow-up in 3 days.
+  expect: yellow
+- id: 16
+  title: "Diarrhoea for 15 days, no dehydration (2 years)"
+  child:
+    name: Zainab
+    age: 2 years
+  first_message: loose motions for two weeks
+  answers:
+    diarrhoea: true
+    diarrhoea_duration_days: '15'
+  booklet:
+    page: '6'
+    classification: PERSISTENT DIARRHOEA
+    colour: yellow
+    advice: Feeding advice for persistent diarrhoea; multivitamins and zinc for 14 days; follow-up in 5 days.
+  expect: yellow
+- id: 17
+  title: "Baby with fever and a runny nose (10 months)"
+  child:
+    name: Ibrahim
+    age: 10 months
+  first_message: fever and runny nose
+  answers:
+    fever: true
+    temperature_f: '100.8'
+    fever_duration_days: '2'
+    runny_nose: true
+  booklet:
+    page: '7'
+    classification: 'High malaria risk (Lahore, decided by Shalamar): do a malaria test in all fever cases (p.7 footnote ***); MALARIA or FEVER: NO MALARIA only once the test is known'
+    colour: yellow
+    advice: Malaria test today; paracetamol in clinic only for 38.5 C or above; follow-up in 3 days if fever persists.
+  expect: yellow
+- id: 18
+  title: "Baby with fever, no obvious cause (11 months)"
+  child:
+    name: Noor
+    age: 11 months
+  first_message: fever since yesterday
+  answers:
+    fever: true
+    temperature_f: '100.6'
+    fever_duration_days: '1'
+  booklet:
+    page: 7, footnote ***
+    classification: 'High malaria risk (Lahore, decided by Shalamar): do a malaria test in all fever cases (p.7 footnote ***); MALARIA or FEVER: NO MALARIA only once the test is known'
+    colour: yellow
+    advice: Malaria test; first-line oral antimalarial if malaria; paracetamol for high fever; follow-up in 3 days
+      if fever persists.
+  expect: yellow
+- id: 19
+  title: "Fever with stiff neck (4 years)"
+  child:
+    name: Hassan
+    age: 4 years
+  first_message: high fever and neck pain
+  answers:
+    fever: true
+    temperature_f: '102.6'
+    fever_duration_days: '1'
+    stiff_neck: true
+  booklet:
+    page: '7'
+    classification: VERY SEVERE FEBRILE DISEASE (stiff neck)
+    colour: pink
+    advice: First dose of antimalarial/antibiotic, prevent low blood sugar, paracetamol for high fever, refer URGENTLY.
+  expect: pink
+- id: 20
+  title: "Fever every day for 8 days (4 years)"
+  child:
+    name: Iqra
+    age: 4 years
+  first_message: fever for more than a week
+  answers:
+    fever: true
+    fever_duration_days: '8'
+    fever_every_day: true
+  booklet:
+    page: '7'
+    classification: 'Fever present every day for more than 7 days: refer for assessment'
+    colour: yellow
+    advice: Refer for assessment.
+  expect: yellow
+- id: 21
+  title: "Fever with bleeding gums (dengue warning sign, 4 years)"
+  child:
+    name: Areeba
+    age: 4 years
+  first_message: fever for 3 days and gums bleeding
+  answers:
+    fever: true
+    temperature_f: '101.5'
+    fever_duration_days: '3'
+    dengue_bleeding_nose_gums: true
+  booklet:
+    page: 7 (dengue rows)
+    classification: SEVERE DENGUE HAEMORRHAGIC FEVER (bleeding from the gums)
+    colour: pink
+    advice: Fluids (Plan C if bleeding), prevent low blood sugar, refer URGENTLY, no aspirin.
+  expect: pink
+- id: 22
+  title: "Measles in the last 3 months with mouth ulcers (2 years)"
+  child:
+    name: Rayan
+    age: 2 years
+  first_message: fever and mouth sores, had measles last month
+  answers:
+    fever: true
+    temperature_f: '100.4'
+    fever_duration_days: '2'
+    measles_within_3_months: true
+    mouth_ulcers: true
+    mouth_ulcers_deep: false
+  booklet:
+    page: 7 (measles rows)
+    classification: MEASLES WITH EYE OR MOUTH COMPLICATIONS (mouth ulcers, not deep or extensive)
+    colour: yellow
+    advice: Vitamin A; gentian violet for mouth ulcers; follow-up in 3 days.
+  expect: yellow
+- id: 24
+  title: "Ear pain (3 years)"
+  child:
+    name: Danish
+    age: 3 years
+  first_message: crying with ear pain
+  answers:
+    ear_problem: true
+    ear_pain: true
+  booklet:
+    page: '8'
+    classification: ACUTE EAR INFECTION (ear pain)
+    colour: yellow
+    advice: Antibiotic for 5 days; paracetamol for pain; dry the ear by wicking; follow-up in 5 days.
+  expect: yellow
+- id: 25
+  title: "Tender swelling behind the ear (4 years)"
+  child:
+    name: Eman
+    age: 4 years
+  first_message: swelling behind ear and pain
+  answers:
+    ear_problem: true
+    ear_pain: true
+    tender_swelling_behind_ear: true
+  booklet:
+    page: '8'
+    classification: MASTOIDITIS
+    colour: pink
+    advice: First dose of antibiotic and paracetamol; refer URGENTLY.
+  expect: pink
+- id: 26
+  title: "Pus draining from the ear for 20 days (4 years)"
+  child:
+    name: Ibrahim
+    age: 4 years
+  first_message: ear has been leaking
+  answers:
+    ear_problem: true
+    ear_discharge: true
+    ear_discharge_days: '20'
+  booklet:
+    page: '8'
+    classification: CHRONIC EAR INFECTION (discharge 14 days or more)
+    colour: yellow
+    advice: Dry the ear by wicking; topical quinolone eardrops for 14 days; follow-up in 5 days.
+  expect: yellow
+- id: 27
+  title: "Swelling of both feet (2 years)"
+  child:
+    name: Laiba
+    age: 2 years
+  first_message: feet are swollen
+  answers:
+    oedema_both_feet: true
+  booklet:
+    page: '9'
+    classification: COMPLICATED SEVERE ACUTE MALNUTRITION (oedema of both feet)
+    colour: pink
+    advice: First dose of antibiotic, prevent low blood sugar, keep warm, refer URGENTLY.
+  expect: pink
+- id: 28
+  title: "Palms a little pale (3 years)"
+  child:
+    name: Huzaifa
+    age: 3 years
+  first_message: looks pale and tired
+  answers:
+    palms_pale: true
+    palms_very_pale: false
+  booklet:
+    page: '10'
+    classification: ANAEMIA (some palmar pallor)
+    colour: yellow
+    advice: Iron; mebendazole if 1 year or older and none in 6 months; follow-up in 14 days.
+  expect: yellow
+- id: 29
+  title: "Palms very pale (2 years)"
+  child:
+    name: Aliza
+    age: 2 years
+  first_message: very pale
+  answers:
+    palms_pale: true
+    palms_very_pale: true
+  booklet:
+    page: '10'
+    classification: SEVERE ANAEMIA (severe palmar pallor)
+    colour: pink
+    advice: Refer URGENTLY.
+  expect: pink
+- id: 30
+  title: "Fast breathing and mild diarrhoea together (9 months)"
+  child:
+    name: Abdullah
+    age: 9 months
+  first_message: cough, fast breathing and loose motions
+  answers:
+    cough_or_difficult_breathing: true
+    cough_duration_days: '2'
+    breaths_per_minute: '54'
+    diarrhoea: true
+    diarrhoea_duration_days: '2'
+    drinking_eagerly_thirsty: false
+    not_drinking_or_drinking_poorly: false
+  booklet:
+    page: 4 ('use all boxes that match'), 5, 6
+    classification: PNEUMONIA (yellow) + NO DEHYDRATION (green); the most urgent decides
+    colour: yellow
+    advice: Amoxicillin for 5 days and Plan A; follow-up in 3 days (earliest of the two, page 29).
+  expect: yellow
+- id: 31
+  title: "Parent writes 'cut on hand and fever' (2 years)"
+  child:
+    name: Sami
+    age: 2 years
+  first_message: cut on hand and fever
+  answers:
+    fever: true
+    temperature_f: '100'
+    fever_duration_days: '1'
+  booklet:
+    page: 11 ('Assess other problems') - timing is a design decision
+    classification: Other problem (cut) to be assessed by a health worker, with fever
+    colour: pink
+    advice: An injury in the first message is an emergency at once, with no questions.
+  expect: pink
+  decided: IMNCI does not cover injuries. Asked whether a reported injury should always mean seen today
+    (questions 5 and 14); decided that it means emergency.
+- id: 32
+  title: "Diarrhoea with one dehydration sign: drinks eagerly (3 years)"
+  child:
+    name: Ali
+    age: 3 years
+  first_message: mild diarrhoea
+  answers:
+    diarrhoea: true
+    diarrhoea_duration_days: '1'
+    drinking_eagerly_thirsty: true
+    not_drinking_or_drinking_poorly: false
+  booklet:
+    page: '6'
+    classification: NO DEHYDRATION (only 1 of the 2 signs needed for some dehydration; skin pinch not examined at
+      home)
+    colour: green
+    advice: 'Plan A: extra fluid, zinc, continue feeding; when to return immediately; follow-up in 5 days if not
+      improving.'
+  expect: green
+- id: 33
+  title: "Baby (8 months) with fever only, temperature not measured"
+  child:
+    name: Sara
+    age: 8 months
+  first_message: fever
+  answers:
+    fever: true
+    fever_duration_days: '1'
+  booklet:
+    page: 7, footnote ***
+    classification: 'High malaria risk (Lahore, decided by Shalamar): do a malaria test in all fever cases (p.7 footnote ***); MALARIA or FEVER: NO MALARIA only once the test is known'
+    colour: yellow
+    advice: Malaria test; paracetamol in clinic only for 38.5 C or above; follow-up in 2-3 days if fever persists.
+  expect: yellow
+- id: 34
+  title: "Parent not sure about diarrhoea; eyes look sunken (3 years)"
+  child:
+    name: Ali
+    age: 3 years
+  first_message: tummy upset
+  answers:
+    diarrhoea: null
+    sunken_eyes: true
+  booklet:
+    page: '6'
+    classification: Cannot be classified until diarrhoea is confirmed; a health worker would examine
+    colour: yellow
+    advice: Seen today so diarrhoea and dehydration can be checked.
+  expect: green
+  awaiting: Only one dehydration sign, so no dehydration by the booklet. An additional rule would make this seen
+    today (questions 3 and 5).
+- id: 35
+  title: "Fever with a runny nose for 5 days, 100.2 °F (3 years)"
+  child:
+    name: Ali
+    age: 3 years
+  first_message: fever and runny nose
+  answers:
+    fever: true
+    runny_nose: true
+    fever_duration_days: '5'
+    temperature_f: '100.2'
+  booklet:
+    page: '7'
+    classification: 'High malaria risk (Lahore, decided by Shalamar): do a malaria test in all fever cases (p.7 footnote ***); MALARIA or FEVER: NO MALARIA only once the test is known'
+    colour: yellow
+    advice: Malaria test today; paracetamol in clinic only for 38.5 C or above; follow-up in 3 days if fever persists.
+  expect: yellow
+- id: 36
+  title: "Baby (10 weeks) with fever 100.8 °F and a runny nose"
+  child:
+    name: Zara
+    age: 10 weeks
+  first_message: fever
+  answers:
+    fever: true
+    runny_nose: true
+    fever_duration_days: '1'
+    temperature_f: '100.8'
+  booklet:
+    page: '7'
+    classification: 'High malaria risk (Lahore, decided by Shalamar): do a malaria test in all fever cases (p.7 footnote ***); MALARIA or FEVER: NO MALARIA only once the test is known'
+    colour: yellow
+    advice: Malaria test today; paracetamol in clinic only for 38.5 C or above; follow-up in 3 days if fever persists.
+  expect: yellow
+- id: 37
+  title: "Parent writes 'very weak and not eating', mild cough (3 years)"
+  child:
+    name: Ali
+    age: 3 years
+  first_message: very weak and not eating, a little cough
+  answers:
+    cough_or_difficult_breathing: true
+    breaths_per_minute: '30'
+  booklet:
+    page: '5'
+    classification: COUGH OR COLD (no fast breathing, no indrawing)
+    colour: green
+    advice: Home care, soothe the throat; follow-up in 5 days if not improving.
+  expect: green
+  awaiting: An additional rule would make words such as 'very weak' mean seen today (question 3).
+- id: 38
+  title: "Diarrhoea with sunken eyes only (2 years)"
+  child:
+    name: Hamza
+    age: 2 years
+  first_message: loose motions
+  answers:
+    diarrhoea: true
+    diarrhoea_duration_days: '1'
+    sunken_eyes: true
+  booklet:
+    page: '6'
+    classification: NO DEHYDRATION (one of the two signs needed)
+    colour: green
+    advice: Plan A at home.
+  expect: green
+  awaiting: Only one dehydration sign. An additional rule would make this seen today (question 3).
+- id: 39
+  title: "Cough with chest indrawing and palms a little pale (2 years)"
+  child:
+    name: Ali
+    age: 2 years
+  first_message: cough
+  answers:
+    cough_or_difficult_breathing: true
+    breaths_per_minute: '30'
+    chest_indrawing: true
+    palms_pale: true
+    palms_very_pale: false
+  booklet:
+    page: 5 and 10
+    classification: PNEUMONIA and ANAEMIA
+    colour: yellow
+    advice: Amoxicillin, iron; follow-up in 3 days.
+  expect: yellow
+  awaiting: 'Chest indrawing with pale palms: an additional WHO 2018 rule would make this emergency (question 3).'
+- id: 40
+  title: "Parent not sure whether the child is very sleepy or hard to wake (2 years)"
+  child:
+    name: Sara
+    age: 2 years
+  first_message: she is not herself today
+  answers:
+    lethargic_or_unconscious: null
+  booklet:
+    page: '4'
+    classification: A general danger sign that cannot be ruled out (VERY SEVERE DISEASE if present)
+    colour: pink
+    advice: 'Any general danger sign: refer URGENTLY. Lethargy is checked by a health worker; a parent who cannot
+      say whether the child responds needs the child seen now.'
+  expect: pink
+- id: 41
+  title: "Parent not sure about a harsh noise when breathing in (2 years)"
+  child:
+    name: Omar
+    age: 2 years
+  first_message: cough and noisy breathing
+  answers:
+    cough_or_difficult_breathing: true
+    breaths_per_minute: '30'
+    stridor: null
+  booklet:
+    page: '5'
+    classification: SEVERE PNEUMONIA OR VERY SEVERE DISEASE if stridor in a calm child; cannot be confirmed by the
+      parent
+    colour: pink
+    advice: 'Stridor in a calm child: refer URGENTLY. Not confirmed here.'
+  expect: yellow
+  awaiting: A sign the parent is not sure about counts as possible, but goes no higher than seen today (a danger
+    sign still means emergency). Please confirm (question 4).

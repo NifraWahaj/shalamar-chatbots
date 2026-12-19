@@ -1,0 +1,32 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# conversation store (contains patient data - never commit). /data/ only: the project's data
+# folder, not every folder named data (tests/data holds the written test cases).
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# credentials - never commit
+.env
+.env.*
+!.env.example
+report/
+
+# tool caches and reports (make clean)
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Chat transcripts exported by the PreCompact hook
+chat_exports/
+
+# clips and pictures for this server only (see src/shalamar/media.py)
+/clip-test/
+
+# the full-size generated masters; media/ holds the versions the chatbot sends

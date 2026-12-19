@@ -1,0 +1,24 @@
+import { expect, type Page } from '@playwright/test';
+
+import { ACCOUNTS, PASSWORD, type Who } from './accounts';
+
+/** Sign in through the sign-in page, asking for `next`, and wait to arrive there. */
+export async function signIn(page: Page, who: Who, next = '/families') {
+  await page.goto(`/login?next=${encodeURIComponent(next)}`);
+  await page.getByLabel('Username', { exact: true }).fill(ACCOUNTS[who].username);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(new RegExp(`${next.replace(/[?]/g, '\\?')}$`));
+}
+
+/** A mobile number no other test uses: 03XX followed by seven digits. */
+export function uniquePhone(): string {
+  const n = String(Date.now() * 1000 + Math.floor(Math.random() * 1000)).slice(-7);
+  return `0345 ${n}`;
+}
+
+/** The Register a family popup, with the parent's agreement ticked (read out to them first). */
+export async function openRegister(page: Page, agreed = true) {
+  await page.getByRole('button', { name: 'Register a family' }).click();
+  if (agreed) await page.getByLabel('The parent agreed').check();
+}

@@ -1,0 +1,198 @@
+import { screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+
+import type { Schemas } from '@/api/client';
+import { chart, detail, summary } from '@/test/cases-fixtures';
+import { checkin } from '@/test/factories';
+import { doctorMe, viewerMe } from '@/test/fixtures';
+import { renderApp } from '@/test/render';
+import { server } from '@/test/server';
+
+const assignment: Schemas['AssignmentView'] = {
+  assignment: null,
+  can: { take: true, review: false },
+};
+const medicine: Schemas['MedicineView'] = {
+  courses: [],
+  can_prescribe: false,
+  default_times: { '1': ['09:00'] },
+  today: '2025-10-25',
+  max_days: 14,
+  prescriber: 'Dr',
+};
+
+const study: Schemas['StudyView'] = {
+  parent_words: 'he is coughing since yesterday',
+  chatbot: 'yellow',
+  doctor: null,
+  can_enter: true,
+};
+
+function serve(cases: Schemas['CaseSummary'][] = [summary('k1', { colour: 'yellow' })]) {
+  const posted: string[] = [];
+  const record = (label: string) => () => {
+    posted.push(label);
+    return HttpResponse.json({ ok: true, sent: null });
+  };
+  server.use(
+    http.get('/api/v2/cases', () => HttpResponse.json(cases)),
+    http.get('/api/v2/cases/:id', () => HttpResponse.json(detail)),
+    http.post('/api/v2/cases/:id/views', record('viewed')),
+    http.post('/api/v2/cases/:id/stop', record('stop')),
+    http.get('/api/v2/cases/:id/assignment', () => HttpResponse.json(assignment)),
+    http.get('/api/v2/cases/:id/medicine', () => HttpResponse.json(medicine)),
+    http.get('/api/v2/cases/:id/study', () => HttpResponse.json(study)),
+    http.get('/api/v2/flowchart', () => HttpResponse.json(chart)),
+    http.get('/api/v2/guideline-help', () => HttpResponse.json({})),
+    http.get('/api/v2/staff-messages', () =>
+      HttpResponse.json([{ id: 'call', label: 'Ask them to call', text: 'Please call Shalamar.' }]),
+    ),
+  );
+  return posted;
+}
+
+describe('Triage Cases', () => {
+  it('opens on what needs looking at, greeting by first name', async () => {
+    serve();
+    renderApp('/admin');
+    expect(await screen.findByRole('heading', { name: /, Ayesha$/ })).toBeInTheDocument();
+    expect(screen.getByText('Conversations today')).toBeInTheDocument();
+  });
+
+  it('opens a case from the list, records the opening once, and shows why', async () => {
+    const posted = serve();
+    const { user, router } = renderApp('/admin');
+    const list = await screen.findByRole('complementary', { name: 'Conversations' });
+    await user.click(await within(list).findByRole('button', { name: /Hina/ }));
+    expect(router.state.location.search).toBe('?id=k1');
+    expect(await screen.findByText('Breathing fast')).toBeInTheDocument();
+    expect(screen.getByText('yes he coughs')).toBeInTheDocument();
+    expect(posted.filter((p) => p === 'viewed')).toHaveLength(1);
+  });
+
+  it('a link to a case opens it; after stopping, staff choose whether to send a message', async () => {
+    const posted = serve();
+    let stopped = false;
+    server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)),
+      http.get('/api/v2/cases', () =>
+        HttpResponse.json([
+          summary('k1', { colour: 'yellow', stopped_at: stopped ? '2025-10-25T11:00:00Z' : null }),
+        ]),
+      ),
+      http.post('/api/v2/cases/:id/stop', () => {
+        stopped = true;
+        posted.push('stop');
+        return HttpResponse.json({ ok: true, sent: null });
+      }),
+    );
+    const { user } = renderApp('/admin?id=k1');
+    await user.click(await screen.findByRole('button', { name: 'Stop chatbot' }));
+    // The choice survives the case turning "stopped" (it moved to another part of the header).
+    const choice = await screen.findByRole('group', { name: /Chatbot stopped\. The family has been told/ });
+    expect(within(choice).getByRole('radio', { name: /Ask them to call/ })).toBeInTheDocument();
+    expect(posted).toContain('stop');
+  });
+
+  it('offers FHIR export to administrators, and no stop button to a viewer', async () => {
+    serve();
+    const { unmount } = renderApp('/admin?id=k1');
+    expect(await screen.findByRole('button', { name: 'Export FHIR' })).toBeInTheDocument();
+    unmount();
+    server.use(
+      http.get('/api/v2/auth/me', () =>
+        HttpResponse.json({
+          ...viewerMe,
+        }),
+      ),
+    );
+    renderApp('/admin?id=k1');
+    expect(await screen.findByText('Breathing fast')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Stop chatbot' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Export FHIR' })).not.toBeInTheDocument();
+  });
+
+  it('switches to the path, and keeps the tab in the address', async () => {
+    serve();
+    const { user, router } = renderApp('/admin?id=k1');
+    await user.click(await screen.findByRole('tab', { name: 'Path' }));
+    expect(router.state.location.search).toBe('?id=k1&tab=path');
+  });
+
+  it('filters to cases that need attention from the home screen', async () => {
+    serve([
+      summary('k1', { colour: 'green' }),
+      summary('k2', { family: 'fam-2', child: 'Zain', checkin: checkin('staff_call') }),
+    ]);
+    const { user } = renderApp('/admin');
+    await user.click(await screen.findByRole('button', { name: /Need attention/ }));
+    const list = screen.getByRole('complementary', { name: 'Conversations' });
+    expect(within(list).getByRole('button', { name: /Zain/ })).toBeInTheDocument();
+    expect(within(list).queryByRole('button', { name: /^Hina/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the parent’s own words, and a doctor enters their own triage and findings', async () => {
+    serve();
+    let sent: Schemas['DoctorFindingsIn'] | undefined;
+    server.use(
+      http.post('/api/v2/cases/:id/study', async ({ request }) => {
+        sent = (await request.json()) as Schemas['DoctorFindingsIn'];
+        return HttpResponse.json({
+          ...study,
+          doctor: { colour: 'green', findings: 'Chest clear', by: 'Dr. A', at: '2025-10-31T10:00:00Z' },
+        });
+      }),
+    );
+    const { user } = renderApp('/admin?id=k1');
+    const box = await screen.findByRole('region', { name: 'Clinical assessment' });
+    expect(within(box).getByText('he is coughing since yesterday')).toBeInTheDocument();
+    expect(within(box).getByText('Not recorded')).toBeInTheDocument();
+    await user.click(within(box).getByRole('button', { name: 'Record clinician triage' }));
+    await user.click(within(box).getByRole('radio', { name: 'Home care' }));
+    await user.click(within(box).getByRole('radio', { name: 'Treated and sent home' }));
+    await user.type(within(box).getByLabelText('Clinical findings'), 'Chest clear');
+    await user.click(within(box).getByRole('button', { name: 'Save' }));
+    expect(sent).toEqual({ colour: 'green', findings: 'Chest clear', outcome: 'sent_home' });
+  });
+
+  it('hides the AI signs row when no AI reading exists (V1)', async () => {
+    serve();
+    server.use(http.get('/api/v2/cases/:id/study', () => HttpResponse.json({ ...study, ai: null })));
+    renderApp('/admin?id=k1');
+    const box = await screen.findByRole('region', { name: 'Clinical assessment' });
+    expect(within(box).getByText('he is coughing since yesterday')).toBeInTheDocument();
+    expect(within(box).queryByText(/Extracted signs/)).not.toBeInTheDocument();
+  });
+
+  it('while a doctor is talking, End chat hands the family back to the chatbot', async () => {
+    let ended = false;
+    const until = new Date(Date.now() + 10 * 60_000).toISOString();
+    serve([summary('k1', { colour: 'pink', doctor: { by: 'Dr. A', until } })]);
+    server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)),
+      http.delete('/api/v2/cases/:id/doctor-chat', () => {
+        ended = true;
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    const { user } = renderApp('/admin?id=k1');
+    await user.click(await screen.findByRole('button', { name: 'End chat' }));
+    expect(ended).toBe(true);
+  });
+
+  it('offers no End chat when no doctor is talking', async () => {
+    serve();
+    server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
+    renderApp('/admin?id=k1');
+    await screen.findByText('Message the family');
+    expect(screen.queryByRole('button', { name: 'End chat' })).not.toBeInTheDocument();
+  });
+
+  it('does not offer the doctor’s triage to someone who cannot enter it', async () => {
+    serve();
+    server.use(http.get('/api/v2/cases/:id/study', () => HttpResponse.json({ ...study, can_enter: false })));
+    renderApp('/admin?id=k1');
+    const box = await screen.findByRole('region', { name: 'Clinical assessment' });
+    expect(within(box).queryByRole('button', { name: 'Record clinician triage' })).not.toBeInTheDocument();
+  });
+});

@@ -1,0 +1,71 @@
+# The whole chatbot on one machine: the staff pages, the WhatsApp webhook and daily
+# maintenance, sharing one /data volume. See docs/installation-guide.md.
+#
+#     docker compose up -d --build                        production, settings from .env
+#     ENV_FILE=.env.staging docker compose -p shalamar-staging up -d --build
+#                                                         staging: its own settings, ports,
+#                                                         database volume and containers
+#
+# Ports are published on 127.0.0.1 only: nothing is reachable from another machine except
+# through the reverse proxy (compose.proxy.yaml).
+
+x-app: &app
+  image: shalamar-triage:${IMAGE_TAG:-local}
+  build:
+    context: .
+    args:
+      PAGES_MODE: ${PAGES_MODE:-production}
+  env_file:
+    - path: ${ENV_FILE:-.env}
+      required: false
+  environment:
+    # Inside the containers these are fixed; the settings that differ go in the env file.
+    TRIAGE_DB: /data/triage.db
+    BIND_HOST: 0.0.0.0
+    WEB_PORT: "8000"
+    BOT_PORT: "8001"
+    BOT_URL: http://whatsapp:8001
+    LOG_FORMAT: json
+  volumes:
+    - data:/data
+  restart: unless-stopped
+  extra_hosts:
+    - host.docker.internal:host-gateway
+
+services:
+  web:
+    <<: *app
+    command: ["python", "-m", "shalamar.web"]
+    ports:
+      - 127.0.0.1:${HOST_WEB_PORT:-8000}:8000
+    healthcheck:
+      # 200 when the service answers and can read the database (GET /health, src/shalamar/health.py).
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+  whatsapp:
+    <<: *app
+    command: ["python", "-m", "shalamar.whatsapp"]
+    ports:
+      - 127.0.0.1:${HOST_BOT_PORT:-8001}:8001
+    healthcheck:
+      # 200 when the service answers and can read the database (GET /health, src/shalamar/health.py).
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+  maintenance:
+    <<: *app
+    # Once a day: the daily backup, the Audit Log sealed (tools/maintenance.py).
+    command: ["sh", "-c", "while true; do python tools/maintenance.py; sleep 86400; done"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  data:

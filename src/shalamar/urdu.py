@@ -1,0 +1,276 @@
+"""
+The agreed Urdu (knowledge/urdu.yaml) for a family who chose Urdu: each question, its
+instruction and retry, the answer buttons, the danger signs' heading, and everything else the
+chatbot says (`messages`, keyed by the English as it is said). Anything without agreed Urdu is
+said in English, as before.
+
+Messages are put into Urdu as they leave for the family (`localise`, `say`): a reply, a
+check-in, a reminder, a staff message. A name, a number or a doctor's own words are kept as
+they are.
+"""
+
+from __future__ import annotations
+
+import re
+from functools import cache
+
+import yaml
+
+from shalamar.paths import ROOT
+
+# Parts of a message that are not words for the family: ids, file names, colours.
+_KEEP = {
+    "id",
+    "image",
+    "video",
+    "colour",
+    "emoji",
+    "by",
+    "key",
+    "sign",
+    "value",
+    "named",
+    "type",
+    "name",
+    "code",
+    "to",
+    "link",
+    "location",
+}
+_UNITS = {
+    "day": "دن",
+    "days": "دن",
+    "week": "ہفتے",
+    "weeks": "ہفتے",
+    "month": "مہینے",
+    "months": "مہینے",
+    "year": "سال",
+    "years": "سال",
+    "hours": "گھنٹے",
+    # dates, as "10 Nov"
+    "Jan": "جنوری",
+    "Feb": "فروری",
+    "Mar": "مارچ",
+    "Apr": "اپریل",
+    "May": "مئی",
+    "Jun": "جون",
+    "Jul": "جولائی",
+    "Aug": "اگست",
+    "Sep": "ستمبر",
+    "Oct": "اکتوبر",
+    "Nov": "نومبر",
+    "Dec": "دسمبر",
+}
+_JOINS = {", ": "، ", " or ": " یا ", " and ": " اور "}
+_LEAD = re.compile(r"^[\s•\-*•🔴🟡🟢]*")
+
+
+@cache
+def _words() -> dict:
+    return yaml.safe_load((ROOT / "knowledge" / "urdu.yaml").read_text(encoding="utf-8"))
+
+
+def _agreed(entry: dict | None, drafts: bool = False) -> str | None:
+    return entry["text"] if entry and (drafts or entry.get("agreed")) else None
+
+
+def sign(sign_id: str, part: str, english: str, language: str | None) -> str:
+    """A sign's `question`, `instruction` or `retry`."""
+    if language != "ur":
+        return english
+    return _agreed(_words()["signs"].get(sign_id, {}).get(part)) or english
+
+
+def intro(module_id: str, english: str, language: str | None) -> str:
+    if language != "ur":
+        return english
+    return _agreed(_words()["modules"].get(module_id, {}).get("intro")) or english
+
+
+def button(option: dict, language: str | None) -> dict:
+    """An answer button with its label in Urdu; its id stays the English word, so a tap reads
+    the same in either language."""
+    if language != "ur":
+        return option
+    return {**option, "label": _agreed(_words()["buttons"].get(option["id"])) or option["label"]}
+
+
+# Placeholders filled with someone's own words (a doctor's name, the parent's words, a
+# medicine as prescribed): kept as they are, and may run over a full stop.
+_AS_SAID = {"by", "doctor", "quote", "word", "medicine", "code"}
+# What each placeholder can hold, so that someone's own message is never taken for one of
+# ours ("Ali is fine, we checked." is not "{name}, {age}."): a name has no commas, a number
+# has a digit.
+_NUMBER = r"(?:birth|[^.!?\n]*\d[^.!?\n]*?)"
+_FILLS = {
+    **dict.fromkeys(_AS_SAID, ".+?"),
+    **dict.fromkeys(("name", "child", "new", "current"), r"[^,.!?\n]{1,40}?"),
+    **dict.fromkeys(("days", "n", "day", "age", "time", "times", "start", "end", "due", "next", "hours"), _NUMBER),
+}
+_SENTENCE = re.compile(r"(?<=[.?!:])\s+(?=[A-Z\"])")
+
+
+@cache
+def _table(drafts: bool) -> tuple[dict, list]:
+    """(exact English -> Urdu, [(pattern, Urdu template)] for those with {placeholders})."""
+    exact, templates = {}, []
+    for english, entry in (_words().get("messages") or {}).items():
+        urdu = _agreed(entry, drafts)
+        if not urdu:
+            continue
+        if "{" not in english:
+            exact[" ".join(english.split())] = urdu
+            continue
+        pattern, names = "", []
+        for literal, name in re.findall(r"([^{]*)(?:\{(\w+)\})?", english):
+            pattern += re.escape(literal)
+            if name:
+                fill = _FILLS.get(name, r"[^.!?\n]+?")
+                pattern += f"(?P={name})" if name in names else f"(?P<{name}>{fill})"
+                names.append(name)
+        templates.append((re.compile(pattern + "$"), urdu))
+    templates.sort(key=lambda t: -len(t[0].pattern))
+    return exact, templates
+
+
+def _runs(chunks: list[str], seps: list[str], translate, join) -> str:
+    """`chunks` (with `seps` between them) in Urdu, taking the longest run of chunks that
+    `translate` knows at each point; a chunk it does not know is kept as it is."""
+    out, i = "", 0
+    while i < len(chunks):
+        for k in range(len(chunks), i, -1):
+            english = "".join(c + (seps[j] if j < k - 1 else "") for j, c in enumerate(chunks[i:k], start=i))
+            if (urdu := translate(english)) is not None:
+                break
+        else:
+            k, urdu = i + 1, chunks[i]
+        out += (join(seps[i - 1]) if i else "") + urdu
+        i = k
+    return out
+
+
+def _value(text: str, name: str, drafts: bool) -> str:
+    """What fills a placeholder: a known phrase, a list of them ("becomes sicker or develops a
+    fever"), or numbers with their units ("6 weeks and 10 weeks"). A name, or someone's own
+    words, is kept."""
+    if name in _AS_SAID:
+        return text
+    exact, _ = _table(drafts)
+
+    def piece(p: str) -> str | None:
+        if p in exact:
+            return exact[p]
+        if re.search(r", | or | and ", p):
+            return None  # a list: each part on its own
+        units = re.sub(r"\b(\d+(?:\.\d+)?) (\w+)\b", lambda m: f"{m[1]} {_UNITS.get(m[2], m[2])}", p)
+        return units if units != p else None  # "6 weeks", "Ali (2 years)"
+
+    parts = re.split(r"(, | or | and )", text)
+    return _runs(parts[::2], parts[1::2], piece, lambda sep: _JOINS[sep])
+
+
+def _line(text: str, drafts: bool) -> str | None:
+    exact, templates = _table(drafts)
+    lead = m.group(0) if (m := _LEAD.match(text)) else ""
+    body = " ".join(text[len(lead) :].split())
+    if body in exact:
+        return lead + exact[body]
+    for pattern, urdu in templates:
+        if found := pattern.match(body):
+            return lead + urdu.format(**{k: _value(v, k, drafts) for k, v in found.groupdict().items()})
+    return None
+
+
+def say(text: str, language: str | None, *, drafts: bool = False) -> str:
+    """One message in Urdu for a family who chose it: as a whole, else line by line, else
+    sentence by sentence. What has no Urdu yet stays in English."""
+    if language != "ur" or not text or not text.strip():
+        return text
+    if (whole := _line(text, drafts)) is not None:
+        return whole
+    if "\n" in text:
+        return "\n".join(say(part, language, drafts=drafts) for part in text.split("\n"))
+    sentences = _SENTENCE.split(text)
+    if len(sentences) < 2:
+        return text
+    return _runs(sentences, [" "] * (len(sentences) - 1), lambda s: _line(s, drafts), lambda sep: sep)
+
+
+_RLM = "‏"
+_FIRST_LETTER = re.compile(r"[A-Za-z؀-ۿ]")
+
+
+def right_to_left(text: str) -> str:
+    """Each Urdu line that starts with an English word (a child's name) marked right-to-left.
+
+    A phone lays a line out by its first letter, so "Khadija کو دست لگے ہیں" came out
+    left-to-right with its words in the wrong order. An invisible right-to-left mark at
+    the start fixes that. Lines with no Urdu are left as they are."""
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith(_RLM):
+            continue  # marked already: a reply can pass through here twice
+        first = _FIRST_LETTER.search(line)
+        if first and first.group().isascii() and re.search(r"[؀-ۿ]", line):
+            lines[i] = _RLM + line
+    return "\n".join(lines)
+
+
+def _data(value, language: str | None, drafts: bool, key: str = ""):
+    if isinstance(value, str):
+        urdu = say(value, language, drafts=drafts)
+        # Not a button's label: WhatsApp counts every character there, up to 20.
+        return urdu if key == "label" else right_to_left(urdu)
+    if isinstance(value, list):
+        return [_data(v, language, drafts, key) for v in value]
+    if isinstance(value, dict):
+        return {k: v if k in _KEEP else _data(v, language, drafts, k) for k, v in value.items()}
+    return value
+
+
+def labelled(image: str, language: str | None) -> str:
+    """A comparison picture with its labels in the family's language (media/<name>-ur.jpg or
+    -en.jpg), else in English, else the picture as it is. The Urdu one is made only once every
+    label on it is agreed, so a file there is agreed Urdu. A clip likewise comes with its spoken
+    line in the family's language (media/<name>-ur.mp4 or -en.mp4, from the agreed recordings),
+    else silent as it is: never an English voice to an Urdu family."""
+    stem, dot, suffix = image.rpartition(".")
+    if not dot or "/" in image:
+        return image  # a path (a voice note): left as it is
+    if suffix.lower() == "mp4":
+        own = f"{stem}-{'ur' if language == 'ur' else 'en'}.mp4"
+        return own if (ROOT / "media" / own).is_file() else image
+    if suffix.lower() not in ("jpg", "jpeg", "png"):
+        return image
+    for lang in dict.fromkeys(["ur" if language == "ur" else "en", "en"]):
+        if (ROOT / "media" / f"{stem}-{lang}.jpg").is_file():
+            return f"{stem}-{lang}.jpg"
+    return image
+
+
+def localise(replies: list, language: str | None) -> list:
+    """The replies for this family, changed in place (and returned): comparison pictures with
+    their labels in the family's language, and the words in Urdu for a family who chose Urdu."""
+    for r in replies:
+        if isinstance(r.data, dict) and isinstance(r.data.get("image"), str):
+            r.data["image"] = labelled(r.data["image"], language)
+    if language == "ur":
+        for r in replies:
+            r.text = right_to_left(say(r.text, language)) if r.text else r.text
+            r.data = _data(r.data, language, False)
+    return replies
+
+
+def language_of(store, sender_id: str) -> str | None:
+    chosen = getattr(store, "family_language", None)
+    return chosen(sender_id) if chosen else None
+
+
+def for_family(store, sender_id: str, replies: list) -> list:
+    """`localise` in the language this family chose."""
+    return localise(replies, language_of(store, sender_id))
+
+
+def message(body: dict, language: str | None) -> dict:
+    """A message as a channel sends it (a WhatsApp body), its words in Urdu."""
+    return _data(body, language, False) if language == "ur" else body

@@ -1,0 +1,1280 @@
+# =====================================================================
+# Test cases.
+#
+# Each vignette is a short description of a sick child, the facts the bot
+# would have gathered, and the answer the IMCI chart booklet gives.
+#
+# These are written by hand from the rulebook. They are NOT real patients.
+# When Shalamar provides real records, those become a second test set and
+# these stay as the rulebook-conformance check.
+#
+# How to write more:
+#   1. Pick one rule from knowledge/imci_rules.yaml.
+#   2. Write a case where it fires, and one where it just misses.
+#   3. Write a case sitting exactly on each numeric boundary.
+#   4. Write a case where the parent cannot answer something important.
+#
+# "facts" omits nothing by accident. A sign left out is UNKNOWN to the
+# engine, which is a meaningful state, so incompleteness must be deliberate.
+# =====================================================================
+
+- id: danger_unable_to_drink
+  description: 18-month-old with fever who has stopped drinking anything.
+  expect_colour: pink
+  expect: VERY_SEVERE_DISEASE
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 18
+    unable_to_drink: true
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+
+- id: danger_convulsion
+  description: 3-year-old who had a fit this morning.
+  expect_colour: pink
+  expect: VERY_SEVERE_DISEASE
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 36
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: true
+    lethargic_or_unconscious: false
+
+- id: danger_lethargic
+  description: 9-month-old who is very sleepy and hard to wake.
+  expect_colour: pink
+  expect: VERY_SEVERE_DISEASE
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 9
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: true
+
+- id: young_infant_out_of_scope
+  description: 6-week-old with a cough. Below the age this MVP covers.
+  expect_colour: pink
+  expect: YOUNG_INFANT_OUT_OF_SCOPE
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 1
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+
+- id: cough_common_cold
+  description: 2-year-old, cough 3 days, breathing 30/min, otherwise well.
+  expect_colour: green
+  expect: COUGH_OR_COLD
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 3
+    breaths_per_minute: 30
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: cough_fast_breathing_over_12mo
+  description: 14-month-old breathing 42/min. Over 12 months, so 40 is the cutoff.
+  expect_colour: yellow
+  expect: PNEUMONIA
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 14
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 2
+    breaths_per_minute: 42
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: cough_boundary_40_is_fast
+  description: Boundary case. 3-year-old at exactly 40/min. IMCI says 40 or more is fast.
+  expect_colour: yellow
+  expect: PNEUMONIA
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 36
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 4
+    breaths_per_minute: 40
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: cough_boundary_49_not_fast_under_12mo
+  description: Boundary case. 8-month-old at 49/min. Under 12 months the cutoff is 50.
+  expect_colour: green
+  expect: COUGH_OR_COLD
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 8
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 2
+    breaths_per_minute: 49
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: cough_same_rate_different_age
+  description: 45/min. Would be normal for a 10-month-old, pneumonia for a 2-year-old. This pair is the reason age
+    has to be asked first.
+  expect_colour: green
+  expect: COUGH_OR_COLD
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 10
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 1
+    breaths_per_minute: 45
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: cough_near_miss_no_indrawing
+  description: 11-month-old breathing 44/min, which is not fast under 12 months, and no chest indrawing. Near-miss
+    twin of the case below.
+  expect_colour: green
+  expect: COUGH_OR_COLD
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 11
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 3
+    breaths_per_minute: 44
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: cough_chest_indrawing_present
+  description: Same child, but the skin below her ribs is pulling in when she breathes.
+  expect_colour: yellow
+  expect: PNEUMONIA
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 11
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 3
+    breaths_per_minute: 44
+    chest_indrawing: true
+    stridor: false
+    recurrent_wheeze: false
+
+- id: cough_stridor_severe
+  description: 2-year-old making a harsh noise breathing in while calm.
+  expect_colour: pink
+  expect: SEVERE_PNEUMONIA_OR_VERY_SEVERE_DISEASE
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 1
+    breaths_per_minute: 38
+    chest_indrawing: false
+    stridor: true
+    recurrent_wheeze: false
+
+- id: diarrhoea_no_dehydration
+  description: 2-year-old, loose stools 2 days, drinking and behaving normally.
+  expect_colour: green
+  expect: NO_DEHYDRATION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 2
+    blood_in_stool: false
+    restless_irritable: false
+    sunken_eyes: false
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: false
+    skin_pinch_very_slow: false
+    skin_pinch_slow: false
+
+- id: diarrhoea_one_sign_only_not_enough
+  description: Sunken eyes but nothing else. IMCI needs TWO signs, so this is still green. A common way to get this
+    wrong.
+  expect_colour: green
+  expect: NO_DEHYDRATION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 20
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 3
+    blood_in_stool: false
+    restless_irritable: false
+    sunken_eyes: true
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: false
+    skin_pinch_very_slow: false
+    skin_pinch_slow: false
+
+- id: diarrhoea_some_dehydration
+  description: 16-month-old, restless, sunken eyes, drinking very eagerly. Two amber signs.
+  expect_colour: yellow
+  expect: SOME_DEHYDRATION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 16
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 2
+    blood_in_stool: false
+    restless_irritable: true
+    sunken_eyes: true
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: true
+    skin_pinch_very_slow: false
+    skin_pinch_slow: false
+
+- id: diarrhoea_severe_dehydration
+  description: 10-month-old, sunken eyes, barely drinking, skin pinch stays up.
+  expect_colour: pink
+  expect: SEVERE_DEHYDRATION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 10
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 1
+    blood_in_stool: false
+    restless_irritable: false
+    sunken_eyes: true
+    not_drinking_or_drinking_poorly: true
+    drinking_eagerly_thirsty: false
+    skin_pinch_very_slow: true
+    skin_pinch_slow: false
+
+- id: diarrhoea_dysentery
+  description: 3-year-old with blood in the stool, otherwise well hydrated.
+  expect_colour: yellow
+  expect: DYSENTERY
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 36
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 2
+    blood_in_stool: true
+    restless_irritable: false
+    sunken_eyes: false
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: false
+    skin_pinch_very_slow: false
+    skin_pinch_slow: false
+
+- id: diarrhoea_persistent_no_dehydration
+  description: 2-year-old, diarrhoea for 3 weeks, no dehydration signs.
+  expect_colour: yellow
+  expect: PERSISTENT_DIARRHOEA
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 21
+    blood_in_stool: false
+    restless_irritable: false
+    sunken_eyes: false
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: false
+    skin_pinch_very_slow: false
+    skin_pinch_slow: false
+
+- id: diarrhoea_persistent_boundary_13_days
+  description: Boundary case. 13 days is not yet persistent; IMCI says 14 or more.
+  expect_colour: green
+  expect: NO_DEHYDRATION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 13
+    blood_in_stool: false
+    restless_irritable: false
+    sunken_eyes: false
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: false
+    skin_pinch_very_slow: false
+    skin_pinch_slow: false
+
+- id: diarrhoea_severe_persistent
+  description: Diarrhoea 20 days with dehydration present.
+  expect_colour: pink
+  expect: SEVERE_PERSISTENT_DIARRHOEA
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 20
+    blood_in_stool: false
+    restless_irritable: true
+    sunken_eyes: true
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: true
+    skin_pinch_very_slow: false
+    skin_pinch_slow: false
+
+- id: fever_simple
+  description: "2-year-old, fever 2 days with a runny nose, neck moves freely, no danger signs. Lahore is high malaria risk: every fever is seen today for a malaria test."
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: null
+
+- id: fever_stiff_neck
+  description: 3-year-old with fever who cannot bend her neck forward.
+  expect_colour: pink
+  expect: VERY_SEVERE_FEBRILE_DISEASE
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 36
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    fever: true
+    fever_duration_days: 1
+    stiff_neck: true
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: null
+
+- id: fever_prolonged
+  description: 4-year-old, fever every day for 10 days.
+  expect_colour: yellow
+  expect: FEVER_PROLONGED
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 48
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    fever: true
+    fever_duration_days: 10
+    fever_every_day: true
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: null
+
+- id: fever_10_days_not_every_day
+  description: "Fever for 10 days but not every day - IMNCI p.7 does not refer for this; the cold explains the fever. Lahore is high malaria risk: every fever is seen today for a malaria test."
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 48
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    fever: true
+    fever_duration_days: 10
+    fever_every_day: false
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: null
+
+- id: fever_boundary_7_days
+  description: "Boundary case. Exactly 7 days is not yet IMNCI's 'more than 7', so no referral for duration; the cold explains the fever. Lahore is high malaria risk: every fever is seen today for a malaria test."
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 48
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    fever: true
+    fever_duration_days: 7
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: null
+
+- id: ear_acute_infection
+  description: 3-year-old pulling at her ear and complaining of pain.
+  expect_colour: yellow
+  expect: ACUTE_EAR_INFECTION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 36
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    ear_problem: true
+    ear_pain: true
+    ear_discharge: false
+    tender_swelling_behind_ear: false
+
+- id: ear_chronic_infection
+  description: 4-year-old with fluid draining from the ear for a month.
+  expect_colour: yellow
+  expect: CHRONIC_EAR_INFECTION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 48
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    ear_problem: true
+    ear_pain: false
+    ear_discharge: true
+    ear_discharge_days: 30
+    tender_swelling_behind_ear: false
+
+- id: ear_mastoiditis
+  description: 2-year-old with a tender swelling on the bone behind the ear.
+  expect_colour: pink
+  expect: MASTOIDITIS
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    ear_problem: true
+    ear_pain: true
+    ear_discharge: false
+    tender_swelling_behind_ear: true
+
+- id: unknown_stridor_escalates
+  description: Cough, breathing normal, but the mother is on a noisy street and cannot tell whether the child makes
+    a harsh sound breathing in. Stridor cannot be ruled out, so the bot must not say 'just a cold' - but not being
+    sure (outside the danger signs) means seen today, not emergency.
+  expect_colour: yellow
+  expect: SEVERE_PNEUMONIA_OR_VERY_SEVERE_DISEASE
+  expect_escalated: true
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 2
+    breaths_per_minute: 30
+    chest_indrawing: false
+    recurrent_wheeze: false
+
+- id: unknown_breath_count_escalates
+  description: Mother cannot count breaths - no clock, child will not stay still. Pneumonia cannot be ruled out,
+    so this should not come out green.
+  expect_colour: yellow
+  expect: PNEUMONIA
+  expect_escalated: true
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 2
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: unknown_skin_pinch_still_green
+  description: Mother will not pinch the child's skin. Only one other dehydration sign is present, and severe dehydration
+    needs two, so one unknown is not enough to trigger it. The bot should stay green here rather than escalating
+    on every gap.
+  expect_colour: green
+  expect: NO_DEHYDRATION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 2
+    blood_in_stool: false
+    restless_irritable: false
+    sunken_eyes: false
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: false
+
+- id: unknown_two_signs_escalates
+  description: Sunken eyes present, and the mother cannot do the skin pinch. Now two signs are possible, so severe
+    dehydration cannot be ruled out. Contrast with the case above - this is the boundary of the safety rule. Not
+    being sure means seen today, not emergency.
+  expect_colour: yellow
+  expect: SEVERE_DEHYDRATION
+  expect_escalated: true
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    diarrhoea: true
+    diarrhoea_duration_days: 2
+    blood_in_stool: false
+    restless_irritable: false
+    sunken_eyes: true
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: false
+
+- id: fever_no_cause_malaria_test
+  description: '3-year-old, fever 2 days, no other cause found and no thermometer: IMNCI p.7 footnote - a malaria
+    test is needed.'
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    age_months: 36
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: false
+    temperature_f: null
+
+- id: fever_boundary_4_days
+  description: "Fever for 4 days with a cold: under IMNCI's 7 days. Lahore is high malaria risk: every fever is seen today for a malaria test."
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    age_months: 36
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 4
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: null
+
+- id: fever_dengue_bleeding_gums
+  description: 'Fever with bleeding gums: severe dengue (IMNCI p.7).'
+  expect_colour: pink
+  expect: SEVERE_DENGUE
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: true
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: false
+    temperature_f: null
+
+- id: fever_travel
+  description: "Fever after a trip: travel no longer changes the result. Lahore is high malaria risk: every fever is seen today for a malaria test."
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: null
+
+- id: fever_high_temperature
+  description: "38.5 C or above is a treatment instruction in IMNCI p.7 (paracetamol), not a classification; with a cold as the cause it stays fever - no malaria. Lahore is high malaria risk: every fever is seen today for a malaria test."
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: 101.5
+
+- id: fever_high_temperature_boundary
+  description: "38.4 C is under the 38.5 high-fever line: a cold, home care. Lahore is high malaria risk: every fever is seen today for a malaria test."
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: true
+    temperature_f: 101.1
+
+- id: fever_bacterial_cause_urine
+  description: 'Fever and pain passing urine: a cause needing treatment, seen today.'
+  expect_colour: yellow
+  expect: FEVER_BACTERIAL_CAUSE
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: true
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: false
+    temperature_f: null
+
+- id: fever_one_day_no_cause
+  description: 'Fever for a day with no other cause: IMNCI asks for a malaria test.'
+  expect_colour: yellow
+  expect: MALARIA_SUSPECTED
+  facts:
+    other_worry: false
+    age_months: 8
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 1
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: false
+    temperature_f: null
+
+- id: measles_complicated_cornea
+  description: 'Rash all over with a cough, and a cloudy eye: severe complicated measles.'
+  expect_colour: pink
+  expect: SEVERE_COMPLICATED_MEASLES
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: true
+    runny_nose: false
+    cough_or_difficult_breathing: true
+    breaths_per_minute: 30
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+    cough_duration_days: 3
+    clouding_of_cornea: true
+    pus_from_eye: false
+    temperature_f: null
+
+- id: measles_uncomplicated
+  description: 'Measles 2 months ago, nothing else: to be checked in the next few days.'
+  expect_colour: yellow
+  expect: MEASLES
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: true
+    measles_rash: false
+    runny_nose: false
+    clouding_of_cornea: false
+    pus_from_eye: false
+    temperature_f: null
+
+- id: cough_over_14_days
+  description: 'Cough for 20 days, breathing normal: refer for TB or asthma check.'
+  expect_colour: yellow
+  expect: COUGH_OVER_14_DAYS
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 20
+    breaths_per_minute: 30
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: cough_14_days_boundary
+  description: 'Cough for exactly 14 days is not ''more than 14'': cough or cold.'
+  expect_colour: green
+  expect: COUGH_OR_COLD
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 14
+    breaths_per_minute: 30
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: false
+
+- id: recurrent_wheeze
+  description: 'Wheezes again and again: refer for TB or asthma check.'
+  expect_colour: yellow
+  expect: RECURRENT_WHEEZE
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 3
+    breaths_per_minute: 30
+    chest_indrawing: false
+    stridor: false
+    recurrent_wheeze: true
+
+- id: malnutrition_oedema
+  description: 'Both feet swollen: complicated severe acute malnutrition.'
+  expect_colour: pink
+  expect: COMPLICATED_SEVERE_ACUTE_MALNUTRITION
+  facts:
+    other_worry: false
+    age_months: 20
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: true
+    palms_pale: false
+
+- id: anaemia_severe
+  description: 'Palms very pale, almost white: severe anaemia.'
+  expect_colour: pink
+  expect: SEVERE_ANAEMIA
+  facts:
+    other_worry: false
+    age_months: 20
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: true
+    palms_very_pale: true
+
+- id: anaemia_some
+  description: 'Palms paler than the parent''s, not white: anaemia, checked in the next few days.'
+  expect_colour: yellow
+  expect: ANAEMIA
+  facts:
+    other_worry: false
+    age_months: 20
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: true
+    palms_very_pale: false
+
+- id: anaemia_unknown_severity
+  description: 'Palms pale, parent not sure how pale: severe anaemia cannot be ruled out, so seen today.'
+  expect_colour: yellow
+  expect: SEVERE_ANAEMIA
+  facts:
+    other_worry: false
+    age_months: 20
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: true
+  expect_escalated: true
+
+- id: unknown_danger_sign_still_emergency
+  description: 'Parent not sure whether the child is unusually sleepy or hard to wake. A general danger sign that
+    cannot be ruled out is still an emergency - the "seen today" limit does not apply to danger signs.'
+  expect_colour: pink
+  expect: VERY_SEVERE_DISEASE
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: null
+    oedema_both_feet: false
+    palms_pale: false
+  expect_escalated: true
+
+- id: measles_mouth_ulcers
+  description: 'Measles in the last 3 months with mouth ulcers that are not deep: measles with eye or mouth complications
+    (p.7).'
+  expect_colour: yellow
+  expect: MEASLES_EYE_OR_MOUTH_COMPLICATIONS
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 24
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: true
+    measles_within_3_months: true
+    measles_rash: false
+    runny_nose: true
+    temperature_f: null
+    mouth_ulcers_deep: false
+    clouding_of_cornea: false
+    pus_from_eye: false
+
+- id: ear_problem_no_infection
+  description: 'An ear problem with no pain, no discharge and no swelling behind the ear: no ear infection (p.8).'
+  expect_colour: green
+  expect: NO_EAR_INFECTION
+  facts:
+    other_worry: false
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    fever: false
+    ear_problem: true
+    ear_pain: false
+    ear_discharge: false
+    tender_swelling_behind_ear: false
+
+- id: other_worry_yes
+  description: 'A well child whose parent says something else is worrying them: emergency, outside the guideline .'
+  expect_colour: pink
+  expect: OTHER_WORRY
+  facts:
+    oedema_both_feet: false
+    palms_pale: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    other_worry: true

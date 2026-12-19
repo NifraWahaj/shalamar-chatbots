@@ -1,0 +1,36 @@
+# On a server: Caddy in front, with HTTPS (deploy/caddy/Caddyfile). Used with compose.yaml:
+#
+#     docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
+#
+# Only Caddy publishes ports to the internet (80 for the certificate check and the redirect,
+# 443 for HTTPS); the app's own ports stay on 127.0.0.1. Set BOT_DOMAIN, STAFF_DOMAIN,
+# STAFF_ALLOWED_IPS and ACME_EMAIL in the env file. See docs/installation-guide.md.
+
+services:
+  proxy:
+    image: caddy:2.10.2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file:
+      - path: ${ENV_FILE:-.env}
+        required: false
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      whatsapp:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    environment:
+      # Served over HTTPS now: the session cookie is only ever sent over it.
+      COOKIE_SECURE: "1"
+
+volumes:
+  caddy_data:
+  caddy_config:

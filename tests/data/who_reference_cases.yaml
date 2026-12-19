@@ -1,0 +1,118 @@
+# =====================================================================
+# Official WHO worked examples, pulled from the IMCI Distance Learning
+# Course, Module 5: Fever (fever_module.pdf, pages 20-28 in this project).
+#
+# Unlike vignettes.yaml, these were NOT written by us. They are the real
+# cases WHO wrote to teach health workers how to use the chart booklet,
+# with the correct answer given. This is the "free labelled data" we
+# talked about instead of waiting on Shalamar.
+#
+# status: some of these need the malaria pathway, which our engine does
+# NOT encode yet (a malaria test cannot be done by a parent over text -
+# see knowledge/imci_rules.yaml). They are recorded here anyway, with
+# expect_colour left as "N/A - malaria pathway not encoded", so the gap
+# is visible rather than silently skipped.
+# =====================================================================
+
+- id: who_sami
+  source: "Module 5, opening case study, p.20-24"
+  description: >-
+    High malaria risk area. Fever 38.6C. No danger signs, no stiff neck,
+    no runny nose, no measles. Positive RDT malaria test.
+  who_answer: "MALARIA (yellow)"
+  status: "not runnable - requires malaria test result, which our engine does not ask for"
+  facts:
+    age_months: 36  # age not stated exactly; "grown child", weight 12kg used later
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    fever: true
+    fever_duration_days: 1  # "felt hot" - exact duration not stated in opening case
+    stiff_neck: false
+    # malaria_risk: high        <- sign we do not have
+    # malaria_test_positive: true <- sign we do not have
+
+- id: who_paulo
+  source: "Module 5, self-assessment example, p.25-26"
+  description: >-
+    10 months old, 8.2kg, temp 37.5C, rash, cough. No danger signs.
+    Cough 5 days, 43 breaths/min, no chest indrawing, no stridor, no
+    diarrhoea. High malaria risk, fever 2 days, no stiff neck, runny
+    nose present, positive RDT for P. falciparum. Generalised rash,
+    red eyes, no mouth ulcers, no eye pus, no corneal clouding.
+  who_answer: "cough branch: COUGH OR COLD (green, since 43 breaths/min is not fast at 10 months - the 50/min cutoff applies under 12 months). fever branch: MALARIA (yellow)."
+  status: "cough branch is runnable now; fever branch is not (needs malaria test)"
+  facts:
+    age_months: 10
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: true
+    cough_duration_days: 5
+    breaths_per_minute: 43
+    chest_indrawing: false
+    stridor: false
+    diarrhoea: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    # malaria_risk: high
+    # malaria_test_positive: true
+
+- id: who_kareem
+  source: "Module 5, self-assessment exercise C, p.27"
+  description: >-
+    5 months old, 5.2kg, temp 37.5C, not eating well, feels hot. No
+    danger signs. No cough, no diarrhoea. High malaria risk, fever 2
+    days, no measles in last 3 months, no stiff neck, no runny nose,
+    no measles signs. Positive RDT for P. falciparum.
+  who_answer: "MALARIA (yellow) - this is the exercise; work it out yourself against the fever classification table before checking against Paulo's worked example."
+  status: "not runnable - requires malaria test result"
+  facts:
+    age_months: 5
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: false
+    diarrhoea: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    # malaria_risk: high
+    # malaria_test_positive: true
+
+- id: who_dolma
+  source: "Module 5, self-assessment exercise D, p.28"
+  description: >-
+    12 months old, 7.2kg, temp 36.5C (afebrile at measurement, but
+    mother reports feeling hot). No danger signs. No cough. Diarrhoea
+    2-3 days, no blood, not lethargic, eyes not sunken, drinks
+    normally, skin pinch immediate (i.e. no dehydration). Low malaria
+    risk, fever 2 days, no measles in last 3 months, no stiff neck, no
+    runny nose. Dry generalised rash, red eyes. Negative malaria test.
+  who_answer: "diarrhoea branch: NO_DEHYDRATION (green). fever branch: this is the exercise - work out the classification given a negative test in a low-risk area, and whether the rash + red eyes triggers the measles pathway (not yet encoded in our rules)."
+  status: "diarrhoea branch is runnable now; fever/measles branch is not"
+  facts:
+    age_months: 12
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    cough_or_difficult_breathing: false
+    diarrhoea: true
+    diarrhoea_duration_days: 2
+    blood_in_stool: false
+    restless_irritable: false
+    sunken_eyes: false
+    not_drinking_or_drinking_poorly: false
+    drinking_eagerly_thirsty: false
+    skin_pinch_very_slow: false
+    skin_pinch_slow: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    # malaria_risk: low
+    # malaria_test_positive: false

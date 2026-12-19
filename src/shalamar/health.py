@@ -1,0 +1,214 @@
+"""
+Is every part working? Shown to staff at the top of every page.
+
+The WhatsApp token once expired and nobody noticed for three weeks: Meta
+simply stopped accepting replies. These checks make that kind of silent
+failure visible within a minute or two.
+
+Each check returns (ok, detail). "warn" means working but worth knowing.
+Results are cached for two minutes so pages can poll freely.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import threading
+import time
+import urllib.parse
+import urllib.request
+from datetime import UTC, datetime
+from pathlib import Path
+
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+from shalamar import settings
+
+BACKUP_INFO = settings.get().triage_db.parent / "backups" / "last.json"
+CACHE_SECONDS = 120
+_cache: dict = {"at": 0.0, "result": None}
+_lock = threading.Lock()
+
+
+def _get(url: str, timeout: float = 6, headers: dict | None = None) -> tuple[int, str]:
+    req = urllib.request.Request(url, headers=headers or {})  # noqa: S310 - see below
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - addresses from the health checks, not from input
+            return r.status, r.read(2000).decode(errors="replace")
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read(2000).decode(errors="replace")
+
+
+def _verify_url(base: str) -> str:
+    q = urllib.parse.urlencode(
+        {
+            "hub.mode": "subscribe",
+            "hub.challenge": "ping",
+            "hub.verify_token": settings.get().whatsapp_verify_token.get_secret_value(),
+        }
+    )
+    return base.rstrip("/") + "/?" + q
+
+
+def check_bot():
+    try:
+        code, body = _get(_verify_url(settings.get().bot_url), 4)
+        return ("ok", "Running.") if code == 200 and body == "ping" else ("fail", f"Answered unexpectedly ({code}).")
+    except Exception:
+        return "fail", "Not running. WhatsApp messages are not being answered."
+
+
+def public_url() -> str:
+    return settings.get().public_url
+
+
+def check_address():
+    url = public_url()
+    if not url:
+        return "warn", "No public address configured."
+    try:
+        code, body = _get(_verify_url(url), 8)
+        if code == 200 and body == "ping":
+            return "ok", "Meta can reach the bot."
+        return "fail", f"The public address does not reach the bot ({code}). Meta cannot deliver messages."
+    except Exception:
+        return "fail", "The public address cannot be reached. Meta cannot deliver messages."
+
+
+def check_whatsapp():
+    s = settings.get()
+    token, phone = s.whatsapp_token.get_secret_value(), s.whatsapp_phone_number_id
+    if not (token and phone):
+        return "warn", "Not configured on this machine."
+    try:
+        code, _body = _get(
+            f"https://graph.facebook.com/v27.0/{phone}?fields=id", 8, {"Authorization": f"Bearer {token}"}
+        )
+        if code == 200:
+            return "ok", "Access token accepted."
+        if code in (400, 401, 403):
+            return "fail", "Meta rejected the access token (expired or revoked). Replies cannot be sent."
+        return "fail", f"Meta answered with an error ({code})."
+    except Exception:
+        return "warn", "Could not reach Meta to check (no internet?)."
+
+
+def _ago(stamp: str) -> tuple[float, str]:
+    hours = (datetime.now(UTC) - datetime.fromisoformat(stamp)).total_seconds() / 3600
+    when = f"{hours:.0f} hours ago" if hours >= 1 else "within the last hour"
+    return hours, (f"{hours / 24:.0f} days ago" if hours >= 48 else when)
+
+
+def check_backup():
+    try:
+        info = json.loads(BACKUP_INFO.read_text(encoding="utf-8"))
+    except Exception:
+        return "fail", "No backup has been made yet."
+    hours, when = _ago(info["at"])
+    # Daily backups (tools/maintenance.py): late after 2 days.
+    if hours > 2 * 24:
+        return "fail", f"Last backup was {when}; one is made every day."
+    # Each backup is test-restored after it is made (src/shalamar/restore.py).
+    try:
+        tried = json.loads((BACKUP_INFO.parent / "restore_check.json").read_text(encoding="utf-8"))
+    except Exception:
+        return "warn", f"Last backup {when}. No backup has been test-restored yet."
+    if not tried.get("ok"):
+        return "fail", f"Last backup {when}, but {tried.get('file')} could not be restored: {tried.get('detail')}"
+    # The test-restore must be of the newest backup, not an older one.
+    if info.get("file") and tried.get("file") and Path(str(tried["file"])).name != info["file"]:
+        return "warn", f"Last backup {when} ({info['file']}) has not been test-restored yet."
+    return "ok", f"Last backup {when}; test-restored {_ago(tried['at'])[1]}."
+
+
+DB_PATH = settings.get().triage_db
+
+
+def check_delivery():
+    """Messages Meta did not accept in the last 24 hours (whatsapp.py records
+    each one). A family on this list did not get what the chatbot sent."""
+    import sqlite3
+
+    since = datetime.now(UTC).timestamp() - 24 * 3600
+    # closing(): a sqlite3 connection used as a context manager commits, but stays open.
+    with contextlib.closing(sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)) as db:
+        rows = db.execute("SELECT at, sender_id FROM audit WHERE action = 'send_failed'").fetchall()
+        # A staff member marked earlier failures as handled: only later ones count.
+        handled = db.execute("SELECT MAX(at) FROM audit WHERE action = 'delivery_handled'").fetchone()[0]
+    if handled:
+        since = max(since, datetime.fromisoformat(handled).timestamp())
+    recent = [r for r in rows if datetime.fromisoformat(r[0]).timestamp() > since]
+    if not recent:
+        return "ok", "Every message in the last 24 hours was delivered to WhatsApp."
+    families = sorted({"..." + r[1][-4:] for r in recent})
+    return "fail", (
+        f"{len(recent)} message{'s' if len(recent) != 1 else ''} could not be sent in the last 24 hours, "
+        f"to {', '.join(families)}. Check WhatsApp access above, then phone "
+        f"{'these families' if len(families) > 1 else 'this family'}."
+    )
+
+
+def install(app, service: str) -> None:
+    """GET (or HEAD) /health on a service, for an uptime monitor: 200 when it answers and can read
+    its database, 503 when it cannot. It says nothing more, since the families' server is on the
+    internet; System status (above) is where staff see the detail. Installed before the server's
+    other routes, whose last one answers every address."""
+
+    @app.api_route("/health", methods=["GET", "HEAD"], include_in_schema=False)
+    def alive(request: Request) -> JSONResponse:
+        try:
+            request.app.state.conv.store.db.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
+            code, state = 200, "ok"
+        except Exception:
+            code, state = 503, "fail"
+        return JSONResponse({"status": state, "service": service}, code, headers={"Cache-Control": "no-store"})
+
+
+def clear_cache() -> None:
+    with _lock:
+        _cache.update(at=0.0, result=None)
+
+
+def check_log_privacy():
+    if settings.get().whatsapp_verbose:
+        return (
+            "warn",
+            "Parents' messages are written to the technical log (testing setting). Turn off before real families use it.",
+        )
+    return "ok", "Parents' messages are not written to the technical log."
+
+
+CHECKS = [
+    ("WhatsApp bot", check_bot),
+    ("Public address", check_address),
+    ("WhatsApp access", check_whatsapp),
+    ("Message delivery", check_delivery),
+    ("Backups", check_backup),
+    ("Log privacy", check_log_privacy),
+]
+
+
+def checks() -> list:
+    """The checks for this installation."""
+    return list(CHECKS)
+
+
+def status(force: bool = False) -> dict:
+    with _lock:
+        if not force and _cache["result"] and time.time() - _cache["at"] < CACHE_SECONDS:
+            return _cache["result"]
+        items = []
+        for name, fn in checks():
+            try:
+                state, detail = fn()
+            except Exception as exc:  # a broken check must not break the page
+                state, detail = "warn", f"Check failed to run: {exc}"
+            items.append({"name": name, "state": state, "detail": detail})
+        result = {
+            "checked_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "ok": all(i["state"] != "fail" for i in items),
+            "items": items,
+        }
+        _cache.update(at=time.time(), result=result)
+        return result

@@ -1,0 +1,25 @@
+# Only what the image needs is sent to Docker: never the database, .env, or local builds.
+.git
+.venv
+.env
+.env.*
+!.env.example
+data/
+deploy/logs/
+report/
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+htmlcov
+.coverage
+frontend/node_modules
+frontend/dist
+frontend/coverage
+frontend/test-results
+frontend/playwright-report
+tests/
+*.db
+*.db-wal
+*.db-shm

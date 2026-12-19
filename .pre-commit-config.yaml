@@ -1,0 +1,92 @@
+# Checks that run on every commit (and the tests on every push), so a problem is caught on
+# the machine that made it. Installed by `make install` (or: uv run pre-commit install).
+
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+exclude: |
+  (?x)^(
+    uv\.lock|
+    frontend/package-lock\.json|
+    frontend/openapi\.json|
+    frontend/src/api/schema\.d\.ts|
+    tests/data/snapshot\.json|
+    knowledge/guideline/.*
+  )$
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=10000]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  - repo: local
+    hooks:
+      # Settings and credentials stay out of git (.gitignore says so too).
+      - id: no-env-files
+        name: no .env files (settings and credentials)
+        entry: .env files hold credentials; keep them out of git (.env.example is the template)
+        language: fail
+        files: ^\.env(\..+)?$
+        exclude: ^\.env\.example$
+
+      - id: ruff-check
+        name: ruff (lint)
+        entry: uv run --frozen ruff check --fix --exit-non-zero-on-fix
+        language: system
+        files: \.pyi?$
+      - id: ruff-format
+        name: ruff (format)
+        entry: uv run --frozen ruff format
+        language: system
+        files: \.pyi?$
+      - id: mypy
+        name: mypy (types)
+        entry: uv run --frozen mypy
+        language: system
+        files: \.pyi?$
+        pass_filenames: false
+
+      # The front end's types must follow the server's models.
+      - id: openapi-contract
+        name: frontend/openapi.json matches the API
+        entry: uv run --frozen tools/export_openapi.py --check
+        language: system
+        files: ^src/shalamar/(api_v2|api_models)\.py$
+        pass_filenames: false
+
+      - id: prettier
+        name: prettier (format)
+        entry: frontend/node_modules/.bin/prettier --write --ignore-unknown
+        language: system
+        files: ^frontend/
+        exclude: ^frontend/(dist|coverage|playwright-report|test-results)/
+      - id: eslint
+        name: eslint (lint)
+        entry: bash -c 'cd frontend && node_modules/.bin/eslint --max-warnings 0 "${@#frontend/}"' --
+        language: system
+        files: ^frontend/.*\.(ts|tsx)$
+      - id: typescript
+        name: typescript (types)
+        entry: npm --prefix frontend run --silent typecheck
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+
+      # Before a push: the fast tests.
+      - id: tests
+        name: tests (make test)
+        entry: make test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

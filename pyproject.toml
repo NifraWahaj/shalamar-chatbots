@@ -1,0 +1,133 @@
+[project]
+name = "shalamar-triage"
+version = "2.0.0"
+description = "WhatsApp paediatric triage chatbot for Shalamar Hospital, following the Pakistan IMNCI Chart Booklet (2019), with its staff pages."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = { text = "Proprietary" }
+dependencies = [
+    "alembic>=1.20,<2",
+    "fastapi>=0.139,<1",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.6,<3",
+    "pyyaml>=6.0,<7",
+    "tzdata>=2024.1",  # time zones on systems without them (slim Docker images)
+    "uvicorn>=0.23,<1",
+]
+
+[project.scripts]
+# The three services and the terminal tools that ship with the package (uv run <name>).
+shalamar-web = "shalamar.web:main"
+shalamar-whatsapp = "shalamar.whatsapp:main"
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shalamar"]
+
+[dependency-groups]
+# Everything a developer needs: tests, coverage, linting, type checking, the commit hooks.
+dev = [
+    "httpx>=0.28,<1",
+    "mypy>=1.13,<2",
+    "pre-commit>=4,<5",
+    "pytest>=9,<10",
+    "pytest-cov>=6,<8",
+    "ruff>=0.8,<1",
+    "types-pyyaml>=6.0",
+]
+
+[tool.uv]
+# Installed into the environment (editable), so `import shalamar` works from the app, the tools,
+# the tests and the migrations alike, with no path set-up. Nothing is published.
+package = true
+default-groups = ["dev"]
+# Only releases at least two weeks old: a compromised release is usually caught and pulled
+# within days, before it can reach this project.
+exclude-newer = "14 days"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# What the tests import besides the installed package: the tools, and the feature tests' helpers.
+pythonpath = ["tools", "tests/features"]
+norecursedirs = ["measure", "data"]
+addopts = ["-q", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
+markers = [
+    "slow: runs a real server, or plays many conversations; deselect with -m 'not slow'",
+]
+filterwarnings = [
+    # FastAPI's test client still uses httpx; nothing for this project to act on.
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+src = ["src", "tools", "tests", "migrations"]
+extend-exclude = ["frontend", "report", "data"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes: unused names, undefined names
+    "I",        # import order
+    "B",        # bugbear: likely bugs
+    "UP",       # modern Python syntax
+    "SIM",      # simpler equivalents
+    "C4",       # comprehensions
+    "RUF",      # ruff's own
+    "S",        # security (bandit)
+    "PTH",      # pathlib over os.path
+]
+ignore = [
+    "E501",     # line length: the formatter decides; long strings and comments stay readable
+    "RUF001",   # curly quotes and dashes in families' messages are intended
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's way of declaring what an endpoint depends on.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+# Every value is a ? parameter; only table and column names are joined into the SQL, and those
+# come from the code (the update helpers allow a fixed list of columns), never from a request.
+"src/shalamar/store/*.py" = ["S608"]  # SQL put together from column and table names in the code, never from input
+"tools/forget_family.py" = ["S608"]
+# Tests: assert is how pytest checks; test secrets, local test servers and the test runner.
+# Scripts set the throwaway database and the import path before importing the app, so their
+# imports cannot all be at the top (until src/ is a package).
+"tests/**" = ["S101", "S105", "S310", "S603", "E402"]
+# Command-line tools may run fixed programs, and set the import path before importing the app.
+"tools/**" = ["S603", "S607", "E402"]
+
+[tool.mypy]
+python_version = "3.13"
+mypy_path = ["src", "tools"]
+files = ["src", "tools", "migrations"]
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+check_untyped_defs = true
+
+[tool.coverage.run]
+# What the tests exercise of the application; the command-line tools are run by hand.
+source = ["src"]
+branch = true
+# Interactive terminal tools for developers (they wait for typed input); not part of a service.
+omit = ["src/shalamar/cli.py", "src/shalamar/chat.py"]
+
+[tool.coverage.report]
+# The floor, just under what the tests reach today (88% of lines and branches): coverage cannot
+# quietly fall. Raise it as tests are added.
+fail_under = 86
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "@abstractmethod",
+]
