@@ -20,6 +20,7 @@ from shalamar.store.families import Families
 from shalamar.store.family_app import FamilyApp
 from shalamar.store.language import Language
 from shalamar.store.medicine import Medicine
+from shalamar.store.routing import Routing
 from shalamar.store.signin import SignIn
 from shalamar.store.staff import Staff
 
@@ -40,6 +41,7 @@ class SQLiteStore(
     FamilyApp,
     SignIn,
     Access,
+    Routing,
     ChildCodes,
     Announcements,
     ApiKeys,

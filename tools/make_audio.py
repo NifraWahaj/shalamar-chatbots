@@ -99,6 +99,12 @@ def notes(language: str) -> dict[str, str]:
             out[key] = english
         elif isinstance(node := said.get(english), dict) and node.get("agreed"):
             out[key] = node["text"]
+    if language == "ur":
+        # The shared number's menu (src/shalamar/router.py), once all of its Urdu is agreed.
+        from shalamar.router import spoken_menu
+
+        if menu := spoken_menu():
+            out["voice.menu"] = menu
     return out
 
 

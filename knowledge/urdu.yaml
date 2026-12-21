@@ -170,6 +170,14 @@ signs:
 # Everything else the chatbot says, keyed by the English exactly as it is said, with
 # {placeholders} as in the rulebook. Said in Urdu only once agreed; until then in English.
 messages:
+  # The platform's menu on the shared number (src/shalamar/router.py).
+  "Shalamar Hospital. What would you like help with? Tap one, or reply 1 or 2.": {text: "شالامار ہسپتال۔ آپ کو کس چیز میں مدد چاہیے؟ ایک پر ٹیپ کریں، یا 1 یا 2 لکھیں۔", agreed: true}
+  "Child's illness (2 months to 5 years)": {text: "بچے کی بیماری (2 ماہ سے 5 سال)", agreed: true}
+  "Child's illness": {text: "بچے کی بیماری", agreed: true}
+  "Diabetes": {text: "شوگر (ذیابیطس)", agreed: true}
+  "Type menu at any time to come back to this list.": {text: "اس فہرست پر واپس آنے کے لیے کسی بھی وقت menu یا مینو لکھیں۔", agreed: true}
+  "Please register at Shalamar's paediatrics desk first.": {text: "براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔", agreed: true}
+  "Please register at Shalamar's diabetes desk first.": {text: "براہِ کرم پہلے شالامار کے ذیابیطس کے ڈیسک پر رجسٹر کروائیں۔", agreed: true}
   "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.":
     text: "بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔"
     agreed: true

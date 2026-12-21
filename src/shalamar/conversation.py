@@ -185,6 +185,54 @@ class Conversation:
             _LANGUAGE.reset(token)
             _READ_ALOUD.reset(aloud)
 
+    # ------------------------------------------------------------------
+    # For the platform's menu (src/shalamar/router.py), when there is more than one chatbot
+    # ------------------------------------------------------------------
+    def carry_on(self, channel: str, sender_id: str) -> list[Reply]:
+        """Picked from the menu: the question that was waiting is asked again, or a check starts."""
+        token = _LANGUAGE.set(self._language_of(sender_id))
+        aloud = _READ_ALOUD.set(self._reads_aloud(sender_id))
+        try:
+            state = self.store.get_conversation(channel, sender_id)
+            # The question on screen, with its instruction (or a new check); for the steps before
+            # the questions, the last thing asked.
+            replies = self._carry_on(channel, sender_id, state)
+            again = self.store.last_question(channel, sender_id) if not replies else None
+            if again:
+                replies = [Reply(again["kind"], again["text"], again["data"])]
+            self._log(channel, sender_id, "(chose a child's illness from the menu)", replies,
+                      pending=state.get("pending") if state else None)  # fmt: skip
+            return urdu.for_family(self.store, sender_id, replies)
+        finally:
+            _LANGUAGE.reset(token)
+            _READ_ALOUD.reset(aloud)
+
+    def awaits_reply(self, channel: str, sender_id: str) -> bool:
+        """Whether this chatbot is waiting on this family whatever the menu says: a check-in or a
+        medicine reminder it sent, or staff have stopped it for them (or paused it for everyone),
+        which it answers itself."""
+        if self.paused_all() or self.stopped(channel, sender_id):
+            return True
+        state = self.store.get_conversation(channel, sender_id)
+        if state and state["stage"] in ("checkin", "checkin_wait"):
+            return True
+        if hasattr(self.store, "open_medicine_prompts"):
+            since = (datetime.now(UTC) - timedelta(hours=medicine.OPEN_HOURS)).isoformat(timespec="seconds")
+            return bool(self.store.open_medicine_prompts(channel, sender_id, since))
+        return False
+
+    def follows_outcome(self, channel: str, sender_id: str, text: str) -> bool:
+        """Whether a message after this chatbot's outcome still belongs to it: "thanks", or "I
+        can't get there" after an emergency. Anything else after an outcome goes to the menu."""
+        state = self.store.get_conversation(channel, sender_id)
+        if not state or state["stage"] != "done":
+            return False
+        if _is_acknowledgement(text):
+            return True
+        aid = state.get("assessment_id")
+        outcome = self.store.outcome_before(aid) if aid and hasattr(self.store, "outcome_before") else None
+        return outcome == "pink" and _cannot_attend(text)
+
     def _language_of(self, sender_id: str) -> str | None:
         chosen = getattr(self.store, "family_language", None)
         return chosen(sender_id) if chosen else None

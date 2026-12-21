@@ -51,6 +51,7 @@ import urllib.request
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, BackgroundTasks, FastAPI, Request
 from fastapi.responses import PlainTextResponse
@@ -66,6 +67,9 @@ from shalamar.logs import masked
 from shalamar.media import media_path
 from shalamar.paths import ROOT
 from shalamar.store import SQLiteStore
+
+if TYPE_CHECKING:
+    from shalamar.router import Router
 
 log = logging.getLogger("shalamar.whatsapp")  # not __name__: run as -m it is "__main__"
 
@@ -236,9 +240,20 @@ def media_id(name: str) -> str | None:
     sends the question without a picture. A visual aid is an aid; losing it
     must never cost a parent the question.
     """
+    return _upload(media_path(name, MEDIA_DIR), name)
+
+
+def upload_file(path: Path) -> str | None:
+    """Meta's id for a voice note or video another chatbot sends (bots/*/), uploading it the first
+    time. Only files inside the project are sent."""
+    if not path.resolve().is_relative_to(ROOT.resolve()):
+        return None
+    return _upload(path, str(path))
+
+
+def _upload(path: Path, name: str) -> str | None:
     if name in _MEDIA_IDS:
         return _MEDIA_IDS[name]
-    path = media_path(name, MEDIA_DIR)
     kind = _MEDIA_TYPES.get(path.suffix.lower())
     if not kind or not path.is_file() or not LIVE:
         return None
@@ -660,6 +675,11 @@ def handle_message(conv: Conversation, message: dict) -> None:
         _handle_message(conv, message)
 
 
+# The router between the chatbots (src/shalamar/router.py), set by `main` when there is more than
+# one. Without it every message goes to the paediatric chatbot, as before.
+ROUTER: Router | None = None
+
+
 def _handle_message(conv: Conversation, message: dict) -> None:
     store = conv.store
     sender = message.get("from", "")
@@ -676,6 +696,17 @@ def _handle_message(conv: Conversation, message: dict) -> None:
     if kind in IGNORED:
         return
     show_typing(wamid)
+    if ROUTER is not None:
+        ROUTER.handle(message, text_of(message))
+        return
+    _paediatrics(conv, message)
+
+
+def _paediatrics(conv: Conversation, message: dict) -> None:
+    """One message for the paediatric chatbot, answered and sent."""
+    store = conv.store
+    sender = message.get("from", "")
+    kind = message.get("type", "")
     text = text_of(message)
     if VERBOSE and text is not None:
         log.info(f"<- {masked(sender)}: {text}")
@@ -723,10 +754,31 @@ def _handle_message(conv: Conversation, message: dict) -> None:
     else:
         replies = conv.handle(CHANNEL, sender, text)
 
-    # The token is worked out again after handling: the buttons now going out belong to the
-    # question the family has just been moved to, not the one they have answered.
-    for body in as_messages(replies, state_token(store.get_conversation(CHANNEL, sender))):
-        send(sender, body, store)
+    _send_replies(conv, sender, replies)
+
+
+def _send_replies(conv: Conversation, sender: str, replies: list) -> None:
+    # The token is worked out after handling: the buttons now going out belong to the question
+    # the family has just been moved to, not the one they have answered.
+    for body in as_messages(replies, state_token(conv.store.get_conversation(CHANNEL, sender))):
+        send(sender, body, conv.store)
+
+
+def make_router(conv: Conversation):
+    """The router between the paediatric and the diabetes chatbots, on the same number. The
+    diabetes chatbot keeps its own database file next to the main one."""
+    from diabetes_bot import DiabetesBot
+    from shalamar.router import DIABETES, Router
+
+    return Router(
+        conv,
+        {DIABETES: DiabetesBot(Path(conv.store.path).parent)},
+        channel=CHANNEL,
+        paediatrics=lambda message: _paediatrics(conv, message),
+        paediatric_replies=lambda sender, replies: _send_replies(conv, sender, replies),
+        send=lambda to, body: send(to, body, conv.store),
+        upload=upload_file,
+    )
 
 
 CHECKIN_TEMPLATE = settings.get().whatsapp_checkin_template
@@ -939,6 +991,8 @@ def main() -> None:
         )
         raise SystemExit(1)
     conv = make_conversation()
+    global ROUTER
+    ROUTER = make_router(conv)
     app = create_app(conv)
     threading.Thread(target=deliver_outbox, args=(conv,), daemon=True).start()
     threading.Thread(target=deliver_checkins, args=(conv,), daemon=True).start()

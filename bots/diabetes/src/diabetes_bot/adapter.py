@@ -70,6 +70,19 @@ class DiabetesBot:
         """One message from a patient: what they wrote, or the id of a button they tapped."""
         return self._outgoing(self._bot.handle(patient, self._input(text, reply_id, message_id)))
 
+    def open(self, patient: str) -> list[Outgoing]:
+        """Called when the patient picks this chatbot from the menu: an unfinished check carries on
+        (its open question is asked again), and a finished one, or none, starts a new check."""
+        session = self._bot.store.get(patient)
+        if session is not None and self.finished(patient):
+            return self.handle(patient, "new check")
+        return self.handle(patient, "")
+
+    def finished(self, patient: str) -> bool:
+        """Whether this patient's check has reached its outcome and asks nothing more."""
+        session = self._bot.store.get(patient)
+        return session is not None and session.last_decision is not None and session.pending is None
+
     @staticmethod
     def _input(text: str | None, reply_id: str | None, message_id: str | None) -> UserInput:
         # A tapped option arrives as "<question id>:<option id>", as the chatbot's own WhatsApp code reads it.
