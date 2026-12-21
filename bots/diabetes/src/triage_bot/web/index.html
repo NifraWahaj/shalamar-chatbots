@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DiaCare by Shalamar Hospital</title>
+<link rel="icon" type="image/png" href="/static/shalamar-mark.png">
+<link rel="stylesheet" href="/static/diacare.css">
+<style>
+  /* Diabetes Care Guidance: the patient chat (the triage conversation).
+     No internal information is ever rendered here: no rule ids, no tiers, no
+     state. It behaves like the WhatsApp channel: reply buttons for up to 3
+     choices, a list for longer ones, a tick-list for "choose all that apply",
+     and a normal message box for typing. DiaCare blue / grey identity. */
+  .chat-view {
+    --head: #245A91; --bg: #F1F3F5; --in: #ffffff; --out: #E8F1FA;
+    --ink: #344054; --meta: #718096; --link: #245A91; --comp: #ffffff; --tick: #245A91;
+    --line: #34405414; --field: #F1F3F5; --send: #245A91; --page: #F1F3F5;
+  }
+  .chat-view { position: fixed; inset: 0; display: flex; justify-content: center; background: #E4E9EF; z-index: 10; }
+  .app { position: relative; width: 100%; max-width: 760px; height: 100%; display: flex; color: var(--ink);
+         flex-direction: column; background: var(--bg); overflow: hidden;
+         font: 16px/1.45 "Segoe UI", Roboto, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  @media (min-width: 800px) { .app { box-shadow: 0 0 0 1px #34405412, 0 10px 40px #24409118; } }
+  .app header { background: var(--head); color: #fff; padding: 10px 14px 10px 8px; display: flex; gap: 10px;
+           align-items: center; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #ffffff; flex: none; overflow: hidden;
+            display: grid; place-items: center; box-shadow: 0 0 0 2px #ffffff40; }
+  .avatar img { width: 34px; height: 34px; object-fit: contain; }
+  .app header h1 { font-size: 17px; margin: 0; font-weight: 600; line-height: 1.25; }
+  .app header p { margin: 0; font-size: 12.5px; opacity: .85; }
+  .app header .spacer { margin-left: auto; }
+  .app header button { background: transparent; color: #fff; border: 1px solid #ffffff66; min-height: 38px;
+                  border-radius: 19px; padding: 5px 14px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; }
+  .app header button:hover { background: #ffffff1a; }
+  .app header .home { border: 0; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+  .app header .home svg { width: 24px; height: 24px; fill: #fff; }
+  /* "Listen" speaker on a message / question: tap to get its Urdu voice note */
+  .bub.has-speak > .txt { padding-right: 38px; min-height: 30px; }
+  .reading { clear: both; }
+  @media (max-width: 480px) { .app header h1 { font-size: 15.5px; } .app header button#newchat { padding: 5px 11px; } }
+  .speak { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; border: 0;
+           background: #E8F1FA; color: var(--link); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .speak:hover { background: #DCEAF8; }
+  .speak svg { width: 18px; height: 18px; }
+  .speak svg .w { opacity: .9; }
+  .speak.playing { background: var(--link); color: #fff; }
+  .speak.playing svg .w1 { animation: wv 1s infinite; }
+  .speak.playing svg .w2 { animation: wv 1s .25s infinite; }
+  @keyframes wv { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+  .speak:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  #log { flex: 1; overflow-y: auto; padding: 12px 9px 14px; }
+  .day { text-align: center; margin: 2px 0 12px; }
+  .day span { background: var(--in); color: var(--meta); font-size: 11.5px; padding: 4px 11px;
+              border-radius: 7px; box-shadow: 0 1px 1px #00000014; }
+  .row { display: flex; margin-bottom: 4px; }
+  .row.me { justify-content: flex-end; }
+  .bub { max-width: 86%; padding: 7px 10px 8px; border-radius: 12px; box-shadow: 0 1px 2px #1018280f;
+         font-size: 14.6px; position: relative; }
+  .bub.bot { background: var(--in); border-top-left-radius: 0; }
+  .bub.me { background: var(--out); border-top-right-radius: 0; }
+  .txt { white-space: pre-wrap; word-break: break-word; }
+  .meta { float: right; font-size: 11px; color: var(--meta); margin: 6px -3px -2px 10px;
+          display: inline-flex; align-items: center; gap: 3px; }
+  .tick { fill: var(--tick); }
+  .btns { padding-bottom: 0; width: 86%; }
+  .btnlist { margin: 6px -9px 0; border-top: 1px solid var(--line); }
+  .btnlist button { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%;
+                    background: transparent; border: 0; border-bottom: 1px solid var(--line);
+                    color: var(--link); font: inherit; font-size: 14.5px; padding: 10px 8px; cursor: pointer; }
+  .btnlist button:last-child { border-bottom: 0; }
+  .btnlist button:hover:not(:disabled) { background: #00000008; }
+  .btnlist button:disabled { opacity: .45; cursor: default; }
+  .reading { display: flex; gap: 6px; margin: 8px 0 2px; }
+  .reading input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; min-height: 44px;
+                   border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+  .reading select { font: inherit; font-size: 14px; padding: 6px; border-radius: 8px; border: 1px solid var(--line);
+                    background: var(--field); color: var(--ink); }
+  .reading button { background: var(--send); color: #fff; border: 0; border-radius: 10px; padding: 0 16px; font-weight: 600;
+                    font: inherit; font-size: 14px; cursor: pointer; }
+  .reading :disabled { opacity: .5; cursor: default; }
+  .typing { display: inline-flex; gap: 4px; padding: 11px 13px; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--meta); animation: b 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes b { 0%,60%,100% { opacity: .25 } 30% { opacity: 1 } }
+  .scrim { position: absolute; inset: 0; background: #0006; display: flex; align-items: flex-end; z-index: 5; }
+  .sheet { background: var(--in); width: 100%; border-radius: 12px 12px 0 0; max-height: 82%;
+           overflow-y: auto; animation: up .18s ease-out;
+           padding-bottom: env(safe-area-inset-bottom, 0px); }
+  @keyframes up { from { transform: translateY(16px) } to { transform: none } }
+  .sheet h2 { font-size: 15px; margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--line);
+              position: sticky; top: 0; background: var(--in); display: flex; justify-content: space-between;
+              align-items: center; z-index: 1; }
+  .sheet h2 button { background: none; border: 0; font-size: 24px; line-height: 1; color: var(--meta); cursor: pointer; }
+  .sheet .r { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none;
+              border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; font: inherit;
+              color: var(--ink); cursor: pointer; font-size: 15px; }
+  .sheet .r:hover { background: #00000008; }
+  .sheet .r .box, .sheet .r .dot { width: 19px; height: 19px; border: 1.5px solid var(--meta);
+              display: grid; place-items: center; flex: none; color: transparent; font-size: 12px; }
+  .sheet .r .box { border-radius: 4px; }
+  .sheet .r .dot { border-radius: 50%; }
+  .sheet .r.on .box { background: var(--head); border-color: var(--head); color: #fff; }
+  .sheet .r.exclusive { color: var(--meta); }
+  .sheetfoot { position: sticky; bottom: 0; background: var(--in); padding: 10px 16px;
+               border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .sheetfoot span { color: var(--meta); font-size: 13px; }
+  .sheetfoot button { background: var(--send); color: #fff; border: 0; border-radius: 20px;
+                      padding: 9px 22px; font: inherit; font-size: 15px; cursor: pointer; }
+  .sheetfoot button:disabled { opacity: .45; cursor: default; }
+  .why { color: var(--link); }
+  .why .q { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; display: grid;
+            place-items: center; font-size: 12px; font-weight: 700; }
+  .sheet .body { padding: 6px 16px 18px; font-size: 14.5px; }
+  .sheet .body h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: var(--meta);
+                    margin: 16px 0 6px; }
+  .sheet .lvl { font-weight: 700; font-size: 16px; }
+  .sheet .rule { border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; margin: 8px 0; }
+  .sheet .rule .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sheet .role { font-size: 12.5px; color: var(--meta); }
+  .chip { font: 600 13px ui-monospace, Menlo, monospace; color: #fff; background: var(--head); border: 0;
+          border-radius: 12px; padding: 2px 10px; cursor: pointer; }
+  .chip.small { background: transparent; color: var(--link); border: 1px solid var(--line); font-weight: 500; }
+  .sheet ul { margin: 4px 0; padding-left: 18px; }
+  .sheet li { margin: 2px 0; }
+  .sheet .src { color: var(--meta); font-size: 12.5px; }
+  .sheet .quote { white-space: pre-wrap; background: #00000008; border-left: 3px solid var(--head);
+                  padding: 6px 9px; border-radius: 4px; font-size: 13.5px; margin: 4px 0; }
+  .sheet a { color: var(--link); }
+  form.composer { background: var(--comp); display: flex; gap: 8px; align-items: center;
+                  padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px)); }
+  form.composer input { flex: 1; min-width: 0; border: 0; border-radius: 22px; padding: 10px 15px;
+                        font: inherit; font-size: 15px; background: var(--field); color: var(--ink); outline: none; }
+  form.composer button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--send);
+                         color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; }
+  form.composer button:disabled { opacity: .5; }
+  /* Urdu voice notes: look and behave like a WhatsApp voice message. Tap to play;
+     nothing plays or downloads by itself. */
+  .voice .bub { width: 262px; max-width: 86%; padding: 7px 9px 6px; }
+  .vn { display: flex; align-items: center; gap: 9px; }
+  .vn .who { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--send);
+             color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+  .vn .who svg { position: absolute; right: -3px; bottom: -2px; width: 17px; height: 17px; fill: var(--tick);
+                 background: var(--in); border-radius: 50%; padding: 1px; }
+  .vn .play { width: 34px; height: 34px; border: 0; background: none; color: var(--meta); cursor: pointer;
+              display: grid; place-items: center; padding: 0; flex: none; }
+  .vn .play svg { width: 26px; height: 26px; fill: currentColor; }
+  .vn .play:focus-visible { outline: 2px solid var(--link); border-radius: 50%; }
+  .vn .wave { flex: 1; display: flex; align-items: center; gap: 2px; height: 30px; cursor: pointer; min-width: 0; }
+  .vn .wave i { flex: 1; border-radius: 2px; background: var(--meta); opacity: .45; min-width: 2px; }
+  .vn .wave i.on { background: var(--tick); opacity: 1; }
+  .vn-foot { display: flex; justify-content: space-between; align-items: center; margin: 1px 0 0 49px;
+             font-size: 11px; color: var(--meta); }
+  .vn-foot .lang { font-weight: 600; }
+  .vn-foot button { background: none; border: 0; color: var(--link); font: inherit; font-size: 11.5px;
+                    cursor: pointer; padding: 0 4px; }
+  .vn-text { direction: rtl; text-align: right; white-space: pre-wrap; font-size: 15px; line-height: 1.9;
+             margin: 6px 2px 2px; padding-top: 6px; border-top: 1px solid var(--line);
+             font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif; }
+  .vn-foot .unavail { color: #B42318; }
+  /* optional glucometer tutorial: a WhatsApp-style video message */
+  .vid .bub { width: 250px; padding: 4px 4px 6px; }
+  .vid .poster { position: relative; width: 242px; height: 430px; border-radius: 6px; overflow: hidden;
+                 background: #000; cursor: pointer; border: 0; padding: 0; display: block; }
+  .vid .poster img, .vid video { width: 242px; height: 430px; object-fit: cover; display: block; border-radius: 6px;
+                                 background: #000; }
+  .vid .poster .pbtn { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+                       border-radius: 50%; background: #0009; display: grid; place-items: center; }
+  .vid .poster .pbtn svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
+  .vid .poster .dur { position: absolute; left: 8px; bottom: 8px; color: #fff; font-size: 12.5px; background: #0007;
+                      border-radius: 10px; padding: 1px 8px; display: flex; gap: 5px; align-items: center; }
+  .vid .vcap { padding: 6px 6px 0; font-size: 14px; }
+  .vid .vcap .ur { direction: rtl; text-align: right; font-size: 16px; line-height: 1.9;
+                   font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif; }
+  .vid .vcap .opt { color: var(--meta); font-size: 12px; }
+  .app header button { white-space: nowrap; }
+  /* fixed-choice answers: inline option buttons with a clear selected state */
+  .bub.btns { width: min(86%, 460px); }
+  .ohint { font-size: 12.5px; color: var(--meta); margin: 8px 0 2px; font-weight: 600; letter-spacing: .01em; clear: both; }
+  .opts { display: grid; gap: 6px; margin: 6px 0 4px; }
+  .opt { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; min-height: 44px; padding: 9px 12px;
+         border: 1px solid #CFD7E3; background: #fff; border-radius: 10px; color: var(--ink); font: inherit; font-size: 14.8px;
+         cursor: pointer; transition: border-color .12s, background .12s; }
+  .opt:hover:not(:disabled) { border-color: var(--link); background: #F7FAFE; }
+  .opt .mk { width: 18px; height: 18px; flex: none; border: 1.5px solid #9AA6B8; border-radius: 50%; display: grid; place-items: center; background: #fff; }
+  .opt[role="checkbox"] .mk { border-radius: 5px; }
+  .opt.on { border-color: var(--link); background: #E8F1FA; color: #1C4874; font-weight: 600; box-shadow: inset 0 0 0 1px var(--link); }
+  .opt.on .mk { border-color: var(--link); background: var(--link); }
+  .opt.on .mk::after { content: ""; width: 8px; height: 4px; border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+  .opt[role="radio"].on .mk::after { width: 6px; height: 6px; border: 0; border-radius: 50%; background: #fff; transform: none; }
+  .opt.excl:not(.on) { color: var(--meta); }
+  .opt:disabled { cursor: default; }
+  .opt:disabled:not(.on) { opacity: .5; }
+  .optfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 2px; }
+  .optfoot .cnt { font-size: 13px; color: var(--meta); }
+  .optsend { background: var(--send); color: #fff; border: 0; border-radius: 10px; min-height: 40px; padding: 0 22px; font: inherit;
+             font-size: 14.5px; font-weight: 600; cursor: pointer; }
+  .optsend:disabled { opacity: .45; cursor: default; }
+  .choosehint { background: var(--comp); color: var(--meta); font-size: 14px; text-align: center; border-top: 1px solid var(--line);
+                padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .choosehint.wait { letter-spacing: .2em; }
+  .sheet .allrules { margin-top: 18px; }
+  .sheet a.chip { display: inline-block; text-decoration: none; color: #fff; font-size: 15px; padding: 4px 14px; border-radius: 8px; }
+  .sheet a.chip:hover { background: #1C4874; }
+</style>
+</head>
+<body>
+<!-- welcome, profile, blood sugar and medicine screens (static/diacare.js) -->
+<div id="screen" class="screen"></div>
+<!-- Diabetes Care Guidance: the triage chat -->
+<section id="chat" class="chat-view" hidden aria-label="Diabetes Care Guidance">
+<div class="app">
+  <header>
+    <button class="home" id="chathome" type="button" aria-label="Back to home" title="Back to home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.7 5.3 1.4 1.4-5.3 5.3 5.3 5.3-1.4 1.4L8 12z"/></svg>
+    </button>
+    <div class="avatar"><img src="/static/shalamar-mark.png" alt=""></div>
+    <div>
+      <h1>Diabetes Care Guidance</h1>
+      <p id="status">online</p>
+    </div>
+    <span class="spacer"></span>
+    <button id="newchat" type="button" title="Start a new check">New check</button>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <div class="choosehint" id="choosehint" hidden role="status"></div>
+  <form class="composer" id="composer" autocomplete="off">
+    <input id="msg" type="text" placeholder="Type a message" aria-label="Type a message">
+    <button id="sendbtn" type="submit" aria-label="Send">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M3.4 20.4 21.9 12 3.4 3.6l-.1 6.5L16 12 3.3 13.9z"/></svg>
+    </button>
+  </form>
+</div>
+</section>
+<script>
+// ---------------------------------------------------------------- state
+let sessionId = null, busy = false, current = null; // current = { q, el } for the open question
+const log = document.getElementById("log");
+const statusEl = document.getElementById("status");
+const msg = document.getElementById("msg");
+
+const newId = () => "web-" + Math.random().toString(36).slice(2, 12);
+const now = () => {
+  const d = new Date(), h = ((d.getHours() + 11) % 12) + 1;
+  return h + ":" + String(d.getMinutes()).padStart(2, "0") + (d.getHours() < 12 ? " am" : " pm");
+};
+const scroll = () => { log.scrollTop = log.scrollHeight; };
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+// *bold* like WhatsApp, everything else as plain text
+function render(parent, text) {
+  text.split(/(\*[^*\n]+\*)/g).forEach(part => {
+    const bold = part.length > 2 && part.startsWith("*") && part.endsWith("*");
+    const el = document.createElement(bold ? "strong" : "span");
+    el.textContent = bold ? part.slice(1, -1) : part;
+    parent.appendChild(el);
+  });
+}
+
+function meta(bub, outgoing) {
+  const m = document.createElement("span");
+  m.className = "meta"; m.textContent = now();
+  if (outgoing) {
+    m.insertAdjacentHTML("beforeend", '<svg class="tick" viewBox="0 0 16 11" width="16" height="11">' +
+      '<path d="M11.07.65 5.3 8.2 2.9 5.9l-.7.72 3.2 3.07L11.8 1.3zm3.3 0L8.6 8.2l-.5-.5-.68.73 1.2 1.16 6.9-8.3z"/></svg>');
+  }
+  bub.appendChild(m);
+}
+
+function bubble(text, who) {
+  const row = document.createElement("div"); row.className = "row " + who;
+  const bub = document.createElement("div"); bub.className = "bub " + who;
+  const t = document.createElement("div"); t.className = "txt"; render(t, text);
+  bub.appendChild(t); meta(bub, who === "me");
+  row.appendChild(bub); log.appendChild(row); scroll();
+  return bub;
+}
+
+function typing(on) {
+  statusEl.textContent = on ? "typing…" : "online";
+  const el = document.getElementById("typing");
+  if (on && !el) {
+    const row = document.createElement("div"); row.className = "row bot"; row.id = "typing";
+    row.innerHTML = '<div class="bub bot typing"><i></i><i></i><i></i></div>';
+    log.appendChild(row); scroll();
+  } else if (!on && el) { el.remove(); }
+}
+
+// ---------------------------------------------------------------- questions
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls;
+                                  if (text !== undefined) e.textContent = text; return e; };
+function questionBubble(q) {
+  const row = document.createElement("div"); row.className = "row bot";
+  const bub = document.createElement("div"); bub.className = "bub bot btns";
+  const t = document.createElement("div"); t.className = "txt"; render(t, q.text);
+  bub.appendChild(t); meta(bub, false);
+  row.appendChild(bub); log.appendChild(row);
+  return bub;
+}
+
+function closeQuestion() {
+  if (current) current.el.querySelectorAll("button:not(.speak), input, select").forEach(b => b.disabled = true);
+  current = null;
+  document.querySelectorAll(".scrim").forEach(s => s.remove());
+}
+
+// No free typing while a question with fixed options is open: the answer is
+// one of its buttons (or, for the meter question, the reading box inside the
+// question). The message box comes back when no question is open, e.g. after
+// the decision, where a typed message can still add new information.
+const composer = document.getElementById("composer");
+const chooseHint = document.getElementById("choosehint");
+function syncComposer() {
+  const open = !!current;
+  composer.hidden = open || busy;
+  chooseHint.hidden = !open && !busy;
+  chooseHint.textContent = busy && !open ? "\u2026"
+    : open && current.q.kind === "glucose" ? "Type your reading in the box above, or choose one of the options."
+    : open && current.q.kind === "multi" ? "Tick all that apply above, then tap Send."
+    : "Please choose one of the answers above.";
+  chooseHint.classList.toggle("wait", busy && !open);
+}
+
+// Fixed-choice questions: every option is shown inline as a button. One tap
+// answers a single-choice question; "choose all that apply" questions are
+// ticked and then sent. The chosen option stays highlighted once answered.
+// While such a question is open there is no free-text box (see syncComposer).
+const exclusive = id => id === "none" || id === "not_sure";
+function optionButton(o, multi) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "opt";
+  b.setAttribute("role", multi ? "checkbox" : "radio"); b.setAttribute("aria-checked", "false");
+  if (multi && exclusive(o.id)) b.classList.add("excl");
+  b.innerHTML = '<span class="mk" aria-hidden="true"></span>';
+  const s = document.createElement("span"); s.className = "ol"; s.textContent = o.label; b.appendChild(s);
+  return b;
+}
+const pick = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); };
+
+function askOptions(q, multi) {
+  const bub = questionBubble(q);
+  bub.appendChild(el("div", "ohint", multi ? "Choose all that apply, then tap Send" : "Choose one answer"));
+  const list = document.createElement("div"); list.className = "opts" + (multi ? " multi" : "");
+  list.setAttribute("role", multi ? "group" : "radiogroup"); list.setAttribute("aria-label", "Answer options");
+  const picked = new Set();
+  let done, count;
+  const btns = q.options.map(o => {
+    const b = optionButton(o, multi);
+    b.onclick = () => {
+      if (!multi) { pick(b, true); send({ question_id: q.id, option_ids: [o.id] }, o.label); return; }
+      if (picked.has(o.id)) { picked.delete(o.id); pick(b, false); }
+      else {
+        // "None of these" / "Not sure" stand alone; ticking a symptom clears them
+        if (exclusive(o.id)) { picked.clear(); btns.forEach(x => pick(x, false)); }
+        else q.options.forEach((x, i) => { if (exclusive(x.id) && picked.delete(x.id)) pick(btns[i], false); });
+        picked.add(o.id); pick(b, true);
+      }
+      done.disabled = picked.size === 0;
+      count.textContent = picked.size ? picked.size + " selected" : "";
+    };
+    list.appendChild(b);
+    return b;
+  });
+  bub.appendChild(list);
+  if (multi) {
+    const foot = document.createElement("div"); foot.className = "optfoot";
+    count = el("span", "cnt"); count.setAttribute("aria-live", "polite");
+    done = el("button", "optsend", "Send"); done.type = "button"; done.disabled = true;
+    done.onclick = () => {
+      const ids = q.options.map(o => o.id).filter(id => picked.has(id));
+      const labels = q.options.filter(o => picked.has(o.id)).map(o => o.label).join(", ");
+      send({ question_id: q.id, option_ids: ids }, labels);
+    };
+    foot.append(count, done); bub.appendChild(foot);
+  }
+  scroll();
+  current = { q, el: bub };
+  return bub;
+}
+
+// meter reading: number + unit, plus quick buttons for HI / LO / can't check
+function askReading(q) {
+  const bub = questionBubble(q);
+  const form = document.createElement("form"); form.className = "reading";
+  const input = document.createElement("input");
+  input.type = "text"; input.inputMode = "decimal"; input.placeholder = (q.input && q.input.placeholder) || "Reading";
+  input.setAttribute("aria-label", "Blood sugar reading");
+  const unit = document.createElement("select"); unit.setAttribute("aria-label", "Unit");
+  ((q.input && q.input.units) || ["mg/dL", "mmol/L"]).forEach(u => {
+    const opt = document.createElement("option"); opt.value = u; opt.textContent = u; unit.appendChild(opt);
+  });
+  const go = document.createElement("button"); go.type = "submit"; go.textContent = "Send";
+  form.append(input, unit, go);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const v = input.value.trim().replace(",", ".");
+    if (!v) { input.focus(); return; }
+    const text = /[a-z]/i.test(v) ? v : v + " " + unit.value;
+    send({ question_id: q.id, text }, text);
+  };
+  bub.appendChild(form);
+  if (q.options.length) {
+    bub.appendChild(el("div", "ohint", "Or choose:"));
+    const list = document.createElement("div"); list.className = "opts"; list.setAttribute("role", "radiogroup");
+    list.setAttribute("aria-label", "Other answers");
+    q.options.forEach(o => {
+      const b = optionButton(o, false);
+      b.onclick = () => { pick(b, true); send({ question_id: q.id, option_ids: [o.id] }, o.label); };
+      list.appendChild(b);
+    });
+    bub.appendChild(list);
+  }
+  scroll();
+  current = { q, el: bub };
+  setTimeout(() => input.focus(), 50);
+  return bub;
+}
+
+function ask(q) {
+  const options = q.options.filter(o => o.id !== "other");
+  q = Object.assign({}, q, { options });
+  if (q.kind === "glucose") return askReading(q);
+  return askOptions(q, q.kind === "multi");
+}
+
+// ---------------------------------------------------------------- "Why this decision?"
+// Presentation only. The panel shows four things: the reason (the answers that
+// matched the deciding rule), the exact approved text of that rule, its rule
+// ID, and a link to the full list of approved clinical rules. The decision,
+// its level and the rule are exactly those the engine returned.
+function openSheet(title) {
+  document.querySelectorAll(".scrim").forEach(s => s.remove());
+  const scrim = el("div", "scrim"), box = el("div", "sheet"), h = el("h2");
+  const x = el("button"); x.type = "button"; x.innerHTML = "&times;"; x.setAttribute("aria-label", "Close");
+  x.onclick = () => scrim.remove();
+  h.append(el("span", "", title), x); box.appendChild(h);
+  const body = el("div", "body"); box.appendChild(body);
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", title);
+  scrim.appendChild(box); scrim.onclick = (e) => { if (e.target === scrim) scrim.remove(); };
+  document.querySelector(".app").appendChild(scrim);
+  setTimeout(() => x.focus(), 30);
+  return body;
+}
+
+function quote(parent, label, text) {
+  if (!text) return;
+  if (label) parent.appendChild(el("div", "src", label));
+  parent.appendChild(el("div", "quote", text));
+}
+
+function showWhy(r) {
+  const body = openSheet("Why this decision?");
+  // the rule that decided; under G4 (an answer stayed unclear) the applied rule is G4
+  const main = r.rules.find(x => x.role === "decided") || r.rules.find(x => x.rule_id === "G4") || r.rules[0];
+
+  body.appendChild(el("h3", "", "Reason"));
+  if (!main) body.appendChild(el("p", "", r.why_level));
+  else if (main.rule_id === "G4") body.appendChild(el("p", "", r.uncertainty || r.why_level));
+  else if (main.evidence.present.length) {
+    body.appendChild(el("p", "", "Your answers matched this rule:"));
+    const ul = el("ul");
+    main.evidence.present.forEach(e => ul.appendChild(el("li", "", e.what.charAt(0).toUpperCase() + e.what.slice(1) + ": " + e.answer)));
+    body.appendChild(ul);
+  } else body.appendChild(el("p", "", r.headline));
+
+  if (main) {
+    body.appendChild(el("h3", "", "Clinical rule applied"));
+    quote(body, "", main.approved_criteria || main.band);
+    if (main.engine_rule !== main.rule_id && main.band) quote(body, "Band applied", main.band);
+    body.appendChild(el("h3", "", "Rule ID"));
+    const id = el("a", "chip", main.rule_id); id.href = main.link || ("/rules#" + main.rule_id);
+    id.target = "_blank"; id.rel = "noopener"; id.title = "Open rule " + main.rule_id + " in the clinical rules";
+    body.appendChild(id);
+  }
+  const p = el("p", "allrules"); const a = el("a", "", "View the complete list of clinical rules \u2197");
+  a.href = "/rules"; a.target = "_blank"; a.rel = "noopener";
+  p.appendChild(a); body.appendChild(p);
+}
+
+function addWhy(bub, rationale) {
+  const list = el("div", "btnlist");
+  const b = el("button", "why"); b.type = "button";
+  b.innerHTML = '<span class="q">?</span> Why this decision?';
+  b.onclick = () => showWhy(rationale);
+  list.appendChild(b); bub.classList.add("btns"); bub.appendChild(list);
+}
+
+// ---------------------------------------------------------------- Urdu voice notes
+// Each eligible message / question shows a small speaker. Nothing is sent or
+// played by itself: tapping the speaker adds the Urdu voice note (the same
+// WhatsApp-style bubble, with its "متن" text button) right under that message
+// and plays it. Tapping again pauses; tapping after it ends replays. Only one
+// clip plays at a time. The audio file is only fetched on that tap. Ogg/Opus
+// (the WhatsApp format) where the browser plays it, otherwise the MP3 copy.
+const OGG_OK = (() => {
+  try { return !!document.createElement("audio").canPlayType('audio/ogg; codecs="opus"'); } catch (e) { return false; }
+})();
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.1v13.8c0 .8.9 1.3 1.6.8l10.3-6.9c.6-.4.6-1.2 0-1.6L9.6 4.3C8.9 3.8 8 4.3 8 5.1z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zm6.4 0H17v14h-3.6z"/></svg>';
+const ICON_MIC = '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>';
+const ICON_SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.8L12 19V5L6.8 9.5H3z"/>' +
+  '<path class="w w1" d="M15 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+  '<path class="w w2" d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+let playing = null;  // only one voice note plays at a time
+
+const fmt = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+function bars(id, n) {
+  // a fixed, speech-like waveform per note (decorative)
+  let h = parseInt(id.slice(0, 8), 16) || 7, out = [];
+  for (let i = 0; i < n; i++) {
+    h = (h * 1103515245 + 12345) >>> 0;
+    const env = Math.sin(Math.PI * (i + .5) / n) * .55 + .45;
+    out.push(Math.round((0.18 + ((h >>> 16) % 1000) / 1000 * 0.82) * env * 100));
+  }
+  return out;
+}
+
+function audioUnavailable() {
+  const m = "Sorry, the audio for this message isn't available right now. You can still read it above.";
+  if (window.DiaToast) window.DiaToast(m); else bubble(m, "bot");
+}
+
+// opts.after: the message row the note belongs under; opts.speaker: its speaker button
+function voiceBubble(note, opts) {
+  opts = opts || {};
+  const spk = opts.speaker || null;
+  const setSpk = (on) => { if (!spk) return; spk.classList.toggle("playing", on); spk.setAttribute("aria-pressed", String(on));
+                           spk.setAttribute("aria-label", (on ? "Pause" : spk.dataset.label) + " in Urdu"); };
+  const row = document.createElement("div"); row.className = "row bot voice";
+  const bub = document.createElement("div"); bub.className = "bub bot";
+  bub.setAttribute("role", "group"); bub.setAttribute("aria-label", "Urdu voice message, " + fmt(note.duration));
+  const vn = el("div", "vn");
+  const who = el("div", "who"); who.textContent = "SH"; who.insertAdjacentHTML("beforeend", ICON_MIC);
+  const play = el("button", "play"); play.type = "button"; play.innerHTML = ICON_PLAY;
+  play.setAttribute("aria-label", "Play Urdu voice message");
+  const wave = el("div", "wave"); wave.setAttribute("aria-hidden", "true");
+  const hs = bars(note.id, 34);
+  hs.forEach(h => { const i = document.createElement("i"); i.style.height = h + "%"; wave.appendChild(i); });
+  vn.append(who, play, wave);
+  const foot = el("div", "vn-foot");
+  const time = el("span"); time.textContent = fmt(note.duration);
+  const mid = el("span", "lang"); mid.textContent = "اردو"; mid.lang = "ur";
+  const tbtn = el("button"); tbtn.type = "button"; tbtn.textContent = "متن"; tbtn.lang = "ur";
+  tbtn.title = "Show the Urdu text of this voice message";
+  const right = el("span"); right.append(tbtn, document.createTextNode(" " + now()));
+  foot.append(time, mid, right);
+  bub.append(vn, foot); row.appendChild(bub);
+  if (opts.after && opts.after.parentNode === log) { opts.after.after(row); row.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  else { log.appendChild(row); scroll(); }
+
+  let audio = null, failed = false;
+  const paint = () => {
+    const f = audio && audio.duration ? audio.currentTime / audio.duration : 0;
+    [...wave.children].forEach((b, i) => b.classList.toggle("on", i / hs.length < f));
+    time.textContent = fmt(audio && !audio.paused ? audio.currentTime : (audio && audio.currentTime) || note.duration);
+  };
+  const stop = () => { play.innerHTML = ICON_PLAY; play.setAttribute("aria-label", "Play Urdu voice message"); setSpk(false); };
+  const unavailable = () => {
+    stop(); if (failed) return; failed = true;
+    time.textContent = "unavailable"; time.className = "unavail"; audioUnavailable();
+  };
+  const ensure = () => {
+    if (audio) return audio;
+    audio = new Audio();
+    audio.preload = "none";
+    audio.src = OGG_OK ? note.url : (note.url_mp3 || note.url);
+    audio.ontimeupdate = paint;
+    audio.onpause = () => { stop(); paint(); };
+    audio.onended = () => { stop(); audio.currentTime = 0; paint(); time.textContent = fmt(note.duration); };
+    audio.onerror = unavailable;
+    return audio;
+  };
+  play.onclick = () => {
+    const a = ensure();
+    if (!a.paused) { a.pause(); return; }
+    if (playing && playing !== a) playing.pause();
+    playing = a;
+    play.innerHTML = ICON_PAUSE; play.setAttribute("aria-label", "Pause"); setSpk(true);
+    a.play().catch((e) => { if (e && e.name === "NotSupportedError") unavailable(); else stop(); });
+  };
+  wave.onclick = (e) => {  // tap the waveform to jump, like WhatsApp
+    const a = ensure(), r = wave.getBoundingClientRect();
+    const seek = () => { a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (a.duration || note.duration); paint(); };
+    if (a.readyState >= 1) seek(); else { a.preload = "metadata"; a.addEventListener("loadedmetadata", seek, { once: true }); a.load(); }
+  };
+  tbtn.onclick = () => {
+    let t = bub.querySelector(".vn-text");
+    if (t) { t.remove(); return; }
+    t = el("div", "vn-text"); t.lang = "ur"; t.dir = "rtl"; t.textContent = note.text.replace(/\*/g, "").replace(/\n{2,}/g, "\n");
+    bub.appendChild(t); t.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  row.toggle = () => play.onclick();  // the speaker drives the same player
+  return row;
+}
+
+// the small speaker next to a message or question
+function addSpeaker(bub, note, label) {
+  const b = el("button", "speak"); b.type = "button"; b.innerHTML = ICON_SPK;
+  b.dataset.label = label; b.title = label + " (Urdu)";
+  b.setAttribute("aria-label", label + " in Urdu"); b.setAttribute("aria-pressed", "false");
+  let vrow = null;
+  b.onclick = () => {
+    if (!note || !note.url) { audioUnavailable(); return; }
+    if (!vrow || !vrow.isConnected) vrow = voiceBubble(note, { after: bub.closest(".row"), speaker: b });
+    vrow.toggle();
+  };
+  bub.classList.add("has-speak"); bub.appendChild(b);
+}
+
+// ---------------------------------------------------------------- glucometer tutorial video
+// Optional help next to the meter questions. It is NOT an answer: the question
+// above stays open and can be answered before, during or after watching.
+// Nothing downloads until the card is tapped (then the video plays inline).
+let videoOffered = false;  // the card is shown once per conversation
+function videoBubble(v, note) {
+  const row = document.createElement("div"); row.className = "row bot vid";
+  const bub = document.createElement("div"); bub.className = "bub bot";
+  const poster = el("button", "poster"); poster.type = "button";
+  poster.setAttribute("aria-label", "Play video: " + v.title + " (Urdu, " + fmt(v.duration) + ")");
+  poster.innerHTML = '<img alt="" src="' + v.poster + '"><span class="pbtn">' + ICON_PLAY + '</span>' +
+    '<span class="dur"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>' + fmt(v.duration) + '</span>';
+  const cap = el("div", "vcap");
+  const ur = el("div", "ur"); ur.lang = "ur"; ur.textContent = v.title_ur;
+  const en = el("div"); en.textContent = v.title;
+  const opt = el("div", "opt"); opt.textContent = note;
+  cap.append(ur, en, opt);
+  bub.append(poster, cap); meta(bub, false); row.appendChild(bub); log.appendChild(row); scroll();
+  poster.onclick = () => {
+    const vid = document.createElement("video");
+    vid.controls = true; vid.playsInline = true; vid.preload = "metadata";
+    vid.poster = v.poster; vid.src = v.url;
+    poster.replaceWith(vid);
+    if (playing) playing.pause();
+    vid.play().catch(() => {});
+  };
+  return row;
+}
+
+// ---------------------------------------------------------------- transport
+async function send(body, shown) {
+  if (busy) return;
+  busy = true;
+  const q = current ? current.q : null;
+  closeQuestion();
+  syncComposer();
+  if (shown) bubble(shown, "me");
+  // typing instead of tapping still answers the open question
+  if (q && !body.question_id) body.question_id = q.id;
+  await wait(200);
+  typing(true);
+  let data;
+  try {
+    const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+                                     body: JSON.stringify(Object.assign({ session_id: sessionId }, body)) });
+    data = await r.json();
+  } catch (e) {
+    typing(false); busy = false;
+    bubble("Sorry, I couldn't reach the service. Please try again.", "bot");
+    syncComposer();
+    return;
+  }
+  // messages arrive one at a time, the way a person types
+  for (let i = 0; i < data.messages.length; i++) {
+    const m = data.messages[i];
+    await wait(Math.min(1100, 280 + m.length * 2.2));
+    typing(false);
+    const b = bubble(m, "bot");
+    if (data.rationale && i === data.decision_index) addWhy(b, data.rationale);
+    const note = data.audio && data.audio[i];
+    if (note && note.url) addSpeaker(b, note, "Listen to this message");
+    if (i < data.messages.length - 1 || data.question) { await wait(110); typing(true); }
+  }
+  if (data.video) { await wait(300); typing(false); videoBubble(data.video, "Tap to play"); }
+  if (data.question) {
+    await wait(380); typing(false);
+    // the server offers the video only with the meter-reading question, which
+    // is asked only after "Yes" to "Do you have a glucometer?"; once per chat
+    if (data.help_video && !data.video && !videoOffered) {
+      videoOffered = true;
+      videoBubble(data.help_video, "Optional · not sure how to check? Tap to watch, then answer below.");
+    }
+    const qb = ask(data.question);
+    // added at once: the answer buttons are live now, so nothing may delay "busy" being cleared
+    if (qb && "question_audio" in data) addSpeaker(qb, data.question_audio, "Listen to question");
+  }
+  typing(false);
+  busy = false;
+  syncComposer();
+}
+
+// like WhatsApp, a message typed while the bot is still replying is never lost:
+// it is shown at once and sent as soon as the current reply has finished
+const queue = [];
+async function drain() {
+  while (queue.length) {
+    while (busy) await wait(150);
+    const t = queue.shift();
+    send({ text: t }, null);
+    await wait(50);
+  }
+}
+document.getElementById("composer").onsubmit = (e) => {
+  e.preventDefault();
+  const t = msg.value.trim();
+  if (!t) return;
+  msg.value = "";
+  if (busy) { bubble(t, "me"); queue.push(t); drain(); return; }
+  send({ text: t }, t);
+};
+
+function start() {
+  sessionId = newId();
+  videoOffered = false;
+  current = null;
+  log.innerHTML = '<div class="day"><span>TODAY</span></div>';
+  document.querySelectorAll(".scrim").forEach(s => s.remove());
+  busy = false;
+  send({ text: "" }, null);
+}
+
+document.getElementById("newchat").onclick = () => { if (playing) playing.pause(); start(); };
+document.getElementById("chathome").onclick = () => { location.hash = "#/"; };
+
+// the DiaCare app (static/diacare.js) opens this view at #/guidance; the
+// conversation starts the first time and is kept while the patient goes home
+let chatStarted = false;
+window.DiaChat = {
+  open() { if (!chatStarted) { chatStarted = true; start(); } else setTimeout(scroll, 0); },
+  leave() { if (playing) playing.pause(); document.querySelectorAll("#log video").forEach(v => v.pause()); },
+};
+</script>
+<script src="/static/diacare.js"></script>
+</body>
+</html>

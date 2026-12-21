@@ -1,0 +1,13 @@
+# runtime
+fastapi>=0.115,<1.0
+uvicorn>=0.30
+httpx>=0.27,<1.0      # WhatsApp sending and the optional OpenAI extractor
+pydantic>=2.7,<3.0
+
+# Urdu voice notes (accessibility). Also needs the ffmpeg program (libopus + libmp3lame).
+# Without piper-tts, pre-rendered notes in audio/ still play; new sentences get no voice note.
+piper-tts>=1.3,<2.0
+
+# tests
+pytest>=8.0
+onnx>=1.16            # builds the stand-in test voice (tests/standin_voice.py)

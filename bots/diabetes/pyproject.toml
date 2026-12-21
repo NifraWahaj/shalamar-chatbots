@@ -1,0 +1,26 @@
+# The diabetes triage chatbot, as a member of this repository's uv workspace. Its package
+# (src/triage_bot) is kept exactly as supplied; see SOURCE.md. Ours: this file, SOURCE.md and
+# src/diabetes_bot (the adapter, the only code that imports triage_bot).
+[project]
+name = "diabetes-triage"
+version = "2.0.0"
+description = "Diabetes triage chatbot (clinical rules Revision 2), used through bots/diabetes/adapter.py."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "httpx>=0.28,<1",  # imported by its optional text reader, which the adapter keeps switched off
+]
+
+[dependency-groups]
+# What its own test suite needs. The voice-rendering tests skip without Piper and onnx, which
+# are not installed: the chatbot uses its pre-rendered voice notes (audio/).
+test = [
+    "fastapi>=0.139,<1",
+    "pytest>=9,<10",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/triage_bot", "src/diabetes_bot"]

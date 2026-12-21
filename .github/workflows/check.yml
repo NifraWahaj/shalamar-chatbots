@@ -2,7 +2,7 @@
 # and `make e2e`. Runs on every push and pull request to main and integration.
 #
 # Each chatbot's tests run as their own job (the `bot` matrix below). A new chatbot adds one
-# entry there, with the folder its tests live in.
+# entry there, with the command that runs its tests.
 name: check
 
 on:
@@ -43,7 +43,14 @@ jobs:
       fail-fast: false
       matrix:
         bot:
-          - { name: paediatrics, tests: tests }
+          # The platform and the paediatric chatbot, with the coverage floor (pyproject.toml).
+          - name: paediatrics
+            run: uv run --frozen pytest tests --ignore=tests/bots --cov --cov-report=term
+          # The adapter's tests, then the diabetes chatbot's own suite, unchanged (bots/diabetes/SOURCE.md).
+          - name: diabetes
+            run: >-
+              uv run --frozen pytest tests/bots/diabetes &&
+              cd bots/diabetes && uv run --frozen pytest -c pytest.ini tests
     steps:
       - uses: actions/checkout@v4
 
@@ -54,8 +61,8 @@ jobs:
       - name: Install locked packages
         run: uv sync --frozen
 
-      - name: Tests with coverage
-        run: uv run --frozen pytest ${{ matrix.bot.tests }} --cov --cov-report=term
+      - name: Tests
+        run: ${{ matrix.bot.run }}
 
   frontend:
     name: Staff pages (lint, types, tests)
