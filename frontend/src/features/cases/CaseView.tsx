@@ -70,6 +70,12 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
               {' · '}
               {c.on_record ? (c.mr ?? 'On record') : 'Not on record'}
               {` · ${c.relation ? `${c.relation} ` : ''}${c.who} · ${when(c.started_at, '')}${vaccines(path.immunisation)}`}
+              {path.finished && (
+                <span title="The rulebook this outcome was decided under">
+                  {' · '}
+                  {path.rules_version ? `Rules ${path.rules_version}` : 'Rules: before versions were kept'}
+                </span>
+              )}
             </span>
           </span>
           {others.length > 0 && (

@@ -96,24 +96,20 @@ def _asked_source(spec: dict) -> str:
     return "asked_coached" if spec.get("reportable") == "coached" else "asked_parent"
 
 
-# The button's id is also a phrase `_cannot_attend` accepts, so a tap and
-# the same words typed are one path.
-CANNOT_ATTEND = "cannot get there"
-
 _CANT = r"(can ?not|cant|can't|unable to|not able to|no way to|won'?t be able to)"
 _REACH = r"(get|come|go|reach|make it|take|bring|travel)"
 _CANNOT_ATTEND_RE = re.compile(
     rf"\b{_CANT}\b.*\b{_REACH}\b"
     r"|\bno (transport|transportation|car|ride|money|one to take)\b"
     r"|\btoo far\b"
-    # Urdu, as the button reads ("وہاں نہیں پہنچ سکتے") or typed, and Roman Urdu.
+    # Urdu ("وہاں نہیں پہنچ سکتے", "نہیں آ سکتے") and Roman Urdu ("nahi aa sakte").
     r"|نہیں\s*(پہنچ|آ|لا|لے\s*جا)\s*سک"
     r"|\bnahi?n?\s+(pohanch|pahunch|pohnch|pohonch|aa|a|la|le ja)\s+sak"
 )
 
 
 def _cannot_attend(text: str) -> bool:
-    """The family saying they cannot get the child seen.
+    """The family saying they cannot get the child to Shalamar.
 
     Only consulted once an assessment has finished, so "cannot" here is
     about getting there - it never competes with an answer to a question.

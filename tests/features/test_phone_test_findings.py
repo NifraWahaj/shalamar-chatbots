@@ -101,8 +101,8 @@ def test_voice_notes_asked_after_a_no_then_a_yes(check, tmp_path):
     conv.handle(CH, phone, "nahi")  # does not agree
     conv.handle(CH, phone, "hi")  # changes their mind: asked again
     out = conv.handle(CH, phone, "theek hai")
-    check("the voice-note question still comes", store.get_conversation(CH, phone)["stage"], "read_aloud")
-    check("after the agreement", len(out) >= 2, True)
+    check("after the agreement, the check goes on", store.get_conversation(CH, phone)["stage"], "identify")
+    check("with the thanks first", len(out) >= 2, True)
 
 
 def test_a_wrong_code_in_the_middle_of_a_check_is_not_an_answer(check, tmp_path):
@@ -113,7 +113,7 @@ def test_a_wrong_code_in_the_middle_of_a_check_is_not_an_answer(check, tmp_path)
     staff = {"id": "", "username": "test", "name": "Test"}
     phone = "923000005008"
     code = registration.register(store, staff, phone, "", [{"name": "Hamza", "dob": "2024-06-01"}])["codes"][0]["code"]
-    for text in (code, "English", "I agree", "No, text only", "yes", "asdf qwer", "zzz"):
+    for text in (code, "English", "I agree", "yes", "asdf qwer", "zzz"):
         conv.handle(CH, phone, text)
     check("at the harm question", store.get_conversation(CH, phone)["stage"], "harm_check")
     for wrong in ("100001", "100002"):

@@ -161,7 +161,6 @@ def test_family_numbers(check, tmp_path):
     conv.handle(CH, m, out["codes"][0]["code"])
     conv.handle(CH, m, "English")
     conv.handle(CH, m, "I agree")  # the language question, once after consent
-    conv.handle(CH, m, "No, text only")  # and the read-aloud question, right after it
 
     # 2. An emergency raises an alert, once
     conv.handle(CH, m, "yes")
@@ -170,8 +169,6 @@ def test_family_numbers(check, tmp_path):
     to_result(conv, m, yes={"vomits_everything"})
     check("emergency result: alert", sum(a["kind"] == "emergency" for a in store.alerts()), 1)
     check("alerts start unseen", store.unseen_alerts(), 1)
-    conv.handle(CH, m, "I can't get there")
-    check("can't get there after an emergency: alert", any(a["kind"] == "cannot_attend" for a in store.alerts()), True)
     store.mark_alerts_seen("Dr. Test")
     check("mark all seen", store.unseen_alerts(), 0)
 

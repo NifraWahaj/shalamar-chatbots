@@ -80,6 +80,11 @@ export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now
     case 'unassigned':
       if (a) return false;
       break;
+    case 'differs':
+      // Told one colour, but today's rules would give the same answers another: for a doctor
+      // to decide whether to phone the family. What the family was told never changes.
+      if (!c.differs_today) return false;
+      break;
   }
   if (f.outcome === 'not_covered' && !c.not_covered) return false;
   if (

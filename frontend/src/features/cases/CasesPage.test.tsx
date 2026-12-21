@@ -70,6 +70,47 @@ describe('Triage Cases', () => {
     expect(posted.filter((p) => p === 'viewed')).toHaveLength(1);
   });
 
+  it('by family, a row opens the conversation whose outcome it shows, not just the newest', async () => {
+    // One family, two children: the newest conversation is Zain's (home care); a search for
+    // Hina shows the family by Hina's emergency, and the click must open that one.
+    serve([
+      summary('k2', { child: 'Zain', child_id: 'c2', colour: 'green', last_at: '2025-10-25T11:00:00Z' }),
+      summary('k1', { colour: 'pink', last_at: '2025-10-25T09:00:00Z' }),
+    ]);
+    const { user, router } = renderApp('/admin');
+    const list = await screen.findByRole('complementary', { name: 'Conversations' });
+    await user.type(await within(list).findByRole('searchbox', { name: 'Search conversations' }), 'Hina');
+    await user.click(await within(list).findByRole('button', { name: /Hina/ }));
+    expect(router.state.location.search).toBe('?id=k1');
+  });
+
+  it('a finished case says which rulebook its outcome was decided under', async () => {
+    serve();
+    renderApp('/admin?id=k1');
+    expect(await screen.findByText('· Rules 2.0.0+abcd1234')).toBeInTheDocument();
+  });
+
+  it('offers "Would differ today" to doctors, and shows what today’s rules would say', async () => {
+    serve([summary('k1', { colour: 'yellow', differs_today: 'pink' })]);
+    server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
+    const { user } = renderApp('/admin');
+    const list = await screen.findByRole('complementary', { name: 'Conversations' });
+    await user.click(await within(list).findByRole('button', { name: /Filters/ }));
+    await user.click(within(list).getByRole('combobox', { name: 'Status' }));
+    await user.click(await screen.findByRole('option', { name: 'Would differ today' }));
+    expect(await within(list).findByText(/Today's rules: Emergency/)).toBeInTheDocument();
+  });
+
+  it('does not offer "Would differ today" to a viewer', async () => {
+    serve();
+    server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(viewerMe)));
+    const { user } = renderApp('/admin');
+    const list = await screen.findByRole('complementary', { name: 'Conversations' });
+    await user.click(await within(list).findByRole('button', { name: /Filters/ }));
+    await user.click(within(list).getByRole('combobox', { name: 'Status' }));
+    expect(screen.queryByRole('option', { name: 'Would differ today' })).not.toBeInTheDocument();
+  });
+
   it('a link to a case opens it; after stopping, staff choose whether to send a message', async () => {
     const posted = serve();
     let stopped = false;

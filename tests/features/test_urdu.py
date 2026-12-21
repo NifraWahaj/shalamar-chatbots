@@ -52,10 +52,6 @@ def urdu_family(tmp_path, language="Urdu – اردو"):
     )
     for text in (out["codes"][0]["code"], language, "I agree"):
         conv.handle(CH, PHONE, text)
-    # An Urdu family is now asked whether the questions should be read out loud
-    # (tests/features/test_read_aloud.py). These tests are about the words, so: no.
-    if store.get_conversation(CH, PHONE)["stage"] == "read_aloud":
-        conv.handle(CH, PHONE, "No, text only")
     conv.handle(CH, PHONE, "Yes")
     return store, conv
 
@@ -155,7 +151,7 @@ NOT_SAID = re.compile(
     r"^result\.location\.|^emergency\.(?!response)|^injury\.(?!response)|^out_of_scope\.(?!now)"
 )
 FAMILY_FACING = (
-    "tiers", "return_advice", "result", "not_covered", "out_of_scope", "injury", "cannot_attend", "immunisation",
+    "tiers", "return_advice", "result", "not_covered", "out_of_scope", "injury", "immunisation",
     "home_care", "consent", "picture", "supplements", "doctor_chat", "availability", "medicine", "staff_messages",
     "emergency", "conversation", "checkins",
 )  # fmt: skip

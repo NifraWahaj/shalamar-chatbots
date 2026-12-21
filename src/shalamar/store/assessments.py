@@ -86,14 +86,14 @@ class Assessments(Connection):
             for r in self.db.execute("SELECT name, source FROM fact WHERE assessment_id=?", (assessment_id,))
         }
 
-    def complete_assessment(self, assessment_id: str, result) -> None:
+    def complete_assessment(self, assessment_id: str, result, rules_version: str | None = None) -> None:
         # An assessment can be completed again after a parent corrects an
         # answer; replace its findings rather than adding a second set.
         self.db.execute("DELETE FROM finding WHERE assessment_id=?", (assessment_id,))
         self.db.execute(
             """UPDATE assessment SET completed_at=?, colour=?, action=?,
-                                     escalated=?, state='complete' WHERE id=?""",
-            (_now(), result.colour, result.action, int(result.escalated), assessment_id),
+                                     escalated=?, state='complete', rules_version=? WHERE id=?""",
+            (_now(), result.colour, result.action, int(result.escalated), rules_version, assessment_id),
         )
         self.db.executemany(
             """INSERT INTO finding (assessment_id, name, colour, certain, reason,

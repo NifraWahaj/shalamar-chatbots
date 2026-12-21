@@ -78,12 +78,6 @@ def test_admin(check, tmp_path):
     check("an unknown id is refused", admin.path(e, conv.store, "nope"), None)
     check("a phone number is shown by its last four digits only", admin._who("whatsapp", "923001234567"), "•••4567")
 
-    # Sent to emergency and cannot get there: flagged for staff (top of Needs attention).
-    run_to_outcome(conv, "b", {"unable_to_drink": True})
-    conv.handle(CH, "b", "I can't get there")
-    flagged = [c for c in admin.conversations(conv.store) if c["cannot_go_at"]]
-    check("an emergency family that cannot get there is flagged", len(flagged), 1)
-
     # A message Meta did not accept shows under System status.
     from shalamar import health
 

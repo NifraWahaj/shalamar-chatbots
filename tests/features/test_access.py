@@ -94,9 +94,8 @@ def test_access(check, tmp_path):
         ("agree" in texts(asked), "کیا آپ متفق ہیں" in texts(asked), [o["label"] for o in asked[-1].data["options"]]),
         (True, False, ["I agree", "I don't agree"]),
     )
-    # Agreeing, then the read-aloud question (tests/features/test_read_aloud.py), then in.
-    check("tapping 'I agree': then read out loud?", "read out loud" in texts(conv.handle("whatsapp", PHONE, "1")), True)
-    check("No: lets them in", "ayesha" in texts(conv.handle("whatsapp", PHONE, "No, text only")), True)
+    # Agreeing lets them in (voice notes are on by default: no question about them).
+    check("tapping 'I agree': lets them in", "ayesha" in texts(conv.handle("whatsapp", PHONE, "1")), True)
     check("the agreement is recorded", store.enrolment(PHONE)["consent"], "agreed")
 
     # A child staff have not registered: only Shalamar adds children.

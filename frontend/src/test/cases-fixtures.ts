@@ -18,6 +18,8 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
   mr: 'MR-901',
   state: 'complete',
   colour: 'green',
+  rules_version: '2.0.0+abcd1234',
+  differs_today: null,
   not_covered: false,
   escalated: false,
   whatsapp: true,
@@ -39,6 +41,7 @@ export const detail: Schemas['CaseDetail'] = {
   state: 'complete',
   finished: true,
   outcome: 'yellow',
+  rules_version: '2.0.0+abcd1234',
   immunisation: true,
   steps: [
     step({ sign: 'cough', question: 'Cough?', answer: 'Yes', present: true, how: 'Tapped' }),

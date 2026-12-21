@@ -56,7 +56,7 @@ def test_english_goes_straight_on(check, tmp_path):
     out = conv.handle(CH, PHONE, "I agree")
     check("no 'being developed' note", "being developed" in words(out), False)
     check("kept", store.family_language(PHONE), "en")
-    check("then: read out loud?", "read out loud" in words(out), True)
+    check("then straight into the check: no voice-note question", "read out loud" in words(out), False)
 
 
 def test_drinking_is_one_question(check, tmp_path):
@@ -64,7 +64,6 @@ def test_drinking_is_one_question(check, tmp_path):
     conv.handle(CH, PHONE, code)
     conv.handle(CH, PHONE, "English")
     conv.handle(CH, PHONE, "I agree")
-    conv.handle(CH, PHONE, "No, text only")  # the read-aloud question, right after the language
     conv.handle(CH, PHONE, "Yes")  # is this about Zara?
     conv.handle(CH, PHONE, "cough since yesterday")
     check("the drinking question comes first", store.get_conversation(CH, PHONE)["pending"], "unable_to_drink")
@@ -78,7 +77,6 @@ def test_cannot_drink_is_emergency(check, tmp_path):
     conv.handle(CH, PHONE, code)
     conv.handle(CH, PHONE, "English")
     conv.handle(CH, PHONE, "I agree")
-    conv.handle(CH, PHONE, "No, text only")  # the read-aloud question, right after the language
     conv.handle(CH, PHONE, "Yes")  # is this about Zara?
     conv.handle(CH, PHONE, "cough since yesterday")
     out = conv.handle(CH, PHONE, "no")

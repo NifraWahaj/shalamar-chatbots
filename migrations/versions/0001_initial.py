@@ -40,7 +40,7 @@ STATEMENTS = [
   action TEXT,
   escalated INTEGER NOT NULL DEFAULT 0,
   state TEXT NOT NULL DEFAULT 'active'
-, parent_words TEXT NOT NULL DEFAULT '')""",
+, parent_words TEXT NOT NULL DEFAULT '', rules_version TEXT)""",
     """CREATE TABLE fact (
   assessment_id TEXT NOT NULL REFERENCES assessment(id),
   name TEXT NOT NULL,

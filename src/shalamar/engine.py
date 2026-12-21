@@ -17,7 +17,9 @@ through to a safer-looking classification.
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
+from importlib import metadata
 from pathlib import Path
 
 import yaml
@@ -51,8 +53,8 @@ class Finding:
     confidence: float = 1.0
     # Which signs dragged the confidence down, worst first.
     weak_signs: list = field(default_factory=list)
-    # True when this could not be ruled out and was held at "seen today"
-    # rather than raised to emergency (see `_unsure_colour`).
+    # True when an emergency is open only because its questions are not asked yet, so it
+    # shows as "seen today" (see `_unruled_colour`).
     capped: bool = False
 
 
@@ -66,10 +68,20 @@ class Result:
     unanswered: list[str] = field(default_factory=list)
 
 
+def _app_version() -> str:
+    try:
+        return metadata.version("shalamar-triage")
+    except metadata.PackageNotFoundError:
+        return "dev"
+
+
 class Engine:
     def __init__(self, rules_path: Path = RULES_PATH):
-        with Path(rules_path).open(encoding="utf-8") as f:
-            self.rules = yaml.safe_load(f)
+        raw = Path(rules_path).read_bytes()
+        self.rules = yaml.safe_load(raw.decode("utf-8"))
+        # Stamped on every outcome (assessment.rules_version), so an outcome can always be traced
+        # to the rules it was decided under, and a later rule change shows as a difference.
+        self.version = f"{_app_version()}+{hashlib.sha256(raw).hexdigest()[:8]}"
         self.signs = self.rules["signs"]
         self.derived = self.rules.get("derived", {})
         self.tiers = self.rules["tiers"]
@@ -283,19 +295,41 @@ class Engine:
                     return c.get("action")
         return None
 
-    def _unsure_colour(self, module: dict, colour: str) -> tuple[str, bool]:
-        """What an outcome that could not be ruled out counts as. A general
-        danger sign the parent is unsure about is still an emergency; for
-        anything else, not being sure means the child is seen today - it is
-        not, on its own, a reason to send them to emergency."""
-        if colour == "pink" and module["id"] != "danger_signs":
-            return "yellow", True
-        return colour, False
+    def _not_sure_as_yes(self, facts: dict) -> dict:
+        """The answers with every "not sure" read as a yes. Questions not asked yet stay unknown."""
+        return {
+            name: True if value is None and self.signs.get(name, {}).get("type") == "bool" else value
+            for name, value in facts.items()
+            if value is not None or not self._absent_if_unknown(name)
+        }
+
+    def unsure_emergency(self, facts: dict) -> bool:
+        """Whether a "not sure" already given would make this an emergency if it were a yes.
+        The parent has answered, so nothing asked later can rule it out."""
+        if None not in facts.values():
+            return False
+        as_yes = self._not_sure_as_yes(facts)
+        return any(
+            c["colour"] == "pink" and self.evaluate(c["when"], as_yes) == TRUE
+            for module in self.modules
+            if not module.get("gated_by") or facts.get(module["gated_by"], False) is not False
+            for c in module["classifications"]
+        )
+
+    def _unruled_colour(self, module: dict, classification: dict, as_yes: dict) -> tuple[str, bool]:
+        """What an outcome that could not be ruled out counts as. An emergency stays one when a
+        "not sure" leaves it open, and for a general danger sign always. When only questions
+        not asked yet leave it open, it shows as seen today until they are answered."""
+        colour = classification["colour"]
+        if colour != "pink" or module["id"] == "danger_signs" or self.evaluate(classification["when"], as_yes) == TRUE:
+            return colour, False
+        return "yellow", True
 
     def classify(self, facts: dict, sources: dict | None = None) -> Result:
         """`sources` maps sign -> how it was obtained. Omit it and every
         confidence is 1.0, so existing callers behave exactly as before."""
         sources = sources or {}
+        as_yes = self._not_sure_as_yes(facts)
         findings: list[Finding] = []
         escalated = False
 
@@ -325,7 +359,7 @@ class Engine:
                         # so report the worse one and say why.
                         severe = unruled[0]
                         conf, weak = self.confidence_of(severe["when"], facts, sources)
-                        shown, capped = self._unsure_colour(module, severe["colour"])
+                        shown, capped = self._unruled_colour(module, severe, as_yes)
                         findings.append(
                             Finding(
                                 module=module["id"],
@@ -361,7 +395,7 @@ class Engine:
                 if unruled:
                     severe = min(unruled, key=lambda u: SEVERITY.index(u["colour"]))
                     conf, weak = self.confidence_of(severe["when"], facts, sources)
-                    shown, capped = self._unsure_colour(module, severe["colour"])
+                    shown, capped = self._unruled_colour(module, severe, as_yes)
                     findings.append(
                         Finding(
                             module=module["id"],

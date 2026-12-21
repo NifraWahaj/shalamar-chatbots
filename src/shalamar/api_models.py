@@ -575,7 +575,14 @@ class CaseSummary(Model):
     on_record: bool
     mr: str | None
     state: str
-    colour: Colour | None
+    colour: Colour | None = Field(description="What the family was told. Never changed afterwards.")
+    rules_version: str | None = Field(
+        default=None, description="The rulebook the outcome was decided under; null if before versions were kept."
+    )
+    differs_today: Colour | None = Field(
+        default=None,
+        description="What today's rules would give the same answers, only where it differs from `colour`.",
+    )
     not_covered: bool
     escalated: bool
     whatsapp: bool
@@ -713,7 +720,8 @@ class CaseDetail(Model):
     id: str
     state: str
     finished: bool
-    outcome: str
+    outcome: str = Field(description="What the family was told (finished), or the outcome so far.")
+    rules_version: str | None = Field(default=None, description="The rulebook the outcome was decided under.")
     immunisation: bool | str | None
     steps: list[PathStep]
     findings: list[Finding]

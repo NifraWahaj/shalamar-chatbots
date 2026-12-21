@@ -1,171 +1,76 @@
-"""A family sent in that says it cannot come.
+"""A family sent to emergency that writes that it cannot get there.
 
     uv run pytest tests/features/test_cannot_attend.py
 
-guide as far as the guideline guides, and no further.
-So what is checked here is mostly what must NOT happen - a family being
-told nothing, a fresh assessment started at them, a drug named, the
-urgency softened - plus that each classification gets the booklet's own
-caregiver steps and no one else's.
+No button is offered and no care advice is given (the earlier advice was general for the outcome,
+for example "keep feeding" for a breathing problem). After an emergency result, the family's own
+words get one line, call 1122, and staff are alerted to phone them. Never a fresh assessment.
 """
-
-import re
 
 from helpers import CH, e, run_to_outcome
 
-from shalamar.conversation import (
-    CANNOT_ATTEND,
-    Conversation,
-    _cannot_attend,
-    cannot_attend_text,
-)
+from shalamar import admin
+from shalamar.answers import _cannot_attend
+from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
 
-WELL = {
-    "age_months": 36,
-    "unable_to_drink": False,
-    "vomits_everything": False,
-    "convulsions": False,
-    "lethargic_or_unconscious": False,
-    "oedema_both_feet": False,
-    "palms_pale": False,
-    "cough_or_difficult_breathing": False,
-    "diarrhoea": False,
-    "fever": False,
-    "ear_problem": False,
-    "other_worry": False,
-}
-COUGH = {
-    **WELL,
-    "cough_or_difficult_breathing": True,
-    "recurrent_wheeze": False,
-    "stridor": False,
-    "chest_indrawing": False,
-    "breaths_per_minute": 20,
-    "cough_duration_days": 2,
-}
-PNEUMONIA = {**COUGH, "chest_indrawing": True}
-DANGER = {**WELL, "unable_to_drink": True}
-
-# Anything a caregiver must never be told by this assistant.
-FORBIDDEN = re.compile(
-    r"amoxicillin|ampicillin|gentamicin|antibiotic|paracetamol|"
-    r"diazepam|artesunate|quinine|ciprofloxacin|zinc|\bmg\b|"
-    r"injection|nasogastric|pneumonia|dehydration|dysentery",
-    re.I,
-)
+PINK = {"unable_to_drink": True}
+YELLOW = {"cough_or_difficult_breathing": True, "cough_duration_days": 3, "chest_indrawing": True}
+LINE = e.rules["cannot_attend"]["pink"]
+SAID = ["I can't get there", "we cannot come", "no transport", "nahi aa sakte", "nahi pohanch sakte", "نہیں آ سکتے"]
 
 
-def test_cannot_attend(check, tmp_path):
+def _texts(replies) -> list[str]:
+    out = []
+    for r in replies:
+        out.append(r.text or "")
+        data = r.data if isinstance(r.data, dict) else {}
+        out += [str(o.get("label", "")) for o in data.get("options", [])]
+    return out
 
-    # --- recognising it ------------------------------------------------
-    for phrase in [
-        "I can't get there",
-        "we cannot come today",
-        "cant go",
-        "unable to bring her",
-        "no transport",
-        "it's too far",
-        CANNOT_ATTEND,
-    ]:
+
+def _assessments(store) -> int:
+    return store.db.execute("SELECT COUNT(*) FROM assessment").fetchone()[0]
+
+
+def test_recognised_in_english_roman_and_urdu(check):
+    for phrase in SAID:
         check(f"{phrase!r} is recognised", _cannot_attend(phrase), True)
-    for phrase in ["ok", "thanks", "she has a cough", "can I give her water", "going now", "yes"]:
+    for phrase in ["ok", "thanks", "she has a cough", "can I give her water", "going now", "yes", "nahi"]:
         check(f"{phrase!r} is not", _cannot_attend(phrase), False)
 
-    # --- the text, per outcome -----------------------------------------
-    home = cannot_attend_text(e.classify(COUGH), e)
-    check("home care gets nothing - it was not sent in", home, None)
 
-    urgent = cannot_attend_text(e.classify(DANGER), e)
-    check(
-        "urgent starts with the ambulance",
-        urgent.startswith("- Call 1122"),
-        True,
-    )
-    check("urgent gives 1122", "1122" in urgent, True)
-    check("danger sign gets the low-blood-sugar steps", "sugar water" in urgent, True)
-    check("danger sign gets keep warm", "Keep your child warm" in urgent, True)
-    # By age: the booklet lists breastfeeding up to 2 years only (p.26).
-    young = cannot_attend_text(e.classify(DANGER), e, dict(DANGER, age_months=14))
-    older = cannot_attend_text(e.classify(DANGER), e, DANGER)  # 36 months
-    check("under 2 years: breastfeeding is in the steps", "breastfeed" in young, True)
-    check("3 years: no breastfeeding at all", "breastfeed" in older, False)
-    check(
-        "3 years: milk or sugar water, only if able to swallow",
-        ("30 to 50 ml" in older, "sugar water" in older, "only if your child can swallow" in older),
-        (True, True, True),
-    )
-    check("urgent names no drug or condition", FORBIDDEN.search(urgent) is None, True)
-
-    today = cannot_attend_text(e.classify(PNEUMONIA), e)
-    check("seen-today still says it needs to be seen", today.startswith("Your child still needs to be seen"), True)
-    check("seen-today gets fluids", "extra fluids" in today, True)
-    check("seen-today without diarrhoea gets no diarrhoea steps", "loose stool" in today, False)
-    check("seen-today without a danger sign gets no sugar water", "sugar water" in today, False)
-    check("seen-today names no drug or condition", FORBIDDEN.search(today) is None, True)
-
-    # Every line in the rulebook section cites the booklet.
-    block = e.rules["cannot_attend"]
-    items = [i for tier in ("pink", "yellow") for i in block[tier]["all"]]
-    items += [i for tier in ("pink", "yellow") for lst in block[tier]["by_classification"].values() for i in lst]
-    items += [i for tier in ("pink", "yellow") for i in block[tier].get("closing", [])]
-    check("every line cites an IMNCI page", all(i.get("source", "").startswith("IMNCI p.") for i in items), True)
-    names = {c["name"] for m in e.modules for c in m["classifications"]}
-    keys = {k for tier in ("pink", "yellow") for k in block[tier]["by_classification"]}
-    check("every classification named exists", keys - names, set())
-
-    # --- in a real conversation ----------------------------------------
-    conv = Conversation(e, SQLiteStore(tmp_path / "cannot_attend.db"), require_enrolment=False)
-
-    out = run_to_outcome(
-        conv,
-        "u1",
-        {
-            "cough_or_difficult_breathing": True,
-            "recurrent_wheeze": False,
-            "chest_indrawing": True,
-            "breaths_per_minute": 30,
-            "cough_duration_days": 2,
-        },
-    )
-    offers = [
-        x for x in out if x.kind == "question" and [o["id"] for o in x.data.get("options", [])] == [CANNOT_ATTEND]
-    ]
-    check("seen-today outcome is followed by the offer", len(offers), 1)
-    check(
-        "the offer comes straight after the result",
-        out[[x.kind for x in out].index("result") + 1] is offers[0],
-        True,
-    )
-
-    out = conv.handle(CH, "u1", CANNOT_ATTEND)
-    check("tapping it gives the guidance", [x.kind for x in out], ["advice"])
-    check(
-        "and not a fresh assessment",
-        conv.store.get_conversation(CH, "u1")["stage"] in ("done", "immunisation", "profile_offer"),
-        True,
-    )
-    out = conv.handle(CH, "u1", "we really can't come, it's too far")
-    check("typed words give the same", out[0].kind if out else None, "advice")
-
-    out = run_to_outcome(conv, "u2", {})
-    check("home-care outcome has no offer", any(CANNOT_ATTEND in str(x.data) for x in out), False)
-
-    out = run_to_outcome(conv, "u3", {"unable_to_drink": True})
-    check("urgent outcome is followed by the offer", out[-1].kind, "question")
-    out = conv.handle(CH, "u3", "no transport")
-    check("urgent guidance has sugar water", "sugar water" in (out[0].text if out else ""), True)
-
-    import json as _json
-
-    advice = _json.dumps(e.rules["cannot_attend"]) + _json.dumps(e.rules["emergency"]["extra"])
-    check("never points to another hospital", "nearest" in advice.lower(), False)
+def test_no_button_after_any_result(check, tmp_path):
+    conv = Conversation(e, SQLiteStore(tmp_path / "t.db"), require_enrolment=False)
+    for who, answers in (("pink", PINK), ("yellow", YELLOW)):
+        offered = " ".join(_texts(run_to_outcome(conv, who, answers))).lower()
+        check(f"{who}: no 'can't get there' button", "get there" in offered or "get to shalamar" in offered, False)
 
 
-def test_typed_in_urdu_and_roman_urdu(check):
-    """Found on a phone test: typing the Urdu button's own words was not understood."""
-    from shalamar.answers import _cannot_attend
+def test_after_an_emergency_one_line_and_staff_alerted(check, tmp_path):
+    for i, phrase in enumerate(SAID):
+        store = SQLiteStore(tmp_path / f"{i}.db")
+        conv = Conversation(e, store, require_enrolment=False)
+        run_to_outcome(conv, "a", PINK)
+        before = _assessments(store)
+        out = conv.handle(CH, "a", phrase)
+        check(f"{phrase!r}: one line, call 1122", _texts(out), [LINE])
+        check(f"{phrase!r}: staff alerted", [a["kind"] for a in store.alerts()].count("cannot_attend"), 1)
+        check(
+            f"{phrase!r}: no fresh check",
+            (_assessments(store), store.get_conversation(CH, "a")["stage"]),
+            (before, "done"),
+        )
+        flagged = [c for c in admin.conversations(store, engine=e) if c["cannot_go_at"]]
+        check(f"{phrase!r}: first in the portal's Needs attention", len(flagged), 1)
 
-    for words in ("وہاں نہیں پہنچ سکتے", "ہم نہیں آ سکتے", "nahi pohanch sakte", "nahin aa sakti"):
-        check(f"understood: {words}", _cannot_attend(words), True)
-    check("a plain no is not", _cannot_attend("nahi"), False)
+
+def test_not_after_seen_today_or_home_care(check, tmp_path):
+    for colour, answers in (("yellow", YELLOW), ("green", {})):
+        store = SQLiteStore(tmp_path / f"{colour}.db")
+        conv = Conversation(e, store, require_enrolment=False)
+        run_to_outcome(conv, "a", answers)
+        out = conv.handle(CH, "a", "I can't get there")
+        check(f"{colour}: not the emergency line", LINE in _texts(out), False)
+        check(f"{colour}: no alert", "cannot_attend" in [a["kind"] for a in store.alerts()], False)
+        check(f"{colour}: not flagged", [c["cannot_go_at"] for c in admin.conversations(store, engine=e)], [None])

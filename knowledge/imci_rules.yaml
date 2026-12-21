@@ -298,65 +298,11 @@ harm_check:
   retry: "Please tap Yes or No."
   why: "{name} may have swallowed something harmful, or been hurt"
 
+# After an emergency result, a family that writes that it cannot get there (no button is offered):
+# one line, and staff are alerted to phone them. No care advice: what to do on the way depends on
+# the condition, and is left to the clinicians.
 cannot_attend:
-  offer: "Can't get to Shalamar? Tap below."
-  option: "I can't get there"
-  pink:
-    all:
-      - text: "Call 1122 for an ambulance to Shalamar emergency."
-        source: "IMNCI p.4 - Refer URGENTLY"
-      # By age: the booklet lists breastfeeding up to 2 years
-      # only (p.26, feeding recommendations); from 2 years, family foods and other fluids.
-      - text: "Until then, keep breastfeeding and giving fluids if your child can drink."
-        under_months: 24
-        source: "IMNCI p.28 - Increase fluid, for any sick child; p.26 - breastfeeding up to 2 years"
-      - text: "Until then, keep giving fluids if your child can drink."
-        from_months: 24
-        source: "IMNCI p.28 - Increase fluid, for any sick child; p.26 - from 2 years, no breastfeeding listed"
-    by_classification:
-      VERY_SEVERE_DISEASE:
-        - &low_sugar
-          text: "To keep their blood sugar up: if your child can breastfeed, breastfeed now. If they can't breastfeed but can swallow, give expressed breast milk or other milk from a cup, or sugar water (4 flat teaspoons of sugar in a 200 ml glass of clean water). If they can't swallow, give nothing by mouth."
-          under_months: 24
-          # The booklet's own conditions (p.17: able to breastfeed / able to swallow / not able to
-          # swallow). Said without them, "breastfeed now" was told to a child sent to emergency
-          # because they could not drink.
-          source: "IMNCI p.11 and p.17 - Treat the child to prevent low blood sugar"
-        - &low_sugar_older
-          text: "To keep their blood sugar up, only if your child can swallow: give a small cup of milk (30 to 50 ml), or if you have no milk, sugar water (4 flat teaspoons of sugar in a 200 ml glass of clean water). If they can't swallow, give nothing by mouth."
-          from_months: 24
-          source: "IMNCI p.17 - Prevent low blood sugar: if not breastfeeding but able to swallow, 30-50 ml of milk or sugar water; p.26 - from 2 years"
-        - text: "Keep your child warm."
-          source: "IMNCI p.4 - VERY SEVERE DISEASE, Keep the child warm"
-      VERY_SEVERE_FEBRILE_DISEASE:
-        - *low_sugar
-        - *low_sugar_older
-      SEVERE_DEHYDRATION:
-        - text: "If your child can drink, give sips of ORS often, also on the way."
-          source: "IMNCI p.19 - Plan C, frequent sips of ORS during the trip"
-      YOUNG_INFANT_OUT_OF_SCOPE:
-        - text: "Keep your baby warm: dressed with extra clothing including a hat and socks, wrapped in a soft dry cloth and covered with a blanket."
-          source: "IMNCI p.37 - Keep the young infant warm on the way to the hospital"
-        - text: "If your baby can breastfeed, breastfeed now."
-          source: "IMNCI p.17 - Treat the child to prevent low blood sugar"
-  # Most urgent first. The first line lists the booklet's
-  # "return immediately" signs for this child (return_advice), so nothing points "above".
-  yellow:
-    heading: "Your child still needs to be seen at Shalamar OPD today. Please bring them as soon as you can."
-    urgent: "Go to Shalamar emergency straight away, or call 1122, if your child {signs}. Shalamar (24/7): 042-111-205-205."
-    urgent_source: "IMNCI p.29 - When to return immediately"
-    all:
-      - text: "Only if your child is awake and can swallow: give extra fluids such as soup, rice water, yoghurt drinks or clean water, and keep feeding them. Never force a drink into a child who is very sleepy, choking or struggling to breathe: that is an emergency."
-        source: "IMNCI p.28 - Increase fluid; p.18 - Continue feeding"
-      - text: "Breastfeed more often and for longer at each feed. If your child takes other milk, give more of it."
-        under_months: 24
-        source: "IMNCI p.28 - Increase fluid; p.26 - breastfeeding up to 2 years"
-    by_classification:
-      SOME_DEHYDRATION: &diarrhoea_fluid
-        - text: "For the diarrhoea, give extra fluid after each loose stool, in small sips from a cup: 50 to 100 ml under 2 years, 100 to 200 ml from 2 years. If your child vomits, wait 10 minutes, then carry on more slowly. Keep going until the diarrhoea stops."
-          source: "IMNCI p.18 - Plan A, give extra fluid"
-      PERSISTENT_DIARRHOEA: *diarrhoea_fluid
-      DYSENTERY: *diarrhoea_fluid
+  pink: "If you can't get there, call 1122 for an ambulance."
 
 immunisation:
   # Visit ages follow the booklet (IMNCI p.11); vaccine names follow the newer national schedule:
@@ -392,7 +338,7 @@ home_care:
         - "Keep giving extra fluid until the diarrhoea stops, and keep feeding your child."
     COUGH_OR_COLD:
       source: "IMNCI p.15 - soothe the throat with a safe remedy (breast milk for a breastfed infant)"
-      # By age, as cannot_attend: the booklet lists breastfeeding up to 2 years (p.26). Its only
+      # By age: the booklet lists breastfeeding up to 2 years (p.26). Its only
       # safe remedy is breast milk (p.15, the rest left blank for local use), so from 2 years
       # there is no step.
       steps:
@@ -457,19 +403,17 @@ language:
   # under way (conversation._wants_language). Always rendered in the language just chosen, so
   # {language} is that language's own word for itself.
   switched: "We will carry on in {language}."
+  # Said with the question as an Urdu voice note (media/audio/ur-female/voice.language.ogg), for
+  # a parent who cannot read the question. Only the Urdu is spoken.
+  spoken: "Tap English or Urdu to choose the language."
 
-# The questions read aloud, as WhatsApp voice notes, for a parent who cannot read
-# (media/README.md). Asked once, straight after the language, and only where
-# there are recordings in that language - so an English family is not offered what we cannot
-# send. A parent can change their mind at any time by writing "voice off" or "voice on", which
-# is why the question says so: WhatsApp has no settings screen for them to find.
+# The questions read aloud, as voice notes, for a parent who cannot read
+# (media/README.md). On from the start for every family whose language has recordings,
+# so a parent who cannot read is never asked to read a question about it. Said once, right after
+# the language is chosen (`on_by_default`, itself read aloud). A parent can change their mind at
+# any time by writing "voice off" or "voice on": WhatsApp has no settings screen to find.
 read_aloud:
-  question: "Would you like the questions read out loud as well, as voice notes?"
-  explain: "You can stop them at any time by writing: voice off"
-  options:
-    - {id: "yes", label: "Yes, read them out", words: ["yes", "haan", "ji", "1"]}
-    - {id: "no", label: "No, text only", words: ["no", "nahi", "2"]}
-  retry: "Please tap Yes or No."
+  on_by_default: "Questions will also come as voice notes. To stop them, write: voice off"
   turned_on: "The questions will be read out loud too. Write \"voice off\" to stop them."
   turned_off: "The questions will not be read out loud. Write \"voice on\" if you would like them."
 

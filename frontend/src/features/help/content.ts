@@ -156,7 +156,7 @@ export const STAGES: Stage[] = [
         steps: [
           'The bell shows alerts: an emergency result, a family who cannot get to hospital, a check-in that is worse, a family that went quiet.',
           'Emergency words (for example “not breathing”, “fitting now”) always get the emergency message, at any time.',
-          'A “not sure” answer to a danger sign is treated as an emergency, in a check and in a check-in.',
+          'A “not sure” answer to a danger sign is treated as an emergency, in a check and in a check-in. In a check, so is “not sure” about any other sign where a “yes” would be an emergency.',
         ],
         tip: 'If in doubt, phone the family on Shalamar’s line: 042-111 205 205.',
       },

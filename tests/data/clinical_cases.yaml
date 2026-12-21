@@ -678,6 +678,4 @@ cases:
       parent
     colour: pink
     advice: 'Stridor in a calm child: refer URGENTLY. Not confirmed here.'
-  expect: yellow
-  awaiting: A sign the parent is not sure about counts as possible, but goes no higher than seen today (a danger
-    sign still means emergency). Please confirm (question 4).
+  expect: pink

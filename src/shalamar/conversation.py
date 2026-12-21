@@ -44,7 +44,6 @@ from shalamar.answers import (
     _PICTURE_WORDS,
     _SWITCH_WORDS,
     AMBIGUOUS_AGE,
-    CANNOT_ATTEND,
     OUT_OF_RANGE,  # noqa: F401
     RESUME_OPTIONS,
     _asked_source,
@@ -90,7 +89,6 @@ from shalamar.results import (  # noqa: F401
     _join,
     _tier_word,
     _vaccines_due,
-    cannot_attend_text,
     format_result,
     home_care,
     not_covered,
@@ -192,9 +190,12 @@ class Conversation:
         return chosen(sender_id) if chosen else None
 
     def _reads_aloud(self, sender_id: str) -> bool:
-        """Whether this family asked for the questions as voice notes, and we have them."""
+        """Whether this family gets the questions as voice notes: on unless they wrote "voice
+        off" (no choice recorded means on), and only in a language we have recordings for."""
         asked = getattr(self.store, "family_read_aloud", None)
-        return bool(asked and asked(sender_id)) and voice.spoken(self._language_of(sender_id))
+        if asked is None:
+            return False
+        return asked(sender_id) is not False and voice.spoken(self._language_of(sender_id))
 
     def _handle_message(self, channel: str, sender_id: str, text: str) -> list[Reply]:
         """Answer one message, and keep both sides of the exchange.
@@ -576,7 +577,9 @@ class Conversation:
         if stage == "language":
             return self._language_answer(channel, sender_id, state, text)
         if stage == "read_aloud":
-            return self._read_aloud_answer(channel, sender_id, state, text)
+            # The voice-note question is no longer asked (voice notes are on by default); a
+            # conversation left waiting on it goes straight on.
+            return self._after_language(channel, sender_id, state.get("child_id"))
         if stage == "immunisation":
             return self._immunisation_answer(channel, sender_id, state, text)
         if stage == "checkin":
@@ -620,10 +623,12 @@ class Conversation:
 
     def _finished(self, channel, sender_id, state, text) -> list[Reply]:
         """A message once the assessment is over."""
-        # A family sent in that says it cannot come is still owed an answer,
-        # and starting a fresh assessment at them would be the worst one.
-        if _cannot_attend(text):
-            return self._cannot_attend(channel, sender_id, state)
+        # Sent to emergency and saying they cannot get there: one line (call 1122) and staff
+        # alerted to phone them. Never a fresh assessment, and no care advice.
+        aid = state.get("assessment_id")
+        outcome = self.store.outcome_before(aid) if aid and hasattr(self.store, "outcome_before") else None
+        if outcome == "pink" and _cannot_attend(text):
+            return self._cannot_attend(channel, sender_id, state, aid)
         # A message after a finished assessment starts a fresh one - unless
         # it is just an acknowledgement. "ok" is how a person closes a
         # conversation, not how they ask for another assessment.
@@ -632,6 +637,26 @@ class Conversation:
             name = child.label if child else "your child"
             return [Reply("note", self.engine.rules["conversation"]["closing"].format(name=name))]
         return self._begin(channel, sender_id)
+
+    def _cannot_attend(self, channel, sender_id, state, aid) -> list[Reply]:
+        """An emergency family that says it cannot get there: told to call 1122, staff alerted."""
+        self._alert(
+            "cannot_attend",
+            "Sent to emergency, family can't get there: phone them",
+            channel,
+            sender_id,
+            state,
+            level="bad",
+            key=f"cannot_attend:{aid}",
+        )
+        self.store.audit(
+            "cannot_attend",
+            channel=channel,
+            sender_id=sender_id,
+            child_id=state.get("child_id"),
+            detail=f"{aid} pink",
+        )
+        return [Reply("note", self.engine.rules["cannot_attend"]["pink"])]
 
     def _long_gap(self, state: dict) -> bool:
         """Long enough since the last message to be worth asking about.
@@ -723,7 +748,7 @@ class Conversation:
         result = SimpleNamespace(
             colour="pink", action=self.engine.tiers["pink"]["action"], escalated=False, findings=[]
         )
-        self.store.complete_assessment(aid, result)
+        self.store.complete_assessment(aid, result, self.engine.version)
 
     def _name_now(self, channel: str, sender_id: str) -> str | None:
         """The child this conversation is about, if one has been picked yet."""
@@ -969,16 +994,14 @@ class Conversation:
     def _consented(record) -> bool:
         return bool(record) and record.get("consent") == "agreed"
 
-    def _ask_consent(self, channel, sender_id, *, then_read_aloud: bool = False) -> list[Reply]:
+    def _ask_consent(self, channel, sender_id) -> list[Reply]:
         """The consent, short and in the family's own language: the language is asked first
         (the consent in English and Urdu together was too much to read)."""
         self.store.clear_conversation(channel, sender_id)
         if self._needs_language(sender_id):
             return [self._ask_language(channel, sender_id)]
         block = self.engine.rules["consent"]
-        # Just after choosing the language: the read-aloud question comes after agreeing.
-        after = {"read_aloud": True} if then_read_aloud else None
-        self.store.save_conversation(channel, sender_id, stage="consent", pending_change=after)
+        self.store.save_conversation(channel, sender_id, stage="consent")
         options = [
             urdu.button({"id": "agree", "label": block["agree"]}, _LANGUAGE.get()),
             urdu.button({"id": "decline", "label": block["decline"]}, _LANGUAGE.get()),
@@ -1003,12 +1026,6 @@ class Conversation:
             self.store.audit("consent_given", channel=channel, sender_id=sender_id)
             # The thanks says what the chatbot is, so the usual opening line is not repeated.
             thanks = Reply("note", block["thanks"])
-            language = self._language_of(sender_id)
-            # Asked whenever they have not chosen yet: also after a "no" to the consent and a
-            # later "yes", or a language typed at the consent (found on a phone test).
-            asked_next = (state.get("pending_change") or {}).get("read_aloud")
-            if language and self._needs_read_aloud(sender_id, language) and (asked_next or channel != "app"):
-                return [thanks, self._ask_read_aloud(channel, sender_id)]
             return [thanks, *self._begin(channel, sender_id)]
         if t in (
             "2",
@@ -1097,7 +1114,12 @@ class Conversation:
         in_urdu = urdu.say(question, "ur")
         if in_urdu != question:
             question = f"{question}\n{in_urdu}"
-        return Reply("choice", f"{question}\n\n{block['explain']}", {"options": options})
+        data: dict = {"options": options}
+        # Read aloud in Urdu with it, for a parent who cannot read the question: asked before
+        # any choice, so whatever the voice-note setting.
+        if sound := voice.recording("voice.language", "ur"):
+            data["audio"] = sound
+        return Reply("choice", f"{question}\n\n{block['explain']}", data)
 
     def _language_answer(self, channel: str, sender_id: str, state: dict, text: str) -> list[Reply]:
         """Kept, and used from the next message on: the questions and buttons in Urdu for a
@@ -1116,11 +1138,17 @@ class Conversation:
         replies = []
         if picked.get("developing"):
             replies.append(Reply("note", block["under_development"].format(language=picked["name"])))
+        # Voice notes are on from here for a language with recordings: said once, itself read aloud.
+        reads = self._reads_aloud(sender_id)
+        _READ_ALOUD.set(reads)
+        if reads:
+            said: dict = {}
+            if sound := voice.recording("voice.on", picked["id"]):
+                said["audio"] = sound
+            replies.append(Reply("note", self.engine.rules["read_aloud"]["on_by_default"], said))
         child_id = state.get("child_id")
         if self.require_enrolment and not self._consented(self.store.enrolment(sender_id)):
-            return replies + self._ask_consent(channel, sender_id, then_read_aloud=True)
-        if self._needs_read_aloud(sender_id, picked["id"]):
-            return [*replies, self._ask_read_aloud(channel, sender_id, child_id)]
+            return replies + self._ask_consent(channel, sender_id)
         return replies + self._after_language(channel, sender_id, child_id)
 
     def _after_language(self, channel: str, sender_id: str, child_id: str | None) -> list[Reply]:
@@ -1129,44 +1157,6 @@ class Conversation:
             self.store.clear_conversation(channel, sender_id)
             return self._start_for(channel, sender_id, child_id)
         return self._begin(channel, sender_id)
-
-    # ------------------------------------------------------------------
-    # The questions read aloud, asked once: right after the language
-    # ------------------------------------------------------------------
-    def _needs_read_aloud(self, sender_id: str, language: str) -> bool:
-        """Only a family whose language we have recordings for, and only once. A family that
-        said no is not asked again - they can write "voice on" whenever they want."""
-        asked = getattr(self.store, "family_read_aloud", None)
-        return asked is not None and voice.spoken(language) and asked(sender_id) is None
-
-    def _ask_read_aloud(self, channel: str, sender_id: str, child_id: str | None = None) -> Reply:
-        block = self.engine.rules["read_aloud"]
-        self.store.save_conversation(channel, sender_id, stage="read_aloud", child_id=child_id)
-        options = [urdu.button({"id": o["id"], "label": o["label"]}, _LANGUAGE.get()) for o in block["options"]]
-        return Reply("choice", f"{block['question']}\n\n{block['explain']}", {"options": options})
-
-    def _read_aloud_answer(self, channel: str, sender_id: str, state: dict, text: str) -> list[Reply]:
-        block = self.engine.rules["read_aloud"]
-        t = _tidy(text)
-        picked = next(
-            (o for o in block["options"] if t in (o["id"], _tidy(o["label"]), *[_tidy(w) for w in o["words"]])),
-            None,
-        )
-        if picked is None:
-            # A yes or no in any of the three ways a parent writes one ("haan", "نہیں", "1").
-            said, understood = parse_answer({"type": "bool", "polarity": "yes"}, text)
-            if not understood or said is None:
-                return [
-                    Reply("note", block["retry"]),
-                    self._ask_read_aloud(channel, sender_id, state.get("child_id")),
-                ]
-            picked = {"id": "yes" if said else "no"}
-        wanted = picked["id"] == "yes"
-        self.store.set_family_read_aloud(sender_id, wanted)
-        self.store.audit("read_aloud_chosen", channel=channel, sender_id=sender_id, detail=picked["id"])
-        _READ_ALOUD.set(wanted and voice.spoken(_LANGUAGE.get()))
-        note = Reply("note", block["turned_on" if wanted else "turned_off"])
-        return [note, *self._after_language(channel, sender_id, state.get("child_id"))]
 
     def _switch_language(self, channel: str, sender_id: str, language: str) -> list[Reply]:
         """ "urdu" / "english", at any point, like the voice words.
@@ -1885,11 +1875,9 @@ class Conversation:
         # diarrhoea before being told to go. Certainty on one finding is
         # what settles it; unrelated unknowns are irrelevant once it holds.
         settled = any(f.colour == "pink" and f.certain for f in interim.findings)
-        # "Not sure" on a danger sign is an emergency too, and is told at once rather than after
-        # the remaining questions.
-        settled = settled or (
-            interim.colour == "pink" and any(sign in facts and facts[sign] is None for sign in self._danger_signs())
-        )
+        # "Not sure" on a sign that would make this an emergency is one too, and is told at once
+        # rather than after the remaining questions.
+        settled = settled or self.engine.unsure_emergency(facts)
         if not settled:
             step = next(needed_questions(self.engine, facts), None)
             if step is not None:
@@ -1918,7 +1906,7 @@ class Conversation:
             if pre:
                 return pre
         before = self.store.outcome_before(aid) if hasattr(self.store, "outcome_before") else None
-        self.store.complete_assessment(aid, result)
+        self.store.complete_assessment(aid, result, self.engine.version)
         if result.colour == "pink":
             self._alert("emergency", "Emergency result", channel, sender_id, state, level="bad", key=f"emergency:{aid}")
         self.store.save_conversation(channel, sender_id, stage="done", pending=None)
@@ -1972,9 +1960,6 @@ class Conversation:
             follow["lines"][0] = f"{(scheduled.text or '').strip()} {follow['lines'][0]}"
             scheduled = None
         replies.append(Reply("result", data=data))
-        offer = self._cannot_attend_offer(result.colour)
-        if offer:
-            replies.append(offer)
         if scheduled:
             replies.append(scheduled)
         if result.colour != "pink":
@@ -2282,9 +2267,6 @@ class Conversation:
         )
 
     def _immunisation_answer(self, channel, sender_id, state, text) -> list[Reply]:
-        # The "can't get there" button sits just above this question.
-        if _cannot_attend(text):
-            return self._cannot_attend(channel, sender_id, state)
         # Asked just before the result: whatever the reply, the result comes next (what the
         # answer means is said with the result). Never holds the result back.
         answer = _yes_no(text)
@@ -2303,50 +2285,6 @@ class Conversation:
             )
         self.store.save_conversation(channel, sender_id, stage="asking", pending=None)
         return self._next(channel, sender_id)
-
-    def _cannot_attend_offer(self, colour: str) -> Reply | None:
-        """A way to say "we cannot come", after an outcome that sends them in.
-
-        Offered rather than waited for: a family that cannot come is the
-        family least likely to say so unprompted, and the most likely simply
-        to stop replying.
-        """
-        block = self.engine.rules.get("cannot_attend", {})
-        if colour not in ("pink", "yellow") or colour not in block:
-            return None
-        return Reply("question", block["offer"], {"options": [{"id": CANNOT_ATTEND, "label": block["option"]}]})
-
-    def _cannot_attend(self, channel, sender_id, state) -> list[Reply]:
-        """What the guideline says a caregiver can do until they get there.
-
-        Worked out again from the stored answers rather than remembered, so
-        it can never disagree with the outcome the family was given.
-        """
-        aid = state.get("assessment_id")
-        if not aid:
-            return self._begin(channel, sender_id)
-        result = self.engine.classify(self._facts(aid), self.store.sources(aid))
-        text = cannot_attend_text(result, self.engine, self._facts(aid))
-        if not text:
-            return self._begin(channel, sender_id)
-        if result.colour == "pink":
-            self._alert(
-                "cannot_attend",
-                "Sent to emergency, family can't get there: phone them",
-                channel,
-                sender_id,
-                state,
-                level="bad",
-                key=f"cannot_attend:{aid}",
-            )
-        self.store.audit(
-            "cannot_attend",
-            channel=channel,
-            sender_id=sender_id,
-            child_id=state.get("child_id"),
-            detail=f"{aid} {result.colour}",
-        )
-        return [Reply("advice", text)]
 
     def _ask(self, sign_id: str, module_id: str | None) -> list[Reply]:
         """`module_id` is passed only the first time a section is entered,

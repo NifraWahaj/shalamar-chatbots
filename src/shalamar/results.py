@@ -1,8 +1,7 @@
 """
 The outcome as the family sees it: the result message in the agreed order
 (format_result, personal_result), why it came out that way in plain words
-(why_signs), the booklet's home-care and return advice, and what a family that
-cannot get there can do until they are seen (cannot_attend_text).
+(why_signs), and the booklet's home-care and return advice.
 
 Pulled out of conversation.py; it re-exports these names.
 """
@@ -20,48 +19,6 @@ def _day(when: datetime) -> str:
     """A stored moment as a family reads it: its date in Pakistan time ("25 Oct 2025")."""
     when = clock.local(when)
     return f"{when.day} {when:%b %Y}"
-
-
-def cannot_attend_text(result, engine, facts=None) -> str | None:
-    """The guideline's caregiver steps for this outcome, as one message.
-
-    Most urgent first: when to go to emergency straight away (the booklet's
-    "return immediately" signs for this child), then the tier's lines (a line
-    for younger children only when the child is that young), then any the
-    booklet attaches to a classification found at that tier, then any closing
-    line. A line shared by two findings is said once.
-    """
-    block = engine.rules.get("cannot_attend", {}).get(result.colour)
-    if not block:
-        return None
-    lines = []
-    if block.get("urgent"):
-        signs = (return_advice(result, engine).get("advice") or {}).get("signs", [])
-        if signs:
-            joined = signs[0] if len(signs) == 1 else ", ".join(signs[:-1]) + " or " + signs[-1]
-            lines.append(block["urgent"].format(signs=joined))
-    age = (facts or {}).get("age_months")
-
-    def fits(item) -> bool:
-        """A line for younger (`under_months`) or older (`from_months`) children only. With
-        no age on record the younger child's line is said, as before."""
-        if age is None:
-            return item.get("from_months") is None
-        return (item.get("under_months") is None or age < item["under_months"]) and (
-            item.get("from_months") is None or age >= item["from_months"]
-        )
-
-    lines += [item["text"] for item in block.get("all", []) if fits(item)]
-    extra = block.get("by_classification", {})
-    for finding in result.findings:
-        if finding.colour != result.colour:
-            continue
-        for item in extra.get(finding.name, []):
-            if fits(item) and item["text"] not in lines:
-                lines.append(item["text"])
-    lines += [item["text"] for item in block.get("closing", [])]
-    head = [block["heading"], ""] if block.get("heading") else []
-    return "\n".join([*head, *(f"- {line}" for line in lines)])
 
 
 def _vaccines_due(block: dict, age_months) -> list[dict]:
@@ -206,8 +163,8 @@ def home_care(result, engine=None, facts=None, *, any_outcome: bool = True) -> d
             continue
         age = (facts or {}).get("age_months")
         for step in entry["steps"]:
-            # A step for younger (`under_months`) or older (`from_months`) children only, as in
-            # cannot_attend; with no age on record the younger child's step is given.
+            # A step for younger (`under_months`) or older (`from_months`) children only; with
+            # no age on record the younger child's step is given.
             if isinstance(step, dict):
                 young, old = step.get("under_months"), step.get("from_months")
                 if age is None:

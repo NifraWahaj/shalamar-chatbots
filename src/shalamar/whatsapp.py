@@ -528,6 +528,10 @@ def as_messages(replies, token: str = "") -> list[dict]:
         elif reply.kind == "understood":
             continue  # internal detail; the next question carries the thread
         elif reply.text:
+            if reply.data.get("audio"):
+                # A note read aloud (voice notes on): its voice note goes just before its words.
+                flush()
+                _aid(out, reply)
             buffer.append(reply.text)
 
     flush()

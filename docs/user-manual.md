@@ -25,10 +25,11 @@ a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
 - The four danger signs are asked of every child, then the questions for each symptom the child
   has (cough, diarrhoea, fever, ear), then nutrition and anaemia.
 - The most urgent finding wins.
-- **Safety rules:** any danger sign, or "not sure" about one, gives Emergency at once. Emergency
-  words in any message ("not breathing", "fitting"), an injury, burn, bite or poisoning, a baby
-  under 2 months, and "something else worrying you" also go to Emergency. "Not sure" on any other
-  sign counts as possibly present.
+- **Safety rules:** any danger sign, or "not sure" about one, gives Emergency at once. "Not
+  sure" on any other sign also gives Emergency if a "yes" would (for example, a stiff neck); where
+  there is a picture or video, the question is asked once more with it first. Emergency words in any
+  message ("not breathing", "fitting"), an injury, burn, bite or poisoning, a baby under 2 months,
+  and "something else worrying you" also go to Emergency.
 
 ### Where it differs from the booklet
 

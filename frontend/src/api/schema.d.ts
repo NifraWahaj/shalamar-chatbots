@@ -1579,8 +1579,16 @@ export interface components {
              * @description Shown on the case, so a move is never silent.
              */
             moves: components["schemas"]["CaseMove"][];
-            /** Outcome */
+            /**
+             * Outcome
+             * @description What the family was told (finished), or the outcome so far.
+             */
             outcome: string;
+            /**
+             * Rules Version
+             * @description The rulebook the outcome was decided under.
+             */
+            rules_version: string | null;
             /**
              * Siblings
              * @description The other children this check could belong to.
@@ -1635,10 +1643,18 @@ export interface components {
             child_id: string;
             /** Child Months */
             child_months: number | null;
-            /** Colour */
+            /**
+             * Colour
+             * @description What the family was told. Never changed afterwards.
+             */
             colour: ("pink" | "yellow" | "green") | null;
             /** Completed At */
             completed_at: string | null;
+            /**
+             * Differs Today
+             * @description What today's rules would give the same answers, only where it differs from `colour`.
+             */
+            differs_today: ("pink" | "yellow" | "green") | null;
             doctor: components["schemas"]["DoctorChat"] | null;
             /** Escalated */
             escalated: boolean;
@@ -1659,6 +1675,11 @@ export interface components {
             on_record: boolean;
             /** Relation */
             relation: string;
+            /**
+             * Rules Version
+             * @description The rulebook the outcome was decided under; null if before versions were kept.
+             */
+            rules_version: string | null;
             /**
              * Since Stop
              * @description Family messages since staff stopped the chatbot.

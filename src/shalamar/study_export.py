@@ -11,6 +11,7 @@ birth, address or free text from the family. What it keeps:
     channel, language, read_aloud   whatsapp or the web app; the family's language and voice notes
     finished, minutes          whether the check reached a result, and how long it took
     chatbot_result, findings   the colour the IMNCI rules gave, and the classifications behind it
+    rules_version              the rulebook that result was decided under (blank: before versions)
     doctor_result, doctor_findings
                                the doctor's own triage and what they found, entered on the case
                                (staff are asked not to write names there)
@@ -40,6 +41,7 @@ _FIXED = [
     "finished",
     "minutes",
     "chatbot_result",
+    "rules_version",
     "findings",
     "doctor_result",
     "doctor_findings",
@@ -80,7 +82,7 @@ def rows(db, sign_names: list[str]) -> list[dict]:
     out = []
     counts: dict[str, int] = {}
     for a in db.execute(
-        """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state,
+        """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state, a.rules_version,
                   h.sender_id
            FROM assessment a JOIN child c ON c.id = a.child_id
            LEFT JOIN household h ON h.id = c.household_id
@@ -114,6 +116,7 @@ def rows(db, sign_names: list[str]) -> list[dict]:
             "finished": "yes" if a["state"] == "complete" else "no",
             "minutes": _minutes(a["started_at"], a["completed_at"]),
             "chatbot_result": a["colour"] or "" if a["state"] == "complete" else "",
+            "rules_version": (a["rules_version"] or "") if a["state"] == "complete" else "",
             "findings": "; ".join(findings),
             "doctor_result": (review["colour"] or "") if review else "",
             "doctor_findings": (review["findings"] or "") if review else "",

@@ -52,7 +52,6 @@ FAMILY_BLOCKS = [
     "tiers",
     "return_advice",
     "not_covered",
-    "cannot_attend",
     "home_care",
     "consent",
     "supplements",
@@ -161,7 +160,6 @@ def test_every_button_label_fits_without_being_cut():
     labels = [
         RULES["consent"]["agree"],
         RULES["consent"]["decline"],
-        RULES["cannot_attend"]["option"],
         "Yes",
         "No",
         "Not sure",
@@ -176,7 +174,7 @@ def test_every_button_label_fits_without_being_cut():
     ]
     assert [label for label in labels if len(label) > 20] == []
     # And in Urdu: the label is put into Urdu after it is cut, so an Urdu label over 20 made
-    # Meta refuse the whole message (found in a phone test: no "I can't get there" button).
+    # Meta refuse the whole message (found in a phone test: a button went missing).
     urdu_labels = [urdu.say(label, "ur") for label in labels]
     assert [label for label in urdu_labels if len(label) > 20] == []
 

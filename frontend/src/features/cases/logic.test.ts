@@ -15,6 +15,14 @@ import {
 const ago = (h: number) => new Date(NOW - h * 3600 * 1000).toISOString();
 const none = { status: '', outcome: '', q: '' };
 
+describe('would differ today', () => {
+  it('lists only the cases whose answers today’s rules would give another colour', () => {
+    const f = { status: 'differs', outcome: '', q: '' };
+    expect(matches(summary('a', { differs_today: 'yellow' }), f, 'me', NOW)).toBe(true);
+    expect(matches(summary('b', { differs_today: null }), f, 'me', NOW)).toBe(false);
+  });
+});
+
 describe('needs attention', () => {
   it('a family who cannot get to the emergency comes first of all', () => {
     const c = summary('a', { colour: 'pink', cannot_go_at: ago(1) });

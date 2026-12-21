@@ -645,12 +645,13 @@
 
 - id: unknown_stridor_escalates
   description: Cough, breathing normal, but the mother is on a noisy street and cannot tell whether the child makes
-    a harsh sound breathing in. Stridor cannot be ruled out, so the bot must not say 'just a cold' - but not being
-    sure (outside the danger signs) means seen today, not emergency.
-  expect_colour: yellow
+    a harsh sound breathing in. Stridor cannot be ruled out, and stridor means emergency, so not being sure is an
+    emergency too.
+  expect_colour: pink
   expect: SEVERE_PNEUMONIA_OR_VERY_SEVERE_DISEASE
   expect_escalated: true
   facts:
+    stridor: null
     other_worry: false
     oedema_both_feet: false
     palms_pale: false
@@ -711,12 +712,13 @@
 
 - id: unknown_two_signs_escalates
   description: Sunken eyes present, and the mother cannot do the skin pinch. Now two signs are possible, so severe
-    dehydration cannot be ruled out. Contrast with the case above - this is the boundary of the safety rule. Not
-    being sure means seen today, not emergency.
-  expect_colour: yellow
+    dehydration cannot be ruled out. Contrast with the case above - this is the boundary of the safety rule. A
+    yes would be an emergency, so not being sure is one too.
+  expect_colour: pink
   expect: SEVERE_DEHYDRATION
   expect_escalated: true
   facts:
+    skin_pinch_very_slow: null
     other_worry: false
     oedema_both_feet: false
     palms_pale: false
@@ -818,6 +820,39 @@
     stiff_neck: false
     dengue_bleeding_nose_gums: true
     dengue_blood_stool_vomit: false
+    dengue_black_stool_vomit: false
+    dengue_skin_spots: false
+    dengue_tummy_pain: false
+    dengue_keeps_vomiting: false
+    fever_cause_limb: false
+    fever_cause_hot_swelling: false
+    fever_cause_skin: false
+    fever_cause_urine: false
+    fever_cause_lower_tummy: false
+    mouth_ulcers: false
+    measles_within_3_months: false
+    measles_rash: false
+    runny_nose: false
+    temperature_f: null
+
+- id: fever_dengue_blood_stool_vomit
+  description: 'Fever with blood in the stool or vomit: severe dengue (IMNCI p.7).'
+  expect_colour: pink
+  expect: SEVERE_DENGUE
+  facts:
+    other_worry: false
+    age_months: 30
+    unable_to_drink: false
+    vomits_everything: false
+    convulsions: false
+    lethargic_or_unconscious: false
+    oedema_both_feet: false
+    palms_pale: false
+    fever: true
+    fever_duration_days: 2
+    stiff_neck: false
+    dengue_bleeding_nose_gums: false
+    dengue_blood_stool_vomit: true
     dengue_black_stool_vomit: false
     dengue_skin_spots: false
     dengue_tummy_pain: false
@@ -1179,10 +1214,11 @@
     palms_very_pale: false
 
 - id: anaemia_unknown_severity
-  description: 'Palms pale, parent not sure how pale: severe anaemia cannot be ruled out, so seen today.'
-  expect_colour: yellow
+  description: 'Palms pale, parent not sure how pale: severe anaemia cannot be ruled out, so emergency.'
+  expect_colour: pink
   expect: SEVERE_ANAEMIA
   facts:
+    palms_very_pale: null
     other_worry: false
     age_months: 20
     unable_to_drink: false

@@ -1153,8 +1153,21 @@
             "type": "array"
           },
           "outcome": {
+            "description": "What the family was told (finished), or the outcome so far.",
             "title": "Outcome",
             "type": "string"
+          },
+          "rules_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rulebook the outcome was decided under.",
+            "title": "Rules Version"
           },
           "siblings": {
             "description": "The other children this check could belong to.",
@@ -1184,6 +1197,7 @@
           "state",
           "finished",
           "outcome",
+          "rules_version",
           "immunisation",
           "steps",
           "findings",
@@ -1300,6 +1314,7 @@
                 "type": "null"
               }
             ],
+            "description": "What the family was told. Never changed afterwards.",
             "title": "Colour"
           },
           "completed_at": {
@@ -1312,6 +1327,23 @@
               }
             ],
             "title": "Completed At"
+          },
+          "differs_today": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pink",
+                  "yellow",
+                  "green"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What today's rules would give the same answers, only where it differs from `colour`.",
+            "title": "Differs Today"
           },
           "doctor": {
             "anyOf": [
@@ -1363,6 +1395,18 @@
             "title": "Relation",
             "type": "string"
           },
+          "rules_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rulebook the outcome was decided under; null if before versions were kept.",
+            "title": "Rules Version"
+          },
           "since_stop": {
             "description": "Family messages since staff stopped the chatbot.",
             "title": "Since Stop",
@@ -1409,6 +1453,8 @@
           "mr",
           "state",
           "colour",
+          "rules_version",
+          "differs_today",
           "not_covered",
           "escalated",
           "whatsapp",

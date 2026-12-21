@@ -186,9 +186,35 @@ def _who(channel: str, sender: str) -> str:
     return "•••" + digits[-4:] if len(digits) >= 9 else ""
 
 
+def todays_colour(engine, store, assessment_id: str, stored: str | None) -> str | None:
+    """What today's rules would give a finished conversation's answers. Never shown as its
+    outcome: every staff page shows the colour the family was told (`assessment.colour`, stamped
+    with `rules_version`), which never changes. This is only for spotting a difference after a
+    rule change ("Would differ today"), so a doctor can decide whether to phone the family.
+
+    An emergency that came from outside the questions (emergency words, an injury: stored pink
+    with no findings) stays an emergency: the answers alone would not show it.
+    """
+    if engine is None:
+        return stored
+    if (
+        stored == "pink"
+        and not store.db.execute("SELECT 1 FROM finding WHERE assessment_id=? LIMIT 1", (assessment_id,)).fetchone()
+    ):
+        return "pink"
+    rows = store.db.execute(
+        "SELECT name, value, source FROM fact WHERE assessment_id=? ORDER BY recorded_at, rowid",
+        (assessment_id,),
+    ).fetchall()
+    facts = {r["name"]: json.loads(r["value"]) for r in rows}
+    sources = {r["name"]: r["source"] for r in rows}
+    return engine.classify(facts, sources).colour
+
+
 def conversations(store, limit: int = 200, engine=None) -> list[dict]:
     rows = store.db.execute(
         """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state, a.escalated,
+                  a.rules_version,
                   c.label, c.source AS child_source, c.emr_id,
                   h.id AS household_id,
                   h.channel, h.sender_id,
@@ -222,6 +248,11 @@ def conversations(store, limit: int = 200, engine=None) -> list[dict]:
         k: {"assignee_id": a["assignee_id"], "assignee_name": a["assignee_name"], "status": a["status"]}
         for k, a in (store.assignments().items() if hasattr(store, "assignments") else [])
     }
+    # What today's rules would say, only where it differs from what the family was told.
+    today = {
+        r["id"]: todays_colour(engine, store, r["id"], r["colour"]) if r["state"] == "complete" else r["colour"]
+        for r in rows
+    }
     return [
         {
             "id": r["id"],
@@ -230,6 +261,8 @@ def conversations(store, limit: int = 200, engine=None) -> list[dict]:
             "child_id": r["child_id"],
             "child_months": ages.get(r["child_id"]),
             "colour": r["colour"],
+            "rules_version": r["rules_version"],
+            "differs_today": today[r["id"]] if today[r["id"]] != r["colour"] else None,
             "state": r["state"],
             "escalated": bool(r["escalated"]),
             "child": r["label"],
@@ -374,6 +407,15 @@ def _first_page(source: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _as_told(story: dict, a, finished: bool) -> dict:
+    """The case page's headline is the outcome the family was told, like everything else on the
+    staff pages; the rest of the story is worked from the answers."""
+    told = a["colour"]
+    if finished and told in dt._TIER_PLAIN and story["headline"]["colour"] != told:
+        story["headline"].update(colour=told, text=dt._TIER_PLAIN[told])
+    return story
+
+
 def path(engine, store, assessment_id: str) -> dict | None:
     """What one conversation did: each question in the order it was
     answered, the answer, how it was obtained, the findings and outcome."""
@@ -443,9 +485,11 @@ def path(engine, store, assessment_id: str) -> dict | None:
         "state": a["state"],
         "steps": steps,
         "findings": findings,
-        "outcome": result.colour,
+        # What the family was told, as on the list; a check still under way: so far.
+        "outcome": a["colour"] if finished else result.colour,
+        "rules_version": a["rules_version"],
         "finished": finished,
-        "story": dt.story(engine, facts, sources, evidence, None, finished=finished),
+        "story": _as_told(dt.story(engine, facts, sources, evidence, None, finished=finished), a, finished),
         "immunisation": facts.get("immunisation_up_to_date", "not asked"),
         "chat": chat,
         "checkins": [

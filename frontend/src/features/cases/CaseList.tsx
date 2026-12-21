@@ -29,6 +29,7 @@ const TAG: Record<string, string> = {
   yellow: 'bg-[#fff6db] text-[#9a6b00]',
   green: 'bg-[#e8f5e9] text-[#2e7d32]',
 };
+const TODAY: Record<string, string> = { pink: 'Emergency', yellow: 'Seen today', green: 'Home care' };
 const STATUSES = [
   ['', 'Any status'],
   ['attention', 'Needs attention'],
@@ -37,6 +38,7 @@ const STATUSES = [
   ['stopped', 'Stopped'],
   ['mine', 'My cases'],
   ['unassigned', 'Not taken yet'],
+  ['differs', 'Would differ today'],
 ] as const;
 const OUTCOMES = [
   ['', 'Any outcome'],
@@ -122,6 +124,9 @@ export function CaseList({
 }: Props) {
   const me = useCurrentUser();
   const shown = cases.filter((c) => matches(c, o, me.id));
+  // "Would differ today" is for the doctors who would phone a family, and administrators.
+  const reviews = me.roles.some((r) => r === 'doctor' || r === 'system_admin');
+  const statuses = STATUSES.filter(([v]) => v !== 'differs' || reviews);
   const nFilters = Number(Boolean(o.status)) + Number(Boolean(o.outcome));
 
   const row = (c: CaseSummary, nested: boolean) => (
@@ -147,6 +152,9 @@ export function CaseList({
             {c.relation && `${c.relation} `}
             {c.who} · {when(c.last_at)} · {plural(c.answers, 'answer')}
             <Assignee c={c} />
+            {o.status === 'differs' && c.differs_today && (
+              <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
+            )}
           </>
         )}
       </small>
@@ -183,7 +191,7 @@ export function CaseList({
               <Simple
                 label="Status"
                 value={o.status}
-                options={STATUSES}
+                options={statuses}
                 onChange={(status) => onOptions({ status })}
               />
               <Simple
@@ -239,9 +247,10 @@ export function CaseList({
                 type="button"
                 aria-expanded={many ? open : undefined}
                 onClick={() => {
-                  // One conversation: open it. Several: expand, and open the latest.
+                  // Several conversations: expand too. Either way, open the one this row shows (its
+                  // dot and outcome), not simply the family's newest, which a filter may have hidden.
                   if (many) onToggleFamily(g.family);
-                  onSelect((g.all[0] ?? c).id);
+                  onSelect(c.id);
                 }}
                 className={cn(
                   'grid w-full grid-cols-[10px_1fr_auto] items-center gap-x-2 border-t px-3 py-2 text-left text-[13px] hover:bg-muted/60',
@@ -264,6 +273,9 @@ export function CaseList({
                 <span className="text-muted-foreground col-start-2 truncate text-xs">
                   {c.who}
                   <Assignee c={c} />
+                  {o.status === 'differs' && c.differs_today && (
+                    <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
+                  )}
                   {many && (
                     <span className="text-primary">
                       {' · '}+{g.all.length - 1} earlier{' '}
