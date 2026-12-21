@@ -1,0 +1,119 @@
+# The checks every change must pass before it reaches main: the same commands as `make check`
+# and `make e2e`. Runs on every push and pull request to main and integration.
+#
+# Each chatbot's tests run as their own job (the `bot` matrix below). A new chatbot adds one
+# entry there, with the folder its tests live in.
+name: check
+
+on:
+  push:
+    branches: [main, integration]
+  pull_request:
+    branches: [main, integration]
+
+jobs:
+  python-checks:
+    name: Python (lint, types, API contract)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install locked packages
+        run: uv sync --frozen
+
+      - name: Lint (ruff)
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+
+      - name: Types (mypy)
+        run: uv run --frozen mypy
+
+      - name: API contract is up to date
+        run: uv run --frozen tools/export_openapi.py --check
+
+  bot-tests:
+    name: Tests (${{ matrix.bot.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bot:
+          - { name: paediatrics, tests: tests }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install locked packages
+        run: uv sync --frozen
+
+      - name: Tests with coverage
+        run: uv run --frozen pytest ${{ matrix.bot.tests }} --cov --cov-report=term
+
+  frontend:
+    name: Staff pages (lint, types, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install packages
+        run: npm --prefix frontend ci
+
+      - name: Lint
+        run: |
+          npm --prefix frontend run --silent lint
+          npm --prefix frontend run --silent format:check
+
+      - name: Types
+        run: npm --prefix frontend run --silent typecheck
+
+      - name: Generated API types are up to date
+        run: npm --prefix frontend run --silent api:check
+
+      - name: Component tests
+        run: npm --prefix frontend run --silent test
+
+  browser:
+    name: Browser tests (staff pages in a real browser)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install packages and the browser
+        run: |
+          uv sync --frozen
+          npm --prefix frontend ci
+          cd frontend && npx playwright install --with-deps chromium
+
+      - name: Build the pages and run the browser tests
+        run: PYTHON=$PWD/.venv/bin/python npm --prefix frontend run e2e
+
+      - name: Keep the report when a test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report

@@ -208,7 +208,6 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         await close(page);
       }
     });
-
   });
 }
 
