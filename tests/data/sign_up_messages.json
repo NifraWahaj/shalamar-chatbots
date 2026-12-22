@@ -39,7 +39,7 @@
    ]
   ],
   [
-   "457097",
+   "161425",
    [
     [
      "interactive",
@@ -107,7 +107,7 @@
  ],
  "one child, Urdu": [
   [
-   "435129",
+   "846970",
    [
     [
      "interactive",
@@ -157,7 +157,7 @@
  ],
  "two codes at once": [
   [
-   "901429 960177",
+   "729759 512517",
    [
     [
      "interactive",
@@ -198,7 +198,7 @@
  ],
  "one right one wrong": [
   [
-   "501698 000000",
+   "763431 000000",
    [
     [
      "interactive",
@@ -261,7 +261,7 @@
    [
     [
      "text",
-     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help."
+     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -270,7 +270,7 @@
    [
     [
      "text",
-     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help."
+     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -284,7 +284,7 @@
    ]
   ],
   [
-   "261222",
+   "723939",
    [
     [
      "text",
@@ -326,7 +326,7 @@
  ],
  "emergency after code, before language": [
   [
-   "419438",
+   "619220",
    [
     [
      "interactive",
@@ -353,7 +353,7 @@
  ],
  "emergency at consent": [
   [
-   "664139",
+   "879233",
    [
     [
      "interactive",
@@ -393,7 +393,7 @@
  ],
  "decline then change mind": [
   [
-   "627871",
+   "804987",
    [
     [
      "interactive",
@@ -456,7 +456,7 @@
  ],
  "language retry and switch at consent": [
   [
-   "332024",
+   "290829",
    [
     [
      "interactive",
@@ -523,7 +523,7 @@
  ],
  "second child's code later": [
   [
-   "100883",
+   "353911",
    [
     [
      "interactive",
@@ -589,7 +589,7 @@
    ]
   ],
   [
-   "703279",
+   "224357",
    [
     [
      "interactive",
@@ -613,7 +613,7 @@
  ],
  "taps at language and consent": [
   [
-   "987781",
+   "386676",
    [
     [
      "interactive",
@@ -654,7 +654,7 @@
  ],
  "paused during sign-up": [
   [
-   "183079",
+   "762330",
    [
     [
      "interactive",
@@ -699,7 +699,7 @@
    ]
   ],
   [
-   "110949",
+   "909309",
    [
     [
      "text",
@@ -710,7 +710,7 @@
  ],
  "switched off, then an emergency": [
   [
-   "513324",
+   "576329",
    [
     [
      "interactive",
@@ -791,7 +791,7 @@
  ],
  "voice notes during sign-up": [
   [
-   "497453",
+   "442535",
    [
     [
      "interactive",

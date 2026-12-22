@@ -194,6 +194,9 @@ class SignUp:
                 ):
                     return first
                 return got
+            # A single code that is no one's: _codes has counted it already, so only the lock is
+            # looked at again (this try may have been the last).
+            return self._locked(channel, number) or [Reply("question", acc.WRONG_CODE)]
         # Only a code lets a number in. Before a language is chosen, so in English and Urdu together.
         if acc.looks_like_code(text):
             if locked := self._locked(channel, number):

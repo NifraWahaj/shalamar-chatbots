@@ -164,3 +164,33 @@ def test_a_family_who_mistypes_twice_is_not_punished(check, tmp_path):
     out = words(conv.handle(CH, phone, ali))
     check("the right code still works after two mistakes", "Too many tries" in out, False)
     check("and the count starts over", store.family_signin(phone)["failures"], 0)
+
+
+def test_a_wrong_code_counts_once_before_the_first_code(check, tmp_path):
+    """Before a number had sent its first right code, one wrong code was counted twice, so it was
+    stopped after three tries instead of five."""
+    phone = "923000009103"
+    store, conv, (ali, _sara) = family(tmp_path, phone)
+    wrong = "000000" if ali != "000000" else "000001"
+
+    for n in range(1, 5):
+        out = words(conv.handle(CH, phone, wrong))
+        check(f"wrong code {n}: told it is wrong", "Too many tries" in out, False)
+        check(f"wrong code {n}: counted once", store.family_signin(phone)["failures"], n)
+    out = words(conv.handle(CH, phone, wrong))
+    check("the fifth stops the number", "Too many tries" in out, True)
+    out = words(conv.handle(CH, phone, ali))
+    check("and the right code is not looked at after it", "Too many tries" in out, True)
+
+
+def test_four_wrong_codes_then_the_right_one_before_the_first_code(check, tmp_path):
+    phone = "923000009104"
+    store, conv, (ali, _sara) = family(tmp_path, phone)
+    wrong = "000000" if ali != "000000" else "000001"
+    for _ in range(4):
+        conv.handle(CH, phone, wrong)
+    out = words(conv.handle(CH, phone, ali))
+    check("still let in", "Too many tries" in out, False)
+    kid = store.children(store.household_for("phone", phone))[0]
+    check("the child is usable", store.child_usable(kid.id), True)
+    check("and the count starts over", store.family_signin(phone)["failures"], 0)
