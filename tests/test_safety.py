@@ -50,7 +50,8 @@ def _states():
         return f"9230077{next(n):05d}"
 
     states = {}
-    states["not registered"] = phone()
+    # A number nobody registered is not here: it gets only the register reply, even for an
+    # emergency (Nifra, 22 Dec 2026; tests/features/test_unregistered_not_kept.py).
     p = phone()
     _family(store, p, code=True, consent=None)
     states["waiting for the code"] = p
@@ -93,6 +94,13 @@ CONV, STATES = _states()
 def test_emergency_is_answered_in_every_state(state, message):
     replies = CONV.handle(CH, STATES[state], message)
     assert any(r.kind == "result" and r.data.get("emergency") for r in replies), f"{state}: {replies}"
+
+
+@pytest.mark.parametrize("message", ["my child is not breathing", "she is having a fit", "EMERGENCY"])
+def test_an_unregistered_number_gets_only_the_register_reply(message):
+    replies = CONV.handle(CH, "923009999999", message)
+    assert not any(r.kind == "result" for r in replies), replies
+    assert "registered" in " ".join(r.text or "" for r in replies), replies
 
 
 def _rank(colour):

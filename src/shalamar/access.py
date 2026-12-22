@@ -12,9 +12,11 @@ The states a number can be in:
   active         verified
   disabled       enrolled but switched off by Shalamar
 
-One deliberate exception: an emergency is answered whatever the state. A
-caregiver saying the child is not breathing is not told they are not
-enrolled. That check runs before this one.
+A registered number (waiting for its code, active or switched off) that writes an
+emergency gets the emergency reply whatever its state: a caregiver saying the child is
+not breathing is not told to send a code. That check runs before this one. A number
+nobody registered gets only the "please register" reply, even for an emergency
+(Nifra, 22 Dec 2026).
 """
 
 from __future__ import annotations

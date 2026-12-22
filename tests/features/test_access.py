@@ -62,13 +62,15 @@ def test_access(check, tmp_path):
     denied = texts(conv.handle("whatsapp", PHONE, "my baby has a fever"))
     check("unregistered number is turned away", "only to shalamar patients" in denied, True)
 
+    # Nifra, 22 Dec 2026: a number nobody registered gets only the register reply, even for an
+    # emergency. Registered numbers keep the emergency reply in every state (tests/test_safety.py).
     emergency = conv.handle("whatsapp", PHONE, "not breathing")
-    check("EMERGENCY answered despite no enrolment", any(x.kind == "result" for x in emergency), True)
-
+    check("an emergency from an unregistered number is not answered", any(x.kind == "result" for x in emergency), False)
+    check("it gets the register reply instead", "only to shalamar patients" in texts(emergency), True)
     check(
-        "typing EMERGENCY at any point gets the emergency reply",
+        "typing EMERGENCY gets the register reply too",
         any(x.kind == "result" for x in conv.handle("whatsapp", PHONE, "EMERGENCY!")),
-        True,
+        False,
     )
     check(
         "'is this an emergency?' is not treated as one",

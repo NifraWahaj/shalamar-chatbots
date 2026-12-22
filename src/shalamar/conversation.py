@@ -140,6 +140,8 @@ def _checkin_id(pending: str | None) -> str:
 # The consent in Urdu, typed or tapped (its button is "I agree / متفق ہوں" before the language is asked).
 _AGREE_UR = "متفق ہوں"
 # A photo, voice note or document in the middle of a check (Conversation.unreadable).
+# Kept in place of what an unregistered number wrote: only that it wrote, and when.
+NOT_KEPT = "(message not kept: this number is not registered)"
 UNREADABLE_MID_CHECK = (
     "I can only read written messages, not photos, voice notes or documents. Please answer this question:"
 )
@@ -312,7 +314,9 @@ class Conversation:
         emergency / 1122 line) under it the first time only in a check: a parent who sends three
         voice notes is told once, not three times."""
         note = f"({what})"
-        if self.paused_all() or self.stopped(channel, sender_id):
+        if self.paused_all() or self.stopped(channel, sender_id) or self._unregistered(sender_id):
+            # An unregistered number gets the same "please register" reply as for a written
+            # message, without the 1122 line (Nifra, 22 Dec 2026).
             return self.handle(channel, sender_id, note)
         before = self.store.get_conversation(channel, sender_id)
         if urgent:
@@ -429,11 +433,18 @@ class Conversation:
             return None
         return held(self.store.household_for(channel, sender_id))
 
+    def _unregistered(self, sender_id: str) -> bool:
+        """A number nobody has registered: what it writes is not kept (only that it wrote, and
+        when), since it has not agreed to anything."""
+        return self.require_enrolment and acc.state_of(self.store.enrolment(sender_id)) == acc.UNKNOWN
+
     def _log(self, channel, sender_id, text, replies, pending=None) -> None:
         urdu.for_family(self.store, sender_id, replies)  # recorded as the family saw it
         log = getattr(self.store, "log_message", None)
         if log is None:
             return
+        if text is not None and self._unregistered(sender_id):
+            text = NOT_KEPT
         state = self.store.get_conversation(channel, sender_id)
         aid = state.get("assessment_id") if state else None
         if text is not None:
@@ -452,6 +463,10 @@ class Conversation:
     def _emergency_typed(self, channel: str, sender_id: str, text: str, *, close: bool = True) -> list[Reply] | None:
         """An emergency typed in the chat ("not breathing"): the emergency reply, and staff are
         alerted - on every route, paused and stopped included. None if it is not one."""
+        if self._unregistered(sender_id):
+            # A number nobody registered gets only the "please register" reply, even for an
+            # emergency, and raises no staff alert (Nifra, 22 Dec 2026).
+            return None
         emergency = self._emergency(text, channel, sender_id)
         if not emergency:
             return None
@@ -485,17 +500,18 @@ class Conversation:
     def _handle(self, channel: str, sender_id: str, text: str) -> list[Reply]:
         text = (text or "").strip()
 
-        # Checked before anything else, at any point in the conversation.
-        # A caregiver saying the child is not breathing has told us there is
-        # no time for an assessment, and asking their name next would be
-        # indefensible.
+        # Checked before anything else, at any point in the conversation, for a
+        # registered number. A caregiver saying the child is not breathing has told
+        # us there is no time for an assessment, and asking their name next would be
+        # indefensible. A number nobody registered skips this and gets only the
+        # "please register" reply below.
         emergency = self._emergency_typed(channel, sender_id, text)
         if emergency:
             return emergency
 
         # Access is checked after the emergency bypass and before anything
-        # else. A caregiver whose child is not breathing is never told they
-        # are not enrolled.
+        # else. A registered caregiver whose child is not breathing is never
+        # told to send a code first.
         gate = self._access(channel, sender_id, text)
         if gate is not None:
             return gate
