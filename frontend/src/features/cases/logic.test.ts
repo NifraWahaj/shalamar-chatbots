@@ -66,14 +66,20 @@ describe('filters', () => {
       true,
     );
   });
-  it('by name, MR or the last four digits', () => {
+  it('by case number, initials or the last four digits (lists hold no names or MR numbers)', () => {
     const c = summary('a');
-    expect(['hina', 'mr-901', '2223'].map((q) => matches(c, { ...none, q }, 'me', NOW))).toEqual([
+    expect(['p-0001', 'h.', '2223'].map((q) => matches(c, { ...none, q }, 'me', NOW))).toEqual([
       true,
       true,
       true,
     ]);
     expect(matches(c, { ...none, q: 'zain' }, 'me', NOW)).toBe(false);
+  });
+
+  it('by programme', () => {
+    const d = summary('d', { programme: 'diabetes', case_number: 'D-0001' });
+    expect(matches(d, { ...none, programme: 'diabetes' }, 'me', NOW)).toBe(true);
+    expect(matches(d, { ...none, programme: 'paediatrics' }, 'me', NOW)).toBe(false);
   });
 });
 

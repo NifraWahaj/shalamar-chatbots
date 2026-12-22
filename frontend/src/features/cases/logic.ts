@@ -57,7 +57,12 @@ export function attentionReason(c: CaseSummary, now = Date.now()): string {
   return 'No reply mid-assessment';
 }
 
-export type Filters = { status: string; outcome: string; q: string };
+export type Filters = { status: string; outcome: string; q: string; programme?: string };
+
+export const PROGRAMME_NAME: Record<string, string> = {
+  paediatrics: "Child's illness",
+  diabetes: 'Diabetes',
+};
 
 export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now()): boolean {
   const a = c.assignment;
@@ -86,6 +91,7 @@ export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now
       if (!c.differs_today) return false;
       break;
   }
+  if (f.programme && c.programme !== f.programme) return false;
   if (f.outcome === 'not_covered' && !c.not_covered) return false;
   if (
     f.outcome &&
@@ -94,8 +100,9 @@ export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now
   )
     return false;
   const q = f.q.trim().toLowerCase();
+  // Lists hold initials and a case number, never a name or MR number (the case page has those).
   return (
-    !q || c.child.toLowerCase().includes(q) || (c.mr ?? '').toLowerCase().includes(q) || c.who.includes(q)
+    !q || c.case_number.toLowerCase().includes(q) || c.child.toLowerCase().includes(q) || c.who.includes(q)
   );
 }
 
@@ -105,6 +112,10 @@ export function tagOf(c: CaseSummary): { tone: string; label: string } {
     return { tone: 'stop', label: `Stopped${c.since_stop ? ` · ${String(c.since_stop)} new` : ''}` };
   if (c.state === 'abandoned') return { tone: 'other', label: 'Left unfinished' };
   if (c.state !== 'complete') return { tone: 'live', label: 'In progress' };
+  if (c.programme === 'diabetes')
+    return c.not_covered
+      ? { tone: 'other', label: 'No matching rule' }
+      : { tone: c.colour ?? 'other', label: c.outcome_label ?? '' };
   return c.not_covered
     ? { tone: 'other', label: 'Not covered' }
     : { tone: c.colour ?? '', label: OUTCOME_NAME[c.colour ?? ''] ?? '' };

@@ -90,3 +90,20 @@ export const useRemoveFamily = () =>
   useRegistryMutation((phone: string) =>
     call(api.POST('/api/v2/registry/families/remove', { body: { phone } })),
   );
+
+// Programmes (src/shalamar/programmes.py): diabetes patients registered at the desk, and which
+// chatbots a number may pick from the shared menu.
+export type RegisteredPatient = Schemas['RegisteredPatient'];
+
+export const useRegisterPatient = () =>
+  useRegistryMutation((body: Schemas['PatientIn']) => call(api.POST('/api/v2/registry/patients', { body })));
+
+export const useNewPatientCode = () =>
+  useRegistryMutation((body: Schemas['PhoneIn']) =>
+    call(api.POST('/api/v2/registry/patients/code', { body })),
+  );
+
+export const useSetProgrammes = () =>
+  useRegistryMutation((body: Schemas['ProgrammesIn']) =>
+    call(api.POST('/api/v2/registry/numbers/programmes', { body })),
+  );

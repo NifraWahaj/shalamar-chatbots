@@ -64,11 +64,12 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
             {path.finished ? s.headline.text : `In progress · ${plural(path.steps.length, 'answer')}`}
           </span>
           <span className="min-w-0 flex-1 text-[13px]">
-            <b className="text-sm">{c.child}</b>
+            <b className="text-sm">{path.patient.name}</b>
+            <span className="text-muted-foreground"> ({c.case_number})</span>
             {s.age != null && `, ${monthsText(Math.round(s.age))}`}
             <span className="text-muted-foreground">
               {' · '}
-              {c.on_record ? (c.mr ?? 'On record') : 'Not on record'}
+              {c.on_record ? (path.patient.mr ?? 'On record') : 'Not on record'}
               {` · ${c.relation ? `${c.relation} ` : ''}${c.who} · ${when(c.started_at, '')}${vaccines(path.immunisation)}`}
               {path.finished && (
                 <span title="The rulebook this outcome was decided under">
@@ -86,7 +87,7 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
               <SelectContent>
                 {others.map((x) => (
                   <SelectItem key={x.id} value={x.id}>
-                    {x.child} · {when(x.last_at)} ·{' '}
+                    {x.case_number} · {x.child} · {when(x.last_at)} ·{' '}
                     {(x.state === 'abandoned'
                       ? 'left unfinished'
                       : x.state !== 'complete'
@@ -128,7 +129,7 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
           {!c.stopped_at && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
         </div>
         {c.stopped_at && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
-        <MoveCase caseId={c.id} path={path} child={c.child} />
+        <MoveCase caseId={c.id} path={path} child={path.patient.name} />
       </div>
       <AssignmentBar caseId={c.id} />
       <MedicineBar caseId={c.id} />

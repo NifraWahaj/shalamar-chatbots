@@ -20,6 +20,7 @@ import { ChildList } from './ChildList';
 import type { IssuedCodes } from './CodesDialog';
 import { ChildForm, NumberForm } from './InlineForms';
 import { accessText, consentText, fmtPhone, registeredOn } from './logic';
+import { ProgrammesSection } from './ProgrammesSection';
 import { useFamilyActions } from './useFamilyActions';
 
 type Checked = <T>(run: (confirmDuplicate: boolean) => Promise<T>) => Promise<T>;
@@ -141,6 +142,8 @@ export function FamilyPanel({
             )}
           </section>
         )}
+
+        <ProgrammesSection f={f} onCodes={onCodes} />
 
         <div className="flex flex-wrap items-center gap-1.5 border-t pt-3">
           <Button

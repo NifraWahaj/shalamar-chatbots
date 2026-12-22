@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from shalamar import auth, permissions, roles
+from shalamar import auth, permissions, programmes, roles
 
 
 def allowed(user: dict, permission: str) -> bool:
@@ -32,6 +32,8 @@ def _public(staff: dict | None) -> dict | None:
         "last_login": staff.get("last_login"),
         "created_at": staff.get("created_at"),
         "locked": bool(staff.get("locked_until")) and auth.is_locked(staff),
+        # The programmes they work in (src/shalamar/programmes.py); administrators see every one.
+        "programmes": programmes.parse(staff.get("programmes") or "paediatrics"),
         **roles.describe(staff.get("job_title", "")),
     }
 
@@ -103,7 +105,16 @@ def _clean_roles(chosen: list[str]) -> list[str]:
     return list(dict.fromkeys(r.strip() for r in chosen or [] if r and r.strip()))
 
 
-def create(store, by: dict, username: str, name: str, chosen: list[str], password: str, job_title: str = "") -> dict:
+def create(
+    store,
+    by: dict,
+    username: str,
+    name: str,
+    chosen: list[str],
+    password: str,
+    job_title: str = "",
+    works_in: list[str] | None = None,
+) -> dict:
     username = (username or "").strip().lower()
     if not username or not username.replace(".", "").replace("_", "").isalnum():
         return {"error": "Username may use letters, numbers, dots and underscores."}
@@ -119,12 +130,21 @@ def create(store, by: dict, username: str, name: str, chosen: list[str], passwor
     problem = auth.password_problem(password)
     if problem:
         return {"error": problem}
+    areas = programmes.parse(",".join(works_in if works_in is not None else [programmes.PAEDIATRICS]))
+    if not areas:
+        return {"error": "Choose at least one programme."}
     staff = store.add_staff(
-        username, name, ",".join(chosen), auth.hash_password(password), by=by["username"], job_title=job_title or ""
+        username,
+        name,
+        ",".join(chosen),
+        auth.hash_password(password),
+        by=by["username"],
+        job_title=job_title or "",
+        programmes=",".join(areas),
     )
     store.audit(
         "staff_added",
-        detail=f"{username} as {', '.join(roles.role_titles(chosen))} by {by['username']}"
+        detail=f"{username} as {', '.join(roles.role_titles(chosen))} ({', '.join(areas)}) by {by['username']}"
         + (f" (job title: {roles.describe(job_title)['job_title_name']})" if job_title else ""),
     )
     return {"ok": True, "staff": _public(staff)}
@@ -139,13 +159,14 @@ def change(
     active: bool | None = None,
     password: str | None = None,
     job_title: str | None = None,
+    works_in: list[str] | None = None,
 ) -> dict:
     target = store.staff_by_id(staff_id)
     if target is None:
         return {"error": "No such staff member."}
-    # Separation of duties: nobody changes their own roles or switches themselves off.
-    if target["id"] == by["id"] and (active is False or chosen is not None):
-        return {"error": "You cannot change your own roles or switch off your own account."}
+    # Separation of duties: nobody changes their own roles or programmes, or switches themselves off.
+    if target["id"] == by["id"] and (active is False or chosen is not None or works_in is not None):
+        return {"error": "You cannot change your own roles or programmes, or switch off your own account."}
     fields: dict[str, Any] = {}
     if chosen is not None:
         chosen = _clean_roles(chosen)
@@ -156,6 +177,11 @@ def change(
         if not roles.valid_job_title(job_title):
             return {"error": "Choose a job title from the list."}
         fields["job_title"] = job_title
+    if works_in is not None:
+        areas = programmes.parse(",".join(works_in))
+        if not areas:
+            return {"error": "Choose at least one programme."}
+        fields["programmes"] = ",".join(areas)
     if active is not None:
         fields["active"] = int(active)
     if password is not None:
@@ -180,6 +206,8 @@ def change(
             return roles.describe(j)["job_title_name"] or "no job title"
 
         what.append(f"job title {title(target.get('job_title', ''))} to {title(fields['job_title'])}")
+    if "programmes" in fields and fields["programmes"] != (target.get("programmes") or "paediatrics"):
+        what.append(f"programmes {target.get('programmes') or 'paediatrics'} to {fields['programmes']}")
     if password is not None:
         what.append("password reset")
     store.audit(

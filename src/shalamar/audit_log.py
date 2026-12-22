@@ -17,6 +17,7 @@ from shalamar import admin
 # assess / problems), and how it is marked ("warn" amber, "bad" red, or none).
 EVENTS: dict[str, tuple] = {
     "case_viewed": ("Opened a case", "staff"),
+    "diabetes_case_viewed": ("Opened a diabetes case", "staff"),
     "fhir_export": ("Exported a check (FHIR)", "staff"),
     "staff_stopped": ("Chatbot stopped by staff", "staff"),
     "staff_message": ("Staff message sent", "staff"),
@@ -84,6 +85,10 @@ EVENTS: dict[str, tuple] = {
     "family_forgotten": ("Family and all their records removed", "families", "warn"),
     "enrolled": ("Family registered", "families"),
     "parent_agreed_at_registration": ("Parent agreed at registration", "families"),
+    "registered_patient": ("Diabetes patient registered", "families"),
+    "patient_agreed_at_registration": ("Patient agreed at registration", "families"),
+    "patient_code_accepted": ("Patient sent their code", "families"),
+    "programmes_changed": ("Programmes changed for a number", "families"),
     "number_added": ("Number added to a family", "families"),
     "off_topic": ("First message not about the child: asked again", "assess"),
     "doctor_message": ("Doctor messaged the family", "staff"),
@@ -195,6 +200,8 @@ DEFAULT_DETAIL = {
     "logout": "signed out of the staff pages",
     "login_locked": "5 wrong passwords: account locked for 15 minutes",
     "case_viewed": "opened {child}'s case: conversation, result and reasons",
+    "diabetes_case_viewed": "opened a diabetes case: the patient's full name, conversation and tier",
+    "patient_code_accepted": "code accepted on WhatsApp: the diabetes patient can use the chatbot",
     "fhir_export": "exported {child}'s check as a FHIR file",
     "started_assessment": "new check started on WhatsApp",
     "checkin_sent": "check-in questions sent on WhatsApp",

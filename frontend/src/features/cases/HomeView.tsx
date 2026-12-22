@@ -54,7 +54,9 @@ function Row({
         className={cn('size-2 rounded-full', c.state === 'complete' ? DOT[c.colour ?? ''] : 'bg-gray-300')}
       />
       <span className="min-w-0 truncate">
-        <b>{c.child}</b>{' '}
+        <b>
+          {c.case_number} · {c.child}
+        </b>{' '}
         <small className="text-muted-foreground">
           {c.who} · {when(c.last_at)}
         </small>

@@ -12,13 +12,21 @@ from shalamar.store.base import (
 
 class Staff(Connection):
     def add_staff(
-        self, username: str, name: str, role: str, password_hash: str, by: str = "", job_title: str = ""
+        self,
+        username: str,
+        name: str,
+        role: str,
+        password_hash: str,
+        by: str = "",
+        job_title: str = "",
+        programmes: str = "paediatrics",
     ) -> dict:
         sid = _new_id()
         self.db.execute(
-            """INSERT INTO staff (id, username, name, role, password_hash, created_at, created_by, job_title)
-               VALUES (?,?,?,?,?,?,?,?)""",
-            (sid, username.strip().lower(), name.strip(), role, password_hash, _now(), by, job_title or ""),
+            """INSERT INTO staff (id, username, name, role, password_hash, created_at, created_by, job_title,
+                                  programmes)
+               VALUES (?,?,?,?,?,?,?,?,?)""",
+            (sid, username.strip().lower(), name.strip(), role, password_hash, _now(), by, job_title or "", programmes),
         )
         self.db.commit()
         return _written(self.staff_by_id(sid))
@@ -35,7 +43,17 @@ class Staff(Connection):
         return [dict(r) for r in self.db.execute("SELECT * FROM staff ORDER BY active DESC, name")]
 
     def update_staff(self, staff_id: str, **fields) -> None:
-        allowed = {"name", "role", "password_hash", "active", "failures", "locked_until", "last_login", "job_title"}
+        allowed = {
+            "name",
+            "role",
+            "password_hash",
+            "active",
+            "failures",
+            "locked_until",
+            "last_login",
+            "job_title",
+            "programmes",
+        }
         sets = {k: v for k, v in fields.items() if k in allowed}
         if not sets:
             return
@@ -78,29 +96,55 @@ class Staff(Connection):
         key: str | None = None,
         for_role: str = "",
         for_staff: str = "",
+        programme: str = "paediatrics",
     ) -> bool:
         """Raise an alert. `key` stops the same thing being raised twice. `for_role`
         ('admin') shows it to administrators only; `for_staff` (a staff id) to that person only."""
         cur = self.db.execute(
             """INSERT OR IGNORE INTO alert (at, kind, level, title, detail, assessment_id, child_id,
-                                            sender_id, key, for_role, for_staff) VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
-            (_now(), kind, level, title, detail, assessment_id, child_id, sender_id, key, for_role, for_staff),
+                                            sender_id, key, for_role, for_staff, programme)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                _now(),
+                kind,
+                level,
+                title,
+                detail,
+                assessment_id,
+                child_id,
+                sender_id,
+                key,
+                for_role,
+                for_staff,
+                programme,
+            ),
         )
         self.db.commit()
         return cur.rowcount > 0
 
     @staticmethod
-    def _alert_scope(admin: bool, staff_id: str | None = None) -> tuple[str, list]:
+    def _alert_scope(admin: bool, staff_id: str | None = None, programmes: set[str] | None = None) -> tuple[str, list]:
         """Which alerts a person sees: everyone's, administrators' if they are one, and
-        those addressed to them by id (when `staff_id` is given)."""
+        those addressed to them by id (when `staff_id` is given); only their programmes' (when
+        `programmes` is given)."""
         scope, args = ("" if admin else " AND for_role = ''"), []
         if staff_id is not None:
             scope += " AND (for_staff = '' OR for_staff = ?)"
             args.append(staff_id)
+        if programmes is not None:
+            scope += f" AND programme IN ({','.join('?' * len(programmes)) or 'NULL'})"
+            args.extend(sorted(programmes))
         return scope, args
 
-    def alerts(self, limit: int = 60, *, admin: bool = True, staff_id: str | None = None) -> list[dict]:
-        scope, args = self._alert_scope(admin, staff_id)
+    def alerts(
+        self,
+        limit: int = 60,
+        *,
+        admin: bool = True,
+        staff_id: str | None = None,
+        programmes: set[str] | None = None,
+    ) -> list[dict]:
+        scope, args = self._alert_scope(admin, staff_id, programmes)
         return [
             dict(r)
             for r in self.db.execute(
@@ -108,14 +152,22 @@ class Staff(Connection):
             )
         ]
 
-    def unseen_alerts(self, *, admin: bool = True, staff_id: str | None = None) -> int:
-        scope, args = self._alert_scope(admin, staff_id)
+    def unseen_alerts(
+        self, *, admin: bool = True, staff_id: str | None = None, programmes: set[str] | None = None
+    ) -> int:
+        scope, args = self._alert_scope(admin, staff_id, programmes)
         return self.db.execute("SELECT COUNT(*) FROM alert WHERE seen_at IS NULL" + scope, args).fetchone()[0]
 
     def mark_alerts_seen(
-        self, by: str, alert_id: int | None = None, *, admin: bool = True, staff_id: str | None = None
+        self,
+        by: str,
+        alert_id: int | None = None,
+        *,
+        admin: bool = True,
+        staff_id: str | None = None,
+        programmes: set[str] | None = None,
     ) -> int:
-        scope, extra = self._alert_scope(admin, staff_id)
+        scope, extra = self._alert_scope(admin, staff_id, programmes)
         q, args = "UPDATE alert SET seen_at=?, seen_by=? WHERE seen_at IS NULL" + scope, [_now(), by, *extra]
         if alert_id is not None:
             q += " AND id=?"

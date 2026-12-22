@@ -14,6 +14,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+Programme = Literal["paediatrics", "diabetes"]
+
 
 class Model(BaseModel):
     """A response: fields the model does not name are dropped, and every field is always
@@ -87,6 +89,9 @@ class StaffMember(JobTitleInfo):
     last_login: str | None
     created_at: str | None
     locked: bool
+    programmes: list[Programme] = Field(
+        description="The programmes they work in; administrators see every programme whatever this says."
+    )
 
 
 class Capabilities(Model):
@@ -191,6 +196,7 @@ class Alert(Model):
     family: str = Field(description="The family's number by its last four digits only.")
     seen_at: str | None
     seen_by: str
+    programme: Programme = "paediatrics"
 
 
 class AlertList(Model):
@@ -257,6 +263,7 @@ class StaffIn(Input):
     roles: list[str] = Field(max_length=10)
     password: str = Field(max_length=1000)
     job_title: str = Field(default="", max_length=50)
+    programmes: list[Programme] = Field(default_factory=lambda: list[Programme](["paediatrics"]), max_length=2)
 
 
 class StaffChange(Input):
@@ -266,6 +273,7 @@ class StaffChange(Input):
     active: bool | None = None
     password: str | None = Field(default=None, max_length=1000)
     job_title: str | None = Field(default=None, max_length=50)
+    programmes: list[Programme] | None = Field(default=None, max_length=2)
 
 
 # ---- the patient registry -------------------------------------------------------------------
@@ -308,6 +316,33 @@ class Family(Model):
     registered_by: str
     registered_at: str | None
     children: list[RegisteredChild]
+    programmes: list[Programme] = Field(description="The programmes this number may use.")
+    patients: list[RegisteredPatient] = Field(description="The diabetes patient on this number, if any.")
+
+
+class RegisteredPatient(Model):
+    """A patient of a programme other than paediatrics (diabetes), registered at the desk."""
+
+    id: str
+    programme: Programme
+    name: str
+    mr: str
+    code_state: str
+    code_state_text: str
+
+
+class PatientIn(Input):
+    """A diabetes patient registered at the desk, on the number they will write from."""
+
+    phone: str = Field(max_length=30)
+    name: str = Field(max_length=200)
+    mr: str = Field(max_length=50)
+    patient_agreed: bool = Field(description="The patient has agreed to be registered for the chatbot.")
+
+
+class ProgrammesIn(Input):
+    phone: str = Field(max_length=30)
+    programmes: list[Programme] = Field(max_length=2)
 
 
 class NumberIn(Input):
@@ -563,17 +598,24 @@ class DoctorChat(Model):
 
 
 class CaseSummary(Model):
-    """One conversation in the list."""
+    """One conversation in the list: initials and a case number, never a name or MR number (the
+    case page has those). Paediatric and diabetes cases alike (src/shalamar/programmes.py)."""
 
     id: str
+    programme: Programme
+    case_number: str = Field(description="P-0001 for paediatrics, D-0001 for diabetes.")
+    outcome_label: str | None = Field(
+        description="A diabetes outcome in words (its tier); null for paediatrics, whose `colour` says it."
+    )
+    needs_review: bool = Field(description="The diabetes chatbot could not decide and asks for a clinician.")
     family: str = Field(description="Groups a family's conversations; not a phone number.")
     who: str = Field(description="The family's number by its last four digits only.")
     relation: str
-    child: str
+    child: str = Field(description="Initials only: the child's, or the diabetes patient's.")
     child_id: str
     child_months: int | None
     on_record: bool
-    mr: str | None
+    mr: str | None = Field(description="Never sent in the list (null); the case page has it.")
     state: str
     colour: Colour | None = Field(description="What the family was told. Never changed afterwards.")
     rules_version: str | None = Field(
@@ -714,6 +756,52 @@ class MoveView(Model):
     siblings: list[Sibling]
 
 
+class CasePatient(Model):
+    """Who a case is about, on its case page only (opening it is recorded in the Audit Log)."""
+
+    name: str
+    mr: str | None
+    who: str = Field(default="", description="The number by its last four digits only.")
+
+
+class DiabetesDecision(Model):
+    tier: int | None
+    tier_label: str
+    rule_id: str | None
+    reason_code: str | None
+    via: str | None
+    needs_review: bool
+    at: str | None
+
+
+class DiabetesMessage(Model):
+    direction: Literal["in", "out"]
+    kind: str
+    text: str
+    options: list[str] = []
+    at: str | None
+
+
+class DiabetesCase(Model):
+    """One diabetes check for its case page: the patient, the conversation, and the tier with the
+    rule that decided it (the diabetes chatbot's own rules, Revision 2)."""
+
+    id: str
+    case_number: str
+    patient: CasePatient
+    state: str
+    tier: int | None
+    tier_label: str
+    outcome_label: str | None
+    rule_id: str | None
+    reason_code: str | None
+    needs_review: bool
+    started_at: str | None
+    last_at: str | None
+    decisions: list[DiabetesDecision]
+    chat: list[DiabetesMessage]
+
+
 class CaseDetail(Model):
     """One conversation: its path through the chart, the conversation, and what came after."""
 
@@ -729,6 +817,7 @@ class CaseDetail(Model):
     chat: list[ChatMessage]
     checkins: list[Checkin]
     moves: list[CaseMove] = Field(default_factory=list, description="Shown on the case, so a move is never silent.")
+    patient: CasePatient = Field(description="The child's full name and MR number: on the case page only.")
     siblings: list[Sibling] = Field(default_factory=list, description="The other children this check could belong to.")
 
 

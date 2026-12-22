@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Protocol
 
 from shalamar import access as acc
-from shalamar import urdu, voice
+from shalamar import programmes, urdu, voice
 from shalamar.conversation import Conversation, Reply
 from shalamar.paths import ROOT
 
@@ -211,6 +211,7 @@ class Router:
         else:
             self._items(sender, self.bots[bot].open(sender))
             self._save(sender, bot, menu=False, finished=self.bots[bot].finished(sender))
+            self._alert(sender, bot)
 
     def _to_bot(self, sender: str, bot: str, message: dict, text: str | None) -> None:
         if bot == PAEDIATRICS:
@@ -219,6 +220,16 @@ class Router:
         else:
             self._items(sender, self.bots[bot].handle(sender, text or "", message_id=message.get("id")))
             self._save(sender, bot, menu=False, finished=self.bots[bot].finished(sender))
+            self._alert(sender, bot)
+
+    def _alert(self, sender: str, bot: str) -> None:
+        """Staff are alerted when a diabetes check reaches Tier 3 or Tier 2-URGENT
+        (src/shalamar/programmes.py); the diabetes chatbot raises no alerts itself."""
+        if bot != DIABETES or not hasattr(self.store, "case_numbers"):
+            return
+        found = programmes.records(self.store)
+        if found is not None:
+            programmes.diabetes_alert(self.store, found.latest(sender))
 
     def _items(self, sender: str, items: list) -> None:
         """A chatbot's messages in its order; a voice note or video that cannot be uploaded is left

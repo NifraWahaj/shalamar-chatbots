@@ -8,14 +8,18 @@ const at = (hoursAgo: number) => new Date(NOW - hoursAgo * 3600 * 1000).toISOStr
 
 export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {}): Schemas['CaseSummary'] => ({
   id,
+  programme: 'paediatrics',
+  case_number: 'P-0001',
+  outcome_label: null,
+  needs_review: false,
   family: 'fam-1',
   who: '•••2223',
   relation: 'Mother',
-  child: 'Hina',
+  child: 'H.',
   child_id: 'c1',
   child_months: 30,
   on_record: true,
-  mr: 'MR-901',
+  mr: null,
   state: 'complete',
   colour: 'green',
   rules_version: '2.0.0+abcd1234',
@@ -38,6 +42,7 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
 
 export const detail: Schemas['CaseDetail'] = {
   id: 'k1',
+  patient: { name: 'Hina', mr: 'MR-901', who: '•••2223' },
   state: 'complete',
   finished: true,
   outcome: 'yellow',

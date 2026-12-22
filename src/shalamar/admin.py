@@ -843,10 +843,10 @@ def doctor_end(store, assessment_id: str, by: str, rules: dict | None = None) ->
     return {"ok": True}
 
 
-def alert_list(store, admin: bool = True, staff_id: str | None = None) -> dict:
+def alert_list(store, admin: bool = True, staff_id: str | None = None, programmes: set[str] | None = None) -> dict:
     """Alerts; those meant for administrators only (for_role 'admin') when `admin`, and
-    those addressed to one person (for_staff) only to `staff_id`."""
-    rows = store.alerts(60, admin=admin, staff_id=staff_id)
+    those addressed to one person (for_staff) only to `staff_id`; only those of `programmes`."""
+    rows = store.alerts(60, admin=admin, staff_id=staff_id, programmes=programmes)
     for r in rows:
         r["family"] = _who("phone", r.get("sender_id") or "")
-    return {"unseen": store.unseen_alerts(admin=admin, staff_id=staff_id), "alerts": rows}
+    return {"unseen": store.unseen_alerts(admin=admin, staff_id=staff_id, programmes=programmes), "alerts": rows}

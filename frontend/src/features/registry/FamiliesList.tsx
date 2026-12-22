@@ -38,7 +38,9 @@ export function FamiliesList({
               </span>
               <span className="text-muted-foreground text-xs whitespace-nowrap">{registeredOn(f)}</span>
               <span className="text-muted-foreground min-w-0 truncate text-[13px]">
-                {f.children.map((c) => c.name).join(', ')}
+                {[...f.children.map((c) => c.name), ...f.patients.map((p) => `${p.name} (diabetes)`)].join(
+                  ', ',
+                )}
               </span>
               <span>
                 {flag && (

@@ -57,6 +57,7 @@ export const adminMe: Schemas['Me'] = {
   last_login: '2025-10-24T09:15:00+00:00',
   created_at: '2025-10-01T09:00:00+00:00',
   locked: false,
+  programmes: ['paediatrics'],
   ...noJob,
   job_title: 'consultant',
   job_title_name: 'Consultant',
@@ -218,6 +219,8 @@ export const families: Schemas['Family'][] = [
     language: 'ur',
     registered_by: 'Saad Consultant',
     registered_at: '2025-10-20T10:00:00+00:00',
+    programmes: ['paediatrics'],
+    patients: [],
     children: [
       {
         id: 'c1',
@@ -243,6 +246,8 @@ export const families: Schemas['Family'][] = [
     language: null,
     registered_by: 'test',
     registered_at: '2025-10-01T10:00:00+00:00',
+    programmes: ['paediatrics'],
+    patients: [],
     children: [
       {
         id: 'c3',

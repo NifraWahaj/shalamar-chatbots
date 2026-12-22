@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 import type { CaseSummary } from './api';
 import {
+  PROGRAMME_NAME,
   groupByFamily,
   matches,
   monthsText,
@@ -127,7 +128,9 @@ export function CaseList({
   // "Would differ today" is for the doctors who would phone a family, and administrators.
   const reviews = me.roles.some((r) => r === 'doctor' || r === 'system_admin');
   const statuses = STATUSES.filter(([v]) => v !== 'differs' || reviews);
-  const nFilters = Number(Boolean(o.status)) + Number(Boolean(o.outcome));
+  // A staff member who works in more than one programme can narrow the list to one.
+  const many = me.programmes.length > 1 || me.roles.includes('system_admin');
+  const nFilters = Number(Boolean(o.status)) + Number(Boolean(o.outcome)) + Number(Boolean(o.programme));
 
   const row = (c: CaseSummary, nested: boolean) => (
     <button
@@ -142,15 +145,25 @@ export function CaseList({
       )}
     >
       <i aria-hidden="true" className={cn('size-2 rounded-full', dot(c))} />
-      <b className="truncate">{nested ? when(c.last_at) : c.child}</b>
+      <b className="truncate">
+        {nested ? (
+          when(c.last_at)
+        ) : (
+          <>
+            {c.case_number} · {c.child}
+          </>
+        )}
+      </b>
       <Tag c={c} />
       <small className="text-muted-foreground col-start-2 col-end-4 truncate">
         {nested ? (
-          `${c.child} · ${plural(c.answers, 'answer')}`
+          `${c.case_number} · ${c.child} · ${plural(c.answers, 'answer')}`
         ) : (
           <>
             {c.relation && `${c.relation} `}
+            {many && `${PROGRAMME_NAME[c.programme] ?? ''} · `}
             {c.who} · {when(c.last_at)} · {plural(c.answers, 'answer')}
+            {c.needs_review && <span className="text-destructive"> · Needs clinician review</span>}
             <Assignee c={c} />
             {o.status === 'differs' && c.differs_today && (
               <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
@@ -171,7 +184,7 @@ export function CaseList({
               type="search"
               value={o.q}
               onChange={(e) => onOptions({ q: e.target.value })}
-              placeholder="Search name, MR or last 4 digits"
+              placeholder="Search case number, initials or last 4 digits"
               aria-label="Search conversations"
               className="h-8 pl-8"
             />
@@ -200,6 +213,18 @@ export function CaseList({
                 options={OUTCOMES}
                 onChange={(outcome) => onOptions({ outcome })}
               />
+              {many && (
+                <Simple
+                  label="Programme"
+                  value={o.programme ?? ''}
+                  options={[
+                    ['', 'Every programme'],
+                    ['paediatrics', "Child's illness"],
+                    ['diabetes', 'Diabetes'],
+                  ]}
+                  onChange={(programme) => onOptions({ programme })}
+                />
+              )}
               <Simple
                 label="Sort"
                 value={o.urgent ? 'urgent' : 'recent'}
@@ -259,6 +284,7 @@ export function CaseList({
               >
                 <i aria-hidden="true" className={cn('size-2 rounded-full', dot(c))} />
                 <span className="truncate">
+                  <span className="text-muted-foreground">{c.case_number} · </span>
                   {kids.map((k, i) => (
                     <span key={k.child_id}>
                       {i > 0 && ', '}

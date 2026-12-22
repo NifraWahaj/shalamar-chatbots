@@ -13,6 +13,7 @@ const alert = (id: number, seen = false): Alert => ({
   family: '',
   seen_at: seen ? '2025-10-25T09:05:00+00:00' : null,
   seen_by: '',
+  programme: 'paediatrics',
 });
 
 describe('freshAlerts', () => {

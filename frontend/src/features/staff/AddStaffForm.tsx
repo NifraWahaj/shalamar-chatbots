@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 import { useCreateStaff, type StaffCatalogue } from './api';
 import { JobTitleSelect } from './JobTitleSelect';
+import { ProgrammeChecks, type Programme } from './ProgrammeChecks';
 import { RoleChecks } from './RoleChecks';
 
 const EMPTY = { name: '', username: '', password: '' };
@@ -18,6 +19,7 @@ export function AddStaffForm({ catalogue }: { catalogue: StaffCatalogue | undefi
   const [fields, setFields] = useState(EMPTY);
   const [jobTitle, setJobTitle] = useState('');
   const [roles, setRoles] = useState<string[]>([]);
+  const [programmes, setProgrammes] = useState<Programme[]>(['paediatrics']);
   const [adjusting, setAdjusting] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
 
@@ -35,13 +37,14 @@ export function AddStaffForm({ catalogue }: { catalogue: StaffCatalogue | undefi
     e.preventDefault();
     setAdded(null);
     create.mutate(
-      { ...fields, roles, job_title: jobTitle },
+      { ...fields, roles, job_title: jobTitle, programmes },
       {
         onSuccess: (staff) => {
           setAdded(`Added ${staff.name}.`);
           setFields(EMPTY);
           setJobTitle('');
           setRoles([]);
+          setProgrammes(['paediatrics']);
           setAdjusting(false);
         },
       },
@@ -109,6 +112,9 @@ export function AddStaffForm({ catalogue }: { catalogue: StaffCatalogue | undefi
           ) : (
             <RoleChecks catalogue={catalogue} value={roles} onChange={setRoles} label="Roles" />
           )}
+
+          <span className="mt-2.5 text-sm leading-none font-medium">Programmes</span>
+          <ProgrammeChecks value={programmes} onChange={setProgrammes} />
 
           <Label htmlFor="staff-password" className="mt-2.5">
             Password

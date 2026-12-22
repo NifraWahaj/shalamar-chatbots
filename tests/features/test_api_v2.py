@@ -158,7 +158,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "nobody changes their own roles (separation of duties)",
         (res.status_code, res.json()["error"]),
-        (400, "You cannot change your own roles or switch off your own account."),
+        (400, "You cannot change your own roles or programmes, or switch off your own account."),
     )
     res = ada.patch(V2 + f"/staff/{omar}", json={"roles": ["doctor", "viewer"]})
     check(

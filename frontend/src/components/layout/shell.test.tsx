@@ -110,6 +110,7 @@ describe('the app bar', () => {
           family: '•••2223',
           seen_at: null,
           seen_by: '',
+          programme: 'paediatrics',
         },
       ],
     };

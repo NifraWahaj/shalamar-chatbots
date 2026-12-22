@@ -63,7 +63,7 @@ describe('Triage Cases', () => {
     const posted = serve();
     const { user, router } = renderApp('/admin');
     const list = await screen.findByRole('complementary', { name: 'Conversations' });
-    await user.click(await within(list).findByRole('button', { name: /Hina/ }));
+    await user.click(await within(list).findByRole('button', { name: /H\./ }));
     expect(router.state.location.search).toBe('?id=k1');
     expect(await screen.findByText('Breathing fast')).toBeInTheDocument();
     expect(screen.getByText('yes he coughs')).toBeInTheDocument();
@@ -72,15 +72,15 @@ describe('Triage Cases', () => {
 
   it('by family, a row opens the conversation whose outcome it shows, not just the newest', async () => {
     // One family, two children: the newest conversation is Zain's (home care); a search for
-    // Hina shows the family by Hina's emergency, and the click must open that one.
+    // Hina's initials shows the family by Hina's emergency, and the click must open that one.
     serve([
       summary('k2', { child: 'Zain', child_id: 'c2', colour: 'green', last_at: '2025-10-25T11:00:00Z' }),
       summary('k1', { colour: 'pink', last_at: '2025-10-25T09:00:00Z' }),
     ]);
     const { user, router } = renderApp('/admin');
     const list = await screen.findByRole('complementary', { name: 'Conversations' });
-    await user.type(await within(list).findByRole('searchbox', { name: 'Search conversations' }), 'Hina');
-    await user.click(await within(list).findByRole('button', { name: /Hina/ }));
+    await user.type(await within(list).findByRole('searchbox', { name: 'Search conversations' }), 'H.');
+    await user.click(await within(list).findByRole('button', { name: /H\./ }));
     expect(router.state.location.search).toBe('?id=k1');
   });
 
@@ -169,7 +169,7 @@ describe('Triage Cases', () => {
     await user.click(await screen.findByRole('button', { name: /Need attention/ }));
     const list = screen.getByRole('complementary', { name: 'Conversations' });
     expect(within(list).getByRole('button', { name: /Zain/ })).toBeInTheDocument();
-    expect(within(list).queryByRole('button', { name: /^Hina/ })).not.toBeInTheDocument();
+    expect(within(list).queryByRole('button', { name: /H\./ })).not.toBeInTheDocument();
   });
 
   it('shows the parent’s own words, and a doctor enters their own triage and findings', async () => {

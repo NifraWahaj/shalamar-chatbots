@@ -45,6 +45,7 @@ from shalamar import (
     medicine,
     movecase,
     permissions,
+    programmes,
     registration,
     roles,
     study,
@@ -243,13 +244,23 @@ def resume(user: Pauser, store: Store, engine: Engine):
 
 @router.get("/alerts", response_model=m.AlertList, tags=["alerts"], responses=SIGNED_IN)
 def alerts(user: AlertReader, store: Store):
-    return admin.alert_list(store, admin=accounts.allowed(user, "see_admin_alerts"), staff_id=user["id"])
+    """The alerts of the programmes this staff member works in."""
+    return admin.alert_list(
+        store,
+        admin=accounts.allowed(user, "see_admin_alerts"),
+        staff_id=user["id"],
+        programmes=programmes.of_staff(user),
+    )
 
 
 @router.post("/alerts/seen", response_model=m.Ok, tags=["alerts"], responses=SIGNED_IN)
 def alerts_seen(body: m.AlertsSeenIn, user: AlertReader, store: Store):
     n = store.mark_alerts_seen(
-        user["name"], body.id, admin=accounts.allowed(user, "see_admin_alerts"), staff_id=user["id"]
+        user["name"],
+        body.id,
+        admin=accounts.allowed(user, "see_admin_alerts"),
+        staff_id=user["id"],
+        programmes=programmes.of_staff(user),
     )
     store.audit("alert_seen", detail=f"{'all' if body.id is None else body.id} ({n}) by {user['username']}")
     return {"ok": True}
@@ -316,7 +327,16 @@ def staff_options(user: StaffManager):
 )
 def staff_create(body: m.StaffIn, user: StaffManager, store: Store):
     return _done(
-        accounts.create(store, user, body.username, body.name, body.roles, body.password, job_title=body.job_title)
+        accounts.create(
+            store,
+            user,
+            body.username,
+            body.name,
+            body.roles,
+            body.password,
+            job_title=body.job_title,
+            works_in=list(body.programmes),
+        )
     )["staff"]
 
 
@@ -338,6 +358,7 @@ def staff_change(staff_id: str, body: m.StaffChange, user: StaffManager, store: 
             active=body.active,
             password=body.password,
             job_title=body.job_title,
+            works_in=list(body.programmes) if body.programmes is not None else None,
         )
     )["staff"]
 
@@ -375,6 +396,37 @@ def register(body: m.RegisterIn, user: Registrar, store: Store):
     )
     store.audit("parent_agreed_at_registration", sender_id=out["phone"], detail=f"by {user['username']}")
     return out
+
+
+@router.post(
+    "/registry/patients",
+    response_model=m.CodesIssued,
+    status_code=status.HTTP_201_CREATED,
+    tags=["registry"],
+    responses={**SIGNED_IN, **REFUSED},
+)
+def register_patient(body: m.PatientIn, user: Registrar, store: Store):
+    """A diabetes patient, by name and MR number, on the number they will write from. A number new
+    to the chatbot gets a one-time code for the patient (shown once)."""
+    if not body.patient_agreed:
+        raise Problem(400, "Tick that the patient has agreed before registering them.")
+    out = _done(programmes.register_patient(store, user, body.phone, body.name, body.mr))
+    store.audit("patient_agreed_at_registration", sender_id=out["phone"], detail=f"by {user['username']}")
+    return out
+
+
+@router.post(
+    "/registry/patients/code", response_model=m.CodesIssued, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
+)
+def new_patient_code(body: m.PhoneIn, user: Registrar, store: Store):
+    """A fresh 24-hour code for the number's diabetes patient."""
+    return _done(programmes.new_patient_code(store, user, body.phone))
+
+
+@router.post("/registry/numbers/programmes", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
+def set_number_programmes(body: m.ProgrammesIn, user: Registrar, store: Store):
+    """The programmes a registered number may use: what the shared menu lets it pick."""
+    return _done(programmes.set_programmes(store, user, body.phone, list(body.programmes)))
 
 
 @router.post(
@@ -524,10 +576,14 @@ def send_announcement(body: m.AnnouncementIn, user: Announcer, store: Store):
 # ---- triage cases ---------------------------------------------------------------------------
 
 
-def _case(case_id: str, _: dict = Depends(_signed_in), store=Depends(_store)) -> str:
+def _case(case_id: str, user: dict = Depends(_signed_in), store=Depends(_store)) -> str:
     """A case (an assessment) that exists, or 404; asked only of a signed-in staff member, after
-    their role (each endpoint names `user` first), so a refusal never says whether it exists."""
-    if store.db.execute("SELECT 1 FROM assessment WHERE id=?", (case_id,)).fetchone() is None:
+    their role (each endpoint names `user` first), so a refusal never says whether it exists.
+    A staff member who does not work in paediatrics is told the same."""
+    if (
+        programmes.PAEDIATRICS not in programmes.of_staff(user)
+        or store.db.execute("SELECT 1 FROM assessment WHERE id=?", (case_id,)).fetchone() is None
+    ):
         raise Problem(404, "No such case.")
     return case_id
 
@@ -543,8 +599,9 @@ def _child_of(store, case_id: str) -> str:
 
 @router.get("/cases", response_model=list[m.CaseSummary], tags=["cases"], responses=SIGNED_IN)
 def cases(user: CaseReader, store: Store, engine: Engine):
-    """Every conversation, newest first."""
-    return admin.conversations(store, engine=engine)
+    """Every conversation of the programmes this staff member works in, newest first: initials
+    and a case number only (src/shalamar/programmes.py)."""
+    return programmes.case_list(store, engine, user)
 
 
 @router.get("/cases/{case_id}", response_model=m.CaseDetail, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})
@@ -554,7 +611,17 @@ def case(user: CaseReader, case_id: Case, store: Store, engine: Engine):
     the Audit Log too; once per person per case every half hour, so a page refreshing it every
     few seconds does not fill the log (store.audit_viewed)."""
     _record_view(store, user, case_id)
-    return admin.path(engine, store, case_id)
+    out = admin.path(engine, store, case_id) or {}
+    child = store.db.execute(
+        """SELECT c.label, c.emr_id FROM assessment a JOIN child c ON c.id = a.child_id WHERE a.id=?""", (case_id,)
+    ).fetchone()
+    where = admin._where(store, case_id)
+    out["patient"] = {
+        "name": child["label"] if child else "",
+        "mr": child["emr_id"] if child else None,
+        "who": admin._who("phone", (where[2] or "") if where else ""),
+    }
+    return out
 
 
 def _record_view(store, user, case_id: str) -> None:
@@ -594,6 +661,31 @@ def case_fhir(user: FhirExporter, case_id: Case, store: Store, engine: Engine):
         raise Problem(404, "No such case.")
     store.audit("fhir_export", child_id=_child_of(store, case_id), detail=case_id, actor=user["username"])
     return JSONResponse(bundle, media_type="application/fhir+json", headers={"Cache-Control": "no-store"})
+
+
+# ---- diabetes cases (src/shalamar/programmes.py) -------------------------------------------------
+
+
+def _diabetes_case(case_id: str, user: dict = Depends(_signed_in), store=Depends(_store)) -> dict:
+    """A diabetes check this staff member may see, or 404 (the same answer either way)."""
+    found = programmes.diabetes_case(store, case_id) if programmes.DIABETES in programmes.of_staff(user) else None
+    if found is None:
+        raise Problem(404, "No such case.")
+    return found
+
+
+DiabetesCase = Annotated[dict, Depends(_diabetes_case)]
+
+
+@router.get(
+    "/diabetes/cases/{case_id}", response_model=m.DiabetesCase, tags=["cases"], responses={**SIGNED_IN, **NO_CASE}
+)
+def diabetes_case(user: CaseReader, found: DiabetesCase, store: Store):
+    """A diabetes check: the patient's full name and MR number, the conversation, and the tier with
+    the rule that decided it. Reading it is recorded in the Audit Log (once per person per case
+    every half hour), as for a paediatric case."""
+    programmes.record_view(store, user, found["id"])
+    return found
 
 
 @router.get("/flowchart", response_model=m.Flowchart, tags=["cases"], responses=SIGNED_IN)

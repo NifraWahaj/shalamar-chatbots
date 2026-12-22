@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import child_codes, clock
+from shalamar import child_codes, clock, programmes
 from shalamar.store import normalise_phone
 
 _STATE_TEXT = {
@@ -219,6 +219,8 @@ def families(store) -> list[dict]:
                     }
                     for k in kids
                 ],
+                "programmes": sorted(store.programmes(first["phone"])),
+                "patients": programmes.patient_rows(store, first["phone"]),
             }
         )
     return out
