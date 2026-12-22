@@ -8,7 +8,7 @@ injury), and a check-in's outcome, whether better or not.
 
 from datetime import UTC, datetime, timedelta
 
-from helpers import e
+from helpers import Chat, e
 from test_checkins import finish
 
 from shalamar import checkins as chk
@@ -34,7 +34,7 @@ def text(replies) -> str:
 
 def test_in_the_consent(check, tmp_path):
     store = SQLiteStore(tmp_path / "c.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     out = registration.register(
         store, {"name": "D", "username": "d"}, "03000004333", "MR-1", [{"name": "Ali", "dob": "2024-01-01"}]
     )

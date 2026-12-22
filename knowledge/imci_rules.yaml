@@ -385,28 +385,6 @@ consent:
   thanks: "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone."
   declined: "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send any message."
 
-# The family's language, asked once, after the opening line and before the first check
-# (families should use the chatbot in the language they prefer).
-language:
-  question: "Which language would you like to use?"
-  # WhatsApp has no settings screen, so the words are the switch, as they are for the voice
-  # notes. Said here because this is the only moment a family is certain to be reading English.
-  explain: "To change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔"
-  options:
-    - {id: en, label: "English", name: "English", in_this: "English", words: [english, eng, "انگریزی", "انگلش", "1"]}
-    - {id: ur, label: "Urdu – اردو", name: "Urdu", in_this: "اردو", words: [urdu, "اردو", "2"]}
-  # Said after choosing an option marked `developing: true` (none now: Urdu is in use
-  # for the questions, their instructions and the answer buttons, knowledge/urdu.yaml).
-  under_development: "{language} is still being developed. We will continue in English for now."
-  retry: "Please tap English or Urdu."
-  # Said after "urdu" or "english" written on its own, at any point, whether or not a check is
-  # under way (conversation._wants_language). Always rendered in the language just chosen, so
-  # {language} is that language's own word for itself.
-  switched: "We will carry on in {language}."
-  # Said with the question as an Urdu voice note (media/audio/ur-female/voice.language.ogg), for
-  # a parent who cannot read the question. Only the Urdu is spoken.
-  spoken: "Tap English or Urdu to choose the language."
-
 # The questions read aloud, as voice notes, for a parent who cannot read
 # (media/README.md). On from the start for every family whose language has recordings,
 # so a parent who cannot read is never asked to read a question about it. Said once, right after
@@ -417,12 +395,10 @@ read_aloud:
   turned_on: "The questions will be read out loud too. Write \"voice off\" to stop them."
   turned_off: "The questions will not be read out loud. Write \"voice on\" if you would like them."
 
-# Children's own codes (src/shalamar/child_codes.py): several sent in one message,
-# one sent in the middle of another child's check, and the children still locked at the end.
+# Children's own codes (src/shalamar/child_codes.py): one sent in the middle of another child's
+# check, and the children still locked at the end. Codes themselves are the platform's
+# (knowledge/platform.yaml).
 child_codes:
-  accepted_many: "Codes accepted: {names}."
-  wrong_one: "One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one."
-  wrong_many: "{n} codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones."
   mid_check: "Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?"
   finish: "Finish first"
   switch: "Switch now"

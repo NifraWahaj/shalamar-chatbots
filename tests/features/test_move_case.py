@@ -12,7 +12,7 @@ shows where it came from, who moved it and when, the way a paper chart is correc
 """
 
 import pytest
-from helpers import e
+from helpers import Chat, e
 
 from shalamar import admin, movecase, registration
 from shalamar.conversation import Conversation
@@ -34,7 +34,7 @@ def family(tmp_path, name="move.db"):
         [{"name": "Hina", "dob": "2023-01-01"}, {"name": "Sara", "dob": "2024-06-01"}],
     )
     store.grant_access(MOTHER)
-    store.set_consent(MOTHER, "agreed")
+    store.set_consent(MOTHER, "paediatrics", "agreed")
     home = store.household_for("phone", MOTHER)
     for kid in store.children(home):
         store.accept_child_code(kid.id)
@@ -112,7 +112,7 @@ def test_the_mistakes_it_refuses(check, tmp_path):
 def test_the_answers_travel_with_it(check, tmp_path):
     """Nothing is copied: the answers, the conversation and the result hang off the check."""
     store = SQLiteStore(tmp_path / "facts.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     registration.register(
         store,
         STAFF,
@@ -121,7 +121,7 @@ def test_the_answers_travel_with_it(check, tmp_path):
         [{"name": "Hina", "dob": "2023-01-01"}, {"name": "Sara", "dob": "2024-06-01"}],
     )
     store.grant_access(MOTHER)
-    store.set_consent(MOTHER, "agreed")
+    store.set_consent(MOTHER, "paediatrics", "agreed")
     home = store.household_for("phone", MOTHER)
     for kid in store.children(home):
         store.accept_child_code(kid.id)

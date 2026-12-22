@@ -8,10 +8,10 @@ switch, instead of dropping it. At the end of a check, a child still locked is n
 to unlock them.
 """
 
-from helpers import e
+from helpers import Chat, e
 
-from shalamar import registration
-from shalamar.child_codes import codes_in
+from shalamar import registration, signup
+from shalamar.codes import codes_in
 from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
 
@@ -22,7 +22,7 @@ RULES = e.rules["child_codes"]
 
 def family(tmp_path, phone, names=("Ali", "Sara")):
     store = SQLiteStore(tmp_path / f"{phone}.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     kids = [{"name": n, "dob": "2024-01-01"} for n in names]
     out = registration.register(store, STAFF, phone, "", kids)
     return store, conv, [c["code"] for c in out["codes"]]
@@ -58,7 +58,7 @@ def finish(store, conv, phone):
 def test_several_codes_in_one_message(check, tmp_path):
     _, conv, (ali, sara) = family(tmp_path, "923000009001")
     out = conv.handle(CH, "923000009001", f"{ali}\n{sara}")
-    check("both accepted at once", out[0].text, RULES["accepted_many"].format(names="Ali and Sara"))
+    check("both accepted at once", out[0].text, signup.WORDS["codes"]["accepted_many"].format(names="Ali and Sara"))
     check("then the language", out[-1].data["options"][0]["id"], "en")
     conv.handle(CH, "923000009001", "English")
     who = conv.handle(CH, "923000009001", "I agree")
@@ -68,7 +68,7 @@ def test_several_codes_in_one_message(check, tmp_path):
 def test_several_codes_one_wrong(check, tmp_path):
     store, conv, (ali, _) = family(tmp_path, "923000009002")
     out = conv.handle(CH, "923000009002", f"{ali} and 999999")
-    check("the wrong one said first", out[0].text, RULES["wrong_one"])
+    check("the wrong one said first", out[0].text, signup.WORDS["codes"]["wrong_one"])
     check("then the right one goes on: the language", "Which language" in (out[1].text or ""), True)
     check("Sara still locked", store.child_usable(store.children(store.household_for(CH, "923000009002"))[1].id), False)
 

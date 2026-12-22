@@ -10,7 +10,7 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-from helpers import CH, e
+from helpers import CH, Chat, e
 
 from shalamar import access as acc
 from shalamar.conversation import Conversation
@@ -66,7 +66,7 @@ def test_the_same_instruction_once(check):
 
 
 def test_a_code_with_words_around_it(check):
-    from shalamar.child_codes import codes_in
+    from shalamar.codes import codes_in
 
     for text in ("my code is 3972 42", "mera code 397242 hai", "code: 397242", "کوڈ ۳۹۷۲۴۲"):
         check(f"read: {text}", codes_in(text), ["397242"])
@@ -77,7 +77,7 @@ def test_language_typed_at_the_consent(check, tmp_path):
     from shalamar import registration
 
     store = SQLiteStore(tmp_path / "c.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     staff = {"id": "", "username": "test", "name": "Test"}
     code = registration.register(store, staff, "923000005006", "", [{"name": "Zara", "dob": "2026-04-01"}])["codes"][0][
         "code"
@@ -92,7 +92,7 @@ def test_voice_notes_asked_after_a_no_then_a_yes(check, tmp_path):
     from shalamar import registration
 
     store = SQLiteStore(tmp_path / "v.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     staff = {"id": "", "username": "test", "name": "Test"}
     phone = "923000005007"
     code = registration.register(store, staff, phone, "", [{"name": "Zara", "dob": "2026-04-01"}])["codes"][0]["code"]
@@ -109,7 +109,7 @@ def test_a_wrong_code_in_the_middle_of_a_check_is_not_an_answer(check, tmp_path)
     from shalamar import registration
 
     store = SQLiteStore(tmp_path / "w.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     staff = {"id": "", "username": "test", "name": "Test"}
     phone = "923000005008"
     code = registration.register(store, staff, phone, "", [{"name": "Hamza", "dob": "2024-06-01"}])["codes"][0]["code"]

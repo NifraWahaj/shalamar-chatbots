@@ -4,6 +4,8 @@ first messages that are not about the child.
     uv run pytest tests/features/test_family_numbers.py
 """
 
+from helpers import Chat
+
 from shalamar import admin, registration
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
@@ -37,7 +39,7 @@ def test_family_numbers(check, tmp_path):
 
     tmp = tmp_path / "fn.db"
     store = SQLiteStore(tmp)
-    conv = Conversation(Engine(), store, require_enrolment=True)
+    conv = Chat(Conversation(Engine(), store, require_enrolment=True))
 
     # 1. One number per family: a second number at registration is refused
     three = [

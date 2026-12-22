@@ -31,7 +31,9 @@ def _alerts(store, kind):
 GOOD = """
 from shalamar.plug import Description
 DESCRIPTION = Description(programme="{programme}", name="{name}", menu_line="{name} chatbot", button="{name}",
-    pick_words=frozenset(), register_line="Register first.", case_prefix="X", unavailable_line="Not available.")
+    pick_words=frozenset(), register_line="Register first.", case_prefix="X", unavailable_line="Not available.",
+    consent="Do you agree?", consent_agree="I agree", consent_decline="I don't agree", consent_thanks="Thanks.",
+    consent_declined="No problem.")
 class Bot:
     def handle(self, patient, text=None, *, message_id=None): return []
     def open(self, patient): return []
@@ -127,6 +129,8 @@ def test_a_reply_the_router_cannot_send_is_alerted_not_dropped(check, tmp_path, 
     bot = BrokenReply([Item("text", "before"), item, Item("text", "after")])
     phone = Phone(tmp_path, monkeypatch, bot=bot)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     phone.say("2")
     check("the rest still reaches the family", phone.say("yes"), ["before", "after"])
@@ -144,6 +148,8 @@ def test_a_good_voice_note_is_not_alerted(check, tmp_path, monkeypatch):
     note.write_bytes(b"OggS")
     phone = Phone(tmp_path, monkeypatch, bot=BrokenReply([Item("voice", "", note)]))
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     phone.say("2")
     check("sent", phone.say("yes"), ["(audio)"])
@@ -165,6 +171,8 @@ def _through_the_webhook(phone, monkeypatch, text, n):
 def test_a_chatbot_failure_alerts_its_own_staff(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch, bot=Crashes())
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     phone.say("2")
     _through_the_webhook(phone, monkeypatch, "yes", 1)
@@ -176,6 +184,8 @@ def test_a_chatbot_failure_alerts_its_own_staff(check, tmp_path, monkeypatch):
 def test_a_failure_before_any_chatbot_alerts_every_programme_of_the_number(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
 
     def menu_breaks(sender):
@@ -191,6 +201,8 @@ def test_a_failure_before_any_chatbot_alerts_every_programme_of_the_number(check
 def test_a_paediatric_failure_still_alerts_paediatric_staff(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     phone.say("1")
 
@@ -224,6 +236,8 @@ def _quick(phone, bot, seconds=0.3):
 
     phone.router.described[SAMPLE] = replace(SAMPLE_DESCRIPTION, time_limit=seconds)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     phone.say("2")
 

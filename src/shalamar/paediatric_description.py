@@ -11,10 +11,8 @@ from shalamar.plug import Description
 PROGRAMME = "paediatrics"
 
 
-def _unavailable() -> str:
-    """The rulebook's "not available" line, the one the chatbot itself sends when paused."""
-    rules = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
-    return str(rules["availability"]["paused_all"])
+_RULES = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+_CONSENT = _RULES["consent"]
 
 
 DESCRIPTION = Description(
@@ -25,5 +23,11 @@ DESCRIPTION = Description(
     pick_words=frozenset({"child", "child's illness"}),
     register_line="Please register at Shalamar's paediatrics desk first.",
     case_prefix="P",
-    unavailable_line=_unavailable(),
+    # The rulebook's "not available" line, the one the chatbot itself sends when paused.
+    unavailable_line=str(_RULES["availability"]["paused_all"]),
+    consent=_CONSENT["text"],
+    consent_agree=_CONSENT["agree"],
+    consent_decline=_CONSENT["decline"],
+    consent_thanks=_CONSENT["thanks"],
+    consent_declined=_CONSENT["declined"],
 )

@@ -12,9 +12,9 @@ Nothing here is allowed to cost a parent the question: a missing recording, a fa
 a family who wrote "voice off" all end with the question going out as text, exactly as before.
 """
 
-from helpers import e
+from helpers import Chat, e
 
-from shalamar import registration, voice, whatsapp
+from shalamar import registration, signup, voice, whatsapp
 from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
 
@@ -43,7 +43,7 @@ def says_how_to_start(replies) -> bool:
 
 def registered(tmp_path, name="aloud.db"):
     store = SQLiteStore(tmp_path / name)
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     out = registration.register(store, STAFF, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}])
     return store, conv, out["codes"][0]["code"]
 
@@ -230,7 +230,7 @@ def test_an_urdu_family_is_told_in_urdu(check):
     for said in (
         e.rules["read_aloud"]["on_by_default"],
         e.rules["read_aloud"]["turned_on"],
-        e.rules["language"]["spoken"],
+        signup.WORDS["language"]["spoken"],
     ):
         check(f"{said[:30]}... is agreed", book["messages"][said]["agreed"], True)
         check(f"and {said[:30]}... is said in Urdu", urdu.say(said, "ur") != said, True)

@@ -9,6 +9,7 @@ number; each staff account sees only its programmes' cases and alerts; a number'
 
 import pytest
 from fastapi.testclient import TestClient
+from helpers import Chat
 
 from shalamar import accounts, programmes, registration
 
@@ -23,7 +24,7 @@ def _family(store, conv) -> None:
     """A paediatric family through its code, language and consent, with a check started."""
     out = registration.register(store, DESK, FAMILY, "", [{"name": "Zara Khan", "dob": "2024-01-01", "mr": "P-77"}])
     for said in (out["codes"][0]["code"], "English", "I agree", "yes", "cough"):
-        conv.handle(CH, FAMILY, said)
+        Chat(conv).handle(CH, FAMILY, said)
 
 
 def test_initials_and_initials_only(check):

@@ -3,6 +3,8 @@
 uv run pytest tests/features/test_registered.py
 """
 
+from helpers import Chat
+
 from shalamar import registration
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
@@ -94,7 +96,7 @@ def test_a_late_no_to_is_this_about(check, tmp_path):
     after the opening question. The chatbot asks again, and "No" is told only registered children
     can be checked, instead of "I can only help with Khadija's health"."""
     store = SQLiteStore(tmp_path / "late_no.db")
-    conv = Conversation(Engine(), store, require_enrolment=True)
+    conv = Chat(Conversation(Engine(), store, require_enrolment=True))
     staff = {"name": "Dr. Test", "username": "drtest"}
     out = registration.register(store, staff, "03000004333", "MR-9", [{"name": "Khadija", "dob": "2025-04-01"}])
     code = out["codes"][0]["code"]

@@ -84,11 +84,16 @@ NOTES = {
     "voice.language": (("language", "spoken"), ("ur",)),
     "voice.on": (("read_aloud", "on_by_default"), ("en", "ur")),
 }
+# The language question is the platform's (src/shalamar/signup.py), the rest the rulebook's.
+PLATFORM = ROOT / "knowledge" / "platform.yaml"
 
 
 def notes(language: str) -> dict[str, str]:
     """The NOTES lines in this language: Urdu only where agreed, like everything else."""
-    book = yaml.safe_load(RULES.read_text(encoding="utf-8"))
+    book = {
+        **yaml.safe_load(RULES.read_text(encoding="utf-8")),
+        **yaml.safe_load(PLATFORM.read_text(encoding="utf-8")),
+    }
     said = (yaml.safe_load(URDU.read_text(encoding="utf-8")).get("messages") or {}) if language == "ur" else {}
     out = {}
     for key, ((block, line), languages) in NOTES.items():

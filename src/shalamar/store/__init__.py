@@ -16,6 +16,7 @@ from shalamar.store.case_numbers import CaseNumbers
 from shalamar.store.cases import Cases
 from shalamar.store.checkins import Checkins
 from shalamar.store.child_codes import ChildCodes
+from shalamar.store.codes import Codes
 from shalamar.store.conversations import Conversations
 from shalamar.store.families import Families
 from shalamar.store.family_app import FamilyApp
@@ -45,6 +46,7 @@ class SQLiteStore(
     Routing,
     CaseNumbers,
     ChildCodes,
+    Codes,
     Announcements,
     ApiKeys,
     Language,

@@ -13,7 +13,7 @@ going back one answer already took واپس. A family stuck in Urdu, writing Urd
 the check again either, so the two faults compounded.
 """
 
-from helpers import e
+from helpers import Chat, e
 
 from shalamar import registration
 from shalamar.conversation import Conversation, _wants_language, _wants_restart
@@ -26,7 +26,7 @@ STAFF = {"name": "Nurse Test", "username": "nurse"}
 def signed_in(store, phone):
     registration.register(store, STAFF, phone, "", [{"name": "Ali", "dob": "2023-01-01"}])
     store.grant_access(phone)
-    store.set_consent(phone, "agreed")
+    store.set_consent(phone, "paediatrics", "agreed")
     home = store.household_for("phone", phone)
     for kid in store.children(home):
         store.accept_child_code(kid.id)
@@ -39,10 +39,10 @@ def words(replies):
 
 def test_a_family_can_change_their_language(check, tmp_path):
     store = SQLiteStore(tmp_path / "lang.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     signed_in(store, MOTHER)
 
-    asked = conv._ask_language("whatsapp", MOTHER)
+    asked = conv.signup._ask_language(MOTHER, "paediatrics")
     check("the language question says how to change it later", "type urdu or english" in asked.text, True)
 
     conv.handle("whatsapp", MOTHER, "urdu")

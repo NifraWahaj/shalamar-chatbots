@@ -6,7 +6,8 @@ uv run pytest tests/features/test_unregistered_not_kept.py
 from helpers import e
 
 from shalamar import registration
-from shalamar.conversation import NOT_KEPT, Conversation
+from shalamar.chatlog import NOT_KEPT
+from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
 
 CH = "whatsapp"

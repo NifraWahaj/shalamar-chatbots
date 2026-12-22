@@ -1,6 +1,9 @@
-"""What several feature tests share: the rules, and a conversation played to its outcome."""
+"""What several feature tests share: the rules, a conversation played to its outcome, and the
+paediatric chatbot behind the platform's sign-up, as the shared number runs it."""
 
 from shalamar.engine import Engine
+from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC
+from shalamar.signup import SignUp
 
 CH = "web"
 e = Engine()
@@ -44,3 +47,27 @@ def run_to_outcome(conv, who, answers):
             reply = str(value)
         out = conv.handle(CH, who, reply)
     raise AssertionError("conversation did not finish")
+
+
+class Chat:
+    """The platform's sign-up (src/shalamar/signup.py), then the paediatric chatbot: what a family
+    meets on the shared number with that one chatbot (router.Router does the same). Anything else
+    is the chatbot's own."""
+
+    def __init__(self, conv):
+        self.conv = conv
+        self.signup = SignUp(
+            conv.store,
+            {PAEDIATRIC.programme: PAEDIATRIC},
+            lambda programme: conv,
+            require_enrolment=conv.require_enrolment,
+        )
+
+    def handle(self, channel, sender, text):
+        replies = self.signup.gate(channel, sender, text)
+        if replies is None:
+            replies = self.signup.pending(channel, sender, text, PAEDIATRIC.programme)
+        return self.conv.handle(channel, sender, text) if replies is None else replies
+
+    def __getattr__(self, name):
+        return getattr(self.conv, name)

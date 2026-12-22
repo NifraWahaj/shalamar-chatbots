@@ -138,3 +138,46 @@ def test_0004_takes_out_the_removed_programme_and_keeps_the_rest(check, tmp_path
     check("the patient table is gone", "patient" in _tables(path), False)
     check("numbers lose the removed programme only", listed, {"9230011": "", "9230012": "paediatrics"})
     check("its case numbers go; paediatric ones stay", numbers, [("paediatrics", "a1")])
+
+
+def test_0005_moves_the_childrens_codes_and_the_consent(check, tmp_path):
+    """The children's codes into the platform's table, with the family's number; the one consent a
+    number gave becomes its consent for paediatrics; and back again."""
+    from alembic import command
+
+    path = tmp_path / "at0004.db"
+    command.upgrade(migrate._config(path), "0004")
+    _sql(
+        path,
+        "INSERT INTO household (id, channel, sender_id, created_at) VALUES ('h1', 'phone', '923001', '2026-01-01')",
+        "INSERT INTO household_phone (phone, household_id, created_at) VALUES ('923001', 'h1', '2026-01-01')",
+        "INSERT INTO child (id, household_id, label, created_at) VALUES ('k1', 'h1', 'Sara', '2026-01-01')",
+        "INSERT INTO child (id, household_id, label, created_at) VALUES ('k2', 'h1', 'Ali', '2026-01-01')",
+        "INSERT INTO child_access (child_id, otp_hash, otp_expires_at, verified_at, issued_at) "
+        "VALUES ('k1', NULL, NULL, '2026-01-02', '2026-01-01')",
+        "INSERT INTO child_access (child_id, otp_hash, otp_expires_at, verified_at, issued_at) "
+        "VALUES ('k2', 'abc', '2099-01-01', NULL, '2026-01-01')",
+        "INSERT INTO enrolment (phone, mr_number, created_at, consent, consent_at) "
+        "VALUES ('923001', '', '2026-01-01', 'agreed', '2026-01-02')",
+    )
+    migrate.upgrade(path)
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        moved = db.execute("SELECT subject, phone, otp_hash, verified_at FROM access_code ORDER BY subject").fetchall()
+        consent = db.execute("SELECT phone, programme, answer FROM consent").fetchall()
+    check(
+        "the codes, with the family's number",
+        moved,
+        [("k1", "923001", None, "2026-01-02"), ("k2", "923001", "abc", None)],
+    )
+    check("the consent, for paediatrics", consent, [("923001", "paediatrics", "agreed")])
+    check(
+        "the old table and columns are gone",
+        ("child_access" in _tables(path), "consent" in _cols(path, "enrolment")),
+        (False, False),
+    )
+    command.downgrade(migrate._config(path), "0004")
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        back = db.execute("SELECT child_id, otp_hash FROM child_access ORDER BY child_id").fetchall()
+        said = db.execute("SELECT consent FROM enrolment").fetchall()
+    check("back down: the codes", back, [("k1", None), ("k2", "abc")])
+    check("and the consent", said, [("agreed",)])

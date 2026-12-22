@@ -4,10 +4,10 @@ Every message passes through here before any chatbot (src/shalamar/whatsapp.py c
 per-family lock, so one number's messages are taken one at a time, in order, and different numbers
 in parallel). The rules:
 
+- Sign-up comes first, for every message (src/shalamar/signup.py): registered, its code, the
+  language; each chatbot's consent the first time the number uses it.
 - With one chatbot loaded there is no menu: every message goes to it. The rest of this applies
   when two or more are loaded.
-- A number that is not registered, or has not finished its code, consent and language, goes to the
-  paediatric chatbot, which answers those steps today (they move to the platform later).
 - A reply the paediatric chatbot is waiting for (a check-in, a medicine reminder) goes to it, and so
   does everything while staff have stopped it for the family or paused it for everyone.
 - "menu" written on its own shows the menu at any time. Otherwise the menu shows when a number has
@@ -38,13 +38,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
-from shalamar import access as acc
-from shalamar import urdu, voice
+from shalamar import chatlog, urdu, voice
 from shalamar.conversation import Conversation, Reply
 from shalamar.logs import masked
 from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC
 from shalamar.paths import ROOT
 from shalamar.plug import Description, LeftOut
+from shalamar.signup import CONSENT, SignUp
 
 log = logging.getLogger("shalamar.router")
 
@@ -169,9 +169,14 @@ class Router:
         }
         for gone in left_out:
             self._left_out(gone)
+        self.signup = SignUp(self.store, self.described, self._hooks, require_enrolment=conv.require_enrolment)
         # The chatbot each number's message is being handed to, for the staff alert if it fails
         # (whatsapp._could_not_answer); set as a message is routed.
         self.answering: dict[str, str] = {}
+
+    def _hooks(self, programme: str) -> Any:
+        """What answers a chatbot's sign-up hooks (src/shalamar/signup.py)."""
+        return self.conv if programme == PAEDIATRICS else self.bots.get(programme)
 
     def _left_out(self, gone: LeftOut) -> None:
         name = gone.description.name if gone.description else gone.module
@@ -199,19 +204,19 @@ class Router:
     def handle(self, message: dict, text: str | None) -> None:
         sender = message.get("from", "")
         self.answering.pop(sender, None)
+        if (replies := self.signup.gate(self.channel, sender, text, chatlog.unread(message))) is not None:
+            self._paediatric_replies(sender, replies)
+            self._after_sign_up(sender)
+            return
+        asking = self.store.signup_asking(sender) or ""
+        if asking.startswith(CONSENT) and (waiting := asking[len(CONSENT) :]) in self.described:
+            # The answer to a chatbot's consent: on to that chatbot, which asks for it.
+            self._to_bot(sender, waiting, message, text)
+            return
         if len(loaded := self._available()) == 1:
             # One chatbot: no menu, everything goes to it.
             (only,) = loaded
             self._to_bot(sender, only, message, text)
-            return
-        if not self._ready(sender):
-            # Registration, code, consent, language: the paediatric chatbot answers these today.
-            self.answering[sender] = PAEDIATRICS
-            self._paediatrics(message)
-            if self._ready(sender) and PAEDIATRICS in self._programmes(sender):
-                self._save(sender, PAEDIATRICS, menu=False, finished=False)
-            elif self._ready(sender):
-                self._menu(sender)
             return
         if self.conv.awaits_reply(self.channel, sender):
             self.answering[sender] = PAEDIATRICS
@@ -243,15 +248,27 @@ class Router:
             self._menu(sender)
 
     # ------------------------------------------------------------------
-    def _ready(self, sender: str) -> bool:
-        if not self.conv.require_enrolment:
-            return True
-        record = self.store.enrolment(sender)
-        return (
-            acc.state_of(record) == acc.ACTIVE
-            and (record or {}).get("consent") == "agreed"
-            and self.store.family_language(sender) is not None
-        )
+    def _after_sign_up(self, sender: str) -> None:
+        """A number that has just signed up carries on with the chatbot it signed up for."""
+        if self.store.route(sender) is not None:
+            return
+        mine = self._programmes(sender)
+        done = [p for p in self._available() if p in mine and self.signup.signed_up(sender, p)]
+        if done:
+            self._save(sender, done[0], menu=False, finished=False)
+
+    def _signing(self, sender: str, bot: str, text: str | None, what: str = "") -> bool:
+        """This chatbot's consent still to be given (or the language): asked or answered here, and
+        True. A plugged-in chatbot is opened once it is given."""
+        replies = self.signup.pending(self.channel, sender, text, bot, what)
+        if replies is None:
+            return False
+        self._paediatric_replies(sender, replies)
+        if bot != PAEDIATRICS and self.signup.signed_up(sender, bot):
+            self._plugged(sender, bot, self.bots[bot].open, sender)
+        else:
+            self._save(sender, bot, menu=False, finished=False)
+        return True
 
     def _available(self) -> list[str]:
         """The paediatric chatbot (this package) and the ones plugged in, in their order."""
@@ -322,6 +339,8 @@ class Router:
             return
         self.store.audit("menu_choice", channel=self.channel, sender_id=sender, detail=bot)
         self.answering[sender] = bot
+        if self._signing(sender, bot, None):
+            return
         if bot == PAEDIATRICS:
             self._paediatric_replies(sender, self.conv.carry_on(self.channel, sender))
             self._save(sender, bot, menu=False, finished=self._paediatrics_done(sender))
@@ -330,6 +349,8 @@ class Router:
 
     def _to_bot(self, sender: str, bot: str, message: dict, text: str | None) -> None:
         self.answering[sender] = bot
+        if self._signing(sender, bot, text, chatlog.unread(message)):
+            return
         if bot == PAEDIATRICS:
             self._paediatrics(message)
             self._save(sender, bot, menu=False, finished=self._paediatrics_done(sender))

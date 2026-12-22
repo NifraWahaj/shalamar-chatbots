@@ -1,0 +1,896 @@
+{
+ "unregistered": [
+  [
+   "hello",
+   [
+    [
+     "text",
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+    ]
+   ]
+  ],
+  [
+   "my child is not breathing",
+   [
+    [
+     "text",
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+    ]
+   ]
+  ],
+  [
+   "123456",
+   [
+    [
+     "text",
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+    ]
+   ]
+  ]
+ ],
+ "one child, English": [
+  [
+   "hi",
+   [
+    [
+     "text",
+     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+    ]
+   ]
+  ],
+  [
+   "457097",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I agree",
+   [
+    [
+     "interactive",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "text",
+     "What has brought you here about Sara today?"
+    ]
+   ]
+  ],
+  [
+   "she has a cough",
+   [
+    [
+     "text",
+     "If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question."
+    ],
+    [
+     "interactive",
+     "Offer your child a drink, or breastfeed if they still do.\n\nIn the last 6 hours, has your child been able to drink or breastfeed at all, even a little?",
+     [
+      "Yes",
+      "No",
+      "Not sure"
+     ]
+    ]
+   ]
+  ]
+ ],
+ "one child, Urdu": [
+  [
+   "435129",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Urdu",
+   [
+    [
+     "interactive",
+     "سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے \"آواز بند\" لکھیں۔\n\nیہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ کیا آپ متفق ہیں؟",
+     [
+      "میں متفق ہوں",
+      "میں متفق نہیں ہوں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I agree",
+   [
+    [
+     "interactive",
+     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "text",
+     "آج Sara کے بارے میں کیا پریشانی ہے؟"
+    ]
+   ]
+  ]
+ ],
+ "two codes at once": [
+  [
+   "901429 960177",
+   [
+    [
+     "interactive",
+     "Codes accepted: Sara and Ali.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I agree",
+   [
+    [
+     "interactive",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nWho is this about?",
+     [
+      "Sara (2 years)",
+      "Ali (2 years)"
+     ]
+    ]
+   ]
+  ]
+ ],
+ "one right one wrong": [
+  [
+   "501698 000000",
+   [
+    [
+     "interactive",
+     "One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I agree",
+   [
+    [
+     "interactive",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ]
+ ],
+ "wrong codes and lockout": [
+  [
+   "000000",
+   [
+    [
+     "text",
+     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+    ]
+   ]
+  ],
+  [
+   "111111",
+   [
+    [
+     "text",
+     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+    ]
+   ]
+  ],
+  [
+   "222222",
+   [
+    [
+     "text",
+     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help."
+    ]
+   ]
+  ],
+  [
+   "333333",
+   [
+    [
+     "text",
+     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help."
+    ]
+   ]
+  ],
+  [
+   "444444",
+   [
+    [
+     "text",
+     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help."
+    ]
+   ]
+  ],
+  [
+   "261222",
+   [
+    [
+     "text",
+     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help."
+    ]
+   ]
+  ]
+ ],
+ "digits not a code": [
+  [
+   "4444",
+   [
+    [
+     "text",
+     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+    ]
+   ]
+  ],
+  [
+   "3838h",
+   [
+    [
+     "text",
+     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+    ]
+   ]
+  ]
+ ],
+ "emergency before code": [
+  [
+   "my child is not breathing",
+   [
+    [
+     "text",
+     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+    ]
+   ]
+  ]
+ ],
+ "emergency after code, before language": [
+  [
+   "419438",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "my child is not breathing",
+   [
+    [
+     "text",
+     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis."
+    ],
+    [
+     "location"
+    ]
+   ]
+  ]
+ ],
+ "emergency at consent": [
+  [
+   "664139",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "she is having a fit",
+   [
+    [
+     "text",
+     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis."
+    ],
+    [
+     "location"
+    ]
+   ]
+  ]
+ ],
+ "decline then change mind": [
+  [
+   "627871",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I don't agree",
+   [
+    [
+     "text",
+     "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send any message."
+    ]
+   ]
+  ],
+  [
+   "hello",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I agree",
+   [
+    [
+     "interactive",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ]
+ ],
+ "language retry and switch at consent": [
+  [
+   "332024",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "French",
+   [
+    [
+     "interactive",
+     "Please tap English or Urdu.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "urdu",
+   [
+    [
+     "interactive",
+     "اب ہم اردو میں بات کریں گے۔\n\nیہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ کیا آپ متفق ہیں؟",
+     [
+      "میں متفق ہوں",
+      "میں متفق نہیں ہوں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "1",
+   [
+    [
+     "interactive",
+     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ]
+ ],
+ "second child's code later": [
+  [
+   "100883",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I agree",
+   [
+    [
+     "interactive",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "text",
+     "What has brought you here about Sara today?"
+    ]
+   ]
+  ],
+  [
+   "cough",
+   [
+    [
+     "text",
+     "If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question."
+    ],
+    [
+     "interactive",
+     "Offer your child a drink, or breastfeed if they still do.\n\nIn the last 6 hours, has your child been able to drink or breastfeed at all, even a little?",
+     [
+      "Yes",
+      "No",
+      "Not sure"
+     ]
+    ]
+   ]
+  ],
+  [
+   "703279",
+   [
+    [
+     "interactive",
+     "Code accepted: Ali can now be checked too. Finish the check for Sara first, or switch to Ali now?",
+     [
+      "Finish first",
+      "Switch now"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Switch now",
+   [
+    [
+     "text",
+     "Switching to Ali. What you told us about Sara stays on the record.\n\nI work out how urgently your child needs to be seen. I do not diagnose.\n\nWhat has brought you here about Ali today?"
+    ]
+   ]
+  ]
+ ],
+ "taps at language and consent": [
+  [
+   "987781",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "<tap:ur|Urdu – اردو>",
+   [
+    [
+     "interactive",
+     "سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے \"آواز بند\" لکھیں۔\n\nیہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ کیا آپ متفق ہیں؟",
+     [
+      "میں متفق ہوں",
+      "میں متفق نہیں ہوں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "<tap:agree|متفق ہوں>",
+   [
+    [
+     "interactive",
+     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ]
+ ],
+ "paused during sign-up": [
+  [
+   "183079",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "text",
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
+    ]
+   ]
+  ],
+  [
+   "my child is not breathing",
+   [
+    [
+     "text",
+     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis."
+    ],
+    [
+     "location"
+    ]
+   ]
+  ]
+ ],
+ "paused before code": [
+  [
+   "hello",
+   [
+    [
+     "text",
+     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+    ]
+   ]
+  ],
+  [
+   "110949",
+   [
+    [
+     "text",
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
+    ]
+   ]
+  ]
+ ],
+ "switched off, then an emergency": [
+  [
+   "513324",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I agree",
+   [
+    [
+     "interactive",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ],
+  [
+   "my child is not breathing",
+   [
+    [
+     "text",
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+    ]
+   ]
+  ]
+ ],
+ "hi before code": [
+  [
+   "hi",
+   [
+    [
+     "text",
+     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+    ]
+   ]
+  ],
+  [
+   "hello",
+   [
+    [
+     "text",
+     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+    ]
+   ]
+  ]
+ ],
+ "voice note before code": [
+  [
+   "<voice>",
+   [
+    [
+     "text",
+     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+    ]
+   ]
+  ]
+ ],
+ "voice notes during sign-up": [
+  [
+   "497453",
+   [
+    [
+     "interactive",
+     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "<voice>",
+   [
+    [
+     "interactive",
+     "If your child is very unwell, take them to Shalamar emergency now or call 1122.\n\nI can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "<voice>",
+   [
+    [
+     "interactive",
+     "I can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     [
+      "English",
+      "Urdu – اردو"
+     ]
+    ]
+   ]
+  ],
+  [
+   "English",
+   [
+    [
+     "interactive",
+     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "<voice>",
+   [
+    [
+     "interactive",
+     "If your child is very unwell, take them to Shalamar emergency now or call 1122.\n\nI can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "<voice>",
+   [
+    [
+     "interactive",
+     "I can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?",
+     [
+      "I agree",
+      "I don't agree"
+     ]
+    ]
+   ]
+  ],
+  [
+   "I agree",
+   [
+    [
+     "interactive",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ]
+ ],
+ "unregistered voice note": [
+  [
+   "<voice>",
+   [
+    [
+     "text",
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+    ]
+   ]
+  ]
+ ]
+}

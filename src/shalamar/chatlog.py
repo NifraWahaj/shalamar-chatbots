@@ -1,0 +1,51 @@
+"""Both sides of every exchange with a family, kept for staff (the case page) and the study: what
+the family wrote, next to what they were told, as they saw it (src/shalamar/urdu.py)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from shalamar import urdu
+
+NOT_KEPT = "(message not kept: this number is not registered)"
+# How each kind the chatbot cannot open shows in the conversation staff see.
+UNREAD = {
+    "audio": "sent a voice note",
+    "image": "sent a photo",
+    "video": "sent a video",
+    "document": "sent a document",
+    "sticker": "sent a sticker",
+    "location": "sent a location",
+    "contacts": "sent a contact",
+}
+
+
+def unread(message: dict) -> str:
+    """What a message the chatbot cannot open shows as: "sent a voice note"."""
+    return UNREAD.get(message.get("type", ""), "sent a message the chatbot cannot read")
+
+
+def record(store: Any, channel: str, sender_id: str, text: str | None, replies: list, *, pending=None,
+           unregistered: bool = False) -> None:  # fmt: skip
+    """`text` None: nothing came in (a greeting). A number nobody registered: that it wrote is
+    kept, not what (it has agreed to nothing)."""
+    urdu.for_family(store, sender_id, replies)  # recorded as the family saw it
+    log = getattr(store, "log_message", None)
+    if log is None:
+        return
+    if text is not None and unregistered:
+        text = NOT_KEPT
+    state = store.get_conversation(channel, sender_id)
+    aid = state.get("assessment_id") if state else None
+    if text is not None:
+        data = {"pending": pending} if pending else {}
+        to_doctor = next((r for r in replies if r.kind == "to_doctor"), None)
+        if to_doctor:
+            data["to_doctor"] = to_doctor.data.get("by", "")
+        log(channel, sender_id, "in", kind="text", text=(text or "").strip(), data=data or None, assessment_id=aid)
+    for r in replies:
+        if r.kind in ("understood", "to_doctor"):
+            continue
+        log(channel, sender_id, "out", kind=r.kind, text=r.text, data=r.data, assessment_id=aid)
+    if aid:
+        store.attach_messages(channel, sender_id, aid)

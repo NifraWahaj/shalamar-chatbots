@@ -1,0 +1,53 @@
+"""Every programme's sign-in codes, kept by the platform (src/shalamar/codes.py): one per subject
+(a child, for paediatrics), only ever as a hash, for the number it was given for."""
+
+from __future__ import annotations
+
+from shalamar.store.base import Connection, _now, normalise_phone
+
+
+class Codes(Connection):
+    def set_code(
+        self, programme: str, subject: str, otp_hash: str, otp_expires_at: str, *, phone: str, by: str = ""
+    ) -> None:
+        """A new code for the subject; an earlier one stops working, and the subject can be used
+        again only once the new one is sent (a lost or new phone)."""
+        self.db.execute(
+            """INSERT INTO access_code (programme, subject, phone, otp_hash, otp_expires_at, verified_at,
+                                        issued_by, issued_at)
+               VALUES (?,?,?,?,?,NULL,?,?)
+               ON CONFLICT(programme, subject) DO UPDATE SET
+                 phone=excluded.phone, otp_hash=excluded.otp_hash, otp_expires_at=excluded.otp_expires_at,
+                 verified_at=NULL, issued_by=excluded.issued_by, issued_at=excluded.issued_at""",
+            (programme, subject, normalise_phone(phone) if phone else "", otp_hash, otp_expires_at, by, _now()),
+        )
+        self.db.commit()
+
+    def code(self, programme: str, subject: str) -> dict | None:
+        r = self.db.execute(
+            "SELECT * FROM access_code WHERE programme=? AND subject=?", (programme, subject)
+        ).fetchone()
+        return dict(r) if r else None
+
+    def codes_waiting(self, phone: str) -> list[dict]:
+        """The codes given for this number and not yet used (expired ones included: the caller
+        checks the time)."""
+        return [
+            dict(r)
+            for r in self.db.execute(
+                "SELECT * FROM access_code WHERE phone=? AND otp_hash IS NOT NULL AND verified_at IS NULL",
+                (normalise_phone(phone),),
+            )
+        ]
+
+    def accept_code(self, programme: str, subject: str) -> None:
+        """The code was right: the subject can be used for the whole pilot."""
+        self.db.execute(
+            "UPDATE access_code SET verified_at=?, otp_hash=NULL, otp_expires_at=NULL WHERE programme=? AND subject=?",
+            (_now(), programme, subject),
+        )
+        self.db.commit()
+
+    def code_accepted(self, programme: str, subject: str) -> bool:
+        row = self.code(programme, subject)
+        return row is not None and bool(row.get("verified_at"))

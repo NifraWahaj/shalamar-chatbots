@@ -9,7 +9,7 @@ the buttons do, "wapas" goes back, and "nahi" on the temperature means it was no
 """
 
 import yaml
-from helpers import e
+from helpers import Chat, e
 
 from shalamar import registration
 from shalamar.conversation import Conversation
@@ -46,7 +46,7 @@ PHONE = "923000007001"
 
 def urdu_family(tmp_path, language="Urdu – اردو"):
     store = SQLiteStore(tmp_path / "u.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     out = registration.register(
         store, {"name": "N", "username": "n"}, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}]
     )

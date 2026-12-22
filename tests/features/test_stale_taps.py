@@ -13,7 +13,7 @@ Every button now carries the state it was sent for (conversation.state_token), a
 token no longer matches is answered with a line rather than taken as an answer.
 """
 
-from helpers import e
+from helpers import Chat, e
 
 from shalamar import registration, whatsapp
 from shalamar.conversation import Conversation, Reply, state_token
@@ -27,7 +27,7 @@ YES_NO = [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}]
 def signed_in(store, phone):
     registration.register(store, STAFF, phone, "", [{"name": "Ali", "dob": "2023-01-01"}])
     store.grant_access(phone)
-    store.set_consent(phone, "agreed")
+    store.set_consent(phone, "paediatrics", "agreed")
     for kid in store.children(store.household_for("phone", phone)):
         store.accept_child_code(kid.id)
 
@@ -79,7 +79,7 @@ def test_a_button_carries_the_state_it_was_sent_for(check):
 
 def test_the_token_changes_when_the_question_does(check, tmp_path):
     store = SQLiteStore(tmp_path / "taps.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     signed_in(store, MOTHER)
 
     conv.handle("whatsapp", MOTHER, "hi")
@@ -100,7 +100,7 @@ def test_the_token_changes_when_the_question_does(check, tmp_path):
 
 def test_a_stale_tap_is_not_taken_as_an_answer(check, tmp_path):
     store = SQLiteStore(tmp_path / "stale.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     signed_in(store, MOTHER)
     conv.handle("whatsapp", MOTHER, "hi")
 
@@ -120,7 +120,7 @@ def test_a_stale_tap_after_the_check_has_finished(check, tmp_path):
     """No question is waiting once a check has finished, so the family is not asked to answer
     "the last question I sent"."""
     store = SQLiteStore(tmp_path / "done.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     signed_in(store, MOTHER)
     store.save_conversation("whatsapp", MOTHER, stage="done", pending=None)
     said = conv.stale_tap("whatsapp", MOTHER)

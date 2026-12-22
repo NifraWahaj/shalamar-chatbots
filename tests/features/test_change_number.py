@@ -15,7 +15,7 @@ is a chain of hashes - so the old number stays in the history with an entry sayi
 went. Anything that lets the wrong phone back in is deleted, not moved.
 """
 
-from helpers import e
+from helpers import Chat, e
 
 from shalamar import registration
 from shalamar.conversation import Conversation
@@ -29,10 +29,10 @@ STAFF = {"name": "Nurse Test", "username": "nurse"}
 
 def test_a_wrong_digit_can_be_corrected(check, tmp_path):
     store = SQLiteStore(tmp_path / "num.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": "2023-01-01"}])
     store.grant_access(WRONG)
-    store.set_consent(WRONG, "agreed")
+    store.set_consent(WRONG, "paediatrics", "agreed")
     store.set_family_language(WRONG, "ur")
     home = store.household_for("phone", WRONG)
     for kid in store.children(home):
@@ -48,7 +48,7 @@ def test_a_wrong_digit_can_be_corrected(check, tmp_path):
     check("the same household", store.household_for("phone", RIGHT), home)
     check("the child is still there", [k.label for k in store.children(home)], ["Ali"])
     check("their language came with them", store.family_language(RIGHT), "ur")
-    check("and their consent", (store.enrolment(RIGHT) or {}).get("consent"), "agreed")
+    check("and their consent", store.consent(RIGHT, "paediatrics"), "agreed")
 
     entries = store.audit_between(None, None)
     check(

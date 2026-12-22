@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from helpers import Chat
 
 from shalamar import access as acc
 from shalamar import admin
@@ -31,34 +32,27 @@ def _family(store, phone, *, code=False, consent="agreed", child=True):
     if not code:
         store.grant_access(phone)
     if consent:
-        store.set_consent(phone, consent)
+        store.set_consent(phone, "paediatrics", consent)
     if child:
         dob = (date.today() - timedelta(days=900)).isoformat()
         kid = store.register_child(store.household_for(CH, phone), "Ali", dob=dob)
         # A child's own code (there is no family code): still waiting, or already sent.
-        store.set_child_code(kid.id, acc.hash_child_code(phone, kid.id, "123456"), acc.otp_expiry())
+        store.set_child_code(kid.id, acc.hash_code(phone, kid.id, "123456"), acc.otp_expiry(), phone=phone)
         if not code:
             store.accept_child_code(kid.id)
 
 
 def _states():
     store = SQLiteStore(Path(tempfile.mkdtemp()) / "safety.db")
-    conv = Conversation(ENGINE, store, require_enrolment=True)
+    conv = Chat(Conversation(ENGINE, store, require_enrolment=True))
     n = iter(range(100))
 
     def phone():
         return f"9230077{next(n):05d}"
 
     states = {}
-    # A number nobody registered is not here: it gets only the register reply, even for an
-    # emergency (Nifra, 22 Dec 2026; tests/features/test_unregistered_not_kept.py).
-    p = phone()
-    _family(store, p, code=True, consent=None)
-    states["waiting for the code"] = p
-    p = phone()
-    _family(store, p)
-    store.set_enabled(p, False)
-    states["switched off by staff"] = p
+    # A number without access is not here: until its code is accepted (or once staff switch it
+    # off) it gets only the sign-up reply, even for an emergency (Nifra, 22 Dec 2026; below).
     p = phone()
     _family(store, p, consent=None)
     states["not yet agreed"] = p
@@ -83,10 +77,18 @@ def _states():
     _family(store, p)
     store.save_conversation(CH, p, stage="checkin", pending="checkin:none")
     states["answering a check-in"] = p
-    return conv, states
+    without = {}
+    p = phone()
+    _family(store, p, code=True, consent=None)
+    without["waiting for the code"] = p
+    p = phone()
+    _family(store, p)
+    store.set_enabled(p, False)
+    without["switched off by staff"] = p
+    return conv, states, without
 
 
-CONV, STATES = _states()
+CONV, STATES, WITHOUT_ACCESS = _states()
 
 
 @pytest.mark.parametrize("message", ["my child is not breathing", "she is having a fit", "EMERGENCY"])
@@ -94,6 +96,19 @@ CONV, STATES = _states()
 def test_emergency_is_answered_in_every_state(state, message):
     replies = CONV.handle(CH, STATES[state], message)
     assert any(r.kind == "result" and r.data.get("emergency") for r in replies), f"{state}: {replies}"
+
+
+@pytest.mark.parametrize("message", ["my child is not breathing", "she is having a fit", "EMERGENCY"])
+@pytest.mark.parametrize("state", list(WITHOUT_ACCESS))
+def test_without_access_only_the_sign_up_reply(state, message):
+    """Until a number's code is accepted, every message gets only the sign-up reply, an emergency's
+    included (Nifra, 22 Dec 2026): "Please send your Shalamar code" while it waits for its code,
+    the not-registered lines once staff have switched it off."""
+    replies = CONV.handle(CH, WITHOUT_ACCESS[state], message)
+    assert not any(r.kind == "result" for r in replies), f"{state}: {replies}"
+    said = " ".join(r.text or "" for r in replies)
+    want = "Please send your Shalamar code" if state == "waiting for the code" else "registered for it"
+    assert want in said, f"{state}: {replies}"
 
 
 @pytest.mark.parametrize("message", ["my child is not breathing", "she is having a fit", "EMERGENCY"])

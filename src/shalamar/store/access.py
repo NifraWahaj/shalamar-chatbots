@@ -1,4 +1,4 @@
-"""Who may use the chatbot: enrolment, consent, access (src/shalamar/access.py)."""
+"""Who may use the chatbot: enrolment, each programme's consent, access (src/shalamar/access.py)."""
 
 from __future__ import annotations
 
@@ -28,12 +28,21 @@ class Access(Connection):
         r = self.db.execute("SELECT * FROM enrolment WHERE phone=?", (normalise_phone(phone),)).fetchone()
         return dict(r) if r else None
 
-    def set_consent(self, phone: str, answer: str) -> None:
-        """The family's answer to the pilot consent: 'agreed' or 'declined'."""
+    def set_consent(self, phone: str, programme: str, answer: str) -> None:
+        """A number's answer to one programme's consent: 'agreed' or 'declined'."""
         self.db.execute(
-            "UPDATE enrolment SET consent=?, consent_at=? WHERE phone=?", (answer, _now(), normalise_phone(phone))
+            """INSERT INTO consent (phone, programme, answer, at) VALUES (?,?,?,?)
+               ON CONFLICT(phone, programme) DO UPDATE SET answer=excluded.answer, at=excluded.at""",
+            (normalise_phone(phone), programme, answer, _now()),
         )
         self.db.commit()
+
+    def consent(self, phone: str, programme: str) -> str | None:
+        """'agreed', 'declined', or None if the number has not been asked."""
+        r = self.db.execute(
+            "SELECT answer FROM consent WHERE phone=? AND programme=?", (normalise_phone(phone), programme)
+        ).fetchone()
+        return r[0] if r else None
 
     def grant_access(self, phone: str) -> None:
         """The code was right: access for the whole pilot."""
@@ -55,4 +64,32 @@ class Access(Connection):
 
     def update_enrolment_mr(self, phone: str, mr_number: str) -> None:
         self.db.execute("UPDATE enrolment SET mr_number=? WHERE phone=?", (mr_number, normalise_phone(phone)))
+        self.db.commit()
+
+    # ---- what the platform asked last while signing a number up (src/shalamar/signup.py) --------
+
+    def signup_asking(self, phone: str) -> str | None:
+        r = self.db.execute("SELECT asking FROM signup WHERE phone=?", (normalise_phone(phone),)).fetchone()
+        return r[0] if r else None
+
+    def set_signup_asking(self, phone: str, asking: str | None) -> None:
+        """What is being asked; asked again, it keeps whether the number was told (signup_told)."""
+        if asking is None:
+            self.db.execute("DELETE FROM signup WHERE phone=?", (normalise_phone(phone),))
+        else:
+            self.db.execute(
+                """INSERT INTO signup (phone, asking, told, at) VALUES (?,?,0,?)
+                   ON CONFLICT(phone) DO UPDATE SET
+                     told = CASE WHEN signup.asking = excluded.asking THEN signup.told ELSE 0 END,
+                     asking=excluded.asking, at=excluded.at""",
+                (normalise_phone(phone), asking, _now()),
+            )
+        self.db.commit()
+
+    def signup_told(self, phone: str) -> bool:
+        r = self.db.execute("SELECT told FROM signup WHERE phone=?", (normalise_phone(phone),)).fetchone()
+        return bool(r and r[0])
+
+    def set_signup_told(self, phone: str) -> None:
+        self.db.execute("UPDATE signup SET told=1 WHERE phone=?", (normalise_phone(phone),))
         self.db.commit()

@@ -17,6 +17,7 @@ from typing import Any
 
 from shalamar import access as acc
 from shalamar import child_codes, clock
+from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
 from shalamar.store import normalise_phone
 
 _STATE_TEXT = {
@@ -73,7 +74,7 @@ def _number_row(store, phone: str) -> dict:
         "state": state,
         "state_text": _STATE_TEXT.get(state, state),
         "code_expired": code_expired,
-        "consent": e.get("consent"),
+        "consent": store.consent(e["phone"], PAEDIATRIC),
     }
 
 

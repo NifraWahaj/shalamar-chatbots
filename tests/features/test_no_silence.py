@@ -15,7 +15,7 @@ their further messages in that chat go to the doctor alone, as in any chat with 
 import sqlite3
 
 import pytest
-from helpers import e
+from helpers import Chat, e
 
 from shalamar import admin, registration, whatsapp
 from shalamar import checkins as chk
@@ -48,7 +48,7 @@ def silences(tmp_path):
     """Plays the steps; returns every (step, message) that got nothing back."""
     db = tmp_path / "main.db"
     store = SQLiteStore(db)
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     found = []
     copies = iter(range(10_000))
 
@@ -59,7 +59,7 @@ def silences(tmp_path):
             src.backup(dst)
             src.close()
             dst.close()
-            out = Conversation(e, SQLiteStore(copy), require_enrolment=True).handle(CH, phone, text)
+            out = Chat(Conversation(e, SQLiteStore(copy), require_enrolment=True)).handle(CH, phone, text)
             if not whatsapp.as_messages(out):
                 found.append((step, text))
 

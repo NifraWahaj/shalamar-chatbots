@@ -39,8 +39,10 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 
 1. **Channel in** (`whatsapp.py`): verifies the caller, turns the message into
    text or a button id.
-2. **Access** (`access.py`, `child_codes.py`): the number must be registered, the child's code
-   accepted and consent given (`conversation._ask_consent`).
+2. **Sign-up** (`signup.py`, `codes.py`): the platform's, for every chatbot. The number must be
+   registered and a code accepted; until then it gets only the sign-up reply, whatever it sends.
+   Then the language, and each chatbot's own consent the first time it is used
+   (`plug.Description`). The router (`router.py`) sends the rest to the chatbot.
 3. **Conversation** (`conversation.py`): the state machine: language, voice notes, which child,
    age, the opening words, then question by question. Emergency words and injuries are checked on
    every message first.
@@ -64,7 +66,8 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 | `whatsapp.py` | Meta Cloud API adapter (webhook, signature check, sending) |
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`) |
 | `auth.py`, `accounts.py`, `permissions.py`, `roles.py`, `access_admin.py` | Staff sign-in, accounts, permissions |
-| `registration.py`, `child_codes.py`, `access.py` | Registering families, codes, who may use the chatbot |
+| `registration.py`, `child_codes.py`, `access.py` | Registering families, the children's codes, who may use the chatbot |
+| `signup.py`, `codes.py`, `chatlog.py`, `knowledge/platform.yaml` | Sign-up for every chatbot: codes, language, consent, and its words |
 | `admin.py`, `assign.py`, `movecase.py`, `study.py`, `study_export.py` | Case views, ownership, moving a check, doctor's triage, de-identified case data |
 | `checkins.py`, `medicine.py`, `announcements.py` | Follow-up and messages to families |
 | `integration_api.py`, `api_key.py` | The codes API for Shalamar's systems |

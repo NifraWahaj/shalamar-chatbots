@@ -15,6 +15,7 @@ call is in the Audit Log under the name on the key.
 
 import pytest
 from fastapi.testclient import TestClient
+from helpers import Chat
 
 from shalamar import api_key, child_codes, registration
 from shalamar.conversation import Conversation
@@ -89,7 +90,7 @@ def test_the_code_it_hands_back_really_works(check, shalamar, staff_conv):
 
     # The whole point: the parent can actually use it.
     conv = Conversation(Engine(), store, require_enrolment=True)
-    out = conv.handle("whatsapp", PHONE, body["code"])
+    out = Chat(conv).handle("whatsapp", PHONE, body["code"])
     check("the family's number is let in by it", "Which language" in " ".join(r.text or "" for r in out), True)
     check(
         "and the child can be checked from then on",
@@ -110,7 +111,7 @@ def test_a_child_already_using_the_chatbot_is_not_locked_out(check, shalamar):
 
     # The parent uses it: the child is now active.
     conv = Conversation(Engine(), store, require_enrolment=True)
-    conv.handle("whatsapp", PHONE, first.json()["code"])
+    Chat(conv).handle("whatsapp", PHONE, first.json()["code"])
     kid = store.children(store.household_for("phone", PHONE))[0]
     check("the child is using the chatbot", store.child_usable(kid.id), True)
 

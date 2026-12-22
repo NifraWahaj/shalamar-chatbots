@@ -17,6 +17,8 @@ Two properties matter more than the rest:
 
 from pathlib import Path
 
+from helpers import Chat
+
 from shalamar import access as acc
 from shalamar import child_codes
 from shalamar.conversation import Conversation
@@ -28,7 +30,7 @@ PHONE = "923000004333"
 
 def fresh(folder: Path):
     store = SQLiteStore(folder / "access.db")
-    return store, Conversation(Engine(), store, require_enrolment=True)
+    return store, Chat(Conversation(Engine(), store, require_enrolment=True))
 
 
 def texts(replies):
@@ -47,14 +49,18 @@ def test_access(check, tmp_path):
         acc.ACTIVE,
     )
 
-    # a child's code itself
-    code = acc.new_code()
-    row = {"otp_hash": acc.hash_child_code(PHONE, "c1", code), "otp_expires_at": acc.otp_expiry()}
-    check("right code accepted", acc.child_code_matches(row, PHONE, "c1", code), True)
-    check("wrong code refused", acc.child_code_matches(row, PHONE, "c1", "000000"), False)
-    check("another child's code refused", acc.child_code_matches(row, PHONE, "c2", code), False)
-    stale = {**row, "otp_expires_at": acc.otp_expiry(-1)}
-    check("expired code refused", acc.child_code_matches(stale, PHONE, "c1", code), False)
+    # a child's code itself (kept by the platform, src/shalamar/codes.py)
+    from shalamar import codes as platform_codes
+
+    kept = SQLiteStore(tmp_path / "codes.db")
+    code = platform_codes.issue(kept, "paediatrics", "c1", PHONE, "test")
+    row = kept.code("paediatrics", "c1")
+    check("right code accepted", [r["subject"] for r in platform_codes.matching(kept, PHONE, code)], ["c1"])
+    check("wrong code refused", platform_codes.matching(kept, PHONE, "000000" if code != "000000" else "111111"), [])
+    check("another child's code refused", row["otp_hash"] == acc.hash_code(PHONE, "c2", code), False)
+    check("from another number refused", platform_codes.matching(kept, "923009998877", code), [])
+    kept.set_code("paediatrics", "c1", row["otp_hash"], acc.otp_expiry(-1), phone=PHONE)
+    check("expired code refused", platform_codes.matching(kept, PHONE, code), [])
     check("code is not stored as itself", code in row["otp_hash"], False)
 
     # the gate
@@ -98,7 +104,7 @@ def test_access(check, tmp_path):
     )
     # Agreeing lets them in (voice notes are on by default: no question about them).
     check("tapping 'I agree': lets them in", "ayesha" in texts(conv.handle("whatsapp", PHONE, "1")), True)
-    check("the agreement is recorded", store.enrolment(PHONE)["consent"], "agreed")
+    check("the agreement is recorded", store.consent(PHONE, "paediatrics"), "agreed")
 
     # A child staff have not registered: only Shalamar adds children.
     home = store.household_for("whatsapp", PHONE)
@@ -120,7 +126,7 @@ def test_access(check, tmp_path):
     no = texts(conv.handle("whatsapp", phone2, "2"))
     check(
         "'I don't agree': no questions, told how to reach Shalamar",
-        ("042-111-205-205" in no, store.enrolment(phone2)["consent"]),
+        ("042-111-205-205" in no, store.consent(phone2, "paediatrics")),
         (True, "declined"),
     )
     again = conv.handle("whatsapp", phone2, "hello")
@@ -135,3 +141,25 @@ def test_access(check, tmp_path):
     off = texts(conv.handle("whatsapp", PHONE, "hello"))
     check("switched off is refused", "only to shalamar patients" in off, True)
     check("switched off reads the same as unregistered", off == denied, True)
+
+
+def test_a_number_never_gets_the_same_code_twice(check, tmp_path, monkeypatch):
+    """Codes for different programmes, or children, on one number are never the same while both
+    wait (src/shalamar/codes.py): a code sent is never two subjects' at once."""
+    from shalamar import codes as platform_codes
+
+    store = SQLiteStore(tmp_path / "unique.db")
+    draws = iter(["111111", "111111", "111111", "222222", "111111"])
+    monkeypatch.setattr(acc, "new_code", lambda: next(draws))
+    first = platform_codes.issue(store, "paediatrics", "child-a", PHONE, "test")
+    second = platform_codes.issue(store, "another", "patient-b", PHONE, "test")
+    check("the first code", first, "111111")
+    check("the second drawn again until it differs", second, "222222")
+    check(
+        "each code is its own subject's",
+        [r["subject"] for r in platform_codes.matching(store, PHONE, second)],
+        ["patient-b"],
+    )
+    store.accept_code("paediatrics", "child-a")
+    third = platform_codes.issue(store, "another", "patient-c", PHONE, "test")
+    check("a code already used no longer counts", third, "111111")

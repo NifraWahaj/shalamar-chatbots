@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-from helpers import e
+from helpers import Chat, e
 
 from shalamar import registration, router, whatsapp
 from shalamar.conversation import Conversation
@@ -32,6 +32,11 @@ SAMPLE_DESCRIPTION = Description(
     register_line="Please register for the sample chatbot first.",
     case_prefix="S",
     unavailable_line="The sample chatbot is not available.",
+    consent="The sample study. Do you agree?",
+    consent_agree="I agree",
+    consent_decline="I don't agree",
+    consent_thanks="Thank you.",
+    consent_declined="No problem.",
     time_limit=2,
 )
 
@@ -85,8 +90,9 @@ class Phone:
         )
         if enrol:
             code = registration.register(self.store, STAFF, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}])
+            signing = Chat(self.conv)  # the platform's sign-up, without the router (no route yet)
             for text in (code["codes"][0]["code"], "English", "I agree"):
-                self.conv.handle(whatsapp.CHANNEL, PHONE, text)
+                signing.handle(whatsapp.CHANNEL, PHONE, text)
 
     def say(self, text: str, tap: str | None = None, row: str | None = None) -> list[str]:
         """What the family reads after sending `text` (or tapping the button `tap`, or the list row
@@ -151,6 +157,8 @@ def test_picking_a_programme_the_number_is_not_registered_for(check, tmp_path, m
 def test_pick_by_number_or_button_then_messages_stay_with_that_chatbot(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     check("a tap opens it", phone.say("Sample", tap=f"menu:{SAMPLE}"), ["sample: first question"])
     check("then '1' is an answer to that chatbot, not a menu choice", phone.say("1"), ["sample heard: 1"])
@@ -160,6 +168,8 @@ def test_pick_by_number_or_button_then_messages_stay_with_that_chatbot(check, tm
 def test_menu_at_any_time_and_picking_again_carries_on(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     phone.say("2")
     phone.say("1")
@@ -185,6 +195,8 @@ def test_child_illness_starts_or_resumes_the_paediatric_check(check, tmp_path, m
 def test_after_24_quiet_hours_the_menu_comes_back(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     phone.say("2")
     phone.clock += timedelta(hours=23)
@@ -196,6 +208,8 @@ def test_after_24_quiet_hours_the_menu_comes_back(check, tmp_path, monkeypatch):
 def test_after_an_outcome_the_next_message_gets_the_menu(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
     phone.say("2")
     phone.bot.done = True
@@ -225,6 +239,8 @@ def test_numbers_not_registered_get_the_usual_reply_and_no_menu(check, tmp_path,
 def test_the_same_message_twice_is_handled_once(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     monkeypatch.setattr(whatsapp, "ROUTER", phone.router)
     monkeypatch.setattr(whatsapp, "show_typing", lambda wamid: None)
     for text in ("hi", "2"):
@@ -322,6 +338,12 @@ def test_the_menu_is_built_from_each_chatbots_description(check, tmp_path, monke
         ("Choose", "Sample chatbot"),
     )
     phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE, "third", "fourth"})
+
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
+
+    phone.store.set_consent(PHONE, "third", "agreed")  # its consent given before (see test_consent_per_programme)
+
+    phone.store.set_consent(PHONE, "fourth", "agreed")  # its consent given before (see test_consent_per_programme)
     check("a number picks", phone.say("4"), ["sample: first question"])
     check("the fourth chatbot opened", phone.store.route(PHONE)["bot"], "fourth")
     phone.say("menu")
@@ -365,5 +387,35 @@ def test_over_ten_the_rest_are_picked_by_number(check, tmp_path, monkeypatch):
     check("the list has WhatsApp's ten rows", len(phone.menu_rows()), 10)
     check("the eleventh is in the message, numbered", "11. Bot 11" in words, True)
     phone.store.set_programmes(PHONE, {"paediatrics", "bot11"})
+
+    phone.store.set_consent(PHONE, "bot11", "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("11")
     check("and its number picks it", phone.store.route(PHONE)["bot"], "bot11")
+
+
+def test_consent_per_programme(check, tmp_path, monkeypatch):
+    """Each chatbot asks its own consent the first time a number uses it (each is its own study):
+    the paediatric one's was given at sign-up, the sample one's is asked when it is first picked."""
+    phone = Phone(tmp_path, monkeypatch)
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    phone.say("hi")
+    check("picked for the first time: its own consent", phone.say("2"), [SAMPLE_DESCRIPTION.consent])
+    check("not opened before it is given", phone.bot.seen, [])
+    check(
+        "agreed: its thanks, then it opens",
+        phone.say("I agree"),
+        [SAMPLE_DESCRIPTION.consent_thanks, "sample: first question"],
+    )
+    check("kept for the programme", phone.store.consent(PHONE, SAMPLE), "agreed")
+    phone.say("menu")
+    check("not asked again", phone.say("2"), ["sample: first question"])
+
+
+def test_declining_a_programmes_consent(check, tmp_path, monkeypatch):
+    phone = Phone(tmp_path, monkeypatch)
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    phone.say("hi")
+    phone.say("2")
+    check("its own words", phone.say("I don't agree"), [SAMPLE_DESCRIPTION.consent_declined])
+    check("the paediatric consent is untouched", phone.store.consent(PHONE, "paediatrics"), "agreed")
+    check("and the chatbot was never opened", phone.bot.seen, [])

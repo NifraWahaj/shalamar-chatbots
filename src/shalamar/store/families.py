@@ -135,8 +135,9 @@ class Families(Connection):
             (f"DELETE FROM unavailable_notice WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM assessment WHERE id IN ({a})", visits),
             (f"DELETE FROM child WHERE id IN ({k})", kids),
-            # Each child's own code, further MR numbers and links (0008_child_codes).
-            (f"DELETE FROM child_access WHERE child_id IN ({k})", kids),
+            # Each child's own code (kept with every programme's: 0005), further MR numbers and links.
+            (f"DELETE FROM access_code WHERE programme='paediatrics' AND subject IN ({k})", kids),
+            (f"DELETE FROM access_code WHERE phone IN ({ph})", phones),
             (f"DELETE FROM child_mr WHERE child_id IN ({k})", kids),
             (f"DELETE FROM child_link WHERE child_id IN ({k}) OR same_as IN ({k})", kids + kids),
             # Which hospital announcements reached them (0009_announcements).
@@ -150,6 +151,8 @@ class Families(Connection):
             (f"DELETE FROM checkin WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM doctor_chat WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM enrolment WHERE phone IN ({ph})", phones),
+            (f"DELETE FROM consent WHERE phone IN ({ph})", phones),
+            (f"DELETE FROM signup WHERE phone IN ({ph})", phones),
             (f"DELETE FROM household_phone WHERE phone IN ({ph})", phones),
             # The web app (src/shalamar/family_app.py): signed out, no more notifications; and
             # the wrong-code counts for these numbers.
@@ -186,7 +189,15 @@ class Families(Connection):
             return False
         for table in ("family_session", "family_signin", "push_subscription"):
             db.execute(f"DELETE FROM {table} WHERE phone=?", (old,))
-        for table in ("announcement_delivery", "enrolment", "family_language", "household_phone"):
+        # A code kept for the old number stays unusable (its hash names the old number), as before.
+        for table in (
+            "announcement_delivery",
+            "enrolment",
+            "family_language",
+            "household_phone",
+            "consent",
+            "access_code",
+        ):
             db.execute(f"UPDATE {table} SET phone=? WHERE phone=?", (new, old))
         for table in (
             "alert",

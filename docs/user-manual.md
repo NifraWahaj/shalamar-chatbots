@@ -78,7 +78,8 @@ A job title sets the starting roles; administrators change them in **Roles and p
    expired, a number switched off).
 6. Lost or expired code: the child's **⋮ → New code**. A wrong name or date of birth: the child's
    **⋮ → Correct name or date of birth**. More children: **Add child**.
-7. When the parent sends the code, the chatbot first asks which language they want (English or Urdu). If a family is stuck in
+7. Until the parent sends the code, the chatbot replies only "Please send your Shalamar code",
+   whatever they send, an emergency included. When the parent sends the code, the chatbot first asks which language they want (English or Urdu). If a family is stuck in
    a language they cannot read, use the number's **⋮ → Change chatbot language**.
 
 Then, in that language only, it asks for their consent in one short message (a research study;
@@ -124,7 +125,7 @@ listed as not sent.
 |---|---|
 | Staff Accounts | Create, change and disable accounts |
 | Roles and permissions | Who can do what |
-| Chatbot availability | Pause the chatbot for everyone (e.g. maintenance); families are told, emergencies still answered |
+| Chatbot availability | Pause the chatbot for everyone (e.g. maintenance); families who have sent their code are told, and their emergencies still answered |
 | Audit Log | Who did what and when; **Export** → Audit log (CSV), or Case data, de-identified (CSV) |
 | Patient Registry → a family → Remove family | Delete a family's records on request (a backup is taken first) |
 

@@ -2,39 +2,29 @@
 
 from __future__ import annotations
 
+from shalamar.paediatric_description import PROGRAMME
 from shalamar.store.base import Connection, _now
+from shalamar.store.codes import Codes
 
 
-class ChildCodes(Connection):
-    def set_child_code(self, child_id: str, otp_hash: str, otp_expires_at: str, by: str = "") -> None:
+class ChildCodes(Codes, Connection):
+    # A child's own code is kept by the platform with every programme's (store/codes.py).
+
+    def set_child_code(self, child_id: str, otp_hash: str, otp_expires_at: str, by: str = "", *, phone: str) -> None:
         """A new code for the child; an earlier one stops working, and the child is offered
         again only once the new one is sent (a lost or new phone)."""
-        self.db.execute(
-            """INSERT INTO child_access (child_id, otp_hash, otp_expires_at, verified_at, issued_by, issued_at)
-               VALUES (?,?,?,NULL,?,?)
-               ON CONFLICT(child_id) DO UPDATE SET
-                 otp_hash=excluded.otp_hash, otp_expires_at=excluded.otp_expires_at, verified_at=NULL,
-                 issued_by=excluded.issued_by, issued_at=excluded.issued_at""",
-            (child_id, otp_hash, otp_expires_at, by, _now()),
-        )
-        self.db.commit()
+        self.set_code(PROGRAMME, child_id, otp_hash, otp_expires_at, phone=phone, by=by)
 
     def child_access(self, child_id: str) -> dict | None:
-        r = self.db.execute("SELECT * FROM child_access WHERE child_id=?", (child_id,)).fetchone()
-        return dict(r) if r else None
+        return self.code(PROGRAMME, child_id)
 
     def accept_child_code(self, child_id: str) -> None:
         """The child's code was right: the family can check this child for the whole pilot."""
-        self.db.execute(
-            "UPDATE child_access SET verified_at=?, otp_hash=NULL, otp_expires_at=NULL WHERE child_id=?",
-            (_now(), child_id),
-        )
-        self.db.commit()
+        self.accept_code(PROGRAMME, child_id)
 
     def child_usable(self, child_id: str) -> bool:
         """A child the family may check: their own code was accepted. There is no family code."""
-        row = self.child_access(child_id)
-        return row is not None and bool(row.get("verified_at"))
+        return self.code_accepted(PROGRAMME, child_id)
 
     def child_mrs(self, child_id: str) -> list[str]:
         """The further MR numbers for a child, in the order they were added."""

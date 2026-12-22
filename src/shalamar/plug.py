@@ -45,6 +45,13 @@ class Description:
     register_line: str  # what a number not registered for it is told when it picks it
     case_prefix: str  # its case numbers: P-0001
     unavailable_line: str  # what a family is told when it cannot answer
+    # Its research consent (each chatbot is its own study), asked by the platform the first time a
+    # number uses it (src/shalamar/signup.py): the question, its two buttons, and what follows.
+    consent: str
+    consent_agree: str
+    consent_decline: str
+    consent_thanks: str
+    consent_declined: str
     time_limit: float = 20.0  # seconds it may take over one message
 
 
@@ -54,7 +61,18 @@ def description_problem(d: object) -> str | None:
         return f"DESCRIPTION is a {type(d).__name__}, not a plug.Description"
     if not _ID.match(d.programme):
         return f"programme {d.programme!r} must be lower-case letters, digits and _"
-    for field in ("name", "menu_line", "button", "register_line", "unavailable_line"):
+    for field in (
+        "name",
+        "menu_line",
+        "button",
+        "register_line",
+        "unavailable_line",
+        "consent",
+        "consent_agree",
+        "consent_decline",
+        "consent_thanks",
+        "consent_declined",
+    ):
         if not str(getattr(d, field) or "").strip():
             return f"{field} is empty"
     if len(d.button) > BUTTON_MAX:

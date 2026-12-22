@@ -60,7 +60,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 from shalamar import access as acc
-from shalamar import health, logs, settings, urdu
+from shalamar import chatlog, conversation, health, logs, settings, urdu
 from shalamar.conversation import Conversation, state_token
 from shalamar.engine import Engine
 from shalamar.logs import masked
@@ -190,18 +190,8 @@ UNSUPPORTED_ASK = (
     "voice notes or documents. Please type what is worrying you about your child."
 )
 # Said under it the first time only in a check (Conversation.unreadable).
-UNSUPPORTED_URGENT = "If your child is very unwell, take them to Shalamar emergency now or call 1122."
+UNSUPPORTED_URGENT = conversation.UNSUPPORTED_URGENT
 UNSUPPORTED = f"{UNSUPPORTED_ASK}\n\n{UNSUPPORTED_URGENT}"
-# How each kind the chatbot cannot open shows in the conversation staff see.
-UNREAD = {
-    "audio": "sent a voice note",
-    "image": "sent a photo",
-    "video": "sent a video",
-    "document": "sent a document",
-    "sticker": "sent a sticker",
-    "location": "sent a location",
-    "contacts": "sent a contact",
-}
 # Not messages from the parent: an emoji on one of the chatbot's messages, the chat being
 # opened for the first time, a number change. Answering them would be noise.
 IGNORED = {"reaction", "request_welcome", "system"}
@@ -682,8 +672,8 @@ def handle_message(conv: Conversation, message: dict) -> None:
         _handle_message(conv, message)
 
 
-# The router between the chatbots (src/shalamar/router.py), set by `main` when there is more than
-# one. Without it every message goes to the paediatric chatbot, as before.
+# The router in front of the chatbots (src/shalamar/router.py), set by `main`. Without it (tests,
+# tools) one is made for the conversation handed in, so sign-up always comes first.
 ROUTER: Router | None = None
 
 
@@ -703,17 +693,13 @@ def _handle_message(conv: Conversation, message: dict) -> None:
     if kind in IGNORED:
         return
     show_typing(wamid)
-    if ROUTER is not None:
-        ROUTER.handle(message, text_of(message))
-        return
-    _paediatrics(conv, message)
+    (ROUTER or make_router(conv)).handle(message, text_of(message))
 
 
 def _paediatrics(conv: Conversation, message: dict) -> None:
     """One message for the paediatric chatbot, answered and sent."""
     store = conv.store
     sender = message.get("from", "")
-    kind = message.get("type", "")
     text = text_of(message)
     if VERBOSE and text is not None:
         log.info(f"<- {masked(sender)}: {text}")
@@ -734,7 +720,7 @@ def _paediatrics(conv: Conversation, message: dict) -> None:
         replies = conv.unreadable(
             CHANNEL,
             sender,
-            UNREAD.get(kind, "sent a message the chatbot cannot read"),
+            chatlog.unread(message),
             UNSUPPORTED_ASK,
             urgent=UNSUPPORTED_URGENT,
         )
@@ -750,7 +736,7 @@ def _paediatrics(conv: Conversation, message: dict) -> None:
         # just that reply: introducing a service it cannot use is noise.
         record = store.enrolment(sender)
         can_use = not conv.require_enrolment or (
-            acc.state_of(record) == acc.ACTIVE and (record or {}).get("consent") == "agreed"
+            acc.state_of(record) == acc.ACTIVE and store.consent(sender, PAEDIATRICS) == "agreed"
         )
         opening = conv.greeting(CHANNEL, sender) if can_use else []
         intro = [r for r in opening if r.kind == "note"]

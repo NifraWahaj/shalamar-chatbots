@@ -9,7 +9,7 @@ bring the child in or call to have them added; nothing is added and staff are no
 approve anything. Children are added only on the staff portal.
 """
 
-from helpers import e
+from helpers import Chat, e
 
 from shalamar import access as acc
 from shalamar import registration
@@ -23,7 +23,7 @@ STAFF = {"name": "Nurse Test", "username": "nurse"}
 def signed_in(store, phone, children):
     registration.register(store, STAFF, phone, "", children)
     store.grant_access(phone)
-    store.set_consent(phone, "agreed")
+    store.set_consent(phone, "paediatrics", "agreed")
     home = store.household_for("phone", phone)
     for kid in store.children(home):
         store.accept_child_code(kid.id)  # each child's own code sent (src/shalamar/child_codes.py)
@@ -36,7 +36,7 @@ def words(replies):
 
 def test_staff_adds_children(check, tmp_path):
     store = SQLiteStore(tmp_path / "kids.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
     home = signed_in(store, MOTHER, [{"name": "Ali", "dob": "2023-01-01"}])
 
     first = conv.handle("whatsapp", MOTHER, "hi")
@@ -61,7 +61,7 @@ def test_staff_adds_children(check, tmp_path):
     empty = "923000008009"
     store.enrol(empty, "", "", acc.otp_expiry())
     store.grant_access(empty)
-    store.set_consent(empty, "agreed")
+    store.set_consent(empty, "paediatrics", "agreed")
     check(
         "no child on the list: told to call", "to have them added" in words(conv.handle("whatsapp", empty, "hi")), True
     )
