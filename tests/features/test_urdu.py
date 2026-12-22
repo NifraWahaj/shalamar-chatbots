@@ -9,7 +9,7 @@ the buttons do, "wapas" goes back, and "nahi" on the temperature means it was no
 """
 
 import yaml
-from helpers import Chat, e
+from helpers import Chat, as_messages, e
 
 from shalamar import registration
 from shalamar.conversation import Conversation
@@ -116,7 +116,7 @@ import re
 
 import pytest
 
-from shalamar import urdu, whatsapp
+from shalamar import urdu
 
 # Placeholders as the chatbot fills them, for checking a message comes out in Urdu.
 FILL = {
@@ -216,7 +216,7 @@ def test_a_whole_check_in_urdu(check, tmp_path, drafts_agreed):
                 answer = "yes" if present == (spec.get("polarity", "yes") == "yes") else "no"
             out += conv.handle(CH, PHONE, answer)
         out += conv.handle(CH, PHONE, "I can't get there") + conv.handle(CH, PHONE, "thanks")
-        for m in whatsapp.as_messages(out):
+        for m in as_messages(out):
             text = str(urdu.message(m, "ur"))
             english += [ln for ln in re.findall(r"'(?:body|text|title)': '([^']*)'", text) if english_left(ln)]
     check("nothing left in English", english, [])

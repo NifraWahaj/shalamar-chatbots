@@ -17,9 +17,12 @@ import time
 import urllib.error
 import urllib.request
 
-from shalamar import conversation, whatsapp
+from helpers import as_messages
+
+from shalamar import conversation, paediatric_items, whatsapp
 from shalamar.conversation import Conversation, Reply
 from shalamar.engine import Engine
+from shalamar.media import media_path
 from shalamar.store import SQLiteStore
 
 
@@ -117,12 +120,12 @@ def test_whatsapp(check, tmp_path, monkeypatch):
     check("image has no text, so is handled separately", whatsapp.text_of(whatsapp.messages_in(IMAGE)[0]), None)
 
     # consecutive notes merge into one notification
-    msgs = whatsapp.as_messages([Reply("note", "One"), Reply("note", "Two"), Reply("question", "Three?")])
+    msgs = as_messages([Reply("note", "One"), Reply("note", "Two"), Reply("question", "Three?")])
     check("consecutive text merges into one message", len(msgs), 1)
     check("merged in order", msgs[0]["text"]["body"], "One\n\nTwo\n\nThree?")
 
     # three options -> buttons
-    three = whatsapp.as_messages(
+    three = as_messages(
         [
             Reply(
                 "choice",
@@ -140,7 +143,7 @@ def test_whatsapp(check, tmp_path, monkeypatch):
     check("three options use buttons", three[0]["interactive"]["type"], "button")
 
     # four options exceeds WhatsApp's button limit -> list
-    four = whatsapp.as_messages(
+    four = as_messages(
         [
             Reply(
                 "choice",
@@ -177,7 +180,7 @@ def test_whatsapp(check, tmp_path, monkeypatch):
 
     check(
         "a voice note or photo gets the emergency line",
-        "Shalamar emergency now or call 1122" in whatsapp.UNSUPPORTED,
+        "Shalamar emergency now or call 1122" in f"{conversation.UNSUPPORTED_ASK}\n\n{conversation.UNSUPPORTED_URGENT}",
         True,
     )
 
@@ -417,11 +420,10 @@ def test_trying_again(check, tmp_path, monkeypatch, caplog):
     whatsapp.send("923000000002", hello, store)
     check("nor one Meta may have received before the answer timed out", (len(calls), waits), (1, []))
 
-    monkeypatch.setattr(whatsapp, "MEDIA_DIR", tmp_path)
     monkeypatch.setattr(whatsapp, "_MEDIA_IDS", {})
     (tmp_path / "chest.png").write_bytes(b"png")
     meta(refused_connection, b'{"id": "MEDIA-9"}')
-    check("a picture upload is tried again too", whatsapp.media_id("chest.png"), "MEDIA-9")
+    check("a picture upload is tried again too", whatsapp._upload(tmp_path / "chest.png", "chest.png"), "MEDIA-9")
 
 
 def test_typing_and_template(check, monkeypatch):
@@ -476,32 +478,37 @@ def test_typing_and_template(check, monkeypatch):
 def test_pictures_upload(check, tmp_path, monkeypatch):
     (tmp_path / "chest.png").write_bytes(b"\x89PNG picture")
     (tmp_path / "notes.txt").write_text("not a picture")
-    monkeypatch.setattr(whatsapp, "MEDIA_DIR", tmp_path)
     monkeypatch.setattr(whatsapp, "_MEDIA_IDS", {})
     calls = fake_meta(monkeypatch, body=b'{"id": "MEDIA-7"}')
 
-    check("with no token, no picture is uploaded", whatsapp.media_id("chest.png"), None)
+    check("with no token, no picture is uploaded", whatsapp._upload(tmp_path / "chest.png", "chest.png"), None)
     go_live(monkeypatch)
-    check("a file that is not a picture is never uploaded", whatsapp.media_id("notes.txt"), None)
-    check("a missing picture gives no id", whatsapp.media_id("gone.png"), None)
+    check("a file that is not a picture is never uploaded", whatsapp._upload(tmp_path / "notes.txt", "notes.txt"), None)
+    check("a missing picture gives no id", whatsapp._upload(tmp_path / "gone.png", "gone.png"), None)
     check("nothing was sent for those", calls, [])
 
-    check("a picture is uploaded and Meta's id returned", whatsapp.media_id("chest.png"), "MEDIA-7")
+    check(
+        "a picture is uploaded and Meta's id returned", whatsapp._upload(tmp_path / "chest.png", "chest.png"), "MEDIA-7"
+    )
     check("to the media address", calls[0].full_url, f"https://graph.facebook.com/{whatsapp.GRAPH_VERSION}/555/media")
     check("as a form with the file in it", b"\x89PNG picture" in calls[0].data, True)
     check("named as a PNG", b"Content-Type: image/png" in calls[0].data, True)
-    check("the second time it comes from memory", whatsapp.media_id("chest.png"), "MEDIA-7")
+    check("the second time it comes from memory", whatsapp._upload(tmp_path / "chest.png", "chest.png"), "MEDIA-7")
     check("without uploading again", len(calls), 1)
 
-    check("a path in the name cannot reach outside the folder", whatsapp.media_id("../chest.png"), "MEDIA-7")
+    check(
+        "a path in the name cannot reach outside the folder",
+        whatsapp._upload(media_path("../chest.png", tmp_path), "chest.png"),
+        "MEDIA-7",
+    )
 
     monkeypatch.setattr(whatsapp, "_MEDIA_IDS", {})
     fake_meta(monkeypatch, error=refused())
-    check("an upload Meta refuses gives no id", whatsapp.media_id("chest.png"), None)
+    check("an upload Meta refuses gives no id", whatsapp._upload(tmp_path / "chest.png", "chest.png"), None)
     fake_meta(monkeypatch, body=b"not json")
-    check("an answer that is not JSON gives no id", whatsapp.media_id("chest.png"), None)
+    check("an answer that is not JSON gives no id", whatsapp._upload(tmp_path / "chest.png", "chest.png"), None)
     fake_meta(monkeypatch, body=b"{}")
-    check("an answer with no id gives no id", whatsapp.media_id("chest.png"), None)
+    check("an answer with no id gives no id", whatsapp._upload(tmp_path / "chest.png", "chest.png"), None)
     check("and nothing is remembered", whatsapp._MEDIA_IDS, {})
 
 
@@ -509,12 +516,10 @@ def test_pictures_upload(check, tmp_path, monkeypatch):
 
 
 def test_reply_shapes(check, monkeypatch):
-    monkeypatch.setattr(whatsapp, "media_id", lambda name: "MEDIA-1")
+    monkeypatch.setattr(whatsapp, "upload_file", lambda path: "MEDIA-1")
     yes_no = [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}]
 
-    out = whatsapp.as_messages(
-        [Reply("section", "Breathing"), Reply("question", "Is breathing fast?", {"options": yes_no})]
-    )
+    out = as_messages([Reply("section", "Breathing"), Reply("question", "Is breathing fast?", {"options": yes_no})])
     check("a heading travels in the same message as the question", len(out), 1)
     check("above it", out[0]["interactive"]["body"]["text"], "Breathing\n\nIs breathing fast?")
     check(
@@ -524,47 +529,53 @@ def test_reply_shapes(check, monkeypatch):
     )
 
     long_note = "x" * 1100
-    out = whatsapp.as_messages([Reply("note", long_note), Reply("question", "Any fever?", {"options": yes_no})])
+    out = as_messages([Reply("note", long_note), Reply("question", "Any fever?", {"options": yes_no})])
     check("text too long for a button message goes first on its own", [m["type"] for m in out], ["text", "interactive"])
     check("and the question keeps only its own words", out[1]["interactive"]["body"]["text"], "Any fever?")
 
-    labels = [{"id": f"k{i}", "label": f"Child number {i} with a long name"} for i in range(12)]
-    out = whatsapp.as_messages([Reply("choice", "Which child?", {"options": labels})])
+    # Words are never cut (items.py): what does not fit buttons is a list, and what fits neither
+    # is numbered text the family answers with a number.
+    labels = [{"id": f"k{i}", "label": f"Child {i}"} for i in range(10)]
+    out = as_messages([Reply("choice", "Which child?", {"options": labels})])
     rows = out[0]["interactive"]["action"]["sections"][0]["rows"]
-    check("a list holds at most ten rows (WhatsApp's limit)", len(rows), 10)
-    check("titles are cut to 24 characters", rows[0]["title"], "Child number 0 with a lo")
+    check("a list holds up to ten rows", len(rows), 10)
+    labels = [{"id": f"k{i}", "label": f"Child number {i} with a long name"} for i in range(12)]
+    out = as_messages([Reply("choice", "Which child?", {"options": labels})])
+    check("more than ten, or rows too long: numbered text", out[0]["type"], "text")
+    check("every option numbered, whole", "12. Child number 11 with a long name" in out[0]["text"]["body"], True)
+    check("and how to answer", out[0]["text"]["body"].endswith("Reply with the number of your answer."), True)
 
-    described = [{"id": "a", "label": "Ayesha", "description": "d" * 100}, {"id": "b", "label": "Bilal"}]
-    out = whatsapp.as_messages([Reply("choice", "Which child?", {"options": described})])
+    described = [{"id": "a", "label": "Ayesha", "description": "d" * 20}, {"id": "b", "label": "Bilal"}]
+    out = as_messages([Reply("choice", "Which child?", {"options": described})])
     check("options with a description need a list, even when few", out[0]["interactive"]["type"], "list")
+    described = [{"id": "a", "label": "Ayesha", "description": "d" * 100}, {"id": "b", "label": "Bilal"}]
+    out = as_messages([Reply("choice", "Which child?", {"options": described})])
     check(
-        "descriptions are cut to 72 characters",
-        len(out[0]["interactive"]["action"]["sections"][0]["rows"][0]["description"]),
-        72,
+        "a description over 72 characters: numbered text, the description kept",
+        "1. Ayesha (" + "d" * 100 + ")" in out[0]["text"]["body"],
+        True,
     )
 
-    offer = Reply("offer", "See a picture?", {"options": [{"id": "show_picture", "label": "Show me a picture please"}]})
-    out = whatsapp.as_messages([Reply("section", "Skin"), offer])
+    offer = Reply("offer", "See a picture?", {"options": [{"id": "show_picture", "label": "Show me a picture"}]})
+    out = as_messages([Reply("section", "Skin"), offer])
     check("an offer of a picture is its own button message", [m["type"] for m in out], ["text", "interactive"])
-    check(
-        "its button title is cut to 20 characters",
-        out[1]["interactive"]["action"]["buttons"][0]["reply"]["title"],
-        "Show me a picture pl",
-    )
+    offer = Reply("offer", "See a picture?", {"options": [{"id": "show_picture", "label": "Show me a picture please"}]})
+    out = as_messages([offer])
+    check("a button title over 20 characters goes as a list row instead", out[0]["interactive"]["type"], "list")
 
-    out = whatsapp.as_messages([Reply("note", "Look at this"), Reply("picture", "", {"image": "x.png"})])
+    out = as_messages([Reply("note", "Look at this"), Reply("picture", "", {"image": "chest_indrawing.jpg"})])
     check("a picture on its own follows the text before it", [m["type"] for m in out], ["text", "image"])
-    out = whatsapp.as_messages([Reply("picture", "")])
+    out = as_messages([Reply("picture", "")])
     check("a picture with no image named sends nothing", out, [])
 
-    out = whatsapp.as_messages([Reply("understood", "fever: yes"), Reply("note", "Thank you")])
+    out = as_messages([Reply("understood", "fever: yes"), Reply("note", "Thank you")])
     check(
         "what the chatbot understood is not sent to the family", out, [{"type": "text", "text": {"body": "Thank you"}}]
     )
-    check("an empty reply sends nothing", whatsapp.as_messages([Reply("note", "")]), [])
+    check("an empty reply sends nothing", as_messages([Reply("note", "")]), [])
 
     result = Reply("result", "", {"header": "Home care", "action": "Look after your child at home."})
-    out = whatsapp.as_messages([Reply("note", "Done."), result])
+    out = as_messages([Reply("note", "Done."), result])
     check(
         "a result is a message of its own",
         [m["text"]["body"] for m in out],
@@ -575,10 +586,10 @@ def test_reply_shapes(check, monkeypatch):
 def test_result_text(check):
     check(
         "a header the advice already repeats is said once",
-        whatsapp.result_text({"header": "Go to Shalamar now", "action": "Go to Shalamar now, to emergency."}),
+        paediatric_items.result_text({"header": "Go to Shalamar now", "action": "Go to Shalamar now, to emergency."}),
         "*Go to Shalamar now*",
     )
-    full = whatsapp.result_text(
+    full = paediatric_items.result_text(
         {
             "header": "Home care",
             "action": "Your child can be cared for at home.",
@@ -608,7 +619,7 @@ def test_result_text(check):
             "Return in 3 days.",
         ],
     )
-    bare = whatsapp.result_text(
+    bare = paediatric_items.result_text(
         {"header": "Home care", "action": "Rest.", "home_care": {"heading": "At home", "steps": []}, "advice": {}}
     )
     check("empty sections are left out", bare, "*Home care*\n\nRest.")
@@ -696,7 +707,7 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     # question that was waiting sent again under it.
     check(
         "a voice note mid-check: what the chatbot can read, and the question again",
-        bodies()[0].startswith(whatsapp.UNSUPPORTED_URGENT) and conversation.UNREADABLE_MID_CHECK in bodies()[0],
+        bodies()[0].startswith(conversation.UNSUPPORTED_URGENT) and conversation.UNREADABLE_MID_CHECK in bodies()[0],
         True,
     )
     check("and staff can see one was sent", "(sent a voice note)" in received(open_conv), True)
@@ -705,7 +716,7 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     whatsapp.handle_message(open_conv, voice | {"id": "wamid.3b"})
     check(
         "a second voice note in the same check: without the 1122 line again",
-        (whatsapp.UNSUPPORTED_URGENT in bodies()[0], conversation.UNREADABLE_MID_CHECK in bodies()[0]),
+        (conversation.UNSUPPORTED_URGENT in bodies()[0], conversation.UNREADABLE_MID_CHECK in bodies()[0]),
         (False, True),
     )
 

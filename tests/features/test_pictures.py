@@ -14,9 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-from helpers import CH, e
+from helpers import CH, as_messages, e
 
-from shalamar import whatsapp
 from shalamar.conversation import BOOL_OPTIONS, Conversation, collect_signs
 from shalamar.store import SQLiteStore
 
@@ -74,7 +73,7 @@ def test_pictures(check, tmp_path):
         (True, None),
     )
 
-    msgs = whatsapp.as_messages(asked)
+    msgs = as_messages(asked)
     check(
         "on WhatsApp: the question with its 3 buttons, then the picture's button just under it",
         [(m["interactive"]["type"], len(m["interactive"]["action"]["buttons"])) for m in msgs],
@@ -98,7 +97,7 @@ def test_pictures(check, tmp_path):
         [(x.kind, x.data.get("image")) for x in out],
         [("picture", "palm_pallor-en.jpg")],
     )
-    check("on WhatsApp, one image message", [m["type"] for m in whatsapp.as_messages(out)] in (["image"], []), True)
+    check("on WhatsApp, one image message", [m["type"] for m in as_messages(out)] in (["image"], []), True)
     check(
         "and it is not taken as an answer",
         store.get_conversation(CH, "p")["pending"],

@@ -25,10 +25,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
+from shalamar import items, urdu
+
 log = logging.getLogger("shalamar.plug")
 
 PATIENT_ARG = "923000000000"  # only to try each method's arguments
-BUTTON_MAX = 20  # WhatsApp's limit for a button's title
 _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 _PREFIX = re.compile(r"^[A-Z]{1,3}$")
 
@@ -75,8 +76,24 @@ def description_problem(d: object) -> str | None:
     ):
         if not str(getattr(d, field) or "").strip():
             return f"{field} is empty"
-    if len(d.button) > BUTTON_MAX:
-        return f"button {d.button!r} is longer than WhatsApp's {BUTTON_MAX} characters"
+    # WhatsApp's limits for where each line is shown (src/shalamar/items.py), in English and, as
+    # sent, in Urdu: words are never cut, so a description that does not fit is refused here.
+    shown_as = {
+        "button": items.BUTTON_MAX,  # a menu button, and a menu list row's title within 24
+        "menu_line": items.DESCRIPTION_MAX,  # the line under its row in a menu list
+        "consent_agree": items.BUTTON_MAX,
+        "consent_decline": items.BUTTON_MAX,
+        "consent": items.BUTTONS_BODY_MAX,
+        "register_line": items.TEXT_MAX,
+        "unavailable_line": items.TEXT_MAX,
+        "consent_thanks": items.TEXT_MAX,
+        "consent_declined": items.TEXT_MAX,
+    }
+    for field, most in shown_as.items():
+        words = str(getattr(d, field))
+        for size in (len(words), len(urdu.right_to_left(urdu.say(words, "ur")))):
+            if size > most:
+                return f"{field} {words[:40]!r}… is longer than WhatsApp's {most} characters ({size})"
     if not _PREFIX.match(d.case_prefix):
         return f"case_prefix {d.case_prefix!r} must be 1 to 3 capital letters"
     if not d.time_limit > 0:

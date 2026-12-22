@@ -8,11 +8,11 @@ injury), and a check-in's outcome, whether better or not.
 
 from datetime import UTC, datetime, timedelta
 
-from helpers import Chat, e
+from helpers import Chat, as_messages, e
 from test_checkins import finish
 
 from shalamar import checkins as chk
-from shalamar import registration, whatsapp
+from shalamar import paediatric_items, registration
 from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
 
@@ -26,9 +26,7 @@ SHORT_EMERGENCY = e.rules["result"]["footer_emergency"]
 def text(replies) -> str:
     # The words only: a location pin after a result is not text.
     return "\n".join(
-        m.get("text", {}).get("body", "") or str(m)
-        for m in whatsapp.as_messages(replies)
-        if m.get("type") != "location"
+        m.get("text", {}).get("body", "") or str(m) for m in as_messages(replies) if m.get("type") != "location"
     )
 
 
@@ -51,7 +49,7 @@ def test_on_a_result(check, tmp_path):
     conv = Conversation(e, store, require_enrolment=False)
     out = finish(conv, store, CH, "923000000101", {"cough_or_difficult_breathing": True})
     result = next(r for r in out if r.kind == "result")
-    check("a check's result ends with it", whatsapp.result_text(result.data).rstrip().endswith(SHORT), True)
+    check("a check's result ends with it", paediatric_items.result_text(result.data).rstrip().endswith(SHORT), True)
 
 
 def test_on_an_emergency_told_at_once(check, tmp_path):

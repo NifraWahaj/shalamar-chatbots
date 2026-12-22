@@ -12,7 +12,7 @@ Nothing here is allowed to cost a parent the question: a missing recording, a fa
 a family who wrote "voice off" all end with the question going out as text, exactly as before.
 """
 
-from helpers import Chat, e
+from helpers import Chat, as_messages, e
 
 from shalamar import registration, signup, voice, whatsapp
 from shalamar.conversation import Conversation
@@ -97,9 +97,10 @@ def test_the_path_on_a_question_is_one_that_really_resolves(check):
     """The bug this test exists for: `media_path` used to keep only the last part of a name, so
     "audio/ur-female/x.ogg" looked for "media/x.ogg", found nothing, and every voice note was
     quietly dropped - with the question still going out, so nothing looked wrong. The other
-    tests stub `media_id`, so only this one would have caught it."""
+    tests stub the upload, so only this one would have caught it."""
     from shalamar.media import media_path
-    from shalamar.whatsapp import _MEDIA_TYPES, MEDIA_DIR
+    from shalamar.reply_items import MEDIA as MEDIA_DIR
+    from shalamar.whatsapp import _MEDIA_TYPES
 
     for language in ("ur", "en"):
         name = voice.recording("breaths_per_minute", language)
@@ -145,27 +146,27 @@ def test_a_voice_note_with_every_question(check, tmp_path):
         f"audio/ur-{voice.voice()}/{sign}.ogg",
     )
 
-    real = whatsapp.media_id
-    whatsapp.media_id = lambda name: "MEDIA-1"
-    kinds = [m["type"] for m in whatsapp.as_messages([question])]
+    real = whatsapp.upload_file
+    whatsapp.upload_file = lambda path: "MEDIA-1"
+    kinds = [m["type"] for m in as_messages([question])]
     check("WhatsApp gets the voice note before the words", kinds, ["audio", "interactive"])
-    whatsapp.media_id = lambda name: None
+    whatsapp.upload_file = lambda path: None
     check(
         "and a failed upload still sends the question",
-        [m["type"] for m in whatsapp.as_messages([question])],
+        [m["type"] for m in as_messages([question])],
         ["interactive"],
     )
-    whatsapp.media_id = real
+    whatsapp.upload_file = real
 
 
 def test_the_language_question_is_read_aloud_in_urdu(check, tmp_path):
     _store, conv, code = registered(tmp_path)
     asked = next(r for r in conv.handle(CH, PHONE, code) if r.kind == "choice")
     check("its Urdu voice note", asked.data.get("audio"), f"audio/ur-{voice.voice()}/voice.language.ogg")
-    real = whatsapp.media_id
-    whatsapp.media_id = lambda name: "MEDIA-1"
-    check("sent on WhatsApp before the question", next(m["type"] for m in whatsapp.as_messages([asked])), "audio")
-    whatsapp.media_id = real
+    real = whatsapp.upload_file
+    whatsapp.upload_file = lambda path: "MEDIA-1"
+    check("sent on WhatsApp before the question", next(m["type"] for m in as_messages([asked])), "audio")
+    whatsapp.upload_file = real
 
 
 def test_a_family_that_turned_them_off_stays_off(check, tmp_path):

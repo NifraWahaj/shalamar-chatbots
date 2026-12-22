@@ -53,7 +53,11 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    most urgent wins. `decision_trace.py` records why, for the staff "Path" view.
 7. **Result** (`results.py`, `replies.py`): the family's message, in the agreed order, in their
    language (`urdu.py`), with voice (`voice.py`) and pictures (`media.py`).
-8. **After:** check-ins (`checkins.py`), medicine reminders (`medicine.py`), staff alerts.
+8. **Channel out** (`items.py`): every chatbot answers with plug items (text, voice note, clip,
+   picture, buttons or list, map pin); the router sends them, keeping WhatsApp's limits without
+   cutting words (a choice that fits no buttons or list goes as numbered text). The paediatric
+   chatbot makes its replies into items itself (`paediatric_items.py`, with `reply_items.py`).
+9. **After:** check-ins (`checkins.py`), medicine reminders (`medicine.py`), staff alerts.
 
 ## 4. Backend modules
 
@@ -63,7 +67,8 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 | `conversation.py` | The whole conversation, independent of channel |
 | `answers.py`, `ages.py`, `speaker.py` | Reading what families type |
 | `results.py`, `replies.py`, `urdu.py`, `voice.py`, `media.py` | What families receive |
-| `whatsapp.py` | Meta Cloud API adapter (webhook, signature check, sending) |
+| `whatsapp.py` | Meta Cloud API adapter (webhook, signature check, sending, uploads) |
+| `items.py`, `reply_items.py`, `paediatric_items.py` | Plug items and how they are sent; `Reply` objects as items; the paediatric chatbot's layout and result wording |
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`) |
 | `auth.py`, `accounts.py`, `permissions.py`, `roles.py`, `access_admin.py` | Staff sign-in, accounts, permissions |
 | `registration.py`, `child_codes.py`, `access.py` | Registering families, the children's codes, who may use the chatbot |

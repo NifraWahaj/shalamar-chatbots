@@ -480,6 +480,7 @@ messages:
   "Have a look at this video, then answer again.": {text: "یہ ویڈیو دیکھیں، پھر دوبارہ جواب دیں۔", agreed: true}
   "Choose": {text: "منتخب کریں", agreed: true}
   "Children": {text: "بچے", agreed: true}
+  "Reply with the number of your answer.": {text: "اپنے جواب کا نمبر لکھ کر بھیجیں۔", agreed: true}
   # --- children's codes ---
   "Code accepted.": {text: "کوڈ قبول ہو گیا۔", agreed: true}
   "Code accepted. This is about {name}.": {text: "کوڈ قبول ہو گیا۔ یہ {name} کے بارے میں ہے۔", agreed: true}

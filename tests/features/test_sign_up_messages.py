@@ -225,7 +225,7 @@ def phone_line(monkeypatch):
     got.clear()
     monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: got.append((to, body)) or True)
     monkeypatch.setattr(whatsapp, "show_typing", lambda wamid: None)
-    monkeypatch.setattr(whatsapp, "upload_file", lambda path: "MEDIA")
+    monkeypatch.setattr(whatsapp, "upload_file", lambda path: None)  # as recorded: no pictures or voice notes
     monkeypatch.setattr(whatsapp, "ROUTER", None)
 
 

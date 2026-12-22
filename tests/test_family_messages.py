@@ -7,9 +7,10 @@ from pathlib import Path
 
 import pytest
 import yaml
+from helpers import as_messages
 
 from shalamar import checkins as chk
-from shalamar import urdu, whatsapp
+from shalamar import paediatric_items, urdu
 from shalamar.conversation import Conversation, Reply, format_result
 from shalamar.engine import Engine
 
@@ -118,7 +119,7 @@ def _result(case):
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
 def test_result_message(case):
     data = _result(case)
-    text = whatsapp.result_text(data).lower()
+    text = paediatric_items.result_text(data).lower()
     assert len(text) <= 4096, "longer than a WhatsApp message"
     assert not [w for w in DIAGNOSIS + MEDICINE if re.search(rf"\b{re.escape(w.strip())}", text)], text
     assert "shalamar" in text
@@ -145,7 +146,7 @@ def _asked(sign):
 
 @pytest.mark.parametrize("sign", [n for n, s in ENGINE.signs.items() if s.get("asked") is not False])
 def test_question_fits_whatsapp(sign):
-    for body in whatsapp.as_messages(_asked(sign)):
+    for body in as_messages(_asked(sign)):
         if body["type"] == "interactive":
             inter = body["interactive"]
             assert len(inter["body"]["text"]) <= 1024
@@ -190,7 +191,7 @@ def test_consent_fits_whatsapp():
             ]
         },
     )
-    body = whatsapp.as_messages([reply])[0]
+    body = as_messages([reply])[0]
     assert body["interactive"]["type"] == "button" and len(body["interactive"]["body"]["text"]) <= 1024
 
 
@@ -218,7 +219,7 @@ def test_certain_emergency_is_not_called_cautious():
     conv.handle("whatsapp", "923000009001", "yes")  # drinking normally
     out = conv.handle("whatsapp", "923000009001", "yes")  # vomits everything: an emergency
     result = next(r for r in out if r.kind == "result").data
-    text = whatsapp.result_text(result)
+    text = paediatric_items.result_text(result)
     assert result["colour"] == "pink"
     assert "cautious on purpose" not in text and "rests on" not in text
 
@@ -249,7 +250,7 @@ def test_someone_else_is_one_short_message():
 
 
 def test_instruction_travels_with_its_question():
-    msgs = whatsapp.as_messages(
+    msgs = as_messages(
         [
             Reply("instruction", "Look at your child's chest while they breathe in."),
             Reply(

@@ -13,9 +13,9 @@ Every button now carries the state it was sent for (conversation.state_token), a
 token no longer matches is answered with a line rather than taken as an answer.
 """
 
-from helpers import Chat, e
+from helpers import Chat, as_messages, e
 
-from shalamar import registration, whatsapp
+from shalamar import items, registration, whatsapp
 from shalamar.conversation import Conversation, Reply, state_token
 from shalamar.store import SQLiteStore
 
@@ -54,15 +54,15 @@ def ids(messages) -> list[str]:
 
 
 def test_a_button_carries_the_state_it_was_sent_for(check):
-    plain = whatsapp.as_messages([Reply("question", "Any fever?", {"options": YES_NO})])
+    plain = as_messages([Reply("question", "Any fever?", {"options": YES_NO})])
     check("with no token the id is unchanged", ids(plain), ["yes", "no"])
 
-    tagged = whatsapp.as_messages([Reply("question", "Any fever?", {"options": YES_NO})], "abc12345")
+    tagged = as_messages([Reply("question", "Any fever?", {"options": YES_NO})], "abc12345")
     check("with one, every id carries it", ids(tagged), ["abc12345.yes", "abc12345.no"])
 
     # A choice's options are matched by position, which is exactly the dangerous case: "1"
     # means "the first option of whatever question is live". The token is what makes it safe.
-    choice = whatsapp.as_messages([Reply("choice", "Which child?", {"options": YES_NO})], "abc12345")
+    choice = as_messages([Reply("choice", "Which child?", {"options": YES_NO})], "abc12345")
     check("a positional id carries it too", ids(choice), ["abc12345.1", "abc12345.2"])
 
     check("the answer is read back without it", whatsapp.text_of(button("abc12345.yes")), "yes")
@@ -74,7 +74,7 @@ def test_a_button_carries_the_state_it_was_sent_for(check):
     check("a dotted option id is left alone", whatsapp.tap_token(button("button.no")), None)
     check("and is read whole", whatsapp.text_of(button("button.no")), "button.no")
     check("a near-miss token is not one", whatsapp.tap_token(button("abcdefgh.yes")), None)
-    check("an id is never longer than WhatsApp allows", len(whatsapp._tagged("abc12345", "x" * 400)), 200)
+    check("an id is never longer than WhatsApp allows", len(items.tagged("abc12345", "x" * 400)), 200)
 
 
 def test_the_token_changes_when_the_question_does(check, tmp_path):

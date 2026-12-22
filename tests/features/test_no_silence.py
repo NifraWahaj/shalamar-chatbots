@@ -15,9 +15,9 @@ their further messages in that chat go to the doctor alone, as in any chat with 
 import sqlite3
 
 import pytest
-from helpers import Chat, e
+from helpers import Chat, as_messages, e
 
-from shalamar import admin, registration, whatsapp
+from shalamar import admin, registration
 from shalamar import checkins as chk
 from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
@@ -60,7 +60,7 @@ def silences(tmp_path):
             src.close()
             dst.close()
             out = Chat(Conversation(e, SQLiteStore(copy), require_enrolment=True)).handle(CH, phone, text)
-            if not whatsapp.as_messages(out):
+            if not as_messages(out):
                 found.append((step, text))
 
     def answer(phone):

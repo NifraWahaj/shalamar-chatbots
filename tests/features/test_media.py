@@ -11,7 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-from shalamar import whatsapp
+from helpers import as_messages
+
+from shalamar import reply_items, whatsapp
 from shalamar.conversation import Reply
 
 
@@ -19,9 +21,10 @@ def kinds(messages):
     return [m["type"] for m in messages]
 
 
-def test_media(check):
-
-    real = whatsapp.media_id
+def test_media(check, tmp_path, monkeypatch):
+    for name in ("x.png", "q.ogg", "c.mp4"):
+        (tmp_path / name).write_bytes(b"media")
+    monkeypatch.setattr(reply_items, "MEDIA", tmp_path)
     q = Reply(
         "question",
         "Does the skin below the ribs pull in?",
@@ -30,39 +33,48 @@ def test_media(check):
     plain = Reply("question", "How many breaths?", {"image": "x.png"})
     none = Reply("question", "Any fever?", {"options": [{"id": "yes", "label": "Yes"}]})
 
-    whatsapp.media_id = lambda name: "MEDIA-1"
-    check("image precedes a button question", kinds(whatsapp.as_messages([q])), ["image", "interactive"])
-    check("image precedes a plain question", kinds(whatsapp.as_messages([plain])), ["image", "text"])
-    check("the id is the uploaded one", whatsapp.as_messages([q])[0]["image"]["id"], "MEDIA-1")
+    monkeypatch.setattr(whatsapp, "upload_file", lambda path: "MEDIA-1")
+    check("image precedes a button question", kinds(as_messages([q])), ["image", "interactive"])
+    check("image precedes a plain question", kinds(as_messages([plain])), ["image", "text"])
+    check("the id is the uploaded one", as_messages([q])[0]["image"]["id"], "MEDIA-1")
 
     # The case that matters.
-    whatsapp.media_id = lambda name: None
-    check("upload failure still sends the question", kinds(whatsapp.as_messages([q])), ["interactive"])
+    monkeypatch.setattr(whatsapp, "upload_file", lambda path: None)
+    check("upload failure still sends the question", kinds(as_messages([q])), ["interactive"])
     check(
         "upload failure keeps the wording",
-        whatsapp.as_messages([q])[0]["interactive"]["body"]["text"],
+        as_messages([q])[0]["interactive"]["body"]["text"],
         "Does the skin below the ribs pull in?",
     )
-
-    whatsapp.media_id = lambda name: "MEDIA-1"
-    check("a question with no image is unchanged", kinds(whatsapp.as_messages([none])), ["interactive"])
+    monkeypatch.setattr(whatsapp, "upload_file", lambda path: "MEDIA-1")
+    gone = Reply("question", "Any fever?", {"options": [{"id": "yes", "label": "Yes"}], "image": "gone.png"})
+    check("a picture that is not there: the question alone", kinds(as_messages([gone])), ["interactive"])
+    check("a question with no image is unchanged", kinds(as_messages([none])), ["interactive"])
 
     # Read aloud, for a parent who cannot read (media/README.md). WhatsApp shows OGG/Opus
     # as a voice note; the same slot carries it, so the question still goes out if it fails.
     spoken = Reply("question", "Any fever?", {"options": [{"id": "yes", "label": "Yes"}], "image": "q.ogg"})
     clip = Reply("question", "How fast is the breathing?", {"image": "c.mp4"})
-    check("a recording precedes its question", kinds(whatsapp.as_messages([spoken])), ["audio", "interactive"])
-    check("it is sent as audio, not as a file", whatsapp.as_messages([spoken])[0]["audio"]["id"], "MEDIA-1")
-    check("a clip is still a video", kinds(whatsapp.as_messages([clip])), ["video", "text"])
-    whatsapp.media_id = lambda name: None
-    check("a failed recording still sends the question", kinds(whatsapp.as_messages([spoken])), ["interactive"])
-    whatsapp.media_id = real
-    check("a sound file WhatsApp cannot show as a voice note is refused", whatsapp.media_id("x.mp3"), None)
+    check("a recording precedes its question", kinds(as_messages([spoken])), ["audio", "interactive"])
+    check("it is sent as audio, not as a file", as_messages([spoken])[0]["audio"]["id"], "MEDIA-1")
+    check("a clip is still a video", kinds(as_messages([clip])), ["video", "text"])
+    monkeypatch.setattr(whatsapp, "upload_file", lambda path: None)
+    check("a failed recording still sends the question", kinds(as_messages([spoken])), ["interactive"])
+    monkeypatch.undo()
 
-    # Nothing is uploaded that is not a real image file sitting in media/.
-    check("missing file uploads nothing", whatsapp.media_id("nope.png"), None)
-    check("a non-image extension is refused", whatsapp.media_id("README.md"), None)
-    check("path traversal is refused", whatsapp.media_id("../knowledge/imci_rules.yaml"), None)
+    # Nothing is uploaded that is not a real picture, clip or voice note inside the project.
+    media = ROOT / "media"
+    check("a sound file WhatsApp cannot show as a voice note is refused", whatsapp.upload_file(media / "x.mp3"), None)
+    check("missing file uploads nothing", whatsapp.upload_file(media / "nope.png"), None)
+    check("a non-image extension is refused", whatsapp.upload_file(media / "README.md"), None)
+    check("a file outside the project is refused", whatsapp.upload_file(Path("/etc/hosts")), None)
+    from shalamar.media import media_path
+
+    check(
+        "a name cannot reach outside media/",
+        media_path("../knowledge/imci_rules.yaml", media),
+        media / "imci_rules.yaml",
+    )
 
     # Every image named in the rulebook must actually be present, or a
     # parent silently loses an aid someone believed was there.

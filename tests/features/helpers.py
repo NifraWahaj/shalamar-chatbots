@@ -71,3 +71,17 @@ class Chat:
 
     def __getattr__(self, name):
         return getattr(self.conv, name)
+
+
+def as_messages(replies, token: str = "") -> list[dict]:
+    """The paediatric chatbot's replies as WhatsApp gets them: made into plug items by the chatbot
+    (paediatric_items) and each sent as the platform sends it (items.render), pictures and voice
+    notes uploaded with `whatsapp.upload_file`. Words over WhatsApp's limits fail the test."""
+    from shalamar import items, paediatric_items, whatsapp
+
+    out: list[dict] = []
+    for item in paediatric_items.items(replies):
+        sent = items.render(item, token, lambda path: whatsapp.upload_file(path))
+        assert not isinstance(sent, str), sent
+        out += sent.bodies
+    return out

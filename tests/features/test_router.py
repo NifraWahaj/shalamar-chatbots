@@ -82,8 +82,6 @@ class Phone:
             self.conv,
             [(SAMPLE_DESCRIPTION, self.bot)] if bots is None else bots,
             channel=whatsapp.CHANNEL,
-            paediatrics=lambda m: whatsapp._paediatrics(self.conv, m),
-            paediatric_replies=lambda s, r: whatsapp._send_replies(self.conv, s, r),
             send=lambda to, body: self.got.append(body),
             upload=lambda path: "MEDIA",
             now=lambda: self.clock,
@@ -301,8 +299,8 @@ def test_with_one_chatbot_a_family_gets_what_they_got_before_the_menu(check, tmp
                 phone.say(text)
             else:
                 phone.n += 1
-                whatsapp._paediatrics(phone.conv, {"from": PHONE, "id": f"w{phone.n}", "type": "text",
-                                                   "text": {"body": text}})  # fmt: skip
+                phone.router._paediatrics({"from": PHONE, "id": f"w{phone.n}", "type": "text",
+                                           "text": {"body": text}}, text)  # fmt: skip
         received[way] = phone.got
     check("something was said", len(received["direct"]) > 10, True)
     check("the same messages, in the same order",

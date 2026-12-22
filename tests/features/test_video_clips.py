@@ -7,7 +7,7 @@ video" with its question, and tapping it sends the clip, as a WhatsApp video.
 
 from pathlib import Path
 
-from helpers import CH, Engine
+from helpers import CH, Engine, as_messages
 
 ROOT = Path(__file__).resolve().parents[2]
 from shalamar import whatsapp
@@ -65,9 +65,9 @@ def test_video_clips(check, tmp_path, monkeypatch):
     )
 
     # WhatsApp: an .mp4 goes as a video message, a picture as an image.
-    monkeypatch.setattr(whatsapp, "media_id", lambda name: "MEDIA-" + name)
-    sent = whatsapp.as_messages([Reply("picture", data={"image": "skin_pinch.mp4"})])
+    monkeypatch.setattr(whatsapp, "upload_file", lambda path: "MEDIA-" + path.name)
+    sent = as_messages([Reply("picture", data={"image": "skin_pinch.mp4"})])
     check("a clip is sent as a WhatsApp video", sent, [{"type": "video", "video": {"id": "MEDIA-skin_pinch.mp4"}}])
-    sent = whatsapp.as_messages([Reply("picture", data={"image": "skin_pinch.jpg"})])
+    sent = as_messages([Reply("picture", data={"image": "chest_indrawing.jpg"})])
     check("a picture is still an image", sent[0]["type"], "image")
     check("clips can be uploaded", whatsapp._MEDIA_TYPES[".mp4"], "video/mp4")

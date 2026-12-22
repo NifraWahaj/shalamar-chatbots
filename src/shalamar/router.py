@@ -24,6 +24,11 @@ Each plugged-in chatbot answers on its own few threads and within its own time l
 slow or fails gets the family its own "not available" line and staff an alert, and never holds up
 the others.
 
+Every chatbot's answer is a list of plug items (src/shalamar/items.py), which the router sends; the
+paediatric chatbot's and sign-up's `Reply` objects are made into items first
+(src/shalamar/paediatric_items.py). A choice that had to go as numbered text is remembered for that
+number: its next message, if it is one of those numbers, is taken as a tap on that option.
+
 No chatbot is told about the menu, and the menu decides nothing clinical. There is no emergency
 check before the menu (the hospital's decision); each chatbot checks for emergencies itself.
 """
@@ -38,12 +43,14 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
-from shalamar import chatlog, urdu, voice
+from shalamar import chatlog, paediatric_items, urdu, voice
 from shalamar.conversation import Conversation, Reply
+from shalamar.items import render, split_tap
 from shalamar.logs import masked
 from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC
 from shalamar.paths import ROOT
 from shalamar.plug import Description, LeftOut
+from shalamar.reply_items import to_items
 from shalamar.signup import CONSENT, SignUp
 
 log = logging.getLogger("shalamar.router")
@@ -65,23 +72,19 @@ BACK = "Type menu at any time to come back to this list."
 MENU_WORDS = {"menu", "main menu", "مینو"}
 
 
-class Item(Protocol):
-    """One outgoing message from a chatbot that is not this package's (bots/*/adapter.py)."""
-
-    kind: str
-    text: str
-    file: Path | None
-
-
 class Bot(Protocol):
+    """A plugged-in chatbot. Its answers are lists of plug items (src/shalamar/items.py). It may
+    also give `tap_state(patient) -> str` (the state its question is in) and `stale_tap(patient) ->
+    list` (its answer to a tap on an earlier question's button); see items.py."""
+
     def handle(self, patient: str, text: str | None = None, *, message_id: str | None = None) -> list: ...
     def open(self, patient: str) -> list: ...
     def finished(self, patient: str) -> bool: ...
 
 
-KINDS = {"text", "voice", "video"}
 # Staff alerts (agreed with Nifra, 22 Dec 2026).
 BROKEN_ITEM = "A chatbot reply could not be sent to a family: please check their chat"
+NUMBERED = "A chatbot question did not fit WhatsApp's buttons and went as numbered text: please check their chat"
 COULD_NOT_ANSWER = "The chatbot could not answer a family's message: please phone them"
 LEFT_OUT = "The {name} chatbot is switched off: it does not fit the platform"
 TOO_SLOW = "The {name} chatbot took too long to answer a family: please phone them"
@@ -94,20 +97,6 @@ def alert_programmes(store: Any, programmes: Iterable[str], kind: str, title: st
         store.add_alert(kind, title, key=f"{key}:{programme}", programme=programme, **fields)
     if not named:
         store.add_alert(kind, title, key=f"{key}:", programme="", for_role="admin", **fields)
-
-
-def item_problem(item: object) -> str | None:
-    """Why the router cannot send this message from a chatbot, or None if it can."""
-    kind, text, file = getattr(item, "kind", None), getattr(item, "text", None), getattr(item, "file", None)
-    if kind not in KINDS:
-        return f"kind {kind!r} is not one of {', '.join(sorted(KINDS))}"
-    if not isinstance(text, str):
-        return f"text is {type(text).__name__}, not words"
-    if kind == "text" and not text.strip():
-        return "a text with no words"
-    if kind != "text" and not (isinstance(file, Path) and file.is_file()):
-        return f"a {'voice note' if kind == 'voice' else kind} with no file to send"
-    return None
 
 
 def _number(i: int, language: str | None) -> str:
@@ -145,19 +134,14 @@ class Router:
         *,
         left_out: Sequence[LeftOut] = (),
         channel: str,
-        paediatrics: Callable[[dict], None],
-        paediatric_replies: Callable[[str, list[Reply]], None],
         send: Callable[[str, dict], object],
         upload: Callable[[Path], str | None],
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         """`plugged`: the chatbots loaded beside the paediatric one, each with its description
-        (plug.load); `left_out`: those that could not be, of which staff are told. `paediatrics`
-        hands a WhatsApp message to the paediatric chatbot as before; `paediatric_replies` sends its
-        replies; `send` sends one WhatsApp message body; `upload` gives Meta's id for a voice note or
-        video file."""
+        (plug.load); `left_out`: those that could not be, of which staff are told. `send` sends one
+        WhatsApp message body (False if it did not go); `upload` gives Meta's id for a file."""
         self.conv, self.store, self.channel = conv, conv.store, channel
-        self._paediatrics, self._paediatric_replies = paediatrics, paediatric_replies
         self._send, self._upload, self._now = send, upload, now
         self.described: dict[str, Description] = {PAEDIATRICS: PAEDIATRIC}
         self.bots: dict[str, Bot] = {}
@@ -173,6 +157,8 @@ class Router:
         # The chatbot each number's message is being handed to, for the staff alert if it fails
         # (whatsapp._could_not_answer); set as a message is routed.
         self.answering: dict[str, str] = {}
+        # A choice sent as numbered text, per number: what each number answers (items.Sent).
+        self.numbered: dict[str, dict[str, dict]] = {}
 
     def _hooks(self, programme: str) -> Any:
         """What answers a chatbot's sign-up hooks (src/shalamar/signup.py)."""
@@ -204,8 +190,9 @@ class Router:
     def handle(self, message: dict, text: str | None) -> None:
         sender = message.get("from", "")
         self.answering.pop(sender, None)
+        message, text = self._numbered_answer(sender, message, text)
         if (replies := self.signup.gate(self.channel, sender, text, chatlog.unread(message))) is not None:
-            self._paediatric_replies(sender, replies)
+            self.send_replies(sender, replies)
             self._after_sign_up(sender)
             return
         asking = self.store.signup_asking(sender) or ""
@@ -220,7 +207,7 @@ class Router:
             return
         if self.conv.awaits_reply(self.channel, sender):
             self.answering[sender] = PAEDIATRICS
-            self._paediatrics(message)
+            self._paediatrics(message, text)
             self._save(sender, PAEDIATRICS, menu=False, finished=self._paediatrics_done(sender))
             return
         said = _tidy(text)
@@ -247,6 +234,45 @@ class Router:
         else:
             self._menu(sender)
 
+    def _numbered_answer(self, sender: str, message: dict, text: str | None) -> tuple[dict, str | None]:
+        """A number typed after a choice that went as numbered text, as a tap on that option. Only
+        the message straight after it: a later "2" is an answer to something else."""
+        waiting = self.numbered.pop(sender, None)
+        said = (text or "").strip().translate(_URDU_DIGITS)
+        if not waiting or message.get("type") != "text" or said not in waiting:
+            return message, text
+        option = waiting[said]
+        tapped = {"type": "button_reply", "button_reply": {"id": option["id"], "title": option["title"]}}
+        token, answer = split_tap(option["id"])
+        return {**message, "type": "interactive", "interactive": tapped}, (
+            answer if token else answer or option["title"]
+        )
+
+    def send_replies(
+        self, sender: str, replies: list[Reply], *, token: str | None = None, generic: bool = False
+    ) -> bool:
+        """`Reply` objects (the paediatric chatbot's, or sign-up's) made into items and sent, with
+        the paediatric conversation's state on their buttons. False if any message did not go."""
+        if token is None:
+            token = self.conv.tap_state(self.channel, sender)
+        made = to_items(replies) if generic else paediatric_items.items(replies)
+        return self._items(sender, PAEDIATRICS, made, token)
+
+    def _paediatrics(self, message: dict, text: str | None) -> None:
+        """One message for the paediatric chatbot, answered and sent.
+
+        A button tapped on a question this family has already moved past: WhatsApp leaves every
+        button tappable for ever, so without this an old tap is read as the answer to whatever is
+        on screen now. Checked before anything is handled: the state here is the one the live
+        question belongs to."""
+        sender = message.get("from", "")
+        tapped = tap_of(message)
+        if tapped is not None and tapped != self.conv.tap_state(self.channel, sender):
+            log.info("a button from an earlier question was tapped", extra={"family": masked(sender)})
+            self.send_replies(sender, self.conv.stale_tap(self.channel, sender), token="")
+            return
+        self.send_replies(sender, self.conv.receive(self.channel, sender, text, chatlog.unread(message)))
+
     # ------------------------------------------------------------------
     def _after_sign_up(self, sender: str) -> None:
         """A number that has just signed up carries on with the chatbot it signed up for."""
@@ -263,7 +289,7 @@ class Router:
         replies = self.signup.pending(self.channel, sender, text, bot, what)
         if replies is None:
             return False
-        self._paediatric_replies(sender, replies)
+        self.send_replies(sender, replies, generic=bot != PAEDIATRICS)
         if bot != PAEDIATRICS and self.signup.signed_up(sender, bot):
             self._plugged(sender, bot, self.bots[bot].open, sender)
         else:
@@ -309,26 +335,28 @@ class Router:
 
     @staticmethod
     def _choices(shown: list[Description], body: str, language: str | None) -> dict:
-        """The menu's taps: a button each for up to 3 chatbots, else a list of up to 10."""
+        """The menu's taps: a button each for up to 3 chatbots, else a list of up to 10. Nothing is
+        cut: each chatbot's button and menu line were checked against WhatsApp's limits when it
+        was loaded (plug.description_problem)."""
         said = language or "en"
         if len(shown) <= BUTTONS_MAX:
             buttons = [
-                {"type": "reply", "reply": {"id": f"menu:{d.programme}", "title": urdu.say(d.button, said)[:20]}}
+                {"type": "reply", "reply": {"id": f"menu:{d.programme}", "title": urdu.say(d.button, said)}}
                 for d in shown
             ]
             return {"type": "button", "body": {"text": body}, "action": {"buttons": buttons}}
         rows = [
             {
                 "id": f"menu:{d.programme}",
-                "title": urdu.say(d.button, said)[:24],
-                "description": urdu.say(d.menu_line, said)[:72],
+                "title": urdu.say(d.button, said),
+                "description": urdu.say(d.menu_line, said),
             }
             for d in shown[:ROWS_MAX]
         ]
         return {
             "type": "list",
             "body": {"text": body},
-            "action": {"button": urdu.say(LIST_BUTTON, said)[:20], "sections": [{"rows": rows}]},
+            "action": {"button": urdu.say(LIST_BUTTON, said), "sections": [{"rows": rows}]},
         }
 
     def _pick(self, sender: str, bot: str) -> None:
@@ -342,7 +370,7 @@ class Router:
         if self._signing(sender, bot, None):
             return
         if bot == PAEDIATRICS:
-            self._paediatric_replies(sender, self.conv.carry_on(self.channel, sender))
+            self.send_replies(sender, self.conv.carry_on(self.channel, sender))
             self._save(sender, bot, menu=False, finished=self._paediatrics_done(sender))
         else:
             self._plugged(sender, bot, self.bots[bot].open, sender)
@@ -352,10 +380,11 @@ class Router:
         if self._signing(sender, bot, text, chatlog.unread(message)):
             return
         if bot == PAEDIATRICS:
-            self._paediatrics(message)
+            self._paediatrics(message, text)
             self._save(sender, bot, menu=False, finished=self._paediatrics_done(sender))
         else:
-            self._plugged(sender, bot, self.bots[bot].handle, sender, text or "", message_id=message.get("id"))
+            one = self.bots[bot]
+            self._plugged(sender, bot, _answer, one, sender, tap_of(message), text or "", message.get("id"))
 
     def _plugged(self, sender: str, bot: str, call: Callable[..., list], *args, **kwargs) -> None:
         """A plugged-in chatbot's answer, on its own threads and within its time limit, sent; then
@@ -368,6 +397,10 @@ class Router:
             items = waiting.result(timeout=d.time_limit)
             waiting = pool.submit(self.bots[bot].finished, sender)
             finished = bool(waiting.result(timeout=d.time_limit))
+            token = ""
+            if callable(state := getattr(self.bots[bot], "tap_state", None)):
+                waiting = pool.submit(state, sender)
+                token = str(waiting.result(timeout=d.time_limit) or "")
         except TookTooLong:
             # Not yet started (its threads all busy): it never runs, so the chatbot is not given a
             # message the family was told could not be answered.
@@ -380,7 +413,7 @@ class Router:
             log.exception("a chatbot could not answer", extra={"family": masked(sender), "bot": bot})
             self._failed(sender, d, "error", COULD_NOT_ANSWER)
             return
-        self._items(sender, bot, items)
+        self._items(sender, bot, items, token)
         self._save(sender, bot, menu=False, finished=finished)
 
     def _failed(self, sender: str, d: Description, kind: str, title: str) -> None:
@@ -395,30 +428,70 @@ class Router:
         )
         self._send(sender, {"type": "text", "text": {"body": d.unavailable_line}})
 
-    def _items(self, sender: str, bot: str, items: list) -> None:
-        """A chatbot's messages in its order; a voice note or video that cannot be uploaded is left
-        out, never the words. A message the router cannot send at all (an unknown kind, no words, a
-        voice note with no file) is logged and staff of that programme are alerted, never dropped
-        unnoticed."""
+    def _items(self, sender: str, bot: str, items: list, token: str = "") -> bool:
+        """A chatbot's messages in its order (items.render); False if any did not go. A picture,
+        clip or voice note that cannot be uploaded is left out, never the words. A message that
+        cannot be sent at all (an unknown kind, no words, a voice note with no file, words too long
+        even as numbered text) is logged and staff of that programme are alerted, never dropped
+        unnoticed; the rest still go. A choice sent as numbered text is remembered for the
+        family's next message, and staff are alerted."""
+        language = self.store.family_language(sender)
+
+        def shown(words: str) -> str:
+            return urdu.right_to_left(urdu.say(words, language)) if language == "ur" else words
+
+        went = True
         for item in items:
-            if problem := item_problem(item):
+            out = render(item, token, self._upload, shown)
+            if isinstance(out, str):
                 log.error(
-                    "a chatbot reply could not be sent",
-                    extra={"family": masked(sender), "bot": bot, "problem": problem},
+                    "a chatbot reply could not be sent", extra={"family": masked(sender), "bot": bot, "problem": out}
                 )
                 self.store.add_alert(
                     "bad_reply",
                     BROKEN_ITEM,
                     level="bad",
-                    detail=f"{self.described[bot].name} chatbot: {problem}",
+                    detail=f"{self.described[bot].name} chatbot: {out}",
                     sender_id=sender,
                     programme=bot,
                 )
+                went = False
                 continue
-            if item.kind == "text":
-                self._send(sender, {"type": "text", "text": {"body": item.text}})
-            elif item.file is not None and (media := self._upload(item.file)):
-                if item.kind == "voice":
-                    self._send(sender, {"type": "audio", "audio": {"id": media}})
-                elif item.kind == "video":
-                    self._send(sender, {"type": "video", "video": {"id": media, "caption": item.text}})
+            if out.numbered is not None:
+                log.warning("a choice went as numbered text", extra={"family": masked(sender), "bot": bot})
+                self.store.add_alert(
+                    "bad_reply",
+                    NUMBERED,
+                    level="bad",
+                    detail=f"{self.described[bot].name} chatbot: {getattr(item, 'text', '')[:200]}",
+                    sender_id=sender,
+                    programme=bot,
+                )
+                self.numbered[sender] = out.numbered
+            elif getattr(item, "kind", None) == "choice":
+                self.numbered.pop(sender, None)  # a newer question: its buttons answer it
+            for body in out.bodies:
+                went = self._send(sender, body) is not False and went
+        return went
+
+
+def _answer(bot: Bot, sender: str, tapped: str | None, text: str, message_id: str | None) -> list:
+    """A plugged-in chatbot's answer to one message (run on its own threads): to an earlier
+    question's button, its `stale_tap`, if it tells its states apart (items.py); else `handle`."""
+    state, stale = getattr(bot, "tap_state", None), getattr(bot, "stale_tap", None)
+    if tapped is not None and callable(state) and callable(stale) and tapped != state(sender):
+        return list(stale(sender))
+    return bot.handle(sender, text, message_id=message_id)
+
+
+def tap_of(message: dict) -> str | None:
+    """The state a tapped button was sent for (items.tagged), or None: a typed message, or a button
+    sent without one."""
+    if message.get("type") != "interactive":
+        return None
+    block = message.get("interactive", {})
+    reply = block.get("button_reply") or block.get("list_reply") or {}
+    return split_tap(reply.get("id") or "")[0]
+
+
+_URDU_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")

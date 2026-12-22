@@ -73,7 +73,7 @@ from shalamar.questions import (
     collect_signs,
     needed_questions,
     question_text,
-    state_token,  # noqa: F401
+    state_token,
 )
 from shalamar.replies import (
     _LANGUAGE,
@@ -148,6 +148,11 @@ _AGREE_UR = "متفق ہوں"
 # Said under the "I can only read written messages" line the first time only in a check, and in
 # sign-up (src/shalamar/signup.py): this chatbot's own words.
 UNSUPPORTED_URGENT = "If your child is very unwell, take them to Shalamar emergency now or call 1122."
+# What a family is told when they send a photo, voice note or document (Conversation.unreadable).
+UNSUPPORTED_ASK = (
+    "I can only read written messages at the moment - I cannot open photos, "
+    "voice notes or documents. Please type what is worrying you about your child."
+)
 UNREADABLE_MID_CHECK = signup.UNREADABLE_MID_CHECK
 
 
@@ -332,6 +337,36 @@ class Conversation:
             ]
         self._log(channel, sender_id, note, replies, pending=before.get("pending") if before else None)
         return replies
+
+    def receive(self, channel: str, sender_id: str, text: str | None, what: str = "") -> list[Reply]:
+        """One message from a family, as the chatbot takes it in: `text` None is a message it
+        cannot open (`what` it was: "sent a voice note").
+
+        The very first message from a number is not greeted and then dropped: the web app opens a
+        page and then sends a message, so it gets a greeting first; WhatsApp has no such event,
+        and the first message is the parent's answer. Greeting them and discarding it would shift
+        the whole conversation by one - the child ends up named after whatever they said next.
+        The opening line only for a family that can use the chatbot (a number not registered, or
+        still to send its code, never gets here), and once."""
+        if text is None:
+            return self.unreadable(channel, sender_id, what, UNSUPPORTED_ASK, urgent=UNSUPPORTED_URGENT)
+        if self.store.get_conversation(channel, sender_id) is not None:
+            return self.handle(channel, sender_id, text)
+        record = self.store.enrolment(sender_id)
+        can_use = not self.require_enrolment or (
+            acc.state_of(record) == acc.ACTIVE and self.store.consent(sender_id, PAEDIATRIC) == "agreed"
+        )
+        opening = self.greeting(channel, sender_id) if can_use else []
+        intro = [r for r in opening if r.kind == "note"]
+        rest = self.handle(channel, sender_id, text)
+        # A code sent as the first message is answered with the greeting again; the opening line
+        # once is enough.
+        return intro + [r for r in rest if not (r.kind == "note" and any(r.text == i.text for i in intro))]
+
+    def tap_state(self, channel: str, sender_id: str) -> str:
+        """The state this family's question is in, put on every button sent (items.py), so a tap on
+        an earlier question's button is told apart (`stale_tap`)."""
+        return state_token(self.store.get_conversation(channel, sender_id))
 
     def stale_tap(self, channel: str, sender_id: str) -> list[Reply]:
         """A button tapped on a question this family answered long ago (see `state_token`).
@@ -2178,7 +2213,7 @@ class Conversation:
         # With a clip, the picture always shown with the question gives way to it.
         question = self._question(sign_id, image=None if spec.get("video") else spec.get("image"))
         # A picture or clip offered rather than shown: a near-empty message with one button, sent
-        # just under the question (whatsapp.as_messages), so an offer does not come before every
+        # just under the question (reply_items.to_items), so an offer does not come before every
         # question. It rides on the question, which stays the last reply.
         if spec.get("video"):
             question.data["offer"] = {

@@ -47,6 +47,10 @@ BROKEN = {
     "make_raises": GOOD.format(programme="raises", name="Raises") + "\ndef make(data_dir): raise OSError('disk')",
     "does_not_fit": GOOD.format(programme="unfit", name="Unfit") + "\nBot.finished = None",
     "takes_paediatrics": GOOD.format(programme="paediatrics", name="Copy"),
+    "long_menu_line": GOOD.format(programme="wordy", name="Wordy").replace(
+        'menu_line="Wordy chatbot"',
+        'menu_line="' + "A menu line far too long for the small line under a list row " * 2 + '"',
+    ),
 }
 REASONS = {
     "fails_on_import": "broken on import",
@@ -55,6 +59,7 @@ REASONS = {
     "make_raises": "OSError: disk",
     "does_not_fit": "it has no finished()",
     "takes_paediatrics": "already on the shared number",
+    "long_menu_line": "menu_line",
 }
 
 
@@ -209,8 +214,7 @@ def test_a_paediatric_failure_still_alerts_paediatric_staff(check, tmp_path, mon
     def breaks(conv, message):
         raise RuntimeError("the paediatric chatbot broke")
 
-    monkeypatch.setattr(whatsapp, "_paediatrics", breaks)
-    phone.router._paediatrics = lambda m: breaks(phone.conv, m)
+    phone.router._paediatrics = lambda m, text: breaks(phone.conv, m)
     _through_the_webhook(phone, monkeypatch, "cough", 3)
     check("filed under paediatrics", [p for p, _ in _alerts(phone.store, "error")], ["paediatrics"])
 
@@ -305,3 +309,11 @@ def test_a_failure_with_no_programme_known_goes_to_administrators(check, tmp_pat
         [a for a in store.alerts(admin=False, programmes={"paediatrics"}) if a["kind"] == "error"],
         [],
     )
+
+
+def test_the_paediatric_description_fits_whatsapp(check):
+    """Its own lines pass the same start-up check, in English and in Urdu (words are never cut)."""
+    from shalamar import plug
+    from shalamar.paediatric_description import DESCRIPTION
+
+    check("no problem", plug.description_problem(DESCRIPTION), None)
