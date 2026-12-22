@@ -66,7 +66,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page
         .getByRole('complementary', { name: 'Conversations' })
         .getByRole('button')
-        .filter({ hasText: 'Sara' })
+        .filter({ hasText: '•••0101' }) // Sara's family: the list shows no names
         .first()
         .click();
       await expect(page.getByRole('log', { name: 'Conversation' })).toBeVisible();
@@ -131,8 +131,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await settle(page);
       await page.getByRole('button', { name: /^Add/ }).last().click();
       await expectAccessible(page, 'Add a staff member, nothing filled in');
-      await page.getByRole('button', { name: `Change roles for ${ACCOUNTS.viewer.name}` }).click();
-      await expectAccessible(page, 'Change roles');
+      await page
+        .getByRole('button', { name: `Change roles and programmes for ${ACCOUNTS.viewer.name}` })
+        .click();
+      await expectAccessible(page, 'Change roles and programmes');
       await close(page);
 
       // Roles and permissions: the editor and its dialogs.
@@ -171,7 +173,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page
         .getByRole('complementary', { name: 'Conversations' })
         .getByRole('button')
-        .filter({ hasText: 'Ahmed' })
+        .filter({ hasText: '•••0111' }) // Ahmed's family
         .first()
         .click();
       await expect(page.getByRole('log', { name: 'Conversation' })).toBeVisible();
@@ -186,7 +188,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page
         .getByRole('complementary', { name: 'Conversations' })
         .getByRole('button')
-        .filter({ hasText: 'Zainab' })
+        .filter({ hasText: '•••0121' }) // Zainab's family
         .first()
         .click();
       await expect(page.getByRole('log', { name: 'Conversation' })).toBeVisible();

@@ -17,7 +17,8 @@ async function openCase(page: Page, family: Family) {
   await page
     .getByRole('complementary', { name: 'Conversations' })
     .getByRole('button')
-    .filter({ hasText: family.child })
+    // The list shows a case number, initials and the number's last four digits (no names).
+    .filter({ hasText: `•••${family.phone.slice(-4)}` })
     .first()
     .click();
   await expect(page).toHaveURL(/\/admin\?id=[0-9a-f]{32}/);
