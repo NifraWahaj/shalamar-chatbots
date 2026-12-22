@@ -1,8 +1,12 @@
 """The shared number: the menu, and which chatbot each message goes to.
 
 uv run pytest tests/features/test_router.py
+
+No other chatbot is plugged in today, so the menu is tested with a stand-in second chatbot
+("sample", added to the menu for these tests only). With one chatbot there is no menu.
 """
 
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -15,10 +19,27 @@ from shalamar.store import SQLiteStore
 
 PHONE = "923000007801"
 STAFF = {"name": "Nurse Test", "username": "nurse"}
+SAMPLE = "sample"
+
+
+@pytest.fixture(autouse=True)
+def sample_programme(monkeypatch):
+    """A second programme on the menu, for these tests only."""
+    monkeypatch.setitem(router.OPTIONS, SAMPLE, "Sample chatbot")
+    monkeypatch.setitem(router.BUTTONS, SAMPLE, "Sample")
+    monkeypatch.setitem(router.REGISTER, SAMPLE, "Please register for the sample chatbot first.")
+    monkeypatch.setitem(router.PICKS, SAMPLE, {"2", f"menu:{SAMPLE}", "sample"})
+
+
+@dataclass(frozen=True)
+class Item:
+    kind: str
+    text: str = ""
+    file: Path | None = None
 
 
 class FakeBot:
-    """A stand-in diabetes chatbot: says what it was given, and finishes when told to."""
+    """A stand-in second chatbot: says what it was given, and finishes when told to."""
 
     def __init__(self) -> None:
         self.seen: list[str] = []
@@ -26,26 +47,20 @@ class FakeBot:
 
     def handle(self, patient, text=None, *, message_id=None):
         self.seen.append(text or "")
-        return [router_item(f"diabetes heard: {text}")]
+        return [Item("text", f"sample heard: {text}")]
 
     def open(self, patient):
         self.seen.append("(opened)")
-        return [router_item("diabetes: first question")]
+        return [Item("text", "sample: first question")]
 
     def finished(self, patient):
         return self.done
 
 
-def router_item(text):
-    from diabetes_bot import Outgoing
-
-    return Outgoing("text", text)
-
-
 class Phone:
     """One family's WhatsApp, through the router, with every message it would receive."""
 
-    def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bot=None, enrol=True) -> None:
+    def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bot=None, enrol=True, bots=None) -> None:
         self.store = SQLiteStore(tmp_path / "r.db")
         self.conv = Conversation(e, self.store, require_enrolment=True)
         self.bot = bot or FakeBot()
@@ -55,7 +70,7 @@ class Phone:
         monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: self.got.append(body) or True)
         self.router = router.Router(
             self.conv,
-            {router.DIABETES: self.bot},
+            {SAMPLE: self.bot} if bots is None else bots,
             channel=whatsapp.CHANNEL,
             paediatrics=lambda m: whatsapp._paediatrics(self.conv, m),
             paediatric_replies=lambda s, r: whatsapp._send_replies(self.conv, s, r),
@@ -101,7 +116,7 @@ def test_a_ready_family_with_no_chatbot_yet_gets_the_menu(check, tmp_path, monke
     phone = Phone(tmp_path, monkeypatch)
     words = phone.say("hello")
     check("the menu", menu_shown(words), True)
-    check("both chatbots offered, to everyone", phone.menu_buttons(), ["menu:paediatrics", "menu:diabetes"])
+    check("both chatbots offered, to everyone", phone.menu_buttons(), ["menu:paediatrics", f"menu:{SAMPLE}"])
     check(
         "numbered too, with how to come back", ("1. Child's illness" in words[0], router.BACK in words[0]), (True, True)
     )
@@ -112,7 +127,7 @@ def test_picking_a_programme_the_number_is_not_registered_for(check, tmp_path, m
     phone = Phone(tmp_path, monkeypatch)
     phone.say("hi")
     words = phone.say("2")
-    check("told where to register", words, [router.REGISTER[router.DIABETES]])
+    check("told where to register", words, [router.REGISTER[SAMPLE]])
     check("the chatbot is not opened", phone.bot.seen, [])
     check("staff can see it", phone.store.route(PHONE)["menu_open"], 1)
     acts = [r["action"] for r in phone.store.db.execute("SELECT action FROM audit").fetchall()]
@@ -121,16 +136,16 @@ def test_picking_a_programme_the_number_is_not_registered_for(check, tmp_path, m
 
 def test_pick_by_number_or_button_then_messages_stay_with_that_chatbot(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
-    check("a tap opens it", phone.say("Diabetes", tap="menu:diabetes"), ["diabetes: first question"])
-    check("then '1' is an answer to that chatbot, not a menu choice", phone.say("1"), ["diabetes heard: 1"])
-    check("and so is anything else", phone.say("yes"), ["diabetes heard: yes"])
+    check("a tap opens it", phone.say("Sample", tap=f"menu:{SAMPLE}"), ["sample: first question"])
+    check("then '1' is an answer to that chatbot, not a menu choice", phone.say("1"), ["sample heard: 1"])
+    check("and so is anything else", phone.say("yes"), ["sample heard: yes"])
 
 
 def test_menu_at_any_time_and_picking_again_carries_on(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
     phone.say("2")
     phone.say("1")
@@ -155,23 +170,23 @@ def test_child_illness_starts_or_resumes_the_paediatric_check(check, tmp_path, m
 
 def test_after_24_quiet_hours_the_menu_comes_back(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
     phone.say("2")
     phone.clock += timedelta(hours=23)
-    check("within 24 hours: still that chatbot", phone.say("yes"), ["diabetes heard: yes"])
+    check("within 24 hours: still that chatbot", phone.say("yes"), ["sample heard: yes"])
     phone.clock += timedelta(hours=24, minutes=1)
     check("after 24 quiet hours: the menu", menu_shown(phone.say("hello again")), True)
 
 
 def test_after_an_outcome_the_next_message_gets_the_menu(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
     phone.say("2")
     phone.bot.done = True
     phone.say("last answer")
-    check("the check is over: the menu", menu_shown(phone.say("my sugar is high again")), True)
+    check("the check is over: the menu", menu_shown(phone.say("something new")), True)
 
 
 def test_a_paediatric_outcome_still_takes_thanks_and_a_reply_it_waits_for(check, tmp_path, monkeypatch):
@@ -195,7 +210,7 @@ def test_numbers_not_registered_get_the_usual_reply_and_no_menu(check, tmp_path,
 
 def test_the_same_message_twice_is_handled_once(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     monkeypatch.setattr(whatsapp, "ROUTER", phone.router)
     monkeypatch.setattr(whatsapp, "show_typing", lambda wamid: None)
     for text in ("hi", "2"):
@@ -205,31 +220,17 @@ def test_the_same_message_twice_is_handled_once(check, tmp_path, monkeypatch):
     check("opened once", phone.bot.seen, ["(opened)"])
 
 
-def test_the_real_diabetes_chatbot_behind_the_menu(check, tmp_path, monkeypatch):
-    from diabetes_bot import DiabetesBot
-
-    phone = Phone(tmp_path, monkeypatch, bot=DiabetesBot(tmp_path / "bots", voice=False))
-    phone.store.set_programmes(PHONE, {"diabetes"})
-    phone.say("hi")
-    words = phone.say("2")
-    check("its greeting and first question", any("Shalamar Diabetes Helper" in w for w in words), True)
-    check("a paediatric pick is refused for a diabetes-only number", phone.say("menu") and phone.say("1"),
-          [router.REGISTER[router.PAEDIATRICS]])  # fmt: skip
-
-
 def test_bots_publish_no_web_pages(check, tmp_path):
-    """The platform serves every page; a chatbot's own web server is never started."""
-    import sys
-
-    from diabetes_bot import DiabetesBot  # noqa: F401
-
-    check("the diabetes chatbot's web server is not loaded", "triage_bot.app.api" in sys.modules, False)
+    """The platform serves every page."""
     app = whatsapp.create_app(Conversation(e, SQLiteStore(tmp_path / "w.db")))
     paths = {getattr(r, "path", "") for r in app.routes}
     check("the webhook serves only Meta's callback and /health", paths <= {"", "/{path:path}", "/health"}, True)
 
 
 def test_an_urdu_family_gets_the_menu_in_urdu_with_its_voice_note(check, tmp_path, monkeypatch):
+    # The menu's recording is made for the chatbots plugged in (tools/make_audio.py: voice.menu);
+    # a stand-in here, as none is plugged in beside the paediatric one.
+    monkeypatch.setattr(router.voice, "recording", lambda key, lang: "audio/ur-female/voice.menu.ogg")
     phone = Phone(tmp_path, monkeypatch)
     phone.store.set_family_language(PHONE, "ur")
     start = len(phone.got)
@@ -237,8 +238,43 @@ def test_an_urdu_family_gets_the_menu_in_urdu_with_its_voice_note(check, tmp_pat
     kinds = [b["type"] for b in phone.got[start:]]
     check("the voice note, then the menu", kinds, ["audio", "interactive"])
     check("in Urdu", words[-1].startswith("شالامار ہسپتال"), True)
-    check("Urdu buttons", [b["reply"]["title"] for b in phone.got[-1]["interactive"]["action"]["buttons"]],
-          ["بچے کی بیماری", "شوگر (ذیابیطس)"])  # fmt: skip
+    check("Urdu buttons, English where its Urdu is not agreed",
+          [b["reply"]["title"] for b in phone.got[-1]["interactive"]["action"]["buttons"]],
+          ["بچے کی بیماری", "Sample"])  # fmt: skip
     phone.store.set_family_read_aloud(PHONE, False)
     phone.say("menu")
     check("no voice note for a family that wrote 'voice off'", phone.got[-2]["type"] != "audio", True)
+
+
+# ---- one chatbot: no menu -----------------------------------------------------------------------
+
+SCRIPT = ["hello", "Yes", "she has a cough", "2", "no", "menu", "1", "not sure", "thanks", "my child has a fever now"]
+
+
+def test_with_one_chatbot_there_is_no_menu(check, tmp_path, monkeypatch):
+    phone = Phone(tmp_path, monkeypatch, bots={})
+    said = [w for text in SCRIPT for w in phone.say(text)]
+    check("the menu is never sent", menu_shown(said), False)
+    check("every message went to the one chatbot", phone.store.route(PHONE)["bot"], "paediatrics")
+    acts = {r["action"] for r in phone.store.db.execute("SELECT action FROM audit").fetchall()}
+    check("no menu in the audit log", acts & {"menu_shown", "menu_choice", "programme_not_registered"}, set())
+
+
+def test_with_one_chatbot_a_family_gets_what_they_got_before_the_menu(check, tmp_path, monkeypatch):
+    """The same chat through the router with only the paediatric chatbot, and straight to the
+    paediatric chatbot as before the shared menu existed: the family receives the same messages."""
+    received = {}
+    for way in ("router", "direct"):
+        phone = Phone(tmp_path / way, monkeypatch, bots={})  # its own send, set last
+        for text in SCRIPT:
+            if way == "router":
+                phone.say(text)
+            else:
+                phone.n += 1
+                whatsapp._paediatrics(phone.conv, {"from": PHONE, "id": f"w{phone.n}", "type": "text",
+                                                   "text": {"body": text}})  # fmt: skip
+        received[way] = phone.got
+    check("something was said", len(received["direct"]) > 10, True)
+    check("the same messages, in the same order",
+          [Phone._words(b) for b in received["router"]], [Phone._words(b) for b in received["direct"]])  # fmt: skip
+    check("of the same kinds", [b["type"] for b in received["router"]], [b["type"] for b in received["direct"]])

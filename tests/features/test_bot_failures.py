@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from test_router import PHONE, FakeBot, Phone
+from test_router import PHONE, SAMPLE, FakeBot, Phone, sample_programme  # noqa: F401 - the stand-in programme
 
 from shalamar import router, web, whatsapp
 
@@ -46,8 +46,8 @@ class OldHandle(NoFinished):
 @pytest.mark.parametrize(
     ("name", "bot", "says"),
     [
-        ("diabetes", NoFinished(), "has no finished()"),
-        ("diabetes", OldHandle(), "handle() does not take the router's arguments"),
+        (SAMPLE, NoFinished(), "has no finished()"),
+        (SAMPLE, OldHandle(), "handle() does not take the router's arguments"),
         ("asthma", FakeBot(), "not a programme on the menu"),
         ("paediatrics", FakeBot(), "not a programme on the menu"),
     ],
@@ -64,7 +64,7 @@ def test_a_bot_that_does_not_fit_stops_the_app_starting(check, tmp_path, monkeyp
 
 def test_the_bots_the_service_is_built_with_pass(check, tmp_path):
     built = whatsapp.make_router(web.make_conversation(tmp_path / "triage.db"))
-    check("the real router starts", sorted(built.bots), ["diabetes"])
+    check("the real router starts, with no other chatbot plugged in yet", sorted(built.bots), [])
 
 
 # ---------------------------------------------------------------- a reply that cannot be sent
@@ -89,20 +89,20 @@ class BrokenReply(FakeBot):
 def test_a_reply_the_router_cannot_send_is_alerted_not_dropped(check, tmp_path, monkeypatch, item, problem):
     bot = BrokenReply([Item("text", "before"), item, Item("text", "after")])
     phone = Phone(tmp_path, monkeypatch, bot=bot)
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
     phone.say("2")
     check("the rest still reaches the family", phone.say("yes"), ["before", "after"])
-    check("diabetes staff are alerted", _alerts(phone.store, "bad_reply"), [("diabetes", router.BROKEN_ITEM)])
+    check("its programme's staff are alerted", _alerts(phone.store, "bad_reply"), [(SAMPLE, router.BROKEN_ITEM)])
     detail = next(a["detail"] for a in phone.store.alerts() if a["kind"] == "bad_reply")
-    check("saying what was wrong", (detail.startswith("Diabetes chatbot: "), problem in detail), (True, True))
+    check("saying what was wrong", (detail.startswith(f"{SAMPLE} chatbot: "), problem in detail), (True, True))
 
 
 def test_a_good_voice_note_is_not_alerted(check, tmp_path, monkeypatch):
     note = tmp_path / "note.ogg"
     note.write_bytes(b"OggS")
     phone = Phone(tmp_path, monkeypatch, bot=BrokenReply([Item("voice", "", note)]))
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
     phone.say("2")
     check("sent", phone.say("yes"), ["(audio)"])
@@ -112,7 +112,7 @@ def test_a_good_voice_note_is_not_alerted(check, tmp_path, monkeypatch):
 # ---------------------------------------------------------------- the could-not-answer alert
 class Crashes(FakeBot):
     def handle(self, patient, text=None, *, message_id=None):
-        raise RuntimeError("the diabetes chatbot broke")
+        raise RuntimeError("the sample chatbot broke")
 
 
 def _through_the_webhook(phone, monkeypatch, text, n):
@@ -121,20 +121,20 @@ def _through_the_webhook(phone, monkeypatch, text, n):
     whatsapp.process(phone.conv, json.dumps({"entry": [{"changes": [{"value": {"messages": [message]}}]}]}).encode())
 
 
-def test_a_diabetes_failure_alerts_diabetes_staff(check, tmp_path, monkeypatch):
+def test_a_chatbot_failure_alerts_its_own_staff(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch, bot=Crashes())
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
     phone.say("2")
     _through_the_webhook(phone, monkeypatch, "yes", 1)
-    check("filed under diabetes only", [p for p, _ in _alerts(phone.store, "error")], ["diabetes"])
+    check("filed under its programme only", [p for p, _ in _alerts(phone.store, "error")], [SAMPLE])
     paediatric = phone.store.alerts(programmes={"paediatrics"})
     check("paediatric staff do not see it", [a for a in paediatric if a["kind"] == "error"], [])
 
 
 def test_a_failure_before_any_chatbot_alerts_every_programme_of_the_number(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
 
     def menu_breaks(sender):
@@ -142,12 +142,14 @@ def test_a_failure_before_any_chatbot_alerts_every_programme_of_the_number(check
 
     monkeypatch.setattr(phone.router, "_menu", menu_breaks)
     _through_the_webhook(phone, monkeypatch, "hello", 2)
-    check("both programmes' staff", sorted(p for p, _ in _alerts(phone.store, "error")), ["diabetes", "paediatrics"])
+    check(
+        "both programmes' staff", sorted(p for p, _ in _alerts(phone.store, "error")), sorted(["paediatrics", SAMPLE])
+    )
 
 
 def test_a_paediatric_failure_still_alerts_paediatric_staff(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", "diabetes"})
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
     phone.say("1")
 

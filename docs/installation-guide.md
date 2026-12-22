@@ -129,7 +129,7 @@ database cannot be read).
 ## 7. Backups and restore
 
 - A backup is taken **every day** to `/data/backups/triage-YYYY-MM-DD.db`, and each chatbot's own
-  database the same way (`diabetes-YYYY-MM-DD.db`); the last 14 of each are kept.
+  database the same way (`<its name>-YYYY-MM-DD.db`); the last 14 of each are kept.
   Each is **test-restored** as soon as it is made; the result shows under System status.
 - **Backups are copied, encrypted, to Shalamar's FTP server every night** (set up once, below).
   By hand: `dc cp web:/data/backups ./backups-$(date +%F)`

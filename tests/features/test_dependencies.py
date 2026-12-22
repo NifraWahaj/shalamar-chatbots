@@ -57,9 +57,9 @@ def unversioned(path: Path, workspace: set[str]) -> list[str]:
 
 def test_every_chatbot_s_pyproject_is_found(check):
     check(
-        "the platform and the diabetes chatbot",
+        "the platform (no other chatbot is a workspace member yet)",
         [str(p.relative_to(ROOT)) for p in _projects()],
-        ["pyproject.toml", "bots/diabetes/pyproject.toml"],
+        ["pyproject.toml"],
     )
 
 
@@ -72,11 +72,11 @@ def test_every_dependency_has_a_version_range(check):
 def test_a_dependency_with_no_version_is_caught(check, tmp_path):
     bad = tmp_path / "pyproject.toml"
     bad.write_text(
-        '[project]\nname = "x"\ndependencies = ["httpx", "fastapi>=0.1", "diabetes-triage"]\n'
+        '[project]\nname = "x"\ndependencies = ["httpx", "fastapi>=0.1", "sample-bot"]\n'
         '[dependency-groups]\ntest = ["pytest", {include-group = "other"}]\n'
     )
     check(
         "the two unversioned ones, not the workspace member",
-        unversioned(bad, {"diabetes-triage"}),
+        unversioned(bad, {"sample-bot"}),
         ["dependencies: httpx has no version range", "dependency-groups.test: pytest has no version range"],
     )

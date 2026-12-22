@@ -105,10 +105,10 @@ describe('Staff Accounts', () => {
     );
     const dialog = await screen.findByRole('dialog', { name: 'Roles and programmes for Saad Consultant' });
     await user.click(within(dialog).getByRole('checkbox', { name: 'Viewer' }));
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Diabetes' }));
+    expect(within(dialog).getByRole('checkbox', { name: "Child's illness" })).toBeChecked();
     await user.click(within(dialog).getByRole('button', { name: 'Save roles' }));
     await vi.waitFor(() =>
-      expect(patches).toEqual([{ roles: ['doctor', 'viewer'], programmes: ['paediatrics', 'diabetes'] }]),
+      expect(patches).toEqual([{ roles: ['doctor', 'viewer'], programmes: ['paediatrics'] }]),
     );
   });
 

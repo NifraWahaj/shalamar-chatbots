@@ -24,11 +24,7 @@ jobs:
       matrix:
         bot:
           - name: paediatrics
-            run: uv run --locked pytest tests --ignore=tests/bots
-          - name: diabetes
-            run: >-
-              uv run --locked pytest tests/bots/diabetes &&
-              cd bots/diabetes && uv run --locked pytest -c pytest.ini tests
+            run: uv run --locked pytest tests
     steps:
       # GitHub runs a schedule on the default branch (main) only, so this checks main's code.
       - uses: actions/checkout@v4

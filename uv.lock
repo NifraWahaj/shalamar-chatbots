@@ -6,12 +6,6 @@ requires-python = "==3.13.*"
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P14D"
 
-[manifest]
-members = [
-    "diabetes-triage",
-    "shalamar-triage",
-]
-
 [[package]]
 name = "alembic"
 version = "1.20.0"
@@ -115,29 +109,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/31/fa/6e46edba66a183fe4d99d4bb52c173287e9b8dddabe0888d24cb8210e580/coverage-7.16.2-cp313-cp313-win_amd64.whl", hash = "sha256:8be099e979fc42559328a21828281b4578304191ae46ed4e80a407048a82eee6", size = 226581, upload-time = "2026-09-27T12:27:01.494Z" },
     { url = "https://files.pythonhosted.org/packages/1b/d9/9ef6845367600b336ff75d000444a0d32497d6972c833141bd39356abf68/coverage-7.16.2-cp313-cp313-win_arm64.whl", hash = "sha256:28ff850182a67d117990fa2ce5ea1032836d8c9630dae867e8bdd3bff4533b79", size = 226409, upload-time = "2026-09-27T12:27:03.116Z" },
     { url = "https://files.pythonhosted.org/packages/3f/0c/7a64e1ac90541a8edf50daef0914848011fb057a5bf55284a4811e21939a/coverage-7.16.2-py3-none-any.whl", hash = "sha256:11d28e9123a9156cb405d8d27b44256c9a58fb5decc2073a8f17862057e3aa0f", size = 215754, upload-time = "2026-09-27T12:28:59.075Z" },
-]
-
-[[package]]
-name = "diabetes-triage"
-version = "2.0.0"
-source = { editable = "bots/diabetes" }
-dependencies = [
-    { name = "httpx" },
-]
-
-[package.dev-dependencies]
-test = [
-    { name = "fastapi" },
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "httpx", specifier = ">=0.28,<1" }]
-
-[package.metadata.requires-dev]
-test = [
-    { name = "fastapi", specifier = ">=0.139,<1" },
-    { name = "pytest", specifier = ">=9,<10" },
 ]
 
 [[package]]
@@ -571,7 +542,6 @@ version = "2.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "alembic" },
-    { name = "diabetes-triage" },
     { name = "fastapi" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -595,7 +565,6 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "alembic", specifier = ">=1.20,<2" },
-    { name = "diabetes-triage", editable = "bots/diabetes" },
     { name = "fastapi", specifier = ">=0.139,<1" },
     { name = "pydantic", specifier = ">=2.10,<3" },
     { name = "pydantic-settings", specifier = ">=2.6,<3" },

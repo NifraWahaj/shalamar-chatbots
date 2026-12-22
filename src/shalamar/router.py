@@ -4,6 +4,8 @@ Every message passes through here before any chatbot (src/shalamar/whatsapp.py c
 per-family lock, so one number's messages are taken one at a time, in order, and different numbers
 in parallel). The rules:
 
+- With one chatbot loaded there is no menu: every message goes to it. The rest of this applies
+  when two or more are loaded.
 - A number that is not registered, or has not finished its code, consent and language, goes to the
   paediatric chatbot, which answers those steps today (they move to the platform later).
 - A reply the paediatric chatbot is waiting for (a check-in, a medicine reminder) goes to it, and so
@@ -38,21 +40,19 @@ from shalamar.paths import ROOT
 log = logging.getLogger("shalamar.router")
 
 MEDIA = ROOT / "media"
-PAEDIATRICS, DIABETES = "paediatrics", "diabetes"
+PAEDIATRICS = "paediatrics"
 QUIET = timedelta(hours=24)
 
 MENU = "Shalamar Hospital. What would you like help with? Tap one, or reply 1 or 2."
-OPTIONS = {PAEDIATRICS: "Child's illness (2 months to 5 years)", DIABETES: "Diabetes"}
-BUTTONS = {PAEDIATRICS: "Child's illness", DIABETES: "Diabetes"}
+OPTIONS = {PAEDIATRICS: "Child's illness (2 months to 5 years)"}
+BUTTONS = {PAEDIATRICS: "Child's illness"}
 BACK = "Type menu at any time to come back to this list."
 REGISTER = {
     PAEDIATRICS: "Please register at Shalamar's paediatrics desk first.",
-    DIABETES: "Please register at Shalamar's diabetes desk first.",
 }
 MENU_WORDS = {"menu", "main menu", "مینو"}
 PICKS = {
     PAEDIATRICS: {"1", "۱", f"menu:{PAEDIATRICS}", "child", "child's illness"},
-    DIABETES: {"2", "۲", f"menu:{DIABETES}", "diabetes", "sugar"},
 }
 
 
@@ -169,6 +169,11 @@ class Router:
     def handle(self, message: dict, text: str | None) -> None:
         sender = message.get("from", "")
         self.answering.pop(sender, None)
+        if len(loaded := self._available()) == 1:
+            # One chatbot: no menu, everything goes to it.
+            (only,) = loaded
+            self._to_bot(sender, only, message, text)
+            return
         if not self._ready(sender):
             # Registration, code, consent, language: the paediatric chatbot answers these today.
             self.answering[sender] = PAEDIATRICS
@@ -272,7 +277,6 @@ class Router:
         else:
             self._items(sender, bot, self.bots[bot].open(sender))
             self._save(sender, bot, menu=False, finished=self.bots[bot].finished(sender))
-            self._alert(sender, bot)
 
     def _to_bot(self, sender: str, bot: str, message: dict, text: str | None) -> None:
         self.answering[sender] = bot
@@ -282,16 +286,6 @@ class Router:
         else:
             self._items(sender, bot, self.bots[bot].handle(sender, text or "", message_id=message.get("id")))
             self._save(sender, bot, menu=False, finished=self.bots[bot].finished(sender))
-            self._alert(sender, bot)
-
-    def _alert(self, sender: str, bot: str) -> None:
-        """Staff are alerted when a diabetes check reaches Tier 3 or Tier 2-URGENT
-        (src/shalamar/programmes.py); the diabetes chatbot raises no alerts itself."""
-        if bot != DIABETES or not hasattr(self.store, "case_numbers"):
-            return
-        found = programmes.records(self.store)
-        if found is not None:
-            programmes.diabetes_alert(self.store, found.latest(sender))
 
     def _items(self, sender: str, bot: str, items: list) -> None:
         """A chatbot's messages in its order; a voice note or video that cannot be uploaded is left

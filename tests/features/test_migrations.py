@@ -112,3 +112,29 @@ def test_two_services_opening_it_at_once(check, tmp_path):
         t.join()
     check("none fails", errors, [])
     check("the database is migrated, once", migrate.current(path), migrate.head())
+
+
+def test_0004_takes_out_the_removed_programme_and_keeps_the_rest(check, tmp_path):
+    """A database at 0003 with a number, a staff account, a case number and an alert of the
+    programme that was taken out (22 Dec 2026), and the same for paediatrics."""
+    from alembic import command
+
+    path = tmp_path / "at0003.db"
+    command.upgrade(migrate._config(path), "0003")
+    gone = "diabetes"
+    _sql(
+        path,
+        ("INSERT INTO enrolment (phone, mr_number, created_at, programmes) VALUES ('9230011', '', '', ?)", (gone,)),
+        ("INSERT INTO enrolment (phone, mr_number, created_at, programmes) VALUES ('9230012', '', '', ?)", (f"{gone},paediatrics",)),
+        ("INSERT INTO patient (id, phone, programme, name, mr, created_at) VALUES ('p1', '9230011', ?, 'A B', 'M1', '')", (gone,)),
+        ("INSERT INTO case_number (programme, ref, number) VALUES (?, 'd-1', 1)", (gone,)),
+        "INSERT INTO case_number (programme, ref, number) VALUES ('paediatrics', 'a1', 1)",
+    )  # fmt: skip
+    migrate.upgrade(path)
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        listed = dict(db.execute("SELECT phone, programmes FROM enrolment WHERE phone LIKE '92300%'").fetchall())
+        numbers = db.execute("SELECT programme, ref FROM case_number").fetchall()
+    check("at the newest migration", migrate.current(path), migrate.head())
+    check("the patient table is gone", "patient" in _tables(path), False)
+    check("numbers lose the removed programme only", listed, {"9230011": "", "9230012": "paediatrics"})
+    check("its case numbers go; paediatric ones stay", numbers, [("paediatrics", "a1")])

@@ -600,28 +600,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/diabetes/cases/{case_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Diabetes Case
-         * @description A diabetes check: the patient's full name and MR number, the conversation, and the tier with
-         *     the rule that decided it. Reading it is recorded in the Audit Log (once per person per case
-         *     every half hour), as for a paediatric case.
-         */
-        get: operations["diabetes_case_api_v2_diabetes_cases__case_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v2/flowchart": {
         parameters: {
             query?: never;
@@ -923,47 +901,6 @@ export interface paths {
          * @description The programmes a registered number may use: what the shared menu lets it pick.
          */
         post: operations["set_number_programmes_api_v2_registry_numbers_programmes_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/registry/patients": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Register Patient
-         * @description A diabetes patient, by name and MR number, on the number they will write from. A number new
-         *     to the chatbot gets a one-time code for the patient (shown once).
-         */
-        post: operations["register_patient_api_v2_registry_patients_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/registry/patients/code": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * New Patient Code
-         * @description A fresh 24-hour code for the number's diabetes patient.
-         */
-        post: operations["new_patient_code_api_v2_registry_patients_code_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1281,9 +1218,8 @@ export interface components {
             /**
              * Programme
              * @default paediatrics
-             * @enum {string}
              */
-            programme: "paediatrics" | "diabetes";
+            programme: string;
             /** Seen At */
             seen_at: string | null;
             /** Seen By */
@@ -1714,7 +1650,7 @@ export interface components {
         /**
          * CaseSummary
          * @description One conversation in the list: initials and a case number, never a name or MR number (the
-         *     case page has those). Paediatric and diabetes cases alike (src/shalamar/programmes.py).
+         *     case page has those). Every programme's cases alike (src/shalamar/programmes.py).
          */
         CaseSummary: {
             /** Answers */
@@ -1727,13 +1663,13 @@ export interface components {
             cannot_go_at: string | null;
             /**
              * Case Number
-             * @description P-0001 for paediatrics, D-0001 for diabetes.
+             * @description The programme's prefix and number: P-0001 for paediatrics.
              */
             case_number: string;
             checkin: components["schemas"]["CaseCheckin"] | null;
             /**
              * Child
-             * @description Initials only: the child's, or the diabetes patient's.
+             * @description Initials only.
              */
             child: string;
             /** Child Id */
@@ -1769,25 +1705,12 @@ export interface components {
              * @description Never sent in the list (null); the case page has it.
              */
             mr: string | null;
-            /**
-             * Needs Review
-             * @description The diabetes chatbot could not decide and asks for a clinician.
-             */
-            needs_review: boolean;
             /** Not Covered */
             not_covered: boolean;
             /** On Record */
             on_record: boolean;
-            /**
-             * Outcome Label
-             * @description A diabetes outcome in words (its tier); null for paediatrics, whose `colour` says it.
-             */
-            outcome_label: string | null;
-            /**
-             * Programme
-             * @enum {string}
-             */
-            programme: "paediatrics" | "diabetes";
+            /** Programme */
+            programme: string;
             /** Relation */
             relation: string;
             /**
@@ -2046,76 +1969,6 @@ export interface components {
             text: string;
         };
         /**
-         * DiabetesCase
-         * @description One diabetes check for its case page: the patient, the conversation, and the tier with the
-         *     rule that decided it (the diabetes chatbot's own rules, Revision 2).
-         */
-        DiabetesCase: {
-            /** Case Number */
-            case_number: string;
-            /** Chat */
-            chat: components["schemas"]["DiabetesMessage"][];
-            /** Decisions */
-            decisions: components["schemas"]["DiabetesDecision"][];
-            /** Id */
-            id: string;
-            /** Last At */
-            last_at: string | null;
-            /** Needs Review */
-            needs_review: boolean;
-            /** Outcome Label */
-            outcome_label: string | null;
-            patient: components["schemas"]["CasePatient"];
-            /** Reason Code */
-            reason_code: string | null;
-            /** Rule Id */
-            rule_id: string | null;
-            /** Started At */
-            started_at: string | null;
-            /** State */
-            state: string;
-            /** Tier */
-            tier: number | null;
-            /** Tier Label */
-            tier_label: string;
-        };
-        /** DiabetesDecision */
-        DiabetesDecision: {
-            /** At */
-            at: string | null;
-            /** Needs Review */
-            needs_review: boolean;
-            /** Reason Code */
-            reason_code: string | null;
-            /** Rule Id */
-            rule_id: string | null;
-            /** Tier */
-            tier: number | null;
-            /** Tier Label */
-            tier_label: string;
-            /** Via */
-            via: string | null;
-        };
-        /** DiabetesMessage */
-        DiabetesMessage: {
-            /** At */
-            at: string | null;
-            /**
-             * Direction
-             * @enum {string}
-             */
-            direction: "in" | "out";
-            /** Kind */
-            kind: string;
-            /**
-             * Options
-             * @default []
-             */
-            options: string[];
-            /** Text */
-            text: string;
-        };
-        /**
          * DoctorChat
          * @description A doctor talking to the family directly, until `until`.
          */
@@ -2213,18 +2066,13 @@ export interface components {
             mr: string | null;
             /** Numbers */
             numbers: components["schemas"]["FamilyNumber"][];
-            /**
-             * Patients
-             * @description The diabetes patient on this number, if any.
-             */
-            patients: components["schemas"]["RegisteredPatient"][];
             /** Phone */
             phone: string;
             /**
              * Programmes
              * @description The programmes this number may use.
              */
-            programmes: ("paediatrics" | "diabetes")[];
+            programmes: string[];
             /** Registered At */
             registered_at: string | null;
             /** Registered By */
@@ -2517,7 +2365,7 @@ export interface components {
              * Programmes
              * @description The programmes they work in; administrators see every programme whatever this says.
              */
-            programmes: ("paediatrics" | "diabetes")[];
+            programmes: string[];
             /** Rank */
             rank: number;
             /** Role Titles */
@@ -2717,23 +2565,6 @@ export interface components {
             /** Unsure */
             unsure: boolean;
         };
-        /**
-         * PatientIn
-         * @description A diabetes patient registered at the desk, on the number they will write from.
-         */
-        PatientIn: {
-            /** Mr */
-            mr: string;
-            /** Name */
-            name: string;
-            /**
-             * Patient Agreed
-             * @description The patient has agreed to be registered for the chatbot.
-             */
-            patient_agreed: boolean;
-            /** Phone */
-            phone: string;
-        };
         /** PauseIn */
         PauseIn: {
             /**
@@ -2813,7 +2644,7 @@ export interface components {
             /** Phone */
             phone: string;
             /** Programmes */
-            programmes: ("paediatrics" | "diabetes")[];
+            programmes: string[];
         };
         /** Reason */
         Reason: {
@@ -2913,27 +2744,6 @@ export interface components {
             /** Same As Name */
             same_as_name: string | null;
         };
-        /**
-         * RegisteredPatient
-         * @description A patient of a programme other than paediatrics (diabetes), registered at the desk.
-         */
-        RegisteredPatient: {
-            /** Code State */
-            code_state: string;
-            /** Code State Text */
-            code_state_text: string;
-            /** Id */
-            id: string;
-            /** Mr */
-            mr: string;
-            /** Name */
-            name: string;
-            /**
-             * Programme
-             * @enum {string}
-             */
-            programme: "paediatrics" | "diabetes";
-        };
         /** Resumed */
         Resumed: {
             /**
@@ -3032,7 +2842,7 @@ export interface components {
             /** Password */
             password?: string | null;
             /** Programmes */
-            programmes?: ("paediatrics" | "diabetes")[] | null;
+            programmes?: string[] | null;
             /** Roles */
             roles?: string[] | null;
         };
@@ -3048,7 +2858,7 @@ export interface components {
             /** Password */
             password: string;
             /** Programmes */
-            programmes?: ("paediatrics" | "diabetes")[];
+            programmes?: string[];
             /** Roles */
             roles: string[];
             /** Username */
@@ -3080,7 +2890,7 @@ export interface components {
              * Programmes
              * @description The programmes they work in; administrators see every programme whatever this says.
              */
-            programmes: ("paediatrics" | "diabetes")[];
+            programmes: string[];
             /** Rank */
             rank: number;
             /** Role Titles */
@@ -5482,73 +5292,6 @@ export interface operations {
             };
         };
     };
-    diabetes_case_api_v2_diabetes_cases__case_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DiabetesCase"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
     flowchart_api_v2_flowchart_get: {
         parameters: {
             query?: never;
@@ -6673,144 +6416,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    register_patient_api_v2_registry_patients_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PatientIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CodesIssued"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    new_patient_code_api_v2_registry_patients_code_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PhoneIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CodesIssued"];
                 };
             };
             /** @description Bad Request */

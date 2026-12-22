@@ -29,7 +29,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import auth, child_codes, clock, medicine, programmes, urdu, voice
+from shalamar import auth, child_codes, clock, medicine, urdu, voice
 from shalamar import checkins as chk
 from shalamar import speaker as spk
 from shalamar.ages import MONTHS_PER_UNIT, describe, parse_age
@@ -962,21 +962,15 @@ class Conversation:
         if not codes:
             return None
         block = self.engine.rules["child_codes"]
-        kids, patients, wrong = [], [], 0
+        kids, wrong = [], 0
         for code in codes:
             kid = child_codes.match(self.store, sender_id, code)
             if kid is not None:
                 child_codes.accept(self.store, sender_id, kid, channel)
                 kids.append(kid)
-            elif hasattr(self.store, "patients_for") and (
-                patient := programmes.match_code(self.store, sender_id, code)
-            ):
-                # A diabetes patient's own code (src/shalamar/programmes.py).
-                programmes.accept_code(self.store, sender_id, patient, channel)
-                patients.append(patient)
             else:
                 wrong += 1
-        if len(codes) == 1 and not kids and not patients:
+        if len(codes) == 1 and not kids:
             # Not this family's code, and nothing else in the message: it still counts as a try,
             # or a stranger could sift the whole million one code at a time.
             self._code_was_wrong(channel, sender_id, 1, "1 of 1")
@@ -986,7 +980,7 @@ class Conversation:
                 # codes at the harm question were read as "unclear twice", so an emergency).
                 return [Reply("note", acc.WRONG_CODE), *self._carry_on(channel, sender_id, state)]
             return None
-        if kids or patients:
+        if kids:
             self._code_was_right(sender_id)
         if wrong:
             self._code_was_wrong(channel, sender_id, wrong, f"{wrong} of {len(codes)}")
@@ -995,12 +989,10 @@ class Conversation:
             replies.append(Reply("note", block["accepted_many"].format(names=_join([k.label for k in kids]))))
         if wrong:
             replies.append(Reply("note", block["wrong_one"] if wrong == 1 else block["wrong_many"].format(n=wrong)))
-        if not kids and not patients:
+        if not kids:
             return replies
         if not self._consented(self.store.enrolment(sender_id)):
             return replies + self._ask_consent(channel, sender_id)
-        if not kids:
-            return replies  # a patient's code only: the menu follows (src/shalamar/router.py)
         state = self.store.get_conversation(channel, sender_id)
         current = state.get("child_id") if state and state.get("stage") in ("asking", "immunisation") else None
         new = next((k for k in kids if k.id != current), None)
@@ -1066,24 +1058,13 @@ class Conversation:
     def _consented(record) -> bool:
         return bool(record) and record.get("consent") == "agreed"
 
-    def _paediatrics_off(self, sender_id: str) -> bool:
-        """A number registered for other programmes only (diabetes): no child to check."""
-        listed = getattr(self.store, "programmes", None)
-        return bool(self.require_enrolment and listed and programmes.PAEDIATRICS not in listed(sender_id))
-
-    def _consent_block(self, sender_id: str) -> dict:
-        """The consent's words: about the child, or, for a number registered for diabetes only,
-        about the patient (src/shalamar/programmes.py)."""
-        block = self.engine.rules["consent"]
-        return {**block, **programmes.CONSENT_DIABETES} if self._paediatrics_off(sender_id) else block
-
     def _ask_consent(self, channel, sender_id) -> list[Reply]:
         """The consent, short and in the family's own language: the language is asked first
         (the consent in English and Urdu together was too much to read)."""
         self.store.clear_conversation(channel, sender_id)
         if self._needs_language(sender_id):
             return [self._ask_language(channel, sender_id)]
-        block = self._consent_block(sender_id)
+        block = self.engine.rules["consent"]
         self.store.save_conversation(channel, sender_id, stage="consent")
         options = [
             urdu.button({"id": "agree", "label": block["agree"]}, _LANGUAGE.get()),
@@ -1098,7 +1079,7 @@ class Conversation:
             return self._language_answer(channel, sender_id, state, text)
         if not state or state.get("stage") != "consent":
             return self._ask_consent(channel, sender_id)
-        block = self._consent_block(sender_id)
+        block = self.engine.rules["consent"]
         if (language := _wants_language(text)) is not None:
             # "urdu" / "english" typed at the consent: asked again, in that language (found on a
             # phone test: it used to be asked again in the old one).
@@ -1109,10 +1090,6 @@ class Conversation:
             self.store.audit("consent_given", channel=channel, sender_id=sender_id)
             # The thanks says what the chatbot is, so the usual opening line is not repeated.
             thanks = Reply("note", block["thanks"])
-            if self._paediatrics_off(sender_id):
-                # Diabetes only: the shared menu follows (src/shalamar/router.py).
-                self.store.clear_conversation(channel, sender_id)
-                return [thanks]
             return [thanks, *self._begin(channel, sender_id)]
         if t in (
             "2",

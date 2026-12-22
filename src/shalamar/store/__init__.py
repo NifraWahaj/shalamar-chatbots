@@ -12,6 +12,7 @@ from shalamar.store.api_keys import ApiKeys
 from shalamar.store.assessments import Assessments
 from shalamar.store.audit import Audit
 from shalamar.store.base import DB_PATH, Assessment, Child, Store, audit_hash, identity, normalise_phone
+from shalamar.store.case_numbers import CaseNumbers
 from shalamar.store.cases import Cases
 from shalamar.store.checkins import Checkins
 from shalamar.store.child_codes import ChildCodes
@@ -20,7 +21,6 @@ from shalamar.store.families import Families
 from shalamar.store.family_app import FamilyApp
 from shalamar.store.language import Language
 from shalamar.store.medicine import Medicine
-from shalamar.store.patients import Patients
 from shalamar.store.routing import Routing
 from shalamar.store.signin import SignIn
 from shalamar.store.staff import Staff
@@ -43,7 +43,7 @@ class SQLiteStore(
     SignIn,
     Access,
     Routing,
-    Patients,
+    CaseNumbers,
     ChildCodes,
     Announcements,
     ApiKeys,

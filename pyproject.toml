@@ -13,7 +13,6 @@ dependencies = [
     "pyyaml>=6.0,<7",
     "tzdata>=2024.1",  # time zones on systems without them (slim Docker images)
     "uvicorn>=0.23,<1",
-    "diabetes-triage",
 ]
 
 [project.scripts]
@@ -27,14 +26,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/shalamar"]
-
-# One environment and one lock file for every chatbot: each chatbot is a workspace member with its
-# own pyproject.toml listing what it needs, and a clash between them shows when the lock is made.
-[tool.uv.workspace]
-members = ["bots/diabetes"]
-
-[tool.uv.sources]
-diabetes-triage = { workspace = true }
 
 [dependency-groups]
 # Everything a developer needs: tests, coverage, linting, type checking, the commit hooks.
@@ -75,9 +66,8 @@ filterwarnings = [
 [tool.ruff]
 target-version = "py313"
 line-length = 120
-src = ["src", "tools", "tests", "migrations", "bots/diabetes/src"]
-# The diabetes chatbot's own files are kept exactly as supplied (bots/diabetes/SOURCE.md): not linted here.
-extend-exclude = ["frontend", "report", "data", "bots/diabetes/src/triage_bot", "bots/diabetes/tests"]
+src = ["src", "tools", "tests", "migrations"]
+extend-exclude = ["frontend", "report", "data"]
 
 [tool.ruff.lint]
 select = [
@@ -115,21 +105,14 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 
 [tool.mypy]
 python_version = "3.13"
-mypy_path = ["src", "tools", "bots/diabetes/src"]
-files = ["src", "tools", "migrations", "bots/diabetes/src/diabetes_bot"]
+mypy_path = ["src", "tools"]
+files = ["src", "tools", "migrations"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 warn_unused_ignores = true
 warn_redundant_casts = true
 warn_unreachable = true
 check_untyped_defs = true
-
-# The diabetes chatbot's package is kept as supplied and has no type annotations to check: its types
-# are taken as Any, and only the adapter that calls it is checked.
-[[tool.mypy.overrides]]
-module = ["triage_bot", "triage_bot.*"]
-follow_imports = "skip"
-follow_untyped_imports = true
 
 [tool.coverage.run]
 # What the tests exercise of the application; the command-line tools are run by hand.

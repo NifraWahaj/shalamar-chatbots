@@ -396,31 +396,6 @@ def register(body: m.RegisterIn, user: Registrar, store: Store):
     return out
 
 
-@router.post(
-    "/registry/patients",
-    response_model=m.CodesIssued,
-    status_code=status.HTTP_201_CREATED,
-    tags=["registry"],
-    responses={**SIGNED_IN, **REFUSED},
-)
-def register_patient(body: m.PatientIn, user: Registrar, store: Store):
-    """A diabetes patient, by name and MR number, on the number they will write from. A number new
-    to the chatbot gets a one-time code for the patient (shown once)."""
-    if not body.patient_agreed:
-        raise Problem(400, "Tick that the patient has agreed before registering them.")
-    out = _done(programmes.register_patient(store, user, body.phone, body.name, body.mr))
-    store.audit("patient_agreed_at_registration", sender_id=out["phone"], detail=f"by {user['username']}")
-    return out
-
-
-@router.post(
-    "/registry/patients/code", response_model=m.CodesIssued, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
-)
-def new_patient_code(body: m.PhoneIn, user: Registrar, store: Store):
-    """A fresh 24-hour code for the number's diabetes patient."""
-    return _done(programmes.new_patient_code(store, user, body.phone))
-
-
 @router.post("/registry/numbers/programmes", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
 def set_number_programmes(body: m.ProgrammesIn, user: Registrar, store: Store):
     """The programmes a registered number may use: what the shared menu lets it pick."""
@@ -639,31 +614,6 @@ def case_viewed(user: CaseReader, case_id: Case, store: Store):
     (Reading the case records it too; this stays for pages that open a case without reading it.)"""
     _record_view(store, user, case_id)
     return {"ok": True}
-
-
-# ---- diabetes cases (src/shalamar/programmes.py) -------------------------------------------------
-
-
-def _diabetes_case(case_id: str, user: dict = Depends(_signed_in), store=Depends(_store)) -> dict:
-    """A diabetes check this staff member may see, or 404 (the same answer either way)."""
-    found = programmes.diabetes_case(store, case_id) if programmes.DIABETES in programmes.of_staff(user) else None
-    if found is None:
-        raise Problem(404, "No such case.")
-    return found
-
-
-DiabetesCase = Annotated[dict, Depends(_diabetes_case)]
-
-
-@router.get(
-    "/diabetes/cases/{case_id}", response_model=m.DiabetesCase, tags=["cases"], responses={**SIGNED_IN, **NO_CASE}
-)
-def diabetes_case(user: CaseReader, found: DiabetesCase, store: Store):
-    """A diabetes check: the patient's full name and MR number, the conversation, and the tier with
-    the rule that decided it. Reading it is recorded in the Audit Log (once per person per case
-    every half hour), as for a paediatric case."""
-    programmes.record_view(store, user, found["id"])
-    return found
 
 
 @router.get("/flowchart", response_model=m.Flowchart, tags=["cases"], responses=SIGNED_IN)

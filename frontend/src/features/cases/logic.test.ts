@@ -77,9 +77,9 @@ describe('filters', () => {
   });
 
   it('by programme', () => {
-    const d = summary('d', { programme: 'diabetes', case_number: 'D-0001' });
-    expect(matches(d, { ...none, programme: 'diabetes' }, 'me', NOW)).toBe(true);
-    expect(matches(d, { ...none, programme: 'paediatrics' }, 'me', NOW)).toBe(false);
+    const c = summary('a');
+    expect(matches(c, { ...none, programme: 'paediatrics' }, 'me', NOW)).toBe(true);
+    expect(matches(c, { ...none, programme: 'another' }, 'me', NOW)).toBe(false);
   });
 });
 

@@ -10,8 +10,6 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
   id,
   programme: 'paediatrics',
   case_number: 'P-0001',
-  outcome_label: null,
-  needs_review: false,
   family: 'fam-1',
   who: '•••2223',
   relation: 'Mother',

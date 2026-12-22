@@ -7,10 +7,9 @@ import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
-import { recordView, useCase, useCases, useDiabetesCase } from './api';
+import { recordView, useCase, useCases } from './api';
 import { CaseList, type ListOptions } from './CaseList';
 import { CaseView, type CaseTab } from './CaseView';
-import { DiabetesCaseView } from './DiabetesCaseView';
 import { HomeView } from './HomeView';
 
 const FOLD_KEY = 'fold-left';
@@ -35,10 +34,7 @@ export function CasesPage() {
   const selected = params.get('id');
   const tab: CaseTab = params.get('tab') === 'path' ? 'path' : 'chat';
   const cases = useCases();
-  // A diabetes check's id is "d-…" (src/shalamar/programmes.py); it has its own page.
-  const diabetes = Boolean(selected?.startsWith('d-'));
-  const detail = useCase(diabetes ? null : selected);
-  const diabetesDetail = useDiabetesCase(diabetes ? selected : null);
+  const detail = useCase(selected);
   const [folded, setFolded] = useState(() => readFold(params.get('fold')));
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [options, setOptions] = useState<ListOptions>({
@@ -66,13 +62,12 @@ export function CasesPage() {
 
   // Opening a case is recorded once per case opened (not on every refresh).
   useEffect(() => {
-    // A diabetes case is recorded by the server as it is read.
-    if (!selected || diabetes || recorded.current === selected) return;
+    if (!selected || recorded.current === selected) return;
     recorded.current = selected;
     void recordView(selected).catch(() => {
       /* a case that does not exist shows its own message */
     });
-  }, [selected, diabetes]);
+  }, [selected]);
 
   // A case opened from a link: show its family's other conversations.
   const list = cases.data;
@@ -170,14 +165,6 @@ export function CasesPage() {
                 setOptions((o) => ({ ...o, status, outcome, showFilters: true }))
               }
             />
-          )
-        ) : diabetes ? (
-          diabetesDetail.isError ? (
-            <FullPageMessage title="Could not open this case" detail={diabetesDetail.error.message} />
-          ) : !diabetesDetail.data || !picked ? (
-            <p className="text-muted-foreground">Loading…</p>
-          ) : (
-            <DiabetesCaseView key={picked.id} c={picked} d={diabetesDetail.data} />
           )
         ) : detail.isError ? (
           <FullPageMessage title="Could not open this case" detail={detail.error.message} />

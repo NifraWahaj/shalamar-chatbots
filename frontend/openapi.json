@@ -332,10 +332,6 @@
           },
           "programme": {
             "default": "paediatrics",
-            "enum": [
-              "paediatrics",
-              "diabetes"
-            ],
             "title": "Programme",
             "type": "string"
           },
@@ -1286,7 +1282,7 @@
         "type": "object"
       },
       "CaseSummary": {
-        "description": "One conversation in the list: initials and a case number, never a name or MR number (the\ncase page has those). Paediatric and diabetes cases alike (src/shalamar/programmes.py).",
+        "description": "One conversation in the list: initials and a case number, never a name or MR number (the\ncase page has those). Every programme's cases alike (src/shalamar/programmes.py).",
         "properties": {
           "answers": {
             "title": "Answers",
@@ -1315,7 +1311,7 @@
             "title": "Cannot Go At"
           },
           "case_number": {
-            "description": "P-0001 for paediatrics, D-0001 for diabetes.",
+            "description": "The programme's prefix and number: P-0001 for paediatrics.",
             "title": "Case Number",
             "type": "string"
           },
@@ -1330,7 +1326,7 @@
             ]
           },
           "child": {
-            "description": "Initials only: the child's, or the diabetes patient's.",
+            "description": "Initials only.",
             "title": "Child",
             "type": "string"
           },
@@ -1433,11 +1429,6 @@
             "description": "Never sent in the list (null); the case page has it.",
             "title": "Mr"
           },
-          "needs_review": {
-            "description": "The diabetes chatbot could not decide and asks for a clinician.",
-            "title": "Needs Review",
-            "type": "boolean"
-          },
           "not_covered": {
             "title": "Not Covered",
             "type": "boolean"
@@ -1446,23 +1437,7 @@
             "title": "On Record",
             "type": "boolean"
           },
-          "outcome_label": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "A diabetes outcome in words (its tier); null for paediatrics, whose `colour` says it.",
-            "title": "Outcome Label"
-          },
           "programme": {
-            "enum": [
-              "paediatrics",
-              "diabetes"
-            ],
             "title": "Programme",
             "type": "string"
           },
@@ -1520,8 +1495,6 @@
           "id",
           "programme",
           "case_number",
-          "outcome_label",
-          "needs_review",
           "family",
           "who",
           "relation",
@@ -2140,258 +2113,6 @@
         "title": "DeliveryCount",
         "type": "object"
       },
-      "DiabetesCase": {
-        "description": "One diabetes check for its case page: the patient, the conversation, and the tier with the\nrule that decided it (the diabetes chatbot's own rules, Revision 2).",
-        "properties": {
-          "case_number": {
-            "title": "Case Number",
-            "type": "string"
-          },
-          "chat": {
-            "items": {
-              "$ref": "#/components/schemas/DiabetesMessage"
-            },
-            "title": "Chat",
-            "type": "array"
-          },
-          "decisions": {
-            "items": {
-              "$ref": "#/components/schemas/DiabetesDecision"
-            },
-            "title": "Decisions",
-            "type": "array"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "last_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last At"
-          },
-          "needs_review": {
-            "title": "Needs Review",
-            "type": "boolean"
-          },
-          "outcome_label": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Outcome Label"
-          },
-          "patient": {
-            "$ref": "#/components/schemas/CasePatient"
-          },
-          "reason_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason Code"
-          },
-          "rule_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rule Id"
-          },
-          "started_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Started At"
-          },
-          "state": {
-            "title": "State",
-            "type": "string"
-          },
-          "tier": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tier"
-          },
-          "tier_label": {
-            "title": "Tier Label",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "case_number",
-          "patient",
-          "state",
-          "tier",
-          "tier_label",
-          "outcome_label",
-          "rule_id",
-          "reason_code",
-          "needs_review",
-          "started_at",
-          "last_at",
-          "decisions",
-          "chat"
-        ],
-        "title": "DiabetesCase",
-        "type": "object"
-      },
-      "DiabetesDecision": {
-        "properties": {
-          "at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "At"
-          },
-          "needs_review": {
-            "title": "Needs Review",
-            "type": "boolean"
-          },
-          "reason_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason Code"
-          },
-          "rule_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rule Id"
-          },
-          "tier": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tier"
-          },
-          "tier_label": {
-            "title": "Tier Label",
-            "type": "string"
-          },
-          "via": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Via"
-          }
-        },
-        "required": [
-          "tier",
-          "tier_label",
-          "rule_id",
-          "reason_code",
-          "via",
-          "needs_review",
-          "at"
-        ],
-        "title": "DiabetesDecision",
-        "type": "object"
-      },
-      "DiabetesMessage": {
-        "properties": {
-          "at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "At"
-          },
-          "direction": {
-            "enum": [
-              "in",
-              "out"
-            ],
-            "title": "Direction",
-            "type": "string"
-          },
-          "kind": {
-            "title": "Kind",
-            "type": "string"
-          },
-          "options": {
-            "default": [],
-            "items": {
-              "type": "string"
-            },
-            "title": "Options",
-            "type": "array"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "direction",
-          "kind",
-          "text",
-          "options",
-          "at"
-        ],
-        "title": "DiabetesMessage",
-        "type": "object"
-      },
       "DoctorChat": {
         "description": "A doctor talking to the family directly, until `until`.",
         "properties": {
@@ -2642,14 +2363,6 @@
             "title": "Numbers",
             "type": "array"
           },
-          "patients": {
-            "description": "The diabetes patient on this number, if any.",
-            "items": {
-              "$ref": "#/components/schemas/RegisteredPatient"
-            },
-            "title": "Patients",
-            "type": "array"
-          },
           "phone": {
             "title": "Phone",
             "type": "string"
@@ -2657,10 +2370,6 @@
           "programmes": {
             "description": "The programmes this number may use.",
             "items": {
-              "enum": [
-                "paediatrics",
-                "diabetes"
-              ],
               "type": "string"
             },
             "title": "Programmes",
@@ -2700,8 +2409,7 @@
           "registered_by",
           "registered_at",
           "children",
-          "programmes",
-          "patients"
+          "programmes"
         ],
         "title": "Family",
         "type": "object"
@@ -3338,10 +3046,6 @@
           "programmes": {
             "description": "The programmes they work in; administrators see every programme whatever this says.",
             "items": {
-              "enum": [
-                "paediatrics",
-                "diabetes"
-              ],
               "type": "string"
             },
             "title": "Programmes",
@@ -3864,40 +3568,6 @@
         "title": "PathStep",
         "type": "object"
       },
-      "PatientIn": {
-        "additionalProperties": false,
-        "description": "A diabetes patient registered at the desk, on the number they will write from.",
-        "properties": {
-          "mr": {
-            "maxLength": 50,
-            "title": "Mr",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 200,
-            "title": "Name",
-            "type": "string"
-          },
-          "patient_agreed": {
-            "description": "The patient has agreed to be registered for the chatbot.",
-            "title": "Patient Agreed",
-            "type": "boolean"
-          },
-          "phone": {
-            "maxLength": 30,
-            "title": "Phone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "phone",
-          "name",
-          "mr",
-          "patient_agreed"
-        ],
-        "title": "PatientIn",
-        "type": "object"
-      },
       "PauseIn": {
         "additionalProperties": false,
         "properties": {
@@ -4096,10 +3766,6 @@
           },
           "programmes": {
             "items": {
-              "enum": [
-                "paediatrics",
-                "diabetes"
-              ],
               "type": "string"
             },
             "maxItems": 2,
@@ -4390,49 +4056,6 @@
         "title": "RegisteredChild",
         "type": "object"
       },
-      "RegisteredPatient": {
-        "description": "A patient of a programme other than paediatrics (diabetes), registered at the desk.",
-        "properties": {
-          "code_state": {
-            "title": "Code State",
-            "type": "string"
-          },
-          "code_state_text": {
-            "title": "Code State Text",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "mr": {
-            "title": "Mr",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "programme": {
-            "enum": [
-              "paediatrics",
-              "diabetes"
-            ],
-            "title": "Programme",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "programme",
-          "name",
-          "mr",
-          "code_state",
-          "code_state_text"
-        ],
-        "title": "RegisteredPatient",
-        "type": "object"
-      },
       "Resumed": {
         "properties": {
           "ok": {
@@ -4671,10 +4294,6 @@
             "anyOf": [
               {
                 "items": {
-                  "enum": [
-                    "paediatrics",
-                    "diabetes"
-                  ],
                   "type": "string"
                 },
                 "maxItems": 2,
@@ -4726,10 +4345,6 @@
           },
           "programmes": {
             "items": {
-              "enum": [
-                "paediatrics",
-                "diabetes"
-              ],
               "type": "string"
             },
             "maxItems": 2,
@@ -4818,10 +4433,6 @@
           "programmes": {
             "description": "The programmes they work in; administrators see every programme whatever this says.",
             "items": {
-              "enum": [
-                "paediatrics",
-                "diabetes"
-              ],
               "type": "string"
             },
             "title": "Programmes",
@@ -8004,89 +7615,6 @@
         ]
       }
     },
-    "/api/v2/diabetes/cases/{case_id}": {
-      "get": {
-        "description": "A diabetes check: the patient's full name and MR number, the conversation, and the tier with\nthe rule that decided it. Reading it is recorded in the Audit Log (once per person per case\nevery half hour), as for a paediatric case.",
-        "operationId": "diabetes_case_api_v2_diabetes_cases__case_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "title": "Case Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DiabetesCase"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Diabetes Case",
-        "tags": [
-          "cases"
-        ]
-      }
-    },
     "/api/v2/flowchart": {
       "get": {
         "operationId": "flowchart_api_v2_flowchart_get",
@@ -9512,170 +9040,6 @@
           }
         },
         "summary": "Set Number Programmes",
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v2/registry/patients": {
-      "post": {
-        "description": "A diabetes patient, by name and MR number, on the number they will write from. A number new\nto the chatbot gets a one-time code for the patient (shown once).",
-        "operationId": "register_patient_api_v2_registry_patients_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PatientIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CodesIssued"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Register Patient",
-        "tags": [
-          "registry"
-        ]
-      }
-    },
-    "/api/v2/registry/patients/code": {
-      "post": {
-        "description": "A fresh 24-hour code for the number's diabetes patient.",
-        "operationId": "new_patient_code_api_v2_registry_patients_code_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PhoneIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CodesIssued"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "New Patient Code",
         "tags": [
           "registry"
         ]

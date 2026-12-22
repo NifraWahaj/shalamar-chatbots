@@ -10,11 +10,22 @@ number, a hash) never reaches a page by accident.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-Programme = Literal["paediatrics", "diabetes"]
+from shalamar import programmes as _programmes
+
+
+def _known_programme(name: str) -> str:
+    if name not in _programmes.PROGRAMMES:
+        raise ValueError(f"no such programme: {name}")
+    return name
+
+
+# A programme by its id ("paediatrics"): one of the programmes the server has
+# (src/shalamar/programmes.py), checked when it comes in rather than listed here.
+Programme = Annotated[str, AfterValidator(_known_programme)]
 
 
 class Model(BaseModel):
@@ -316,27 +327,6 @@ class Family(Model):
     registered_at: str | None
     children: list[RegisteredChild]
     programmes: list[Programme] = Field(description="The programmes this number may use.")
-    patients: list[RegisteredPatient] = Field(description="The diabetes patient on this number, if any.")
-
-
-class RegisteredPatient(Model):
-    """A patient of a programme other than paediatrics (diabetes), registered at the desk."""
-
-    id: str
-    programme: Programme
-    name: str
-    mr: str
-    code_state: str
-    code_state_text: str
-
-
-class PatientIn(Input):
-    """A diabetes patient registered at the desk, on the number they will write from."""
-
-    phone: str = Field(max_length=30)
-    name: str = Field(max_length=200)
-    mr: str = Field(max_length=50)
-    patient_agreed: bool = Field(description="The patient has agreed to be registered for the chatbot.")
 
 
 class ProgrammesIn(Input):
@@ -598,19 +588,15 @@ class DoctorChat(Model):
 
 class CaseSummary(Model):
     """One conversation in the list: initials and a case number, never a name or MR number (the
-    case page has those). Paediatric and diabetes cases alike (src/shalamar/programmes.py)."""
+    case page has those). Every programme's cases alike (src/shalamar/programmes.py)."""
 
     id: str
     programme: Programme
-    case_number: str = Field(description="P-0001 for paediatrics, D-0001 for diabetes.")
-    outcome_label: str | None = Field(
-        description="A diabetes outcome in words (its tier); null for paediatrics, whose `colour` says it."
-    )
-    needs_review: bool = Field(description="The diabetes chatbot could not decide and asks for a clinician.")
+    case_number: str = Field(description="The programme's prefix and number: P-0001 for paediatrics.")
     family: str = Field(description="Groups a family's conversations; not a phone number.")
     who: str = Field(description="The family's number by its last four digits only.")
     relation: str
-    child: str = Field(description="Initials only: the child's, or the diabetes patient's.")
+    child: str = Field(description="Initials only.")
     child_id: str
     child_months: int | None
     on_record: bool
@@ -761,44 +747,6 @@ class CasePatient(Model):
     name: str
     mr: str | None
     who: str = Field(default="", description="The number by its last four digits only.")
-
-
-class DiabetesDecision(Model):
-    tier: int | None
-    tier_label: str
-    rule_id: str | None
-    reason_code: str | None
-    via: str | None
-    needs_review: bool
-    at: str | None
-
-
-class DiabetesMessage(Model):
-    direction: Literal["in", "out"]
-    kind: str
-    text: str
-    options: list[str] = []
-    at: str | None
-
-
-class DiabetesCase(Model):
-    """One diabetes check for its case page: the patient, the conversation, and the tier with the
-    rule that decided it (the diabetes chatbot's own rules, Revision 2)."""
-
-    id: str
-    case_number: str
-    patient: CasePatient
-    state: str
-    tier: int | None
-    tier_label: str
-    outcome_label: str | None
-    rule_id: str | None
-    reason_code: str | None
-    needs_review: bool
-    started_at: str | None
-    last_at: str | None
-    decisions: list[DiabetesDecision]
-    chat: list[DiabetesMessage]
 
 
 class CaseDetail(Model):

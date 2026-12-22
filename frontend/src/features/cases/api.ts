@@ -12,7 +12,6 @@ export type MedicineView = Schemas['MedicineView'];
 export type CourseIn = Schemas['CourseIn'];
 export type StudyView = Schemas['StudyView'];
 export type DoctorFindingsIn = Schemas['DoctorFindingsIn'];
-export type DiabetesCase = Schemas['DiabetesCase'];
 
 export const casesKey = ['cases'] as const;
 const caseKey = (id: string) => ['cases', id] as const;
@@ -32,16 +31,6 @@ export function useCase(id: string | null) {
   return useQuery({
     queryKey: caseKey(id ?? ''),
     queryFn: () => call(api.GET('/api/v2/cases/{case_id}', path(id ?? ''))),
-    enabled: Boolean(id),
-    refetchInterval: (q) => (q.state.data?.state === 'complete' ? 15_000 : 3_000),
-  });
-}
-
-/** One diabetes check. Reading it is recorded by the server (the patient's full name is on it). */
-export function useDiabetesCase(id: string | null) {
-  return useQuery({
-    queryKey: ['diabetes-cases', id ?? ''],
-    queryFn: () => call(api.GET('/api/v2/diabetes/cases/{case_id}', path(id ?? ''))),
     enabled: Boolean(id),
     refetchInterval: (q) => (q.state.data?.state === 'complete' ? 15_000 : 3_000),
   });

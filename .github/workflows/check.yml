@@ -52,12 +52,7 @@ jobs:
         bot:
           # The platform and the paediatric chatbot, with the coverage floor (pyproject.toml).
           - name: paediatrics
-            run: uv run --frozen pytest tests --ignore=tests/bots --cov --cov-report=term
-          # The adapter's tests, then the diabetes chatbot's own suite, unchanged (bots/diabetes/SOURCE.md).
-          - name: diabetes
-            run: >-
-              uv run --frozen pytest tests/bots/diabetes &&
-              cd bots/diabetes && uv run --frozen pytest -c pytest.ini tests
+            run: uv run --frozen pytest tests --cov --cov-report=term
     steps:
       - uses: actions/checkout@v4
 

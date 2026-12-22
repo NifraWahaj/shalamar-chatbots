@@ -48,7 +48,7 @@ KEEP_LOGS = 3
 
 
 def backup_bots() -> list[Path]:
-    """Each chatbot's own database next to the main one (bots/*/: diabetes.db), backed up the same
+    """Each chatbot's own database next to the main one (any other .db file there), backed up the same
     way under its own name, the last KEEP_BACKUPS kept."""
     made = []
     for db in sorted(DB.parent.glob("*.db")):

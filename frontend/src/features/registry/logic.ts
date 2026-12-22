@@ -29,7 +29,7 @@ export function consentText(consent: string | null): string {
   return 'consent pending';
 }
 
-/** By a number (any part of it, written either way), a child's or diabetes patient's name, or an MR number. */
+/** By a number (any part of it, written either way), a child's name, or a child's or the family's MR. */
 export function matches(f: Family, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
@@ -45,8 +45,7 @@ export function matches(f: Family, query: string): boolean {
         c.name.toLowerCase().includes(q) ||
         (c.mr ?? '').toLowerCase().includes(q) ||
         c.more_mrs.some((m) => m.toLowerCase().includes(q)),
-    ) ||
-    f.patients.some((p) => p.name.toLowerCase().includes(q) || p.mr.toLowerCase().includes(q))
+    )
   );
 }
 

@@ -143,7 +143,7 @@ export function FamilyPanel({
           </section>
         )}
 
-        <ProgrammesSection f={f} onCodes={onCodes} />
+        <ProgrammesSection f={f} />
 
         <div className="flex flex-wrap items-center gap-1.5 border-t pt-3">
           <Button

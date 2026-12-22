@@ -9,10 +9,7 @@ opened from the menu, a greeting, a few answers, a new check. Every message it r
 the router can send: a text with words, or a voice note or video with a file that exists.
 """
 
-import tempfile
 from pathlib import Path
-
-import pytest
 
 from shalamar import web, whatsapp
 
@@ -46,26 +43,44 @@ def _problems(items) -> list[str]:
     return out
 
 
-def _names() -> list[str]:
-    """The plugged-in bots' names, read once when the tests are collected."""
-    return sorted(_bots(Path(tempfile.mkdtemp())))
-
-
-def test_every_bot_is_checked(tmp_path):
-    assert _bots(tmp_path), "the router has no plugged-in bots: nothing would be checked"
-
-
-@pytest.mark.parametrize("name", _names())
-def test_a_bot_answers_a_sample_chat_within_the_contract(check, tmp_path, name):
-    bot = _bots(tmp_path)[name]
+def _contract_problems(name: str, bot) -> list[str]:
+    """Everything wrong with one bot's answers to the sample chat, or nothing."""
     opened = bot.open(PATIENT)
-    check(f"{name}: opening from the menu", _problems(opened), [])
-    check(f"{name}: opening says something", bool(opened), True)
-    check(f"{name}: finished() is a bool", isinstance(bot.finished(PATIENT), bool), True)
+    out = [f"opening from the menu: {p}" for p in _problems(opened)]
+    if not opened:
+        out.append("opening from the menu says nothing")
+    if not isinstance(bot.finished(PATIENT), bool):
+        out.append("finished() is not a bool")
     for n, said in enumerate(SAMPLE):
-        out = bot.handle(PATIENT, said, message_id=f"wamid.contract.{n}")
-        check(f"{name}: reply to {said!r} (message {n})", _problems(out), [])
-        check(f"{name}: finished() after message {n}", isinstance(bot.finished(PATIENT), bool), True)
+        out += [
+            f"reply to {said!r} (message {n}): {p}"
+            for p in _problems(bot.handle(PATIENT, said, message_id=f"wamid.contract.{n}"))
+        ]
+        if not isinstance(bot.finished(PATIENT), bool):
+            out.append(f"finished() after message {n} is not a bool")
     again = bot.handle(PATIENT, SAMPLE[-1], message_id=f"wamid.contract.{len(SAMPLE) - 1}")
-    check(f"{name}: a message delivered twice is answered within the contract", _problems(again), [])
-    check(f"{name}: opening again", _problems(bot.open(PATIENT)), [])
+    out += [f"a message delivered twice: {p}" for p in _problems(again)]
+    out += [f"opening again: {p}" for p in _problems(bot.open(PATIENT))]
+    return [f"{name}: {p}" for p in out]
+
+
+def test_every_plugged_in_bot_keeps_the_contract(check, tmp_path):
+    """None is plugged in beside the paediatric chatbot today; each one plugged in is checked."""
+    for name, bot in _bots(tmp_path).items():
+        check(f"{name} answers the sample chat within the contract", _contract_problems(name, bot), [])
+
+
+def test_the_check_tells_a_bot_that_keeps_the_contract_from_one_that_does_not(check):
+    from test_router import FakeBot, Item
+
+    class Breaks(FakeBot):
+        def handle(self, patient, text=None, *, message_id=None):
+            return [Item("sticker", "hi"), Item("text", " "), Item("voice", "", Path("/no/such.ogg"))]
+
+    check("a well-behaved bot passes", _contract_problems("good", FakeBot()), [])
+    found = _contract_problems("bad", Breaks())
+    check(
+        "a bad one is caught: unknown kind, no words, no file",
+        [any(word in p for p in found) for word in ("kind 'sticker'", "a text with no words", "a voice with no file")],
+        [True, True, True],
+    )

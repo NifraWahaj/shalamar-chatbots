@@ -4,12 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { PROGRAMME_NAME, PROGRAMMES } from '@/features/staff/programmes';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import type { CaseSummary } from './api';
 import {
-  PROGRAMME_NAME,
   groupByFamily,
   matches,
   monthsText,
@@ -163,7 +163,6 @@ export function CaseList({
             {c.relation && `${c.relation} `}
             {many && `${PROGRAMME_NAME[c.programme] ?? ''} · `}
             {c.who} · {when(c.last_at)} · {plural(c.answers, 'answer')}
-            {c.needs_review && <span className="text-destructive"> · Needs clinician review</span>}
             <Assignee c={c} />
             {o.status === 'differs' && c.differs_today && (
               <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
@@ -219,8 +218,7 @@ export function CaseList({
                   value={o.programme ?? ''}
                   options={[
                     ['', 'Every programme'],
-                    ['paediatrics', "Child's illness"],
-                    ['diabetes', 'Diabetes'],
+                    ...PROGRAMMES.map((p): readonly [string, string] => [p, PROGRAMME_NAME[p] ?? p]),
                   ]}
                   onChange={(programme) => onOptions({ programme })}
                 />

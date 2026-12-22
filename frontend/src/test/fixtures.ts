@@ -218,7 +218,6 @@ export const families: Schemas['Family'][] = [
     registered_by: 'Saad Consultant',
     registered_at: '2025-10-20T10:00:00+00:00',
     programmes: ['paediatrics'],
-    patients: [],
     children: [
       {
         id: 'c1',
@@ -245,7 +244,6 @@ export const families: Schemas['Family'][] = [
     registered_by: 'test',
     registered_at: '2025-10-01T10:00:00+00:00',
     programmes: ['paediatrics'],
-    patients: [],
     children: [
       {
         id: 'c3',

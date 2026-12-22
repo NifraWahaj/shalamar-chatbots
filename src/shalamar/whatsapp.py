@@ -768,14 +768,13 @@ def _send_replies(conv: Conversation, sender: str, replies: list) -> None:
 
 
 def make_router(conv: Conversation):
-    """The router between the paediatric and the diabetes chatbots, on the same number. The
-    diabetes chatbot keeps its own database file next to the main one."""
-    from diabetes_bot import DiabetesBot
-    from shalamar.router import DIABETES, Router
+    """The router in front of the chatbots on the shared number. No other chatbot is plugged in
+    yet, so it hands every message to the paediatric chatbot (src/shalamar/router.py)."""
+    from shalamar.router import Router
 
     return Router(
         conv,
-        {DIABETES: DiabetesBot(Path(conv.store.path).parent)},
+        {},
         channel=CHANNEL,
         paediatrics=lambda message: _paediatrics(conv, message),
         paediatric_replies=lambda sender, replies: _send_replies(conv, sender, replies),

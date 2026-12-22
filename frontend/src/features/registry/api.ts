@@ -91,17 +91,7 @@ export const useRemoveFamily = () =>
     call(api.POST('/api/v2/registry/families/remove', { body: { phone } })),
   );
 
-// Programmes (src/shalamar/programmes.py): diabetes patients registered at the desk, and which
-// chatbots a number may pick from the shared menu.
-export type RegisteredPatient = Schemas['RegisteredPatient'];
-
-export const useRegisterPatient = () =>
-  useRegistryMutation((body: Schemas['PatientIn']) => call(api.POST('/api/v2/registry/patients', { body })));
-
-export const useNewPatientCode = () =>
-  useRegistryMutation((body: Schemas['PhoneIn']) =>
-    call(api.POST('/api/v2/registry/patients/code', { body })),
-  );
+// Which chatbots a number may use (src/shalamar/programmes.py).
 
 export const useSetProgrammes = () =>
   useRegistryMutation((body: Schemas['ProgrammesIn']) =>

@@ -26,10 +26,8 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 # The locked dependencies first, without the app: this layer is reused until uv.lock changes.
 COPY pyproject.toml uv.lock README.md ./
-COPY bots/diabetes/pyproject.toml ./bots/diabetes/
-RUN uv sync --frozen --no-dev --no-install-workspace
+RUN uv sync --frozen --no-dev --no-install-project
 COPY src/ ./src/
-COPY bots/diabetes/src/ ./bots/diabetes/src/
 # Editable, as in development: the package stays at /app/src, so shalamar.paths.ROOT is /app.
 RUN uv sync --frozen --no-dev
 
@@ -40,11 +38,6 @@ RUN groupadd --system app && useradd --system --gid app --home /app app \
 WORKDIR /app
 COPY --from=packages /app/.venv /app/.venv
 COPY src/ ./src/
-# The diabetes chatbot: its package, the adapter, its voice notes and video (bots/diabetes/SOURCE.md).
-COPY bots/diabetes/pyproject.toml ./bots/diabetes/
-COPY bots/diabetes/src/ ./bots/diabetes/src/
-COPY bots/diabetes/audio/ ./bots/diabetes/audio/
-COPY bots/diabetes/media/ ./bots/diabetes/media/
 COPY knowledge/ ./knowledge/
 COPY media/ ./media/
 COPY config/ ./config/

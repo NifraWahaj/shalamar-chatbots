@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
@@ -14,7 +13,6 @@ import { CodesDialog, type IssuedCodes } from './CodesDialog';
 import { FamiliesList } from './FamiliesList';
 import { FamilyPanel } from './FamilyPanel';
 import { visibleFamilies } from './logic';
-import { PatientForm } from './PatientForm';
 import { RegisterFamilyForm } from './RegisterFamilyForm';
 import { useDuplicateCheck } from './useDuplicateCheck';
 
@@ -25,7 +23,6 @@ export function RegistryPage() {
   const [query, setQuery] = useState('');
   const [codes, setCodes] = useState<IssuedCodes | null>(null);
   const [registering, setRegistering] = useState(false);
-  const [patient, setPatient] = useState(false);
   // "Show me that family" from a possible duplicate: close the form and find them in the list.
   const [notice, setNotice] = useState<string | null>(null);
   const showFamily = useCallback((search: string, name: string) => {
@@ -76,14 +73,9 @@ export function RegistryPage() {
         <CardHeader className="grid gap-3 pb-3">
           <div className="flex min-h-8 items-center justify-between gap-3">
             <CardTitle className="text-[15px]">Registered families</CardTitle>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => setPatient(true)}>
-                <PlusIcon /> Register a diabetes patient
-              </Button>
-              <Button size="sm" onClick={() => setRegistering(true)}>
-                <PlusIcon /> Register a family
-              </Button>
-            </div>
+            <Button size="sm" onClick={() => setRegistering(true)}>
+              <PlusIcon /> Register a family
+            </Button>
           </div>
           {notice && (
             <p role="status" className="text-[13px] text-amber-800">
@@ -122,18 +114,6 @@ export function RegistryPage() {
           )}
         </CardContent>
       </Card>
-      <Dialog open={patient} onOpenChange={setPatient}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Register a diabetes patient</DialogTitle>
-            <DialogDescription>
-              On the number they will write from. A number new to the chatbot gets a one-time code for the
-              patient; a number that already uses it does not need one.
-            </DialogDescription>
-          </DialogHeader>
-          <PatientForm onDone={() => setPatient(false)} onCodes={setCodes} />
-        </DialogContent>
-      </Dialog>
       <CodesDialog
         issued={codes}
         onDone={() => setCodes(null)}

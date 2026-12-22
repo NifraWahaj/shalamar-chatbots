@@ -59,11 +59,6 @@ export function attentionReason(c: CaseSummary, now = Date.now()): string {
 
 export type Filters = { status: string; outcome: string; q: string; programme?: string };
 
-export const PROGRAMME_NAME: Record<string, string> = {
-  paediatrics: "Child's illness",
-  diabetes: 'Diabetes',
-};
-
 export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now()): boolean {
   const a = c.assignment;
   switch (f.status) {
@@ -112,10 +107,6 @@ export function tagOf(c: CaseSummary): { tone: string; label: string } {
     return { tone: 'stop', label: `Stopped${c.since_stop ? ` · ${String(c.since_stop)} new` : ''}` };
   if (c.state === 'abandoned') return { tone: 'other', label: 'Left unfinished' };
   if (c.state !== 'complete') return { tone: 'live', label: 'In progress' };
-  if (c.programme === 'diabetes')
-    return c.not_covered
-      ? { tone: 'other', label: 'No matching rule' }
-      : { tone: c.colour ?? 'other', label: c.outcome_label ?? '' };
   return c.not_covered
     ? { tone: 'other', label: 'Not covered' }
     : { tone: c.colour ?? '', label: OUTCOME_NAME[c.colour ?? ''] ?? '' };
