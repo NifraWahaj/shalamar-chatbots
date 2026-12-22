@@ -21,6 +21,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
 
       - name: Install locked packages
         run: uv sync --frozen
@@ -63,6 +64,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
 
       - name: Install locked packages
         run: uv sync --frozen
@@ -108,6 +110,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
 
       - uses: actions/setup-node@v4
         with:
