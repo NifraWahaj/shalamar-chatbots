@@ -470,7 +470,8 @@ def as_messages(replies, token: str = "") -> list[dict]:
             for row, o in zip(rows, options, strict=True):
                 if o.get("description"):
                     row["description"] = o["description"][:72]
-            if len(rows) <= 3 and not any("description" in r for r in rows):
+            # A list when the chatbot asks for one: words that do not fit a button (20 characters).
+            if len(rows) <= 3 and not any("description" in r for r in rows) and not reply.data.get("list"):
                 out.append(
                     {
                         "type": "interactive",

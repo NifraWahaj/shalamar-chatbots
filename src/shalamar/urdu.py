@@ -87,6 +87,14 @@ def intro(module_id: str, english: str, language: str | None) -> str:
     return _agreed(_words()["modules"].get(module_id, {}).get("intro")) or english
 
 
+def units(text: str, language: str | None) -> str:
+    """Numbers with their units in Urdu ("11 months" -> "11 مہینے"), the same words as in a
+    message; for an age shown on its own line under a child's name (agreed by Nifra, 22 Dec 2026)."""
+    if language != "ur":
+        return text
+    return re.sub(r"\b(\d+(?:\.\d+)?) (\w+)\b", lambda m: f"{m[1]} {_UNITS.get(m[2], m[2])}", text)
+
+
 def button(option: dict, language: str | None) -> dict:
     """An answer button with its label in Urdu; its id stays the English word, so a tap reads
     the same in either language."""

@@ -100,6 +100,9 @@ from shalamar.store import Child, SQLiteStore
 
 # What a returning parent picks from, and what registering a new child needs.
 CHOICE_OTHER = "__other__"
+# WhatsApp's limits for a button's words and a list row's (Meta's documentation, 22 Dec 2026).
+BUTTON_MAX = 20
+ROW_MAX = 24
 
 # Upper bound of the guideline. Below 2 months the rules route the child out
 # themselves; above 5 years there is nothing to assess against, so the
@@ -1095,8 +1098,35 @@ class Conversation:
                 f"Is this about {self._describe(k)}?",
                 {"options": [{"id": k.id, "label": "Yes"}, {"id": CHOICE_OTHER, "label": "No"}]},
             )
-        options = [{"id": k.id, "label": self._describe(k)} for k in kids]
-        return Reply("choice", "Who is this about?", {"options": options})
+        return Reply("choice", "Who is this about?", self._child_options(kids))
+
+    def _child_options(self, kids) -> dict:
+        """One option per child, "Ali (8 months)", within WhatsApp's limits as the family will
+        see it (in Urdu, with its right-to-left mark): a button holds 20 characters, a row of a
+        list 24, the line under a row 72. When a child's name and age do not fit a button, the
+        question is a list; a row they do not fit either is the name, with the age under it, and
+        a name over 24 characters is cut to 23 and "…" (Nifra, 22 Dec 2026)."""
+        language = _LANGUAGE.get()
+
+        def shown(text: str) -> int:
+            return len(urdu.right_to_left(urdu.say(text, language)))
+
+        labels = [self._describe(k) for k in kids]
+        if all(shown(label) <= BUTTON_MAX for label in labels):
+            return {"options": [{"id": k.id, "label": label} for k, label in zip(kids, labels, strict=True)]}
+        options = []
+        for k, label in zip(kids, labels, strict=True):
+            age = self._age_words(k)
+            if shown(label) <= ROW_MAX or age is None:
+                name = label
+                option = {"id": k.id}
+            else:
+                name = k.label
+                option = {"id": k.id, "description": urdu.units(age, language)}
+            if shown(name) > ROW_MAX:
+                name = name[: ROW_MAX - 1].rstrip() + "…"
+            options.append({**option, "label": name})
+        return {"options": options, "list": True}
 
     def _not_on_record(self, channel, sender_id) -> list[Reply]:
         """A child Shalamar has not registered for the chatbot. Families
@@ -1115,16 +1145,22 @@ class Conversation:
         ]
 
     def _describe(self, child) -> str:
+        age = self._age_words(child)
+        return f"{child.label} ({age})" if age else child.label
+
+    @staticmethod
+    def _age_words(child) -> str | None:
+        """ "3 weeks", "11 months", "2 years"; None when the date of birth is not known."""
         age = child.age_months()
         if age is None:
-            return child.label
+            return None
         if age < 1:
             weeks = max(1, round(age * 30.4 / 7))
-            return f"{child.label} ({weeks} {'week' if weeks == 1 else 'weeks'})"
+            return f"{weeks} {'week' if weeks == 1 else 'weeks'}"
         if age < 24:
             months = round(age)
-            return f"{child.label} ({months} {'month' if months == 1 else 'months'})"
-        return f"{child.label} ({int(age // 12)} years)"
+            return f"{months} {'month' if months == 1 else 'months'}"
+        return f"{int(age // 12)} years"
 
     def _identify(self, channel, sender_id, state, text) -> list[Reply]:
         household = self.store.household_for(channel, sender_id)
