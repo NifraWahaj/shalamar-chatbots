@@ -196,8 +196,38 @@ def say(text: str, language: str | None, *, drafts: bool = False) -> str:
     return _runs(sentences, [" "] * (len(sentences) - 1), lambda s: _line(s, drafts), lambda sep: sep)
 
 
-_RLM = "‏"
+_RLM = "\u200f"
+_LRM = "\u200e"
 _FIRST_LETTER = re.compile(r"[A-Za-z؀-ۿ]")
+# A number in parts (042-111-205-205, a range such as 2-59) inside Urdu. After an
+# Urdu letter a phone takes the digits as Arabic numbers, and a hyphen or space does not join
+# those, so the parts came out in reverse order: 205-205-111-042 (Unicode bidi rules W2 and W4).
+# An invisible left-to-right mark just before the number makes it read as on an English phone.
+# A number in one piece (1122), a time (10:30) or a decimal (37.5) shows correctly already.
+_SPLIT_NUMBER = re.compile(r"(?<![\u200e0-9۰-۹+\-‐–])\+?[0-9۰-۹]+(?:[-‐–][0-9۰-۹]+)+")
+_URDU_LETTER = re.compile(r"[؀-ۿ]")
+
+
+def numbers_left_to_right(text: str) -> str:
+    """Each number in parts in a line with Urdu in it, marked to read left to right. Lines with
+    no Urdu are left as they are; a number marked already is not marked again."""
+    if not text or not _URDU_LETTER.search(text):
+        return text
+    return "\n".join(
+        _SPLIT_NUMBER.sub(lambda m: _LRM + m.group(), line) if _URDU_LETTER.search(line) else line
+        for line in text.split("\n")
+    )
+
+
+def message_numbers(body):
+    """`numbers_left_to_right` on every piece of text in a message as a channel sends it."""
+    if isinstance(body, str):
+        return numbers_left_to_right(body)
+    if isinstance(body, list):
+        return [message_numbers(v) for v in body]
+    if isinstance(body, dict):
+        return {k: v if k in ("id", "type", "link") else message_numbers(v) for k, v in body.items()}
+    return body
 
 
 def right_to_left(text: str) -> str:
@@ -213,7 +243,7 @@ def right_to_left(text: str) -> str:
         first = _FIRST_LETTER.search(line)
         if first and first.group().isascii() and re.search(r"[؀-ۿ]", line):
             lines[i] = _RLM + line
-    return "\n".join(lines)
+    return numbers_left_to_right("\n".join(lines))
 
 
 def _data(value, language: str | None, drafts: bool, key: str = ""):

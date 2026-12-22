@@ -317,6 +317,8 @@ def send(to: str, body: dict, store: SQLiteStore | None = None) -> bool:
     family who chose Urdu. True if it went (or was only printed), False if it did not."""
     if store is not None:
         body = urdu.message(body, urdu.language_of(store, to))
+    # Also English-and-Urdu messages sent before a language is chosen, and the menu.
+    body = urdu.message_numbers(body)
     payload = {"messaging_product": "whatsapp", "to": to, **body}
 
     if VERBOSE and LIVE:
