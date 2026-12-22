@@ -10,7 +10,9 @@
 # through the reverse proxy (compose.proxy.yaml).
 
 x-app: &app
-  image: shalamar-triage:${IMAGE_TAG:-local}
+  # On the server: IMAGE=ghcr.io/<owner>/shalamar-chatbots and IMAGE_TAG=<release> in .env, then
+  # `docker compose pull && docker compose up -d --no-build` (docs/installation-guide.md, section 8).
+  image: ${IMAGE:-shalamar-triage}:${IMAGE_TAG:-local}
   build:
     context: .
     args:

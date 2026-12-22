@@ -47,8 +47,25 @@ LOG_LIMIT = 5 * 1024 * 1024
 KEEP_LOGS = 3
 
 
+def backup_bots() -> list[Path]:
+    """Each chatbot's own database next to the main one (bots/*/: diabetes.db), backed up the same
+    way under its own name, the last KEEP_BACKUPS kept."""
+    made = []
+    for db in sorted(DB.parent.glob("*.db")):
+        if db == DB:
+            continue
+        out = BACKUPS / f"{db.stem}-{clock.today().isoformat()}.db"
+        with contextlib.closing(sqlite3.connect(db)) as src, contextlib.closing(sqlite3.connect(out)) as dst:
+            src.backup(dst)
+        for old in sorted(BACKUPS.glob(f"{db.stem}-*.db"))[:-KEEP_BACKUPS]:
+            old.unlink()
+        made.append(out)
+    return made
+
+
 def backup() -> Path:
     BACKUPS.mkdir(parents=True, exist_ok=True)
+    backup_bots()
     out = BACKUPS / f"triage-{clock.today().isoformat()}.db"
     src, dst = sqlite3.connect(DB), sqlite3.connect(out)
     with dst:

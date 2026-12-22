@@ -56,14 +56,21 @@ sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo
 # Docker: https://docs.docker.com/engine/install/ubuntu/ , then
 sudo usermod -aG docker triage
 
-# The code, as user triage
+# The compose files and the proxy settings, as user triage (the app itself comes as an image)
 git clone <repository address> /srv/triage && cd /srv/triage
 
 # Settings
-cp .env.example .env && chmod 600 .env      # then fill it in (section 4)
+cp .env.example .env && chmod 600 .env      # then fill it in (section 4), and add:
+#   IMAGE=ghcr.io/<owner>/shalamar-chatbots
+#   IMAGE_TAG=<the release to run, e.g. v1.2.0>
+
+# The image registry, with a token that can only read packages (GitHub: Settings > Developer
+# settings > Personal access tokens, scope read:packages); typed, never saved in a file
+docker login ghcr.io -u <github user>
 
 # Start, and create the first administrator
-docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
+docker compose -f compose.yaml -f compose.proxy.yaml pull
+docker compose -f compose.yaml -f compose.proxy.yaml up -d --no-build
 docker compose exec web python tools/staff.py add <username> "<Full name>" system_admin
 ```
 
@@ -121,7 +128,8 @@ database cannot be read).
 
 ## 7. Backups and restore
 
-- A backup is taken **every day** to `/data/backups/triage-YYYY-MM-DD.db`; the last 14 are kept.
+- A backup is taken **every day** to `/data/backups/triage-YYYY-MM-DD.db`, and each chatbot's own
+  database the same way (`diabetes-YYYY-MM-DD.db`); the last 14 of each are kept.
   Each is **test-restored** as soon as it is made; the result shows under System status.
 - **Backups are copied, encrypted, to Shalamar's FTP server every night** (set up once, below).
   By hand: `dc cp web:/data/backups ./backups-$(date +%F)`
@@ -158,7 +166,8 @@ whether it offers FTPS or SFTP, and how long they keep files.
    done
    # FTPS only. If the FTP server cannot do it, ask Shalamar IT for FTPS or SFTP: do not remove
    # the two "set ftp:ssl-..." commands, or the FTP login would travel unencrypted.
-   lftp -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; mirror -R --only-missing $OUT/backups triage; bye" <ftp host>
+   # --delete: the FTP server keeps the same last 14 days as this server, no more.
+   lftp -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; mirror -R --only-missing --delete $OUT/backups triage; bye" <ftp host>
    rm -rf "$OUT"
    ```
 5. Run it once by hand (`~/offsite-backup.sh`), then check the files arrived:
@@ -172,7 +181,7 @@ whether it offers FTPS or SFTP, and how long they keep files.
 To use a copy: fetch it, decrypt it with
 `gpg --batch --pinentry-mode loopback --passphrase-file ~/.backup-pass -d -o triage-YYYY-MM-DD.db triage-YYYY-MM-DD.db.gpg`,
 copy it into `/data/backups` and follow the restore steps below. The server keeps its last 14
-backups; the FTP server keeps every file until someone deletes old ones (each under 1 GB).
+backups, and the FTP server the same 14 days.
 
 **To restore** (live database lost or damaged):
 
@@ -191,15 +200,21 @@ Everything entered after that backup is lost; tell staff and contact the familie
 
 ## 8. Updating
 
+A release is a version tag (`v1.2.0`). Tagging it builds the image once, after the checks pass,
+and stores it in the private registry (`.github/workflows/image.yml`). On the server:
+
 ```bash
-git pull
-dc up -d --build
+dc exec web python tools/maintenance.py --backup    # a backup first
+#   set IMAGE_TAG=<the new release> in .env
+dc pull && dc up -d --no-build
+curl -s https://BOT_DOMAIN/health                   # {"status":"ok",...}
 ```
 
-The database is backed up and brought to the new version as the services start. To go back to
-an earlier version: `git checkout <version>` and `dc up -d --build`. If the newer version
-changed the database, the older code refuses to open it; restore the
-`/data/backups/before-migration-....db` it made (section 7) first.
+The database is backed up and brought to the new version as the services start. To go back:
+set `IMAGE_TAG` to the previous release, `dc pull && dc up -d --no-build`. If the newer version
+changed the database, the older one refuses to open it; restore the
+`/data/backups/before-migration-....db` it made (section 7) first. Pull the compose files too
+(`git pull`) when a release says they changed.
 
 ## 9. Accounts and keys
 
