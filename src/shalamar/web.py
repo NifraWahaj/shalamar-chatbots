@@ -128,7 +128,7 @@ def create_app(
     permissions.agreed()
     permissions.bind(conv.store)
     permissions.policy()
-    app = FastAPI(title="Paediatric Triage - staff pages", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Shalamar Triage - staff pages", docs_url=None, redoc_url=None, openapi_url=None)
     health.install(app, "staff")
     error_pages.install(app, "staff")
     api_v2.install(app, conv, cookie_secure)

@@ -8,7 +8,7 @@ test('a signed-out visitor is sent to sign in, then brought back', async ({ page
   await expect(page).toHaveURL(/\/login\?next=\/staff$/);
   await signIn(page, 'admin', '/staff');
   await expect(page.getByRole('heading', { name: 'Staff Accounts' })).toBeVisible();
-  await expect(page).toHaveTitle('Staff Accounts · Paediatric Triage');
+  await expect(page).toHaveTitle('Staff Accounts · Shalamar Triage');
 });
 
 test('a wrong password gets one vague message', async ({ page }) => {
@@ -50,7 +50,7 @@ test('every page is the one app: moving between them does not reload', async ({ 
   await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));
   await page.getByRole('link', { name: 'Triage Cases' }).click();
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page).toHaveTitle('Triage Cases · Paediatric Triage');
+  await expect(page).toHaveTitle('Triage Cases · Shalamar Triage');
   await page.getByRole('link', { name: 'Patient Registry' }).click();
   await expect(page.getByRole('button', { name: 'Register a family' })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1);
@@ -69,5 +69,5 @@ test('the portal’s own address opens on Triage Cases once signed in', async ({
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page).toHaveTitle('Triage Cases · Paediatric Triage');
+  await expect(page).toHaveTitle('Triage Cases · Shalamar Triage');
 });

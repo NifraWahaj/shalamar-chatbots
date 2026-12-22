@@ -33,7 +33,7 @@ URGENT = (
     "Shalimar Link Road, Lahore. Shalamar: <a href='tel:+9242111205205'>042-111-205-205</a>."
 )
 # For each server: its name on the page, where "back" goes, and the words for each failure.
-NAME = {"staff": "Shalamar Hospital · Paediatric Triage", "family": "Shalamar Hospital"}
+NAME = {"staff": "Shalamar Triage", "family": "Shalamar Hospital"}
 BACK = {"staff": ("Go to Triage Cases", "/admin"), "family": ("Open the chatbot", "/")}
 WORDS = {
     "staff": {

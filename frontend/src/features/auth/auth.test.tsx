@@ -11,7 +11,7 @@ describe('signing in', () => {
   it('sends a signed-out visitor to sign in, remembering the page', async () => {
     signedOut();
     const { router } = renderApp('/staff?x=1');
-    expect(await screen.findByRole('heading', { name: 'Paediatric Triage' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Shalamar Triage' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.search).toBe(`?next=${encodeURIComponent('/staff?x=1')}`);
   });

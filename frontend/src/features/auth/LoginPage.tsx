@@ -59,7 +59,7 @@ export function LoginPage() {
       <form className="w-full max-w-[380px]" onSubmit={submit} autoComplete="on">
         <div className="mb-8 flex flex-col items-center gap-2 text-center">
           <Logo size={44} />
-          <h1 className="text-xl font-semibold tracking-tight">Paediatric Triage</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Shalamar Triage</h1>
           <p className="text-muted-foreground text-sm">Shalamar Hospital</p>
         </div>
 

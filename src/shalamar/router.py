@@ -22,7 +22,9 @@ check before the menu (the hospital's decision); each chatbot checks for emergen
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import inspect
+import logging
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Protocol
@@ -30,7 +32,10 @@ from typing import Protocol
 from shalamar import access as acc
 from shalamar import programmes, urdu, voice
 from shalamar.conversation import Conversation, Reply
+from shalamar.logs import masked
 from shalamar.paths import ROOT
+
+log = logging.getLogger("shalamar.router")
 
 MEDIA = ROOT / "media"
 PAEDIATRICS, DIABETES = "paediatrics", "diabetes"
@@ -63,6 +68,49 @@ class Bot(Protocol):
     def handle(self, patient: str, text: str | None = None, *, message_id: str | None = None) -> list: ...
     def open(self, patient: str) -> list: ...
     def finished(self, patient: str) -> bool: ...
+
+
+KINDS = {"text", "voice", "video"}
+BROKEN_ITEM = "A chatbot reply could not be sent to a family: please check their chat"
+PATIENT_ARG = "923000000000"  # only for check_bots to try each method's arguments
+
+
+def check_bots(bots: Mapping[str, object]) -> None:
+    """Refuse to start with a chatbot that does not fit `Bot`, rather than fail on a family's
+    message: each is named for a programme on the menu and has handle, open and finished taking
+    the router's arguments."""
+    calls = {
+        "handle": ((PATIENT_ARG, "text"), {"message_id": None}),
+        "open": ((PATIENT_ARG,), {}),
+        "finished": ((PATIENT_ARG,), {}),
+    }
+    for name, bot in bots.items():
+        if name == PAEDIATRICS or name not in OPTIONS or name not in REGISTER:
+            raise TypeError(f"chatbot {name!r} is not a programme on the menu ({', '.join(sorted(OPTIONS))})")
+        for method, (args, kwargs) in calls.items():
+            call = getattr(bot, method, None)
+            if not callable(call):
+                raise TypeError(f"the {name} chatbot has no {method}()")
+            try:
+                inspect.signature(call).bind(*args, **kwargs)
+            except TypeError as exc:
+                raise TypeError(f"the {name} chatbot's {method}() does not take the router's arguments: {exc}") from exc
+            except ValueError:
+                continue  # no signature to read (a builtin): left to the contract test
+
+
+def item_problem(item: object) -> str | None:
+    """Why the router cannot send this message from a chatbot, or None if it can."""
+    kind, text, file = getattr(item, "kind", None), getattr(item, "text", None), getattr(item, "file", None)
+    if kind not in KINDS:
+        return f"kind {kind!r} is not one of {', '.join(sorted(KINDS))}"
+    if not isinstance(text, str):
+        return f"text is {type(text).__name__}, not words"
+    if kind == "text" and not text.strip():
+        return "a text with no words"
+    if kind != "text" and not (isinstance(file, Path) and file.is_file()):
+        return f"a {'voice note' if kind == 'voice' else kind} with no file to send"
+    return None
 
 
 def spoken_menu() -> str | None:
@@ -107,12 +155,23 @@ class Router:
         self.conv, self.store, self.bots, self.channel = conv, conv.store, bots, channel
         self._paediatrics, self._paediatric_replies = paediatrics, paediatric_replies
         self._send, self._upload, self._now = send, upload, now
+        check_bots(bots)
+        # The chatbot each number's message is being handed to, for the staff alert if it fails
+        # (whatsapp._could_not_answer); set as a message is routed.
+        self.answering: dict[str, str] = {}
+
+    def working_on(self, sender: str) -> str | None:
+        """The chatbot this number's latest message was handed to, or None if it had not got that
+        far (the menu, or before routing)."""
+        return self.answering.get(sender)
 
     # ------------------------------------------------------------------
     def handle(self, message: dict, text: str | None) -> None:
         sender = message.get("from", "")
+        self.answering.pop(sender, None)
         if not self._ready(sender):
             # Registration, code, consent, language: the paediatric chatbot answers these today.
+            self.answering[sender] = PAEDIATRICS
             self._paediatrics(message)
             if self._ready(sender) and PAEDIATRICS in self._programmes(sender):
                 self._save(sender, PAEDIATRICS, menu=False, finished=False)
@@ -120,6 +179,7 @@ class Router:
                 self._menu(sender)
             return
         if self.conv.awaits_reply(self.channel, sender):
+            self.answering[sender] = PAEDIATRICS
             self._paediatrics(message)
             self._save(sender, PAEDIATRICS, menu=False, finished=self._paediatrics_done(sender))
             return
@@ -205,20 +265,22 @@ class Router:
             self.store.audit("programme_not_registered", channel=self.channel, sender_id=sender, detail=bot)
             return
         self.store.audit("menu_choice", channel=self.channel, sender_id=sender, detail=bot)
+        self.answering[sender] = bot
         if bot == PAEDIATRICS:
             self._paediatric_replies(sender, self.conv.carry_on(self.channel, sender))
             self._save(sender, bot, menu=False, finished=self._paediatrics_done(sender))
         else:
-            self._items(sender, self.bots[bot].open(sender))
+            self._items(sender, bot, self.bots[bot].open(sender))
             self._save(sender, bot, menu=False, finished=self.bots[bot].finished(sender))
             self._alert(sender, bot)
 
     def _to_bot(self, sender: str, bot: str, message: dict, text: str | None) -> None:
+        self.answering[sender] = bot
         if bot == PAEDIATRICS:
             self._paediatrics(message)
             self._save(sender, bot, menu=False, finished=self._paediatrics_done(sender))
         else:
-            self._items(sender, self.bots[bot].handle(sender, text or "", message_id=message.get("id")))
+            self._items(sender, bot, self.bots[bot].handle(sender, text or "", message_id=message.get("id")))
             self._save(sender, bot, menu=False, finished=self.bots[bot].finished(sender))
             self._alert(sender, bot)
 
@@ -231,10 +293,26 @@ class Router:
         if found is not None:
             programmes.diabetes_alert(self.store, found.latest(sender))
 
-    def _items(self, sender: str, items: list) -> None:
+    def _items(self, sender: str, bot: str, items: list) -> None:
         """A chatbot's messages in its order; a voice note or video that cannot be uploaded is left
-        out, never the words."""
+        out, never the words. A message the router cannot send at all (an unknown kind, no words, a
+        voice note with no file) is logged and staff of that programme are alerted, never dropped
+        unnoticed."""
         for item in items:
+            if problem := item_problem(item):
+                log.error(
+                    "a chatbot reply could not be sent",
+                    extra={"family": masked(sender), "bot": bot, "problem": problem},
+                )
+                self.store.add_alert(
+                    "bad_reply",
+                    BROKEN_ITEM,
+                    level="bad",
+                    detail=f"{programmes.NAMES.get(bot, bot)} chatbot: {problem}",
+                    sender_id=sender,
+                    programme=bot,
+                )
+                continue
             if item.kind == "text":
                 self._send(sender, {"type": "text", "text": {"body": item.text}})
             elif item.file is not None and (media := self._upload(item.file)):

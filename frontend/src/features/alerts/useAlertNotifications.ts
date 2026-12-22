@@ -55,7 +55,7 @@ export function useAlertNotifications(alerts: Alert[] | undefined): void {
         // The computer's own notification shows on the screen even when the portal is locked or
         // behind other windows, so it names no family or child: what happened and to whom is
         // shown inside the portal (the toast above) once it is opened.
-        const n = new Notification(`Paediatric Triage: ${a.level === 'bad' ? 'urgent alert' : 'new alert'}`, {
+        const n = new Notification(`Shalamar Triage: ${a.level === 'bad' ? 'urgent alert' : 'new alert'}`, {
           tag: `alert-${a.id}`,
         });
         n.onclick = () => {
