@@ -41,6 +41,7 @@ diabetes-triage = { workspace = true }
 dev = [
     "httpx>=0.28,<1",
     "mypy>=1.13,<2",
+    "packaging>=24,<27",  # tests/features/test_dependencies.py reads the version ranges
     "pre-commit>=4,<5",
     "pytest>=9,<10",
     "pytest-cov>=6,<8",

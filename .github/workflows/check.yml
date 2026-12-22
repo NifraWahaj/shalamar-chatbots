@@ -25,6 +25,12 @@ jobs:
       - name: Install locked packages
         run: uv sync --frozen
 
+      # Fails if a pyproject.toml was changed without `uv lock`, so what CI tests is what the
+      # lock file installs. (Every dependency having a version range is checked by
+      # tests/features/test_dependencies.py, in the paediatrics tests.)
+      - name: Lock file is up to date
+        run: uv lock --check
+
       - name: Lint (ruff)
         run: |
           uv run --frozen ruff check .
