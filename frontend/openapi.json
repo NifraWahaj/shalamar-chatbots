@@ -3756,6 +3756,32 @@
         "title": "PossibleDuplicate",
         "type": "object"
       },
+      "ProgrammeInfo": {
+        "description": "A programme on the shared number, as its chatbot describes itself (src/shalamar/plug.py).",
+        "properties": {
+          "case_prefix": {
+            "description": "Its case numbers: P-0001.",
+            "title": "Case Prefix",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "What staff read.",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "case_prefix"
+        ],
+        "title": "ProgrammeInfo",
+        "type": "object"
+      },
       "ProgrammesIn": {
         "additionalProperties": false,
         "properties": {
@@ -3768,7 +3794,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 2,
+            "maxItems": 20,
             "title": "Programmes",
             "type": "array"
           }
@@ -4296,7 +4322,7 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 2,
+                "maxItems": 20,
                 "type": "array"
               },
               {
@@ -4344,10 +4370,11 @@
             "type": "string"
           },
           "programmes": {
+            "description": "At least one: no programme is given by default.",
             "items": {
               "type": "string"
             },
-            "maxItems": 2,
+            "maxItems": 20,
             "title": "Programmes",
             "type": "array"
           },
@@ -7822,6 +7849,72 @@
         "summary": "Medicine Stop",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/v2/programmes": {
+      "get": {
+        "description": "The programmes on the shared number, in their order, as each chatbot describes itself.",
+        "operationId": "programme_list_api_v2_programmes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProgrammeInfo"
+                  },
+                  "title": "Response Programme List Api V2 Programmes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Programme List",
+        "tags": [
+          "auth"
         ]
       }
     },

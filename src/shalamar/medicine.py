@@ -30,6 +30,7 @@ from datetime import UTC, date, datetime, timedelta, tzinfo
 from typing import Any
 
 from shalamar import clock, permissions, roles, urdu
+from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
 
 REMINDERS = ("dose", "daily", "both")
 OPEN_HOURS = 24  # a typed "Given" answers a reminder sent within this long
@@ -576,6 +577,7 @@ def answer(conv, channel: str, sender_id: str, text: str, *, now: datetime | Non
             child_id=course["child_id"],
             sender_id=sender_id,
             key=f"medicine_reaction:{prompt['id']}",
+            programme=PAEDIATRIC,
         )
         store.audit(
             "medicine_reaction",

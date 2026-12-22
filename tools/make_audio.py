@@ -100,10 +100,13 @@ def notes(language: str) -> dict[str, str]:
         elif isinstance(node := said.get(english), dict) and node.get("agreed"):
             out[key] = node["text"]
     if language == "ur":
-        # The shared number's menu (src/shalamar/router.py), once all of its Urdu is agreed.
+        # The shared number's menu (src/shalamar/router.py), shown only with two chatbots or more,
+        # once all of its Urdu is agreed.
+        from shalamar import programmes
         from shalamar.router import spoken_menu
 
-        if menu := spoken_menu():
+        described = programmes.described()
+        if len(described) > 1 and (menu := spoken_menu(described)):
             out["voice.menu"] = menu
     return out
 

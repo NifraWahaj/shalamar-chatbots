@@ -1,14 +1,25 @@
-import type { components } from '@/api/schema';
+import { useQuery } from '@tanstack/react-query';
 
-export type Programme = components['schemas']['StaffMember']['programmes'][number];
+import { api, call, type Schemas } from '@/api/client';
 
-/** Every programme the server knows (src/shalamar/programmes.py), in its order. */
-export const PROGRAMMES: readonly Programme[] = ['paediatrics'];
+export type Programme = Schemas['StaffMember']['programmes'][number];
+export type ProgrammeInfo = Schemas['ProgrammeInfo'];
 
-export const PROGRAMME_NAME: Partial<Record<Programme, string>> = {
-  paediatrics: "Child's illness",
-};
+/** The programmes on the shared number, in their order, as each chatbot describes itself
+ * (src/shalamar/plug.py): the pages keep no list of their own. */
+export function useProgrammes(): ProgrammeInfo[] {
+  const q = useQuery({
+    queryKey: ['programmes'],
+    queryFn: () => call(api.GET('/api/v2/programmes')),
+    staleTime: 5 * 60_000,
+  });
+  return q.data ?? [];
+}
 
-/** "Child's illness": the programmes a staff member works in, in words. */
-export const programmeNames = (v: readonly Programme[]) =>
-  v.map((p) => PROGRAMME_NAME[p] ?? p).join(', ') || 'None';
+/** A programme's name as staff read it; its id while the list loads or for one no longer there. */
+export const programmeName = (all: readonly ProgrammeInfo[], id: string) =>
+  all.find((p) => p.id === id)?.name ?? id;
+
+/** The programmes a staff member works in, in words. */
+export const programmeNames = (all: readonly ProgrammeInfo[], v: readonly Programme[]) =>
+  v.map((p) => programmeName(all, p)).join(', ') || 'None';

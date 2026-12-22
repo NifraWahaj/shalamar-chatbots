@@ -171,7 +171,8 @@ signs:
 # {placeholders} as in the rulebook. Said in Urdu only once agreed; until then in English.
 messages:
   # The platform's menu on the shared number (src/shalamar/router.py).
-  "Shalamar Hospital. What would you like help with? Tap one, or reply 1 or 2.": {text: "شالامار ہسپتال۔ آپ کو کس چیز میں مدد چاہیے؟ ایک پر ٹیپ کریں، یا 1 یا 2 لکھیں۔", agreed: true}
+  # Agreed with Nifra, 22 Dec 2026 (step 2: a menu of any number of chatbots).
+  "Shalamar Hospital. What would you like help with? Tap one, or reply with its number.": {text: "شالامار ہسپتال۔ آپ کو کس چیز میں مدد چاہیے؟ ایک پر ٹیپ کریں، یا اس کا نمبر لکھیں۔", agreed: true}
   "Child's illness (2 months to 5 years)": {text: "بچے کی بیماری (2 ماہ سے 5 سال)", agreed: true}
   "Child's illness": {text: "بچے کی بیماری", agreed: true}
   "Type menu at any time to come back to this list.": {text: "اس فہرست پر واپس آنے کے لیے کسی بھی وقت menu یا مینو لکھیں۔", agreed: true}

@@ -40,6 +40,7 @@ from shalamar import (
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
 from shalamar.media import media_path
+from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
 from shalamar.paths import ROOT
 from shalamar.store import SQLiteStore
 
@@ -258,6 +259,7 @@ def watch_quiet(conv: Conversation, every: float = 60.0) -> None:
                     child_id=r["child_id"],
                     sender_id=r["sender_id"],
                     key=f"quiet:{r['assessment_id']}",
+                    programme=PAEDIATRIC,
                 )
         except Exception as exc:
             log.exception("the quiet-family check failed", extra={"error": str(exc)})

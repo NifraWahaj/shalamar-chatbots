@@ -65,8 +65,10 @@ from shalamar.conversation import Conversation, state_token
 from shalamar.engine import Engine
 from shalamar.logs import masked
 from shalamar.media import media_path
+from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC_DESCRIPTION
+from shalamar.paediatric_description import PROGRAMME as PAEDIATRICS
 from shalamar.paths import ROOT
-from shalamar.programmes import PAEDIATRICS
+from shalamar.router import COULD_NOT_ANSWER, alert_programmes
 from shalamar.store import SQLiteStore
 
 if TYPE_CHECKING:
@@ -364,7 +366,9 @@ def _record_failure(store: SQLiteStore | None, to: str, why: str) -> None:
         return
     try:
         store.audit("send_failed", channel=CHANNEL, sender_id=to, detail=why)
-        store.add_alert(
+        alert_programmes(
+            store,
+            sorted(store.programmes(to)),
             "send_failed",
             "A WhatsApp message could not be delivered",
             level="bad",
@@ -768,13 +772,19 @@ def _send_replies(conv: Conversation, sender: str, replies: list) -> None:
 
 
 def make_router(conv: Conversation):
-    """The router in front of the chatbots on the shared number. No other chatbot is plugged in
-    yet, so it hands every message to the paediatric chatbot (src/shalamar/router.py)."""
+    """The router in front of the chatbots on the shared number: the paediatric chatbot and those
+    listed in CHATBOTS, each loaded on its own (src/shalamar/plug.py). Each keeps its own files in
+    the main database's folder."""
+    from shalamar import plug
     from shalamar.router import Router
 
+    loaded, left_out = plug.load(
+        plug.listed(settings.get().chatbots), Path(conv.store.path).parent, taken={PAEDIATRICS}
+    )
     return Router(
         conv,
-        {},
+        [(one.description, one.bot) for one in loaded],
+        left_out=left_out,
         channel=CHANNEL,
         paediatrics=lambda message: _paediatrics(conv, message),
         paediatric_replies=lambda sender, replies: _send_replies(conv, sender, replies),
@@ -944,43 +954,35 @@ def process(conv: Conversation, raw: bytes) -> None:
 
 
 def _could_not_answer(conv: Conversation, message: dict) -> None:
-    """A message that failed part-way still gets a reply - the "not available, call Shalamar or
-    1122" line, already agreed in English and Urdu - and staff are asked to phone the family.
-    Without this the family heard nothing, which looks like a broken chatbot or, worse, like
-    being ignored with a sick child."""
+    """A message that failed part-way still gets a reply - the chatbot's own "not available" line
+    (src/shalamar/plug.py) - and staff are asked to phone the family. Without this the family
+    heard nothing, which looks like a broken chatbot or, worse, like being ignored."""
     sender = message.get("from", "")
     if not sender:
         return
     # The alert and the reply are tried separately: if the reply fails too, staff still know.
     try:
         state = conv.store.get_conversation(CHANNEL, sender) or {}
-        for programme in _failed_programmes(conv, sender):
-            conv.store.add_alert(
-                "error",
-                "The chatbot could not answer a family's message: please phone them",
-                level="bad",
-                sender_id=sender,
-                child_id=state.get("child_id") if programme == PAEDIATRICS else None,
-                assessment_id=state.get("assessment_id") if programme == PAEDIATRICS else None,
-                key=f"could_not_answer:{programme}:{message.get('id', '')}",
-                programme=programme,
-            )
+        bot = ROUTER.working_on(sender) if ROUTER is not None else PAEDIATRICS
+        for_child = bot == PAEDIATRICS
+        alert_programmes(
+            conv.store,
+            [bot] if bot else sorted(conv.store.programmes(sender)),
+            "error",
+            COULD_NOT_ANSWER,
+            level="bad",
+            sender_id=sender,
+            child_id=state.get("child_id") if for_child else None,
+            assessment_id=state.get("assessment_id") if for_child else None,
+            key=f"could_not_answer:{message.get('id', '')}",
+        )
     except Exception:
         log.exception("staff could not be alerted", extra={"family": masked(sender)})
     try:
-        send(sender, {"type": "text", "text": {"body": conv.engine.rules["availability"]["paused_all"]}}, conv.store)
+        line = ROUTER.unavailable_line(sender) if ROUTER is not None else PAEDIATRIC_DESCRIPTION.unavailable_line
+        send(sender, {"type": "text", "text": {"body": line}}, conv.store)
     except Exception:
         log.exception("the could-not-answer reply failed too", extra={"family": masked(sender)})
-
-
-def _failed_programmes(conv: Conversation, sender: str) -> list[str]:
-    """Whose staff hear of a failed message: the programme of the chatbot it was handed to, or,
-    if it failed before reaching one, every programme the number is registered for (paediatrics
-    for a number registered for none)."""
-    bot = ROUTER.working_on(sender) if ROUTER is not None else PAEDIATRICS
-    if bot:
-        return [bot]
-    return sorted(conv.store.programmes(sender)) or [PAEDIATRICS]
 
 
 def main() -> None:

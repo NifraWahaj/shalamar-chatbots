@@ -39,9 +39,16 @@ def test_medicine(check, tmp_path):
     aid = store.get_conversation(CH, MUM)["assessment_id"]
 
     def person(username, roles, job=""):
-        return accounts.create(store, BOSS, username, username.replace(".", " ").title(), roles, PW, job_title=job)[
-            "staff"
-        ]
+        return accounts.create(
+            store,
+            BOSS,
+            username,
+            username.replace(".", " ").title(),
+            roles,
+            PW,
+            job_title=job,
+            works_in=["paediatrics"],
+        )["staff"]
 
     pgr = person("dr.hina", ["doctor"], "medical_officer")
     nurse, desk = person("dr.hod", ["viewer"], "hod"), person("front.desk", ["front_desk"], "registration_officer")
@@ -331,7 +338,9 @@ def test_a_reminder_that_could_not_be_sent_is_not_recorded_as_sent(check, tmp_pa
     conv.handle(CH, MUM, "yes")
     conv.handle(CH, MUM, "cough")
     aid = store.get_conversation(CH, MUM)["assessment_id"]
-    doctor = accounts.create(store, BOSS, "dr.hina", "Dr Hina", ["doctor"], PW, job_title="medical_officer")["staff"]
+    doctor = accounts.create(
+        store, BOSS, "dr.hina", "Dr Hina", ["doctor"], PW, job_title="medical_officer", works_in=["paediatrics"]
+    )["staff"]
     tomorrow = datetime.now(PKT).date() + timedelta(days=1)
     form = {
         "medicine": "Amoxicillin syrup",
@@ -365,7 +374,9 @@ def test_the_family_can_stop_the_reminders(check, tmp_path):
     conv.handle(CH, MUM, "yes")
     conv.handle(CH, MUM, "cough")
     aid = store.get_conversation(CH, MUM)["assessment_id"]
-    doctor = accounts.create(store, BOSS, "dr.hina", "Dr Hina", ["doctor"], PW, job_title="medical_officer")["staff"]
+    doctor = accounts.create(
+        store, BOSS, "dr.hina", "Dr Hina", ["doctor"], PW, job_title="medical_officer", works_in=["paediatrics"]
+    )["staff"]
     tomorrow = datetime.now(PKT).date() + timedelta(days=1)
     form = {
         "medicine": "Amoxicillin syrup",

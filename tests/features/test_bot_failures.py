@@ -1,6 +1,7 @@
-"""When a plugged-in chatbot does not fit, or fails on a family's message: the app refuses to start
-with it, a reply the router cannot send is alerted rather than dropped, and the "could not answer"
-alert goes to the staff of the chatbot that failed.
+"""When a plugged-in chatbot does not fit, or fails on a family's message: it is left out and the
+rest start; a reply the router cannot send is alerted rather than dropped; a chatbot that is slow
+or fails gets the family its own "not available" line and its own staff an alert, and never holds
+up another.
 
 uv run pytest tests/features/test_bot_failures.py
 """
@@ -10,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from test_router import PHONE, SAMPLE, FakeBot, Phone, sample_programme  # noqa: F401 - the stand-in programme
+from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
 from shalamar import router, web, whatsapp
 
@@ -26,45 +27,81 @@ def _alerts(store, kind):
     return [(a["programme"], a["title"]) for a in store.alerts() if a["kind"] == kind]
 
 
-# ---------------------------------------------------------------- start-up check
-class NoFinished:
-    def handle(self, patient, text=None, *, message_id=None):
-        return []
-
-    def open(self, patient):
-        return []
-
-
-class OldHandle(NoFinished):
-    def handle(self, patient):  # no text, no message_id
-        return []
-
-    def finished(self, patient):
-        return False
-
-
-@pytest.mark.parametrize(
-    ("name", "bot", "says"),
-    [
-        (SAMPLE, NoFinished(), "has no finished()"),
-        (SAMPLE, OldHandle(), "handle() does not take the router's arguments"),
-        ("asthma", FakeBot(), "not a programme on the menu"),
-        ("paediatrics", FakeBot(), "not a programme on the menu"),
-    ],
-)
-def test_a_bot_that_does_not_fit_stops_the_app_starting(check, tmp_path, monkeypatch, name, bot, says):
-    phone = Phone(tmp_path, monkeypatch, enrol=False)
-    with pytest.raises(TypeError) as refused:
-        router.Router(
-            phone.conv, {name: bot}, channel=whatsapp.CHANNEL, paediatrics=print,
-            paediatric_replies=print, send=print, upload=print,
-        )  # fmt: skip
-    check("with a clear reason", says in str(refused.value), True)
+# ---------------------------------------------------------------- loading each chatbot on its own
+GOOD = """
+from shalamar.plug import Description
+DESCRIPTION = Description(programme="{programme}", name="{name}", menu_line="{name} chatbot", button="{name}",
+    pick_words=frozenset(), register_line="Register first.", case_prefix="X", unavailable_line="Not available.")
+class Bot:
+    def handle(self, patient, text=None, *, message_id=None): return []
+    def open(self, patient): return []
+    def finished(self, patient): return False
+def make(data_dir): return Bot()
+"""
+BROKEN = {
+    "fails_on_import": "raise RuntimeError('broken on import')",
+    "no_description": "def make(data_dir): return None",
+    "long_button": GOOD.format(programme="long", name="A very long button name here"),
+    "make_raises": GOOD.format(programme="raises", name="Raises") + "\ndef make(data_dir): raise OSError('disk')",
+    "does_not_fit": GOOD.format(programme="unfit", name="Unfit") + "\nBot.finished = None",
+    "takes_paediatrics": GOOD.format(programme="paediatrics", name="Copy"),
+}
+REASONS = {
+    "fails_on_import": "broken on import",
+    "no_description": "DESCRIPTION is a NoneType",
+    "long_button": "longer than WhatsApp's 20 characters",
+    "make_raises": "OSError: disk",
+    "does_not_fit": "it has no finished()",
+    "takes_paediatrics": "already on the shared number",
+}
 
 
-def test_the_bots_the_service_is_built_with_pass(check, tmp_path):
+@pytest.fixture
+def modules(tmp_path, monkeypatch):
+    """Chatbot modules to list in CHATBOTS: one good, and one broken in each way."""
+    folder = tmp_path / "bots"
+    folder.mkdir()
+    (folder / "good_bot.py").write_text(GOOD.format(programme="good", name="Good"))
+    for name, code in BROKEN.items():
+        (folder / f"{name}.py").write_text(code)
+    monkeypatch.syspath_prepend(str(folder))
+    return ["good_bot", *BROKEN]
+
+
+def test_each_chatbot_is_loaded_on_its_own(check, tmp_path, modules):
+    from shalamar import plug
+
+    loaded, left = plug.load(modules, tmp_path, taken={"paediatrics"})
+    check("the good one is loaded, whatever the others do", [one.description.programme for one in loaded], ["good"])
+    reasons = {gone.module: gone.problem for gone in left}
+    for module, says in REASONS.items():
+        check(f"{module} is left out, saying why", says in reasons.get(module, ""), True)
+
+
+def test_the_service_starts_without_the_ones_that_fail(check, tmp_path, monkeypatch, modules):
+    from types import SimpleNamespace
+
+    from shalamar import settings
+
+    real = settings.get()
+    monkeypatch.setattr(
+        settings, "get", lambda: SimpleNamespace(**{**real.model_dump(), "chatbots": ",".join(modules)})
+    )
+    conv = web.make_conversation(tmp_path / "triage.db")
+    built = whatsapp.make_router(conv)
+    check("the paediatric chatbot and the good one", list(built.described), ["paediatrics", "good"])
+    titles = [a["title"] for a in conv.store.alerts() if a["kind"] == "bot_left_out"]
+    check("staff are told of each one left out", len(titles), len(BROKEN))
+    check(
+        "by name where its description was read",
+        "The Unfit chatbot is switched off: it does not fit the platform" in titles,
+        True,
+    )
+
+
+def test_the_service_is_built_with_no_other_chatbot_today(check, tmp_path):
     built = whatsapp.make_router(web.make_conversation(tmp_path / "triage.db"))
-    check("the real router starts, with no other chatbot plugged in yet", sorted(built.bots), [])
+    check("the paediatric chatbot alone", (list(built.described), sorted(built.bots)), (["paediatrics"], []))
 
 
 # ---------------------------------------------------------------- a reply that cannot be sent
@@ -95,7 +132,11 @@ def test_a_reply_the_router_cannot_send_is_alerted_not_dropped(check, tmp_path, 
     check("the rest still reaches the family", phone.say("yes"), ["before", "after"])
     check("its programme's staff are alerted", _alerts(phone.store, "bad_reply"), [(SAMPLE, router.BROKEN_ITEM)])
     detail = next(a["detail"] for a in phone.store.alerts() if a["kind"] == "bad_reply")
-    check("saying what was wrong", (detail.startswith(f"{SAMPLE} chatbot: "), problem in detail), (True, True))
+    check(
+        "saying what was wrong",
+        (detail.startswith(f"{SAMPLE_DESCRIPTION.name} chatbot: "), problem in detail),
+        (True, True),
+    )
 
 
 def test_a_good_voice_note_is_not_alerted(check, tmp_path, monkeypatch):
@@ -160,3 +201,93 @@ def test_a_paediatric_failure_still_alerts_paediatric_staff(check, tmp_path, mon
     phone.router._paediatrics = lambda m: breaks(phone.conv, m)
     _through_the_webhook(phone, monkeypatch, "cough", 3)
     check("filed under paediatrics", [p for p, _ in _alerts(phone.store, "error")], ["paediatrics"])
+
+
+# ---------------------------------------------------------------- slow or failing, on its own threads
+class Slow(FakeBot):
+    """Answers after `seconds`, or not until released."""
+
+    def __init__(self, seconds: float | None) -> None:
+        import threading
+
+        super().__init__()
+        self.seconds, self.release = seconds, threading.Event()
+
+    def handle(self, patient, text=None, *, message_id=None):
+        self.seen.append(text or "")
+        self.release.wait(self.seconds)
+        return [Item("text", f"late: {text}")]
+
+
+def _quick(phone, bot, seconds=0.3):
+    from dataclasses import replace
+
+    phone.router.described[SAMPLE] = replace(SAMPLE_DESCRIPTION, time_limit=seconds)
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    phone.say("hi")
+    phone.say("2")
+
+
+def test_a_failing_chatbot_gets_the_family_its_own_line(check, tmp_path, monkeypatch):
+    phone = Phone(tmp_path, monkeypatch, bot=Crashes())
+    _quick(phone, phone.bot)
+    check("its own 'not available' line", phone.say("yes"), [SAMPLE_DESCRIPTION.unavailable_line])
+    check("and its staff the alert", _alerts(phone.store, "error"), [(SAMPLE, router.COULD_NOT_ANSWER)])
+
+
+def test_a_slow_chatbot_is_cut_off_and_its_late_answer_never_sent(check, tmp_path, monkeypatch):
+    import time
+
+    phone = Phone(tmp_path, monkeypatch, bot=Slow(1.0))
+    _quick(phone, phone.bot, seconds=0.2)
+    check("the family is told it is not available", phone.say("yes"), [SAMPLE_DESCRIPTION.unavailable_line])
+    check(
+        "its staff are alerted, by its name",
+        _alerts(phone.store, "bot_slow"),
+        [(SAMPLE, "The Sample chatbot took too long to answer a family: please phone them")],
+    )
+    sent = len(phone.got)
+    time.sleep(1.2)
+    check("its answer, when it comes, is not sent", len(phone.got), sent)
+
+
+def test_a_hanging_chatbot_holds_up_only_itself(check, tmp_path, monkeypatch):
+    import threading
+
+    phone = Phone(tmp_path, monkeypatch, bot=Slow(None))
+    _quick(phone, phone.bot, seconds=0.2)
+    for n in range(router.THREADS + 1):  # every one of its threads is held, and one more waits
+        phone.say(f"stuck {n}")
+    check(
+        "each was cut off",
+        phone.got[-1:],
+        [{"type": "text", "text": {"body": SAMPLE_DESCRIPTION.unavailable_line}}],
+    )
+    other = threading.Thread(target=lambda: phone.say("menu"))
+    other.start()
+    other.join(timeout=5)
+    check("the platform still answers at once", other.is_alive(), False)
+    check("and the paediatric chatbot answers too", any("Zara" in w for w in phone.say("1")), True)
+    phone.bot.release.set()
+    import time
+
+    time.sleep(0.5)
+    check(
+        "the message that waited for a thread was never given to it",
+        [t for t in phone.bot.seen if t.startswith("stuck")],
+        [f"stuck {n}" for n in range(router.THREADS)],
+    )
+
+
+def test_a_failure_with_no_programme_known_goes_to_administrators(check, tmp_path):
+    from shalamar.store import SQLiteStore
+
+    store = SQLiteStore(tmp_path / "a.db")
+    router.alert_programmes(store, [], "error", router.COULD_NOT_ANSWER, level="bad", sender_id="923001", key="k")
+    rows = [a for a in store.alerts() if a["kind"] == "error"]
+    check("one alert, for administrators only", [(a["programme"], a["for_role"]) for a in rows], [("", "admin")])
+    check(
+        "not shown to a programme's staff",
+        [a for a in store.alerts(admin=False, programmes={"paediatrics"}) if a["kind"] == "error"],
+        [],
+    )

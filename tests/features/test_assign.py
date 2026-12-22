@@ -24,9 +24,16 @@ def test_assign(check, tmp_path):
     aid = store.get_conversation("whatsapp", "923000005001")["assessment_id"]
 
     def person(username, roles, job=""):
-        return accounts.create(store, BOSS, username, username.replace(".", " ").title(), roles, PW, job_title=job)[
-            "staff"
-        ]
+        return accounts.create(
+            store,
+            BOSS,
+            username,
+            username.replace(".", " ").title(),
+            roles,
+            PW,
+            job_title=job,
+            works_in=["paediatrics"],
+        )["staff"]
 
     hina, ho = person("dr.hina", ["doctor"], "medical_officer"), person("dr.ho", ["doctor"], "house_officer")
     viewer, desk = person("dr.hod", ["viewer"], "hod"), person("front.desk", ["front_desk"], "registration_officer")

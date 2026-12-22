@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCurrentUser } from '@/features/auth/current-user';
-import { PROGRAMME_NAME, PROGRAMMES } from '@/features/staff/programmes';
+import { programmeName, useProgrammes } from '@/features/staff/programmes';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -130,6 +130,7 @@ export function CaseList({
   const statuses = STATUSES.filter(([v]) => v !== 'differs' || reviews);
   // A staff member who works in more than one programme can narrow the list to one.
   const many = me.programmes.length > 1 || me.roles.includes('system_admin');
+  const all = useProgrammes();
   const nFilters = Number(Boolean(o.status)) + Number(Boolean(o.outcome)) + Number(Boolean(o.programme));
 
   const row = (c: CaseSummary, nested: boolean) => (
@@ -161,7 +162,7 @@ export function CaseList({
         ) : (
           <>
             {c.relation && `${c.relation} `}
-            {many && `${PROGRAMME_NAME[c.programme] ?? ''} · `}
+            {many && `${programmeName(all, c.programme)} · `}
             {c.who} · {when(c.last_at)} · {plural(c.answers, 'answer')}
             <Assignee c={c} />
             {o.status === 'differs' && c.differs_today && (
@@ -218,7 +219,7 @@ export function CaseList({
                   value={o.programme ?? ''}
                   options={[
                     ['', 'Every programme'],
-                    ...PROGRAMMES.map((p): readonly [string, string] => [p, PROGRAMME_NAME[p] ?? p]),
+                    ...all.map((p): readonly [string, string] => [p.id, p.name]),
                   ]}
                   onChange={(programme) => onOptions({ programme })}
                 />

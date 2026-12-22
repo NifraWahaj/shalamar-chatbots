@@ -2,6 +2,8 @@
 One staff portal for every chatbot on the shared number: the programmes, who sees which, and the
 one case list (agreed with Nifra, 22 Dec 2026).
 
+- The programmes are the chatbots' own descriptions (src/shalamar/plug.py): their names and case
+  prefixes are not kept here.
 - Each programme numbers its own cases (P-0001 for paediatrics).
 - Lists show initials and the case number; the full name and MR number are only on the case
   page, and opening it is recorded in the Audit Log.
@@ -11,14 +13,34 @@ one case list (agreed with Nifra, 22 Dec 2026).
 
 from __future__ import annotations
 
+from functools import cache
 from typing import Any
 
-from shalamar import admin
+from shalamar import admin, paediatric_description, plug, settings
 
-PAEDIATRICS = "paediatrics"
-PROGRAMMES = (PAEDIATRICS,)
-NAMES = {PAEDIATRICS: "Child's illness"}
-PREFIX = {PAEDIATRICS: "P"}
+PAEDIATRICS = paediatric_description.PROGRAMME
+
+
+@cache
+def described() -> tuple[plug.Description, ...]:
+    """Every programme on the shared number, by its chatbot's own description: the paediatric
+    chatbot's, then those listed in CHATBOTS that can be read (one that cannot is left out)."""
+    rest, _ = plug.descriptions(plug.listed(settings.get().chatbots), taken={PAEDIATRICS})
+    return (paediatric_description.DESCRIPTION, *rest)
+
+
+def known() -> tuple[str, ...]:
+    """The programmes' ids, in their order."""
+    return tuple(d.programme for d in described())
+
+
+def name(programme: str) -> str:
+    """What staff read for a programme; its id for one not on the number."""
+    return next((d.name for d in described() if d.programme == programme), programme)
+
+
+def prefix(programme: str) -> str:
+    return next(d.case_prefix for d in described() if d.programme == programme)
 
 
 # ---- who sees what -------------------------------------------------------------------------
@@ -28,14 +50,14 @@ def parse(text: str | None) -> list[str]:
     """A stored list ("paediatrics,...") as the programmes it names, in the usual order; a name no
     loaded programme has is left out."""
     named = {p.strip() for p in (text or "").split(",")}
-    return [p for p in PROGRAMMES if p in named]
+    return [p for p in known() if p in named]
 
 
 def of_staff(user: dict) -> set[str]:
     """The programmes a staff member sees: every one for an administrator."""
     if "system_admin" in (user.get("roles") or []):
-        return set(PROGRAMMES)
-    return set(user.get("programmes") or [PAEDIATRICS])
+        return set(known())
+    return set(user.get("programmes") or [])
 
 
 def initials(name: str | None) -> str:
@@ -45,7 +67,7 @@ def initials(name: str | None) -> str:
 
 
 def case_number(programme: str, n: int) -> str:
-    return f"{PREFIX[programme]}-{n:04d}"
+    return f"{prefix(programme)}-{n:04d}"
 
 
 def set_programmes(store: Any, by: dict, phone: str, chosen: list[str]) -> dict:

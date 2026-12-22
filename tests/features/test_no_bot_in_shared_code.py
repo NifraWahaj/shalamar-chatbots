@@ -41,3 +41,24 @@ def test_no_shared_file_names_the_removed_bot(check):
 
 def test_there_are_files_to_check(check):
     check("the shared code is found", sum(1 for _ in _files()) > 100, True)
+
+
+def test_the_platform_keeps_no_chatbots_wording(check):
+    """The menu lines, buttons and register lines are each chatbot's own description
+    (src/shalamar/plug.py), not the platform's."""
+    from shalamar.paediatric_description import DESCRIPTION
+
+    platform = ["src/shalamar/router.py", "src/shalamar/plug.py", "src/shalamar/programmes.py",
+                "src/shalamar/whatsapp.py", "src/shalamar/api_v2.py", "src/shalamar/api_models.py",
+                "src/shalamar/accounts.py", "frontend/src/features/staff", "frontend/src/features/registry",
+                "frontend/src/features/cases"]  # fmt: skip
+    # Its lines (its single pick words, such as "child", are ordinary words in any code).
+    words = [DESCRIPTION.name, DESCRIPTION.menu_line, DESCRIPTION.button, DESCRIPTION.register_line]
+    found = []
+    for name in platform:
+        top = ROOT / name
+        for path in [top] if top.is_file() else sorted(top.rglob("*")):
+            if path.is_file() and path.suffix in {".py", ".ts", ".tsx"} and ".test." not in path.name:
+                text = path.read_text(encoding="utf-8")
+                found += [f"{path.relative_to(ROOT)}: {w!r}" for w in words if w in text]
+    check("none of it in the platform's files", found, [])

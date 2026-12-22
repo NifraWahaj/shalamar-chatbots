@@ -48,6 +48,10 @@ describe('Staff Accounts', () => {
     const roles = screen.getByRole('group', { name: 'Roles' });
     expect(within(roles).getByRole('checkbox', { name: 'Doctor' })).toBeChecked();
     await user.click(within(roles).getByRole('checkbox', { name: 'System administrator' }));
+    // No programme is ticked to start: each account is given its own.
+    const programme = await screen.findByRole('checkbox', { name: "Child's illness" });
+    expect(programme).not.toBeChecked();
+    await user.click(programme);
     await user.type(screen.getByLabelText('Password'), 'a long password 1');
     await user.click(screen.getByRole('button', { name: 'Add staff member' }));
     expect(await screen.findByText('Added Omar Officer.')).toBeInTheDocument();

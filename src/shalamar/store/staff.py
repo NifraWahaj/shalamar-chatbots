@@ -19,7 +19,8 @@ class Staff(Connection):
         password_hash: str,
         by: str = "",
         job_title: str = "",
-        programmes: str = "paediatrics",
+        *,
+        programmes: str,
     ) -> dict:
         sid = _new_id()
         self.db.execute(
@@ -96,9 +97,10 @@ class Staff(Connection):
         key: str | None = None,
         for_role: str = "",
         for_staff: str = "",
-        programme: str = "paediatrics",
+        programme: str,
     ) -> bool:
-        """Raise an alert. `key` stops the same thing being raised twice. `for_role`
+        """Raise an alert, for the staff of `programme` (every alert names one; "" with for_role
+        'admin' for administrators only). `key` stops the same thing being raised twice. `for_role`
         ('admin') shows it to administrators only; `for_staff` (a staff id) to that person only."""
         cur = self.db.execute(
             """INSERT OR IGNORE INTO alert (at, kind, level, title, detail, assessment_id, child_id,

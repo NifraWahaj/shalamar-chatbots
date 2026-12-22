@@ -18,7 +18,7 @@ from shalamar import programmes as _programmes
 
 
 def _known_programme(name: str) -> str:
-    if name not in _programmes.PROGRAMMES:
+    if name not in _programmes.known():
         raise ValueError(f"no such programme: {name}")
     return name
 
@@ -273,7 +273,9 @@ class StaffIn(Input):
     roles: list[str] = Field(max_length=10)
     password: str = Field(max_length=1000)
     job_title: str = Field(default="", max_length=50)
-    programmes: list[Programme] = Field(default_factory=lambda: list[Programme](["paediatrics"]), max_length=2)
+    programmes: list[Programme] = Field(
+        default_factory=list, max_length=20, description="At least one: no programme is given by default."
+    )
 
 
 class StaffChange(Input):
@@ -283,7 +285,15 @@ class StaffChange(Input):
     active: bool | None = None
     password: str | None = Field(default=None, max_length=1000)
     job_title: str | None = Field(default=None, max_length=50)
-    programmes: list[Programme] | None = Field(default=None, max_length=2)
+    programmes: list[Programme] | None = Field(default=None, max_length=20)
+
+
+class ProgrammeInfo(Model):
+    """A programme on the shared number, as its chatbot describes itself (src/shalamar/plug.py)."""
+
+    id: str
+    name: str = Field(description="What staff read.")
+    case_prefix: str = Field(description="Its case numbers: P-0001.")
 
 
 # ---- the patient registry -------------------------------------------------------------------
@@ -331,7 +341,7 @@ class Family(Model):
 
 class ProgrammesIn(Input):
     phone: str = Field(max_length=30)
-    programmes: list[Programme] = Field(max_length=2)
+    programmes: list[Programme] = Field(max_length=20)
 
 
 class NumberIn(Input):

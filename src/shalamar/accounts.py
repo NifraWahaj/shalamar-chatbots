@@ -33,7 +33,7 @@ def _public(staff: dict | None) -> dict | None:
         "created_at": staff.get("created_at"),
         "locked": bool(staff.get("locked_until")) and auth.is_locked(staff),
         # The programmes they work in (src/shalamar/programmes.py); administrators see every one.
-        "programmes": programmes.parse(staff.get("programmes") or "paediatrics"),
+        "programmes": programmes.parse(staff.get("programmes") or ""),
         **roles.describe(staff.get("job_title", "")),
     }
 
@@ -112,8 +112,9 @@ def create(
     name: str,
     chosen: list[str],
     password: str,
+    *,
     job_title: str = "",
-    works_in: list[str] | None = None,
+    works_in: list[str],
 ) -> dict:
     username = (username or "").strip().lower()
     if not username or not username.replace(".", "").replace("_", "").isalnum():
@@ -130,7 +131,7 @@ def create(
     problem = auth.password_problem(password)
     if problem:
         return {"error": problem}
-    areas = programmes.parse(",".join(works_in if works_in is not None else [programmes.PAEDIATRICS]))
+    areas = programmes.parse(",".join(works_in))
     if not areas:
         return {"error": "Choose at least one programme."}
     staff = store.add_staff(
@@ -206,8 +207,8 @@ def change(
             return roles.describe(j)["job_title_name"] or "no job title"
 
         what.append(f"job title {title(target.get('job_title', ''))} to {title(fields['job_title'])}")
-    if "programmes" in fields and fields["programmes"] != (target.get("programmes") or "paediatrics"):
-        what.append(f"programmes {target.get('programmes') or 'paediatrics'} to {fields['programmes']}")
+    if "programmes" in fields and fields["programmes"] != (target.get("programmes") or ""):
+        what.append(f"programmes {target.get('programmes') or 'none'} to {fields['programmes']}")
     if password is not None:
         what.append("password reset")
     store.audit(

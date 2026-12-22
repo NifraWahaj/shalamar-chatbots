@@ -10,6 +10,10 @@ test('an administrator adds a staff member, who can then sign in', async ({ page
   await page.getByLabel('Username', { exact: true }).fill(username);
   await page.getByRole('combobox', { name: 'Job title', exact: true }).click();
   await page.getByRole('option', { name: 'Medical Officer / PG Trainee' }).click();
+  // No programme is ticked to start: the account is given its own.
+  const programme = page.getByRole('checkbox', { name: "Child's illness" });
+  await expect(programme).not.toBeChecked();
+  await programme.check();
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Add staff member' }).click();
   await expect(page.getByText('Added Omar Officer.')).toBeVisible();

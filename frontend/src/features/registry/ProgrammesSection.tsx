@@ -1,12 +1,13 @@
 import { toast } from 'sonner';
 
-import { PROGRAMME_NAME, PROGRAMMES, type Programme } from '@/features/staff/programmes';
+import { useProgrammes, type Programme } from '@/features/staff/programmes';
 
 import { useSetProgrammes, type Family } from './api';
 
 /** Which chatbots this number may use. */
 export function ProgrammesSection({ f }: { f: Family }) {
   const setProgrammes = useSetProgrammes();
+  const all = useProgrammes();
 
   const toggle = (programme: Programme, on: boolean) => {
     const next = on
@@ -21,7 +22,7 @@ export function ProgrammesSection({ f }: { f: Family }) {
         Programmes
       </h3>
       <div className="flex flex-wrap gap-4">
-        {PROGRAMMES.map((p) => (
+        {all.map(({ id: p, name }) => (
           <label key={p} className="flex items-center gap-1.5">
             <input
               type="checkbox"
@@ -29,7 +30,7 @@ export function ProgrammesSection({ f }: { f: Family }) {
               disabled={setProgrammes.isPending}
               onChange={(e) => toggle(p, e.target.checked)}
             />
-            {PROGRAMME_NAME[p] ?? p}
+            {name}
           </label>
         ))}
       </div>

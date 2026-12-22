@@ -37,7 +37,7 @@ Everything runs in Docker on one Linux server, with Caddy in front for HTTPS:
 ```bash
 cp .env.example .env          # then fill it in: WhatsApp, the two web addresses, secrets
 docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
-docker compose exec web python tools/staff.py add <username> "Full Name" admin
+docker compose exec web python tools/staff.py add <username> "Full Name" admin --programmes paediatrics
 ```
 
 Documents:
@@ -54,7 +54,7 @@ Needs [uv](https://docs.astral.sh/uv/) and Node.js 20.19 or newer.
 make install                  # Python and frontend packages, the commit checks
 make build                    # build the staff portal
 cp .env.example .env          # leave WhatsApp blank: test mode
-uv run tools/staff.py add <username> "Your Name" admin
+uv run tools/staff.py add <username> "Your Name" admin --programmes paediatrics
 uv run python -m shalamar.web            # staff portal: http://localhost:8000
 uv run python -m shalamar.whatsapp       # WhatsApp side: port 8001
 uv run tools/fake_whatsapp.py            # talk to it as a parent, in the terminal

@@ -63,6 +63,13 @@ class Settings(BaseSettings):
     whatsapp_checkin_template: str = Field("", description="Approved template for check-ins after 24 hours.")
     whatsapp_checkin_template_lang: str = Field("en", description="That template's language.")
 
+    # ---- the chatbots on the shared number -----------------------------------------------------
+    chatbots: str = Field(
+        "",
+        description="The chatbots plugged in beside the paediatric one: their modules, comma-separated, each "
+        "with a DESCRIPTION and a make(data_dir) (src/shalamar/plug.py). Blank: the paediatric chatbot alone.",
+    )
+
     # ---- behaviour --------------------------------------------------------------------------
     whatsapp_verbose: bool = Field(False, description="Log what parents write. Patient content: keep off.")
     require_enrolment: bool = Field(True, description="False lets any number use the chatbot (development).")

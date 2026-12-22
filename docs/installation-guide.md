@@ -71,7 +71,7 @@ docker login ghcr.io -u <github user>
 # Start, and create the first administrator
 docker compose -f compose.yaml -f compose.proxy.yaml pull
 docker compose -f compose.yaml -f compose.proxy.yaml up -d --no-build
-docker compose exec web python tools/staff.py add <username> "<Full name>" system_admin
+docker compose exec web python tools/staff.py add <username> "<Full name>" system_admin --programmes paediatrics
 ```
 
 Caddy obtains and renews the HTTPS certificates itself (about a minute on first start).
@@ -91,6 +91,7 @@ Caddy obtains and renews the HTTPS certificates itself (about a minute on first 
 | `WHATSAPP_CHECKIN_TEMPLATE`, `WHATSAPP_CHECKIN_TEMPLATE_LANG` | The approved template for check-ins after 24 hours |
 | `TIME_ZONE` | `Asia/Karachi` |
 | `WHATSAPP_VERBOSE` | Leave off (logs would show message text) |
+| `CHATBOTS` | Blank (the paediatric chatbot alone). A chatbot plugged in beside it is named here by its module |
 
 Every other setting has a working default; each is described in `.env.example`.
 
@@ -220,7 +221,7 @@ changed the database, the older one refuses to open it; restore the
 
 | Task | Command |
 |---|---|
-| First administrator | `dc exec web python tools/staff.py add <username> "<Full name>" system_admin`; all other accounts in the portal (Staff Accounts) |
+| First administrator | `dc exec web python tools/staff.py add <username> "<Full name>" system_admin --programmes paediatrics`; all other accounts in the portal (Staff Accounts) |
 | Reset a password / disable an account | `dc exec web python tools/staff.py password <username>` / `disable <username>` |
 | API key for Shalamar's own system | `dc exec web python tools/api_key.py new "Shalamar IT"` (shown once) |
 | List / switch off keys | `dc exec web python tools/api_key.py list` / `off <id>` |

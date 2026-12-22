@@ -49,7 +49,9 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         ("nur", "Fay Front Desk", ["front_desk"], "registration_officer"),
         ("hod", "Hamid Head", ["viewer"], "hod"),
     ]:
-        assert accounts.create(store, terminal, u, n, roles, PASSWORD, job_title=job).get("ok"), u
+        assert accounts.create(store, terminal, u, n, roles, PASSWORD, job_title=job, works_in=["paediatrics"]).get(
+            "ok"
+        ), u
 
     # ---- signed out, and malformed requests --------------------------------------------------
     anon = client()
@@ -130,16 +132,20 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check("a viewer gets no alerts", vic.get(V2 + "/alerts").status_code, 403)
 
     # ---- staff accounts ----------------------------------------------------------------------
-    res = ada.post(
-        V2 + "/staff",
-        json={
-            "username": "omar",
-            "name": "Omar Officer",
-            "roles": ["doctor"],
-            "password": PASSWORD,
-            "job_title": "medical_officer",
-        },
+    omar = {
+        "username": "omar",
+        "name": "Omar Officer",
+        "roles": ["doctor"],
+        "password": PASSWORD,
+        "job_title": "medical_officer",
+    }
+    res = ada.post(V2 + "/staff", json=omar)
+    check(
+        "no programme is given by default: one must be chosen",
+        (res.status_code, res.json().get("error")),
+        (400, "Choose at least one programme."),
     )
+    res = ada.post(V2 + "/staff", json={**omar, "programmes": ["paediatrics"]})
     check("an administrator adds a staff member (201)", (res.status_code, res.json()["job_title_short"]), (201, "MO"))
     omar = res.json()["id"]
     res = ada.post(V2 + "/staff", json={"username": "omar", "name": "O", "roles": ["doctor"], "password": PASSWORD})
@@ -287,7 +293,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check("an administrator can, and is told what went", (res.status_code, res.json()["numbers"]), (200, 1))
 
     # ---- alerts ------------------------------------------------------------------------------
-    store.add_alert("emergency", "Emergency result: Hina", sender_id="923001112223")
+    store.add_alert("emergency", "Emergency result: Hina", sender_id="923001112223", programme="paediatrics")
     al = sam.get(V2 + "/alerts").json()
     check("staff see the alert", [a["kind"] for a in al["alerts"]], ["emergency"])
     sam.post(V2 + "/alerts/seen", json={})
@@ -299,7 +305,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         ),
         (False, True),
     )
-    store.add_alert("quiet", "A family went quiet", sender_id="923001112223")
+    store.add_alert("quiet", "A family went quiet", sender_id="923001112223", programme="paediatrics")
     check("a new alert is unseen", sam.get(V2 + "/alerts").json()["unseen"], 1)
     check("alerts are marked seen", sam.post(V2 + "/alerts/seen", json={}).status_code, 200)
     check("and none are left unseen", sam.get(V2 + "/alerts").json()["unseen"], 0)

@@ -19,7 +19,8 @@ export function AddStaffForm({ catalogue }: { catalogue: StaffCatalogue | undefi
   const [fields, setFields] = useState(EMPTY);
   const [jobTitle, setJobTitle] = useState('');
   const [roles, setRoles] = useState<string[]>([]);
-  const [programmes, setProgrammes] = useState<Programme[]>(['paediatrics']);
+  // None ticked to start: each account is given its programmes (one at least).
+  const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [adjusting, setAdjusting] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
 
@@ -44,7 +45,7 @@ export function AddStaffForm({ catalogue }: { catalogue: StaffCatalogue | undefi
           setFields(EMPTY);
           setJobTitle('');
           setRoles([]);
-          setProgrammes(['paediatrics']);
+          setProgrammes([]);
           setAdjusting(false);
         },
       },

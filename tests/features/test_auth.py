@@ -61,7 +61,7 @@ def test_auth(check, staff_conv, live_server):
     terminal = {"id": "", "username": "terminal", "name": "terminal"}
     check(
         "a short password is refused",
-        "error" in accounts.create(store, terminal, "x", "X", ["system_admin"], "short"),
+        "error" in accounts.create(store, terminal, "x", "X", ["system_admin"], "short", works_in=["paediatrics"]),
         True,
     )
     for u, n, roles in [
@@ -69,10 +69,13 @@ def test_auth(check, staff_conv, live_server):
         ("sam", "Sam Staff", ["doctor", "front_desk"]),
         ("vic", "Vic Viewer", ["viewer"]),
     ]:
-        accounts.create(store, terminal, u, n, roles, "a long password 1")
+        accounts.create(store, terminal, u, n, roles, "a long password 1", works_in=["paediatrics"])
     check(
         "a duplicate username is refused",
-        "error" in accounts.create(store, terminal, "ada", "A", ["system_admin"], "a long password 1"),
+        "error"
+        in accounts.create(
+            store, terminal, "ada", "A", ["system_admin"], "a long password 1", works_in=["paediatrics"]
+        ),
         True,
     )
 

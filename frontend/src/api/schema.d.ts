@@ -657,6 +657,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/programmes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Programme List
+         * @description The programmes on the shared number, in their order, as each chatbot describes itself.
+         */
+        get: operations["programme_list_api_v2_programmes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/registry/children": {
         parameters: {
             query?: never;
@@ -2639,6 +2659,24 @@ export interface components {
             /** Numbers */
             numbers: string[];
         };
+        /**
+         * ProgrammeInfo
+         * @description A programme on the shared number, as its chatbot describes itself (src/shalamar/plug.py).
+         */
+        ProgrammeInfo: {
+            /**
+             * Case Prefix
+             * @description Its case numbers: P-0001.
+             */
+            case_prefix: string;
+            /** Id */
+            id: string;
+            /**
+             * Name
+             * @description What staff read.
+             */
+            name: string;
+        };
         /** ProgrammesIn */
         ProgrammesIn: {
             /** Phone */
@@ -2857,7 +2895,10 @@ export interface components {
             name: string;
             /** Password */
             password: string;
-            /** Programmes */
+            /**
+             * Programmes
+             * @description At least one: no programme is given by default.
+             */
             programmes?: string[];
             /** Roles */
             roles: string[];
@@ -5433,6 +5474,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    programme_list_api_v2_programmes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgrammeInfo"][];
                 };
             };
             /** @description Unauthorized */

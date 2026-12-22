@@ -13,7 +13,7 @@ import { sortStaff, useChangeStaff, type StaffCatalogue, type StaffMember } from
 import { JobTitleSelect } from './JobTitleSelect';
 import { jobTitleName } from './options';
 import { ResetPasswordDialog } from './ResetPasswordDialog';
-import { programmeNames } from './programmes';
+import { programmeNames, useProgrammes } from './programmes';
 import { RolesDialog } from './RolesDialog';
 
 function StatusBadge({ s }: { s: StaffMember }) {
@@ -37,6 +37,7 @@ export function StaffTable({
   staff: StaffMember[];
   catalogue: StaffCatalogue | undefined;
 }) {
+  const all = useProgrammes();
   const me = useCurrentUser();
   const change = useChangeStaff();
   const confirm = useConfirm();
@@ -111,7 +112,9 @@ export function StaffTable({
                       </Badge>
                     ))}
                     <span className="text-muted-foreground w-full text-[11.5px]">
-                      {s.roles.includes('system_admin') ? 'Every programme' : programmeNames(s.programmes)}
+                      {s.roles.includes('system_admin')
+                        ? 'Every programme'
+                        : programmeNames(all, s.programmes)}
                     </span>
                     {!self && (
                       <Button

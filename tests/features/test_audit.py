@@ -40,7 +40,13 @@ def test_audit(check, tmp_path):
     check("an unchanged name is not listed", "name " in d, False)
 
     admin_user = accounts.create(
-        store, {"username": "boss", "id": "x"}, "nurse1", "Nurse One", ["viewer"], "a-long-password-1"
+        store,
+        {"username": "boss", "id": "x"},
+        "nurse1",
+        "Nurse One",
+        ["viewer"],
+        "a-long-password-1",
+        works_in=["paediatrics"],
     )
     sid = admin_user["staff"]["id"] if "staff" in admin_user else store.staff_by_username("nurse1")["id"]
     accounts.change(store, {"username": "boss", "id": "x"}, sid, chosen=["doctor", "viewer"], active=False)

@@ -68,6 +68,7 @@ from shalamar.answers import (
     said_symptoms,
 )
 from shalamar.engine import Engine
+from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
 from shalamar.questions import (
     collect_signs,
     needed_questions,
@@ -404,6 +405,7 @@ class Conversation:
             child_id=child_id,
             sender_id=sender_id,
             key=key,
+            programme=PAEDIATRIC,
             **({"for_role": for_role} if for_role else {}),
         )
 

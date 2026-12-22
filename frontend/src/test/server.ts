@@ -15,6 +15,11 @@ export const handlers = [
   http.get(`${V2}/staff`, () => HttpResponse.json(staffList)),
   http.get(`${V2}/staff/options`, () => HttpResponse.json(staffOptions)),
   http.get(`${V2}/registry/families`, () => HttpResponse.json(families)),
+  http.get(`${V2}/programmes`, () =>
+    HttpResponse.json<Schemas['ProgrammeInfo'][]>([
+      { id: 'paediatrics', name: "Child's illness", case_prefix: 'P' },
+    ]),
+  ),
 ];
 
 export const server = setupServer(...handlers);

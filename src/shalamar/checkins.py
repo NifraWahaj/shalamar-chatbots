@@ -19,6 +19,7 @@ import contextlib
 from datetime import UTC, datetime, timedelta
 
 from shalamar import urdu
+from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
 
 URGENCY = {"green": 0, "yellow": 1, "pink": 2}
 
@@ -213,4 +214,5 @@ def _alert(store, conv, c, title: str) -> None:
             child_id=c["child_id"],
             sender_id=c["sender_id"],
             key=f"checkin_problem:{c['id']}",
+            programme=PAEDIATRIC,
         )

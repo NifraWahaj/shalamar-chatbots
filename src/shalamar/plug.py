@@ -1,0 +1,163 @@
+"""How a chatbot plugs into the shared number, and how the platform loads the ones listed.
+
+A chatbot is a module named in the CHATBOTS setting (comma-separated). It gives:
+
+- `DESCRIPTION`: a `Description`, everything the platform says or shows about it (the menu, the
+  staff pages), so the platform holds none of it;
+- `make(data_dir)`: the chatbot itself, a `router.Bot`, keeping any files of its own in data_dir.
+
+Each listed chatbot is imported, built and checked on its own. One that fails (it cannot be
+imported, `make` raises, its description is incomplete, it does not fit `Bot`) is left out and
+the reason kept, so the others start; the router alerts staff (src/shalamar/router.py).
+
+The paediatric chatbot is described the same way (src/shalamar/paediatric_description.py) but is
+not loaded from the list yet: it is still part of this package.
+"""
+
+from __future__ import annotations
+
+import importlib
+import inspect
+import logging
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, cast
+
+log = logging.getLogger("shalamar.plug")
+
+PATIENT_ARG = "923000000000"  # only to try each method's arguments
+BUTTON_MAX = 20  # WhatsApp's limit for a button's title
+_ID = re.compile(r"^[a-z][a-z0-9_]*$")
+_PREFIX = re.compile(r"^[A-Z]{1,3}$")
+
+
+@dataclass(frozen=True)
+class Description:
+    """What the platform says and shows about one chatbot. Every line is the chatbot's own words."""
+
+    programme: str  # its id: lower-case letters, digits and _ ("paediatrics")
+    name: str  # what staff read
+    menu_line: str  # its line on the menu
+    button: str  # its menu button (at most 20 characters)
+    pick_words: frozenset[str]  # what picks it from the menu besides its number and its button
+    register_line: str  # what a number not registered for it is told when it picks it
+    case_prefix: str  # its case numbers: P-0001
+    unavailable_line: str  # what a family is told when it cannot answer
+    time_limit: float = 20.0  # seconds it may take over one message
+
+
+def description_problem(d: object) -> str | None:
+    """Why this description cannot be used, or None."""
+    if not isinstance(d, Description):
+        return f"DESCRIPTION is a {type(d).__name__}, not a plug.Description"
+    if not _ID.match(d.programme):
+        return f"programme {d.programme!r} must be lower-case letters, digits and _"
+    for field in ("name", "menu_line", "button", "register_line", "unavailable_line"):
+        if not str(getattr(d, field) or "").strip():
+            return f"{field} is empty"
+    if len(d.button) > BUTTON_MAX:
+        return f"button {d.button!r} is longer than WhatsApp's {BUTTON_MAX} characters"
+    if not _PREFIX.match(d.case_prefix):
+        return f"case_prefix {d.case_prefix!r} must be 1 to 3 capital letters"
+    if not d.time_limit > 0:
+        return "time_limit must be more than 0 seconds"
+    return None
+
+
+def bot_problem(bot: object) -> str | None:
+    """Why this chatbot does not fit `router.Bot`, or None: handle, open and finished, taking the
+    router's arguments."""
+    calls = {
+        "handle": ((PATIENT_ARG, "text"), {"message_id": None}),
+        "open": ((PATIENT_ARG,), {}),
+        "finished": ((PATIENT_ARG,), {}),
+    }
+    for method, (args, kwargs) in calls.items():
+        call = getattr(bot, method, None)
+        if not callable(call):
+            return f"it has no {method}()"
+        try:
+            inspect.signature(call).bind(*args, **kwargs)
+        except TypeError as exc:
+            return f"its {method}() does not take the router's arguments: {exc}"
+        except ValueError:
+            continue  # no signature to read (a builtin): left to the contract test
+    return None
+
+
+def listed(setting: str) -> list[str]:
+    """The modules a CHATBOTS setting names, in its order."""
+    return [m.strip() for m in (setting or "").split(",") if m.strip()]
+
+
+@dataclass(frozen=True)
+class Loaded:
+    module: str
+    description: Description
+    bot: Any
+
+
+@dataclass(frozen=True)
+class LeftOut:
+    """A listed chatbot that could not be used, and why (its description, if that much was read)."""
+
+    module: str
+    problem: str
+    description: Description | None = None
+
+
+def _describe(module: str, taken: Iterable[str]) -> tuple[Any, Description]:
+    found = importlib.import_module(module)
+    d = getattr(found, "DESCRIPTION", None)
+    if problem := description_problem(d):
+        raise ValueError(problem)
+    d = cast(Description, d)
+    if d.programme in taken:
+        raise ValueError(f"programme {d.programme!r} is already on the shared number")
+    return found, d
+
+
+def _left(module: str, exc: Exception, d: Description | None = None) -> LeftOut:
+    out = LeftOut(module, f"{type(exc).__name__}: {exc}", d)
+    log.error("a chatbot was left out", extra={"bot": module, "problem": out.problem})
+    return out
+
+
+def descriptions(modules: list[str], taken: Iterable[str] = ()) -> tuple[list[Description], list[LeftOut]]:
+    """The listed chatbots' descriptions, each read on its own, without building the chatbots (the
+    staff pages need only these); and each one that could not be read."""
+    out: list[Description] = []
+    left: list[LeftOut] = []
+    seen = set(taken)
+    for module in modules:
+        try:
+            _, d = _describe(module, seen)
+        except Exception as exc:  # an import can fail any way at all: one chatbot never stops the rest
+            left.append(_left(module, exc))
+            continue
+        seen.add(d.programme)
+        out.append(d)
+    return out, left
+
+
+def load(modules: list[str], data_dir: Path, taken: Iterable[str] = ()) -> tuple[list[Loaded], list[LeftOut]]:
+    """The listed chatbots, each imported, built and checked on its own; and each one that failed.
+    `taken`: programmes already on the number."""
+    out: list[Loaded] = []
+    left: list[LeftOut] = []
+    seen = set(taken)
+    for module in modules:
+        d: Description | None = None
+        try:
+            found, d = _describe(module, seen)
+            bot = found.make(data_dir)
+            if problem := bot_problem(bot):
+                raise TypeError(problem)
+        except Exception as exc:  # one chatbot never stops the rest
+            left.append(_left(module, exc, d))
+            continue
+        seen.add(d.programme)
+        out.append(Loaded(module, d, bot))
+    return out, left

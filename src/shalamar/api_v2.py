@@ -192,6 +192,12 @@ def me(user: SignedIn):
     return _me(user)
 
 
+@router.get("/programmes", response_model=list[m.ProgrammeInfo], tags=["auth"], responses=SIGNED_IN)
+def programme_list(user: SignedIn):
+    """The programmes on the shared number, in their order, as each chatbot describes itself."""
+    return [{"id": d.programme, "name": d.name, "case_prefix": d.case_prefix} for d in programmes.described()]
+
+
 # ---- system status and the chatbot paused for everyone ----------------------------------------
 
 

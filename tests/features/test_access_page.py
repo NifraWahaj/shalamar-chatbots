@@ -38,7 +38,9 @@ def test_roles_and_permissions(check, client, staff_conv, frontend_dist):
         ("sam", "Sam Consultant", ["doctor"], "consultant"),
         ("fay", "Fay Front Desk", ["front_desk"], "registration_officer"),
     ]:
-        assert accounts.create(store, terminal, u, n, roles, PASSWORD, job_title=job).get("ok"), u
+        assert accounts.create(store, terminal, u, n, roles, PASSWORD, job_title=job, works_in=["paediatrics"]).get(
+            "ok"
+        ), u
     ada, sam, fay = client("ada"), client("sam"), client("fay")
 
     # ---- who may use it ----------------------------------------------------------------------
@@ -116,7 +118,16 @@ def test_roles_and_permissions(check, client, staff_conv, frontend_dist):
 def test_adding_a_role(check, client, staff_conv):
     store = staff_conv.store
     terminal = {"id": "", "username": "terminal", "name": "terminal"}
-    assert accounts.create(store, terminal, "ada", "Ada Admin", ["system_admin"], PASSWORD, job_title="it_officer")
+    assert accounts.create(
+        store,
+        terminal,
+        "ada",
+        "Ada Admin",
+        ["system_admin"],
+        PASSWORD,
+        job_title="it_officer",
+        works_in=["paediatrics"],
+    )
     ada = client("ada")
     policy = copy.deepcopy(ada.get(V2 + "/access").json()["policy"])
 

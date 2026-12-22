@@ -3,7 +3,7 @@
 uv run pytest tests/features/test_router.py
 
 No other chatbot is plugged in today, so the menu is tested with a stand-in second chatbot
-("sample", added to the menu for these tests only). With one chatbot there is no menu.
+("sample", with a description of its own). With one chatbot there is no menu.
 """
 
 from dataclasses import dataclass
@@ -15,6 +15,7 @@ from helpers import e
 
 from shalamar import registration, router, whatsapp
 from shalamar.conversation import Conversation
+from shalamar.plug import Description
 from shalamar.store import SQLiteStore
 
 PHONE = "923000007801"
@@ -22,13 +23,17 @@ STAFF = {"name": "Nurse Test", "username": "nurse"}
 SAMPLE = "sample"
 
 
-@pytest.fixture(autouse=True)
-def sample_programme(monkeypatch):
-    """A second programme on the menu, for these tests only."""
-    monkeypatch.setitem(router.OPTIONS, SAMPLE, "Sample chatbot")
-    monkeypatch.setitem(router.BUTTONS, SAMPLE, "Sample")
-    monkeypatch.setitem(router.REGISTER, SAMPLE, "Please register for the sample chatbot first.")
-    monkeypatch.setitem(router.PICKS, SAMPLE, {"2", f"menu:{SAMPLE}", "sample"})
+SAMPLE_DESCRIPTION = Description(
+    programme=SAMPLE,
+    name="Sample",
+    menu_line="Sample chatbot",
+    button="Sample",
+    pick_words=frozenset({"sample"}),
+    register_line="Please register for the sample chatbot first.",
+    case_prefix="S",
+    unavailable_line="The sample chatbot is not available.",
+    time_limit=2,
+)
 
 
 @dataclass(frozen=True)
@@ -70,7 +75,7 @@ class Phone:
         monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: self.got.append(body) or True)
         self.router = router.Router(
             self.conv,
-            {SAMPLE: self.bot} if bots is None else bots,
+            [(SAMPLE_DESCRIPTION, self.bot)] if bots is None else bots,
             channel=whatsapp.CHANNEL,
             paediatrics=lambda m: whatsapp._paediatrics(self.conv, m),
             paediatric_replies=lambda s, r: whatsapp._send_replies(self.conv, s, r),
@@ -83,12 +88,16 @@ class Phone:
             for text in (code["codes"][0]["code"], "English", "I agree"):
                 self.conv.handle(whatsapp.CHANNEL, PHONE, text)
 
-    def say(self, text: str, tap: str | None = None) -> list[str]:
-        """What the family reads after sending `text` (or tapping the button `tap`)."""
+    def say(self, text: str, tap: str | None = None, row: str | None = None) -> list[str]:
+        """What the family reads after sending `text` (or tapping the button `tap`, or the list row
+        `row`)."""
         self.n += 1
         if tap:
             message = {"from": PHONE, "id": f"w{self.n}", "type": "interactive",
                        "interactive": {"type": "button_reply", "button_reply": {"id": tap, "title": text}}}  # fmt: skip
+        elif row:
+            message = {"from": PHONE, "id": f"w{self.n}", "type": "interactive",
+                       "interactive": {"type": "list_reply", "list_reply": {"id": row, "title": text}}}  # fmt: skip
         else:
             message = {"from": PHONE, "id": f"w{self.n}", "type": "text", "text": {"body": text}}
         start = len(self.got)
@@ -102,6 +111,11 @@ class Phone:
         if body["type"] == "interactive":
             return body["interactive"]["body"]["text"]
         return f"({body['type']})"
+
+    def menu_rows(self) -> list[str]:
+        last = next(b for b in reversed(self.got) if b["type"] == "interactive")
+        assert last["interactive"]["type"] == "list", "the menu was sent with buttons, not a list"
+        return [r["id"] for r in last["interactive"]["action"]["sections"][0]["rows"]]
 
     def menu_buttons(self) -> list[str]:
         last = next(b for b in reversed(self.got) if b["type"] == "interactive")
@@ -127,7 +141,7 @@ def test_picking_a_programme_the_number_is_not_registered_for(check, tmp_path, m
     phone = Phone(tmp_path, monkeypatch)
     phone.say("hi")
     words = phone.say("2")
-    check("told where to register", words, [router.REGISTER[SAMPLE]])
+    check("told where to register", words, [SAMPLE_DESCRIPTION.register_line])
     check("the chatbot is not opened", phone.bot.seen, [])
     check("staff can see it", phone.store.route(PHONE)["menu_open"], 1)
     acts = [r["action"] for r in phone.store.db.execute("SELECT action FROM audit").fetchall()]
@@ -252,7 +266,7 @@ SCRIPT = ["hello", "Yes", "she has a cough", "2", "no", "menu", "1", "not sure",
 
 
 def test_with_one_chatbot_there_is_no_menu(check, tmp_path, monkeypatch):
-    phone = Phone(tmp_path, monkeypatch, bots={})
+    phone = Phone(tmp_path, monkeypatch, bots=[])
     said = [w for text in SCRIPT for w in phone.say(text)]
     check("the menu is never sent", menu_shown(said), False)
     check("every message went to the one chatbot", phone.store.route(PHONE)["bot"], "paediatrics")
@@ -265,7 +279,7 @@ def test_with_one_chatbot_a_family_gets_what_they_got_before_the_menu(check, tmp
     paediatric chatbot as before the shared menu existed: the family receives the same messages."""
     received = {}
     for way in ("router", "direct"):
-        phone = Phone(tmp_path / way, monkeypatch, bots={})  # its own send, set last
+        phone = Phone(tmp_path / way, monkeypatch, bots=[])  # its own send, set last
         for text in SCRIPT:
             if way == "router":
                 phone.say(text)
@@ -278,3 +292,78 @@ def test_with_one_chatbot_a_family_gets_what_they_got_before_the_menu(check, tmp
     check("the same messages, in the same order",
           [Phone._words(b) for b in received["router"]], [Phone._words(b) for b in received["direct"]])  # fmt: skip
     check("of the same kinds", [b["type"] for b in received["router"]], [b["type"] for b in received["direct"]])
+
+
+# ---- the menu from the chatbots' own descriptions -----------------------------------------------
+
+
+def test_the_menu_is_built_from_each_chatbots_description(check, tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    third = replace(SAMPLE_DESCRIPTION, programme="third", name="Third", menu_line="Third chatbot", button="Third")
+    fourth = replace(SAMPLE_DESCRIPTION, programme="fourth", name="Fourth", menu_line="Fourth chatbot", button="Fourth")
+    bots = [(SAMPLE_DESCRIPTION, FakeBot()), (third, FakeBot()), (fourth, FakeBot())]
+    phone = Phone(tmp_path, monkeypatch, bots=bots)
+    words = phone.say("hello")[0]
+    check(
+        "numbered in the order they are loaded, the paediatric chatbot first",
+        [line for line in words.splitlines() if line[:1].isdigit()],
+        ["1. Child's illness (2 months to 5 years)", "2. Sample chatbot", "3. Third chatbot", "4. Fourth chatbot"],
+    )
+    check(
+        "four chatbots: a list, one row each",
+        phone.menu_rows(),
+        ["menu:paediatrics", "menu:sample", "menu:third", "menu:fourth"],
+    )
+    menu = next(b for b in reversed(phone.got) if b["type"] == "interactive")["interactive"]
+    check(
+        "the list's button and a row's line",
+        (menu["action"]["button"], menu["action"]["sections"][0]["rows"][1]["description"]),
+        ("Choose", "Sample chatbot"),
+    )
+    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE, "third", "fourth"})
+    check("a number picks", phone.say("4"), ["sample: first question"])
+    check("the fourth chatbot opened", phone.store.route(PHONE)["bot"], "fourth")
+    phone.say("menu")
+    phone.say("Third", row="menu:third")
+    check("a row of the list picks", phone.store.route(PHONE)["bot"], "third")
+    phone.say("menu")
+    phone.say("third")
+    check("its own pick word too (its button)", phone.store.route(PHONE)["bot"], "third")
+    phone.say("menu")
+    phone.say("۲")
+    check("a number in Urdu digits", phone.store.route(PHONE)["bot"], SAMPLE)
+
+
+def _many(n):
+    from dataclasses import replace
+
+    return [
+        (
+            replace(SAMPLE_DESCRIPTION, programme=f"bot{i}", name=f"Bot {i}", menu_line=f"Bot {i}", button=f"Bot {i}"),
+            FakeBot(),
+        )
+        for i in range(2, n + 1)
+    ]
+
+
+def test_three_chatbots_are_buttons(check, tmp_path, monkeypatch):
+    phone = Phone(tmp_path, monkeypatch, bots=_many(3))
+    phone.say("hello")
+    check("three buttons", phone.menu_buttons(), ["menu:paediatrics", "menu:bot2", "menu:bot3"])
+
+
+def test_ten_chatbots_are_a_list_of_ten(check, tmp_path, monkeypatch):
+    phone = Phone(tmp_path, monkeypatch, bots=_many(10))
+    phone.say("hello")
+    check("every one a row", phone.menu_rows(), ["menu:paediatrics", *(f"menu:bot{i}" for i in range(2, 11))])
+
+
+def test_over_ten_the_rest_are_picked_by_number(check, tmp_path, monkeypatch):
+    phone = Phone(tmp_path, monkeypatch, bots=_many(11))
+    words = phone.say("hello")[0]
+    check("the list has WhatsApp's ten rows", len(phone.menu_rows()), 10)
+    check("the eleventh is in the message, numbered", "11. Bot 11" in words, True)
+    phone.store.set_programmes(PHONE, {"paediatrics", "bot11"})
+    phone.say("11")
+    check("and its number picks it", phone.store.route(PHONE)["bot"], "bot11")

@@ -22,7 +22,7 @@ os.environ.setdefault("FRONTEND_DIST", str(ROOT / "frontend" / "dist"))
 
 import uvicorn
 
-from shalamar import accounts, web
+from shalamar import accounts, programmes, web
 from test_families import ensure as add_test_families
 
 # Every fixture account's password; Playwright passes its own (frontend/e2e/accounts.ts).
@@ -50,7 +50,9 @@ def start_cases(conv) -> None:
 def seed(store) -> None:
     terminal = {"id": "", "username": "e2e", "name": "e2e"}
     for username, name, chosen, job_title in ACCOUNTS:
-        out = accounts.create(store, terminal, username, name, chosen, PASSWORD, job_title=job_title)
+        out = accounts.create(
+            store, terminal, username, name, chosen, PASSWORD, job_title=job_title, works_in=list(programmes.known())
+        )
         if not out.get("ok"):
             raise SystemExit(f"Could not create the account: {out}")
 
