@@ -18,7 +18,6 @@ from shalamar import admin
 EVENTS: dict[str, tuple] = {
     "case_viewed": ("Opened a case", "staff"),
     "diabetes_case_viewed": ("Opened a diabetes case", "staff"),
-    "fhir_export": ("Exported a check (FHIR)", "staff"),
     "staff_stopped": ("Chatbot stopped by staff", "staff"),
     "staff_message": ("Staff message sent", "staff"),
     "staff_resumed": ("Chatbot resumed by staff", "staff"),
@@ -202,7 +201,6 @@ DEFAULT_DETAIL = {
     "case_viewed": "opened {child}'s case: conversation, result and reasons",
     "diabetes_case_viewed": "opened a diabetes case: the patient's full name, conversation and tier",
     "patient_code_accepted": "code accepted on WhatsApp: the diabetes patient can use the chatbot",
-    "fhir_export": "exported {child}'s check as a FHIR file",
     "started_assessment": "new check started on WhatsApp",
     "checkin_sent": "check-in questions sent on WhatsApp",
     "checkin_staff_call": "over 24 hours since the family last wrote: phone them",

@@ -31,7 +31,6 @@ from shalamar import (
     accounts,
     api_v2,
     error_pages,
-    fhir_api,
     health,
     integration_api,
     logs,
@@ -135,9 +134,6 @@ def create_app(
     # The one address Shalamar's own system calls, with its own key rather than a staff
     # session (src/shalamar/integration_api.py).
     integration_api.install(app)
-    # The FHIR endpoint Shalamar's system reads records from, with its own OAuth2 token in
-    # front of it (src/shalamar/fhir_api.py). Shares the integration API's rate limit.
-    fhir_api.install(app)
     app.state.frontend_dist = frontend_dist
     app.include_router(router)  # after the API: its last route answers every other address
     return app

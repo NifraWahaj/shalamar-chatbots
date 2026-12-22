@@ -23,7 +23,7 @@ Developed at LUMS with Shalamar Hospital.
 | Part | What it does |
 |---|---|
 | WhatsApp service (`shalamar.whatsapp`, port 8001) | Receives families' messages from Meta and replies |
-| Staff portal (`shalamar.web`, port 8000) | Cases, alerts, patient registry, medicine reminders, staff accounts, FHIR export |
+| Staff portal (`shalamar.web`, port 8000) | Cases, alerts, patient registry, medicine reminders, staff accounts |
 | Maintenance | Daily backup and the audit log seal, once a day |
 | Database | SQLite, one file on the `/data` volume |
 | Rules | `knowledge/imci_rules.yaml` (the booklet as rules), `knowledge/urdu.yaml` (agreed Urdu) |
@@ -42,7 +42,7 @@ docker compose exec web python tools/staff.py add <username> "Full Name" admin
 
 Documents:
 
-- [docs/installation-guide.md](docs/installation-guide.md): the server, settings, WhatsApp, running, backups, updates, connecting Shalamar's systems (FHIR, codes API)
+- [docs/installation-guide.md](docs/installation-guide.md): the server, settings, WhatsApp, running, backups, updates, connecting Shalamar's systems (codes API)
 - [docs/user-manual.md](docs/user-manual.md): for staff: what the chatbot decides, registering families, working with cases, administration, data and privacy
 - [docs/code-guide.md](docs/code-guide.md): for developers: how the code is organised, how a message becomes a result, data, APIs, tests, making changes
 

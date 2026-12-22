@@ -135,11 +135,8 @@ describe('Triage Cases', () => {
     expect(posted).toContain('stop');
   });
 
-  it('offers FHIR export to administrators, and no stop button to a viewer', async () => {
+  it('shows no stop button to a viewer', async () => {
     serve();
-    const { unmount } = renderApp('/admin?id=k1');
-    expect(await screen.findByRole('button', { name: 'Export FHIR' })).toBeInTheDocument();
-    unmount();
     server.use(
       http.get('/api/v2/auth/me', () =>
         HttpResponse.json({
@@ -150,7 +147,6 @@ describe('Triage Cases', () => {
     renderApp('/admin?id=k1');
     expect(await screen.findByText('Breathing fast')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Stop chatbot' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Export FHIR' })).not.toBeInTheDocument();
   });
 
   it('switches to the path, and keeps the tab in the address', async () => {

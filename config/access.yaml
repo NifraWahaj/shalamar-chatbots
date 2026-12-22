@@ -39,7 +39,7 @@ roles:
     grants: [send_announcements, view_training]
   system_admin:
     title: System administrator
-    description: System configuration and user accounts. No access to clinical records, except exporting a case (FHIR) for someone who can also open cases.
+    description: System configuration and user accounts. No access to clinical records.
     grants:
       - manage_staff
       - manage_access
@@ -49,7 +49,6 @@ roles:
       - read_audit
       - export_audit
       - remove_family
-      - export_fhir
       - view_training
 
 departments:

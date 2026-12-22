@@ -155,31 +155,6 @@ export const useStopMedicine = (id: string) =>
     call(api.POST('/api/v2/medicine/{course_id}/stop', { params: { path: { course_id: courseId } } })),
   );
 
-/** The file a check downloads as: triage-<the day of the check>-<its id>.json. No name in it. */
-export function fhirFileName(id: string, startedAt: string): string {
-  const d = new Date(startedAt);
-  const day = [d.getFullYear(), d.getMonth() + 1, d.getDate()]
-    .map((n) => String(n).padStart(2, '0'))
-    .join('-');
-  return `triage-${day}-${id}.json`;
-}
-
-/** The check as a FHIR file, downloaded (administrators; the server records it). */
-export async function downloadFhir(id: string, startedAt: string): Promise<void> {
-  const bundle = await call(api.GET('/api/v2/cases/{case_id}/fhir', path(id)));
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/fhir+json' }),
-  );
-  const link = Object.assign(document.createElement('a'), {
-    href: url,
-    download: fhirFileName(id, startedAt),
-  });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
 export const useSaveStudy = (id: string) =>
   useCaseMutation(id, (body: DoctorFindingsIn) =>
     call(api.POST('/api/v2/cases/{case_id}/study', { ...path(id), body })),

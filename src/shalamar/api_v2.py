@@ -40,7 +40,6 @@ from shalamar import (
     assign,
     audit_log,
     auth,
-    fhir,
     health,
     medicine,
     movecase,
@@ -134,7 +133,6 @@ Prescriber = Annotated[dict, Depends(needs("prescribe_medicine"))]
 StaffManager = Annotated[dict, Depends(needs("manage_staff"))]
 Pauser = Annotated[dict, Depends(needs("pause_chatbot"))]
 FamilyRemover = Annotated[dict, Depends(needs("remove_family"))]
-FhirExporter = Annotated[dict, Depends(needs("export_fhir"))]
 AuditReader = Annotated[dict, Depends(needs("read_audit"))]
 AuditExporter = Annotated[dict, Depends(needs("export_audit"))]
 AccessManager = Annotated[dict, Depends(needs("manage_access"))]
@@ -641,26 +639,6 @@ def case_viewed(user: CaseReader, case_id: Case, store: Store):
     (Reading the case records it too; this stays for pages that open a case without reading it.)"""
     _record_view(store, user, case_id)
     return {"ok": True}
-
-
-@router.get(
-    "/cases/{case_id}/fhir",
-    tags=["cases"],
-    response_model=dict[str, Any],
-    responses={
-        **SIGNED_IN,
-        **NO_CASE,
-        200: {"content": {"application/fhir+json": {}}, "description": "A FHIR R4 Bundle (type collection)."},
-    },
-)
-def case_fhir(user: FhirExporter, case_id: Case, store: Store, engine: Engine):
-    """The check as a FHIR R4 Bundle, for an EMR or the Sehat app. Administrators only, and
-    recorded: a FHIR file of a child's record can be copied anywhere."""
-    bundle = fhir.bundle(engine, store, case_id)
-    if bundle is None:
-        raise Problem(404, "No such case.")
-    store.audit("fhir_export", child_id=_child_of(store, case_id), detail=case_id, actor=user["username"])
-    return JSONResponse(bundle, media_type="application/fhir+json", headers={"Cache-Control": "no-store"})
 
 
 # ---- diabetes cases (src/shalamar/programmes.py) -------------------------------------------------

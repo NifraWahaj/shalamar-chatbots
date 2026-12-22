@@ -67,7 +67,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 | `registration.py`, `child_codes.py`, `access.py` | Registering families, codes, who may use the chatbot |
 | `admin.py`, `assign.py`, `movecase.py`, `study.py`, `study_export.py` | Case views, ownership, moving a check, doctor's triage, de-identified case data |
 | `checkins.py`, `medicine.py`, `announcements.py` | Follow-up and messages to families |
-| `fhir.py`, `fhir_api.py`, `integration_api.py`, `api_key.py` | FHIR export/API and the codes API for Shalamar's systems |
+| `integration_api.py`, `api_key.py` | The codes API for Shalamar's systems |
 | `audit_log.py`, `store/audit.py` | Tamper-evident audit trail |
 | `health.py`, `restore.py`, `logs.py`, `settings.py`, `migrate.py`, `clock.py` | Health, backups, logging, settings, migrations, time |
 
@@ -84,7 +84,6 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 | Prefix | Used by | Notes |
 |---|---|---|
 | `/api/v2` | Staff portal | Session cookie; permission per endpoint; contract in `frontend/openapi.json` |
-| `/fhir` | Shalamar's systems | FHIR R4, read-only, OAuth2 client credentials |
 | `/api/integration/v1` | Shalamar's systems | Issue a child's code by MR number (API key) |
 | `/` on the WhatsApp service | Meta | Webhook (signed) |
 
@@ -112,7 +111,7 @@ uv run pytest tests/test_safety.py -q
 | `tests/test_rules.py`, `tests/data/vignettes.yaml` | Every rule at its cut-offs |
 | `tests/test_snapshot.py` | Results for ~1,700 generated children; any change shows for review |
 | `tests/test_family_messages.py` | Every message families can receive |
-| `tests/features/` | One file per feature (consent, codes, check-ins, staff pages, FHIR…) |
+| `tests/features/` | One file per feature (consent, codes, check-ins, staff pages…) |
 
 ## 9. Making changes
 

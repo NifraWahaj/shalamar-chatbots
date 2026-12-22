@@ -20,7 +20,6 @@ const none: Caps = {
   pause_chatbot: false,
   manage_access: false,
   see_system_details: false,
-  export_fhir: false,
   remove_family: false,
   send_announcements: false,
   view_training: true, // every role may open Help (config/access.yaml)
@@ -33,7 +32,6 @@ const DOCTOR_CAPS: Partial<Caps> = {
   take_cases: true,
   review_cases: true,
   prescribe_medicine: true,
-  export_fhir: true,
 };
 const ADMIN_CAPS: Partial<Caps> = {
   manage_staff: true,

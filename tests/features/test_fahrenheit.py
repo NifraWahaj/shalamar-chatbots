@@ -7,7 +7,7 @@ The temperature is asked, kept and shown in degrees Fahrenheit. A reading typed 
 
 from helpers import e
 
-from shalamar import decision_trace, fhir
+from shalamar import decision_trace
 from shalamar.conversation import _OutOfRange, parse_answer
 
 SPEC = e.signs["temperature_f"]
@@ -25,7 +25,6 @@ def test_fahrenheit(check):
     check("an impossible reading is refused", parse_answer(SPEC, "120"), (_OutOfRange(120.0), False))
     check("no thermometer is not measured", parse_answer(SPEC, "no"), (None, True))
     check("staff see the unit", decision_trace._answer_word(SPEC, 100.8), "100.8 °F")
-    check("FHIR uses the UCUM code for °F", fhir.LOINC["temperature_f"][2], "[degF]")
 
 
 def test_temperature_is_asked_after_fever(check, tmp_path):

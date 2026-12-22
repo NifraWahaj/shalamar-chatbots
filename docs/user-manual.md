@@ -127,7 +127,6 @@ listed as not sent.
 | Chatbot availability | Pause the chatbot for everyone (e.g. maintenance); families are told, emergencies still answered |
 | Audit Log | Who did what and when; **Export** → Audit log (CSV), or Case data, de-identified (CSV) |
 | Patient Registry → a family → Remove family | Delete a family's records on request (a backup is taken first) |
-| Case → Export FHIR | One check as a FHIR file for Shalamar's systems (administrators who can also open cases) |
 
 **Case data, de-identified** downloads one row per check: a study code instead of the child,
 age, language, whether finished and how long, the chatbot's result, the doctor's triage and
@@ -139,7 +138,6 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
   birth and MR number, every check, message, check-in and medicine reminder, doctors' triage,
   staff accounts, and the Audit Log.
 - Not kept: photos or files from families, location, payment details.
-- Leaves the server only as: WhatsApp messages (through Meta), a FHIR export or the codes API
-  to Shalamar's own systems, and the
-  de-identified case data.
+- Leaves the server only as: WhatsApp messages (through Meta), the codes API to Shalamar's own
+  systems, and the de-identified case data.
 - Every case opened and every action is in the Audit Log.

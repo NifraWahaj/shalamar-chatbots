@@ -454,27 +454,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/cases/{case_id}/fhir": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Case Fhir
-         * @description The check as a FHIR R4 Bundle, for an EMR or the Sehat app. Administrators only, and
-         *     recorded: a FHIR file of a child's record can be copied anywhere.
-         */
-        get: operations["case_fhir_api_v2_cases__case_id__fhir_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v2/cases/{case_id}/medicine": {
         parameters: {
             query?: never;
@@ -1589,8 +1568,6 @@ export interface components {
             act_on_cases: boolean;
             /** Export Audit */
             export_audit: boolean;
-            /** Export Fhir */
-            export_fhir: boolean;
             /** Manage Access */
             manage_access: boolean;
             /** Manage Staff */
@@ -4779,76 +4756,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    case_fhir_api_v2_cases__case_id__fhir_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A FHIR R4 Bundle (type collection). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/fhir+json": unknown;
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
                 };
             };
             /** @description Unauthorized */

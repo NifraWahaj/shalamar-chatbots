@@ -239,23 +239,6 @@ Returns `{"child": ..., "code": "409132", "hours": 24, "qr_url": "https://wa.me/
 issues a new code. `401` bad key; `404` unknown MR number or no registered number; `409` child
 already using the chatbot; `429` over 60 requests a minute.
 
-**Triage records (FHIR R4, read-only):**
-
-```bash
-# exchange the key for a 15-minute token
-curl -s -X POST https://STAFF_DOMAIN/fhir/token -H "X-API-Key: <key>" \
-  -d grant_type=client_credentials -d "scope=system/Encounter.rs system/Patient.rs"
-# read
-curl -s https://STAFF_DOMAIN/fhir/Encounter/<id> -H "Authorization: Bearer <token>"
-curl -s "https://STAFF_DOMAIN/fhir/Encounter?patient=<child id>" -H "Authorization: Bearer <token>"
-```
-
-Discovery: `/fhir/metadata`, `/fhir/.well-known/smart-configuration`. An Encounter read returns
-the whole Bundle (Patient, RelatedPerson, Encounter, Observations, provisional Conditions,
-MedicationRequest, DocumentReference, Provenance). Authentication is OAuth2 client credentials
-with a pre-shared key (not SMART `private_key_jwt`). 60 requests a minute per key; every read is
-in the Audit Log.
-
 ## 11. Security
 
 - HTTPS on both addresses; the services' own ports are not reachable from outside.

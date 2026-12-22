@@ -948,10 +948,6 @@
             "title": "Export Audit",
             "type": "boolean"
           },
-          "export_fhir": {
-            "title": "Export Fhir",
-            "type": "boolean"
-          },
           "manage_access": {
             "title": "Manage Access",
             "type": "boolean"
@@ -1033,7 +1029,6 @@
           "pause_chatbot",
           "manage_access",
           "see_system_details",
-          "export_fhir",
           "remove_family",
           "send_announcements",
           "view_training"
@@ -7154,92 +7149,6 @@
           }
         },
         "summary": "Doctor Message",
-        "tags": [
-          "cases"
-        ]
-      }
-    },
-    "/api/v2/cases/{case_id}/fhir": {
-      "get": {
-        "description": "The check as a FHIR R4 Bundle, for an EMR or the Sehat app. Administrators only, and\nrecorded: a FHIR file of a child's record can be copied anywhere.",
-        "operationId": "case_fhir_api_v2_cases__case_id__fhir_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "title": "Case Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/fhir+json": {},
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Case Fhir Api V2 Cases  Case Id  Fhir Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "A FHIR R4 Bundle (type collection)."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Case Fhir",
         "tags": [
           "cases"
         ]

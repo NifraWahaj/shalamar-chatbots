@@ -391,21 +391,6 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         ),
         (403, 403),
     )
-    check(
-        "only administrators export FHIR: not viewers, not doctors",
-        (vic.get(V2 + f"/cases/{case_id}/fhir").status_code, sam.get(V2 + f"/cases/{case_id}/fhir").status_code),
-        (403, 403),
-    )
-    res = ada.get(V2 + f"/cases/{case_id}/fhir")
-    check(
-        "as a FHIR Bundle, and recorded",
-        (
-            res.headers.get("content-type"),
-            res.json()["resourceType"],
-            store.db.execute("SELECT COUNT(*) FROM audit WHERE action='fhir_export'").fetchone()[0] >= 1,
-        ),
-        ("application/fhir+json", "Bundle", True),
-    )
     msgs = vic.get(V2 + "/staff-messages").json()
     res = sam.post(V2 + f"/cases/{case_id}/stop", json={"message": msgs[0]["id"]})
     check(

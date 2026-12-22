@@ -114,7 +114,6 @@ class Capabilities(Model):
     pause_chatbot: bool
     manage_access: bool
     see_system_details: bool
-    export_fhir: bool
     remove_family: bool
     send_announcements: bool
     view_training: bool

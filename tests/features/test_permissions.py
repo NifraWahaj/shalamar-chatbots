@@ -136,3 +136,22 @@ def test_a_new_role_needs_no_code(check, tmp_path):
         (pol.roles["nurse"].title, sorted(pol.permissions(["nurse"]))),
         ("Nurse", ["view_cases"]),
     )
+
+
+def test_a_saved_set_with_a_removed_permission_still_loads(check, tmp_path):
+    """The FHIR export was removed (export_fhir): a set an administrator saved before then still
+    loads, without it, rather than stopping the staff pages."""
+    import json
+
+    from shalamar.store import SQLiteStore
+
+    store = SQLiteStore(tmp_path / "p.db")
+    saved = permissions.load().model_dump()
+    saved["roles"]["system_admin"]["grants"].append("export_fhir")
+    store.save_access_policy(json.dumps(saved), by="ada")
+    permissions.bind(store)
+    try:
+        grants = permissions.policy().roles["system_admin"].grants
+    finally:
+        permissions.unbind()
+    check("loads, without the removed permission", ("export_fhir" in grants, "manage_staff" in grants), (False, True))

@@ -1,4 +1,3 @@
-import { DownloadIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -9,7 +8,7 @@ import { useCurrentUser } from '@/features/auth/current-user';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-import { downloadFhir, useCheckinNow, type CaseDetail, type CaseSummary } from './api';
+import { useCheckinNow, type CaseDetail, type CaseSummary } from './api';
 import { AssignmentBar } from './AssignmentBar';
 import { ConversationPane } from './ConversationPane';
 import { MedicineBar } from './MedicineBar';
@@ -110,20 +109,6 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
               onClick={() => checkinNow.mutate(undefined, { onError: (e) => toast.error(e.message) })}
             >
               {checkinNow.isSuccess ? 'Sending…' : 'Check in now'}
-            </Button>
-          )}
-          {me.capabilities.export_fhir && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="text-muted-foreground h-7 px-2 text-xs"
-              title="Download as a FHIR record"
-              onClick={() =>
-                downloadFhir(c.id, c.started_at).catch((e: unknown) => toast.error((e as Error).message))
-              }
-            >
-              <DownloadIcon className="size-3.5" />
-              Export FHIR
             </Button>
           )}
           {!c.stopped_at && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
