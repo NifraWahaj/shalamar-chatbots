@@ -3,6 +3,11 @@
 #
 # Each chatbot's tests run as their own job (the `bot` matrix below). A new chatbot adds one
 # entry there, with the command that runs its tests.
+#
+# A change to documentation only (docs/, or a .md file outside src, tests, knowledge and bots)
+# runs none of the checks, to save Actions minutes: the `changes` job decides, and the others
+# are skipped. A job skipped by its `if:` reports Success, so a required check does not block
+# a pull request. Anything else, or anything it cannot tell, runs everything.
 name: check
 
 on:
@@ -11,9 +16,55 @@ on:
   pull_request:
     branches: [main, integration]
 
+# A newer push to integration cancels the run of the one before it, if it is still going. Every
+# other run (main, pull requests) has a group of its own, so nothing else is cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/integration' && 'integration' || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  changes:
+    name: Code changed?
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none # the history of names only, not every file's contents
+
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [[ "$EVENT" == pull_request ]]; then range="$BASE...$HEAD"; else range="$BEFORE..$AFTER"; fi
+          files=""
+          if [[ "$EVENT" == pull_request || ! "$BEFORE" =~ ^0*$ ]]; then
+            files=$(git diff --no-renames --name-only "$range" 2>/dev/null) || files=""
+          fi
+          code=true
+          if [[ -n "$files" ]]; then
+            code=false
+            while IFS= read -r f; do
+              case "$f" in
+                src/* | tests/* | knowledge/* | bots/*) code=true ;;
+                docs/* | *.md) ;;
+                *) code=true ;;
+              esac
+            done <<< "$files"
+          fi
+          printf '%s\n' "$files"
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   python-checks:
     name: Python (lint, types, API contract)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,8 +94,13 @@ jobs:
       - name: API contract is up to date
         run: uv run --frozen tools/export_openapi.py --check
 
+  # Skipped step by step, not as a job: a matrix job skipped by a job-level `if:` is reported
+  # under its unexpanded name, so the required "Tests (paediatrics)" would stay pending. The job
+  # still starts, but does nothing.
   bot-tests:
     name: Tests (${{ matrix.bot.name }})
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -53,22 +109,34 @@ jobs:
           # The platform and the paediatric chatbot, with the coverage floor (pyproject.toml).
           - name: paediatrics
             run: uv run --frozen pytest tests --cov --cov-report=term
+    env:
+      CODE: ${{ needs.changes.outputs.code != 'false' }}
     steps:
-      - uses: actions/checkout@v4
+      - if: env.CODE == 'true'
+        uses: actions/checkout@v4
 
-      - uses: astral-sh/setup-uv@v5
+      - if: env.CODE == 'true'
+        uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
           version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
 
       - name: Install locked packages
+        if: env.CODE == 'true'
         run: uv sync --frozen
 
       - name: Tests
+        if: env.CODE == 'true'
         run: ${{ matrix.bot.run }}
+
+      - name: Documentation only, nothing to test
+        if: env.CODE != 'true'
+        run: echo "Only documentation changed."
 
   frontend:
     name: Staff pages (lint, types, tests)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -98,6 +166,8 @@ jobs:
 
   browser:
     name: Browser tests (staff pages in a real browser)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
