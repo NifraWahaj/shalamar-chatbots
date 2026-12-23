@@ -1,16 +1,8 @@
-"""Shared set-up for the test suite (pytest).
+"""Shared set-up for the platform's tests (pytest), with no chatbot listed: each chatbot's tests are
+with it (the paediatric chatbot's: bots/paediatrics/tests, run on their own).
 
-    uv run pytest                      everything below, in about 20 seconds
-    uv run pytest tests/test_rules.py  one layer
-
-Layers, in the summary printed at the end:
-    Clinical cases   tests/test_clinical_cases.py   sick children played through the chatbot
-    Rule cases       tests/test_rules.py            every rule at its booklet cut-offs
-    Rulebook checks  tests/test_rulebook.py         the rulebook is complete and consistent
-    Family messages  tests/test_family_messages.py  what families read stays safe and within limits
-    Safety           tests/test_safety.py           behaviours that must never break
-    Features         tests/features/                each feature played through (counted by its checks)
-    Snapshot         tests/test_snapshot.py         no rule outcome changed by accident
+    uv run pytest                      the platform's tests
+    uv run pytest bots/paediatrics/tests   the paediatric chatbot's, played through the platform
 """
 
 import os
@@ -22,21 +14,24 @@ import pytest
 
 # Before anything opens the store: a database of the suite's own, never data/triage.db.
 os.environ.setdefault("TRIAGE_DB", str(Path(tempfile.mkdtemp()) / "suite.db"))
+# The platform's own tests run with no chatbot listed: it names none (each chatbot's tests are
+# with it, bots/<programme>/tests).
+os.environ["CHATBOTS"] = ""
 
-from shalamar.store import SQLiteStore
+from shalamar.store import PlatformStore
 
 
 @pytest.fixture(autouse=True)
 def close_stores(monkeypatch):
     """Every store a test opens is closed when the test ends, so no connection outlives it."""
-    opened: list[SQLiteStore] = []
-    init = SQLiteStore.__init__
+    opened: list[PlatformStore] = []
+    init = PlatformStore.__init__
 
     def recording_init(self, *args, **kwargs):
         init(self, *args, **kwargs)
         opened.append(self)
 
-    monkeypatch.setattr(SQLiteStore, "__init__", recording_init)
+    monkeypatch.setattr(PlatformStore, "__init__", recording_init)
     yield
     for store in opened:
         store.close()

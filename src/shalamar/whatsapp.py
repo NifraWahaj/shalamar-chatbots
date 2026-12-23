@@ -3,13 +3,13 @@ WhatsApp adapter: Meta Cloud API <-> the conversation engine.
 
     uv run python -m shalamar.whatsapp          # listens on 127.0.0.1:8001
 
-`create_app(conv)` builds the webhook for one conversation (and its database), as
-`shalamar.web.create_app` does for the staff pages: nothing is opened when this module is
-imported, so tests and tools build their own.
+`create_app(router)` builds the webhook for the router in front of the chatbots (and its database),
+as `shalamar.web.create_app` does for the staff pages: nothing is opened when this module is
+imported, so tests and tools build their own (`make_router`).
 
 This is the second adapter, and it exists to be thin. It receives Meta's
 webhooks, pulls (phone number, text) out of them, calls the same
-conv.handle() the web UI calls, and posts the replies back. It contains no
+router (src/shalamar/router.py), which hands it to the right chatbot, and posts the replies back. It contains no
 clinical logic and no conversation logic - if it did, the refactor that
 separated those out would have been pointless.
 
@@ -43,29 +43,33 @@ import hashlib
 import hmac
 import json
 import logging
-import re
 import threading
 import time
 import urllib.error
 import urllib.request
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, BackgroundTasks, FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import PlainTextResponse
 
 from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anything below
 
 # isort: split
-from shalamar import access as acc
-from shalamar import health, logs, settings, urdu
-from shalamar.conversation import Conversation, state_token
-from shalamar.engine import Engine
+
+from shalamar import health, logs, plug, settings, urdu, voice
+from shalamar.items import split_tap
 from shalamar.logs import masked
-from shalamar.media import media_path
 from shalamar.paths import ROOT
-from shalamar.store import SQLiteStore
+from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes, tap_of
+from shalamar.store import PlatformStore
+
+if TYPE_CHECKING:
+    from shalamar.router import Router
 
 log = logging.getLogger("shalamar.whatsapp")  # not __name__: run as -m it is "__main__"
 
@@ -88,11 +92,6 @@ VERBOSE = settings.get().whatsapp_verbose
 LIVE = bool(TOKEN and PHONE_NUMBER_ID)
 
 REQUIRE_ENROLMENT = settings.get().require_enrolment
-
-
-def make_conversation(db: Path | None = None) -> Conversation:
-    """The conversation the webhook answers with, on the database at `db` (TRIAGE_DB by default)."""
-    return Conversation(Engine(), SQLiteStore(db) if db else SQLiteStore(), REQUIRE_ENROLMENT)
 
 
 # ----------------------------------------------------------------------
@@ -129,33 +128,8 @@ def messages_in(payload: dict) -> list[dict]:
     return out
 
 
-# What a state token looks like: conversation.state_token gives eight hexadecimal characters.
-# Matched strictly, so an option whose own id happens to hold a full stop is never mistaken for
-# a tokenised one and cut in half.
-_TOKEN = re.compile(r"^[0-9a-f]{8}$")
-
-
-def _split_tap(raw: str) -> tuple[str | None, str]:
-    """ "<token>.<answer>" -> (token, answer); anything else -> (None, the id as sent)."""
-    token, sep, answer = raw.partition(".")
-    if sep and _TOKEN.match(token):
-        return token, answer
-    return None, raw
-
-
-def tap_token(message: dict) -> str | None:
-    """The state this button was sent for, or None if it carries none.
-
-    Every button we send is named "<token>.<answer>" (see `as_messages`). A tap whose token no
-    longer matches the family's state is an answer to a question that is already finished, and
-    is not taken. None means a button from before tokens were added: those are still
-    accepted, because the alternative is refusing a parent mid-check over our own change.
-    """
-    if message.get("type") != "interactive":
-        return None
-    block = message.get("interactive", {})
-    reply = block.get("button_reply") or block.get("list_reply") or {}
-    return _split_tap(reply.get("id") or "")[0]
+# The state a tapped button was sent for (src/shalamar/items.py), or None.
+tap_token = tap_of
 
 
 def text_of(message: dict) -> str | None:
@@ -169,7 +143,7 @@ def text_of(message: dict) -> str | None:
         # Option ids are the 1-based position, matching what the web UI
         # sends, so the conversation layer needs no special case. The state
         # token in front of it is ours, not the parent's answer.
-        token, answer = _split_tap(reply.get("id") or "")
+        token, answer = split_tap(reply.get("id") or "")
         if token:
             return answer
         return answer or reply.get("title")
@@ -178,23 +152,6 @@ def text_of(message: dict) -> str | None:
     return None
 
 
-UNSUPPORTED_ASK = (
-    "I can only read written messages at the moment - I cannot open photos, "
-    "voice notes or documents. Please type what is worrying you about your child."
-)
-# Said under it the first time only in a check (Conversation.unreadable).
-UNSUPPORTED_URGENT = "If your child is very unwell, take them to Shalamar emergency now or call 1122."
-UNSUPPORTED = f"{UNSUPPORTED_ASK}\n\n{UNSUPPORTED_URGENT}"
-# How each kind the chatbot cannot open shows in the conversation staff see.
-UNREAD = {
-    "audio": "sent a voice note",
-    "image": "sent a photo",
-    "video": "sent a video",
-    "document": "sent a document",
-    "sticker": "sent a sticker",
-    "location": "sent a location",
-    "contacts": "sent a contact",
-}
 # Not messages from the parent: an emoji on one of the chatbot's messages, the chat being
 # opened for the first time, a number change. Answering them would be noise.
 IGNORED = {"reaction", "request_welcome", "system"}
@@ -204,7 +161,6 @@ IGNORED = {"reaction", "request_welcome", "system"}
 # Outgoing
 # ----------------------------------------------------------------------
 
-MEDIA_DIR = ROOT / "media"
 _MEDIA_IDS: dict[str, str] = {}
 _MEDIA_TYPES = {
     ".png": "image/png",
@@ -216,29 +172,34 @@ _MEDIA_TYPES = {
     ".mp4": "video/mp4",
     # A question read aloud, for a parent who cannot read (media/README.md). WhatsApp
     # shows OGG/Opus as a voice note, with a waveform; any other sound file arrives as an
-    # attachment. The voice notes in media/audio/ are made so.
+    # attachment. The recordings (languages/<code>/audio/) are made so.
     ".ogg": "audio/ogg",
 }
-# Which kind of WhatsApp message carries each aid.
-_AID_KIND = {".mp4": "video", ".ogg": "audio"}
 
 
-def media_id(name: str) -> str | None:
-    """Meta's id for one visual aid, uploading it the first time.
+def upload_file(path: Path) -> str | None:
+    """Meta's id for a picture, clip or voice note a chatbot sends, uploading it the first time.
 
-    Meta will not send an image by local path, and a link would have to be
-    publicly reachable - which would put clinical illustrations on an open
-    URL for anyone to hotlink. Uploading instead keeps them inside the
-    WhatsApp account. Ids are cached for the life of the process: they last
-    30 days at Meta's end, and a restart re-uploading is cheap.
+    Meta will not send a file by local path, and a link would have to be publicly reachable -
+    which would put clinical illustrations on an open URL for anyone to hotlink. Uploading instead
+    keeps them inside the WhatsApp account. Ids are kept for the life of the process: they last 30
+    days at Meta's end, and a restart uploading again is cheap.
 
-    Returns None if the file is missing or the upload fails, and the caller
-    sends the question without a picture. A visual aid is an aid; losing it
-    must never cost a parent the question.
-    """
+    None if the file is neither inside the project nor a joined voice note (voice.notes_dir, beside
+    the database, which may be kept elsewhere), is missing, or the upload fails: the message then
+    goes without it (src/shalamar/items.py). Losing an aid must never cost a parent the words."""
+    where = path.resolve()
+    if not (
+        where.is_relative_to(ROOT.resolve())
+        or where.is_relative_to(voice.notes_dir(settings.get().triage_db).resolve())
+    ):
+        return None
+    return _upload(path, str(path))
+
+
+def _upload(path: Path, name: str) -> str | None:
     if name in _MEDIA_IDS:
         return _MEDIA_IDS[name]
-    path = media_path(name, MEDIA_DIR)
     kind = _MEDIA_TYPES.get(path.suffix.lower())
     if not kind or not path.is_file() or not LIVE:
         return None
@@ -296,12 +257,14 @@ def _open(request: urllib.request.Request, timeout: float) -> bytes:
     raise AssertionError("unreachable")  # pragma: no cover - the loop returns or raises
 
 
-def send(to: str, body: dict, store: SQLiteStore | None = None) -> bool:
+def send(to: str, body: dict, store: PlatformStore | None = None) -> bool:
     """POST one message to Meta. Prints instead when unconfigured. A message Meta does not
     accept is recorded in `store`, for System status and an alert. Its words are in Urdu for a
     family who chose Urdu. True if it went (or was only printed), False if it did not."""
     if store is not None:
         body = urdu.message(body, urdu.language_of(store, to))
+    # Also English-and-Urdu messages sent before a language is chosen, and the menu.
+    body = urdu.message_numbers(body)
     payload = {"messaging_product": "whatsapp", "to": to, **body}
 
     if VERBOSE and LIVE:
@@ -339,14 +302,16 @@ def send(to: str, body: dict, store: SQLiteStore | None = None) -> bool:
     return False
 
 
-def _record_failure(store: SQLiteStore | None, to: str, why: str) -> None:
+def _record_failure(store: PlatformStore | None, to: str, why: str) -> None:
     """A message the family never got. Shown under System status (health.py),
     so an administrator sees it and the family can be phoned."""
     if store is None:
         return
     try:
         store.audit("send_failed", channel=CHANNEL, sender_id=to, detail=why)
-        store.add_alert(
+        alert_programmes(
+            store,
+            sorted(store.programmes(to)),
             "send_failed",
             "A WhatsApp message could not be delivered",
             level="bad",
@@ -370,242 +335,6 @@ def _show(arrow: str, who: str, body: dict) -> None:
         lines += [f"  [{o.get('reply', o).get('id')}] {o.get('reply', o).get('title')}" for o in options]
     text = "\n".join(line for i, line in enumerate(lines) if line.strip() or i == 0)
     log.info(f"{arrow} {masked(who)}: {text}")
-
-
-def _aid(out: list, reply) -> None:
-    """Queue what goes with a question, if it has it and it uploaded: a picture or a video clip
-    (`image`), and the line read aloud (`audio`, an .ogg, which WhatsApp shows as a voice note).
-
-    Both can be present, and both come before the words: a parent sees the picture, hears the
-    question, and reads it. Either failing to upload costs them nothing - the question still
-    goes out on its own, which is the rule for every aid.
-    """
-    for key in ("image", "audio"):
-        name = reply.data.get(key)
-        if not name:
-            continue
-        got = media_id(name)
-        if got:
-            kind = next((k for suffix, k in _AID_KIND.items() if name.lower().endswith(suffix)), "image")
-            out.append({"type": kind, kind: {"id": got}})
-
-
-def _tagged(token: str, option_id: str) -> str:
-    """ "<token>.<answer>", inside WhatsApp's 256 characters for a button id."""
-    return f"{token}.{option_id}"[:200] if token else option_id[:200]
-
-
-def as_messages(replies, token: str = "") -> list[dict]:
-    """Reply objects -> WhatsApp message bodies.
-
-    A choice becomes buttons where WhatsApp allows them (three maximum) and
-    a list beyond that. Everything else is plain text, and consecutive text
-    is merged so a parent gets one message per turn rather than five
-    notifications in a row.
-
-    `token` is the state these questions are being asked in
-    (conversation.state_token). It goes in front of every button's id, so a
-    tap that arrives after the conversation has moved on can be told apart
-    from an answer to the question actually on screen. Empty means no token,
-    which is what the family's web app and the tests use.
-    """
-    out: list[dict] = []
-    buffer: list[str] = []
-
-    def flush():
-        if buffer:
-            out.append({"type": "text", "text": {"body": "\n\n".join(buffer)}})
-            buffer.clear()
-
-    for reply in replies:
-        if reply.kind == "offer":
-            # Show picture: its own small message. Anything waiting (a section heading)
-            # goes first on its own, so the instruction can travel with the question.
-            flush()
-            _aid_rows = [
-                {"type": "reply", "reply": {"id": _tagged(token, str(o["id"])), "title": o["label"][:20]}}
-                for o in reply.data.get("options", [])
-            ]
-            out.append(
-                {
-                    "type": "interactive",
-                    "interactive": {"type": "button", "body": {"text": reply.text}, "action": {"buttons": _aid_rows}},
-                }
-            )
-        elif reply.kind == "choice" or reply.data.get("options"):
-            # Whatever was said just before (a heading, an instruction, "Code
-            # accepted.") goes in the same message as the question and its
-            # buttons: one notification, not two. WhatsApp allows 1,024
-            # characters in a button message.
-            body = "\n\n".join([*buffer, reply.text])
-            if buffer and len(body) <= 1024:
-                buffer.clear()
-            else:
-                flush()
-                body = reply.text
-            options = reply.data.get("options", [])
-            # A question's options are named ("yes"), and a name still means
-            # the same thing if the button is tapped long after the question
-            # has moved on. A child list is matched by position, so it keeps
-            # sending the position - the ids there are database keys the
-            # conversation layer does not accept.
-            _aid(out, reply)
-            named = reply.kind in ("question", "offer")
-            rows = [
-                {"id": _tagged(token, str(o["id"]) if named and o.get("id") else str(i + 1)), "title": o["label"][:24]}
-                for i, o in enumerate(options)
-            ]
-            for row, o in zip(rows, options, strict=True):
-                if o.get("description"):
-                    row["description"] = o["description"][:72]
-            if len(rows) <= 3 and not any("description" in r for r in rows):
-                out.append(
-                    {
-                        "type": "interactive",
-                        "interactive": {
-                            "type": "button",
-                            "body": {"text": body},
-                            "action": {"buttons": [{"type": "reply", "reply": r} for r in rows]},
-                        },
-                    }
-                )
-                # Its picture or clip, offered on one button in a near-empty message just under it.
-                offer = reply.data.get("offer")
-                if offer:
-                    out.append(
-                        {
-                            "type": "interactive",
-                            "interactive": {
-                                "type": "button",
-                                "body": {"text": offer["text"]},
-                                "action": {
-                                    "buttons": [
-                                        {
-                                            "type": "reply",
-                                            "reply": {"id": _tagged(token, str(o["id"])), "title": o["label"][:20]},
-                                        }
-                                        for o in offer["options"]
-                                    ]
-                                },
-                            },
-                        }
-                    )
-            else:
-                out.append(
-                    {
-                        "type": "interactive",
-                        "interactive": {
-                            "type": "list",
-                            "body": {"text": body},
-                            "action": {"button": "Choose", "sections": [{"title": "Children", "rows": rows[:10]}]},
-                        },
-                    }
-                )
-        elif reply.kind == "picture":
-            flush()
-            _aid(out, reply)
-        elif reply.kind == "question" and reply.data.get("image"):
-            flush()
-            _aid(out, reply)
-            buffer.append(reply.text)
-        elif reply.kind == "result":
-            flush()
-            place = reply.data.get("location")
-            text = result_text(reply.data)
-            if place:
-                # The pin carries the address and opens the map: those two lines go.
-                text = "\n".join(
-                    ln for ln in text.split("\n") if place["address"] not in ln and not ln.startswith("https://")
-                )
-            out.append({"type": "text", "text": {"body": text}})
-            if place:
-                out.append(
-                    {
-                        "type": "location",
-                        "location": {k: place[k] for k in ("latitude", "longitude", "name", "address")},
-                    }
-                )
-        elif reply.kind == "understood":
-            continue  # internal detail; the next question carries the thread
-        elif reply.text:
-            buffer.append(reply.text)
-
-    flush()
-    return out
-
-
-def result_text(data: dict) -> str:
-    header, action = data["header"], data["action"]
-
-    # The header and the action often say the same thing now that both
-    # name Shalamar. Do not say it twice.
-    # The recommendation and the section headings in bold (*...* in WhatsApp), so the one
-    # line that matters stands out in a long message.
-    def bold(t):
-        return f"*{t.strip()}*" if t and t.strip() else t
-
-    if data.get("footer"):
-        return _agreed_result_text(data, bold)
-    lines = [bold(header)] if action.lower().startswith(header.lower()) else [bold(header), "", action]
-    if data.get("cautious"):
-        lines += ["", "Some questions could not be answered, so this advice is cautious on purpose."]
-
-    care = data.get("home_care")
-    if care and care.get("steps"):
-        lines += ["", bold(care["heading"])]
-        lines += [f"- {s}" for s in care["steps"]]
-
-    advice = data.get("advice")
-    if advice and advice.get("signs"):
-        lines += ["", bold(advice["heading"])]
-        lines += [f"- {s}" for s in advice["signs"]]
-
-    follow = data.get("follow_up")
-    if follow:
-        lines += [""] + follow["lines"]
-    return "\n".join(lines)
-
-
-def _section(heading: str, items: list[str]) -> list[str]:
-    """A heading and its items; one item goes on the heading's own line ("*Why:* ...")."""
-    if len(items) == 1:
-        return [f"{heading} {items[0]}"]
-    return [heading] + [f"- {s}" for s in items]
-
-
-def _agreed_result_text(data: dict, bold) -> str:
-    """The result in the agreed order (rulebook `result`): headline, what to do, why, the steps,
-    when to go to emergency at once, one timing line, the contacts, on the way, go now, and
-    "This is triage, not a diagnosis."."""
-    head = f"{data['emoji']} {data['header']}" if data.get("emoji") else data["header"]
-    lines = [bold(head)]
-    for t in data.get("todo") or []:
-        lines += [t]
-    why = data.get("why")
-    if why and why.get("items"):
-        lines += ["", *_section(bold(why["heading"]), why["items"])]
-    if data.get("cautious"):
-        lines += ["", "Some questions could not be answered, so this advice is cautious on purpose."]
-    care = data.get("home_care")
-    if care and care.get("steps"):
-        # One step goes on the heading's own line ("*At home:* ...").
-        lines += ["", *_section(bold(care["heading"]), care["steps"])]
-    advice = data.get("advice")
-    if advice and advice.get("signs"):
-        lines += ["", bold(advice["heading"])] + [f"- {s}" for s in advice["signs"]]
-    follow = data.get("follow_up")
-    if follow and follow.get("lines"):
-        # The timing line belongs with when to come: no gap between them.
-        lines += ([] if advice and advice.get("signs") else [""]) + follow["lines"]
-    if data.get("action"):
-        lines += ["", data["action"]]
-    way = data.get("on_the_way")
-    if way and way.get("steps"):
-        lines += ["", *_section(bold(way["heading"]), way["steps"])]
-    if data.get("go_now"):
-        lines += ["", bold(data["go_now"])]
-    lines += ["", data["footer"]]
-    return "\n".join(lines)
 
 
 # ----------------------------------------------------------------------
@@ -648,16 +377,21 @@ def show_typing(wamid: str) -> None:
         urllib.request.urlopen(request, timeout=5).read()  # noqa: S310 - a fixed https address
 
 
-def handle_message(conv: Conversation, message: dict) -> None:
+def handle_message(router: Router, message: dict) -> None:
     sender = message.get("from", "")
     if not sender:
         return
     with _family_lock(sender):
-        _handle_message(conv, message)
+        _handle_message(router, message)
 
 
-def _handle_message(conv: Conversation, message: dict) -> None:
-    store = conv.store
+# The router the service answers with (src/shalamar/router.py), set by `main`: for the alert and
+# reply when a message fails part-way (`_could_not_answer`).
+ROUTER: Router | None = None
+
+
+def _handle_message(router: Router, message: dict) -> None:
+    store = router.store
     sender = message.get("from", "")
     wamid = message.get("id", "")
 
@@ -675,64 +409,42 @@ def _handle_message(conv: Conversation, message: dict) -> None:
     text = text_of(message)
     if VERBOSE and text is not None:
         log.info(f"<- {masked(sender)}: {text}")
+    router.handle(message, text)
 
-    # A button tapped on a question this family has already moved past. WhatsApp leaves every
-    # button tappable for ever, so without this an old tap is read as the answer to whatever is
-    # on screen now (conversation.state_token). Checked before anything is handled: the state
-    # here is the one the live question belongs to.
-    here = state_token(store.get_conversation(CHANNEL, sender))
-    tapped = tap_token(message)
-    if tapped is not None and tapped != here:
-        log.info("a button from an earlier question was tapped", extra={"family": masked(sender)})
-        for body in as_messages(conv.stale_tap(CHANNEL, sender)):
-            send(sender, body, store)
-        return
 
-    if text is None:
-        replies = conv.unreadable(
-            CHANNEL,
-            sender,
-            UNREAD.get(kind, "sent a message the chatbot cannot read"),
-            UNSUPPORTED_ASK,
-            urgent=UNSUPPORTED_URGENT,
-        )
-    elif store.get_conversation(CHANNEL, sender) is None:
-        # First contact. The web UI opens a page and then sends a message,
-        # so it gets a greeting and a question before the parent types
-        # anything. WhatsApp has no such event: the first message IS the
-        # parent's answer. Greeting them and discarding it would shift the
-        # whole conversation by one - the child ends up named after
-        # whatever they said next.
-        # The opening line only for a family that can use the assistant. A
-        # number that is not registered, or still has to send its code, gets
-        # just that reply: introducing a service it cannot use is noise.
-        record = store.enrolment(sender)
-        can_use = not conv.require_enrolment or (
-            acc.state_of(record) == acc.ACTIVE and (record or {}).get("consent") == "agreed"
-        )
-        opening = conv.greeting(CHANNEL, sender) if can_use else []
-        intro = [r for r in opening if r.kind == "note"]
-        rest = conv.handle(CHANNEL, sender, text)
-        # A code sent as the first message is answered with the greeting
-        # again; the opening line once is enough.
-        replies = intro + [r for r in rest if not (r.kind == "note" and any(r.text == i.text for i in intro))]
-    else:
-        replies = conv.handle(CHANNEL, sender, text)
+def make_router(
+    store: PlatformStore, chatbots: Sequence[plug.Loaded] | None = None, *, require_enrolment: bool | None = None
+):
+    """The router in front of the chatbots on the shared number: those listed in CHATBOTS, each
+    loaded on its own (src/shalamar/plug.py) with the platform's store, or `chatbots` as given
+    (tests). Each keeps its own files in the database's folder."""
+    from shalamar.router import Router
 
-    # The token is worked out again after handling: the buttons now going out belong to the
-    # question the family has just been moved to, not the one they have answered.
-    for body in as_messages(replies, state_token(store.get_conversation(CHANNEL, sender))):
-        send(sender, body, store)
+    left_out: list[plug.LeftOut] = []
+    if chatbots is None:
+        chatbots, left_out = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
+    return Router(
+        store,
+        [(one.description, one.bot) for one in chatbots],
+        left_out=left_out,
+        channel=CHANNEL,
+        send=lambda to, body: send(to, body, store),
+        upload=upload_file,
+        require_enrolment=REQUIRE_ENROLMENT if require_enrolment is None else require_enrolment,
+        lock=_family_lock,
+        template=(lambda to, words: _send_checkin_template(store, to, words)) if CHECKIN_TEMPLATE else None,
+    )
 
 
 CHECKIN_TEMPLATE = settings.get().whatsapp_checkin_template
 CHECKIN_TEMPLATE_LANG = settings.get().whatsapp_checkin_template_lang
 
 
-def _send_checkin_template(store: SQLiteStore, to: str, child_name: str) -> None:
-    """A Meta-approved template, for a check-in more than 24 hours after the
-    family last wrote (the only kind of message WhatsApp then allows). Raises if Meta did not
-    take it, so the check-in becomes a call for staff instead of being recorded as sent."""
+def _send_checkin_template(store: PlatformStore, to: str, child_name: str) -> None:
+    """A Meta-approved template, for a chatbot's message more than 24 hours after the family last
+    wrote (the only kind of message WhatsApp then allows): the check-in template, with one line of
+    the chatbot's words (the child's name). Raises if Meta did not take it, so the chatbot can ask
+    staff to phone instead of recording it as sent."""
     went = send(
         to,
         {
@@ -749,51 +461,18 @@ def _send_checkin_template(store: SQLiteStore, to: str, child_name: str) -> None
         raise RuntimeError("Meta did not accept the check-in template")
 
 
-def deliver_checkins(conv: Conversation, every: float = 30.0) -> None:
-    """Send check-ins as they fall due (src/shalamar/checkins.py)."""
-    from shalamar import checkins, medicine
-
-    while True:
-        try:
-
-            def deliver(to, replies):
-                with _family_lock(to):
-                    # A check-in's buttons carry the state they were sent for too, so tapping
-                    # yesterday's check-in does not answer today's question.
-                    token = state_token(conv.store.get_conversation(CHANNEL, to))
-                    # False if any message did not go, so the caller does not record it as sent.
-                    # Every message is still tried: one that fails does not stop the rest.
-                    went = True
-                    for body in as_messages(replies, token):
-                        went = send(to, body, conv.store) and went
-                    return went
-
-            def template(to, child_name):
-                _send_checkin_template(conv.store, to, child_name)
-
-            done = checkins.run_due(
-                conv.store,
-                conv,
-                CHANNEL,
-                deliver,
-                template=template if CHECKIN_TEMPLATE else None,
-                lock=_family_lock,
-            )
-            done += medicine.run_due(conv.store, conv, CHANNEL, deliver)
-            for line in done:
-                log.info("check-in", extra={"detail": line})
-        except Exception:
-            log.exception("check-ins could not be sent")
-        time.sleep(every)
-
-
-def deliver_outbox(conv: Conversation, every: float = 2.0) -> None:
+def deliver_outbox(store: PlatformStore, every: float = 2.0, router: Router | None = None) -> None:
     """Send messages staff chose in the admin view. The admin view runs in
-    a different process, so it leaves them in the outbox for this one."""
+    a different process, so it leaves them in the outbox for this one. A recorded line among them is
+    read aloud first, as every message is (router._aloud); what staff typed themselves has no
+    recording and goes as words only."""
     while True:
         try:
-            for row in conv.store.take_outbox(CHANNEL):
-                send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, conv.store)
+            for row in store.take_outbox(CHANNEL):
+                if router is not None:
+                    for spoken in router._aloud(row["sender_id"], row["text"]):
+                        send(row["sender_id"], spoken, store)
+                send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, store)
         except Exception:
             log.exception("staff messages could not be sent")
         time.sleep(every)
@@ -803,19 +482,19 @@ def deliver_outbox(conv: Conversation, every: float = 2.0) -> None:
 # The webhook (FastAPI, served by uvicorn)
 # ----------------------------------------------------------------------
 
-router = APIRouter()
+webhook = APIRouter()
 
 
-def create_app(conv: Conversation) -> FastAPI:
-    """The webhook for this conversation: Meta's verification handshake, its messages, and /health."""
-    app = FastAPI(title="Paediatric Triage - WhatsApp webhook", docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.conv = conv
-    health.install(app, "whatsapp")  # before the webhook, whose routes answer every address
-    app.include_router(router)
+def create_app(router: Router) -> FastAPI:
+    """The webhook for this router: Meta's verification handshake, its messages, and /health."""
+    app = FastAPI(title="Shalamar Triage - WhatsApp webhook", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.router, app.state.store = router, router.store
+    health.install(app, "whatsapp", lambda: bool(router.bots))  # before the webhook, whose routes answer every address
+    app.include_router(webhook)
     return app
 
 
-@router.get("/{path:path}")
+@webhook.get("/{path:path}")
 def verify(request: Request):
     # Meta's one-time subscription handshake.
     params = request.query_params
@@ -838,7 +517,7 @@ def verify(request: Request):
     return PlainTextResponse("verification failed", status_code=403)
 
 
-@router.post("/{path:path}")
+@webhook.post("/{path:path}")
 async def receive(request: Request, background: BackgroundTasks):
     raw = await request.body()
     log.debug("callback from Meta", extra={"bytes": len(raw)})
@@ -847,13 +526,31 @@ async def receive(request: Request, background: BackgroundTasks):
         log.warning("callback refused: its signature did not match WHATSAPP_APP_SECRET")
         return PlainTextResponse("bad signature", status_code=403)
 
+    # Written down first: once Meta is told "received" it never sends the message again, so a
+    # service killed before handling it must know, when it starts, whom it left without an answer.
+    arrived = [(m["id"], m["from"]) for m in _to_handle(raw) if m.get("id") and m.get("from")]
+    if arrived:
+        try:
+            await run_in_threadpool(request.app.state.store.note_arrived, arrived)
+        except Exception:
+            log.exception("messages could not be written down: Meta is asked to send them again")
+            return PlainTextResponse("try again", status_code=503)
+
     # Acknowledge immediately and work afterwards. Meta retries anything
     # not answered quickly, and handling a message (and sending its replies) can take seconds.
-    background.add_task(process, request.app.state.conv, raw)
+    background.add_task(process, request.app.state.router, raw)
     return PlainTextResponse("ok")
 
 
-def process(conv: Conversation, raw: bytes) -> None:
+def _to_handle(raw: bytes) -> list[dict]:
+    """The messages in a callback that get an answer (not a reaction, nor a delivery receipt)."""
+    try:
+        return [m for m in messages_in(json.loads(raw or b"{}")) if m.get("type") not in IGNORED]
+    except json.JSONDecodeError:
+        return []
+
+
+def process(router: Router, raw: bytes) -> None:
     """Everything after the acknowledgement. Runs in a worker thread."""
     try:
         payload = json.loads(raw or b"{}")
@@ -876,39 +573,60 @@ def process(conv: Conversation, raw: bytes) -> None:
     for message in found:
         log.info("message received", extra={"family": masked(message.get("from", "")), "kind": message.get("type")})
         try:
-            handle_message(conv, message)
+            handle_message(router, message)
         except Exception:
             import traceback
 
             log.exception("a message could not be handled", extra={"family": masked(message.get("from", ""))})
             traceback.print_exc()
-            _could_not_answer(conv, message)
+            _could_not_answer(router, message)
+        _finished_with(router, [message.get("id", "")])
 
 
-def _could_not_answer(conv: Conversation, message: dict) -> None:
-    """A message that failed part-way still gets a reply - the "not available, call Shalamar or
-    1122" line, already agreed in English and Urdu - and staff are asked to phone the family.
-    Without this the family heard nothing, which looks like a broken chatbot or, worse, like
-    being ignored with a sick child."""
+def answer_cut_off(router: Router, cut_off: dict[str, list[str]]) -> None:
+    """Families whose messages arrived just before the service was killed (`cut_off`, read as it
+    starts): each is told once that the chatbot was not available and what to do in an emergency, and
+    staff are asked to phone. The message is not answered as if nothing happened: its words were not
+    kept, and some of its answer may already have gone."""
+    for sender, message_ids in cut_off.items():
+        log.warning("messages were cut off by a stop", extra={"family": masked(sender), "messages": len(message_ids)})
+        with _family_lock(sender):
+            _could_not_answer(router, {"from": sender, "id": message_ids[-1]})
+        _finished_with(router, message_ids)
+
+
+def _finished_with(router: Router, message_ids: list[str]) -> None:
+    try:
+        router.store.arrived_done(message_ids)
+    except Exception:  # it is answered already: at worst, answered as cut off at the next start
+        log.exception("a handled message could not be crossed off")
+
+
+def _could_not_answer(router: Router, message: dict) -> None:
+    """A message the platform failed on part-way (a chatbot's own failure is answered where it
+    happens, src/shalamar/router.py) still gets a reply - the platform's "not available" line - and
+    staff are asked to phone the family: of the chatbot it was handed to, else of every programme
+    of the number. Without this the family heard nothing, which looks like a broken chatbot or,
+    worse, like being ignored."""
     sender = message.get("from", "")
     if not sender:
         return
     # The alert and the reply are tried separately: if the reply fails too, staff still know.
     try:
-        state = conv.store.get_conversation(CHANNEL, sender) or {}
-        conv.store.add_alert(
+        bot = router.working_on(sender)
+        alert_programmes(
+            router.store,
+            [bot] if bot else sorted(router.store.programmes(sender)),
             "error",
-            "The chatbot could not answer a family's message: please phone them",
+            COULD_NOT_ANSWER,
             level="bad",
             sender_id=sender,
-            child_id=state.get("child_id"),
-            assessment_id=state.get("assessment_id"),
             key=f"could_not_answer:{message.get('id', '')}",
         )
     except Exception:
         log.exception("staff could not be alerted", extra={"family": masked(sender)})
     try:
-        send(sender, {"type": "text", "text": {"body": conv.engine.rules["availability"]["paused_all"]}}, conv.store)
+        send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}}, router.store)
     except Exception:
         log.exception("the could-not-answer reply failed too", extra={"family": masked(sender)})
 
@@ -934,10 +652,20 @@ def main() -> None:
             "Copy the App secret from Meta (App settings > Basic) into .env."
         )
         raise SystemExit(1)
-    conv = make_conversation()
-    app = create_app(conv)
-    threading.Thread(target=deliver_outbox, args=(conv,), daemon=True).start()
-    threading.Thread(target=deliver_checkins, args=(conv,), daemon=True).start()
+    if not plug.listed(settings.get().chatbots):
+        # No chatbot named at all is a setting left empty (an older .env), never meant: families
+        # would get nothing useful and staff no alert. Refused, as above.
+        log.error("not starting: CHATBOTS is empty. Name the chatbots this service runs in .env, as .env.example does.")
+        raise SystemExit(1)
+    store = PlatformStore()
+    global ROUTER
+    ROUTER = make_router(store)
+    app = create_app(ROUTER)
+    threading.Thread(target=deliver_outbox, args=(store, 2.0, ROUTER), daemon=True).start()
+    # Read before the service takes new messages, so none of those is taken for one cut off.
+    if cut_off := store.cut_off():
+        threading.Thread(target=answer_cut_off, args=(ROUTER, cut_off), daemon=True).start()
+    ROUTER.run_rounds()  # each chatbot's check-ins and reminders (Bot.due)
     import uvicorn
 
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning", log_config=None)

@@ -23,7 +23,7 @@ type Props = {
 
 export function StopControls({ c, choosing, onChoosing: setChoosing }: Props) {
   const me = useCurrentUser();
-  const messages = useStaffMessages();
+  const messages = useStaffMessages(c.programme);
   const stop = useStop(c.id);
   const send = useSendMessage(c.id);
   const resume = useResume(c.id);

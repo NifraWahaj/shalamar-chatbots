@@ -4,17 +4,24 @@
 #
 # Only Caddy publishes ports to the internet (80 for the certificate check and the redirect,
 # 443 for HTTPS); the app's own ports stay on 127.0.0.1. Set BOT_DOMAIN, STAFF_DOMAIN,
-# STAFF_ALLOWED_IPS and ACME_EMAIL in the env file. See docs/installation-guide.md.
+# STAFF_ALLOWED_IPS and ACME_EMAIL in .env: nothing starts while one is missing. With
+# COMPOSE_FILE=compose.yaml:compose.proxy.yaml in .env, plain `docker compose` uses both files.
+# See docs/installation-guide.md.
 
 services:
   proxy:
     image: caddy:2.10.2-alpine
     ports:
-      - "80:80"
-      - "443:443"
-    env_file:
-      - path: ${ENV_FILE:-.env}
-        required: false
+      # IPv4 only. Docker passes an IPv6 visitor on from its own private address, so the staff
+      # pages' allow-list (STAFF_ALLOWED_IPS) could not tell who it is.
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+    environment:
+      # Only what the Caddyfile uses: never the WhatsApp token or the app secret.
+      BOT_DOMAIN: ${BOT_DOMAIN:?set it in .env}
+      STAFF_DOMAIN: ${STAFF_DOMAIN:?set it in .env}
+      STAFF_ALLOWED_IPS: ${STAFF_ALLOWED_IPS:?set it in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set it in .env}
     volumes:
       - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -25,6 +32,11 @@ services:
       whatsapp:
         condition: service_healthy
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
 
   web:
     environment:

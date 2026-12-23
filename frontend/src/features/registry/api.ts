@@ -1,40 +1,79 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, call, type Schemas } from '@/api/client';
 
-export type Family = Schemas['Family'];
-export type FamilyNumber = Schemas['FamilyNumber'];
-export type RegisteredChild = Schemas['RegisteredChild'];
-export type CodesIssued = Schemas['CodesIssued'];
-export type ChildIn = Schemas['ChildIn'];
+export type RegisterForm = Schemas['RegisterForm'];
+export type RegisterField = Schemas['RegisterField'];
+export type RegisteredNumber = Schemas['RegisteredNumber'];
+export type NumberProgramme = Schemas['NumberProgramme'];
+export type RegisteredPerson = Schemas['RegisteredPerson'];
+export type FoundNumber = Schemas['FoundNumber'];
 
-const registryKey = ['registry'] as const;
-export const familiesKey = [...registryKey, 'families'] as const;
+export const registryKey = ['registry'] as const;
 
-export function useFamilies() {
-  // Polled, so a code a family sends shows as Active without a reload.
-  return useQuery({
-    queryKey: familiesKey,
-    queryFn: () => call(api.GET('/api/v2/registry/families')),
+/** What to fill in for each chatbot this staff member registers for, as each declares it. */
+export const useForms = () =>
+  useQuery({
+    queryKey: [...registryKey, 'forms'],
+    queryFn: () => call(api.GET('/api/v2/registry/programmes')),
+    staleTime: 5 * 60_000,
+  });
+
+/** The numbers matching a search; with none, those that need something done and today's. Polled, so
+ *  a code a family sends shows without a reload. */
+export const useFind = (words: string) =>
+  useQuery({
+    queryKey: [...registryKey, 'find', words],
+    queryFn: () => call(api.POST('/api/v2/registry/find', { body: { words } })),
+    refetchInterval: 10_000,
+    placeholderData: keepPreviousData,
+  });
+
+export const openNumber = (phone: string) =>
+  call(api.POST('/api/v2/registry/numbers/open', { body: { phone } }));
+
+/** One number, with its people in each of this staff member's chatbots. */
+export const useNumber = (phone: string) =>
+  useQuery({
+    queryKey: [...registryKey, 'number', phone],
+    queryFn: () => openNumber(phone),
     refetchInterval: 10_000,
   });
-}
 
-/** Every registry change refreshes the families. */
-function useRegistryMutation<A, R>(fn: (args: A) => Promise<R>) {
+/** Every change refreshes what the registry shows. */
+export function useRegistryMutation<A, R>(fn: (args: A) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn, onSettled: () => qc.invalidateQueries({ queryKey: registryKey }) });
 }
 
-export const useRegister = () =>
-  useRegistryMutation((body: Schemas['RegisterIn']) => call(api.POST('/api/v2/registry/families', { body })));
+export const useRegisterPerson = () =>
+  useRegistryMutation((body: Schemas['RegisterPersonIn']) =>
+    call(api.POST('/api/v2/registry/people', { body })),
+  );
+
+const personPath = (id: string) => ({ params: { path: { person_id: id } } });
+
+export const useEditPerson = () =>
+  useRegistryMutation(({ id, ...body }: Schemas['PersonIn'] & { id: string }) =>
+    call(api.PATCH('/api/v2/registry/people/{person_id}', { ...personPath(id), body })),
+  );
+
+export const useNewCode = () =>
+  useRegistryMutation(({ id, ...body }: Schemas['PersonCodeIn'] & { id: string }) =>
+    call(api.POST('/api/v2/registry/people/{person_id}/code', { ...personPath(id), body })),
+  );
+
+export const useStopProgramme = () =>
+  useRegistryMutation((body: Schemas['PersonCodeIn']) =>
+    call(api.POST('/api/v2/registry/numbers/stop', { body })),
+  );
 
 export const useSetAccess = () =>
   useRegistryMutation((body: Schemas['AccessIn']) =>
     call(api.POST('/api/v2/registry/numbers/access', { body })),
   );
 
-/** Correct a wrong digit in a family's number, keeping their children and their history. */
+/** Correct a wrong digit in a family's number, keeping their people and their history. */
 export const useChangeNumber = () =>
   useRegistryMutation((body: Schemas['NewNumberIn']) =>
     call(api.POST('/api/v2/registry/numbers/change', { body })),
@@ -44,46 +83,6 @@ export const useChangeNumber = () =>
 export const useSetLanguage = () =>
   useRegistryMutation((body: Schemas['LanguageIn']) =>
     call(api.POST('/api/v2/registry/numbers/language', { body })),
-  );
-
-export const useAddChild = () =>
-  useRegistryMutation((body: Schemas['AddChildIn']) => call(api.POST('/api/v2/registry/children', { body })));
-
-export const useEditChild = () =>
-  useRegistryMutation(({ id, ...body }: Schemas['EditChildIn'] & { id: string }) =>
-    call(api.PATCH('/api/v2/registry/children/{child_id}', { params: { path: { child_id: id } }, body })),
-  );
-
-// One child: their own sign-in code, further MR numbers, the same child as another record.
-const childPath = (id: string) => ({ params: { path: { child_id: id } } });
-
-export const useNewChildCode = () =>
-  useRegistryMutation(({ id, family }: { id: string; family: string }) =>
-    call(api.POST('/api/v2/registry/children/{child_id}/code', { ...childPath(id), body: { family } })),
-  );
-
-export const useAddChildMr = () =>
-  useRegistryMutation(({ id, family, mr }: { id: string; family: string; mr: string }) =>
-    call(api.POST('/api/v2/registry/children/{child_id}/mrs', { ...childPath(id), body: { family, mr } })),
-  );
-
-export const useRemoveChildMr = () =>
-  useRegistryMutation(({ id, family, mr }: { id: string; family: string; mr: string }) =>
-    call(
-      api.POST('/api/v2/registry/children/{child_id}/mrs/remove', { ...childPath(id), body: { family, mr } }),
-    ),
-  );
-
-export const useLinkChild = () =>
-  useRegistryMutation(({ id, family, same_as }: { id: string; family: string; same_as: string }) =>
-    call(
-      api.POST('/api/v2/registry/children/{child_id}/link', { ...childPath(id), body: { family, same_as } }),
-    ),
-  );
-
-export const useUnlinkChild = () =>
-  useRegistryMutation(({ id, family }: { id: string; family: string }) =>
-    call(api.POST('/api/v2/registry/children/{child_id}/unlink', { ...childPath(id), body: { family } })),
   );
 
 export const useRemoveFamily = () =>

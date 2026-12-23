@@ -1,0 +1,1078 @@
+"""One WhatsApp number, several chatbots: which one a message goes to.
+
+Every message passes through here before any chatbot (src/shalamar/whatsapp.py calls it inside the
+per-family lock, so one number's messages are taken one at a time, in order, and different numbers
+in parallel). The rules:
+
+- Sign-up comes first, for every message (src/shalamar/signup.py): registered, its code, the
+  language; each chatbot's consent the first time the number uses it.
+- With one chatbot loaded there is no menu: every message goes to it. The rest of this applies
+  when two or more are loaded.
+- While staff hold a family (stopped, or a doctor talking with them), a message for a chatbot that
+  does not answer held families itself (`Description.answers_while_held`) is kept for staff, and
+  the family told in that chatbot's words.
+- A reply a chatbot is waiting for whatever the menu says (its optional `awaits_reply`: a check-in,
+  a medicine reminder) goes to it; the first that waits, in their order.
+- "menu" written on its own shows the menu at any time. Otherwise the menu shows when a number has
+  no chatbot yet, when its last check has reached an outcome, or after 24 hours with no message.
+- The menu, its buttons and the words that pick a chatbot come from each chatbot's own description
+  (src/shalamar/plug.py), numbered in the order they are loaded.
+- While the menu waits, a number (or a button) picks a chatbot. A programme the number is not
+  registered for is refused with where to register. Picking a chatbot again carries on its
+  unfinished check (`open`).
+- After a pick, messages go to that chatbot until its check reaches an outcome. After an outcome,
+  what the chatbot still takes (its optional `follows_outcome`: "thanks") goes to it.
+
+Each chatbot answers on its own few threads and within its own time limit: one that is slow or
+fails gets the family the platform's "not available" line and staff an alert, and never holds up
+the others.
+
+Every chatbot's answer is a list of plug items (src/shalamar/items.py), which the router sends;
+sign-up's `Reply` objects are made into items in the layout of the chatbot they are about (its
+optional `reply_items`). A choice that had to go as numbered text is remembered for that number:
+its next message, if it is one of those numbers, is taken as a tap on that option.
+
+No chatbot is told about the menu, and the menu decides nothing clinical. Before all of this, what a
+family types is read for the emergency words every chatbot shares (src/shalamar/emergencies.py):
+the family always gets an emergency reply and staff an alert, whatever is open (`_emergency`). Each
+chatbot still checks for its own emergencies itself.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import threading
+import time
+from collections.abc import Callable, Iterable, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as TookTooLong
+from contextlib import AbstractContextManager, nullcontext
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any, Protocol
+from zoneinfo import ZoneInfo
+
+from shalamar import access as acc
+from shalamar import chatlog, emergencies, oggjoin, settings, urdu, voice
+from shalamar.items import Item, render, split_tap
+from shalamar.logs import masked
+from shalamar.media import find as find_media
+from shalamar.plug import Answer, Description, Exchange, LeftOut
+from shalamar.replies import Reply
+from shalamar.reply_items import to_items
+from shalamar.signup import CONSENT, WORDS, Said, SignUp
+
+log = logging.getLogger("shalamar.router")
+
+QUIET = timedelta(hours=24)
+ROUND = 30.0  # seconds between a chatbot's scheduled rounds (Bot.due)
+ROUND_SLOW = 300.0  # a round taking longer than this is alerted
+THREADS = 2  # per plugged-in chatbot: one that hangs uses up only its own
+# WhatsApp's limits: 3 buttons; beyond that one button that opens a list of up to 10 rows. A chatbot
+# further down still is picked by its number (every one is numbered in the message).
+BUTTONS_MAX = 3
+ROWS_MAX = 10
+LIST_BUTTON = "Choose"  # the word on the button that opens the list (the children's lists use it too)
+
+MENU = "Shalamar Hospital. What would you like help with? Tap one, or reply with its number."
+BACK = "Type menu at any time to come back to this list."
+MENU_WORDS = {"menu", "main menu", "مینو"}
+
+
+class Bot(Protocol):
+    """A chatbot on the shared number. Its answers are lists of plug items (src/shalamar/items.py),
+    or a `plug.Answer`: its items, or the platform's `Reply` objects in its `reply_items` layout,
+    with the exchanges to keep in the conversation log (`plug.Exchange`). Given none, the platform
+    keeps what came in and the answer, under its `case_of`. Its scheduled round keeps what it says
+    through `Outbox.keep`.
+
+    Optional hooks, each used only if it has it:
+    - `tap_state(patient) -> str`, the state its question is in, and `stale_tap(patient) -> list`,
+      its answer to a tap on an earlier question's button (items.py);
+    - `unreadable(patient, what) -> list`: a message it cannot open, `what` it was ("sent a voice
+      note"); without it, `handle(patient, "")`;
+    - `awaits_reply(patient) -> bool`: it is waiting on this family whatever the menu says;
+    - `follows_outcome(patient, text) -> bool`: a message after its outcome that is still its own;
+    - `case_of(patient) -> str | None`: the case the family is on, for an alert about them;
+    - `emergency(channel, number, text) -> list[Reply] | None`: its emergency reply alone, its staff
+      alerted, if these words are an emergency; else None, with nothing said or recorded (no "paused"
+      or "stopped" notice). Asked while a family waits on a replacement code;
+    - `reply_items(replies) -> list`: sign-up's `Reply` objects about it, in its layout;
+    - `due(now, outbox) -> list[str]`: its scheduled round (check-ins, reminders), run by the
+      platform every ROUND seconds on a thread of its own, sending through `outbox` (`Outbox`);
+      what it did, for the log;
+    - `alerts(patient) -> list` (src/shalamar/cases.py) and sign-up's hooks (src/shalamar/signup.py);
+    - `forget(phones: list[str]) -> None`: remove everything it keeps of its own about a family that
+      staff removed (src/shalamar/numbers.py); the platform has already removed its own records.
+      A chatbot whose store holds its records with the platform's (`make(data_dir, platform)`)
+      can register with the platform's store instead.
+    """
+
+    def handle(self, patient: str, text: str | None = None, *, message_id: str | None = None) -> list: ...
+    def open(self, patient: str) -> list: ...
+    def finished(self, patient: str) -> bool: ...
+
+
+# Staff alerts (agreed with Nifra, 22 Dec 2026).
+BROKEN_ITEM = "A chatbot reply could not be sent to a family: please check their chat"
+NUMBERED = "A chatbot question did not fit WhatsApp's buttons and went as numbered text: please check their chat"
+COULD_NOT_ANSWER = "The chatbot could not answer a family's message: please phone them"
+LEFT_OUT = "The {name} chatbot is switched off: it does not fit the platform"
+TOO_SLOW = "The {name} chatbot took too long to answer a family: please phone them"
+PAUSED_WRITING = "A family wrote while the chatbot was paused"
+ROUND_TOO_SLOW = "The {name} chatbot's check-ins and reminders took over 5 minutes: some may be late"
+# What the family is told then (knowledge/platform.yaml; agreed with Nifra, 23 Dec 2026).
+NOT_AVAILABLE = WORDS["not_available"]
+# A shared emergency, typed at any point (src/shalamar/emergencies.py): the platform's own reply and
+# the hospital's place, and how long a chatbot has to give its own reply instead.
+EMERGENCY = WORDS["emergency"]
+EMERGENCY_ALERT = "The family wrote an emergency: phone them"
+EMERGENCY_WAIT = 3.0
+
+
+def alert_programmes(store: Any, programmes: Iterable[str], kind: str, title: str, *, key: str, **fields) -> None:
+    """One alert for each programme's staff; for administrators alone when no programme is known."""
+    named = list(dict.fromkeys(p for p in programmes if p))
+    for programme in named:
+        store.add_alert(kind, title, key=f"{key}:{programme}", programme=programme, **fields)
+    if not named:
+        store.add_alert(kind, title, key=f"{key}:", programme="", for_role="admin", **fields)
+
+
+def _number(i: int, language: str | None) -> str:
+    return str(i).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")) if language == "ur" else str(i)
+
+
+def spoken_menu(described: Sequence[Description]) -> str | None:
+    """The menu of these chatbots as its Urdu voice note reads it (tools/make_audio.py records it as
+    voice.menu), or None while any of its Urdu is not agreed."""
+    said = [urdu.say(MENU, "ur"), *(urdu.say(d.menu_line, "ur") for d in described), urdu.say(BACK, "ur")]
+    english = [MENU, *(d.menu_line for d in described), BACK]
+    if any(u == e for u, e in zip(said, english, strict=True)):
+        return None
+    return "\n".join([said[0], *(f"{i}. {line}" for i, line in enumerate(said[1:-1], 1)), said[-1]])
+
+
+def _tidy(text: str | None) -> str:
+    return " ".join((text or "").strip().lower().replace("’", "'").split()).strip("!.?,")
+
+
+def _say(text: str, language: str | None) -> str:
+    """In the family's language; before they have chosen one, in English and then Urdu (Nifra,
+    23 Dec 2026), the Urdu only once all of it is agreed (urdu.say), else English alone."""
+    if language:
+        return urdu.say(text, language)
+    in_urdu = urdu.say(text, "ur")
+    if in_urdu == text or not urdu.all_agreed(text):
+        return text  # the Urdu, or some of it, not agreed yet (or already in both: the language question)
+    return f"{text}\n\n{in_urdu}" if "\n\n" in text else f"{text}\n{in_urdu}"
+
+
+_PKT = ZoneInfo("Asia/Karachi")  # the day, for counting, as Shalamar and its families have it
+
+
+class Router:
+    def __init__(
+        self,
+        store: Any,
+        plugged: Sequence[tuple[Description, Bot]] = (),
+        *,
+        left_out: Sequence[LeftOut] = (),
+        channel: str,
+        send: Callable[[str, dict], object],
+        upload: Callable[[Path], str | None],
+        require_enrolment: bool = True,
+        lock: Callable[[str], AbstractContextManager] = lambda _number: nullcontext(),
+        template: Callable[[str, str], None] | None = None,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
+        """`plugged`: the chatbots on the number, in their menu order, each with its description
+        (plug.load); `left_out`: those that could not be loaded, of which staff are told. `send` sends
+        one WhatsApp message body (False if it did not go); `upload` gives Meta's id for a file.
+        `require_enrolment` off only for testing: every number may use every chatbot. `lock` is a
+        number's own lock (its messages are taken one at a time) and `template` sends WhatsApp's
+        approved template, for a chatbot's scheduled round (`Outbox`)."""
+        self.store, self.channel = store, channel
+        self._lock, self._template = lock, template
+        self.stopping = threading.Event()  # set to end the scheduled rounds (run_rounds)
+        self._send, self._upload, self._now = send, upload, now
+        self.require_enrolment = require_enrolment
+        self.described: dict[str, Description] = {}
+        self.bots: dict[str, Bot] = {}
+        for d, bot in plugged:
+            self.described[d.programme] = d
+            self.bots[d.programme] = bot
+        self._threads = {
+            name: ThreadPoolExecutor(max_workers=THREADS, thread_name_prefix=f"bot-{name}") for name in self.bots
+        }
+        for gone in left_out:
+            self._left_out(gone)
+        self.signup = SignUp(self.store, self.described, self._hooks, require_enrolment=require_enrolment)
+        self._heard_day = ""
+        self._heard_today: set[str] = set()  # unknown numbers sent a voice note today (hashed)
+        # The chatbot each number's message is being handed to, for the staff alert if it fails
+        # (whatsapp._could_not_answer); set as a message is routed.
+        self.answering: dict[str, str] = {}
+        # A choice sent as numbered text, per number: what each number answers (items.Sent).
+        self.numbered: dict[str, dict[str, dict]] = {}
+        self.untagged: set[str] = set()  # chatbots whose messages do not say their language
+
+    def _hooks(self, programme: str) -> Any:
+        """What answers a chatbot's sign-up hooks (src/shalamar/signup.py)."""
+        return self.bots.get(programme)
+
+    def _left_out(self, gone: LeftOut) -> None:
+        name = gone.description.name if gone.description else gone.module
+        alert_programmes(
+            self.store,
+            [gone.description.programme] if gone.description else [],
+            "bot_left_out",
+            LEFT_OUT.format(name=name),
+            level="bad",
+            detail=gone.problem,
+            key=f"bot_left_out:{gone.module}:{gone.problem}",
+        )
+
+    def working_on(self, sender: str) -> str | None:
+        """The chatbot this number's latest message was handed to, or None if it had not got that
+        far (the menu, or before routing)."""
+        return self.answering.get(sender)
+
+    # ------------------------------------------------------------------
+    def handle(self, message: dict, text: str | None) -> None:
+        sender = message.get("from", "")
+        self.answering.pop(sender, None)
+        if not self.bots:
+            # Every chatbot listed failed to load (staff were alerted for each, _left_out): the
+            # family gets the platform's "not available" line, with what to do in an emergency,
+            # rather than an empty menu.
+            self._tell(sender, NOT_AVAILABLE, None, _came(text, message))
+            return
+        message, text = self._numbered_answer(sender, message, text)
+        if self._emergency(sender, _came(text, message)):
+            return
+        if (signing := self.signup.gate(self.channel, sender, text, chatlog.unread(message))) is not None:
+            self.send_replies(sender, signing)
+            self._after_sign_up(sender)
+            return
+        asking = self.store.signup_asking(sender) or ""
+        if asking.startswith(CONSENT) and (waiting := asking[len(CONSENT) :]) in self.described:
+            # The answer to a chatbot's consent: on to that chatbot, which asks for it.
+            self._to_bot(sender, waiting, message, text)
+            return
+        if len(loaded := self._available()) == 1:
+            # One chatbot: no menu, everything goes to it.
+            (only,) = loaded
+            self._to_bot(sender, only, message, text)
+            return
+        talking_to = (self.store.route(sender) or {}).get("bot")
+        if talking_to in self.bots and self._staff_have_it(sender, talking_to, message, text):
+            return
+        if talking_to in self.bots and self.described[talking_to].answers_while_held and self._stopped(sender):
+            # Stopped by staff, with a chatbot that answers such families itself: to it, menu or not.
+            self.answering[sender] = talking_to
+            self._answer_message(sender, talking_to, message, text)
+            return
+        if waiting := next((p for p in self.bots if self._asks(p, "awaits_reply", sender)), None):
+            self.answering[sender] = waiting
+            self._answer_message(sender, waiting, message, text)
+            return
+        said = _tidy(text)
+        came = _came(text, message)
+        if said in MENU_WORDS:
+            self._menu(sender, came)
+            return
+        route = self.store.route(sender)
+        if route and route["menu_open"]:
+            pick = next((bot for bot, words in self._picks().items() if said in words), None)
+            if pick is None:
+                self._menu(sender, came)
+            else:
+                self._pick(sender, pick, came)
+            return
+        if route is None:
+            self._menu(sender, came)
+            return
+        bot = route["bot"] if route["bot"] in self._available() else None
+        recent = self._now() - datetime.fromisoformat(route["last_at"]) < QUIET
+        if (bot and recent and not route["finished"]) or (
+            bot and recent and self._asks(bot, "follows_outcome", sender, text or "")
+        ):
+            self._to_bot(sender, bot, message, text)
+        else:
+            self._menu(sender, came)
+
+    def _numbered_answer(self, sender: str, message: dict, text: str | None) -> tuple[dict, str | None]:
+        """A number typed after a choice that went as numbered text, as a tap on that option. Only
+        the message straight after it: a later "2" is an answer to something else."""
+        waiting = self.numbered.pop(sender, None)
+        said = (text or "").strip().translate(_URDU_DIGITS)
+        if not waiting or message.get("type") != "text" or said not in waiting:
+            return message, text
+        option = waiting[said]
+        tapped = {"type": "button_reply", "button_reply": {"id": option["id"], "title": option["title"]}}
+        token, answer = split_tap(option["id"])
+        return {**message, "type": "interactive", "interactive": tapped}, (
+            answer if token else answer or option["title"]
+        )
+
+    def send_replies(self, sender: str, said: Said) -> bool:
+        """Sign-up's answer made into items in the layout of the chatbot it is about, with that
+        chatbot's state on its buttons, and sent. False if any message did not go."""
+        bot = self.bots.get(said.programme or "")
+        layout = getattr(bot, "reply_items", None)
+        made = layout(said.replies) if callable(layout) else to_items(said.replies)
+        token = ""
+        if said.programme in self.bots and callable(state := getattr(bot, "tap_state", None)):
+            try:
+                token = str(self._run(said.programme, state, sender) or "")
+            except Exception:  # a slow or failing chatbot: the buttons go untagged, the words still go
+                log.exception("a chatbot's state could not be read", extra={"bot": said.programme})
+        return self._items(sender, said.programme or "", made, token)
+
+    def _run(self, bot: str, call: Callable[..., Any], *args: Any, within: float | None = None) -> Any:
+        """One call to a chatbot, on its own threads within its time limit (or `within`, if sooner)."""
+        waiting = self._threads[bot].submit(call, *args)
+        limit = self.described[bot].time_limit
+        try:
+            return waiting.result(timeout=min(limit, within) if within else limit)
+        except TookTooLong:
+            waiting.cancel()
+            raise
+
+    def _asks(self, bot: str, hook: str, *args: Any) -> bool:
+        """A chatbot's optional yes-or-no hook (awaits_reply, follows_outcome): no if it has none,
+        or it is slow or fails (logged)."""
+        call = getattr(self.bots.get(bot), hook, None)
+        if not callable(call):
+            return False
+        try:
+            return bool(self._run(bot, call, *args))
+        except Exception:
+            log.exception("a chatbot hook failed", extra={"bot": bot, "hook": hook})
+            return False
+
+    # ------------------------------------------------------------------
+    def _after_sign_up(self, sender: str) -> None:
+        """A number that has just signed up carries on with the chatbot it signed up for."""
+        if self.store.route(sender) is not None:
+            return
+        mine = self._programmes(sender)
+        done = [p for p in self._available() if p in mine and self.signup.signed_up(sender, p)]
+        if done:
+            self._save(sender, done[0], menu=False, finished=False)
+
+    def _signing(self, sender: str, bot: str, text: str | None, what: str = "") -> bool:
+        """This chatbot's consent still to be given (or the language): asked or answered here, and
+        True. A plugged-in chatbot is opened once it is given."""
+        said = self.signup.pending(self.channel, sender, text, bot, what)
+        if said is None:
+            return False
+        self.send_replies(sender, said)
+        if self.signup.signed_up(sender, bot) and not self._opened_at_consent(bot):
+            self._plugged(sender, bot, _opening, self.bots[bot], sender, None)
+        else:
+            self._save(sender, bot, menu=False, finished=False)
+        return True
+
+    def _opened_at_consent(self, bot: str) -> bool:
+        """A chatbot whose sign-up `begin` hook starts it as the consent is agreed (its first
+        question goes with the thanks), so it is not opened again."""
+        return callable(getattr(self.bots.get(bot), "begin", None))
+
+    def _available(self) -> list[str]:
+        """The chatbots on the number, in their order."""
+        return list(self.described)
+
+    def _picks(self) -> dict[str, set[str]]:
+        """What picks each chatbot while the menu waits: its number (in either script), its button
+        and its own pick words."""
+        return {
+            p: {_number(i, None), _number(i, "ur"), f"menu:{p}", _tidy(d.button), *(_tidy(w) for w in d.pick_words)}
+            for i, (p, d) in enumerate(self.described.items(), 1)
+        }
+
+    def _programmes(self, sender: str) -> set[str]:
+        return set(self._available()) if not self.require_enrolment else self.store.programmes(sender)
+
+    def _save(self, sender: str, bot: str | None, *, menu: bool, finished: bool) -> None:
+        self.store.save_route(sender, bot=bot, menu_open=menu, finished=finished, at=self._now().isoformat())
+
+    def _menu(self, sender: str, came: tuple[str | None, bool] = (None, False)) -> None:
+        route = self.store.route(sender)
+        self._save(sender, route["bot"] if route else None, menu=True, finished=bool(route and route["finished"]))
+        language = self.store.family_language(sender)
+        # Read aloud for a family that has the Urdu voice notes on, before the words (as the
+        # questions are).
+        note = voice.recording("voice.menu", "ur")
+        if (
+            language == "ur"
+            and note
+            and voice.reads_aloud(self.store, sender)
+            and (media := self._upload(find_media(note)))
+        ):
+            self._send(sender, {"type": "audio", "audio": {"id": media}})
+        shown = list(self.described.values())
+        lines = [_say(MENU, language), *(f"{i}. {_say(d.menu_line, language)}" for i, d in enumerate(shown, 1))]
+        body = "\n".join([*lines, "", _say(BACK, language)])
+        if not note:
+            english = "\n".join([MENU, *(d.menu_line for d in shown), "", BACK])
+            for spoken in self._aloud(sender, english):
+                self._send(sender, spoken)
+        self._send(sender, {"type": "interactive", "interactive": self._choices(shown, body, language)})
+        self._keep(sender, None, came, [Reply("menu", body)])
+        self.store.audit("menu_shown", channel=self.channel, sender_id=sender)
+
+    @staticmethod
+    def _choices(shown: list[Description], body: str, language: str | None) -> dict:
+        """The menu's taps: a button each for up to 3 chatbots, else a list of up to 10. Nothing is
+        cut: each chatbot's button and menu line were checked against WhatsApp's limits when it
+        was loaded (plug.description_problem)."""
+        said = language or "en"
+        if len(shown) <= BUTTONS_MAX:
+            buttons = [
+                {"type": "reply", "reply": {"id": f"menu:{d.programme}", "title": urdu.say(d.button, said)}}
+                for d in shown
+            ]
+            return {"type": "button", "body": {"text": body}, "action": {"buttons": buttons}}
+        rows = [
+            {
+                "id": f"menu:{d.programme}",
+                "title": urdu.say(d.button, said),
+                "description": urdu.say(d.menu_line, said),
+            }
+            for d in shown[:ROWS_MAX]
+        ]
+        return {
+            "type": "list",
+            "body": {"text": body},
+            "action": {"button": urdu.say(LIST_BUTTON, said), "sections": [{"rows": rows}]},
+        }
+
+    def _pick(self, sender: str, bot: str, came: tuple[str | None, bool] = (None, False)) -> None:
+        if bot not in self._available() or bot not in self._programmes(sender):
+            self._tell(sender, self.described[bot].register_line, None, came)
+            self.store.audit("programme_not_registered", channel=self.channel, sender_id=sender, detail=bot)
+            return
+        if self._needs_code(sender, bot, came):
+            return
+        self.store.audit("menu_choice", channel=self.channel, sender_id=sender, detail=bot)
+        self.answering[sender] = bot
+        if self._signing(sender, bot, None):
+            return
+        if not self.described[bot].answers_while_held and (paused := self.store.paused_all()):
+            self._paused(sender, bot, paused)  # not opened while paused for everyone
+            return
+        self._plugged(sender, bot, _opening, self.bots[bot], sender, self.described[bot].name)
+
+    def _to_bot(self, sender: str, bot: str, message: dict, text: str | None) -> None:
+        if self._needs_code(sender, bot, _came(text, message)):
+            return
+        self.answering[sender] = bot
+        if self._signing(sender, bot, text, chatlog.unread(message)):
+            return
+        if not self._staff_have_it(sender, bot, message, text):
+            self._answer_message(sender, bot, message, text)
+
+    def _answer_message(self, sender: str, bot: str, message: dict, text: str | None) -> None:
+        """One message for this chatbot, answered (on its own threads) and sent."""
+        self._plugged(
+            sender,
+            bot,
+            _answer,
+            self.bots[bot],
+            sender,
+            tap_of(message),
+            text,
+            chatlog.unread(message),
+            message.get("id"),
+            came=_came(text, message),
+        )
+
+    def _staff_have_it(self, sender: str, bot: str, message: dict, text: str | None) -> bool:
+        """Staff have stopped the chatbot for this family, or a doctor is talking with them
+        (src/shalamar/staff_actions.py): unless the chatbot answers held families itself
+        (`Description.answers_while_held`, to still answer an emergency), the family's message is
+        kept for staff and the chatbot is not given it. A stopped family is told, each time, in that
+        chatbot's own words. So too while it is paused for every family (System status): the family
+        is told the platform's "not available" line each time, told again when it is back on, and
+        staff are alerted once."""
+        if self.described[bot].answers_while_held:
+            return False
+        held = self._stopped(sender)
+        doctor = self.store.doctor_active(self.channel, sender)
+        paused = self.store.paused_all()
+        if not held and not doctor and not paused:
+            return False
+        said = text if text is not None else f"({chatlog.unread(message)})"
+        if self.require_enrolment:  # by the log's own rule: no words before its consent
+            said = chatlog.may_keep(self.store, sender, said, typed=text is not None, programme=bot)
+        case = self._case_of(bot, sender)
+        self.store.log_message(self.channel, sender, "in", kind="reply", text=said,
+                               case_ref=case, programme=bot)  # fmt: skip
+        log.info("a message kept for staff", extra={"family": masked(sender), "bot": bot})
+        line = self.described[bot].stopped_line
+        if held and line:
+            self._tell(sender, line, bot, (None, False), case)
+        elif paused and not held and not doctor:
+            self._paused(sender, bot, paused, case)
+        return True
+
+    def _paused(self, sender: str, bot: str, paused: dict, case: str | None = None) -> None:
+        """A family writing to a chatbot while it is paused for everyone: told it is not available,
+        remembered so they are told when it is back on, and its staff alerted once a pause."""
+        self.store.record_notice("all", paused["at"], self.channel, sender)
+        self._tell(sender, NOT_AVAILABLE, bot, (None, False), case)
+        alert_programmes(
+            self.store,
+            [bot],
+            "paused_writing",
+            PAUSED_WRITING,
+            level="warn",
+            sender_id=sender,
+            key=f"paused_writing:{sender}:{paused['at']}",
+        )
+
+    def _stopped(self, sender: str) -> bool:
+        """Staff have stopped the chatbots for this number's family."""
+        household = self.store.family_of(self.channel, sender)
+        return bool(household and self.store.held(household))
+
+    def _plugged(
+        self,
+        sender: str,
+        bot: str,
+        call: Callable[..., tuple],
+        *args,
+        came: tuple[str | None, bool] = (None, False),
+        **kwargs,
+    ) -> None:
+        """A chatbot's answer, on its own threads and within its time limit, kept in the
+        conversation log and sent; then where the number stands. Slow or failing: the family gets
+        the platform's "not available" line and staff are alerted; a late answer is never sent.
+        `call` gives the chatbot's answer and what came in, to keep (`came`, until it answers)."""
+        d, pool = self.described[bot], self._threads[bot]
+        waiting: Future[Any] | None = None
+        items: list
+        kept: tuple | None
+        try:
+            waiting = pool.submit(call, *args, **kwargs)
+            answer, came = waiting.result(timeout=d.time_limit)
+            waiting = pool.submit(self.bots[bot].finished, sender)
+            finished = bool(waiting.result(timeout=d.time_limit))
+            token = ""
+            if callable(state := getattr(self.bots[bot], "tap_state", None)):
+                waiting = pool.submit(state, sender)
+                token = str(waiting.result(timeout=d.time_limit) or "")
+            items, kept = unpack(self.bots[bot], answer)
+        except TookTooLong:
+            # Not yet started (its threads all busy): it never runs, so the chatbot is not given a
+            # message the family was told could not be answered.
+            if waiting is not None:
+                waiting.cancel()
+            log.error("a chatbot took too long", extra={"family": masked(sender), "bot": bot, "seconds": d.time_limit})
+            self._failed(sender, bot, "bot_slow", TOO_SLOW.format(name=d.name), came)
+            return
+        except KeyboardInterrupt:
+            raise
+        except BaseException:  # whatever the chatbot raises or answers, sys.exit included: the family
+            # is answered, the others carry on (review H5)
+            log.exception("a chatbot could not answer", extra={"family": masked(sender), "bot": bot})
+            self._failed(sender, bot, "error", COULD_NOT_ANSWER, came)
+            return
+        if kept is None:  # it keeps nothing itself: what came in and its answer, under its case
+            kept = (Exchange(came[0], tuple(items), case=self._case_of(bot, sender), typed=came[1]),)
+        for exchange in kept:
+            chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
+                         require_enrolment=self.require_enrolment)  # fmt: skip
+        sent: list[int] = []
+        self._items(sender, bot, items, token, sent)
+        if not sum(sent):
+            # Nothing of its answer could go (none, too long, unreadable): the family is told it is
+            # not available and its staff are alerted, never silence (Nifra, 23 Dec 2026; review H4).
+            log.error("a chatbot answer could not be sent", extra={"family": masked(sender), "bot": bot})
+            self._failed(sender, bot, "error", COULD_NOT_ANSWER)
+        self._save(sender, bot, menu=False, finished=finished)
+        self._bot_alerts(sender, bot)
+
+    def _needs_code(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
+        """A programme opens for a number only once one of its own codes has been accepted on it
+        (src/shalamar/codes.py): any code lets the number in, but each programme needs its own.
+        Until then the number is asked for its code, in the agreed words, and True."""
+        if not self.require_enrolment or self.store.programme_unlocked(sender, bot):
+            return False
+        if self._urgent_while_code_waits(sender, bot, came):
+            return True
+        self._tell(sender, acc.SEND_CODE, bot, came)
+        self.store.audit("programme_code_needed", channel=self.channel, sender_id=sender, detail=bot)
+        return True
+
+    def _emergency(self, sender: str, came: tuple[str | None, bool]) -> bool:
+        """Typed words with a shared emergency in them (src/shalamar/emergencies.py): answered at once,
+        whatever is open, and True. Only for a programme the number is registered for and has had
+        open, never one switched off or still waiting for its first code; staff of every such
+        programme are alerted (Nifra, 23 Dec 2026), each about their own programme alone.
+
+        The family gets the reply of the chatbot it is part-way through a check with, or of the only
+        one it has (its `emergency` hook, which alerts its own staff); with several and no check under
+        way, or a chatbot with no reply within EMERGENCY_WAIT, the platform's own. Nothing else
+        changes: the menu and any other chatbot stay as they were."""
+        text, typed = came
+        if not typed or not emergencies.found(text):
+            return False
+        open_to = [p for p in self.bots if self._was_open(sender, p)]
+        if not open_to:
+            return False
+        route = self.store.route(sender) or {}
+        under_way = route.get("bot") if not route.get("finished") and not route.get("menu_open") else None
+        asked = under_way if under_way in open_to else open_to[0] if len(open_to) == 1 else None
+        for programme in open_to:
+            if programme != asked:
+                self._emergency_alert(sender, programme, text or "", None)
+        self.store.audit("emergency_typed", channel=self.channel, sender_id=sender, detail=",".join(open_to))
+        if asked:
+            call = getattr(self.bots[asked], "emergency", None)
+            replies = None
+            if callable(call):
+                try:
+                    replies = self._run(asked, call, self.channel, sender, text, within=EMERGENCY_WAIT)
+                except Exception:  # slow or failing: the platform's own reply and alert
+                    log.exception("a chatbot's emergency reply failed", extra={"family": masked(sender), "bot": asked})
+            if replies and self.send_replies(sender, Said(list(replies), asked)):
+                return True
+            self._emergency_alert(sender, asked, text or "", self._case_of(asked, sender) if under_way else None)
+        self._tell(sender, EMERGENCY["reply"], asked, came)
+        self._send(sender, {"type": "location", "location": EMERGENCY["place"]})
+        return True
+
+    def _was_open(self, sender: str, programme: str) -> bool:
+        """Whether this programme is, or has been, open to this number, which is still registered for
+        it and not switched off."""
+        if not self.require_enrolment:
+            return True
+        if programme not in self.store.programmes(sender):
+            return False
+        if acc.state_of(self.store.enrolment(sender)) in (acc.UNKNOWN, acc.DISABLED):
+            return False
+        return self.store.programme_unlocked(sender, programme) or self.store.code_once_accepted(sender, programme)
+
+    def _emergency_alert(self, sender: str, programme: str, text: str, case: str | None) -> None:
+        """Staff of this programme told to phone, once a check (once an hour outside one). The words
+        only where the family has agreed to its consent."""
+        about = case or f"{self._now():%Y-%m-%dT%H}"
+        self.store.add_alert(
+            "emergency_typed",
+            EMERGENCY_ALERT,
+            level="bad",
+            detail=text[:200] if self.store.consent(sender, programme) == "agreed" else "",
+            sender_id=sender,
+            programme=programme,
+            key=f"emergency_typed:{programme}:{sender}:{about}",
+            **case_fields(self.store, programme, case),
+        )
+
+    def _urgent_while_code_waits(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
+        """A family who had this programme open, and whose codes for it have all been replaced by new
+        ones still waiting (staff gave a new code): an emergency they type is still answered, whatever
+        else staff have done: also paused, stopped, with a doctor, or without the programme's consent
+        (Nifra, 23 Dec 2026: "emergencies only", no exceptions). The chatbot decides, through its
+        `emergency` hook, and alerts its staff. True if it did. Never for a number that has not had
+        the programme open. A hook that fails or is too slow gets the code reply, and staff an alert."""
+        text, typed = came
+        call = getattr(self.bots.get(bot), "emergency", None)
+        if not typed or not text or not callable(call) or not self.store.code_once_accepted(sender, bot):
+            return False
+        try:
+            replies = self._run(bot, call, self.channel, sender, text)
+        except Exception:  # slow or failing: the code reply, and its staff told to phone the family
+            log.exception("a chatbot's emergency check failed", extra={"family": masked(sender), "bot": bot})
+            self.store.add_alert(
+                "error", COULD_NOT_ANSWER, level="bad", detail=self.described[bot].name, sender_id=sender,
+                programme=bot,
+            )  # fmt: skip
+            return False
+        if not replies:
+            return False
+        self.store.audit("urgent_while_code_waits", channel=self.channel, sender_id=sender, detail=bot)
+        self.send_replies(sender, Said(list(replies), bot))
+        return True
+
+    def _aloud(self, sender: str, words: str) -> list[dict]:
+        """The voice note that reads these words aloud, for a family who has them on (voice off
+        stops them), from the recordings any chatbot or the platform has (voice.for_text): one
+        recording, or several joined into one note (oggjoin); with VOICE_JOIN off, or if joining
+        fails, only the first (a result's headline). Always one note per message, and never at the
+        cost of the words: empty when nothing is recorded or the note cannot be made. A number
+        nobody registered gets at most one a day (_unknown_heard)."""
+        language = self.store.family_language(sender)
+        if not words:
+            return []
+        if language is None:
+            # No language chosen yet: the English recording and then the Urdu, in one note.
+            if self.store.family_read_aloud(sender) is False:
+                return []
+            parts = [*voice.for_text(words, "en"), *voice.for_text(words, "ur")]
+        elif not voice.reads_aloud(self.store, sender):
+            return []
+        else:
+            parts = voice.for_text(words, language)
+        if not parts or not self._unknown_heard(sender):
+            return []
+        note = parts[0]
+        if len(parts) > 1 and settings.get().voice_join:
+            try:
+                note = self._joined(parts)
+            except Exception:  # a full disk, a damaged recording: the first line alone, the words still go
+                log.exception("a voice note could not be joined", extra={"family": masked(sender)})
+                note = parts[0]
+        out = render(Item("voice", file=note), "", self._upload, lambda w: w)
+        return [] if isinstance(out, str) else out.bodies
+
+    def _joined(self, parts: list[Path]) -> Path:
+        """One note of these recordings, made once and kept beside the database. Named from what
+        the recordings hold, so a line recorded again makes a new note (never the old words); written
+        under a name of its own, then renamed, so a half-written note is never kept or sent."""
+        digest = hashlib.sha256()
+        for part in parts:
+            digest.update(hashlib.sha256(part.read_bytes()).digest())
+        note = self._voice_dir / f"{digest.hexdigest()[:32]}.ogg"
+        if not note.is_file():
+            partial = note.with_name(f".{note.stem}.{threading.get_ident()}.part")
+            try:
+                oggjoin.join(parts, partial)
+                partial.replace(note)
+            finally:
+                partial.unlink(missing_ok=True)
+        return note
+
+    def _unknown_heard(self, sender: str) -> bool:
+        """A number nobody registered: one voice note a day at most (Nifra, 23 Dec 2026), so it cannot
+        be made to fetch audio without end; the words always go. Counted in memory only, by a hash of
+        the number, for the day in Pakistan time; nothing about the number is stored."""
+        if self.store.enrolment(sender) is not None:
+            return True
+        today = datetime.now(_PKT).date().isoformat()
+        if self._heard_day != today:
+            self._heard_day, self._heard_today = today, set()
+        key = hashlib.sha256(sender.encode()).hexdigest()
+        if key in self._heard_today:
+            return False
+        self._heard_today.add(key)
+        return True
+
+    @property
+    def _voice_dir(self) -> Path:
+        """Where joined voice notes are kept, beside the database (made once per set of parts)."""
+        return voice.notes_dir(getattr(self.store, "path", None) or settings.get().triage_db)
+
+    def _tell(
+        self, sender: str, line: str, bot: str | None, came: tuple[str | None, bool], case: str | None = None
+    ) -> None:
+        """One of the platform's own lines (in English, said in the family's language), read aloud
+        first for a family who has voice notes on, and kept in the conversation log."""
+        told = _say(line, self.store.family_language(sender))
+        for body in self._aloud(sender, line):
+            self._send(sender, body)
+        self._send(sender, {"type": "text", "text": {"body": told}})
+        self._keep(sender, bot, came, [Reply("note", told)], case)
+
+    def _case_of(self, bot: str, sender: str) -> str | None:
+        """The case the family is on with this chatbot, as it says (its optional `case_of`)."""
+        if not callable(case_of := getattr(self.bots[bot], "case_of", None)):
+            return None
+        try:
+            return self._run(bot, case_of, sender)
+        except Exception:
+            log.exception("a chatbot's case could not be read", extra={"bot": bot})
+            return None
+
+    def _keep(
+        self, sender: str, bot: str | None, came: tuple[str | None, bool], sent: list, case: str | None = None
+    ) -> None:
+        """What the platform itself told the family (the menu, a stopped or "not available" line),
+        in the conversation log, with what came in, under `case` if it is about one."""
+        exchange = Exchange(came[0], tuple(sent), case=case, typed=came[1], as_seen=False, attach=False)
+        chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
+                     require_enrolment=self.require_enrolment)  # fmt: skip
+
+    def _bot_alerts(self, sender: str, bot: str) -> None:
+        """The alerts a plugged-in chatbot raises after answering (its optional `alerts` hook,
+        src/shalamar/cases.py), on its own threads within its time limit: each filed under its
+        programme for that programme's staff, linked to its case, and in the Audit Log by case
+        number and programme. A hook that fails is logged; the family has had its answer."""
+        hook = getattr(self.bots[bot], "alerts", None)
+        if not callable(hook):
+            return
+        d = self.described[bot]
+        try:
+            raised = self._threads[bot].submit(hook, sender).result(timeout=d.time_limit) or []
+        except Exception:
+            log.exception("a chatbot's alerts could not be read", extra={"family": masked(sender), "bot": bot})
+            return
+        from shalamar import cases
+
+        for a in raised:
+            ref = str(a.get("ref") or "") if isinstance(a, dict) else ""
+            title = str(a.get("title") or "").strip() if isinstance(a, dict) else ""
+            if not ref or not title or a.get("level") not in ("bad", "warn"):
+                log.error("a chatbot alert was not in the shape", extra={"bot": bot})
+                continue
+            number = cases.number_of(self.store, bot, ref)
+            new = self.store.add_alert(
+                "bot_alert",
+                title[:200],
+                level=a["level"],
+                detail=str(a.get("detail") or "")[:500],
+                sender_id=sender,
+                programme=bot,
+                case_ref=number,
+                key=f"bot_alert:{bot}:{ref}:{title[:80]}",
+            )
+            if new:
+                self.store.audit("bot_alert", channel=self.channel, sender_id=sender, detail=f"{number} {bot}")
+
+    def _failed(
+        self, sender: str, bot: str, kind: str, title: str, came: tuple[str | None, bool] = (None, False)
+    ) -> None:
+        """Staff of that chatbot alerted, linked to the case the family is on if it says (its
+        optional `case_of`), and the family told the platform's "not available" line (kept in the
+        conversation log with what came in)."""
+        case = self._case_of(bot, sender)
+        alert_programmes(
+            self.store,
+            [bot],
+            kind,
+            title,
+            level="bad",
+            sender_id=sender,
+            key=f"{kind}:{sender}:{self._now():%Y-%m-%dT%H}",
+            **case_fields(self.store, bot, case),
+        )
+        self._tell(sender, NOT_AVAILABLE, bot, came)
+
+    def _items(self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None) -> bool:
+        """A chatbot's messages in its order (items.render); False if any did not go. A picture,
+        clip or voice note that cannot be uploaded is left out, never the words. A message that
+        cannot be sent at all (an unknown kind, no words, a voice note with no file, words too long
+        even as numbered text) is logged and staff of that programme are alerted, never dropped
+        unnoticed; the rest still go. A choice sent as numbered text is remembered for the
+        family's next message, and staff are alerted."""
+        language = self.store.family_language(sender)
+
+        def shown(words: str) -> str:
+            return urdu.right_to_left(urdu.say(words, language)) if language == "ur" else words
+
+        if bot not in self.untagged and any(not getattr(item, "lang", "") for item in items):
+            self.untagged.add(bot)  # said once for each chatbot, not for every message
+            log.info("a chatbot's messages do not say their language", extra={"bot": bot})
+        went = True
+        voiced = False  # the chatbot sent its own voice note since the last words
+        for item in items:
+            kind = getattr(item, "kind", None)
+            if kind in ("text", "choice"):
+                if not voiced:
+                    # Read aloud, for a parent who cannot read, unless the chatbot already sent its
+                    # own voice note for these words (pictures in between included). Only the words
+                    # decide whether the message went: a voice note refused costs nothing more.
+                    for body in self._aloud(sender, getattr(item, "text", "")):
+                        self._send(sender, body)
+                voiced = False
+            elif kind == "voice":
+                voiced = True
+            if language is None and kind in ("text", "choice") and item.text:
+                # No language chosen yet: the words in English and then Urdu (its buttons stay as
+                # they are, within WhatsApp's 20 characters).
+                item = replace(item, text=_say(item.text, None))
+            out = render(item, token, self._upload, shown)
+            if isinstance(out, str):
+                log.error(
+                    "a chatbot reply could not be sent", extra={"family": masked(sender), "bot": bot, "problem": out}
+                )
+                self.store.add_alert(
+                    "bad_reply",
+                    BROKEN_ITEM,
+                    level="bad",
+                    detail=f"{self.described[bot].name} chatbot: {out}",
+                    sender_id=sender,
+                    programme=bot,
+                )
+                went = False
+                continue
+            if out.numbered is not None:
+                log.warning("a choice went as numbered text", extra={"family": masked(sender), "bot": bot})
+                self.store.add_alert(
+                    "bad_reply",
+                    NUMBERED,
+                    level="bad",
+                    detail=f"{self.described[bot].name} chatbot: {getattr(item, 'text', '')[:200]}",
+                    sender_id=sender,
+                    programme=bot,
+                )
+                self.numbered[sender] = out.numbered
+            elif getattr(item, "kind", None) == "choice":
+                self.numbered.pop(sender, None)  # a newer question: its buttons answer it
+            for body in out.bodies:
+                ok = self._send(sender, body) is not False
+                went = (ok or body.get("type") == "audio") and went  # a voice note never decides it
+                if sent is not None and ok:
+                    sent.append(1)  # one of the chatbot's own messages went
+        return went
+
+    # ------------------------------------------------------------------
+    def outbox(self, bot: str) -> Outbox:
+        """What a chatbot's scheduled round sends through."""
+        return Outbox(self, bot)
+
+    def run_round(self, bot: str, now: datetime | None = None) -> list[str]:
+        """One scheduled round of this chatbot (its `due`), on the calling thread. None while it is
+        paused for every family, for a chatbot that does not see to that itself
+        (`Description.answers_while_held`): nothing is sent until it is back on."""
+        due = getattr(self.bots[bot], "due", None)
+        if not callable(due) or (not self.described[bot].answers_while_held and self.store.paused_all()):
+            return []
+        return list(due(now or self._now(), self.outbox(bot)))
+
+    def run_rounds(self, every: float = ROUND) -> list[Any]:
+        """Each chatbot's scheduled round, every `every` seconds, each on a thread of its own: one
+        round at a time per chatbot, and one that is slow or fails never holds up another's. A
+        round that fails is logged and tried again at the next. They end when `stopping` is set."""
+
+        def rounds(bot: str) -> None:
+            while not self.stopping.is_set():
+                started = time.monotonic()
+                try:
+                    for line in self.run_round(bot):
+                        log.info("scheduled", extra={"bot": bot, "detail": line})
+                except Exception:
+                    log.exception("a chatbot's scheduled round failed", extra={"bot": bot})
+                self._round_took(bot, time.monotonic() - started)
+                self.stopping.wait(every)
+
+        started = []
+        for bot in self.bots:
+            if callable(getattr(self.bots[bot], "due", None)):
+                worker = threading.Thread(target=rounds, args=(bot,), name=f"due-{bot}", daemon=True)
+                worker.start()
+                started.append(worker)
+        return started
+
+    def _round_took(self, bot: str, seconds: float) -> None:
+        """A round that ran over ROUND_SLOW: its staff are told, once an hour, that check-ins and
+        reminders may be late. (A round is never cut off: that could send a message twice.)"""
+        if seconds < ROUND_SLOW:
+            return
+        log.warning("a chatbot's scheduled round was slow", extra={"bot": bot, "seconds": round(seconds)})
+        alert_programmes(
+            self.store,
+            [bot],
+            "round_slow",
+            ROUND_TOO_SLOW.format(name=self.described[bot].name),
+            level="warn",
+            key=f"round_slow:{bot}:{self._now():%Y-%m-%dT%H}",
+        )
+
+
+class Outbox:
+    """What a chatbot's scheduled round sends through (Bot.due): its messages, with its state on
+    their buttons, in the family's language; the family's own lock; WhatsApp's approved template."""
+
+    def __init__(self, router: Router, bot: str) -> None:
+        self._router, self._bot = router, bot
+
+    def send(self, patient: str, items: list) -> bool:
+        """These messages to this number; False if any did not go (staff are alerted). Never to a
+        number staff have withdrawn from this programme's study (False, and nothing is sent)."""
+        r = self._router
+        if r.require_enrolment and r.store.consent(patient, self._bot) == "withdrawn":
+            log.info("not sent: withdrawn from the study", extra={"family": masked(patient), "bot": self._bot})
+            return False
+        state = getattr(r.bots[self._bot], "tap_state", None)
+        token = str(state(patient) or "") if callable(state) else ""
+        return r._items(patient, self._bot, items, token)
+
+    def keep(self, patient: str, exchange: Exchange) -> None:
+        """An exchange of its round (a reminder sent, a check-in) in the conversation log."""
+        r = self._router
+        chatlog.keep(r.store, r.channel, patient, exchange, programme=self._bot, require_enrolment=r.require_enrolment)
+
+    def lock(self, patient: str) -> AbstractContextManager:
+        """The number's own lock, held while a round starts something with the family, so a message
+        from them waits for it."""
+        return self._router._lock(patient)
+
+    @property
+    def template(self) -> Callable[[str, str], None] | None:
+        """`template(number, words)`: WhatsApp's approved template with these words, for a family
+        that last wrote more than 24 hours ago (raises if it did not go); None if there is none."""
+        return self._router._template
+
+
+STALE_TAP = "(tapped an answer to an earlier question)"
+OPENED = "(chose {name} from the menu)"
+
+
+def _answer(
+    bot: Bot, sender: str, tapped: str | None, text: str | None, what: str, message_id: str | None
+) -> tuple[Any, tuple[str | None, bool]]:
+    """A chatbot's answer to one message (run on its own threads), with what came in to keep
+    (and whether it is the family's own words). A button tapped on a question the family has moved
+    past (WhatsApp leaves every button tappable for ever): its `stale_tap`, if it tells its states
+    apart (items.py), checked before anything is handled. A message it cannot open: its
+    `unreadable`, if it has it. Else `handle`."""
+    state, stale = getattr(bot, "tap_state", None), getattr(bot, "stale_tap", None)
+    if tapped is not None and callable(state) and callable(stale) and tapped != state(sender):
+        log.info("a button from an earlier question was tapped", extra={"family": masked(sender)})
+        return stale(sender), (STALE_TAP, False)
+    unreadable = getattr(bot, "unreadable", None)
+    if text is None and callable(unreadable):
+        return unreadable(sender, what), (f"({what})", False)
+    return bot.handle(sender, text or "", message_id=message_id), (
+        (text, True) if text is not None else (f"({what})", False)
+    )
+
+
+def _opening(bot: Bot, sender: str, picked: str | None) -> tuple[Any, tuple[str | None, bool]]:
+    """A chatbot opened (run on its own threads), with what to keep for it: that it was picked from
+    the menu (`picked`, its name), or nothing (opened as its consent was agreed, which sign-up
+    keeps)."""
+    return bot.open(sender), ((OPENED.format(name=picked), False) if picked else (None, False))
+
+
+def unpack(bot: Any, answer: Any) -> tuple[list, tuple[Exchange, ...] | None]:
+    """A chatbot's answer as the items to send (the platform's `Reply` objects laid out by its
+    `reply_items`), and the exchanges it gives to keep (None: it gives none, so the platform keeps
+    what came in and the answer)."""
+    replies, kept = (list(answer.replies), tuple(answer.kept)) if isinstance(answer, Answer) else (list(answer), None)
+    if any(isinstance(r, Reply) for r in replies):
+        layout = getattr(bot, "reply_items", None)
+        replies = layout(replies) if callable(layout) else to_items(replies)
+    return replies, kept
+
+
+def _came(text: str | None, message: dict) -> tuple[str | None, bool]:
+    """What came in, to keep: the family's words, or what it was ("(sent a voice note)")."""
+    return (text, True) if text is not None else (f"({chatlog.unread(message)})", False)
+
+
+def case_fields(store: Any, programme: str, case: str | None) -> dict:
+    """An alert's link to a chatbot's case: its case number (src/shalamar/cases.py)."""
+    if not case:
+        return {}
+    from shalamar import cases
+
+    return {"case_ref": cases.number_of(store, programme, case)}
+
+
+def tap_of(message: dict) -> str | None:
+    """The state a tapped button was sent for (items.tagged), or None: a typed message, or a button
+    sent without one."""
+    if message.get("type") != "interactive":
+        return None
+    block = message.get("interactive", {})
+    reply = block.get("button_reply") or block.get("list_reply") or {}
+    return split_tap(reply.get("id") or "")[0]
+
+
+_URDU_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")

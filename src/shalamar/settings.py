@@ -63,9 +63,23 @@ class Settings(BaseSettings):
     whatsapp_checkin_template: str = Field("", description="Approved template for check-ins after 24 hours.")
     whatsapp_checkin_template_lang: str = Field("en", description="That template's language.")
 
+    # ---- the chatbots on the shared number -----------------------------------------------------
+    chatbots: str = Field(
+        "",
+        description="The chatbots on the shared number, in their menu order: their modules, comma-separated, "
+        "each with a DESCRIPTION and a make(data_dir) (src/shalamar/plug.py). The app's image and "
+        ".env.example list the chatbots it runs. Blank: none.",
+    )
+
     # ---- behaviour --------------------------------------------------------------------------
     whatsapp_verbose: bool = Field(False, description="Log what parents write. Patient content: keep off.")
     require_enrolment: bool = Field(True, description="False lets any number use the chatbot (development).")
+    voice_join: bool = Field(
+        True,
+        description="A message of several recorded lines (a result) is read aloud as one voice note, its "
+        "recordings joined. False if WhatsApp refuses joined notes: then only its first line (the result's "
+        "headline) is read aloud, never several notes.",
+    )
     time_zone: str = Field(
         "Asia/Karachi", description="Where dates and clock times are read and shown (an IANA time zone)."
     )

@@ -1,0 +1,425 @@
+"""How a chatbot plugs into the shared number, and how the platform loads the ones listed.
+
+A chatbot is a module named in the CHATBOTS setting (comma-separated). It gives:
+
+- `DESCRIPTION`: a `Description`, everything the platform says or shows about it (the menu, the
+  staff pages), so the platform holds none of it;
+- `make(data_dir)`: the chatbot itself, a `router.Bot`, keeping any files of its own in data_dir;
+  or `make(data_dir, platform)`, given the platform's store too, for a chatbot that keeps its tables
+  in the platform's database file on its connection (the paediatric chatbot).
+
+Each listed chatbot is imported, built and checked on its own. One that fails (it cannot be
+imported, `make` raises, its description is incomplete, it does not fit `Bot`) is left out and
+the reason kept, so the others start; the router alerts staff (src/shalamar/router.py).
+
+The paediatric chatbot is one of them (bots/paediatrics: shalamar_paediatrics.bot). The platform
+names none: the app lists them (CHATBOTS).
+"""
+
+from __future__ import annotations
+
+import importlib
+import inspect
+import logging
+import re
+from collections.abc import Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
+from pathlib import Path
+from typing import Any, cast
+
+from shalamar import items, urdu
+
+log = logging.getLogger("shalamar.plug")
+
+PATIENT_ARG = "923000000000"  # only to try each method's arguments
+OUTCOME_COLOURS = ("red", "yellow", "green")
+_ID = re.compile(r"^[a-z][a-z0-9_]*$")
+_PREFIX = re.compile(r"^[A-Z]{1,3}$")
+
+
+# The hooks of a chatbot that keeps the people registered for it itself (src/shalamar/registering.py).
+PEOPLE_HOOKS = ("register_subject", "subjects", "edit_subject", "find_subjects")
+FIELD_KINDS = ("text", "date", "mr", "choice")
+
+
+@dataclass(frozen=True)
+class Field:
+    """One detail staff fill in about a person they register."""
+
+    id: str  # lower-case letters, digits and _
+    label: str  # what staff read
+    kind: str = "text"  # one of FIELD_KINDS; "mr": an MR number, no two of the programme's people share it
+    required: bool = True
+    options: tuple[str, ...] = ()  # for "choice"
+
+
+@dataclass(frozen=True)
+class Registers:
+    """Who a chatbot's codes are for, for the Patient Registry: the platform draws the form from it.
+    No `fields`: one code for the number, with nothing to fill in. Otherwise `name` is one of them,
+    as text and required: it is what staff call the person by."""
+
+    one: str = "patient"  # what staff call one of them, and many
+    many: str = "patients"
+    several: bool = False  # more than one on a number
+    fields: tuple[Field, ...] = (Field("name", "Name"),)
+    # What staff read to the family before ticking that they agree, and the line under the hospital's
+    # name on the slip they are given with the code: in English and, agreed, in Urdu. None: the tick
+    # alone, and the chatbot's name.
+    ask_first: tuple[str, str] = ("", "")
+    slip_line: tuple[str, str] = ("", "")
+
+
+@dataclass(frozen=True)
+class Description:
+    """What the platform says and shows about one chatbot. Every line is the chatbot's own words."""
+
+    programme: str  # its id: lower-case letters, digits and _ ("paediatrics")
+    name: str  # what staff read
+    menu_line: str  # its line on the menu
+    button: str  # its menu button (at most 20 characters)
+    pick_words: frozenset[str]  # what picks it from the menu besides its number and its button
+    register_line: str  # what a number not registered for it is told when it picks it
+    case_prefix: str  # its case numbers: P-0001
+    # Its research consent (each chatbot is its own study), asked by the platform the first time a
+    # number uses it (src/shalamar/signup.py): the question, its two buttons, and what follows.
+    consent: str
+    consent_agree: str
+    consent_decline: str
+    consent_thanks: str
+    consent_declined: str
+    time_limit: float = 20.0  # seconds it may take over one message
+    # For its cases on the staff pages (src/shalamar/cases.py), all optional: what each outcome
+    # colour ("red", "yellow", "green") is called in its case list; what a family is told when
+    # staff stop the chatbot for them, and when it answers them again; and the agreed messages
+    # staff may send ({"id", "label", "text"}). Without the lines, staff cannot stop it for a family.
+    outcome_labels: Mapping[str, str] = dataclass_field(default_factory=dict)
+    stopped_line: str = ""
+    resumed_line: str = ""
+    staff_messages: tuple[Mapping[str, str], ...] = ()
+    # Its own words and recordings, a folder for each language (src/shalamar/languages.py), read with
+    # the platform's; and its own pictures and clips, found by name (src/shalamar/media.py).
+    languages: Path | None = None
+    media: Path | None = None
+    # True for a chatbot that answers families staff hold (stopped, or a doctor talking with them)
+    # itself, to still answer an emergency; otherwise the platform keeps their messages for staff
+    # and does not give it them (src/shalamar/router.py).
+    answers_while_held: bool = False
+    # Its case list's own words, declared once and checked when it is loaded; the platform writes
+    # every word of the list from these and the values a case gives (src/shalamar/cases.py): what
+    # a case's steps are called, one and many ("answer", "answers"), and why a person should look
+    # at a case now, by id ({"cannot_go": "Emergency: family can't get there, phone them"}).
+    steps_word: tuple[str, str] = ("", "")
+    attention_reasons: Mapping[str, str] = dataclass_field(default_factory=dict)
+    # Who staff register for it in the Patient Registry. None: one code for the number, with nothing
+    # to fill in, as with no `fields`. A chatbot that keeps its own people gives four optional hooks
+    # (src/shalamar/registering.py); otherwise the platform keeps them (store/people.py).
+    registers: Registers | None = None
+
+
+@dataclass(frozen=True)
+class Exchange:
+    """One exchange with a family, for the platform to keep in the conversation log
+    (src/shalamar/chatlog.py). A chatbot gives these with its answer (`Answer`); without them the
+    platform keeps what came in and what it answered.
+
+    `text`: what the family sent, None when nothing came in (a reminder, a greeting); `typed`
+    when it is their own words (not kept before they agree to the consent), not a note of the
+    chatbot's ("(chose ... from the menu)"). `replies`: what they were sent. `case`: the case it
+    goes under (its own id), None for none. `fields`: kept with what came in; `sent_fields`: with
+    each thing sent. `as_seen`: recorded in the family's language, as it went. `attach`: what was
+    kept earlier under no case joins `case`."""
+
+    text: str | None
+    replies: tuple = ()
+    case: str | None = None
+    typed: bool = True
+    fields: Mapping[str, Any] = dataclass_field(default_factory=dict)
+    sent_fields: Mapping[str, Any] = dataclass_field(default_factory=dict)
+    as_seen: bool = True
+    attach: bool = True
+
+
+@dataclass(frozen=True)
+class Answer:
+    """A chatbot's answer with what to keep of it: `replies` (its items, or the platform's
+    `Reply` objects in its `reply_items` layout) and `kept` (the exchanges to keep, in order;
+    none at all is a choice)."""
+
+    replies: tuple
+    kept: tuple[Exchange, ...] = ()
+
+
+# A case list's own words: plain words and a little punctuation, no digits (a number, a name in
+# full or a reading cannot be written in them unnoticed).
+_PLAIN = re.compile(r"^[A-Za-z][A-Za-z ,:'’-]*$")
+_REASON_ID = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+REASON_MAX = 60
+
+
+def description_problem(d: object) -> str | None:
+    """Why this description cannot be used, or None."""
+    if not isinstance(d, Description):
+        return f"DESCRIPTION is a {type(d).__name__}, not a plug.Description"
+    if not _ID.match(d.programme):
+        return f"programme {d.programme!r} must be lower-case letters, digits and _"
+    for field in (
+        "name",
+        "menu_line",
+        "button",
+        "register_line",
+        "consent",
+        "consent_agree",
+        "consent_decline",
+        "consent_thanks",
+        "consent_declined",
+    ):
+        if not str(getattr(d, field) or "").strip():
+            return f"{field} is empty"
+    # WhatsApp's limits for where each line is shown (src/shalamar/items.py), in English and, as
+    # sent, in Urdu: words are never cut, so a description that does not fit is refused here.
+    shown_as = {
+        "button": items.BUTTON_MAX,  # a menu button, and a menu list row's title within 24
+        "menu_line": items.DESCRIPTION_MAX,  # the line under its row in a menu list
+        "consent_agree": items.BUTTON_MAX,
+        "consent_decline": items.BUTTON_MAX,
+        "consent": items.BUTTONS_BODY_MAX,
+        "register_line": items.TEXT_MAX,
+        "consent_thanks": items.TEXT_MAX,
+        "consent_declined": items.TEXT_MAX,
+        "stopped_line": items.TEXT_MAX,
+        "resumed_line": items.TEXT_MAX,
+    }
+    for field, most in shown_as.items():
+        words = str(getattr(d, field))
+        for size in (len(words), len(urdu.right_to_left(urdu.say(words, "ur")))):
+            if size > most:
+                return f"{field} {words[:40]!r}… is longer than WhatsApp's {most} characters ({size})"
+    for colour, label in dict(d.outcome_labels).items():
+        if colour not in OUTCOME_COLOURS:
+            return f"outcome_labels: {colour!r} is not one of {', '.join(OUTCOME_COLOURS)}"
+        if not str(label).strip() or len(str(label)) > 40:
+            return f"outcome_labels: the label for {colour} must be 1 to 40 characters"
+    for m in d.staff_messages:
+        if not all(str(m.get(k) or "").strip() for k in ("id", "label", "text")):
+            return "staff_messages: each needs an id, a label and a text"
+    if bool(d.stopped_line.strip()) != bool(d.resumed_line.strip()):
+        return "stopped_line and resumed_line go together"
+    if not _PREFIX.match(d.case_prefix):
+        return f"case_prefix {d.case_prefix!r} must be 1 to 3 capital letters"
+    if d.languages is not None and not d.languages.is_dir():
+        return f"languages: there is no folder {d.languages}"
+    if not d.time_limit > 0:
+        return "time_limit must be more than 0 seconds"
+    one, many = d.steps_word
+    if bool(one) != bool(many) or any(w and (len(w) > 20 or not _PLAIN.match(w)) for w in (one, many)):
+        return "steps_word: one and many, each 1 to 20 letters, or neither"
+    for key, words in dict(d.attention_reasons).items():
+        if not _REASON_ID.match(str(key)):
+            return f"attention_reasons: {key!r} must be lower-case letters, digits and _"
+        if not 1 <= len(str(words)) <= REASON_MAX or not _PLAIN.match(str(words)):
+            return f"attention_reasons: {key!r} must be 1 to {REASON_MAX} characters of plain words, no digits"
+    return registers_problem(d.registers)
+
+
+def registers_problem(r: Registers | None) -> str | None:
+    """Why who a chatbot registers cannot be used, or None."""
+    if r is None:
+        return None
+    if any(len(w) > 20 or not _PLAIN.match(w) for w in (r.one, r.many)):
+        return "registers: one and many, each 1 to 20 letters"
+    if r.several and not r.fields:
+        return "registers: several on a number needs fields to tell them apart"
+    if any(len(w) > 600 for w in r.ask_first) or any(len(w) > 60 for w in r.slip_line):
+        return "registers: ask_first is at most 600 characters, slip_line 60"
+    ids = [f.id for f in r.fields]
+    if len(set(ids)) < len(ids):
+        return "registers: a field is there twice"
+    for f in r.fields:
+        if not _REASON_ID.match(f.id):
+            return f"registers: field {f.id!r} must be lower-case letters, digits and _"
+        if not 1 <= len(f.label.strip()) <= 40:
+            return f"registers: the label of field {f.id!r} must be 1 to 40 characters"
+        if f.kind not in FIELD_KINDS:
+            return f"registers: the kind of field {f.id!r} is not one of {', '.join(FIELD_KINDS)}"
+        if (f.kind == "choice") != bool(f.options) or not all(str(o).strip() for o in f.options):
+            return f"registers: field {f.id!r}: a choice needs options, and only a choice has them"
+    if r.fields and not any(f.id == "name" and f.kind == "text" and f.required for f in r.fields):
+        return "registers: the fields need a required text field called name"
+    return None
+
+
+def bot_problem(bot: object) -> str | None:
+    """Why this chatbot does not fit `router.Bot`, or None: handle, open and finished, taking the
+    router's arguments."""
+    calls = {
+        "handle": ((PATIENT_ARG, "text"), {"message_id": None}),
+        "open": ((PATIENT_ARG,), {}),
+        "finished": ((PATIENT_ARG,), {}),
+    }
+    for method, (args, kwargs) in calls.items():
+        call = getattr(bot, method, None)
+        if not callable(call):
+            return f"it has no {method}()"
+        try:
+            inspect.signature(call).bind(*args, **kwargs)
+        except TypeError as exc:
+            return f"its {method}() does not take the router's arguments: {exc}"
+        except ValueError:
+            continue  # no signature to read (a builtin): left to the contract test
+    own = [h for h in PEOPLE_HOOKS if callable(getattr(bot, h, None))]
+    if own and len(own) < len(PEOPLE_HOOKS):
+        return (
+            f"a chatbot that keeps its own people needs all of {', '.join(PEOPLE_HOOKS)}: it has only {', '.join(own)}"
+        )
+    return None
+
+
+def listed(setting: str) -> list[str]:
+    """The modules a CHATBOTS setting names, in its order."""
+    return [m.strip() for m in (setting or "").split(",") if m.strip()]
+
+
+@dataclass(frozen=True)
+class Loaded:
+    module: str
+    description: Description
+    bot: Any
+
+
+@dataclass(frozen=True)
+class LeftOut:
+    """A listed chatbot that could not be used, and why (its description, if that much was read)."""
+
+    module: str
+    problem: str
+    description: Description | None = None
+
+
+def _describe(module: str, taken: Iterable[str], prefixes: Iterable[str] = ()) -> tuple[Any, Description]:
+    """`taken`: programmes already on the number; `prefixes`: their case prefixes (a case number
+    names one case, so no two chatbots share a prefix)."""
+    found = importlib.import_module(module)
+    d = getattr(found, "DESCRIPTION", None)
+    if problem := description_problem(d):
+        raise ValueError(problem)
+    d = cast(Description, d)
+    if d.programme in taken:
+        raise ValueError(f"programme {d.programme!r} is already on the shared number")
+    if d.case_prefix in prefixes:
+        raise ValueError(f"case prefix {d.case_prefix!r} is already another chatbot's")
+    return found, d
+
+
+def _takes_platform(make: Any) -> bool:
+    try:
+        return "platform" in inspect.signature(make).parameters
+    except (TypeError, ValueError):
+        return False
+
+
+def _left(module: str, exc: Exception, d: Description | None = None) -> LeftOut:
+    out = LeftOut(module, f"{type(exc).__name__}: {exc}", d)
+    log.error("a chatbot was left out", extra={"bot": module, "problem": out.problem})
+    return out
+
+
+def declared(modules: list[str]) -> list[Description]:
+    """What the listed chatbots declare, as they declare it, not yet checked: for what checking a
+    description itself needs (their Urdu, to measure a line as sent: src/shalamar/urdu.py). One that
+    cannot be imported is skipped here; `descriptions` and `load` report it."""
+    out = []
+    for module in modules:
+        try:
+            d = getattr(importlib.import_module(module), "DESCRIPTION", None)
+        except Exception:  # noqa: S112 - reported where it is loaded
+            continue
+        if isinstance(d, Description):
+            out.append(d)
+    return out
+
+
+def descriptions(
+    modules: list[str], taken: Iterable[str] = (), taken_prefixes: Iterable[str] = ()
+) -> tuple[list[Description], list[LeftOut]]:
+    """The listed chatbots' descriptions, each read on its own, without building the chatbots (the
+    staff pages need only these); and each one that could not be read."""
+    out: list[Description] = []
+    left: list[LeftOut] = []
+    seen, prefixes = set(taken), set(taken_prefixes)
+    for module in modules:
+        try:
+            _, d = _describe(module, seen, prefixes)
+        except Exception as exc:  # an import can fail any way at all: one chatbot never stops the rest
+            left.append(_left(module, exc))
+            continue
+        seen.add(d.programme)
+        prefixes.add(d.case_prefix)
+        out.append(d)
+    return out, left
+
+
+def load(
+    modules: list[str],
+    data_dir: Path,
+    taken: Iterable[str] = (),
+    taken_prefixes: Iterable[str] = (),
+    *,
+    platform: Any = None,
+) -> tuple[list[Loaded], list[LeftOut]]:
+    """The listed chatbots, each imported, built and checked on its own; and each one that failed.
+    `taken`: programmes already on the number; `platform`: the platform's store, for a chatbot whose
+    `make` takes it."""
+    out: list[Loaded] = []
+    left: list[LeftOut] = []
+    seen, prefixes = set(taken), set(taken_prefixes)
+    for module in modules:
+        d: Description | None = None
+        try:
+            found, d = _describe(module, seen, prefixes)
+            bot = found.make(data_dir, platform=platform) if _takes_platform(found.make) else found.make(data_dir)
+            if problem := bot_problem(bot):
+                raise TypeError(problem)
+        except Exception as exc:  # one chatbot never stops the rest
+            left.append(_left(module, exc, d))
+            continue
+        seen.add(d.programme)
+        prefixes.add(d.case_prefix)
+        out.append(Loaded(module, d, bot))
+    return out, left
+
+
+class Calls:
+    """The chatbots' optional hooks on the staff side (cases, case pages, alerts: src/shalamar/cases.py),
+    each called on the chatbot's own threads within its own time limit, so one that is slow or fails
+    never holds up a staff page or the others. What fails is logged and reported as such
+    (`Calls.Failed`)."""
+
+    class Failed(Exception):
+        pass
+
+    def __init__(self, loaded: Iterable[Loaded], threads: int = 2) -> None:
+        self.bots = {one.description.programme: one for one in loaded}
+        self._pools = {p: ThreadPoolExecutor(max_workers=threads, thread_name_prefix=f"hooks-{p}") for p in self.bots}
+
+    def has(self, programme: str, hook: str) -> bool:
+        one = self.bots.get(programme)
+        return one is not None and callable(getattr(one.bot, hook, None))
+
+    def attribute(self, programme: str, name: str) -> Any:
+        """A value a chatbot declares (its `case_model`), or None."""
+        one = self.bots.get(programme)
+        return getattr(one.bot, name, None) if one is not None else None
+
+    def __call__(self, programme: str, hook: str, *args: Any) -> Any:
+        one = self.bots[programme]
+        call = getattr(one.bot, hook)
+        waiting = self._pools[programme].submit(call, *args)
+        try:
+            return waiting.result(timeout=one.description.time_limit)
+        except Exception as exc:
+            waiting.cancel()
+            log.error("a chatbot hook failed", extra={"bot": programme, "hook": hook, "problem": repr(exc)})
+            raise Calls.Failed(f"{one.description.name}: {hook} failed") from exc

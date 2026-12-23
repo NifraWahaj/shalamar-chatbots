@@ -46,7 +46,8 @@ test('a child who may already be registered is caught, and staff decide', async 
       .getByRole('status')
       .getByText('Not registered: showing the family that may already have Mahnoor Duplicate.'),
   ).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Mahnoor Duplicate' })).toBeVisible();
+  const family = page.getByRole('region', { name: /^Family of/ });
+  await expect(family.getByRole('listitem').filter({ hasText: 'Mahnoor Duplicate' })).toBeVisible();
 });
 
 test("a child's new code, switching a number off, and removal by an administrator", async ({ page }) => {

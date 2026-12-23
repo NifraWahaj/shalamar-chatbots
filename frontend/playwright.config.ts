@@ -35,7 +35,6 @@ export default defineConfig({
   ],
   webServer: {
     command: `${process.env.PYTHON ?? 'python3'} ../tools/e2e_server.py`,
-    // The families' app starts first, so it is up once the staff pages answer.
     url: `http://127.0.0.1:${STAFF_PORT}/login`,
     env: { E2E_PORT: String(STAFF_PORT), E2E_PASSWORD: PASSWORD },
     reuseExistingServer: false,

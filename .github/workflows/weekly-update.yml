@@ -1,0 +1,51 @@
+# Once a week: would the newest allowed releases of every package still pass? Updates the lock
+# file in the runner only (`uv lock --upgrade`, still only releases at least two weeks old: see
+# exclude-newer in pyproject.toml), then runs the platform's and every chatbot's tests on it.
+# A failure means an update breaks something: fix it before running `uv lock --upgrade` here.
+#
+# It changes nothing in the repository: no push, no pull request. It is not a required check.
+# Each chatbot's tests are the same commands as the `bot` matrix in check.yml; keep them in step.
+name: weekly update check
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC (08:00 in Pakistan)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upgraded-tests:
+    name: Weekly update (${{ matrix.bot.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bot:
+          - name: platform
+            run: uv run --locked pytest
+          - name: paediatrics
+            run: uv run --locked pytest bots/paediatrics/tests
+    steps:
+      # GitHub runs a schedule on the default branch (main) only, so this checks main's code.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
+
+      - name: Upgrade the lock file (in this runner only)
+        run: |
+          uv lock --upgrade
+          git diff --stat uv.lock
+          uv tree --depth 1 --outdated || true
+
+      - name: Install the upgraded packages
+        run: uv sync --locked
+
+      - name: Tests
+        run: ${{ matrix.bot.run }}

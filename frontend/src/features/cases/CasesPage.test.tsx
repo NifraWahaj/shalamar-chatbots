@@ -3,7 +3,6 @@ import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
 import { chart, detail, summary } from '@/test/cases-fixtures';
-import { checkin } from '@/test/factories';
 import { doctorMe, viewerMe } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -63,11 +62,52 @@ describe('Triage Cases', () => {
     const posted = serve();
     const { user, router } = renderApp('/admin');
     const list = await screen.findByRole('complementary', { name: 'Conversations' });
-    await user.click(await within(list).findByRole('button', { name: /Hina/ }));
+    await user.click(await within(list).findByRole('button', { name: /H\./ }));
     expect(router.state.location.search).toBe('?id=k1');
     expect(await screen.findByText('Breathing fast')).toBeInTheDocument();
     expect(screen.getByText('yes he coughs')).toBeInTheDocument();
     expect(posted.filter((p) => p === 'viewed')).toHaveLength(1);
+  });
+
+  it('by family, a row opens the conversation whose outcome it shows, not just the newest', async () => {
+    // One family, two children: the newest conversation is Zain's (home care); a search for
+    // Hina's initials shows the family by Hina's emergency, and the click must open that one.
+    serve([
+      summary('k2', { patient: 'Zain', subject: 'c2', colour: 'green', last_at: '2025-10-25T11:00:00Z' }),
+      summary('k1', { colour: 'pink', last_at: '2025-10-25T09:00:00Z' }),
+    ]);
+    const { user, router } = renderApp('/admin');
+    const list = await screen.findByRole('complementary', { name: 'Conversations' });
+    await user.type(await within(list).findByRole('searchbox', { name: 'Search conversations' }), 'H.');
+    await user.click(await within(list).findByRole('button', { name: /H\./ }));
+    expect(router.state.location.search).toBe('?id=k1');
+  });
+
+  it('a finished case says which rulebook its outcome was decided under', async () => {
+    serve();
+    renderApp('/admin?id=k1');
+    expect(await screen.findByText('· Rules 2.0.0+abcd1234')).toBeInTheDocument();
+  });
+
+  it('offers "Would differ today" to doctors, and shows what today’s rules would say', async () => {
+    serve([summary('k1', { colour: 'yellow', differs_today: 'pink' })]);
+    server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
+    const { user } = renderApp('/admin');
+    const list = await screen.findByRole('complementary', { name: 'Conversations' });
+    await user.click(await within(list).findByRole('button', { name: /Filters/ }));
+    await user.click(within(list).getByRole('combobox', { name: 'Status' }));
+    await user.click(await screen.findByRole('option', { name: 'Would differ today' }));
+    expect(await within(list).findByText(/Today's rules: Emergency/)).toBeInTheDocument();
+  });
+
+  it('does not offer "Would differ today" to a viewer', async () => {
+    serve();
+    server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(viewerMe)));
+    const { user } = renderApp('/admin');
+    const list = await screen.findByRole('complementary', { name: 'Conversations' });
+    await user.click(await within(list).findByRole('button', { name: /Filters/ }));
+    await user.click(within(list).getByRole('combobox', { name: 'Status' }));
+    expect(screen.queryByRole('option', { name: 'Would differ today' })).not.toBeInTheDocument();
   });
 
   it('a link to a case opens it; after stopping, staff choose whether to send a message', async () => {
@@ -94,11 +134,8 @@ describe('Triage Cases', () => {
     expect(posted).toContain('stop');
   });
 
-  it('offers FHIR export to administrators, and no stop button to a viewer', async () => {
+  it('shows no stop button to a viewer', async () => {
     serve();
-    const { unmount } = renderApp('/admin?id=k1');
-    expect(await screen.findByRole('button', { name: 'Export FHIR' })).toBeInTheDocument();
-    unmount();
     server.use(
       http.get('/api/v2/auth/me', () =>
         HttpResponse.json({
@@ -109,7 +146,6 @@ describe('Triage Cases', () => {
     renderApp('/admin?id=k1');
     expect(await screen.findByText('Breathing fast')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Stop chatbot' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Export FHIR' })).not.toBeInTheDocument();
   });
 
   it('switches to the path, and keeps the tab in the address', async () => {
@@ -122,13 +158,13 @@ describe('Triage Cases', () => {
   it('filters to cases that need attention from the home screen', async () => {
     serve([
       summary('k1', { colour: 'green' }),
-      summary('k2', { family: 'fam-2', child: 'Zain', checkin: checkin('staff_call') }),
+      summary('k2', { family: 'fam-2', patient: 'Zain', attention: 'Check-in: phone the family' }),
     ]);
     const { user } = renderApp('/admin');
     await user.click(await screen.findByRole('button', { name: /Need attention/ }));
     const list = screen.getByRole('complementary', { name: 'Conversations' });
     expect(within(list).getByRole('button', { name: /Zain/ })).toBeInTheDocument();
-    expect(within(list).queryByRole('button', { name: /^Hina/ })).not.toBeInTheDocument();
+    expect(within(list).queryByRole('button', { name: /H\./ })).not.toBeInTheDocument();
   });
 
   it('shows the parent’s own words, and a doctor enters their own triage and findings', async () => {

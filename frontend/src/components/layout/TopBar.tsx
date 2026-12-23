@@ -51,7 +51,7 @@ export function TopBar() {
           {/* Below 400px only the logo shows, so the bar fits a 320px screen; the name stays for
               screen readers. */}
           <span className="max-[400px]:sr-only">
-            <b className="block text-[15px] leading-tight font-bold">Paediatric Triage</b>
+            <b className="block text-[15px] leading-tight font-bold">Shalamar Triage</b>
             <small className="block text-[11.5px] leading-tight opacity-80 max-[860px]:hidden">
               Shalamar Hospital
             </small>

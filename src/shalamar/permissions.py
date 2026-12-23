@@ -46,7 +46,6 @@ PERMISSIONS: dict[str, str] = {
     "pause_chatbot": "Pause and resume the chatbot service",
     "manage_access": "Manage roles and permissions",
     "see_system_details": "View system health details",
-    "export_fhir": "Export case records (FHIR)",
     "remove_family": "Delete patient records on request",
     "send_announcements": "Send hospital announcements to families",
     "view_training": "Open Help (how to use the staff pages)",
@@ -192,8 +191,24 @@ def policy() -> Policy:
         return agreed()
     if _live is None or _live[0] != version:
         row = _store.access_policy()
-        _live = (version, Policy.model_validate(json.loads(row["policy"])))
+        _live = (version, Policy.model_validate(_without_retired(json.loads(row["policy"]))))
     return _live[1]
+
+
+# Permissions that no longer exist, left out of a set saved before they were removed rather than
+# stopping the staff pages from loading it.
+RETIRED = {"export_fhir"}
+
+
+def _without_retired(data: Any) -> Any:
+    if isinstance(data, dict):
+        return {
+            k: [g for g in v if g not in RETIRED] if k == "grants" and isinstance(v, list) else _without_retired(v)
+            for k, v in data.items()
+        }
+    if isinstance(data, list):
+        return [_without_retired(v) for v in data]
+    return data
 
 
 def current_version() -> int:

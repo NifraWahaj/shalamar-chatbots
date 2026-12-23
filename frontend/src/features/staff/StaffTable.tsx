@@ -13,6 +13,7 @@ import { sortStaff, useChangeStaff, type StaffCatalogue, type StaffMember } from
 import { JobTitleSelect } from './JobTitleSelect';
 import { jobTitleName } from './options';
 import { ResetPasswordDialog } from './ResetPasswordDialog';
+import { programmeNames, useProgrammes } from './programmes';
 import { RolesDialog } from './RolesDialog';
 
 function StatusBadge({ s }: { s: StaffMember }) {
@@ -36,6 +37,7 @@ export function StaffTable({
   staff: StaffMember[];
   catalogue: StaffCatalogue | undefined;
 }) {
+  const all = useProgrammes();
   const me = useCurrentUser();
   const change = useChangeStaff();
   const confirm = useConfirm();
@@ -109,12 +111,17 @@ export function StaffTable({
                         {r}
                       </Badge>
                     ))}
+                    <span className="text-muted-foreground w-full text-[11.5px]">
+                      {s.roles.includes('system_admin')
+                        ? 'Every programme'
+                        : programmeNames(all, s.programmes)}
+                    </span>
                     {!self && (
                       <Button
                         size="sm"
                         variant="ghost"
                         className="h-6 px-1.5 text-xs"
-                        aria-label={`Change roles for ${s.name}`}
+                        aria-label={`Change roles and programmes for ${s.name}`}
                         onClick={() => setRolesFor(s)}
                       >
                         Change

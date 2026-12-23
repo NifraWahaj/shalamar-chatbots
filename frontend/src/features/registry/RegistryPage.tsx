@@ -1,79 +1,91 @@
 import { PlusIcon, SearchIcon } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useDeferredValue, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
-import { useFamilies } from './api';
-import { CodesDialog, type IssuedCodes } from './CodesDialog';
-import { FamiliesList } from './FamiliesList';
-import { FamilyPanel } from './FamilyPanel';
-import { visibleFamilies } from './logic';
-import { RegisterFamilyForm } from './RegisterFamilyForm';
+import { useFind, useForms } from './api';
+import { CodesDialog } from './CodesDialog';
+import type { IssuedCodes } from './codes';
+import { NumberPanel } from './NumberPanel';
+import { NumbersList } from './NumbersList';
+import { RegisterForm } from './RegisterForm';
 import { useDuplicateCheck } from './useDuplicateCheck';
 
-/** Patient Registry (staff): register families, give them codes, and keep their records right. */
+/** As few letters or digits as the server searches by (src/shalamar/registering.py, SHORTEST). */
+const SHORTEST = 3;
+
+/** Patient Registry (staff): register people for the chatbots, give their codes, keep their records right. */
 export function RegistryPage() {
   usePageTitle('Patient Registry');
-  const families = useFamilies();
   const [query, setQuery] = useState('');
+  const typed = useDeferredValue(query.trim());
+  const words = typed.length < SHORTEST ? '' : typed;
+  const found = useFind(words);
+  const forms = useForms();
   const [codes, setCodes] = useState<IssuedCodes | null>(null);
   const [registering, setRegistering] = useState(false);
-  // "Show me that family" from a possible duplicate: close the form and find them in the list.
-  const [notice, setNotice] = useState<string | null>(null);
-  const showFamily = useCallback((search: string, name: string) => {
-    setRegistering(false);
-    setQuery(search);
-    setNotice(`Not registered: showing the family that may already have ${name}.`);
-  }, []);
-  const checked = useDuplicateCheck(showFamily);
-
-  // The family shown in the panel; none shows the form to register a family.
+  // The number shown in the panel beside the list, if any.
   const [selected, setSelected] = useState<string | null>(null);
-  const family = selected ? families.data?.find((f) => f.phone === selected) : undefined;
-  const select = (phone: string) => {
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const select = useCallback((phone: string) => {
+    setRegistering(false);
+    setNotice(null);
     setSelected(phone);
     // On a narrow screen the panel sits above the list.
     if (window.matchMedia('(max-width: 899px)').matches) window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
+  // "Show me that family" from a possible duplicate: close the form and open them.
+  const showFamily = useCallback(
+    (phone: string, name: string) => {
+      select(phone);
+      setNotice(`Not registered: showing the family that may already have ${name}.`);
+    },
+    [select],
+  );
+  const checked = useDuplicateCheck(showFamily);
 
   return (
     <div
       className={cn(
         'mx-auto grid max-w-[1300px] gap-5 p-5',
-        family && 'min-[900px]:grid-cols-[minmax(0,1fr)_minmax(380px,460px)]',
+        selected && 'min-[900px]:grid-cols-[minmax(0,1fr)_minmax(380px,460px)]',
       )}
     >
       <h1 className="sr-only">Patient Registry</h1>
-      {/* The family's panel only while one is open; registering is a popup, so the list has the room. */}
-      {family && (
+      {/* The number's panel only while one is open; registering is a popup, so the list has the room. */}
+      {selected && (
         <div className="min-[900px]:order-2">
           <div className="min-[900px]:sticky min-[900px]:top-4">
-            <FamilyPanel
-              key={family.phone}
-              f={family}
+            <NumberPanel
+              key={selected}
+              phone={selected}
               onClose={() => setSelected(null)}
               onCodes={setCodes}
+              onChanged={setSelected}
               checked={checked}
             />
           </div>
         </div>
       )}
-      <RegisterFamilyForm
-        open={registering}
-        onOpenChange={setRegistering}
-        onCodes={setCodes}
-        checked={checked}
-      />
+      {registering && forms.data && (
+        <RegisterForm
+          forms={forms.data}
+          onClose={() => setRegistering(false)}
+          onCodes={setCodes}
+          onOpenNumber={select}
+          checked={checked}
+        />
+      )}
       <Card className="min-w-0 gap-0 self-start min-[900px]:order-1">
         <CardHeader className="grid gap-3 pb-3">
           <div className="flex min-h-8 items-center justify-between gap-3">
             <CardTitle className="text-[15px]">Registered families</CardTitle>
-            <Button size="sm" onClick={() => setRegistering(true)}>
+            <Button size="sm" disabled={!forms.data?.length} onClick={() => setRegistering(true)}>
               <PlusIcon /> Register a family
             </Button>
           </div>
@@ -99,18 +111,28 @@ export function RegistryPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {families.isPending ? (
+          <p className="text-muted-foreground mb-1 text-xs">
+            {words
+              ? 'Matching your search'
+              : 'Code waiting or expired, or registered today. Search for anyone else.'}
+          </p>
+          {found.isPending ? (
             <p className="text-muted-foreground text-xs">Loading…</p>
-          ) : families.isError ? (
+          ) : found.isError ? (
             <p role="alert" className="text-destructive text-sm">
-              {families.error.message}
+              {found.error.message}
             </p>
+          ) : found.data.numbers.length ? (
+            <NumbersList numbers={found.data.numbers} selected={selected} onSelect={select} />
           ) : (
-            <FamiliesList
-              families={visibleFamilies(families.data, query)}
-              selected={selected}
-              onSelect={select}
-            />
+            <p className="text-muted-foreground py-3 text-xs">
+              {words ? 'No families match.' : 'Nothing needs doing.'}
+            </p>
+          )}
+          {found.data?.more && (
+            <p className="text-muted-foreground mt-2 text-xs">
+              There are more. Search to find the right one.
+            </p>
           )}
         </CardContent>
       </Card>

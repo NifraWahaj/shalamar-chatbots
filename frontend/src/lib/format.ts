@@ -48,9 +48,9 @@ export function initials(name: string): string {
   );
 }
 
-/** "Page · Paediatric Triage", the title every staff page uses. */
+/** "Page · Shalamar Triage", the title every staff page uses. */
 export function pageTitle(page: string): string {
-  return `${page} · Paediatric Triage`;
+  return `${page} · Shalamar Triage`;
 }
 
 /** "24 Oct 2025, 09:15": where the year matters (the Audit Log). */

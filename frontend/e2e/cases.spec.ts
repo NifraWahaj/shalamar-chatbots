@@ -9,7 +9,6 @@ const FAMILY = {
   stop: { phone: '923000000111', child: 'Ahmed' },
   take: { phone: '923000000131', child: 'Usman' },
   viewer: { phone: '923000000141', child: 'Musa' },
-  fhir: { phone: '923000000151', child: 'Hassan' },
 };
 type Family = (typeof FAMILY)[keyof typeof FAMILY];
 
@@ -18,10 +17,12 @@ async function openCase(page: Page, family: Family) {
   await page
     .getByRole('complementary', { name: 'Conversations' })
     .getByRole('button')
-    .filter({ hasText: family.child })
+    // The list shows a case number, initials and the number's last four digits (no names).
+    .filter({ hasText: `•••${family.phone.slice(-4)}` })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/admin\?id=[0-9a-f]{32}/);
+  // A case is named by its case number in the address (src/shalamar/cases.py).
+  await expect(page).toHaveURL(/\/admin\?id=P-\d{4}/);
 }
 
 test('a family’s conversation appears in Triage Cases, with its path', async ({ page }) => {
@@ -59,13 +60,4 @@ test('a viewer reads cases but cannot act on them', async ({ page }) => {
   await openCase(page, FAMILY.viewer);
   await expect(page.getByRole('log', { name: 'Conversation' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop chatbot' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Export FHIR' })).toHaveCount(0);
-});
-
-test('an administrator exports a check as FHIR', async ({ page }) => {
-  await signIn(page, 'admin', '/admin');
-  await openCase(page, FAMILY.fhir);
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export FHIR' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^triage-\d{4}-\d{2}-\d{2}-[0-9a-f]{32}\.json$/);
 });

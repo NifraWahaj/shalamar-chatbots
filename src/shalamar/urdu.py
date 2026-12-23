@@ -1,5 +1,5 @@
 """
-The agreed Urdu (knowledge/urdu.yaml) for a family who chose Urdu: each question, its
+The agreed Urdu (languages/ur/lines.yaml) for a family who chose Urdu: each question, its
 instruction and retry, the answer buttons, the danger signs' heading, and everything else the
 chatbot says (`messages`, keyed by the English as it is said). Anything without agreed Urdu is
 said in English, as before.
@@ -16,7 +16,8 @@ from functools import cache
 
 import yaml
 
-from shalamar.paths import ROOT
+from shalamar import languages
+from shalamar.media import find as find_media
 
 # Parts of a message that are not words for the family: ids, file names, colours.
 _KEEP = {
@@ -67,24 +68,70 @@ _LEAD = re.compile(r"^[\s•\-*•🔴🟡🟢]*")
 
 @cache
 def _words() -> dict:
-    return yaml.safe_load((ROOT / "knowledge" / "urdu.yaml").read_text(encoding="utf-8"))
+    """The platform's agreed Urdu (languages/ur/lines.yaml) and each chatbot's own, read together: their messages in one table, and each section a chatbot's file has."""
+    words: dict = {}
+    for folder in reversed(languages.folders("ur")):  # the platform's last: its own lines are its own
+        path = folder / "lines.yaml"
+        if not path.is_file():
+            continue
+        for section, entries in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items():
+            words[section] = {**words.get(section, {}), **(entries or {})}
+    return words
 
 
 def _agreed(entry: dict | None, drafts: bool = False) -> str | None:
     return entry["text"] if entry and (drafts or entry.get("agreed")) else None
 
 
+def all_agreed(text: str) -> bool:
+    """Whether every line of this English has agreed Urdu: whole, or sentence by sentence. A line
+    already in Urdu letters, or with no English words (a number, a link alone), needs none."""
+    for raw in text.split("\n"):
+        line = raw.strip()
+        if not line or _URDU_LETTER.search(line) or not re.search(r"[A-Za-z]{2}", re.sub(r"https?://\S+", "", line)):
+            continue
+        if _line(line, False) is not None:
+            continue
+        sentences = _SENTENCE.split(line)
+        if len(sentences) > 1 and all(_line(x, False) is not None for x in sentences):
+            continue
+        return False
+    return True
+
+
+def template(english: str, language: str) -> str:
+    """A message's words in this language as a template, its slots ("{name}") kept: the agreed text
+    for exactly that English, else what `say` gives (only what is agreed; the rest in English). For
+    finding a message already sent in the language (src/shalamar/voice.py)."""
+    if language != "ur":
+        return english
+    exact, _ = _table(False)
+    whole = " ".join(english.split())
+    for key, entry in (_words().get("messages") or {}).items():
+        if " ".join(key.split()) == whole and (agreed := _agreed(entry)):
+            return agreed
+    return exact.get(whole) or say(english, language)
+
+
 def sign(sign_id: str, part: str, english: str, language: str | None) -> str:
     """A sign's `question`, `instruction` or `retry`."""
     if language != "ur":
         return english
-    return _agreed(_words()["signs"].get(sign_id, {}).get(part)) or english
+    return _agreed(_words().get("signs", {}).get(sign_id, {}).get(part)) or english
 
 
 def intro(module_id: str, english: str, language: str | None) -> str:
     if language != "ur":
         return english
-    return _agreed(_words()["modules"].get(module_id, {}).get("intro")) or english
+    return _agreed(_words().get("modules", {}).get(module_id, {}).get("intro")) or english
+
+
+def units(text: str, language: str | None) -> str:
+    """Numbers with their units in Urdu ("11 months" -> "11 مہینے"), the same words as in a
+    message; for an age shown on its own line under a child's name (agreed by Nifra, 22 Dec 2026)."""
+    if language != "ur":
+        return text
+    return re.sub(r"\b(\d+(?:\.\d+)?) (\w+)\b", lambda m: f"{m[1]} {_UNITS.get(m[2], m[2])}", text)
 
 
 def button(option: dict, language: str | None) -> dict:
@@ -92,7 +139,7 @@ def button(option: dict, language: str | None) -> dict:
     the same in either language."""
     if language != "ur":
         return option
-    return {**option, "label": _agreed(_words()["buttons"].get(option["id"])) or option["label"]}
+    return {**option, "label": _agreed(_words().get("buttons", {}).get(option["id"])) or option["label"]}
 
 
 # Placeholders filled with someone's own words (a doctor's name, the parent's words, a
@@ -196,8 +243,38 @@ def say(text: str, language: str | None, *, drafts: bool = False) -> str:
     return _runs(sentences, [" "] * (len(sentences) - 1), lambda s: _line(s, drafts), lambda sep: sep)
 
 
-_RLM = "‏"
+_RLM = "\u200f"
+_LRM = "\u200e"
 _FIRST_LETTER = re.compile(r"[A-Za-z؀-ۿ]")
+# A number in parts (042-111-205-205, a range such as 2-59) inside Urdu. After an
+# Urdu letter a phone takes the digits as Arabic numbers, and a hyphen or space does not join
+# those, so the parts came out in reverse order: 205-205-111-042 (Unicode bidi rules W2 and W4).
+# An invisible left-to-right mark just before the number makes it read as on an English phone.
+# A number in one piece (1122), a time (10:30) or a decimal (37.5) shows correctly already.
+_SPLIT_NUMBER = re.compile(r"(?<![\u200e0-9۰-۹+\-‐–])\+?[0-9۰-۹]+(?:[-‐–][0-9۰-۹]+)+")
+_URDU_LETTER = re.compile(r"[؀-ۿ]")
+
+
+def numbers_left_to_right(text: str) -> str:
+    """Each number in parts in a line with Urdu in it, marked to read left to right. Lines with
+    no Urdu are left as they are; a number marked already is not marked again."""
+    if not text or not _URDU_LETTER.search(text):
+        return text
+    return "\n".join(
+        _SPLIT_NUMBER.sub(lambda m: _LRM + m.group(), line) if _URDU_LETTER.search(line) else line
+        for line in text.split("\n")
+    )
+
+
+def message_numbers(body):
+    """`numbers_left_to_right` on every piece of text in a message as a channel sends it."""
+    if isinstance(body, str):
+        return numbers_left_to_right(body)
+    if isinstance(body, list):
+        return [message_numbers(v) for v in body]
+    if isinstance(body, dict):
+        return {k: v if k in ("id", "type", "link") else message_numbers(v) for k, v in body.items()}
+    return body
 
 
 def right_to_left(text: str) -> str:
@@ -213,7 +290,7 @@ def right_to_left(text: str) -> str:
         first = _FIRST_LETTER.search(line)
         if first and first.group().isascii() and re.search(r"[؀-ۿ]", line):
             lines[i] = _RLM + line
-    return "\n".join(lines)
+    return numbers_left_to_right("\n".join(lines))
 
 
 def _data(value, language: str | None, drafts: bool, key: str = ""):
@@ -239,11 +316,11 @@ def labelled(image: str, language: str | None) -> str:
         return image  # a path (a voice note): left as it is
     if suffix.lower() == "mp4":
         own = f"{stem}-{'ur' if language == 'ur' else 'en'}.mp4"
-        return own if (ROOT / "media" / own).is_file() else image
+        return own if find_media(own).is_file() else image
     if suffix.lower() not in ("jpg", "jpeg", "png"):
         return image
     for lang in dict.fromkeys(["ur" if language == "ur" else "en", "en"]):
-        if (ROOT / "media" / f"{stem}-{lang}.jpg").is_file():
+        if find_media(f"{stem}-{lang}.jpg").is_file():
             return f"{stem}-{lang}.jpg"
     return image
 

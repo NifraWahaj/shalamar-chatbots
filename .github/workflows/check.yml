@@ -1,0 +1,235 @@
+# The checks every change must pass before it reaches main: the same commands as `make check`
+# and `make e2e`. Runs on every push and pull request to main and integration.
+#
+# Each chatbot's tests run as their own job (the `bot` matrix below). A new chatbot adds one
+# entry there, with the command that runs its tests.
+#
+# A change to documentation only (docs/, or a .md file outside src, tests, knowledge, languages and bots)
+# runs none of the checks, to save Actions minutes: the `changes` job decides, and the others
+# are skipped. A job skipped by its `if:` reports Success, so a required check does not block
+# a pull request. Anything else, or anything it cannot tell, runs everything.
+name: check
+
+on:
+  push:
+    branches: [main, integration]
+  pull_request:
+    branches: [main, integration]
+  workflow_call: # by image.yml, before a release image is built: runs every check
+
+# A newer push to integration cancels the run of the one before it, if it is still going. Every
+# other run (main, pull requests) has a group of its own, so nothing else is cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/integration' && 'integration' || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Code changed?
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none # the history of names only, not every file's contents
+
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [[ "$EVENT" == pull_request ]]; then range="$BASE...$HEAD"; else range="$BEFORE..$AFTER"; fi
+          files=""
+          if [[ "$EVENT" == pull_request || ! "$BEFORE" =~ ^0*$ ]]; then
+            files=$(git diff --no-renames --name-only "$range" 2>/dev/null) || files=""
+          fi
+          code=true
+          if [[ -n "$files" ]]; then
+            code=false
+            while IFS= read -r f; do
+              case "$f" in
+                src/* | tests/* | knowledge/* | languages/* | bots/*) code=true ;;
+                docs/* | *.md) ;;
+                *) code=true ;;
+              esac
+            done <<< "$files"
+          fi
+          printf '%s\n' "$files"
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
+  python-checks:
+    name: Python (lint, types, API contract)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    env:
+      CHATBOTS: shalamar_paediatrics.bot # the app's chatbots (Dockerfile): the contract includes their routes
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
+
+      - name: Install locked packages
+        run: uv sync --frozen
+
+      # Fails if a pyproject.toml was changed without `uv lock`, so what CI tests is what the
+      # lock file installs. (Every dependency having a version range is checked by
+      # tests/features/test_dependencies.py, in the paediatrics tests.)
+      - name: Lock file is up to date
+        run: uv lock --check
+
+      - name: Lint (ruff)
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+
+      - name: Types (mypy)
+        run: uv run --frozen mypy
+
+      - name: API contract is up to date
+        run: uv run --frozen tools/export_openapi.py --check
+
+  # The platform's own tests (tests/), with no chatbot listed: it names none. Skipped step by step
+  # like the chatbots' below.
+  platform-tests:
+    name: Platform tests
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      CODE: ${{ needs.changes.outputs.code != 'false' }}
+    steps:
+      - if: env.CODE == 'true'
+        uses: actions/checkout@v4
+
+      - if: env.CODE == 'true'
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
+
+      - name: Install locked packages
+        if: env.CODE == 'true'
+        run: uv sync --frozen
+
+      - name: Tests
+        if: env.CODE == 'true'
+        run: uv run --frozen pytest
+
+      - name: Documentation only, nothing to test
+        if: env.CODE != 'true'
+        run: echo "Only documentation changed."
+
+  # Each chatbot's own tests (bots/<programme>/tests), played through the platform. Skipped step by
+  # step, not as a job: a matrix job skipped by a job-level `if:` is reported under its unexpanded
+  # name, so the required "Tests (paediatrics)" would stay pending. The job still starts, but does
+  # nothing.
+  bot-tests:
+    name: Tests (${{ matrix.bot.name }})
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bot:
+          # The paediatric chatbot, with the coverage floor (pyproject.toml).
+          - name: paediatrics
+            run: uv run --frozen pytest bots/paediatrics/tests --cov --cov-report=term
+    env:
+      CODE: ${{ needs.changes.outputs.code != 'false' }}
+    steps:
+      - if: env.CODE == 'true'
+        uses: actions/checkout@v4
+
+      - if: env.CODE == 'true'
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
+
+      - name: Install locked packages
+        if: env.CODE == 'true'
+        run: uv sync --frozen
+
+      - name: Tests
+        if: env.CODE == 'true'
+        run: ${{ matrix.bot.run }}
+
+      - name: Documentation only, nothing to test
+        if: env.CODE != 'true'
+        run: echo "Only documentation changed."
+
+  frontend:
+    name: Staff pages (lint, types, tests)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install packages
+        run: npm --prefix frontend ci
+
+      - name: Lint
+        run: |
+          npm --prefix frontend run --silent lint
+          npm --prefix frontend run --silent format:check
+
+      - name: Types
+        run: npm --prefix frontend run --silent typecheck
+
+      - name: Generated API types are up to date
+        run: npm --prefix frontend run --silent api:check
+
+      - name: Component tests
+        run: npm --prefix frontend run --silent test
+
+  browser:
+    name: Browser tests (staff pages in a real browser)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install packages and the browser
+        run: |
+          uv sync --frozen
+          npm --prefix frontend ci
+          cd frontend && npx playwright install --with-deps chromium
+
+      - name: Build the pages and run the browser tests
+        run: PYTHON=$PWD/.venv/bin/python npm --prefix frontend run e2e
+
+      - name: Keep the report when a test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report

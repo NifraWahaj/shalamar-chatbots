@@ -48,6 +48,10 @@ describe('Staff Accounts', () => {
     const roles = screen.getByRole('group', { name: 'Roles' });
     expect(within(roles).getByRole('checkbox', { name: 'Doctor' })).toBeChecked();
     await user.click(within(roles).getByRole('checkbox', { name: 'System administrator' }));
+    // No programme is ticked to start: each account is given its own.
+    const programme = await screen.findByRole('checkbox', { name: "Child's illness" });
+    expect(programme).not.toBeChecked();
+    await user.click(programme);
     await user.type(screen.getByLabelText('Password'), 'a long password 1');
     await user.click(screen.getByRole('button', { name: 'Add staff member' }));
     expect(await screen.findByText('Added Omar Officer.')).toBeInTheDocument();
@@ -56,6 +60,7 @@ describe('Staff Accounts', () => {
       username: 'omar',
       roles: ['doctor', 'system_admin'],
       job_title: 'consultant',
+      programmes: ['paediatrics'],
       password: 'a long password 1',
     });
     expect(screen.getByLabelText('Full name')).toHaveValue('');
@@ -99,11 +104,16 @@ describe('Staff Accounts', () => {
       }),
     );
     const { user } = renderApp('/staff');
-    await user.click(await screen.findByRole('button', { name: 'Change roles for Saad Consultant' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Roles for Saad Consultant' });
+    await user.click(
+      await screen.findByRole('button', { name: 'Change roles and programmes for Saad Consultant' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Roles and programmes for Saad Consultant' });
     await user.click(within(dialog).getByRole('checkbox', { name: 'Viewer' }));
+    expect(within(dialog).getByRole('checkbox', { name: "Child's illness" })).toBeChecked();
     await user.click(within(dialog).getByRole('button', { name: 'Save roles' }));
-    await vi.waitFor(() => expect(patches).toEqual([{ roles: ['doctor', 'viewer'] }]));
+    await vi.waitFor(() =>
+      expect(patches).toEqual([{ roles: ['doctor', 'viewer'], programmes: ['paediatrics'] }]),
+    );
   });
 
   it('resets a password in a dialog, showing the server’s rule if it is refused', async () => {

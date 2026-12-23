@@ -208,7 +208,7 @@ export function AuditPage() {
                   </p>
 
                   <Card className="gap-0 overflow-hidden py-0">
-                    <Table className="table-fixed">
+                    <Table className="table-fixed" label="Audit Log entries">
                       <TableHeader className="bg-muted/50">
                         <TableRow>
                           <TableHead className="w-[150px]">When</TableHead>

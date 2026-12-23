@@ -1,0 +1,33 @@
+[project]
+name = "shalamar-paediatrics"
+version = "2.0.0"
+description = "The paediatric chatbot on Shalamar's shared WhatsApp number: IMNCI triage of a sick child, 2 months to 5 years (Pakistan IMNCI Chart Booklet, 2019)."
+requires-python = ">=3.13,<3.14"
+license = { text = "Proprietary" }
+dependencies = ["shalamar-triage>=2.0,<3"]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shalamar_paediatrics"]
+
+[tool.uv.sources]
+shalamar-triage = { workspace = true }
+
+[tool.pytest.ini_options]
+# Its tests: the chatbot played through the platform (uv run pytest bots/paediatrics/tests, from the
+# project folder). What they import besides the installed packages: the tools, and the feature tests'
+# helpers.
+testpaths = ["tests"]
+pythonpath = ["../../tools", "tests/features"]
+norecursedirs = ["measure", "data"]
+addopts = ["-q", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
+markers = [
+    "slow: runs a real server, or plays many conversations; deselect with -m 'not slow'",
+]
+filterwarnings = [
+    # FastAPI's test client still uses httpx; nothing for this project to act on.
+    "ignore:Using `httpx` with `starlette.testclient`",
+]

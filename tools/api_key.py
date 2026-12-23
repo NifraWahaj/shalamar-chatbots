@@ -1,5 +1,5 @@
 """
-The key Shalamar's own system uses to fetch a child's code (src/shalamar/integration_api.py).
+The key Shalamar's own system uses to fetch a child's code (bots/paediatrics/src/shalamar_paediatrics/integration_api.py).
 
     uv run python tools/api_key.py new "Shalamar IT"   make one; it is shown once, here, only
     uv run python tools/api_key.py list                what exists, and what has been switched off
@@ -21,7 +21,7 @@ import argparse
 import sys
 
 from shalamar import api_key, settings
-from shalamar.store import SQLiteStore
+from shalamar.store import PlatformStore
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     off.add_argument("id", help="the key's id, from `list`")
     args = ap.parse_args(argv)
 
-    store = SQLiteStore(settings.get().triage_db)
+    store = PlatformStore(settings.get().triage_db)
 
     if args.command == "new":
         key, key_id = api_key.make(store, args.name, by="a command")

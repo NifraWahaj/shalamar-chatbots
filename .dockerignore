@@ -19,7 +19,8 @@ frontend/dist
 frontend/coverage
 frontend/test-results
 frontend/playwright-report
-tests/
-*.db
-*.db-wal
-*.db-shm
+**/tests/
+**/.env
+**/*.db
+**/*.db-wal
+**/*.db-shm

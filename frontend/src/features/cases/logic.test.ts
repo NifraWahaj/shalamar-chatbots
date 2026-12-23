@@ -1,5 +1,4 @@
 import { NOW, summary } from '@/test/cases-fixtures';
-import { checkin } from '@/test/factories';
 
 import {
   attentionReason,
@@ -15,17 +14,22 @@ import {
 const ago = (h: number) => new Date(NOW - h * 3600 * 1000).toISOString();
 const none = { status: '', outcome: '', q: '' };
 
-describe('needs attention', () => {
-  it('a family who cannot get to the emergency comes first of all', () => {
-    const c = summary('a', { colour: 'pink', cannot_go_at: ago(1) });
-    expect(needsAttention(c, NOW)).toBe(true);
-    expect(attentionReason(c, NOW)).toBe("Emergency: family can't get there, phone them");
+describe('would differ today', () => {
+  it('lists only the cases whose answers today’s rules would give another colour', () => {
+    const f = { status: 'differs', outcome: '', q: '' };
+    expect(matches(summary('a', { differs_today: 'yellow' }), f, 'me', NOW)).toBe(true);
+    expect(matches(summary('b', { differs_today: null }), f, 'me', NOW)).toBe(false);
   });
-  it('a check-in in trouble, a stopped family still writing, a recent emergency', () => {
-    expect(attentionReason(summary('a', { checkin: checkin('staff_call') }), NOW)).toBe(
-      'Check-in: phone the family',
-    );
-    expect(attentionReason(summary('a', { stopped_at: ago(1), since_stop: 2 }), NOW)).toBe(
+});
+
+describe('needs attention', () => {
+  it('what its chatbot says needs a person comes first of all', () => {
+    const c = summary('a', { colour: 'pink', attention: "Emergency: family can't get there, phone them" });
+    expect(needsAttention(c, NOW)).toBe(true);
+    expect(attentionReason(c)).toBe("Emergency: family can't get there, phone them");
+  });
+  it('a stopped family still writing, a recent emergency', () => {
+    expect(attentionReason(summary('a', { stopped_at: ago(1), since_stop: 2 }))).toBe(
       'Stopped, 2 unanswered',
     );
     expect(needsAttention(summary('a', { colour: 'pink', completed_at: ago(3) }), NOW)).toBe(true);
@@ -36,7 +40,7 @@ describe('needs attention', () => {
   it('a check that went quiet part-way, between half an hour and a day', () => {
     const quiet = (h: number) => summary('a', { state: 'active', colour: null, last_at: ago(h) });
     expect(needsAttention(quiet(0.2), NOW)).toBe(false);
-    expect(attentionReason(quiet(2), NOW)).toBe('No reply mid-assessment');
+    expect(attentionReason(quiet(2))).toBe('No reply mid-assessment');
     expect(needsAttention(quiet(30), NOW)).toBe(false);
   });
 });
@@ -58,14 +62,20 @@ describe('filters', () => {
       true,
     );
   });
-  it('by name, MR or the last four digits', () => {
+  it('by case number, initials or the last four digits (lists hold no names or MR numbers)', () => {
     const c = summary('a');
-    expect(['hina', 'mr-901', '2223'].map((q) => matches(c, { ...none, q }, 'me', NOW))).toEqual([
+    expect(['p-0001', 'h.', '2223'].map((q) => matches(c, { ...none, q }, 'me', NOW))).toEqual([
       true,
       true,
       true,
     ]);
     expect(matches(c, { ...none, q: 'zain' }, 'me', NOW)).toBe(false);
+  });
+
+  it('by programme', () => {
+    const c = summary('a');
+    expect(matches(c, { ...none, programme: 'paediatrics' }, 'me', NOW)).toBe(true);
+    expect(matches(c, { ...none, programme: 'another' }, 'me', NOW)).toBe(false);
   });
 });
 

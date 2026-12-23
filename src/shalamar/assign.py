@@ -27,9 +27,15 @@ def _label(s: dict) -> str:
     return s["name"] + (f" ({j['job_title_short']})" if j["job_title_short"] else "")
 
 
-def view(store, user: dict, assessment_id: str) -> dict:
+def _key(case) -> str:
+    """Where a case's assignment is kept: by the chatbot's own id for a chatbot whose own case list
+    reads it (`Case.logged`: the paediatric chatbot's), else by the case number."""
+    return case.ref if case.logged else case.number
+
+
+def view(store, user: dict, case) -> dict:
     """The case's assignment, and what this person may do with it."""
-    a = store.assignment(assessment_id)
+    a = store.assignment(_key(case))
     return {
         "assignment": a,
         "can": {
@@ -42,24 +48,14 @@ def view(store, user: dict, assessment_id: str) -> dict:
     }
 
 
-def _case(store, assessment_id: str):
-    return store.db.execute("SELECT id, child_id FROM assessment WHERE id=?", (assessment_id,)).fetchone()
-
-
-def _child_label(store, child_id) -> str:
-    child = store.get_child(child_id) if child_id else None
-    return child.label if child else "a child"
-
-
-def take(store, user: dict, assessment_id: str) -> dict:
-    case = _case(store, assessment_id)
-    if case is None:
-        return {"error": "No such case."}
-    v = view(store, user, assessment_id)
+def take(store, user: dict, case, family: str = "", subject: str = "") -> dict:
+    """Any programme's case (src/shalamar/cases.py). In the Audit Log by its case number and
+    programme only, filed under who it is about (`subject`, a child) or else its `family`."""
+    v = view(store, user, case)
     if not v["can"]["take"]:
         return {"error": "You cannot take this case."}
     store.set_assignment(
-        assessment_id,
+        _key(case),
         assignee_id=user["id"],
         assignee_name=_label(user),
         status="assigned",
@@ -71,20 +67,23 @@ def take(store, user: dict, assessment_id: str) -> dict:
         note="",
     )
     store.audit(
-        "case_taken", child_id=case["child_id"], detail=f"{assessment_id} by {user['name']}", actor=user["username"]
+        "case_taken",
+        family=family,
+        subject=subject,
+        detail=f"{case.number} {case.programme} by {user['name']}",
+        actor=user["username"],
     )
-    return {"ok": True, **view(store, user, assessment_id)}
+    return {"ok": True, **view(store, user, case)}
 
 
-def review(store, user: dict, assessment_id: str, note: str = "") -> dict:
-    case = _case(store, assessment_id)
-    if case is None:
-        return {"error": "No such case."}
-    if not view(store, user, assessment_id)["can"]["review"]:
+def review(store, user: dict, case, note: str = "", family: str = "", subject: str = "") -> dict:
+    """Filed as `take` is; the note is kept in the family's history, found from the `subject` (a
+    child) or the `family` (its household)."""
+    if not view(store, user, case)["can"]["review"]:
         return {"error": "Only the doctor looking after this case can mark it reviewed."}
     note = " ".join((note or "").split())[:300]
     store.set_assignment(
-        assessment_id,
+        _key(case),
         status="reviewed",
         reviewed_by=_label(user),
         reviewed_at=_now(),
@@ -92,8 +91,10 @@ def review(store, user: dict, assessment_id: str, note: str = "") -> dict:
     )
     store.audit(
         "case_reviewed",
-        child_id=case["child_id"],
-        detail=f"{assessment_id} by {user['name']}" + (f": {note}" if note else ""),
+        family=family,
+        subject=subject,
+        detail=f"{case.number} {case.programme} by {user['name']}" + (" {words}" if note else ""),
+        words=note,
         actor=user["username"],
     )
-    return {"ok": True, **view(store, user, assessment_id)}
+    return {"ok": True, **view(store, user, case)}

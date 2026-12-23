@@ -6,11 +6,11 @@ import { useConfirm } from '@/components/confirm-context';
 type Duplicate = { name: string; family: string };
 
 /**
- * A child who may already be registered (same date of birth, similar name): staff decide.
+ * Someone who may already be registered (for a child: same date of birth, similar name): staff decide.
  * "Register anyway" sends the request again with confirm_duplicate (recorded in the Audit
- * Log); otherwise the page shows the family the child may already be in.
+ * Log); otherwise the page shows the family they may already be in.
  */
-export function useDuplicateCheck(showFamily: (search: string, name: string) => void) {
+export function useDuplicateCheck(showFamily: (phone: string, name: string) => void) {
   const confirm = useConfirm();
   return useCallback(
     async <T>(run: (confirmDuplicate: boolean) => Promise<T>): Promise<T> => {
@@ -25,11 +25,11 @@ export function useDuplicateCheck(showFamily: (search: string, name: string) => 
         const anyway = await confirm({
           title: 'Possibly already registered',
           description: (e as ApiError).message,
-          confirmLabel: 'Different child: register anyway',
+          confirmLabel: 'Someone else: register anyway',
           cancelLabel: 'Show me that family',
         });
         if (anyway) return run(true);
-        showFamily(d.family.slice(-4), d.name);
+        showFamily(d.family, d.name);
         throw new ApiError(400, {
           error: `Not registered: showing the family that may already have ${d.name}.`,
         });

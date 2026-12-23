@@ -54,7 +54,9 @@ function Row({
         className={cn('size-2 rounded-full', c.state === 'complete' ? DOT[c.colour ?? ''] : 'bg-gray-300')}
       />
       <span className="min-w-0 truncate">
-        <b>{c.child}</b>{' '}
+        <b>
+          {c.case_number} · {c.patient}
+        </b>{' '}
         <small className="text-muted-foreground">
           {c.who} · {when(c.last_at)}
         </small>
@@ -159,7 +161,12 @@ export function HomeView({ cases, onOpen, onFilter }: Props) {
               <h2 className="mt-4 mb-2 text-[13px] font-semibold">In progress</h2>
               <div className="bg-card overflow-hidden rounded-xl border">
                 {live.slice(0, 8).map((c) => (
-                  <Row key={c.id} c={c} why={`${plural(c.answers, 'answer')} so far`} onOpen={onOpen} />
+                  <Row
+                    key={c.id}
+                    c={c}
+                    why={c.progress ? `${c.progress} so far` : 'In progress'}
+                    onOpen={onOpen}
+                  />
                 ))}
               </div>
             </>

@@ -12,9 +12,11 @@ The states a number can be in:
   active         verified
   disabled       enrolled but switched off by Shalamar
 
-One deliberate exception: an emergency is answered whatever the state. A
-caregiver saying the child is not breathing is not told they are not
-enrolled. That check runs before this one.
+A registered number (waiting for its code, active or switched off) that writes an
+emergency gets the emergency reply whatever its state: a caregiver saying the child is
+not breathing is not told to send a code. That check runs before this one. A number
+nobody registered gets only the "please register" reply, even for an emergency
+(Nifra, 22 Dec 2026).
 """
 
 from __future__ import annotations
@@ -56,25 +58,12 @@ def new_code() -> str:
     return f"{secrets.randbelow(10**OTP_DIGITS):0{OTP_DIGITS}d}"
 
 
-def hash_child_code(phone: str, child_id: str, code: str) -> str:
-    """A child's own code: salted with the number and the child, so it works only from the
-    family's registered phone, and only for that child."""
+def hash_code(phone: str, subject: str, code: str) -> str:
+    """A code kept only as this hash: salted with the number and the subject (a child, for
+    paediatrics), so it works only from the number it was given for, and only for that subject
+    (src/shalamar/codes.py)."""
     digits = "".join(c for c in (phone or "") if c.isdigit())
-    return hashlib.sha256(f"{digits}:{child_id}:{code}".encode()).hexdigest()
-
-
-def child_code_matches(row: dict | None, phone: str, child_id: str, supplied: str) -> bool:
-    """True only if this is the child's code, not yet used and not expired."""
-    stored = (row or {}).get("otp_hash")
-    if not stored:
-        return False
-    deadline = _parse((row or {}).get("otp_expires_at"))
-    if deadline and _now() > deadline:
-        return False
-    supplied = "".join(c for c in (supplied or "") if c.isdigit())
-    if len(supplied) != OTP_DIGITS:
-        return False
-    return secrets.compare_digest(stored, hash_child_code(phone, child_id, supplied))
+    return hashlib.sha256(f"{digits}:{subject}:{code}".encode()).hexdigest()
 
 
 def otp_expiry(hours: int = OTP_VALID_HOURS) -> str:

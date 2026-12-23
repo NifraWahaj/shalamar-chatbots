@@ -7,10 +7,12 @@ import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
-import { recordView, useCase, useCases } from './api';
+import { casePages } from '@/bots/cases';
+
+import { isShared, recordView, useCase, useCases } from './api';
 import { CaseList, type ListOptions } from './CaseList';
-import { CaseView, type CaseTab } from './CaseView';
 import { HomeView } from './HomeView';
+import { SharedCaseView } from './SharedCaseView';
 
 const FOLD_KEY = 'fold-left';
 
@@ -32,7 +34,7 @@ export function CasesPage() {
   usePageTitle('Triage Cases');
   const [params, setParams] = useSearchParams();
   const selected = params.get('id');
-  const tab: CaseTab = params.get('tab') === 'path' ? 'path' : 'chat';
+  const tab = params.get('tab') ?? '';
   const cases = useCases();
   const detail = useCase(selected);
   const [folded, setFolded] = useState(() => readFold(params.get('fold')));
@@ -171,22 +173,35 @@ export function CasesPage() {
         ) : !detail.data || !picked ? (
           <p className="text-muted-foreground">Loading…</p>
         ) : (
-          <CaseView
-            key={picked.id}
-            c={picked}
-            path={detail.data}
-            family={(list ?? []).filter((x) => x.family === picked.family)}
-            tab={tab}
-            onTab={(t) =>
-              setParams((p) => {
-                const next = new URLSearchParams(p);
-                if (t === 'path') next.set('tab', 'path');
-                else next.delete('tab');
-                return next;
-              })
+          (() => {
+            // The chatbot's own view of its cases, by programme; the shared one otherwise.
+            const Own = casePages[picked.programme];
+            if (!Own) {
+              return isShared(detail.data) ? (
+                <SharedCaseView key={picked.id} c={picked} detail={detail.data} />
+              ) : (
+                <FullPageMessage title="Could not open this case" />
+              );
             }
-            onOpen={(id) => open(id)}
-          />
+            return (
+              <Own
+                key={picked.id}
+                c={picked}
+                detail={detail.data}
+                family={(list ?? []).filter((x) => x.family === picked.family)}
+                tab={tab}
+                onTab={(t) =>
+                  setParams((p) => {
+                    const next = new URLSearchParams(p);
+                    if (t) next.set('tab', t);
+                    else next.delete('tab');
+                    return next;
+                  })
+                }
+                onOpen={(id) => open(id)}
+              />
+            );
+          })()
         )}
       </div>
     </div>

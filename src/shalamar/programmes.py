@@ -1,0 +1,85 @@
+"""
+One staff portal for every chatbot on the shared number: the programmes, who sees which, and the
+one case list (agreed with Nifra, 22 Dec 2026).
+
+- The programmes are the chatbots' own descriptions (src/shalamar/plug.py): their names and case
+  prefixes are not kept here.
+- Each programme numbers its own cases (P-0001 for paediatrics).
+- Lists show initials and the case number; the full name and MR number are only on the case
+  page, and opening it is recorded in the Audit Log.
+- Each staff account works in one or more programmes and sees only their cases and alerts.
+  Administrators (system_admin) see every programme.
+"""
+
+from __future__ import annotations
+
+from functools import cache
+from typing import Any
+
+from shalamar import access as acc
+from shalamar import plug, settings
+
+
+@cache
+def described() -> tuple[plug.Description, ...]:
+    """Every programme on the shared number, by its chatbot's own description: those listed in
+    CHATBOTS that can be read, in their order (one that cannot is left out)."""
+    found, _ = plug.descriptions(plug.listed(settings.get().chatbots))
+    return tuple(found)
+
+
+def known() -> tuple[str, ...]:
+    """The programmes' ids, in their order."""
+    return tuple(d.programme for d in described())
+
+
+def name(programme: str) -> str:
+    """What staff read for a programme; its id for one not on the number."""
+    return next((d.name for d in described() if d.programme == programme), programme)
+
+
+def prefix(programme: str) -> str:
+    return next(d.case_prefix for d in described() if d.programme == programme)
+
+
+@cache
+def declared() -> tuple[plug.Description, ...]:
+    """The listed chatbots' descriptions as they declare them, unchecked (plug.declared): where their
+    own Urdu and media are."""
+    return tuple(plug.declared(plug.listed(settings.get().chatbots)))
+
+
+# ---- who sees what -------------------------------------------------------------------------
+
+
+def parse(text: str | None) -> list[str]:
+    """A stored list ("paediatrics,...") as the programmes it names, in the usual order; a name no
+    loaded programme has is left out."""
+    named = {p.strip() for p in (text or "").split(",")}
+    return [p for p in known() if p in named]
+
+
+def of_staff(user: dict) -> set[str]:
+    """The programmes a staff member sees: every one for an administrator."""
+    if "system_admin" in (user.get("roles") or []):
+        return set(known())
+    return set(user.get("programmes") or [])
+
+
+def initials(name: str | None) -> str:
+    """ "Zainab Ali" -> "Z.A.", "Sara" -> "S.": what lists show instead of a name."""
+    words = [w for w in (name or "").replace(".", " ").split() if w[:1].isalpha()]
+    return "".join(f"{w[0].upper()}." for w in words[:3]) or "?"
+
+
+def case_number(programme: str, n: int) -> str:
+    return f"{prefix(programme)}-{n:04d}"
+
+
+def add_programmes(store: Any, phone: str, chosen: set[str], by: str = "") -> None:
+    """These programmes too, for this number. One already registered stays as it is, let in or
+    waiting: `store.enrol` would make it wait for a new code, closing what the family uses now."""
+    if store.enrolment(phone) is None:
+        store.enrol(phone, "", "", acc.otp_expiry(), by=by, programmes=chosen)
+    else:
+        store.set_programmes(phone, store.programmes(phone) | chosen)

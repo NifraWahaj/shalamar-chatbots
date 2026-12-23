@@ -1,0 +1,246 @@
+"""The database's tables: created and changed only by the migrations (src/shalamar/migrate.py), the
+platform's (migrations/) and each chatbot's own (the paediatric chatbot's:
+bots/paediatrics/src/shalamar_paediatrics/store/migrations/), in one file.
+
+    uv run pytest tests/features/test_migrations.py
+
+A new database is created complete, with today's tables exactly; one from newer code is refused, and
+so is one from before the fresh start of platform step 6; a migration that fails changes nothing;
+two services opening the database at once migrate it once; each chain goes down and up again.
+"""
+
+import contextlib
+import json
+import shutil
+import sqlite3
+import threading
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from shalamar import migrate
+from shalamar_paediatrics.store import CHAIN as PAEDIATRIC
+from shalamar_paediatrics.store import SQLiteStore
+
+# The tables as the platform's first chain left them (0001 to 0008), before the fresh start.
+BEFORE_STEP_6 = Path(__file__).with_name("schema_before_step6.json")
+
+
+def _cols(path, table):
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        return {r[1] for r in db.execute(f"PRAGMA table_info({table})")}
+
+
+def _sql(path, *statements):
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        for s in statements:
+            db.execute(*s) if isinstance(s, tuple) else db.execute(s)
+        db.commit()
+
+
+def _schema(path) -> dict:
+    """Each table's columns (name, type, not null, default, primary key), foreign keys and indexes."""
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        out = {}
+        tables = db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' "
+            "AND name NOT LIKE 'alembic_version%' ORDER BY name"
+        ).fetchall()
+        for (t,) in tables:
+            cols = [list(r[1:]) for r in db.execute(f"PRAGMA table_info({t})")]
+            fks = sorted([list(r[2:5]) for r in db.execute(f"PRAGMA foreign_key_list({t})")])
+            idx = {}
+            for r in db.execute(f"PRAGMA index_list({t})"):
+                on = [c[2] for c in db.execute(f"PRAGMA index_info({r[1]})")]
+                idx[r[1] if not r[1].startswith("sqlite_autoindex") else "auto:" + ",".join(on)] = [r[2], on]
+            out[t] = {"columns": cols, "foreign_keys": fks, "indexes": dict(sorted(idx.items()))}
+    return out
+
+
+def _renamed(columns: list, old: str, new: str) -> list:
+    return [[new, *c[1:]] if c[0] == old else c for c in columns]
+
+
+def _today() -> dict:
+    """The tables before the fresh start, in the platform's own names (pf0001): what an entry is
+    about is its subject, messages and case assignments are under their case_ref, an alert has its
+    case only once, and no programme is a default."""
+    t = json.loads(BEFORE_STEP_6.read_text(encoding="utf-8"))
+    for table in ("audit", "family_history"):
+        t[table]["columns"] = _renamed(t[table]["columns"], "child_id", "subject")
+    t["message"]["columns"] = _renamed(t["message"]["columns"], "assessment_id", "case_ref")
+    del t["message"]["indexes"]["message_assessment"]
+    t["message"]["indexes"]["message_case"] = [0, ["case_ref"]]
+    t["case_assignment"]["columns"] = _renamed(t["case_assignment"]["columns"], "assessment_id", "case_ref")
+    auto = t["case_assignment"]["indexes"].pop("auto:assessment_id")
+    t["case_assignment"]["indexes"]["auto:case_ref"] = [auto[0], ["case_ref"]]
+    alert = [c for c in t["alert"]["columns"] if c[0] != "child_id"]
+    alert = [["subject", "TEXT", 0, None, 0] if c[0] == "assessment_id" else c for c in alert]
+    t["alert"]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programme" else c for c in alert]
+    for table in ("staff", "enrolment"):
+        t[table]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programmes" else c for c in t[table]["columns"]]
+    # pf0002: that a programme's code was once accepted on a number (Nifra, 23 Dec 2026).
+    t["code_once_accepted"] = {
+        "columns": [["phone", "TEXT", 1, None, 1], ["programme", "TEXT", 1, None, 2], ["at", "TEXT", 1, None, 0]],
+        "foreign_keys": [],
+        "indexes": {"auto:phone,programme": [1, ["phone", "programme"]]},
+    }
+    # pf0003: which chatbot each message was for.
+    t["message"]["columns"].append(["programme", "TEXT", 1, "''", 0])
+    # pf0004: the people registered for a chatbot that keeps none of its own.
+    t["person"] = {
+        "columns": [
+            ["id", "TEXT", 0, None, 1],
+            ["programme", "TEXT", 1, None, 0],
+            ["phone", "TEXT", 1, None, 0],
+            ["details", "TEXT", 1, "'{}'", 0],
+            ["added_by", "TEXT", 1, "''", 0],
+            ["added_at", "TEXT", 1, None, 0],
+        ],
+        "foreign_keys": [],
+        "indexes": {"auto:id": [1, ["id"]], "person_phone": [0, ["phone", "programme"]]},
+    }
+    # pf0005: messages Meta was told arrived, until each is handled.
+    t["arrived"] = {
+        "columns": [["id", "TEXT", 0, None, 1], ["sender_id", "TEXT", 1, None, 0], ["at", "TEXT", 1, None, 0]],
+        "foreign_keys": [],
+        "indexes": {"auto:id": [1, ["id"]]},
+    }
+    for table in t.values():
+        table["indexes"] = dict(sorted(table["indexes"].items()))
+    return t
+
+
+def test_a_new_database(check, tmp_path):
+    path = tmp_path / "new.db"
+    check("is created at the newest migration", (migrate.upgrade(path), migrate.current(path)), (None, migrate.head()))
+    check("with the platform's tables", {"household", "audit", "staff", "pause_all"} <= _tables(path), True)
+    check("and none of a chatbot's", "child" in _tables(path), False)
+    check("and opening it again changes nothing", migrate.upgrade(path), None)
+    check("no backup of an empty database", (tmp_path / "backups").exists(), False)
+
+
+def test_a_new_database_has_todays_tables_exactly(check, tmp_path):
+    path = tmp_path / "both.db"
+    SQLiteStore(path)
+    check("each chain recorded in its own table", (migrate.current(path), migrate.current(path, PAEDIATRIC)),
+          (migrate.head(), migrate.head(PAEDIATRIC)))  # fmt: skip
+    check("the tables, columns, keys and indexes as before the fresh start, in the platform's own names",
+          _schema(path), _today())  # fmt: skip
+
+
+def _tables(path):
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        return {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+
+
+def test_a_database_from_newer_code_is_refused(check, tmp_path):
+    path = tmp_path / "newer.db"
+    migrate.upgrade(path)
+    _sql(path, "UPDATE alembic_version SET version_num = '9999'")
+    with pytest.raises(migrate.MigrationError, match="made by a newer version"):
+        SQLiteStore(path)
+
+
+def test_a_database_from_before_the_fresh_start_is_refused(check, tmp_path):
+    path = tmp_path / "old.db"
+    _sql(
+        path,
+        "CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL)",
+        "INSERT INTO alembic_version VALUES ('0008')",
+    )
+    with pytest.raises(migrate.MigrationError, match="before the database was started afresh"):
+        SQLiteStore(path)
+
+
+def test_a_database_with_rows_is_copied_before_it_changes(check, tmp_path):
+    """A chatbot's chain joining a database that already holds the platform's rows: copied first."""
+    from shalamar.store import PlatformStore
+
+    path = tmp_path / "rows.db"
+    store = PlatformStore(path)
+    store.enrol("923000009901", "", "", "2099-01-01T00:00:00+00:00", by="test", programmes={"paediatrics"})
+    store.close()
+    SQLiteStore(path)
+    copies = [p.name for p in (tmp_path / "backups").glob("before-migration-*.db")]
+    check("one copy, named for the chain and the step", [c.split("-2")[0] for c in copies],
+          ["before-migration-paediatrics-none-to-pd0001"])  # fmt: skip
+
+
+def test_each_chain_goes_down_and_up_again(check, tmp_path):
+    from alembic import command
+
+    path = tmp_path / "chains.db"
+    SQLiteStore(path)
+    command.downgrade(migrate._config(path, PAEDIATRIC), "base")
+    check("the chatbot's tables go", ("child" in _tables(path), "household" in _tables(path)), (False, True))
+    command.downgrade(migrate._config(path), "base")
+    check("then the platform's", _tables(path) & {"household", "audit", "staff"}, set())
+    SQLiteStore(path)
+    check("and both come back as before", _schema(path), _today())
+
+
+@pytest.mark.parametrize("chain", [None, PAEDIATRIC], ids=["platform", "paediatrics"])
+def test_the_migrations_form_one_line(check, chain):
+    script = migrate._script(chain)
+    revisions = list(script.walk_revisions())
+    first = "pf0001" if chain is None else "pd0001"
+    check("one newest migration", len(script.get_heads()), 1)
+    check("one first migration", [r.revision for r in revisions if r.down_revision is None], [first])
+    check(
+        "each file is named after its migration",
+        [r.revision for r in revisions if not r.path.rsplit("/", 1)[-1].startswith(r.revision + "_")],
+        [],
+    )
+    check("each says what it does", [r.revision for r in revisions if not (r.doc or "").strip()], [])
+
+
+@pytest.fixture
+def broken_migrations(tmp_path, monkeypatch):
+    """This project's migrations, and one more that adds a column, then fails."""
+    root = tmp_path / "project"
+    shutil.copytree(migrate.ROOT / "migrations", root / "migrations", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(migrate.ALEMBIC_INI, root / "alembic.ini")
+    (root / "migrations" / "versions" / "9001_broken.py").write_text(
+        f'"""Adds a column, then fails."""\n'
+        "from alembic import op\n\n"
+        f"revision = '9001'\ndown_revision = {migrate.head()!r}\nbranch_labels = None\ndepends_on = None\n\n"
+        "def upgrade():\n"
+        "    op.get_bind().exec_driver_sql('ALTER TABLE staff ADD COLUMN half_done TEXT')\n"
+        "    raise RuntimeError('this migration fails')\n\n"
+        "def downgrade():\n    pass\n"
+    )
+    before = migrate.head()
+    monkeypatch.setattr(migrate, "ALEMBIC_INI", root / "alembic.ini")
+    monkeypatch.setattr(migrate, "PLATFORM", replace(migrate.PLATFORM, location=root / "migrations"))
+    migrate._script.cache_clear()
+    yield before  # the newest migration before the broken one
+    migrate._script.cache_clear()
+
+
+def test_a_migration_that_fails_changes_nothing(check, tmp_path, broken_migrations):
+    path = tmp_path / "db.db"
+    with pytest.raises(RuntimeError, match="this migration fails"):
+        migrate.upgrade(path)
+    check("the database stays at the migration before", migrate.current(path), broken_migrations)
+    check("and the failed one's change is undone", "half_done" in _cols(path, "staff"), False)
+
+
+def test_two_services_opening_it_at_once(check, tmp_path):
+    path = tmp_path / "shared.db"
+    errors = []
+
+    def open_it():
+        try:
+            migrate.upgrade(path)
+        except Exception as exc:  # reported below
+            errors.append(exc)
+
+    threads = [threading.Thread(target=open_it) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    check("none fails", errors, [])
+    check("the database is migrated, once", migrate.current(path), migrate.head())

@@ -1,7 +1,7 @@
 # Installation guide
 
-For Shalamar's IT team: setting up, running, backing up and updating the paediatric triage
-chatbot. Commands are run on the server, as the chatbot's user, from the project folder
+For Shalamar's IT team: setting up, running, backing up and updating Shalamar Triage
+(the shared WhatsApp number, the staff portal and the chatbots on it). Commands are run on the server, as the chatbot's user, from the project folder
 (`/srv/triage` below).
 
 ## 1. What runs
@@ -47,24 +47,40 @@ families pass through Meta (WhatsApp).
 
 ```bash
 # Updates, a user for the chatbot, SSH by key only, firewall
-sudo apt update && sudo apt full-upgrade -y && sudo apt install -y unattended-upgrades git
-sudo adduser --disabled-password triage && sudo usermod -aG sudo triage
-#   copy the team's SSH keys to /home/triage/.ssh/authorized_keys;
-#   in /etc/ssh/sshd_config: PasswordAuthentication no, PermitRootLogin no
+sudo apt update && sudo apt full-upgrade -y && sudo apt install -y unattended-upgrades curl
+sudo adduser triage && sudo usermod -aG sudo triage      # its password is for sudo, not for signing in
+#   copy the team's SSH keys to /home/triage/.ssh/authorized_keys, and check that `triage` can sign in
+#   with a key and use sudo BEFORE the next two lines. A file of its own, read first: Ubuntu's
+#   sshd_config.d/50-cloud-init.conf can otherwise keep password sign-in on.
+printf 'PasswordAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/00-triage.conf
+sudo sshd -t && sudo systemctl restart ssh
 sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable
 
 # Docker: https://docs.docker.com/engine/install/ubuntu/ , then
 sudo usermod -aG docker triage
 
-# The code, as user triage
-git clone <repository address> /srv/triage && cd /srv/triage
+# The compose files, proxy settings and scripts of the release (the app itself comes as an image).
+# On the server: sudo mkdir -p /srv/triage && sudo chown triage:triage /srv/triage
+# On a computer with the repository:
+git archive <release> compose.yaml compose.proxy.yaml deploy .env.example | ssh triage@<server> 'tar -x -C /srv/triage'
+cd /srv/triage
 
 # Settings
-cp .env.example .env && chmod 600 .env      # then fill it in (section 4)
+cp .env.example .env && chmod 600 .env      # then fill it in (section 4), and add:
+#   IMAGE=ghcr.io/<owner>/shalamar-chatbots
+#   IMAGE_TAG=<the release to run, e.g. v1.2.0>
+#   COMPOSE_FILE=compose.yaml:compose.proxy.yaml      (plain `docker compose` then uses both)
+#   COMPOSE_PROJECT_NAME=triage                       (names the data volume: never change it)
+
+# The image registry, with a token that can only read packages (GitHub: Settings > Developer
+# settings > Personal access tokens, scope read:packages). Docker keeps it, unencrypted, in
+# ~/.docker/config.json until `docker logout ghcr.io`: sign out after each download
+docker login ghcr.io -u <github user>
 
 # Start, and create the first administrator
-docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
-docker compose exec web python tools/staff.py add <username> "<Full name>" system_admin
+docker compose pull && docker logout ghcr.io
+docker compose up -d --no-build
+docker compose exec web python tools/staff.py add <username> "<Full name>" system_admin --programmes paediatrics
 ```
 
 Caddy obtains and renews the HTTPS certificates itself (about a minute on first start).
@@ -82,8 +98,10 @@ Caddy obtains and renews the HTTPS certificates itself (about a minute on first 
 | `WHATSAPP_VERIFY_TOKEN` | Any long random text; the same text goes in Meta's webhook settings |
 | `WHATSAPP_APP_SECRET` | Meta app secret; **required on the live server** (messages are checked against Meta's signature) |
 | `WHATSAPP_CHECKIN_TEMPLATE`, `WHATSAPP_CHECKIN_TEMPLATE_LANG` | The approved template for check-ins after 24 hours |
+| `PUBLIC_URL` | `https://BOT_DOMAIN`, for System status |
 | `TIME_ZONE` | `Asia/Karachi` |
 | `WHATSAPP_VERBOSE` | Leave off (logs would show message text) |
+| `CHATBOTS` | `shalamar_paediatrics.bot` (the paediatric chatbot; the image sets it). Another chatbot is added here by its module, in menu order. Never empty: the WhatsApp service refuses to start without it, so check an older `.env` (where `CHATBOTS=` was left blank) before updating |
 
 Every other setting has a working default; each is described in `.env.example`.
 
@@ -101,7 +119,7 @@ changed; `dc restart` would keep the old settings.
 
 ## 6. Daily running
 
-`dc` below means `docker compose -f compose.yaml -f compose.proxy.yaml`.
+`dc` below means `docker compose`, with `COMPOSE_FILE` set in `.env` (section 3).
 
 | Task | Command |
 |---|---|
@@ -117,11 +135,15 @@ the detail. The containers start with the server and restart themselves if they 
 could not deliver.
 
 **Monitoring:** an uptime check on `https://BOT_DOMAIN/health` (200 while working, 503 if the
-database cannot be read).
+database is missing or cannot be read, less than 200 MB of disk is free, or no chatbot could be
+started). It does not see one chatbot of several that did not start, a late backup or an expired
+token: `deploy/server-check.sh` does. Run it from cron every 15 minutes, with a
+heartbeat address in `~/.triage-ops` (`HEARTBEAT_CHECK_URL`) that raises the alarm when it goes quiet.
 
 ## 7. Backups and restore
 
-- A backup is taken **every day** to `/data/backups/triage-YYYY-MM-DD.db`; the last 14 are kept.
+- A backup is taken **every day** to `/data/backups/triage-YYYY-MM-DD.db`, and each chatbot's own
+  database the same way (`<its name>-YYYY-MM-DD.db`); the last 14 of each are kept.
   Each is **test-restored** as soon as it is made; the result shows under System status.
 - **Backups are copied, encrypted, to Shalamar's FTP server every night** (set up once, below).
   By hand: `dc cp web:/data/backups ./backups-$(date +%F)`
@@ -143,36 +165,22 @@ whether it offers FTPS or SFTP, and how long they keep files.
    ```
    machine <ftp host> login <ftp user> password <ftp password>
    ```
-4. Save this as `~/offsite-backup.sh` and `chmod 700 ~/offsite-backup.sh`:
-   ```sh
-   #!/bin/sh
-   # Copy the database backups, encrypted, to Shalamar's FTP server.
-   set -e
-   OUT="$HOME/backups-out"
-   rm -rf "$OUT" && mkdir -p "$OUT"
-   cd /srv/triage && docker compose cp web:/data/backups "$OUT/"
-   for f in "$OUT"/backups/*.db; do
-     gpg --batch --yes --pinentry-mode loopback --passphrase-file "$HOME/.backup-pass" \
-         --symmetric --cipher-algo AES256 -o "$f.gpg" "$f"
-     rm "$f"
-   done
-   # FTPS only. If the FTP server cannot do it, ask Shalamar IT for FTPS or SFTP: do not remove
-   # the two "set ftp:ssl-..." commands, or the FTP login would travel unencrypted.
-   lftp -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; mirror -R --only-missing $OUT/backups triage; bye" <ftp host>
-   rm -rf "$OUT"
+4. Put the address in `~/.triage-ops` (`chmod 600 ~/.triage-ops`): `OFFSITE_URL=ftp://<ftp host>`
+   for FTPS, or `OFFSITE_URL=sftp://<host>`. Plain FTP is refused by the script.
+5. Run it once by hand: `/srv/triage/deploy/offsite-backup.sh`. It makes and test-restores a new
+   backup, encrypts it, sends it, fetches it back to compare, and only then deletes copies past the
+   newest 14. It must end with "done".
+6. `crontab -e` and add (every night at 04:00, server time):
    ```
-5. Run it once by hand (`~/offsite-backup.sh`), then check the files arrived:
-   `lftp -e "ls triage; bye" <ftp host>`.
-6. `crontab -e` and add (04:00 every night; each day's backup goes that night, and files
-   already there are not sent again):
-   ```
-   0 4 * * * $HOME/offsite-backup.sh >> $HOME/offsite-backup.log 2>&1
+   0 4 * * * /srv/triage/deploy/offsite-backup.sh >> $HOME/offsite-backup.log 2>&1
    ```
 
 To use a copy: fetch it, decrypt it with
 `gpg --batch --pinentry-mode loopback --passphrase-file ~/.backup-pass -d -o triage-YYYY-MM-DD.db triage-YYYY-MM-DD.db.gpg`,
 copy it into `/data/backups` and follow the restore steps below. The server keeps its last 14
-backups; the FTP server keeps every file until someone deletes old ones (each under 1 GB).
+backups, and the FTP server the newest 14. The safety copies taken before a family is removed,
+a number is changed or the database is upgraded (`before-*.db`) stay on this server only, and are
+deleted after 14 days.
 
 **To restore** (live database lost or damaged):
 
@@ -191,21 +199,32 @@ Everything entered after that backup is lost; tell staff and contact the familie
 
 ## 8. Updating
 
+A release is a version tag (`v1.2.0`). Tagging it builds the image once, after the checks pass,
+and stores it in the private registry (`.github/workflows/image.yml`). On the server:
+
 ```bash
-git pull
-dc up -d --build
+dc stop web whatsapp maintenance                    # Meta holds new messages and sends them again
+dc run --rm --no-deps web python tools/maintenance.py --backup
+dc run --rm --no-deps web sh -c 'cp /data/backups/triage-<today>.db /data/backups/before-update-<release>.db'
+#   set IMAGE_TAG=<the new release> in .env, and copy its files over (git archive, section 3)
+docker login ghcr.io -u <github user> && dc pull && docker logout ghcr.io
+dc up -d --no-build
+deploy/server-check.sh                              # OK, and not only /health
 ```
 
-The database is backed up and brought to the new version as the services start. To go back to
-an earlier version: `git checkout <version>` and `dc up -d --build`. If the newer version
-changed the database, the older code refuses to open it; restore the
-`/data/backups/before-migration-....db` it made (section 7) first.
+The database is brought to the new version as the services start. **To go back**, set `IMAGE_TAG` to
+the previous release and, if the newer one changed the database, restore
+`before-update-<release>.db` (section 7) before `dc up -d --no-build`; anything entered since the
+update is lost. The older version refuses a newer database, but if only a chatbot's tables changed
+the services start, `/health` says ok, and that chatbot is switched off: run `deploy/server-check.sh`.
+(The services also make `before-migration-*.db` copies. When there are two from one update, only the
+one without a chatbot's name is from before the whole update.)
 
 ## 9. Accounts and keys
 
 | Task | Command |
 |---|---|
-| First administrator | `dc exec web python tools/staff.py add <username> "<Full name>" system_admin`; all other accounts in the portal (Staff Accounts) |
+| First administrator | `dc exec web python tools/staff.py add <username> "<Full name>" system_admin --programmes paediatrics`; all other accounts in the portal (Staff Accounts) |
 | Reset a password / disable an account | `dc exec web python tools/staff.py password <username>` / `disable <username>` |
 | API key for Shalamar's own system | `dc exec web python tools/api_key.py new "Shalamar IT"` (shown once) |
 | List / switch off keys | `dc exec web python tools/api_key.py list` / `off <id>` |
@@ -223,23 +242,6 @@ X-API-Key: <key>
 Returns `{"child": ..., "code": "409132", "hours": 24, "qr_url": "https://wa.me/..."}`. Each call
 issues a new code. `401` bad key; `404` unknown MR number or no registered number; `409` child
 already using the chatbot; `429` over 60 requests a minute.
-
-**Triage records (FHIR R4, read-only):**
-
-```bash
-# exchange the key for a 15-minute token
-curl -s -X POST https://STAFF_DOMAIN/fhir/token -H "X-API-Key: <key>" \
-  -d grant_type=client_credentials -d "scope=system/Encounter.rs system/Patient.rs"
-# read
-curl -s https://STAFF_DOMAIN/fhir/Encounter/<id> -H "Authorization: Bearer <token>"
-curl -s "https://STAFF_DOMAIN/fhir/Encounter?patient=<child id>" -H "Authorization: Bearer <token>"
-```
-
-Discovery: `/fhir/metadata`, `/fhir/.well-known/smart-configuration`. An Encounter read returns
-the whole Bundle (Patient, RelatedPerson, Encounter, Observations, provisional Conditions,
-MedicationRequest, DocumentReference, Provenance). Authentication is OAuth2 client credentials
-with a pre-shared key (not SMART `private_key_jwt`). 60 requests a minute per key; every read is
-in the Audit Log.
 
 ## 11. Security
 
@@ -260,4 +262,4 @@ in the Audit Log.
 | Staff portal will not load | `dc ps` | `dc restart web`; `dc logs --tail 50 web` |
 | "Could not be delivered" alerts | The alert names the family | Phone the family |
 | Backup late or failed | `dc ps`, `df -h` | `dc logs --tail 50 maintenance`; free disk space |
-| No new copy on the FTP server | `tail ~/offsite-backup.log` | Run `~/offsite-backup.sh` by hand; check the FTP host, login and FTPS |
+| No new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` by hand; check the FTP host, login and FTPS |

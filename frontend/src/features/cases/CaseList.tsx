@@ -4,20 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { programmeName, useProgrammes } from '@/features/staff/programmes';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import type { CaseSummary } from './api';
-import {
-  groupByFamily,
-  matches,
-  monthsText,
-  plural,
-  recentEmergency,
-  sortCases,
-  tagOf,
-  type Filters,
-} from './logic';
+import { groupByFamily, matches, recentEmergency, sortCases, tagOf, type Filters } from './logic';
 
 const ANY = '__any__';
 const DOT: Record<string, string> = { pink: 'bg-[#d92d20]', yellow: 'bg-[#f79009]', green: 'bg-[#12b76a]' };
@@ -29,6 +21,7 @@ const TAG: Record<string, string> = {
   yellow: 'bg-[#fff6db] text-[#9a6b00]',
   green: 'bg-[#e8f5e9] text-[#2e7d32]',
 };
+const TODAY: Record<string, string> = { pink: 'Emergency', yellow: 'Seen today', green: 'Home care' };
 const STATUSES = [
   ['', 'Any status'],
   ['attention', 'Needs attention'],
@@ -37,6 +30,7 @@ const STATUSES = [
   ['stopped', 'Stopped'],
   ['mine', 'My cases'],
   ['unassigned', 'Not taken yet'],
+  ['differs', 'Would differ today'],
 ] as const;
 const OUTCOMES = [
   ['', 'Any outcome'],
@@ -122,7 +116,13 @@ export function CaseList({
 }: Props) {
   const me = useCurrentUser();
   const shown = cases.filter((c) => matches(c, o, me.id));
-  const nFilters = Number(Boolean(o.status)) + Number(Boolean(o.outcome));
+  // "Would differ today" is for the doctors who would phone a family, and administrators.
+  const reviews = me.roles.some((r) => r === 'doctor' || r === 'system_admin');
+  const statuses = STATUSES.filter(([v]) => v !== 'differs' || reviews);
+  // A staff member who works in more than one programme can narrow the list to one.
+  const many = me.programmes.length > 1 || me.roles.includes('system_admin');
+  const all = useProgrammes();
+  const nFilters = Number(Boolean(o.status)) + Number(Boolean(o.outcome)) + Number(Boolean(o.programme));
 
   const row = (c: CaseSummary, nested: boolean) => (
     <button
@@ -137,16 +137,29 @@ export function CaseList({
       )}
     >
       <i aria-hidden="true" className={cn('size-2 rounded-full', dot(c))} />
-      <b className="truncate">{nested ? when(c.last_at) : c.child}</b>
+      <b className="truncate">
+        {nested ? (
+          when(c.last_at)
+        ) : (
+          <>
+            {c.case_number} · {c.patient}
+          </>
+        )}
+      </b>
       <Tag c={c} />
       <small className="text-muted-foreground col-start-2 col-end-4 truncate">
         {nested ? (
-          `${c.child} · ${plural(c.answers, 'answer')}`
+          `${c.case_number} · ${c.patient}${c.progress ? ` · ${c.progress}` : ''}`
         ) : (
           <>
             {c.relation && `${c.relation} `}
-            {c.who} · {when(c.last_at)} · {plural(c.answers, 'answer')}
+            {many && `${programmeName(all, c.programme)} · `}
+            {c.who} · {when(c.last_at)}
+            {c.progress && ` · ${c.progress}`}
             <Assignee c={c} />
+            {o.status === 'differs' && c.differs_today && (
+              <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
+            )}
           </>
         )}
       </small>
@@ -163,7 +176,7 @@ export function CaseList({
               type="search"
               value={o.q}
               onChange={(e) => onOptions({ q: e.target.value })}
-              placeholder="Search name, MR or last 4 digits"
+              placeholder="Search case number, initials or last 4 digits"
               aria-label="Search conversations"
               className="h-8 pl-8"
             />
@@ -183,7 +196,7 @@ export function CaseList({
               <Simple
                 label="Status"
                 value={o.status}
-                options={STATUSES}
+                options={statuses}
                 onChange={(status) => onOptions({ status })}
               />
               <Simple
@@ -192,6 +205,17 @@ export function CaseList({
                 options={OUTCOMES}
                 onChange={(outcome) => onOptions({ outcome })}
               />
+              {many && (
+                <Simple
+                  label="Programme"
+                  value={o.programme ?? ''}
+                  options={[
+                    ['', 'Every programme'],
+                    ...all.map((p): readonly [string, string] => [p.id, p.name]),
+                  ]}
+                  onChange={(programme) => onOptions({ programme })}
+                />
+              )}
               <Simple
                 label="Sort"
                 value={o.urgent ? 'urgent' : 'recent'}
@@ -229,7 +253,8 @@ export function CaseList({
       ) : (
         groupByFamily(shown, cases, o.urgent).map((g) => {
           const c = g.latest;
-          const kids = [...new Map(g.all.map((x) => [x.child_id, x])).values()];
+          // Each person the family's cases are about, once (their chatbot's `subject`).
+          const people = [...new Map(g.all.map((x) => [`${x.programme}:${x.subject}`, x])).values()];
           const open = expanded.has(g.family);
           const many = g.all.length > 1;
           const current = c.id === selected || (open && g.shown.some((x) => x.id === selected));
@@ -239,9 +264,10 @@ export function CaseList({
                 type="button"
                 aria-expanded={many ? open : undefined}
                 onClick={() => {
-                  // One conversation: open it. Several: expand, and open the latest.
+                  // Several conversations: expand too. Either way, open the one this row shows (its
+                  // dot and outcome), not simply the family's newest, which a filter may have hidden.
                   if (many) onToggleFamily(g.family);
-                  onSelect((g.all[0] ?? c).id);
+                  onSelect(c.id);
                 }}
                 className={cn(
                   'grid w-full grid-cols-[10px_1fr_auto] items-center gap-x-2 border-t px-3 py-2 text-left text-[13px] hover:bg-muted/60',
@@ -250,12 +276,13 @@ export function CaseList({
               >
                 <i aria-hidden="true" className={cn('size-2 rounded-full', dot(c))} />
                 <span className="truncate">
-                  {kids.map((k, i) => (
-                    <span key={k.child_id}>
+                  <span className="text-muted-foreground">{c.case_number} · </span>
+                  {people.map((k, i) => (
+                    <span key={`${k.programme}:${k.subject}`}>
                       {i > 0 && ', '}
-                      <b>{k.child}</b>
-                      {k.child_months != null && (
-                        <i className="text-muted-foreground not-italic"> {monthsText(k.child_months)}</i>
+                      <b>{k.patient}</b>
+                      {k.subject_note && (
+                        <i className="text-muted-foreground not-italic"> {k.subject_note}</i>
                       )}
                     </span>
                   ))}
@@ -264,6 +291,9 @@ export function CaseList({
                 <span className="text-muted-foreground col-start-2 truncate text-xs">
                   {c.who}
                   <Assignee c={c} />
+                  {o.status === 'differs' && c.differs_today && (
+                    <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
+                  )}
                   {many && (
                     <span className="text-primary">
                       {' · '}+{g.all.length - 1} earlier{' '}

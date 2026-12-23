@@ -3,7 +3,7 @@ Manage staff accounts from the terminal. The first admin is created here -
 the system never ships with a default password - and everything after can
 be done on the Staff page.
 
-    python3 tools/staff.py add <username> "<Full name>" system_admin
+    python3 tools/staff.py add <username> "<Full name>" system_admin --programmes paediatrics
     python3 tools/staff.py list
     python3 tools/staff.py password <username>
     python3 tools/staff.py disable <username>
@@ -18,8 +18,8 @@ import getpass
 from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anything below
 
 # isort: split
-from shalamar import accounts, auth, permissions, roles
-from shalamar.store import SQLiteStore
+from shalamar import accounts, auth, permissions, programmes, roles
+from shalamar.store import PlatformStore
 
 TERMINAL = {"id": "", "username": "terminal", "name": "terminal"}
 
@@ -39,7 +39,7 @@ def ask_password() -> str:
 
 def _live():
     """The set in use: as saved on Roles and permissions, or the agreed file."""
-    with SQLiteStore() as store:
+    with PlatformStore() as store:
         permissions.bind(store)
         try:
             return permissions.policy()
@@ -58,12 +58,17 @@ def main() -> None:
     a.add_argument(
         "--job-title", default="", choices=[""] + [j.id for j in live.job_titles], help="who they are; gives no access"
     )
+    a.add_argument(
+        "--programmes",
+        required=True,
+        help="the programmes they work in, comma-separated: " + ", ".join(programmes.known()),
+    )
     sub.add_parser("list", help="show accounts")
     for name in ("password", "disable", "enable"):
         p = sub.add_parser(name)
         p.add_argument("username")
     args = ap.parse_args()
-    store = SQLiteStore()
+    store = PlatformStore()
 
     if args.cmd == "list":
         rows = store.staff_list()
@@ -79,7 +84,14 @@ def main() -> None:
     if args.cmd == "add":
         chosen = args.roles.split(",")
         out = accounts.create(
-            store, TERMINAL, args.username, args.name, chosen, ask_password(), job_title=args.job_title
+            store,
+            TERMINAL,
+            args.username,
+            args.name,
+            chosen,
+            ask_password(),
+            job_title=args.job_title,
+            works_in=args.programmes.split(","),
         )
         print(f"  {out['error']}" if "error" in out else f"  Created {args.username} ({args.roles}).")
         return

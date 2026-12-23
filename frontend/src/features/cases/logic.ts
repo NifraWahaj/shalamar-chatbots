@@ -10,30 +10,13 @@ const HOUR = 3600 * 1000;
 
 const ago = (iso: string, now: number) => now - new Date(iso).getTime();
 export const plural = (n: number, word: string) => `${String(n)} ${word}${n === 1 ? '' : 's'}`;
-export const monthsText = (m: number | null | undefined) =>
-  m == null ? '' : m < 24 ? `${String(m)} mo` : `${String(Math.floor(m / 12))} yr`;
-
-/** A check-in that needs a person, in words, or ''. */
-export function checkinTrouble(c: CaseSummary): string {
-  const k = c.checkin;
-  if (!k) return '';
-  if (k.status === 'staff_call') return 'Check-in: phone the family';
-  if (k.status === 'unanswered') return 'Check-in not answered';
-  if (k.status === 'answered' && k.outcome && k.outcome !== 'green') return 'Check-in: not improving';
-  return '';
-}
-
-const cannotGo = (c: CaseSummary, now: number) =>
-  Boolean(c.cannot_go_at && ago(c.cannot_go_at, now) < 24 * HOUR);
-
 /**
- * Worth a person's attention now: sent to emergency and the family cannot get there, a
- * check-in in trouble, a stopped family still writing, a recent emergency, or a
- * conversation that went quiet part-way through.
+ * Worth a person's attention now: what its chatbot says needs one (the paediatric chatbot: the
+ * family cannot get to the emergency, a check-in in trouble), a stopped family still writing, a
+ * recent emergency, or a conversation that went quiet part-way through.
  */
 export function needsAttention(c: CaseSummary, now = Date.now()): boolean {
-  if (cannotGo(c, now)) return true;
-  if (checkinTrouble(c)) return true;
+  if (c.attention) return true;
   if (c.stopped_at && c.since_stop) return true;
   if (c.state === 'complete' && c.colour === 'pink' && ago(c.completed_at ?? c.last_at, now) < 6 * HOUR)
     return true;
@@ -48,16 +31,14 @@ export function needsAttention(c: CaseSummary, now = Date.now()): boolean {
 }
 
 /** Why a case is on the "Needs attention" list. */
-export function attentionReason(c: CaseSummary, now = Date.now()): string {
-  if (cannotGo(c, now)) return "Emergency: family can't get there, phone them";
-  const k = checkinTrouble(c);
-  if (k) return k;
+export function attentionReason(c: CaseSummary): string {
+  if (c.attention) return c.attention;
   if (c.stopped_at && c.since_stop) return `Stopped, ${String(c.since_stop)} unanswered`;
   if (c.state === 'complete' && c.colour === 'pink') return 'Emergency outcome';
   return 'No reply mid-assessment';
 }
 
-export type Filters = { status: string; outcome: string; q: string };
+export type Filters = { status: string; outcome: string; q: string; programme?: string };
 
 export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now()): boolean {
   const a = c.assignment;
@@ -80,7 +61,13 @@ export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now
     case 'unassigned':
       if (a) return false;
       break;
+    case 'differs':
+      // Told one colour, but today's rules would give the same answers another: for a doctor
+      // to decide whether to phone the family. What the family was told never changes.
+      if (!c.differs_today) return false;
+      break;
   }
+  if (f.programme && c.programme !== f.programme) return false;
   if (f.outcome === 'not_covered' && !c.not_covered) return false;
   if (
     f.outcome &&
@@ -89,8 +76,9 @@ export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now
   )
     return false;
   const q = f.q.trim().toLowerCase();
+  // Lists hold initials and a case number, never a name or MR number (the case page has those).
   return (
-    !q || c.child.toLowerCase().includes(q) || (c.mr ?? '').toLowerCase().includes(q) || c.who.includes(q)
+    !q || c.case_number.toLowerCase().includes(q) || c.patient.toLowerCase().includes(q) || c.who.includes(q)
   );
 }
 

@@ -10,6 +10,9 @@ UV  := uv run --frozen
 NPM := npm --prefix frontend run --silent
 
 .DEFAULT_GOAL := help
+# The chatbots this app is built with, as the image lists them (Dockerfile, CHATBOTS).
+APP_CHATBOTS ?= shalamar_paediatrics.bot
+
 .PHONY: help install lint lint-py lint-web types types-py types-web contract test test-py test-web check coverage e2e migration migrate db-status image up down format build clean
 
 help:  ## list the commands
@@ -35,34 +38,34 @@ types-web:
 	$(NPM) typecheck
 
 contract:  ## the API contract and the front end's generated types are up to date
-	$(UV) tools/export_openapi.py --check
+	CHATBOTS=$(APP_CHATBOTS) $(UV) tools/export_openapi.py --check
 	$(NPM) api:check
 
 test: test-py test-web  ## the Python suite and the component tests
-test-py:
-	$(UV) pytest --cov --cov-report=term
+test-py:  ## the platform's tests, then each chatbot's (with the coverage floor)
+	$(UV) pytest
+	CHATBOTS=$(APP_CHATBOTS) $(UV) pytest bots/paediatrics/tests --cov --cov-report=term
 test-web:
 	$(NPM) test
 
 check: lint types contract test  ## everything above: run before pushing
 
-coverage:  ## the Python suite with a line-by-line report: htmlcov/index.html
-	$(UV) pytest --cov --cov-report=term --cov-report=html
+coverage:  ## the paediatric chatbot's suite (it covers the platform too) with a line-by-line report: htmlcov/index.html
+	CHATBOTS=$(APP_CHATBOTS) $(UV) pytest bots/paediatrics/tests --cov --cov-report=term --cov-report=html
 	@echo "Open htmlcov/index.html"
 
 e2e:  ## the staff pages end to end, on a throwaway server
 	PYTHON=$(CURDIR)/.venv/bin/python $(NPM) e2e
 
-migration:  ## a new database migration to fill in: make migration m="what changes"
+migration:  ## a new platform migration to fill in: make migration m="what changes" (a chatbot's: chain=paediatrics)
 	@test -n "$(m)" || (echo 'Say what changes: make migration m="add the child weight column"' && exit 1)
-	$(UV) alembic revision -m "$(m)"
+	$(UV) python -c "from shalamar import migrate; migrate.with_chatbots(); print(migrate.new_revision('$(m)', migrate.chain_named('$(or $(chain),platform)')))"
 
 migrate:  ## bring the database (TRIAGE_DB) up to date now, after a backup; the services also do it on start
-	$(UV) python -c "from shalamar import migrate; print(migrate.upgrade() or 'Up to date, or new: no backup needed.')"
+	$(UV) python -c "from shalamar import migrate; migrate.with_chatbots(); [print(c.name, migrate.upgrade(None, c) or 'up to date, or new: no backup needed') for c in migrate.chains()]"
 
-db-status:  ## which migration the database is at, and the newest there is
-	$(UV) alembic current
-	$(UV) alembic heads
+db-status:  ## where the database is in each chain of migrations, and the newest each has
+	$(UV) python -c "from shalamar import migrate; migrate.with_chatbots(); [print(c.name, migrate.current(migrate.default_path(), c), 'newest', migrate.head(c)) for c in migrate.chains()]"
 
 image:  ## the Docker image (docs/installation-guide.md)
 	docker build -t shalamar-triage:local .

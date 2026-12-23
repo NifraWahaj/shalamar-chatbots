@@ -26,14 +26,14 @@ def ensure(store) -> None:
     """Register every test family and its children, with access open."""
     for phone, mr, kids in FAMILIES:
         if store.enrolment(phone) is None:
-            store.enrol(phone, mr, "", acc.otp_expiry(), by="test")
+            store.enrol(phone, mr, "", acc.otp_expiry(), by="test", programmes={"paediatrics"})
         store.grant_access(phone)
-        if (store.enrolment(phone) or {}).get("consent") != "agreed":
-            store.set_consent(phone, "agreed")  # test families: consent taken as given
+        if store.consent(phone, "paediatrics") != "agreed":
+            store.set_consent(phone, "paediatrics", "agreed")  # test families: consent taken as given
         home = store.household_for("phone", phone)
         for name, months, child_mr in kids:
             dob = clock.today() - timedelta(days=round(months * 30.4375))
             kid = store.register_child(home, name, dob=dob.isoformat(), emr_id=child_mr)
             if not store.child_usable(kid.id):
-                store.set_child_code(kid.id, "", "", by="test")
+                store.set_child_code(kid.id, "", "", by="test", phone=phone)
                 store.accept_child_code(kid.id)  # test children: unlocked, as if their code was sent

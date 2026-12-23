@@ -10,9 +10,22 @@ number, a hash) never reaches a page by accident.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from shalamar import programmes as _programmes
+
+
+def _known_programme(name: str) -> str:
+    if name not in _programmes.known():
+        raise ValueError(f"no such programme: {name}")
+    return name
+
+
+# A programme by its id ("paediatrics"): one of the programmes the server has
+# (src/shalamar/programmes.py), checked when it comes in rather than listed here.
+Programme = Annotated[str, AfterValidator(_known_programme)]
 
 
 class Model(BaseModel):
@@ -87,6 +100,9 @@ class StaffMember(JobTitleInfo):
     last_login: str | None
     created_at: str | None
     locked: bool
+    programmes: list[Programme] = Field(
+        description="The programmes they work in; administrators see every programme whatever this says."
+    )
 
 
 class Capabilities(Model):
@@ -109,7 +125,6 @@ class Capabilities(Model):
     pause_chatbot: bool
     manage_access: bool
     see_system_details: bool
-    export_fhir: bool
     remove_family: bool
     send_announcements: bool
     view_training: bool
@@ -186,11 +201,12 @@ class Alert(Model):
     level: str
     title: str
     detail: str
-    assessment_id: str | None
-    child_id: str | None
+    subject: str | None = Field(description="Who it is about, as its chatbot names them (its own id).")
     family: str = Field(description="The family's number by its last four digits only.")
     seen_at: str | None
     seen_by: str
+    programme: Programme
+    case: str | None = Field(default=None, description="The case to open, as its chatbot names it.")
 
 
 class AlertList(Model):
@@ -257,6 +273,9 @@ class StaffIn(Input):
     roles: list[str] = Field(max_length=10)
     password: str = Field(max_length=1000)
     job_title: str = Field(default="", max_length=50)
+    programmes: list[Programme] = Field(
+        default_factory=list, max_length=20, description="At least one: no programme is given by default."
+    )
 
 
 class StaffChange(Input):
@@ -266,92 +285,123 @@ class StaffChange(Input):
     active: bool | None = None
     password: str | None = Field(default=None, max_length=1000)
     job_title: str | None = Field(default=None, max_length=50)
+    programmes: list[Programme] | None = Field(default=None, max_length=20)
+
+
+class ProgrammeInfo(Model):
+    """A programme on the shared number, as its chatbot describes itself (src/shalamar/plug.py)."""
+
+    id: str
+    name: str = Field(description="What staff read.")
+    case_prefix: str = Field(description="Its case numbers: P-0001.")
 
 
 # ---- the patient registry -------------------------------------------------------------------
 
 
-class FamilyNumber(Model):
-    phone: str
-    relation: str
-    state: str
-    state_text: str
-    code_expired: bool
-    consent: str | None
-
-
-class RegisteredChild(Model):
+class RegisterField(Model):
     id: str
+    label: str
+    kind: Literal["text", "date", "mr", "choice"]
+    required: bool
+    options: list[str]
+
+
+class RegisterForm(Model):
+    """What staff fill in to register someone for a chatbot, as it declares it. No fields: one code
+    for the number."""
+
+    programme: Programme
     name: str
-    dob: str | None
-    mr: str | None
-    months: int | None
-    on_record: bool
-    code_state: Literal["waiting", "active", "expired"] = Field(
-        description="The child's own sign-in code (src/shalamar/child_codes.py): waiting, active or expired "
-        "(or never given)."
-    )
+    one: str = Field(description="What staff call a person registered for it.")
+    many: str
+    several: bool = Field(description="More than one on a number.")
+    ask_first: list[str] = Field(description="What staff read to the family first: English, Urdu; or blank.")
+    slip_line: list[str] = Field(description="The slip's line for this chatbot: English, Urdu; or blank.")
+    fields: list[RegisterField]
+
+
+class RegisteredPerson(Model):
+    id: str
+    values: dict[str, str] = Field(description="Their details, by field id.")
+    code_state: Literal["waiting", "active", "expired"]
     code_state_text: str
-    more_mrs: list[str] = Field(description="Further MR numbers; the first is `mr`.")
-    same_as: str | None = Field(description="Another record staff marked as the same child.")
-    same_as_name: str | None
 
 
-class Family(Model):
+class SamePerson(Model):
+    """Someone on the number in another of this staff member's chatbots."""
+
+    from_: str = Field(alias="from", description="That chatbot's name.")
+    values: dict[str, str] = Field(description="Their details that this chatbot asks for too.")
+
+
+class NumberProgramme(RegisterForm):
+    on: bool = Field(description="The number may use this chatbot.")
+    consent: str | None
+    failed: bool = Field(description="The chatbot could not say who is registered just now.")
+    people: list[RegisteredPerson]
+    same_person: list[SamePerson]
+
+
+class RegisteredNumber(Model):
     phone: str
-    mr: str | None
+    registered: bool
     state: str
-    state_text: str
-    numbers: list[FamilyNumber]
-    # "en" / "ur", or null for a family who has not been asked yet.
-    language: str | None = None
+    relation: str
+    language: str | None
     registered_by: str
     registered_at: str | None
-    children: list[RegisteredChild]
+    elsewhere: bool = Field(description="It also uses a chatbot this staff member does not work in.")
+    programmes: list[NumberProgramme]
 
 
-class NumberIn(Input):
-    phone: str = Field(max_length=30)
-    relation: str = Field(default="", max_length=20)
+class FindIn(Input):
+    words: str = Field(default="", max_length=100, description="Part of a number, a name or an MR number.")
 
 
-class ChildIn(Input):
-    name: str = Field(max_length=200)
-    dob: str = Field(max_length=10, description="YYYY-MM-DD")
-    mr: str = Field(default="", max_length=50)
-
-
-class RegisterIn(Input):
-    numbers: list[NumberIn] = Field(min_length=1, max_length=3)
-    children: list[ChildIn] = Field(max_length=20)
-    mr: str = Field(default="", max_length=50)
-    confirm_duplicate: bool = False
-    parent_agreed: bool = Field(
-        default=False,
-        description="The front desk told the parent about the study and they agreed to their details being "
-        "stored. Required: nothing is stored without it.",
-    )
-
-
-class IssuedCode(Model):
+class FoundNumber(Model):
     phone: str
     relation: str
-    code: str
-    child: str = Field(default="", description="The child this code is for.")
-    child_id: str = Field(default="", description="That child's id.")
-    qr_url: str = Field(
-        default="", description="What this code's QR code opens: WhatsApp with the code typed in; blank: no QR."
+    registered_at: str | None
+    names: list[str] = Field(description="Its people in this staff member's chatbots.")
+    needs: Literal["off", "expired", "waiting"] | None = Field(description="What needs doing, if anything.")
+
+
+class FoundNumbers(Model):
+    numbers: list[FoundNumber]
+    more: bool = Field(description="There are more than are given: search more closely.")
+
+
+class PersonIn(Input):
+    phone: str = Field(max_length=30)
+    programme: Programme
+    values: dict[Annotated[str, Field(max_length=40)], Annotated[str, Field(max_length=1000)]] = Field(max_length=30)
+    confirm_duplicate: bool = False
+
+
+class RegisterPersonIn(PersonIn):
+    relation: Literal["", "Mother", "Father", "Guardian"] = ""
+    agreed: bool = Field(
+        default=False, description="The family agreed to this chatbot; needed the first time for each."
     )
+    to_existing: bool = Field(default=False, description="Add to a number already registered.")
 
 
-class CodesIssued(Ok):
-    """One-time codes, shown once to staff to give to the family; never stored as themselves."""
+class PersonCodeIn(Input):
+    phone: str = Field(max_length=30)
+    programme: Programme
 
+
+class PersonCode(Ok):
+    """A person's one-time code, shown once to staff to give to the family; never stored as itself."""
+
+    programme: Programme
+    id: str
     phone: str
     code: str
-    codes: list[IssuedCode]
+    qr_url: str = Field(description="What the QR code opens: WhatsApp with the code typed in; blank: no QR.")
     code_hours: int
-    warnings: list[str] = []
+    warnings: list[str]
 
 
 class PhoneIn(Input):
@@ -377,37 +427,6 @@ class NumberChanged(Ok):
 
 class LanguageIn(PhoneIn):
     language: str = Field(max_length=2, description="en or ur.")
-
-
-class AddChildIn(Input):
-    family: str = Field(max_length=30, description="Any number in the family.")
-    child: ChildIn
-    confirm_duplicate: bool = False
-
-
-class EditChildIn(AddChildIn):
-    pass
-
-
-class ChildAdded(Ok):
-    warnings: list[str] = []
-    # The new child's own sign-in code, shown once (src/shalamar/child_codes.py).
-    phone: str | None = None
-    code: str | None = None
-    codes: list[IssuedCode] = []
-    code_hours: int | None = None
-
-
-class ChildIdIn(Input):
-    family: str = Field(max_length=30, description="Any number in the family.")
-
-
-class ChildMrIn(ChildIdIn):
-    mr: str = Field(max_length=50)
-
-
-class ChildLinkIn(ChildIdIn):
-    same_as: str = Field(max_length=50, description="The other record's MR number (or its id).")
 
 
 # ---- hospital announcements (src/shalamar/announcements.py) ---------------------------------
@@ -473,9 +492,10 @@ class Recipients(Model):
 
 
 class FamilyRemoved(Ok):
+    """How many numbers were removed. Each chatbot's own counts ("2 children") are in the Audit Log
+    entry: the platform names none of them."""
+
     numbers: int
-    children: int
-    assessments: int
 
 
 # ---- the audit log --------------------------------------------------------------------------
@@ -520,23 +540,6 @@ class AuditSeal(Model):
     at: str | None = None
 
 
-# ---- result messages (shared with the families' web app) ---------------------------------------
-
-
-class HomeCare(Model):
-    heading: str
-    steps: list[str]
-
-
-class ReturnAdvice(Model):
-    heading: str
-    signs: list[str]
-
-
-class FollowUp(Model):
-    lines: list[str]
-
-
 # ---- triage cases ---------------------------------------------------------------------------
 
 Colour = Literal["pink", "yellow", "green"]
@@ -548,13 +551,6 @@ class CaseAssignee(Model):
     status: str = Field(description="taken, assigned, escalated or reviewed.")
 
 
-class CaseCheckin(Model):
-    status: str
-    outcome: str | None
-    due_at: str | None = None
-    note: str = ""
-
-
 class DoctorChat(Model):
     """A doctor talking to the family directly, until `until`."""
 
@@ -563,217 +559,88 @@ class DoctorChat(Model):
 
 
 class CaseSummary(Model):
-    """One conversation in the list."""
+    """One case in the list: initials and a case number, never a name or MR number (the case page
+    has those). Every programme's cases alike (src/shalamar/cases.py): the platform's own fields,
+    the chatbot's few words, and `extra` for its own case page."""
 
     id: str
+    programme: Programme
+    case_number: str = Field(description="The programme's prefix and number: P-0001.")
     family: str = Field(description="Groups a family's conversations; not a phone number.")
     who: str = Field(description="The family's number by its last four digits only.")
-    relation: str
-    child: str
-    child_id: str
-    child_months: int | None
-    on_record: bool
-    mr: str | None
-    state: str
-    colour: Colour | None
-    not_covered: bool
-    escalated: bool
-    whatsapp: bool
+    relation: str = Field(description='Who the number is to the patient, as registered ("Mother").')
+    patient: str = Field(description="Initials only.")
+    subject: str = Field(
+        description="Its chatbot's id for who the case is about, never shown: a family's cases about one person go together."
+    )
+    subject_note: str | None = Field(description='Their age beside them, as the platform writes it ("7 mo", "3 yr").')
+    progress: str | None = Field(description='How many steps, in the words its chatbot declared ("8 answers").')
+    attention: str | None = Field(description="Why a person should look now: one of the reasons its chatbot declared.")
+    state: str = Field(description="active, complete or abandoned (left unfinished).")
+    colour: Colour | None = Field(description="What the family was told. Never changed afterwards.")
+    outcome_label: str | None = Field(
+        default=None,
+        description="The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
+    )
+    differs_today: Colour | None = Field(
+        default=None,
+        description="What the chatbot's rules today would give the same answers, only where it differs from `colour`.",
+    )
+    not_covered: bool = Field(description="The chatbot could give no outcome for what the family has.")
     started_at: str
     last_at: str
     completed_at: str | None
     stopped_at: str | None
     since_stop: int = Field(description="Family messages since staff stopped the chatbot.")
-    cannot_go_at: str | None = Field(description="When the family said they cannot get to the emergency.")
-    answers: int
+    withdrawn_at: str | None = Field(description="When staff withdrew the family from this study.")
     assignment: CaseAssignee | None
-    checkin: CaseCheckin | None
     doctor: DoctorChat | None
 
 
-class Option(Model):
-    id: str | None = None
-    label: str
-    description: str | None = None
+class CasePatient(Model):
+    """Who a case is about, on its case page only (opening it is recorded in the Audit Log)."""
 
-
-class ChatNote(Model):
-    """What was taken from a parent's message: an answer, or a reply to the doctor."""
-
-    kind: str
-    label: str
-    value: str
-    quote: str = ""
-
-
-class ChatData(Model):
-    options: list[Option] | None = None
-    image: str | None = None
-    by: str | None = None
-    colour: Colour | None = None
-    header: str | None = None
-    action: str | None = None
-
-
-class ChatMessage(Model):
-    direction: Literal["in", "out"]
-    kind: str = ""
-    text: str = ""
-    at: str | None = None
-    sign: str | None = Field(default=None, description="The question it asked, for the guideline help.")
-    notes: list[ChatNote] = []
-    data: ChatData | None = None
-
-
-class PathStep(Model):
-    sign: str
-    question: str
-    answer: str
-    present: bool | None
-    unsure: bool
-    how: str
-    quote: str
-    at: str | None = None
-    changed_from: str | None = None
-
-
-class Finding(Model):
     name: str
-    colour: str
-    certain: bool
-
-
-class Reason(Model):
-    title: str
-    text: str
-    page: str
-    clinical: str
-    colour: str
-    certain: bool | None = None
-
-
-class Headline(Model):
-    text: str
-    colour: str
-    finished: bool
-    settled: bool
-
-
-class Story(Model):
-    headline: Headline
-    reasons: list[Reason]
-    cautious: list[Reason]
-    age: float | None = None
-
-
-class CheckinAnswer(Model):
-    question: str
-    answer: str
-
-
-class Checkin(Model):
-    status: str
-    due_at: str
-    sent_at: str | None
-    answered_at: str | None
-    outcome: str | None
-    note: str
-    answers: list[CheckinAnswer]
-
-
-class CaseMove(Model):
-    """A time this check was moved to a different child (src/shalamar/movecase.py)."""
-
-    at: str
-    by: str = Field(description="The username of the staff member who moved it.")
-    was: str = Field(description="The child it was on.")
-    now: str = Field(description="The child it was moved to.")
-
-
-class Sibling(Model):
-    """Another child in the same family, that a check may be moved to."""
-
-    id: str
-    name: str
-    dob: str
-
-
-class MoveIn(Model):
-    child_id: str = Field(description="The child in the same family to move this check to.")
-
-
-class MoveView(Model):
-    moves: list[CaseMove]
-    siblings: list[Sibling]
-
-
-class CaseDetail(Model):
-    """One conversation: its path through the chart, the conversation, and what came after."""
-
-    id: str
-    state: str
-    finished: bool
-    outcome: str
-    immunisation: bool | str | None
-    steps: list[PathStep]
-    findings: list[Finding]
-    story: Story
-    chat: list[ChatMessage]
-    checkins: list[Checkin]
-    moves: list[CaseMove] = Field(default_factory=list, description="Shown on the case, so a move is never silent.")
-    siblings: list[Sibling] = Field(default_factory=list, description="The other children this check could belong to.")
-
-
-class FlowNode(Model):
-    id: str
-    kind: str = Field(description="area, question, class (a classification), tier (an outcome), or start.")
-    label: str
-    x: int
-    y: int
-    colour: str = ""
-    gate: bool = False
-    page: str = ""
-    clinical: str = ""
-    sign: str = ""
-
-
-class FlowEdge(Model):
-    id: str
-    source: str
-    target: str
-    label: str = ""
-    kind: str = ""
-
-
-class Flowchart(Model):
-    """The whole IMNCI chart the rules make, laid out."""
-
-    nodes: list[FlowNode]
-    edges: list[FlowEdge]
-
-
-class HelpRule(Model):
-    name: str
-    area: str = ""
-    colour: str | None
-    source: str
-    page: int | None
-
-
-class GuidelineHelp(Model):
-    """Where a question comes from: the rules that use it, and the booklet's pages."""
-
-    question: str
-    records: str = ""
-    who: str = ""
-    rules: list[HelpRule]
-    pages: list[int]
+    mr: str | None
+    who: str = Field(default="", description="The number by its last four digits only.")
 
 
 class StaffMessage(Model):
     id: str
     label: str
     text: str
+
+
+class CaseSection(Model):
+    heading: str
+    lines: list[str]
+
+
+class SharedMessage(Model):
+    who: Literal["family", "chatbot", "staff"]
+    text: str
+    at: str
+
+
+class SharedCase(Model):
+    """Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
+    and why, and the conversation. Opening it is recorded in the Audit Log."""
+
+    id: str = Field(description="Its case number, which links use.")
+    programme: Programme
+    programme_name: str
+    case_number: str
+    state: Literal["open", "finished", "stopped"]
+    colour: Colour | None
+    outcome_label: str | None
+    patient: CasePatient
+    started_at: str
+    last_at: str
+    sections: list[CaseSection]
+    conversation: list[SharedMessage]
+    staff_messages: list[StaffMessage]
+    can_stop: bool
+    stopped: bool
 
 
 class StopIn(Input):
@@ -822,78 +689,6 @@ class AssignmentView(Model):
 
 class ReviewIn(Input):
     note: str = Field(default="", max_length=500)
-
-
-class DoctorFindings(Model):
-    colour: Literal["pink", "yellow", "green"] | None = Field(description="The doctor's own triage.")
-    findings: str
-    outcome: Literal["admitted", "sent_home", "referred"] | None = Field(
-        default=None, description="What happened at the hospital: admitted, treated and sent home, or referred."
-    )
-    by: str
-    at: str
-
-
-class StudyView(Model):
-    """Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (src/shalamar/study.py)."""
-
-    parent_words: str = Field(description="The parent's answer to the opening question; never part of the result.")
-    chatbot: Literal["pink", "yellow", "green"] | None = Field(description="The chatbot's result, once finished.")
-    doctor: DoctorFindings | None
-    can_enter: bool
-
-
-class DoctorFindingsIn(Input):
-    colour: Literal["pink", "yellow", "green"] | None = None
-    findings: str = Field(default="", max_length=4000)
-    outcome: Literal["admitted", "sent_home", "referred"] | None = None
-
-
-class MedicineCourse(Model):
-    id: str
-    text: str = Field(description="The medicine as the family was told it.")
-    status: str
-    start_date: str
-    end_date: str
-    days: int
-    times: list[str]
-    reminder: Literal["dose", "daily", "both"]
-    prescribed_by: str
-    entered_by: str
-    stopped_by: str
-    stopped_at: str | None
-    given: int
-    missed: int
-    daily_all: int
-    daily_some: int
-    daily_stopped: int
-    reaction: int
-
-
-class MedicineView(Model):
-    courses: list[MedicineCourse]
-    can_prescribe: bool
-    default_times: dict[str, list[str]]
-    today: str
-    max_days: int
-    prescriber: str
-
-
-class CourseIn(Input):
-    medicine: str = Field(max_length=200)
-    strength: str = Field(default="", max_length=100)
-    dose: str = Field(max_length=100)
-    per_day: int = Field(ge=1, le=6)
-    times: list[str] = Field(max_length=3)
-    food: Literal["", "before", "after"] = ""
-    days: int = Field(ge=1, le=365, description="Checked against the rules' limit by the server.")
-    start_date: str = Field(max_length=10)
-    reminder: Literal["dose", "daily", "both"]
-    prescribed_by: str = Field(default="", max_length=200)
-
-
-class MedicineIn(Input):
-    course: CourseIn
 
 
 # ---- roles and permissions (administrators) --------------------------------------------------

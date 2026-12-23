@@ -10,7 +10,9 @@
 # through the reverse proxy (compose.proxy.yaml).
 
 x-app: &app
-  image: shalamar-triage:${IMAGE_TAG:-local}
+  # On the server: IMAGE=ghcr.io/<owner>/shalamar-chatbots and IMAGE_TAG=<release> in .env, then
+  # `docker compose pull && docker compose up -d --no-build` (docs/installation-guide.md, section 8).
+  image: ${IMAGE:-shalamar-triage}:${IMAGE_TAG:-local}
   build:
     context: .
     args:
@@ -29,6 +31,15 @@ x-app: &app
   volumes:
     - data:/data
   restart: unless-stopped
+  # On a stop or an update, time to finish the replies already being sent: Meta has been told their
+  # messages arrived and will not send them again. Docker's own 10 seconds can cut them off.
+  stop_grace_period: 60s
+  # At most 50 MB of logs for each container (Docker keeps them for ever otherwise).
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
   extra_hosts:
     - host.docker.internal:host-gateway
 
@@ -63,6 +74,8 @@ services:
     <<: *app
     # Once a day: the daily backup, the Audit Log sealed (tools/maintenance.py).
     command: ["sh", "-c", "while true; do python tools/maintenance.py; sleep 86400; done"]
+    # A small first process that passes a stop on to the shell, which ignores it as the first process.
+    init: true
     depends_on:
       web:
         condition: service_healthy
