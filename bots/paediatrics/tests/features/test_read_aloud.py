@@ -18,10 +18,10 @@ from shalamar import signup, voice, whatsapp
 from shalamar.urdu import _words as urdu_words
 from shalamar_paediatrics import registration
 from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.paths import MEDIA
+from shalamar_paediatrics.paths import LANGUAGES
 from shalamar_paediatrics.store import SQLiteStore
 
-FOLDERS = ("ur-female", "en-female")
+FOLDERS = ("ur", "en")
 STAFF = {"name": "Nurse Test", "username": "nurse"}
 PHONE = "923000007701"
 CH = "whatsapp"
@@ -80,11 +80,11 @@ def first_sign_question(conv, store, replies=None, answer="ہاں"):
 
 def test_the_recordings_are_actually_there(check):
     """The feature is only real if the files exist: every line, in both languages."""
-    sets = {v: sorted(p.stem for p in (MEDIA / "audio" / v).glob("*.ogg")) for v in FOLDERS}
+    sets = {v: sorted(p.stem for p in (LANGUAGES / v / "audio").glob("*.ogg")) for v in FOLDERS}
     for name, keys in sets.items():
         check(f"{name} is recorded", len(keys) > 60, True)
-    check("the breath count question is among them", "breaths_per_minute" in sets["ur-female"], True)
-    check("and its instruction", "breaths_per_minute.instruction" in sets["ur-female"], True)
+    check("the breath count question is among them", "breaths_per_minute" in sets["ur"], True)
+    check("and its instruction", "breaths_per_minute.instruction" in sets["ur"], True)
     for language in ("ur", "en"):
         check(
             f"{language} is found by key",

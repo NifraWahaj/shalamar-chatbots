@@ -1,14 +1,19 @@
-"""Where a visual aid's file is found: in the platform's media/ or a chatbot's own media folder
-(its description's `media`), by name.
+"""Where a file a family is sent is found, by name: a picture or clip ("chest_indrawing.jpg") in the
+platform's media/ or a chatbot's own media folder (its description's `media`), and a recording
+("audio/ur-female/chest_indrawing.ogg": its language, its voice, its key) in that language's
+folders (src/shalamar/languages.py).
 
-A name may be a bare filename ("chest_indrawing.jpg") or a path inside media/
-("audio/ur-female/chest_indrawing.ogg", one folder per language and voice, since there are
-four sets of the same keys). Anything that would climb out of media/ - "..", or an absolute
+Anything that would climb out of media/ - "..", or an absolute
 path - keeps only its last part, so a name that reaches here from a request can never name a
 file elsewhere on the machine.
 """
 
+import re
 from pathlib import Path
+
+from shalamar import languages
+
+_RECORDING = re.compile(r"audio/([a-z]{2,3})-[a-z]+/([\w.-]+)")
 
 
 def media_path(name: str, folder: Path) -> Path:
@@ -32,6 +37,10 @@ def folders() -> list[Path]:
 
 def find(name: str) -> Path:
     """The file for a media name, in the first folder that has it (the platform's if none does)."""
+    if recording := _RECORDING.fullmatch(name):
+        language, file = recording.groups()
+        kept = [folder / "audio" / file for folder in languages.folders(language)]
+        return next((path for path in kept if path.is_file()), kept[0])
     places = folders()
     for folder in places:
         path = media_path(name, folder)

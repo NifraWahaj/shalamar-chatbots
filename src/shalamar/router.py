@@ -210,6 +210,7 @@ class Router:
         self.answering: dict[str, str] = {}
         # A choice sent as numbered text, per number: what each number answers (items.Sent).
         self.numbered: dict[str, dict[str, dict]] = {}
+        self.untagged: set[str] = set()  # chatbots whose messages do not say their language
 
     def _hooks(self, programme: str) -> Any:
         """What answers a chatbot's sign-up hooks (src/shalamar/signup.py)."""
@@ -789,6 +790,9 @@ class Router:
         def shown(words: str) -> str:
             return urdu.right_to_left(urdu.say(words, language)) if language == "ur" else words
 
+        if bot not in self.untagged and any(not getattr(item, "lang", "") for item in items):
+            self.untagged.add(bot)  # said once for each chatbot, not for every message
+            log.info("a chatbot's messages do not say their language", extra={"bot": bot})
         went = True
         voiced = False  # the chatbot sent its own voice note since the last words
         for item in items:

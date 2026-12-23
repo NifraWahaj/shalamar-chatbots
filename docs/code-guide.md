@@ -24,11 +24,12 @@ paediatric triage chatbot that runs on it.
 |---|---|
 | `src/shalamar/` | The platform (one module per area, described below) |
 | `src/shalamar/store/` | The platform's database access, one file per area (households, sign-up, messages, staff, audit…) |
-| `knowledge/platform.yaml`, `knowledge/urdu.yaml`, `media/` | What the platform itself says to families, its agreed Urdu, its own voice notes |
+| `knowledge/platform.yaml` | What the platform itself says to families, in English |
+| `languages/<code>/` | A folder for each language: the platform's agreed words (`lines.yaml`), what is read aloud in place of a line with a name in it (`spoken.yaml`), and its voice notes (`audio/`) |
 | `bots/paediatrics/src/shalamar_paediatrics/` | The paediatric chatbot (described below), with its store (`store/`, on the platform's connection) and its own migrations (`store/migrations/`) |
 | `bots/paediatrics/knowledge/imci_rules.yaml` | The rulebook: signs (questions), modules, classifications, results, check-ins, every text families see |
-| `bots/paediatrics/knowledge/urdu.yaml` | Agreed Urdu for every line of the chatbot's; `agreed: false` lines are sent in English |
-| `bots/paediatrics/media/` | Its pictures, clips and voice notes (`audio/<lang>-<voice>/`) |
+| `bots/paediatrics/languages/<code>/` | The same for the chatbot's own lines; `agreed: false` lines are sent in English |
+| `bots/paediatrics/media/` | Its pictures and clips |
 | `bots/paediatrics/tests/` | Its tests: clinical, safety, snapshot and feature tests, played through the platform |
 | `config/access.yaml` | Roles, the permissions each grants, job titles |
 | `migrations/versions/` | The platform's database schema history (Alembic); each chatbot's is its own |
@@ -88,7 +89,7 @@ The platform (`src/shalamar/`):
 | `whatsapp.py` | Meta Cloud API adapter (webhook, signature check, sending, uploads) |
 | `router.py`, `plug.py`, `signup.py` | The shared number: which chatbot a message goes to, the menu, each chatbot's hooks and scheduled round; loading the chatbots CHATBOTS lists and their descriptions; sign-up |
 | `replies.py`, `reply_items.py`, `items.py`, `typed.py` | What a chatbot says (`Reply`, plug items) and how it is sent within WhatsApp's limits; reading what families type |
-| `urdu.py`, `voice.py`, `media.py` | Urdu, voice notes and pictures, the platform's and each chatbot's own |
+| `languages.py`, `urdu.py`, `voice.py`, `media.py` | Urdu, voice notes and pictures, the platform's and each chatbot's own |
 | `cases.py`, `staff_actions.py`, `assign.py` | Every programme's cases on the staff pages, through each chatbot's hooks; the shared actions (stop, message, resume, doctor chat, pause for everyone, alerts, taking a case) |
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`); each chatbot adds its own routes (`staff_api`) |
 | `auth.py`, `accounts.py`, `permissions.py`, `roles.py`, `access_admin.py` | Staff sign-in, accounts, permissions |

@@ -7,9 +7,8 @@ Turn the chatbot's Urdu lines into voice notes, for a parent who cannot read.
     uv run python tools/make_audio.py --piper <voice>.onnx    speak them with a Piper voice
     uv run python tools/make_audio.py --piper <voice>.onnx --questions-only
 
-Reads the agreed Urdu from knowledge/urdu.yaml, or the English from knowledge/imci_rules.yaml,
-and writes media/audio/<language>-<voice>/<key>.ogg: mono OGG with
-the Opus codec, which is the only format WhatsApp shows as a voice note with a waveform. Anything
+Reads the agreed Urdu from languages/ur/lines.yaml, or the English from knowledge/imci_rules.yaml,
+and writes languages/<language>/audio/<key>.ogg: mono OGG with the Opus codec, which is the only format WhatsApp shows as a voice note with a waveform. Anything
 else arrives as a file attachment. See docs/text-to-speech.md for the plan and the decisions still
 open.
 
@@ -19,14 +18,13 @@ Two ways to get the sound itself:
   (chest_indrawing.wav, and so on), and pass --from. --list writes keys.txt there, so whoever
   records knows the list and the wording. 72 fixed lines, about 6 minutes of speech.
 - **A Piper voice speaks them** (--piper). Piper runs on this machine, needs no account and no
-  network once the voice is downloaded, and the two Urdu voices are MIT-licensed, so nothing here
-  depends on a free tier lasting. They are `ur_PK-fasih-medium` (male) and
-  `ur_PK-aegis_female-medium` (female), from huggingface.co/rhasspy/piper-voices. Piper is a
+  network once the voice is downloaded, and the voices used (PIPER_VOICES below) have free licences,
+  so nothing here depends on a free tier lasting. They are from huggingface.co/rhasspy/piper-voices. Piper is a
   build-time tool, not a dependency of the chatbot: it is not in pyproject.toml, and the voice
   notes it writes are what ships.
 
       pip install piper-tts
-      python -m piper.download_voices --download-dir voices ur_PK-fasih-medium
+      python -m piper.download_voices --download-dir voices ur_PK-aegis_female-medium
 
   On macOS the wheel looks for espeak-ng's data one directory above where it ships it, so the
   first run fails with "phontab: No such file or directory"; --piper links the data where it is
@@ -53,34 +51,29 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 # The paediatric chatbot's rulebook, Urdu and voice notes (bots/paediatrics); the platform's own
-# lines (the language question) are read from its knowledge/ and written to its media/.
+# lines (the language question) are read from its knowledge/ and languages/. Each recording goes in
+# its owner's folder for that language (src/shalamar/languages.py).
 BOT = ROOT / "bots" / "paediatrics"
-URDU = BOT / "knowledge" / "urdu.yaml"
-PLATFORM_URDU = ROOT / "knowledge" / "urdu.yaml"
+URDU = BOT / "languages" / "ur" / "lines.yaml"
+PLATFORM_URDU = ROOT / "languages" / "ur" / "lines.yaml"
 RULES = BOT / "knowledge" / "imci_rules.yaml"
-OUT = BOT / "media" / "audio"
-PLATFORM_OUT = ROOT / "media" / "audio"
+OUT = BOT / "languages"
+PLATFORM_OUT = ROOT / "languages"
 PLATFORM_KEYS = {"voice.language", "voice.menu"}
-# The folder each Piper voice is written to, which is also the name VOICE takes in .env. Both
-# voices are kept, so either can be switched to without regenerating anything.
-# Each Piper voice, and what it is: the language it reads and whether it is the female or the
-# male voice. That decides both which lines are spoken and which folder they go in, so there is
-# nothing to pass but the voice. Licences, all free forever with nothing to renew:
-#   ur_PK-aegis_female, ur_PK-fasih   MIT
-#   en_GB-cori (high)                 public domain (LibriVox recordings)
-#   en_US-joe                         CC0
+# The Piper voice of each language, one for the whole language. It decides both which lines are
+# spoken and which folder they go in, so there is nothing to pass but the voice. Licences, free
+# forever with nothing to renew:
+#   ur_PK-aegis_female   MIT
+#   en_GB-cori (high)    public domain (LibriVox recordings)
 # CC-BY-NC voices are deliberately not here: Shalamar is a private hospital, so non-commercial
 # is the same trap as the WHO video clips.
 PIPER_VOICES = {
-    "ur_PK-aegis_female-medium": ("ur", "female"),
-    "ur_PK-fasih-medium": ("ur", "male"),
-    "en_GB-cori-high": ("en", "female"),
-    "en_US-joe-medium": ("en", "male"),
+    "ur_PK-aegis_female-medium": "ur",
+    "en_GB-cori-high": "en",
 }
 # 24 kbps mono Opus: about 4.8 KB a second, so the longest line is well inside WhatsApp's 16 MB.
 BITRATE = "24k"
 SOURCES = (".wav", ".mp3", ".m4a", ".flac", ".ogg")
-# The two MIT-licensed Urdu voices, for --piper. Either is free to use and to keep using.
 # Roughly how fast Urdu is read aloud, for the estimate in --list.
 CHARS_PER_SECOND = 12
 # Lines read aloud outside the questions, by the key the chatbot plays them under: the language
@@ -94,12 +87,11 @@ NOTES = {
 PLATFORM = ROOT / "knowledge" / "platform.yaml"
 
 
-def _target(out: Path, key: str) -> Path:
-    """Where a recording goes: the platform's own lines in its media/, the chatbot's in its own."""
-    if key in PLATFORM_KEYS:
-        (PLATFORM_OUT / out.name).mkdir(parents=True, exist_ok=True)
-        return PLATFORM_OUT / out.name / f"{key}.ogg"
-    return out / f"{key}.ogg"
+def _target(language: str, key: str) -> Path:
+    """Where a recording goes: the platform's own lines in its folder, the chatbot's in its own."""
+    folder = (PLATFORM_OUT if key in PLATFORM_KEYS else OUT) / language / "audio"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / f"{key}.ogg"
 
 
 def notes(language: str) -> dict[str, str]:
@@ -247,16 +239,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--from", dest="source", type=Path, help="folder of recordings, one per line key")
     ap.add_argument("--piper", type=Path, help=f"a Piper voice (.onnx) to speak the lines: {', '.join(PIPER_VOICES)}")
     ap.add_argument("--language", default="ur", choices=("ur", "en"), help="which lines to list or package")
-    ap.add_argument("--as", dest="folder", help="the folder under media/audio to write to (default: from the voice)")
     ap.add_argument("--list", action="store_true", help="list the lines and write keys.txt, make nothing")
     ap.add_argument("--questions-only", action="store_true", help="skip the results and reminders")
     ap.add_argument("--every-message", action="store_true",
-                    help="every other line a family is sent (tools/family_lines.py), with audio/lines.yaml")  # fmt: skip
+                    help="every other line a family is sent (tools/family_lines.py), with audio/index.yaml")  # fmt: skip
     args = ap.parse_args(argv)
     if args.every_message:
         return every_message(args.piper, args.list)
 
-    language = PIPER_VOICES.get(args.piper.stem, (args.language, ""))[0] if args.piper else args.language
+    language = PIPER_VOICES.get(args.piper.stem, args.language) if args.piper else args.language
     want = lines(args.questions_only, language)
     chars = sum(len(t) for t in want.values())
     print(f"{len(want)} lines, {chars} characters, about {chars / CHARS_PER_SECOND / 60:.1f} minutes")
@@ -264,18 +255,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.piper and not args.list:
         if not args.piper.is_file():
             sys.exit(f"no such voice: {args.piper}")
-        known = PIPER_VOICES.get(args.piper.stem)
-        folder = args.folder or (f"{known[0]}-{known[1]}" if known else None)
-        if not folder:
-            sys.exit(f"name the folder with --as: {args.piper.stem} is not one of {', '.join(PIPER_VOICES)}")
-        out, voice = OUT / folder, piper_voice(args.piper)
-        exe = ffmpeg()
-        out.mkdir(parents=True, exist_ok=True)
+        if args.piper.stem not in PIPER_VOICES:
+            sys.exit(f"{args.piper.stem} is not one of {', '.join(PIPER_VOICES)}")
+        voice, exe = piper_voice(args.piper), ffmpeg()
         with tempfile.TemporaryDirectory() as scratch:
             for key, text in want.items():
                 spoken = Path(scratch) / f"{key}.wav"
                 speak(voice, text, spoken)
-                package(exe, spoken, _target(out, key))
+                package(exe, spoken, _target(language, key))
+        out = OUT / language / "audio"
         size = sum(p.stat().st_size for p in out.glob("*.ogg"))
         print(f"spoke {len(want)} lines into {out.relative_to(ROOT)}, {size / 1024 / 1024:.1f} MB in all")
         print(f"voice: {args.piper.name}. Listen before this goes anywhere near a family.")
@@ -296,15 +284,14 @@ def main(argv: list[str] | None = None) -> int:
     if not args.source.is_dir():
         sys.exit(f"no such folder: {args.source}")
     exe = ffmpeg()
-    out = OUT / (args.folder or f"{language}-recorded")
-    out.mkdir(parents=True, exist_ok=True)
+    out = OUT / language / "audio"
     made, missing = 0, []
     for key in want:
         found = next((p for s in SOURCES if (p := args.source / f"{key}{s}").is_file()), None)
         if found is None:
             missing.append(key)
             continue
-        package(exe, found, _target(out, key))
+        package(exe, found, _target(language, key))
         made += 1
     size = sum(p.stat().st_size for p in out.glob("*.ogg"))
     print(f"made {made} voice notes in {out.relative_to(ROOT)}, {size / 1024 / 1024:.1f} MB in all")
@@ -315,50 +302,48 @@ def main(argv: list[str] | None = None) -> int:
 
 def every_message(model: Path | None, listing: bool) -> int:
     """Every line a family is sent besides the questions, read aloud with this Piper voice into its
-    owner's media folder (the platform's, or the chatbot's), and listed by its English words in
-    that folder's audio/lines.yaml, which is how the platform finds a message's recordings
+    owner's folder for the language (the platform's, or the chatbot's), and listed by its English
+    words in its audio/index.yaml, which is how the platform finds a message's recordings
     (src/shalamar/voice.py, `for_text`). Urdu only where agreed; a line with a slot only in its
-    agreed spoken version (knowledge/spoken.yaml)."""
+    agreed spoken version (spoken.yaml there)."""
     import hashlib
 
     sys.path.insert(0, str(Path(__file__).parent))
     from family_lines import family_lines
     from shalamar import urdu
 
-    language = PIPER_VOICES.get(model.stem, ("en", ""))[0] if model else "en"
+    language = PIPER_VOICES.get(model.stem, "en") if model else "en"
     lines = [ln for ln in family_lines() if (ln.ur if language == "ur" else ln.en)]
     print(f"{len(lines)} lines in {language}")
     if listing or model is None:
         for ln in lines:
             print(f"{ln.owner}\t{ln.ur if language == 'ur' else ln.en}")
         return 0
-    voice, exe, folder = piper_voice(model), ffmpeg(), f"{language}-female"
+    voice, exe = piper_voice(model), ffmpeg()
     index: dict[Path, dict] = {}
     with tempfile.TemporaryDirectory() as scratch:
         for ln in lines:
             words = (ln.ur if language == "ur" else ln.en) or ""
-            root = PLATFORM_OUT if ln.owner == "platform" else OUT
+            folder = (PLATFORM_OUT if ln.owner == "platform" else OUT) / language / "audio"
             name = f"line.{hashlib.sha256(ln.english.encode()).hexdigest()[:12]}.ogg"
-            (root / folder).mkdir(parents=True, exist_ok=True)
+            folder.mkdir(parents=True, exist_ok=True)
             wav = Path(scratch) / "line.wav"
             speak(voice, words, wav)
-            package(exe, wav, root / folder / name)
+            package(exe, wav, folder / name)
             # What the recording says: the agreed spoken version, never the template with its slots.
-            entry = {"file": f"{folder}/{name}", "says": words}
+            entry = {"file": name, "says": words}
             if language != "en":
                 # The agreed text it was made against: how the platform finds it in a message already
                 # in that language, and knows it is stale if the text is reworded (src/shalamar/voice.py).
                 entry["text"] = urdu.template(ln.english, language)
-            index.setdefault(root, {}).setdefault(language, {})[ln.english] = entry
-    for root, made in index.items():
-        path = root / "lines.yaml"
-        known = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.is_file() else {}
-        known[language] = made[language]  # exactly the lines made now: a retired line is not read aloud
-        listed = {Path(e["file"]).name for e in made[language].values()}
-        for old in (root / folder).glob("line.*.ogg"):
+            index.setdefault(folder, {})[ln.english] = entry
+    for folder, made in index.items():
+        path = folder / "index.yaml"  # exactly the lines made now: a retired line is not read aloud
+        listed = {e["file"] for e in made.values()}
+        for old in folder.glob("line.*.ogg"):
             if old.name not in listed:
                 old.unlink()  # a recording of words no longer sent
-        path.write_text(yaml.safe_dump(known, allow_unicode=True, sort_keys=True, width=1000), encoding="utf-8")
+        path.write_text(yaml.safe_dump(made, allow_unicode=True, sort_keys=True, width=1000), encoding="utf-8")
         print(f"wrote {path.relative_to(ROOT)}")
     print(f"voice: {model.name}. Listen before this goes anywhere near a family.")
     return 0

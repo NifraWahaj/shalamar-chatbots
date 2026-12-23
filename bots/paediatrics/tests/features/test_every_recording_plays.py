@@ -19,7 +19,7 @@ from shalamar import urdu, voice, whatsapp
 from shalamar.items import Item
 
 ROOT = Path(__file__).resolve().parents[4]
-FOLDERS = [ROOT / "media" / "audio", ROOT / "bots" / "paediatrics" / "media" / "audio"]
+FOLDERS = [ROOT / "languages", ROOT / "bots" / "paediatrics" / "languages"]
 PHONE = "923000007777"
 # What fills each slot, as a chatbot would fill it.
 SAMPLE = {
@@ -33,10 +33,10 @@ SAMPLE = {
 def _recorded() -> list[tuple[str, str, Path]]:
     out = []
     for folder in FOLDERS:
-        listed = yaml.safe_load((folder / "lines.yaml").read_text(encoding="utf-8")) or {}
-        for language, entries in listed.items():
-            for english, e in entries.items():
-                out.append((language, english, folder / (e if isinstance(e, str) else e["file"])))
+        for language in ("en", "ur"):
+            audio = folder / language / "audio"
+            for english, e in yaml.safe_load((audio / "index.yaml").read_text(encoding="utf-8")).items():
+                out.append((language, english, audio / e["file"]))
     return out
 
 

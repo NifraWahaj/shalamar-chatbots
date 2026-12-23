@@ -4,7 +4,7 @@ paediatric chatbot's (its rulebook and description). For each, by its English wo
 (where its recording goes), and the words to speak in English and in Urdu.
 
 - A line with a slot ("{name}") is spoken in its agreed spoken version (the owner's
-  knowledge/spoken.yaml: "your child" in place of the name), or not at all.
+  languages/<code>/spoken.yaml: "your child" in place of the name), or not at all.
 - Urdu only where agreed: a line's own agreed Urdu, or its spoken version's.
 - Staff-typed words (notices, doctors' messages) are never recorded: they are not here.
 """
@@ -20,7 +20,8 @@ import yaml
 from shalamar import access, router, signup, urdu
 from shalamar.paths import ROOT
 
-KNOWLEDGE = ROOT / "bots" / "paediatrics" / "knowledge"
+BOT = ROOT / "bots" / "paediatrics"
+KNOWLEDGE = BOT / "knowledge"
 # The rulebook's blocks of words families are sent; within them, keys that are never sent.
 FAMILY_BLOCKS = ("tiers", "return_advice", "not_covered", "home_care", "consent", "supplements", "immunisation",
                  "checkins", "result", "out_of_scope", "harm_check", "cannot_attend", "read_aloud", "child_codes",
@@ -64,8 +65,16 @@ def _strings(node: object):
         yield node  # a sentence or a heading ("Noted.", "Why:"); a lone word is a label
 
 
-def _spoken(path: Path) -> dict:
-    return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.is_file() else {}
+def _spoken(home: Path) -> dict[str, dict[str, dict]]:
+    """The agreed spoken versions in this folder (languages/), by line, then language."""
+    out: dict[str, dict[str, dict]] = {}
+    for language in ("en", "ur"):
+        path = home / language / "spoken.yaml"
+        for line, version in (
+            (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.is_file() else {}
+        ).items():
+            out.setdefault(line, {})[language] = version
+    return out
 
 
 def _line(owner: str, english: str, spoken: dict) -> Line | None:
@@ -77,13 +86,13 @@ def _line(owner: str, english: str, spoken: dict) -> Line | None:
     if not version:
         return None  # no agreed spoken version: not read aloud
     ur = version.get("ur") or {}
-    return Line(owner, english, version["en"], ur.get("text") if ur.get("agreed") else None)
+    return Line(owner, english, version["en"]["text"], ur.get("text") if ur.get("agreed") else None)
 
 
 def family_lines() -> list[Line]:
     """Every family line to read aloud, the platform's first, each once."""
-    platform_spoken = _spoken(ROOT / "knowledge" / "spoken.yaml")
-    bot_spoken = _spoken(KNOWLEDGE / "spoken.yaml")
+    platform_spoken = _spoken(ROOT / "languages")
+    bot_spoken = _spoken(BOT / "languages")
     words = signup.WORDS
     platform = [*words["not_registered"], *words["codes"].values(), words["language"]["retry"],
                 words["language"]["switched"], words["availability"]["resumed_all"], router.NOT_AVAILABLE,
@@ -96,7 +105,7 @@ def family_lines() -> list[Line]:
     bot += [s for block in FAMILY_BLOCKS for s in _strings(rules.get(block))]
     bot += list(rules["emergency"].get("extra", []))
     # A module's opening line ("If you tap a wrong answer, type 'go back'..."); its Urdu is the
-    # module's own (knowledge/urdu.yaml modules), which the platform cannot find by text, so English.
+    # module's own (languages/ur/lines.yaml modules), which the platform cannot find by text, so English.
     intros = [m["intro"] for m in rules.get("modules", []) if m.get("intro")]
     out: dict[str, Line] = {}
     for said in (access.SEND_CODE, access.WRONG_CODE, access.TOO_MANY_TRIES):
@@ -104,7 +113,7 @@ def family_lines() -> list[Line]:
             for words_, en, ur in _both(said):
                 out[words_] = Line("platform", words_, en, ur)
         else:
-            platform.append(said)  # English only, its Urdu from knowledge/urdu.yaml
+            platform.append(said)  # English only, its Urdu from languages/ur/lines.yaml
     for english in intros:
         out[english] = Line("paediatrics", english, english, None)
     for owner, texts, spoken in (("platform", platform, platform_spoken), ("paediatrics", bot, bot_spoken)):

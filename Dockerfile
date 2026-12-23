@@ -43,6 +43,7 @@ COPY --from=packages /app/.venv /app/.venv
 COPY src/ ./src/
 COPY bots/ ./bots/
 COPY knowledge/ ./knowledge/
+COPY languages/ ./languages/
 COPY media/ ./media/
 COPY config/ ./config/
 COPY migrations/ ./migrations/

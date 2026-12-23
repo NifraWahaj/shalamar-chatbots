@@ -36,14 +36,13 @@ def _note(path, packets: int) -> None:
 
 @pytest.fixture
 def aloud(tmp_path, monkeypatch):
-    media = tmp_path / "media"
-    _note(media / "audio" / "en-female" / "heard.ogg", 10)
-    _note(media / "audio" / "en-female" / "first.ogg", 5)
-    _note(media / "audio" / "en-female" / "second.ogg", 7)
-    lines = {"en": {"Sample heard: {words}": "en-female/heard.ogg", "Sample: first question": "en-female/first.ogg",
-                    "Line two.": "en-female/second.ogg"}}  # fmt: skip
-    (media / "audio" / "lines.yaml").write_text(yaml.safe_dump(lines), encoding="utf-8")
-    sample = replace(SAMPLE, media=media)
+    audio = tmp_path / "languages" / "en" / "audio"
+    _note(audio / "heard.ogg", 10)
+    _note(audio / "first.ogg", 5)
+    _note(audio / "second.ogg", 7)
+    lines = {"Sample heard: {words}": "heard.ogg", "Sample: first question": "first.ogg", "Line two.": "second.ogg"}
+    (audio / "index.yaml").write_text(yaml.safe_dump(lines), encoding="utf-8")
+    sample = replace(SAMPLE, languages=tmp_path / "languages")
     phone = Phone(tmp_path, monkeypatch, descriptions=(sample, OTHER))
     monkeypatch.setattr(programmes, "declared", lambda: (sample, OTHER))
     voice._have.cache_clear()

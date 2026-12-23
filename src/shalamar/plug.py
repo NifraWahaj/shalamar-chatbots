@@ -99,10 +99,9 @@ class Description:
     stopped_line: str = ""
     resumed_line: str = ""
     staff_messages: tuple[Mapping[str, str], ...] = ()
-    # Its own agreed Urdu (a file in the shape of knowledge/urdu.yaml), read with the platform's, and
-    # its own pictures, clips and voice notes (a folder in the shape of media/), found by name with
-    # the platform's (src/shalamar/urdu.py, src/shalamar/media.py).
-    urdu: Path | None = None
+    # Its own words and recordings, a folder for each language (src/shalamar/languages.py), read with
+    # the platform's; and its own pictures and clips, found by name (src/shalamar/media.py).
+    languages: Path | None = None
     media: Path | None = None
     # True for a chatbot that answers families staff hold (stopped, or a doctor talking with them)
     # itself, to still answer an emergency; otherwise the platform keeps their messages for staff
@@ -210,6 +209,8 @@ def description_problem(d: object) -> str | None:
         return "stopped_line and resumed_line go together"
     if not _PREFIX.match(d.case_prefix):
         return f"case_prefix {d.case_prefix!r} must be 1 to 3 capital letters"
+    if d.languages is not None and not d.languages.is_dir():
+        return f"languages: there is no folder {d.languages}"
     if not d.time_limit > 0:
         return "time_limit must be more than 0 seconds"
     one, many = d.steps_word

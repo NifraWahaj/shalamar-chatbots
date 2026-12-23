@@ -1,4 +1,4 @@
-"""The Urdu for what the chatbot asks (its knowledge/urdu.yaml, read with the platform's), agreed question by question.
+"""The Urdu for what the chatbot asks (its languages/ur/lines.yaml, read with the platform's), agreed question by question.
 
     uv run pytest tests/features/test_urdu.py
 
@@ -109,7 +109,7 @@ def test_english_family_unchanged(check, tmp_path):
     check("English buttons", [o["label"] for o in question.data["options"]], ["Yes", "No", "Not sure"])
 
 
-# ---- everything else the chatbot says (urdu.yaml `messages`) ----------------------------------
+# ---- everything else the chatbot says (lines.yaml `messages`) ----------------------------------
 
 import re
 

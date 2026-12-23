@@ -1,6 +1,6 @@
 # What the platform itself says to families, for every chatbot on the shared number
 # (src/shalamar/signup.py). Each chatbot's own words are in its own files; its Urdu, as all Urdu,
-# in knowledge/urdu.yaml, said in Urdu only once agreed.
+# in languages/ur/lines.yaml, said in Urdu only once agreed.
 
 # A number that is not registered, or is switched off: these and nothing else, whatever it sends.
 not_registered:
@@ -31,7 +31,7 @@ language:
   # under way (answers._wants_language). Always rendered in the language just chosen, so
   # {language} is that language's own word for itself.
   switched: "We will carry on in {language}."
-  # Said with the question as an Urdu voice note (media/audio/ur-female/voice.language.ogg), for
+  # Said with the question as an Urdu voice note (languages/ur/audio/voice.language.ogg), for
   # a parent who cannot read the question. Only the Urdu is spoken.
   spoken: "Tap English or Urdu to choose the language."
 

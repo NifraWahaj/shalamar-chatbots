@@ -75,8 +75,8 @@ sign is ever missed.
 ## Clinical content
 
 The rules (`bots/paediatrics/knowledge/imci_rules.yaml`), every message families receive, the Urdu
-(`knowledge/urdu.yaml` and `bots/paediatrics/knowledge/urdu.yaml`), and the pictures, clips and
-voice notes (`media/` and `bots/paediatrics/media/`) are clinical content.
+and the voice notes (`languages/` and `bots/paediatrics/languages/`), and the pictures and clips
+(`bots/paediatrics/media/`) are clinical content.
 Do not change them in this copy: any change goes through the research team and is approved by a
 Shalamar doctor first. The tests show any change: the snapshot test for a result, and
 `bots/paediatrics/tests/test_family_messages.py` for a message.

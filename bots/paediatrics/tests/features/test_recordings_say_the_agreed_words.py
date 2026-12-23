@@ -2,7 +2,7 @@
 that changes per family its agreed spoken version ("your child" for the name), never a template
 with its slots. And every family line has its recording, in each language it can be read in.
 
-Checks the recordings index (each media folder's audio/lines.yaml, written by
+Checks the recordings index (each language folder's audio/index.yaml, written by
 tools/make_audio.py --every-message) against tools/family_lines.py.
 
     uv run pytest tests/features/test_recordings_say_the_agreed_words.py
@@ -19,15 +19,15 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "tools"))
 from family_lines import family_lines
 
-FOLDERS = {"platform": ROOT / "media" / "audio", "paediatrics": ROOT / "bots" / "paediatrics" / "media" / "audio"}
+FOLDERS = {"platform": ROOT / "languages", "paediatrics": ROOT / "bots" / "paediatrics" / "languages"}
 
 
 def _index() -> dict[tuple[str, str], dict[str, dict]]:
     out = {}
     for owner, folder in FOLDERS.items():
-        listed = yaml.safe_load((folder / "lines.yaml").read_text(encoding="utf-8")) or {}
-        for language, entries in listed.items():
-            out[(owner, language)] = entries
+        for language in ("en", "ur"):
+            index = folder / language / "audio" / "index.yaml"
+            out[(owner, language)] = yaml.safe_load(index.read_text(encoding="utf-8"))
     return out
 
 
@@ -62,7 +62,7 @@ def test_every_family_line_is_recorded(check):
 
 def test_every_listed_recording_is_there(check):
     gone = [
-        (owner, e["file"]) for (owner, _), entries in _index().items() for e in entries.values()
-        if not (FOLDERS[owner] / e["file"]).is_file()
+        (owner, e["file"]) for (owner, language), entries in _index().items() for e in entries.values()
+        if not (FOLDERS[owner] / language / "audio" / e["file"]).is_file()
     ]  # fmt: skip
     check("no listed file is missing", gone, [])

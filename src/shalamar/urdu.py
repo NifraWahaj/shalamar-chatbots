@@ -1,5 +1,5 @@
 """
-The agreed Urdu (knowledge/urdu.yaml) for a family who chose Urdu: each question, its
+The agreed Urdu (languages/ur/lines.yaml) for a family who chose Urdu: each question, its
 instruction and retry, the answer buttons, the danger signs' heading, and everything else the
 chatbot says (`messages`, keyed by the English as it is said). Anything without agreed Urdu is
 said in English, as before.
@@ -16,8 +16,8 @@ from functools import cache
 
 import yaml
 
+from shalamar import languages
 from shalamar.media import find as find_media
-from shalamar.paths import ROOT
 
 # Parts of a message that are not words for the family: ids, file names, colours.
 _KEEP = {
@@ -68,13 +68,12 @@ _LEAD = re.compile(r"^[\s•\-*•🔴🟡🟢]*")
 
 @cache
 def _words() -> dict:
-    """The platform's agreed Urdu (knowledge/urdu.yaml) and each chatbot's own (its description's
-    `urdu`), read together: their messages in one table, and each section a chatbot's file has."""
-    from shalamar import programmes
-
-    files = [ROOT / "knowledge" / "urdu.yaml", *(d.urdu for d in programmes.declared() if d.urdu)]
+    """The platform's agreed Urdu (languages/ur/lines.yaml) and each chatbot's own, read together: their messages in one table, and each section a chatbot's file has."""
     words: dict = {}
-    for path in reversed(files):  # the platform's last: its own lines are its own
+    for folder in reversed(languages.folders("ur")):  # the platform's last: its own lines are its own
+        path = folder / "lines.yaml"
+        if not path.is_file():
+            continue
         for section, entries in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items():
             words[section] = {**words.get(section, {}), **(entries or {})}
     return words

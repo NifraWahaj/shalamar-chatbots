@@ -5,8 +5,8 @@ name - so the audio is made once and shipped as files: nothing is
 spoken at run time, no account is needed, no service is called while a family is waiting, and
 nothing about a child ever leaves this machine.
 
-The recordings live in `media/audio/<language>-female/<key>.ogg`, one female voice per
-language.
+The recordings live in each language's folders, as `audio/<key>.ogg` (src/shalamar/languages.py),
+one female voice per language.
 
 A missing file is not an error. `recording` returns None and the question goes out as text, the
 same way a missing picture costs a parent nothing.
@@ -21,7 +21,7 @@ from typing import NamedTuple
 
 import yaml
 
-from shalamar import media, urdu
+from shalamar import languages, urdu
 
 
 def voice() -> str:
@@ -34,15 +34,9 @@ def folder(language: str | None) -> str:
 
 
 @cache
-def _have(folder_name: str) -> frozenset[str]:
-    """Which keys this voice has a recording for in this language, in the platform's media and each
-    chatbot's (media.folders), read once."""
-    found: set[str] = set()
-    for root in media.folders():
-        where = root / "audio" / folder_name
-        if where.is_dir():
-            found |= {p.stem for p in where.glob("*.ogg")}
-    return frozenset(found)
+def _have(language: str) -> frozenset[str]:
+    """Which keys have a recording in this language, the platform's and each chatbot's, read once."""
+    return frozenset(p.stem for where in languages.folders(language) for p in (where / "audio").glob("*.ogg"))
 
 
 def spoken(language: str | None) -> bool:
@@ -50,16 +44,16 @@ def spoken(language: str | None) -> bool:
 
     A language with no recordings is never offered them: there would be nothing to send.
     """
-    return bool(language) and bool(_have(folder(language)))
+    return bool(language) and bool(_have(language))
 
 
 def recording(key: str, language: str | None) -> str | None:
-    """The recording for one line, as a path under media/ for whatsapp.media_id, or None.
+    """The recording for one line, as a name media.find knows, or None.
 
     `key` is the key the file is named after: a sign id for its question,
     "<sign>.instruction" or "<sign>.retry", "button.<id>", "module.<id>".
     """
-    if not spoken(language) or key not in _have(folder(language)):
+    if not spoken(language) or key not in _have(language):
         return None
     return f"audio/{folder(language)}/{key}.ogg"
 
@@ -81,9 +75,9 @@ def notes_dir(database: Path | str) -> Path:
 
 
 # ---- any line, for any chatbot ------------------------------------------------------------------
-# Every recorded line, by its English words: each media folder's audio/lines.yaml, written by
-# tools/make_audio.py with the recordings: per language, {"<words>": {"file": "<lang>-female/<file>.ogg",
-# "says": "<what it reads: the agreed spoken version>"}} (a bare file name is read too). Words with
+# Every recorded line, by its English words: each language folder's audio/index.yaml, written by
+# tools/make_audio.py with the recordings: {"<words>": {"file": "<file>.ogg", "says": "<what it reads:
+# the agreed spoken version>"}} (a bare file name is read too). Words with
 # a slot ("{name}") stand for every message made from them, read without the slot's value ("your
 # child"), as Nifra agreed each spoken version.
 _SLOT = re.compile(r"\\\{[a-z_]+\\\}")
@@ -113,14 +107,14 @@ def _lines(language: str) -> tuple[dict[str, _Recorded], list[tuple[re.Pattern, 
     words a family in that language is sent: exact words, and words with slots as patterns."""
     exact: dict[str, _Recorded] = {}
     patterns: list[tuple[re.Pattern, _Recorded]] = []
-    for root in media.folders():
-        index = root / "audio" / "lines.yaml"
+    for where in languages.folders(language):
+        index = where / "audio" / "index.yaml"
         if not index.is_file():
             continue
-        for words, entry in (yaml.safe_load(index.read_text(encoding="utf-8")) or {}).get(language, {}).items():
+        for words, entry in (yaml.safe_load(index.read_text(encoding="utf-8")) or {}).items():
             if isinstance(entry, str):
                 entry = {"file": entry}
-            path = root / "audio" / entry["file"]
+            path = where / "audio" / entry["file"]
             if not path.is_file():
                 continue
             one = _Recorded(path, words, entry.get("text"), entry.get("says", ""))

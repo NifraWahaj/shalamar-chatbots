@@ -1,5 +1,5 @@
 """What the platform says and shows about the paediatric chatbot (src/shalamar/plug.py): its own
-words, kept with it rather than in the platform. Its Urdu is in its own knowledge/urdu.yaml."""
+words, kept with it rather than in the platform. Its Urdu is in its own languages/ur/lines.yaml."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import yaml
 
 from shalamar.plug import Description, Field, Registers
 from shalamar_paediatrics.engine import RULES_PATH
-from shalamar_paediatrics.paths import KNOWLEDGE, MEDIA
+from shalamar_paediatrics.paths import LANGUAGES, MEDIA
 
 PROGRAMME = "paediatrics"
 
@@ -62,6 +62,6 @@ DESCRIPTION = Description(
         slip_line=("Children's chatbot on WhatsApp", "بچوں کا واٹس ایپ چیٹ بوٹ"),
     ),
     # Its own agreed Urdu, and its pictures, clips and voice notes.
-    urdu=KNOWLEDGE / "urdu.yaml",
+    languages=LANGUAGES,
     media=MEDIA,
 )

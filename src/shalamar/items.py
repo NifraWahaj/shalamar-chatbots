@@ -12,6 +12,10 @@ A chatbot answers with a list of items, in the order the family should get them.
   option's id.
 - `location`: a map pin (`place`: latitude, longitude, name, address).
 
+Each may say the language its words are written in, or heard or seen in its file (`lang`: "en", "ur";
+"zxx", the standard code for no language, for a map pin or a clip with no words). An item without
+one is still sent, and logged (src/shalamar/router.py): in time every item will need it.
+
 `Item` below is the shape; a chatbot may send any object with these attributes (only `kind` and
 `text` are needed for text).
 
@@ -51,7 +55,7 @@ SECTION_MAX = 24
 ID_MAX = 200
 
 LIST_BUTTON = "Choose"
-# Under a choice sent as numbered text (Nifra, 22 Dec 2026; its Urdu agreed in knowledge/urdu.yaml).
+# Under a choice sent as numbered text (Nifra, 22 Dec 2026; its Urdu agreed in languages/ur/lines.yaml).
 NUMBER_LINE = "Reply with the number of your answer."
 PLACE_KEYS = ("latitude", "longitude", "name", "address")
 
@@ -71,6 +75,7 @@ class Item:
     list_button: str = LIST_BUTTON
     section: str = ""
     place: dict | None = None
+    lang: str = ""
 
 
 @dataclass

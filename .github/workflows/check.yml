@@ -4,7 +4,7 @@
 # Each chatbot's tests run as their own job (the `bot` matrix below). A new chatbot adds one
 # entry there, with the command that runs its tests.
 #
-# A change to documentation only (docs/, or a .md file outside src, tests, knowledge and bots)
+# A change to documentation only (docs/, or a .md file outside src, tests, knowledge, languages and bots)
 # runs none of the checks, to save Actions minutes: the `changes` job decides, and the others
 # are skipped. A job skipped by its `if:` reports Success, so a required check does not block
 # a pull request. Anything else, or anything it cannot tell, runs everything.
@@ -52,7 +52,7 @@ jobs:
             code=false
             while IFS= read -r f; do
               case "$f" in
-                src/* | tests/* | knowledge/* | bots/*) code=true ;;
+                src/* | tests/* | knowledge/* | languages/* | bots/*) code=true ;;
                 docs/* | *.md) ;;
                 *) code=true ;;
               esac

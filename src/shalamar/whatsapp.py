@@ -171,7 +171,7 @@ _MEDIA_TYPES = {
     ".mp4": "video/mp4",
     # A question read aloud, for a parent who cannot read (media/README.md). WhatsApp
     # shows OGG/Opus as a voice note, with a waveform; any other sound file arrives as an
-    # attachment. The voice notes in media/audio/ are made so.
+    # attachment. The recordings (languages/<code>/audio/) are made so.
     ".ogg": "audio/ogg",
 }
 

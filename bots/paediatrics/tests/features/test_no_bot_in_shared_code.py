@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
-SHARED = ["src", "frontend/src", "frontend/e2e", "frontend/index.html", "config", "knowledge", "tools", "docs",
+SHARED = ["src", "frontend/src", "frontend/e2e", "frontend/index.html", "config", "knowledge", "languages", "tools", "docs",
           "Dockerfile", ".dockerignore", "compose.yaml", "compose.proxy.yaml", ".github", "pyproject.toml",
           "README.md", "Makefile", ".pre-commit-config.yaml", "media"]  # fmt: skip
 NAMES = re.compile(r"diabet|triage_bot|diabetes_bot|diacare|ذیابیطس", re.IGNORECASE)
