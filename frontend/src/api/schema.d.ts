@@ -1015,7 +1015,7 @@ export interface paths {
         /**
          * Study Export Csv
          * @description Case data, de-identified: one row per check, study codes instead of names, no phone
-         *     numbers or free text from families (src/shalamar/study_export.py). Administrators only,
+         *     numbers or free text from families (bots/paediatrics/src/shalamar_paediatrics/study_export.py). Administrators only,
          *     and recorded.
          */
         get: operations["study_export_csv_api_v2_study_export_csv_get"];
@@ -1638,7 +1638,7 @@ export interface components {
         };
         /**
          * CaseMove
-         * @description A time this check was moved to a different child (src/shalamar/movecase.py).
+         * @description A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py).
          */
         CaseMove: {
             /** At */
@@ -2771,7 +2771,7 @@ export interface components {
         RegisteredChild: {
             /**
              * Code State
-             * @description The child's own sign-in code (src/shalamar/child_codes.py): waiting, active or expired (or never given).
+             * @description The child's own sign-in code (bots/paediatrics/src/shalamar_paediatrics/child_codes.py): waiting, active or expired (or never given).
              * @enum {string}
              */
             code_state: "waiting" | "active" | "expired";
@@ -3047,7 +3047,7 @@ export interface components {
         };
         /**
          * StudyView
-         * @description Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (src/shalamar/study.py).
+         * @description Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (bots/paediatrics/src/shalamar_paediatrics/study.py).
          */
         StudyView: {
             /** Can Enter */

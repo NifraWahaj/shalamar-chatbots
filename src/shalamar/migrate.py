@@ -2,7 +2,7 @@
 Bringing the database's tables up to date: each owner's migrations (Alembic), applied in order, each
 recorded in the database so none runs twice. The platform's are in migrations/versions/ (table
 alembic_version); each chatbot keeps its own tables with its own chain, recorded in its own table
-(the paediatric chatbot's: src/shalamar/paediatric_store/migrations/, alembic_version_paediatrics),
+(the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/store/migrations/, alembic_version_paediatrics),
 run after the platform's, in the same file (`Chain`).
 
 Each store calls `upgrade` with its chain whenever it opens a database, so a new database is created

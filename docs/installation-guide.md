@@ -91,7 +91,7 @@ Caddy obtains and renews the HTTPS certificates itself (about a minute on first 
 | `WHATSAPP_CHECKIN_TEMPLATE`, `WHATSAPP_CHECKIN_TEMPLATE_LANG` | The approved template for check-ins after 24 hours |
 | `TIME_ZONE` | `Asia/Karachi` |
 | `WHATSAPP_VERBOSE` | Leave off (logs would show message text) |
-| `CHATBOTS` | Blank (the paediatric chatbot alone). A chatbot plugged in beside it is named here by its module |
+| `CHATBOTS` | `shalamar_paediatrics.bot` (the paediatric chatbot; the image sets it). Another chatbot is added here by its module, in menu order |
 
 Every other setting has a working default; each is described in `.env.example`.
 

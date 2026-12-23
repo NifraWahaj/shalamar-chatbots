@@ -6,6 +6,12 @@ requires-python = "==3.13.*"
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P14D"
 
+[manifest]
+members = [
+    "shalamar-paediatrics",
+    "shalamar-triage",
+]
+
 [[package]]
 name = "alembic"
 version = "1.20.0"
@@ -537,9 +543,21 @@ wheels = [
 ]
 
 [[package]]
+name = "shalamar-paediatrics"
+version = "2.0.0"
+source = { editable = "bots/paediatrics" }
+dependencies = [
+    { name = "shalamar-triage" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "shalamar-triage", editable = "." }]
+
+[[package]]
 name = "shalamar-triage"
 version = "2.0.0"
 source = { editable = "." }
+default-groups = ["chatbots", "dev"]
 dependencies = [
     { name = "alembic" },
     { name = "fastapi" },
@@ -551,6 +569,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+chatbots = [
+    { name = "shalamar-paediatrics" },
+]
 dev = [
     { name = "httpx" },
     { name = "mypy" },
@@ -574,6 +595,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+chatbots = [{ name = "shalamar-paediatrics", editable = "bots/paediatrics" }]
 dev = [
     { name = "httpx", specifier = ">=0.28,<1" },
     { name = "mypy", specifier = ">=1.13,<2" },

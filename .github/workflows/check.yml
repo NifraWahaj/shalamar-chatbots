@@ -66,6 +66,8 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
+    env:
+      CHATBOTS: shalamar_paediatrics.bot # the app's chatbots (Dockerfile): the contract includes their routes
     steps:
       - uses: actions/checkout@v4
 
@@ -94,9 +96,41 @@ jobs:
       - name: API contract is up to date
         run: uv run --frozen tools/export_openapi.py --check
 
-  # Skipped step by step, not as a job: a matrix job skipped by a job-level `if:` is reported
-  # under its unexpanded name, so the required "Tests (paediatrics)" would stay pending. The job
-  # still starts, but does nothing.
+  # The platform's own tests (tests/), with no chatbot listed: it names none. Skipped step by step
+  # like the chatbots' below.
+  platform-tests:
+    name: Platform tests
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      CODE: ${{ needs.changes.outputs.code != 'false' }}
+    steps:
+      - if: env.CODE == 'true'
+        uses: actions/checkout@v4
+
+      - if: env.CODE == 'true'
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together
+
+      - name: Install locked packages
+        if: env.CODE == 'true'
+        run: uv sync --frozen
+
+      - name: Tests
+        if: env.CODE == 'true'
+        run: uv run --frozen pytest
+
+      - name: Documentation only, nothing to test
+        if: env.CODE != 'true'
+        run: echo "Only documentation changed."
+
+  # Each chatbot's own tests (bots/<programme>/tests), played through the platform. Skipped step by
+  # step, not as a job: a matrix job skipped by a job-level `if:` is reported under its unexpanded
+  # name, so the required "Tests (paediatrics)" would stay pending. The job still starts, but does
+  # nothing.
   bot-tests:
     name: Tests (${{ matrix.bot.name }})
     needs: changes
@@ -106,9 +140,9 @@ jobs:
       fail-fast: false
       matrix:
         bot:
-          # The platform and the paediatric chatbot, with the coverage floor (pyproject.toml).
+          # The paediatric chatbot, with the coverage floor (pyproject.toml).
           - name: paediatrics
-            run: uv run --frozen pytest tests --cov --cov-report=term
+            run: uv run --frozen pytest bots/paediatrics/tests --cov --cov-report=term
     env:
       CODE: ${{ needs.changes.outputs.code != 'false' }}
     steps:

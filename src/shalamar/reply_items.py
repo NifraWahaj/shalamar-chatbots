@@ -22,11 +22,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 
+from shalamar import media
 from shalamar.items import BUTTONS_BODY_MAX, BUTTONS_MAX, Item
-from shalamar.media import media_path
-from shalamar.paths import ROOT
 
-MEDIA = ROOT / "media"
 _AID_KIND = {".mp4": "video", ".ogg": "voice"}
 
 
@@ -38,7 +36,7 @@ def _aids(out: list, reply) -> None:
         name = reply.data.get(key)
         if not name:
             continue
-        path = media_path(name, MEDIA)
+        path = media.find(name)
         if path.is_file():
             kind = next((k for suffix, k in _AID_KIND.items() if name.lower().endswith(suffix)), "image")
             out.append(Item(kind, file=path))

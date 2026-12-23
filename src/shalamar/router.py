@@ -52,14 +52,13 @@ from typing import Any, Protocol
 from shalamar import chatlog, urdu, voice
 from shalamar.items import render, split_tap
 from shalamar.logs import masked
-from shalamar.paths import ROOT
+from shalamar.media import find as find_media
 from shalamar.plug import Description, LeftOut
 from shalamar.reply_items import to_items
 from shalamar.signup import CONSENT, WORDS, Said, SignUp
 
 log = logging.getLogger("shalamar.router")
 
-MEDIA = ROOT / "media"
 QUIET = timedelta(hours=24)
 ROUND = 30.0  # seconds between a chatbot's scheduled rounds (Bot.due)
 ROUND_SLOW = 300.0  # a round taking longer than this is alerted
@@ -371,7 +370,7 @@ class Router:
             language == "ur"
             and note
             and voice.reads_aloud(self.store, sender)
-            and (media := self._upload(MEDIA / note))
+            and (media := self._upload(find_media(note)))
         ):
             self._send(sender, {"type": "audio", "audio": {"id": media}})
         shown = list(self.described.values())

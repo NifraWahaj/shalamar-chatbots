@@ -5,7 +5,7 @@ migrations, applied in order. Nothing else creates or alters a table.
 
 **Two owners, one file.** The platform's tables are migrated here, in `versions/`, recorded in the
 table `alembic_version`. Each chatbot keeps its own tables with its own chain of migrations, recorded
-in its own table: the paediatric chatbot's are in `src/shalamar/paediatric_store/migrations/`
+in its own table: the paediatric chatbot's are in `bots/paediatrics/src/shalamar_paediatrics/store/migrations/`
 (`alembic_version_paediatrics`). The platform's run first, then each chatbot's, in the same file
 (`src/shalamar/migrate.py`, `Chain`).
 

@@ -57,9 +57,9 @@ def unversioned(path: Path, workspace: set[str]) -> list[str]:
 
 def test_every_chatbot_s_pyproject_is_found(check):
     check(
-        "the platform (no other chatbot is a workspace member yet)",
+        "the platform and the paediatric chatbot",
         [str(p.relative_to(ROOT)) for p in _projects()],
-        ["pyproject.toml"],
+        ["pyproject.toml", "bots/paediatrics/pyproject.toml"],
     )
 
 

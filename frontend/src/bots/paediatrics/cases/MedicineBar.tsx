@@ -229,7 +229,7 @@ function CourseForm({ v, caseId, onDone }: { v: MedicineView; caseId: string; on
 }
 
 /**
- * Medicine follow-up (src/shalamar/medicine.py): a doctor (Medical Officer or PG Trainee and above)
+ * Medicine follow-up (bots/paediatrics/src/shalamar_paediatrics/medicine.py): a doctor (Medical Officer or PG Trainee and above)
  * adds the medicine they prescribed; the family is reminded at each dose, once a day, or
  * both. Everyone sees what the family answered.
  */

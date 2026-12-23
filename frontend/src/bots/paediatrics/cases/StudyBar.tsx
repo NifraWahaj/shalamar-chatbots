@@ -96,7 +96,7 @@ function Entry({ caseId, v, onDone }: { caseId: string; v: StudyView; onDone: ()
 }
 
 /**
- * Clinical assessment (src/shalamar/study.py): the presenting complaint, the chatbot's result, and
+ * Clinical assessment (bots/paediatrics/src/shalamar_paediatrics/study.py): the presenting complaint, the chatbot's result, and
  * the doctor's own triage and
  * findings, entered by a doctor after seeing the child.
  */

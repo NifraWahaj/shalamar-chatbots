@@ -16,6 +16,7 @@ from functools import cache
 
 import yaml
 
+from shalamar.media import find as find_media
 from shalamar.paths import ROOT
 
 # Parts of a message that are not words for the family: ids, file names, colours.
@@ -67,7 +68,16 @@ _LEAD = re.compile(r"^[\s•\-*•🔴🟡🟢]*")
 
 @cache
 def _words() -> dict:
-    return yaml.safe_load((ROOT / "knowledge" / "urdu.yaml").read_text(encoding="utf-8"))
+    """The platform's agreed Urdu (knowledge/urdu.yaml) and each chatbot's own (its description's
+    `urdu`), read together: their messages in one table, and each section a chatbot's file has."""
+    from shalamar import programmes
+
+    files = [ROOT / "knowledge" / "urdu.yaml", *(d.urdu for d in programmes.declared() if d.urdu)]
+    words: dict = {}
+    for path in reversed(files):  # the platform's last: its own lines are its own
+        for section, entries in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items():
+            words[section] = {**words.get(section, {}), **(entries or {})}
+    return words
 
 
 def _agreed(entry: dict | None, drafts: bool = False) -> str | None:
@@ -277,11 +287,11 @@ def labelled(image: str, language: str | None) -> str:
         return image  # a path (a voice note): left as it is
     if suffix.lower() == "mp4":
         own = f"{stem}-{'ur' if language == 'ur' else 'en'}.mp4"
-        return own if (ROOT / "media" / own).is_file() else image
+        return own if find_media(own).is_file() else image
     if suffix.lower() not in ("jpg", "jpeg", "png"):
         return image
     for lang in dict.fromkeys(["ur" if language == "ur" else "en", "en"]):
-        if (ROOT / "media" / f"{stem}-{lang}.jpg").is_file():
+        if find_media(f"{stem}-{lang}.jpg").is_file():
             return f"{stem}-{lang}.jpg"
     return image
 

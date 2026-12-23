@@ -15,6 +15,7 @@ COOKIE_SECURE=1 then), or passwords would travel in the clear.
 """
 
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import quote
 
@@ -36,29 +37,14 @@ from shalamar import (
     plug,
     settings,
 )
-from shalamar.conversation import Conversation
-from shalamar.engine import Engine
-from shalamar.media import media_path
-from shalamar.paediatric_bot import PaediatricBot
-from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC_DESCRIPTION
-from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
-from shalamar.paediatric_store import SQLiteStore
-from shalamar.paths import ROOT
+from shalamar.media import find as find_media
+from shalamar.store import PlatformStore
 
 log = logging.getLogger("shalamar.web")  # not __name__: run as -m it is "__main__"
 
 HOST, PORT = settings.get().bind_host, settings.get().web_port
 CHANNEL = "web"
 COOKIE_SECURE = settings.get().cookie_secure
-
-REQUIRE_ENROLMENT = settings.get().require_enrolment
-MEDIA_DIR = ROOT / "media"
-
-
-def make_conversation(db: Path | None = None) -> Conversation:
-    """The chatbot on the database named in .env (TRIAGE_DB), or `db`; everyone who talks to it
-    is a registered Shalamar family."""
-    return Conversation(Engine(), SQLiteStore(db) if db else SQLiteStore(), REQUIRE_ENROLMENT)
 
 
 # Each page of the React app, with the permission it needs (accounts.allowed). The app draws
@@ -118,30 +104,27 @@ router = APIRouter()
 
 
 def create_app(
-    conv: Conversation, *, frontend_dist: Path = FRONTEND_DIST, cookie_secure: bool = COOKIE_SECURE
+    store: PlatformStore,
+    *,
+    chatbots: Sequence[plug.Loaded] | None = None,
+    frontend_dist: Path = FRONTEND_DIST,
+    cookie_secure: bool = COOKIE_SECURE,
 ) -> FastAPI:
-    """The staff pages' server for this conversation: the typed API (src/shalamar/api_v2.py; its schema
-    is not served, tools/export_openapi.py writes it to frontend/openapi.json), then the pages."""
+    """The staff pages' server on this database: the typed API (src/shalamar/api_v2.py; its schema
+    is not served, tools/export_openapi.py writes it to frontend/openapi.json), each chatbot's own
+    routes, then the pages. The chatbots are those listed in CHATBOTS, each loaded on its own (one
+    that cannot be is left out: the WhatsApp service alerts staff), or `chatbots` as given (tests)."""
     # Who can do what: the agreed file checked now, so a mistake in it stops the server starting;
     # then the live set, from this database (the Roles and permissions page saves new versions).
     permissions.agreed()
-    permissions.bind(conv.store.platform)
+    permissions.bind(store)
     permissions.policy()
     app = FastAPI(title="Shalamar Triage - staff pages", docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.conv = conv
     health.install(app, "staff")
     error_pages.install(app, "staff")
-    # The chatbots, for their cases and their own routes on the staff pages (src/shalamar/cases.py):
-    # the paediatric chatbot, and those listed in CHATBOTS, each loaded on its own; one that cannot
-    # be is left out (the WhatsApp service alerts staff).
-    loaded, _ = plug.load(
-        plug.listed(settings.get().chatbots),
-        Path(conv.store.path).parent,
-        taken={PAEDIATRIC},
-        taken_prefixes={PAEDIATRIC_DESCRIPTION.case_prefix},
-    )
-    paediatric = plug.Loaded("shalamar.paediatric_bot", PAEDIATRIC_DESCRIPTION, PaediatricBot(conv, "whatsapp"))
-    api_v2.install(app, conv.store.platform, plug.Calls([paediatric, *loaded]), cookie_secure)
+    if chatbots is None:
+        chatbots, _ = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
+    api_v2.install(app, store, plug.Calls(chatbots), cookie_secure)
     app.state.frontend_dist = frontend_dist
     app.include_router(router)  # after the API: its last route answers every other address
     return app
@@ -197,7 +180,7 @@ def spa_asset(name: str, request: Request):
 @router.get("/media/{name:path}")
 def media_file(name: str):
     """A picture shown with a question: a bare filename in media/, of a known type."""
-    path = media_path(name, MEDIA_DIR)
+    path = find_media(name)
     kind = MEDIA_TYPES.get(path.suffix.lower())
     if not kind or not path.is_file():
         return _send(404, b'{"error": "not found"}', "application/json")
@@ -232,9 +215,9 @@ def main() -> None:
     import uvicorn
 
     logs.setup("web")
-    conv = make_conversation()
-    app = create_app(conv)
-    if not conv.store.platform.staff_list():
+    store = PlatformStore()
+    app = create_app(store)
+    if not store.staff_list():
         log.warning(
             'no staff accounts yet: create the first with tools/staff.py add <username> "<Full name>" system_admin'
         )

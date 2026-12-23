@@ -16,21 +16,15 @@ from __future__ import annotations
 from functools import cache
 from typing import Any
 
-from shalamar import paediatric_description, plug, settings
-
-PAEDIATRICS = paediatric_description.PROGRAMME
+from shalamar import plug, settings
 
 
 @cache
 def described() -> tuple[plug.Description, ...]:
-    """Every programme on the shared number, by its chatbot's own description: the paediatric
-    chatbot's, then those listed in CHATBOTS that can be read (one that cannot is left out)."""
-    rest, _ = plug.descriptions(
-        plug.listed(settings.get().chatbots),
-        taken={PAEDIATRICS},
-        taken_prefixes={paediatric_description.DESCRIPTION.case_prefix},
-    )
-    return (paediatric_description.DESCRIPTION, *rest)
+    """Every programme on the shared number, by its chatbot's own description: those listed in
+    CHATBOTS that can be read, in their order (one that cannot is left out)."""
+    found, _ = plug.descriptions(plug.listed(settings.get().chatbots))
+    return tuple(found)
 
 
 def known() -> tuple[str, ...]:
@@ -45,6 +39,13 @@ def name(programme: str) -> str:
 
 def prefix(programme: str) -> str:
     return next(d.case_prefix for d in described() if d.programme == programme)
+
+
+@cache
+def declared() -> tuple[plug.Description, ...]:
+    """The listed chatbots' descriptions as they declare them, unchecked (plug.declared): where their
+    own Urdu and media are."""
+    return tuple(plug.declared(plug.listed(settings.get().chatbots)))
 
 
 # ---- who sees what -------------------------------------------------------------------------

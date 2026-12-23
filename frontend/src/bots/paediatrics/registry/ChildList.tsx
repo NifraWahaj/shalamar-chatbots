@@ -38,7 +38,7 @@ type Form = { child: string; kind: 'mr' | 'link' } | null;
 
 /**
  * A family's children, youngest first: who they are (name, age, date of birth, MR) and their own
- * sign-in code (src/shalamar/child_codes.py), with a new code, further MR numbers, "same child
+ * sign-in code (bots/paediatrics/src/shalamar_paediatrics/child_codes.py), with a new code, further MR numbers, "same child
  * as" and correcting the name or date of birth from the child's menu.
  */
 export function ChildList({

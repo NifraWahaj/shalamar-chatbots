@@ -1,7 +1,7 @@
 """
 The platform's storage: one database file, one connection per thread (Connection), and the
 helpers every part of a store shares. Each chatbot keeps its own tables in the same file with its
-own store, on the same connection (the paediatric chatbot's: src/shalamar/paediatric_store/).
+own store, on the same connection (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/store/).
 
 NOTE ON PATIENT DATA: rows here are written in the clear. Before this holds
 real patient data it needs encryption at rest (SQLCipher, or full-disk on a

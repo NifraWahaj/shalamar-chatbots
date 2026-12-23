@@ -1230,7 +1230,7 @@
         "type": "object"
       },
       "CaseMove": {
-        "description": "A time this check was moved to a different child (src/shalamar/movecase.py).",
+        "description": "A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py).",
         "properties": {
           "at": {
             "title": "At",
@@ -4023,7 +4023,7 @@
       "RegisteredChild": {
         "properties": {
           "code_state": {
-            "description": "The child's own sign-in code (src/shalamar/child_codes.py): waiting, active or expired (or never given).",
+            "description": "The child's own sign-in code (bots/paediatrics/src/shalamar_paediatrics/child_codes.py): waiting, active or expired (or never given).",
             "enum": [
               "waiting",
               "active",
@@ -4785,7 +4785,7 @@
         "type": "object"
       },
       "StudyView": {
-        "description": "Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (src/shalamar/study.py).",
+        "description": "Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (bots/paediatrics/src/shalamar_paediatrics/study.py).",
         "properties": {
           "can_enter": {
             "title": "Can Enter",
@@ -9725,7 +9725,7 @@
     },
     "/api/v2/study/export.csv": {
       "get": {
-        "description": "Case data, de-identified: one row per check, study codes instead of names, no phone\nnumbers or free text from families (src/shalamar/study_export.py). Administrators only,\nand recorded.",
+        "description": "Case data, de-identified: one row per check, study codes instead of names, no phone\nnumbers or free text from families (bots/paediatrics/src/shalamar_paediatrics/study_export.py). Administrators only,\nand recorded.",
         "operationId": "study_export_csv_api_v2_study_export_csv_get",
         "responses": {
           "200": {

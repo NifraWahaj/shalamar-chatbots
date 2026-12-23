@@ -19,10 +19,12 @@ ROOT = Path(__file__).resolve().parent.parent
 PORT = int(os.environ.get("E2E_PORT", "8765"))
 os.environ["TRIAGE_DB"] = str(Path(tempfile.mkdtemp(prefix="shalamar-e2e-")) / "e2e.db")  # before the store opens
 os.environ.setdefault("FRONTEND_DIST", str(ROOT / "frontend" / "dist"))
+os.environ.setdefault("CHATBOTS", "shalamar_paediatrics.bot")  # the app's chatbots
 
 import uvicorn
 
-from shalamar import accounts, programmes, web
+from shalamar import accounts, plug, programmes, settings, web
+from shalamar.store import PlatformStore
 from test_families import ensure as add_test_families
 
 # Every fixture account's password; Playwright passes its own (frontend/e2e/accounts.ts).
@@ -58,11 +60,13 @@ def seed(store) -> None:
 
 
 if __name__ == "__main__":
-    conv = web.make_conversation()
+    store = PlatformStore()
+    chatbots, _ = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
+    conv = next(one.bot.conv for one in chatbots if one.description.programme == "paediatrics")
     add_test_families(conv.store)
-    seed(conv.store)
+    seed(store)
     start_cases(conv)
-    app = web.create_app(conv, frontend_dist=Path(os.environ["FRONTEND_DIST"]))
+    app = web.create_app(store, chatbots=chatbots, frontend_dist=Path(os.environ["FRONTEND_DIST"]))
     print(
         f"e2e server: staff http://127.0.0.1:{PORT} (database {os.environ['TRIAGE_DB']})",
         flush=True,

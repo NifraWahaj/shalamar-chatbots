@@ -26,10 +26,13 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 # The locked dependencies first, without the app: this layer is reused until uv.lock changes.
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
+COPY bots/paediatrics/pyproject.toml ./bots/paediatrics/
+RUN uv sync --frozen --no-dev --group chatbots --no-install-workspace
 COPY src/ ./src/
-# Editable, as in development: the package stays at /app/src, so shalamar.paths.ROOT is /app.
-RUN uv sync --frozen --no-dev
+COPY bots/ ./bots/
+# Editable, as in development: the package stays at /app/src, so shalamar.paths.ROOT is /app; with
+# the app's chatbots (the chatbots group, each its own package in bots/).
+RUN uv sync --frozen --no-dev --group chatbots
 
 # ---- 3. what runs: the app, its rulebook, pictures and settings; no build tools ----------------
 FROM python:3.13.7-slim-bookworm
@@ -38,6 +41,7 @@ RUN groupadd --system app && useradd --system --gid app --home /app app \
 WORKDIR /app
 COPY --from=packages /app/.venv /app/.venv
 COPY src/ ./src/
+COPY bots/ ./bots/
 COPY knowledge/ ./knowledge/
 COPY media/ ./media/
 COPY config/ ./config/
@@ -52,6 +56,7 @@ COPY --from=pages /build/frontend/dist ./frontend/dist
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     TRIAGE_DB=/data/triage.db \
+    CHATBOTS=shalamar_paediatrics.bot \
     BIND_HOST=0.0.0.0 \
     LOG_FORMAT=json
 

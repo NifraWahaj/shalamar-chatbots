@@ -9,8 +9,8 @@ exclude: |
     frontend/package-lock\.json|
     frontend/openapi\.json|
     frontend/src/api/schema\.d\.ts|
-    tests/data/snapshot\.json|
-    knowledge/guideline/.*
+    bots/paediatrics/tests/data/snapshot\.json|
+    bots/paediatrics/knowledge/guideline/.*
   )$
 
 repos:

@@ -4,7 +4,7 @@ Write the staff API's contract to frontend/, from which the front end generates 
 
     frontend/openapi.json          the staff API (src/shalamar/api_v2.py, src/shalamar/api_models.py),
                                    with each chatbot's own routes and shapes as the staff pages' server
-                                   mounts them (the paediatric chatbot's: src/shalamar/paediatric_api.py)
+                                   mounts them (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/api.py)
 
     python3 tools/export_openapi.py           write them
     python3 tools/export_openapi.py --check   fail if it is out of date (make check runs this)
@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 from fastapi.openapi.utils import get_openapi
 
 from shalamar import api_v2, web
+from shalamar.store import PlatformStore
 
 # file -> (title, version, the module whose address and description it holds)
 CONTRACTS = {
@@ -33,9 +34,10 @@ CONTRACTS = {
 
 def schema(title: str, version: str, module) -> str:
     """Every route the staff pages' server has under the module's address, the chatbots' included,
-    and the shapes they use: the server is built on an empty database to read them."""
+    and the shapes they use: the server is built on an empty database, with the chatbots CHATBOTS
+    lists (the app's: shalamar_paediatrics.bot), to read them."""
     with tempfile.TemporaryDirectory() as tmp:
-        app = web.create_app(web.make_conversation(Path(tmp) / "contract.db"))
+        app = web.create_app(PlatformStore(Path(tmp) / "contract.db"))
         whole = get_openapi(title=title, version=version, routes=app.routes)
     paths = {k: v for k, v in whole["paths"].items() if k.startswith(module.PREFIX + "/")}
     shapes = whole.get("components", {}).get("schemas", {})

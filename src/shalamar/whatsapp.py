@@ -3,13 +3,13 @@ WhatsApp adapter: Meta Cloud API <-> the conversation engine.
 
     uv run python -m shalamar.whatsapp          # listens on 127.0.0.1:8001
 
-`create_app(conv)` builds the webhook for one conversation (and its database), as
-`shalamar.web.create_app` does for the staff pages: nothing is opened when this module is
-imported, so tests and tools build their own.
+`create_app(router)` builds the webhook for the router in front of the chatbots (and its database),
+as `shalamar.web.create_app` does for the staff pages: nothing is opened when this module is
+imported, so tests and tools build their own (`make_router`).
 
 This is the second adapter, and it exists to be thin. It receives Meta's
 webhooks, pulls (phone number, text) out of them, calls the same
-conv.handle() the web UI calls, and posts the replies back. It contains no
+router (src/shalamar/router.py), which hands it to the right chatbot, and posts the replies back. It contains no
 clinical logic and no conversation logic - if it did, the refactor that
 separated those out would have been pointless.
 
@@ -48,6 +48,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -58,13 +59,10 @@ from fastapi.responses import PlainTextResponse
 from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anything below
 
 # isort: split
-from shalamar import health, logs, settings, urdu
-from shalamar.conversation import Conversation
-from shalamar.engine import Engine
+
+from shalamar import health, logs, plug, settings, urdu
 from shalamar.items import split_tap
 from shalamar.logs import masked
-from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC_DESCRIPTION
-from shalamar.paediatric_store import SQLiteStore
 from shalamar.paths import ROOT
 from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes, tap_of
 from shalamar.store import PlatformStore
@@ -93,11 +91,6 @@ VERBOSE = settings.get().whatsapp_verbose
 LIVE = bool(TOKEN and PHONE_NUMBER_ID)
 
 REQUIRE_ENROLMENT = settings.get().require_enrolment
-
-
-def make_conversation(db: Path | None = None) -> Conversation:
-    """The conversation the webhook answers with, on the database at `db` (TRIAGE_DB by default)."""
-    return Conversation(Engine(), SQLiteStore(db) if db else SQLiteStore(), REQUIRE_ENROLMENT)
 
 
 # ----------------------------------------------------------------------
@@ -378,21 +371,21 @@ def show_typing(wamid: str) -> None:
         urllib.request.urlopen(request, timeout=5).read()  # noqa: S310 - a fixed https address
 
 
-def handle_message(conv: Conversation, message: dict) -> None:
+def handle_message(router: Router, message: dict) -> None:
     sender = message.get("from", "")
     if not sender:
         return
     with _family_lock(sender):
-        _handle_message(conv, message)
+        _handle_message(router, message)
 
 
-# The router in front of the chatbots (src/shalamar/router.py), set by `main`. Without it (tests,
-# tools) one is made for the conversation handed in, so sign-up always comes first.
+# The router the service answers with (src/shalamar/router.py), set by `main`: for the alert and
+# reply when a message fails part-way (`_could_not_answer`).
 ROUTER: Router | None = None
 
 
-def _handle_message(conv: Conversation, message: dict) -> None:
-    store = conv.store.platform
+def _handle_message(router: Router, message: dict) -> None:
+    store = router.store
     sender = message.get("from", "")
     wamid = message.get("id", "")
 
@@ -410,35 +403,30 @@ def _handle_message(conv: Conversation, message: dict) -> None:
     text = text_of(message)
     if VERBOSE and text is not None:
         log.info(f"<- {masked(sender)}: {text}")
-    (ROUTER or make_router(conv)).handle(message, text)
+    router.handle(message, text)
 
 
-def make_router(conv: Conversation):
-    """The router in front of the chatbots on the shared number: the paediatric chatbot and those
-    listed in CHATBOTS, each loaded on its own (src/shalamar/plug.py). Each keeps its own files in
-    the main database's folder."""
-    from shalamar import plug
-    from shalamar.paediatric_bot import PaediatricBot
+def make_router(
+    store: PlatformStore, chatbots: Sequence[plug.Loaded] | None = None, *, require_enrolment: bool | None = None
+):
+    """The router in front of the chatbots on the shared number: those listed in CHATBOTS, each
+    loaded on its own (src/shalamar/plug.py) with the platform's store, or `chatbots` as given
+    (tests). Each keeps its own files in the database's folder."""
     from shalamar.router import Router
 
-    loaded, left_out = plug.load(
-        plug.listed(settings.get().chatbots),
-        Path(conv.store.path).parent,
-        taken={PAEDIATRIC_DESCRIPTION.programme},
-        taken_prefixes={PAEDIATRIC_DESCRIPTION.case_prefix},
-    )
+    left_out: list[plug.LeftOut] = []
+    if chatbots is None:
+        chatbots, left_out = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
     return Router(
-        conv.store.platform,
-        [(PAEDIATRIC_DESCRIPTION, PaediatricBot(conv, CHANNEL)), *((one.description, one.bot) for one in loaded)],
+        store,
+        [(one.description, one.bot) for one in chatbots],
         left_out=left_out,
         channel=CHANNEL,
-        send=lambda to, body: send(to, body, conv.store.platform),
+        send=lambda to, body: send(to, body, store),
         upload=upload_file,
-        require_enrolment=conv.require_enrolment,
+        require_enrolment=REQUIRE_ENROLMENT if require_enrolment is None else require_enrolment,
         lock=_family_lock,
-        template=(lambda to, words: _send_checkin_template(conv.store.platform, to, words))
-        if CHECKIN_TEMPLATE
-        else None,
+        template=(lambda to, words: _send_checkin_template(store, to, words)) if CHECKIN_TEMPLATE else None,
     )
 
 
@@ -467,13 +455,13 @@ def _send_checkin_template(store: PlatformStore, to: str, child_name: str) -> No
         raise RuntimeError("Meta did not accept the check-in template")
 
 
-def deliver_outbox(conv: Conversation, every: float = 2.0) -> None:
+def deliver_outbox(store: PlatformStore, every: float = 2.0) -> None:
     """Send messages staff chose in the admin view. The admin view runs in
     a different process, so it leaves them in the outbox for this one."""
     while True:
         try:
-            for row in conv.store.platform.take_outbox(CHANNEL):
-                send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, conv.store.platform)
+            for row in store.take_outbox(CHANNEL):
+                send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, store)
         except Exception:
             log.exception("staff messages could not be sent")
         time.sleep(every)
@@ -483,19 +471,19 @@ def deliver_outbox(conv: Conversation, every: float = 2.0) -> None:
 # The webhook (FastAPI, served by uvicorn)
 # ----------------------------------------------------------------------
 
-router = APIRouter()
+webhook = APIRouter()
 
 
-def create_app(conv: Conversation) -> FastAPI:
-    """The webhook for this conversation: Meta's verification handshake, its messages, and /health."""
+def create_app(router: Router) -> FastAPI:
+    """The webhook for this router: Meta's verification handshake, its messages, and /health."""
     app = FastAPI(title="Shalamar Triage - WhatsApp webhook", docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.conv, app.state.store = conv, conv.store.platform
+    app.state.router, app.state.store = router, router.store
     health.install(app, "whatsapp")  # before the webhook, whose routes answer every address
-    app.include_router(router)
+    app.include_router(webhook)
     return app
 
 
-@router.get("/{path:path}")
+@webhook.get("/{path:path}")
 def verify(request: Request):
     # Meta's one-time subscription handshake.
     params = request.query_params
@@ -518,7 +506,7 @@ def verify(request: Request):
     return PlainTextResponse("verification failed", status_code=403)
 
 
-@router.post("/{path:path}")
+@webhook.post("/{path:path}")
 async def receive(request: Request, background: BackgroundTasks):
     raw = await request.body()
     log.debug("callback from Meta", extra={"bytes": len(raw)})
@@ -529,11 +517,11 @@ async def receive(request: Request, background: BackgroundTasks):
 
     # Acknowledge immediately and work afterwards. Meta retries anything
     # not answered quickly, and handling a message (and sending its replies) can take seconds.
-    background.add_task(process, request.app.state.conv, raw)
+    background.add_task(process, request.app.state.router, raw)
     return PlainTextResponse("ok")
 
 
-def process(conv: Conversation, raw: bytes) -> None:
+def process(router: Router, raw: bytes) -> None:
     """Everything after the acknowledgement. Runs in a worker thread."""
     try:
         payload = json.loads(raw or b"{}")
@@ -556,16 +544,16 @@ def process(conv: Conversation, raw: bytes) -> None:
     for message in found:
         log.info("message received", extra={"family": masked(message.get("from", "")), "kind": message.get("type")})
         try:
-            handle_message(conv, message)
+            handle_message(router, message)
         except Exception:
             import traceback
 
             log.exception("a message could not be handled", extra={"family": masked(message.get("from", ""))})
             traceback.print_exc()
-            _could_not_answer(conv, message)
+            _could_not_answer(router, message)
 
 
-def _could_not_answer(conv: Conversation, message: dict) -> None:
+def _could_not_answer(router: Router, message: dict) -> None:
     """A message the platform failed on part-way (a chatbot's own failure is answered where it
     happens, src/shalamar/router.py) still gets a reply - the platform's "not available" line - and
     staff are asked to phone the family: of the chatbot it was handed to, else of every programme
@@ -576,10 +564,10 @@ def _could_not_answer(conv: Conversation, message: dict) -> None:
         return
     # The alert and the reply are tried separately: if the reply fails too, staff still know.
     try:
-        bot = ROUTER.working_on(sender) if ROUTER is not None else None
+        bot = router.working_on(sender)
         alert_programmes(
-            conv.store.platform,
-            [bot] if bot else sorted(conv.store.platform.programmes(sender)),
+            router.store,
+            [bot] if bot else sorted(router.store.programmes(sender)),
             "error",
             COULD_NOT_ANSWER,
             level="bad",
@@ -589,7 +577,7 @@ def _could_not_answer(conv: Conversation, message: dict) -> None:
     except Exception:
         log.exception("staff could not be alerted", extra={"family": masked(sender)})
     try:
-        send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}}, conv.store.platform)
+        send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}}, router.store)
     except Exception:
         log.exception("the could-not-answer reply failed too", extra={"family": masked(sender)})
 
@@ -615,11 +603,11 @@ def main() -> None:
             "Copy the App secret from Meta (App settings > Basic) into .env."
         )
         raise SystemExit(1)
-    conv = make_conversation()
+    store = PlatformStore()
     global ROUTER
-    ROUTER = make_router(conv)
-    app = create_app(conv)
-    threading.Thread(target=deliver_outbox, args=(conv,), daemon=True).start()
+    ROUTER = make_router(store)
+    app = create_app(ROUTER)
+    threading.Thread(target=deliver_outbox, args=(store,), daemon=True).start()
     ROUTER.run_rounds()  # each chatbot's check-ins and reminders (Bot.due)
     import uvicorn
 

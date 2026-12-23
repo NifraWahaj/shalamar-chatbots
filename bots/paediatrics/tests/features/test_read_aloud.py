@@ -1,0 +1,286 @@
+"""The questions read out loud, as WhatsApp voice notes.
+
+    uv run pytest tests/features/test_read_aloud.py
+
+For a parent who cannot read. On from the start for a family whose language we have recordings
+for (both of them), and said once, right after the language is chosen; nobody is asked a
+question about it. WhatsApp never plays a received voice note by itself, so the note arrives with
+the question and the parent taps play once; a "Listen" button would have cost two taps and
+defeated the point. A parent can stop them at any time by writing "voice off".
+
+Nothing here is allowed to cost a parent the question: a missing recording, a failed upload or
+a family who wrote "voice off" all end with the question going out as text, exactly as before.
+"""
+
+from helpers import Chat, as_messages, e
+
+from shalamar import signup, voice, whatsapp
+from shalamar.urdu import _words as urdu_words
+from shalamar_paediatrics import registration
+from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.paths import MEDIA
+from shalamar_paediatrics.store import SQLiteStore
+
+FOLDERS = ("ur-female", "en-female")
+STAFF = {"name": "Nurse Test", "username": "nurse"}
+PHONE = "923000007701"
+CH = "whatsapp"
+
+
+def words(replies):
+    return " ".join(r.text or "" for r in replies)
+
+
+def says_how_to_stop(replies) -> bool:
+    """The reply tells them how to stop the voice notes, in whichever language they chose."""
+    said = words(replies)
+    return "voice off" in said or "آواز بند" in said
+
+
+def says_how_to_start(replies) -> bool:
+    """The line that turns the voice back on names the word to write: "voice on", or, in Urdu,
+    "آواز آن" (chosen over "آواز چالو")."""
+    said = words(replies)
+    return "voice on" in said or "آواز آن" in said
+
+
+def registered(tmp_path, name="aloud.db"):
+    store = SQLiteStore(tmp_path / name)
+    conv = Chat(Conversation(e, store, require_enrolment=True))
+    out = registration.register(store, STAFF, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}])
+    return store, conv, out["codes"][0]["code"]
+
+
+def to_language(conv, code):
+    """The code: the language is asked first, then the consent."""
+    conv.handle(CH, PHONE, code)
+
+
+def choose(conv, language, c=None):
+    """The language (and with it the note that voice notes are on), then agreeing. Returns
+    everything said from the language on."""
+    said = (c or conv).handle(CH, PHONE, language)
+    return said + (c or conv).handle(CH, PHONE, "I agree")
+
+
+def first_sign_question(conv, store, replies=None, answer="ہاں"):
+    """Past "is this about Zara?" and "what is the problem today?" to the first question that
+    comes from the rulebook - the only kind that has a recording."""
+    out = replies if replies is not None else []
+    for reply in (answer, "he has a cough"):
+        if store.get_conversation(CH, PHONE).get("pending"):
+            break
+        out = conv.handle(CH, PHONE, reply)
+    pending = store.get_conversation(CH, PHONE).get("pending")
+    assert pending, "no rulebook question was reached"
+    found = next((r for r in reversed(out) if r.kind == "question"), None)
+    assert found is not None, f"pending is {pending} but no question came back"
+    return pending, found
+
+
+def test_the_recordings_are_actually_there(check):
+    """The feature is only real if the files exist: every line, in both languages."""
+    sets = {v: sorted(p.stem for p in (MEDIA / "audio" / v).glob("*.ogg")) for v in FOLDERS}
+    for name, keys in sets.items():
+        check(f"{name} is recorded", len(keys) > 60, True)
+    check("the breath count question is among them", "breaths_per_minute" in sets["ur-female"], True)
+    check("and its instruction", "breaths_per_minute.instruction" in sets["ur-female"], True)
+    for language in ("ur", "en"):
+        check(
+            f"{language} is found by key",
+            voice.recording("breaths_per_minute", language),
+            f"audio/{language}-{voice.voice()}/breaths_per_minute.ogg",
+        )
+        check(f"{language} can be read aloud", voice.spoken(language), True)
+    check("a language we have not recorded is never offered it", voice.spoken("pa"), False)
+    check("nor is a line we never recorded", voice.recording("no_such_sign", "ur"), None)
+
+
+def test_the_path_on_a_question_is_one_that_really_resolves(check):
+    """The bug this test exists for: `media_path` used to keep only the last part of a name, so
+    "audio/ur-female/x.ogg" looked for "media/x.ogg", found nothing, and every voice note was
+    quietly dropped - with the question still going out, so nothing looked wrong. The other
+    tests stub the upload, so only this one would have caught it."""
+    from shalamar.media import find
+    from shalamar.whatsapp import _MEDIA_TYPES
+
+    for language in ("ur", "en"):
+        name = voice.recording("breaths_per_minute", language)
+        check(f"{language}: there is a path", bool(name), True)
+        path = find(name or "")
+        check(f"{language}: it is a real file", path.is_file(), True)
+        check(f"{language}: WhatsApp will take its type", _MEDIA_TYPES.get(path.suffix), "audio/ogg")
+
+
+def test_on_by_default_after_either_language(check, tmp_path):
+    store, conv, code = registered(tmp_path)
+    to_language(conv, code)
+    after = conv.handle(CH, PHONE, "Urdu – اردو")
+    check("no question about it", any(r.kind == "choice" and "آواز" in (r.text or "") for r in after), False)
+    check("an Urdu family is told, in Urdu", "سوال آواز میں بھی سنائے جائیں گے" in words(after), True)
+    check("with how to stop them, since WhatsApp has no settings", says_how_to_stop(after), True)
+    note = next(r for r in after if "سوال آواز میں بھی" in (r.text or ""))
+    check("the note is read aloud itself", note.data.get("audio"), f"audio/ur-{voice.voice()}/voice.on.ogg")
+    check("then the consent, as before", "agree" in [o["id"] for o in after[-1].data.get("options", [])], True)
+    check("nothing stored: on is the default", store.family_read_aloud(PHONE), None)
+
+    store2, conv2, code2 = registered(tmp_path, "en.db")
+    to_language(conv2, code2)
+    out2 = choose(conv2, "English")
+    check("an English family is told too", "voice notes" in words(out2), True)
+    check("and in English", "آواز" in words(out2), False)
+    sign, question = first_sign_question(conv2, store2, answer="Yes")
+    check(
+        "their questions carry the English recording",
+        question.data.get("audio"),
+        f"audio/en-{voice.voice()}/{sign}.ogg",
+    )
+
+
+def test_a_voice_note_with_every_question(check, tmp_path):
+    store, conv, code = registered(tmp_path)
+    to_language(conv, code)
+    choose(conv, "Urdu – اردو")
+    sign, question = first_sign_question(conv, store)
+    check(
+        "the question carries its recording",
+        question.data.get("audio"),
+        f"audio/ur-{voice.voice()}/{sign}.ogg",
+    )
+
+    real = whatsapp.upload_file
+    whatsapp.upload_file = lambda path: "MEDIA-1"
+    kinds = [m["type"] for m in as_messages([question])]
+    check("WhatsApp gets the voice note before the words", kinds, ["audio", "interactive"])
+    whatsapp.upload_file = lambda path: None
+    check(
+        "and a failed upload still sends the question",
+        [m["type"] for m in as_messages([question])],
+        ["interactive"],
+    )
+    whatsapp.upload_file = real
+
+
+def test_the_language_question_is_read_aloud_in_urdu(check, tmp_path):
+    _store, conv, code = registered(tmp_path)
+    asked = next(r for r in conv.handle(CH, PHONE, code) if r.kind == "choice")
+    check("its Urdu voice note", asked.data.get("audio"), f"audio/ur-{voice.voice()}/voice.language.ogg")
+    real = whatsapp.upload_file
+    whatsapp.upload_file = lambda path: "MEDIA-1"
+    check("sent on WhatsApp before the question", next(m["type"] for m in as_messages([asked])), "audio")
+    whatsapp.upload_file = real
+
+
+def test_a_family_that_turned_them_off_stays_off(check, tmp_path):
+    store, conv, code = registered(tmp_path)
+    to_language(conv, code)
+    choose(conv, "Urdu – اردو")
+    out = conv.handle(CH, PHONE, "voice off")
+    check("the choice is kept", store.family_read_aloud(PHONE), False)
+    check("they are told how to turn them on", says_how_to_start(out), True)
+    _, question = first_sign_question(conv, store)
+    check("no recording on the question", question.data.get("audio"), None)
+    store.clear_conversation(CH, PHONE)
+    again = conv.handle(CH, PHONE, "urdu")
+    check("choosing the language again does not turn them back on", store.family_read_aloud(PHONE), False)
+    check("nor says they are on", "سوال آواز میں بھی" in words(again), False)
+
+
+def test_a_parent_can_stop_them_at_any_time(check, tmp_path):
+    store, conv, code = registered(tmp_path)
+    to_language(conv, code)
+    choose(conv, "Urdu – اردو")
+
+    _, spoken = first_sign_question(conv, store)
+    check("the check starts with the questions read aloud", bool(spoken.data.get("audio")), True)
+
+    off = conv.handle(CH, PHONE, "voice off")
+    check("turned off mid-check", store.family_read_aloud(PHONE), False)
+    check("and said so, with the way back", says_how_to_start(off), True)
+    # "Yes, they can drink": the check goes on to its next question.
+    nxt = conv.handle(CH, PHONE, "ہاں")
+    silent = next(r for r in reversed(nxt) if r.kind == "question")
+    check("the questions carry on, without a recording", silent.data.get("audio"), None)
+    check("and the check was not interrupted by switching them off", bool(silent.text), True)
+
+    on = conv.handle(CH, PHONE, "آواز چالو")
+    check("Urdu turns them back on", store.family_read_aloud(PHONE), True)
+    check("and says how to stop them again", says_how_to_stop(on), True)
+    conv.handle(CH, PHONE, "awaz band")
+    check("Roman Urdu turns them off", store.family_read_aloud(PHONE), False)
+
+
+def test_the_words_are_a_whole_message_not_a_word_inside_one(check):
+    from shalamar_paediatrics.conversation import _wants_voice
+
+    check("'voice off' on its own", _wants_voice("voice off"), False)
+    check("'Voice Off!' too", _wants_voice("Voice Off!"), False)
+    check("'voice on'", _wants_voice("voice on"), True)
+    check("but not inside a sentence about the child", _wants_voice("her voice is off today"), None)
+    check("nor a plain answer", _wants_voice("yes"), None)
+
+
+def test_an_urdu_family_is_told_in_urdu(check):
+    """Every Urdu line is agreed before a family sees it. The line telling a family how to
+    turn the voice notes back on uses "آواز آن" (what people say for devices), chosen over
+    "آواز چالو", which sounded unnatural."""
+
+    from shalamar import urdu
+
+    book = urdu_words()
+    for said in (
+        e.rules["read_aloud"]["on_by_default"],
+        e.rules["read_aloud"]["turned_on"],
+        signup.WORDS["language"]["spoken"],
+    ):
+        check(f"{said[:30]}... is agreed", book["messages"][said]["agreed"], True)
+        check(f"and {said[:30]}... is said in Urdu", urdu.say(said, "ur") != said, True)
+
+    # The last one agreed: it tells a family to write "آواز آن", the word chosen over
+    # "آواز چالو". The word in the line and the word the chatbot answers to have to be the
+    # same one, or a family does exactly as it is told and nothing happens.
+    from shalamar_paediatrics.conversation import _wants_voice
+
+    back_on = e.rules["read_aloud"]["turned_off"]
+    check("turning them back on is agreed too", book["messages"][back_on]["agreed"], True)
+    check("and said in Urdu", "آواز آن" in urdu.say(back_on, "ur"), True)
+    check("the word it asks for turns the voice on", _wants_voice("آواز آن"), True)
+    check("the word turned down still works", _wants_voice("آواز چالو"), True)
+    check("and the Urdu for off still turns it off", _wants_voice("آواز بند"), False)
+
+
+def test_language_question_is_asked_in_both_languages(check, tmp_path):
+    """Asked before the family has chosen a language, so in English and Urdu."""
+    _store, conv, code = registered(tmp_path)
+    out = conv.handle(CH, PHONE, code)
+    said = words(out)
+    check("asked in English", "Which language would you like to use?" in said, True)
+    check("and in Urdu", "آپ کون سی زبان استعمال کرنا چاہیں گے؟" in said, True)
+
+
+def test_consent_says_it_is_a_study(check, tmp_path):
+    """The consent says it is a research study, that taking part is voluntary, and that they can stop."""
+    _store, conv, code = registered(tmp_path)
+    conv.handle(CH, PHONE, code)
+    said = words(conv.handle(CH, PHONE, "English"))
+    check("says it is a research study", "research study" in said, True)
+    check("says taking part is their choice", "Taking part is your choice" in said, True)
+    _store2, conv2, code2 = registered(tmp_path, "ur.db")
+    conv2.handle(CH, PHONE, code2)
+    # The Urdu once its new wording is agreed; English until then.
+    urdu_consent = words(conv2.handle(CH, PHONE, "Urdu"))
+    check("in Urdu, for an Urdu family", "تحقیق" in urdu_consent, True)
+
+
+def test_consent_fits_in_a_whatsapp_button_message(check, tmp_path):
+    """WhatsApp refuses a message with buttons over 1,024 characters (Meta error 131009). The
+    consent is now one short message in the family's own language."""
+    for language, name in (("English", "en.db"), ("Urdu", "ur.db")):
+        _store, conv, code = registered(tmp_path, name)
+        conv.handle(CH, PHONE, code)
+        out = conv.handle(CH, PHONE, language)
+        choices = [r for r in out if r.kind == "choice"]
+        check(f"{language}: one message, with the buttons", len(choices), 1)
+        check(f"{language}: within WhatsApp's limit", len(choices[0].text) <= 1024, True)
+        labels = [o["label"] for o in choices[0].data["options"]]
+        check(f"{language}: buttons within 20 characters", all(len(x) <= 20 for x in labels), True)

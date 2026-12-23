@@ -28,11 +28,9 @@ def _label(s: dict) -> str:
 
 
 def _key(case) -> str:
-    """Where a case's assignment is kept: a paediatric check by its own id (as before), another
-    programme's case by its case number."""
-    from shalamar import programmes
-
-    return case.ref if case.programme == programmes.PAEDIATRICS else case.number
+    """Where a case's assignment is kept: by the chatbot's own id for a chatbot whose own case list
+    reads it (`Case.logged`: the paediatric chatbot's), else by the case number."""
+    return case.ref if case.logged else case.number
 
 
 def view(store, user: dict, case) -> dict:

@@ -16,9 +16,7 @@ from __future__ import annotations
 
 from functools import cache
 
-from shalamar.paths import ROOT
-
-AUDIO_DIR = ROOT / "media" / "audio"
+from shalamar import media
 
 
 def voice() -> str:
@@ -32,11 +30,14 @@ def folder(language: str | None) -> str:
 
 @cache
 def _have(folder_name: str) -> frozenset[str]:
-    """Which keys this voice has a recording for in this language, read once."""
-    where = AUDIO_DIR / folder_name
-    if not where.is_dir():
-        return frozenset()
-    return frozenset(p.stem for p in where.glob("*.ogg"))
+    """Which keys this voice has a recording for in this language, in the platform's media and each
+    chatbot's (media.folders), read once."""
+    found: set[str] = set()
+    for root in media.folders():
+        where = root / "audio" / folder_name
+        if where.is_dir():
+            found |= {p.stem for p in where.glob("*.ogg")}
+    return frozenset(found)
 
 
 def spoken(language: str | None) -> bool:

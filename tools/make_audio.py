@@ -52,9 +52,15 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-URDU = ROOT / "knowledge" / "urdu.yaml"
-RULES = ROOT / "knowledge" / "imci_rules.yaml"
-OUT = ROOT / "media" / "audio"
+# The paediatric chatbot's rulebook, Urdu and voice notes (bots/paediatrics); the platform's own
+# lines (the language question) are read from its knowledge/ and written to its media/.
+BOT = ROOT / "bots" / "paediatrics"
+URDU = BOT / "knowledge" / "urdu.yaml"
+PLATFORM_URDU = ROOT / "knowledge" / "urdu.yaml"
+RULES = BOT / "knowledge" / "imci_rules.yaml"
+OUT = BOT / "media" / "audio"
+PLATFORM_OUT = ROOT / "media" / "audio"
+PLATFORM_KEYS = {"voice.language", "voice.menu"}
 # The folder each Piper voice is written to, which is also the name VOICE takes in .env. Both
 # voices are kept, so either can be switched to without regenerating anything.
 # Each Piper voice, and what it is: the language it reads and whether it is the female or the
@@ -88,13 +94,28 @@ NOTES = {
 PLATFORM = ROOT / "knowledge" / "platform.yaml"
 
 
+def _target(out: Path, key: str) -> Path:
+    """Where a recording goes: the platform's own lines in its media/, the chatbot's in its own."""
+    if key in PLATFORM_KEYS:
+        (PLATFORM_OUT / out.name).mkdir(parents=True, exist_ok=True)
+        return PLATFORM_OUT / out.name / f"{key}.ogg"
+    return out / f"{key}.ogg"
+
+
 def notes(language: str) -> dict[str, str]:
     """The NOTES lines in this language: Urdu only where agreed, like everything else."""
     book = {
         **yaml.safe_load(RULES.read_text(encoding="utf-8")),
         **yaml.safe_load(PLATFORM.read_text(encoding="utf-8")),
     }
-    said = (yaml.safe_load(URDU.read_text(encoding="utf-8")).get("messages") or {}) if language == "ur" else {}
+    said = (
+        {
+            **(yaml.safe_load(URDU.read_text(encoding="utf-8")).get("messages") or {}),
+            **(yaml.safe_load(PLATFORM_URDU.read_text(encoding="utf-8")).get("messages") or {}),
+        }
+        if language == "ur"
+        else {}
+    )
     out = {}
     for key, ((block, line), languages) in NOTES.items():
         english = (book.get(block) or {}).get(line)
@@ -250,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
             for key, text in want.items():
                 spoken = Path(scratch) / f"{key}.wav"
                 speak(voice, text, spoken)
-                package(exe, spoken, out / f"{key}.ogg")
+                package(exe, spoken, _target(out, key))
         size = sum(p.stat().st_size for p in out.glob("*.ogg"))
         print(f"spoke {len(want)} lines into {out.relative_to(ROOT)}, {size / 1024 / 1024:.1f} MB in all")
         print(f"voice: {args.piper.name}. Listen before this goes anywhere near a family.")
@@ -279,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
         if found is None:
             missing.append(key)
             continue
-        package(exe, found, out / f"{key}.ogg")
+        package(exe, found, _target(out, key))
         made += 1
     size = sum(p.stat().st_size for p in out.glob("*.ogg"))
     print(f"made {made} voice notes in {out.relative_to(ROOT)}, {size / 1024 / 1024:.1f} MB in all")

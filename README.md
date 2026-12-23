@@ -26,7 +26,8 @@ Developed at LUMS with Shalamar Hospital.
 | Staff portal (`shalamar.web`, port 8000) | Cases, alerts, patient registry, medicine reminders, staff accounts |
 | Maintenance | Daily backup and the audit log seal, once a day |
 | Database | SQLite, one file on the `/data` volume |
-| Rules | `knowledge/imci_rules.yaml` (the booklet as rules), `knowledge/urdu.yaml` (agreed Urdu) |
+| Platform | `src/shalamar`: sign-up, the menu, the staff pages and the shared case actions; it names no chatbot |
+| Paediatric chatbot | `bots/paediatrics`, listed in `CHATBOTS`: its code, rules (`knowledge/imci_rules.yaml`, the booklet as rules), agreed Urdu, media and tests |
 
 Python 3.13 (FastAPI) and React, run with Docker.
 
@@ -63,17 +64,19 @@ uv run tools/fake_whatsapp.py            # talk to it as a parent, in the termin
 ## Checks
 
 ```bash
-make check                    # lint, types, the API contract, every test
+make check                    # lint, types, the API contract, the platform's tests and the chatbot's
 ```
 
-The clinical rules are checked against the booklet's own cases (`tests/test_clinical_cases.py`),
+The clinical rules are checked against the booklet's own cases
+(`bots/paediatrics/tests/test_clinical_cases.py`),
 a snapshot of every result for about 1,800 generated children, and safety checks that no danger
 sign is ever missed.
 
 ## Clinical content
 
-The rules (`knowledge/imci_rules.yaml`), every message families receive, the Urdu
-(`knowledge/urdu.yaml`), and the pictures, clips and voice notes (`media/`) are clinical content.
+The rules (`bots/paediatrics/knowledge/imci_rules.yaml`), every message families receive, the Urdu
+(`knowledge/urdu.yaml` and `bots/paediatrics/knowledge/urdu.yaml`), and the pictures, clips and
+voice notes (`media/` and `bots/paediatrics/media/`) are clinical content.
 Do not change them in this copy: any change goes through the research team and is approved by a
 Shalamar doctor first. The tests show any change: the snapshot test for a result, and
-`tests/test_family_messages.py` for a message.
+`bots/paediatrics/tests/test_family_messages.py` for a message.

@@ -1,5 +1,5 @@
 """
-The key Shalamar's own system uses to fetch a child's code (src/shalamar/integration_api.py).
+The key Shalamar's own system uses to fetch a child's code (bots/paediatrics/src/shalamar_paediatrics/integration_api.py).
 
     uv run python tools/api_key.py new "Shalamar IT"   make one; it is shown once, here, only
     uv run python tools/api_key.py list                what exists, and what has been switched off

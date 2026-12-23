@@ -19,10 +19,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-from shalamar.conversation import collect_signs
-from shalamar.engine import Engine
+from shalamar_paediatrics.conversation import collect_signs
+from shalamar_paediatrics.engine import Engine
 
-SNAPSHOT = ROOT / "tests" / "data" / "snapshot.json"
+SNAPSHOT = ROOT / "bots" / "paediatrics" / "tests" / "data" / "snapshot.json"
 AGES = [1, 2.5, 4, 8, 14, 30, 50]
 NUMBERS = {
     "breaths_per_minute": 30,

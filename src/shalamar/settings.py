@@ -66,8 +66,9 @@ class Settings(BaseSettings):
     # ---- the chatbots on the shared number -----------------------------------------------------
     chatbots: str = Field(
         "",
-        description="The chatbots plugged in beside the paediatric one: their modules, comma-separated, each "
-        "with a DESCRIPTION and a make(data_dir) (src/shalamar/plug.py). Blank: the paediatric chatbot alone.",
+        description="The chatbots on the shared number, in their menu order: their modules, comma-separated, "
+        "each with a DESCRIPTION and a make(data_dir) (src/shalamar/plug.py). The app lists them: "
+        "shalamar_paediatrics.bot for the paediatric chatbot. Blank: none.",
     )
 
     # ---- behaviour --------------------------------------------------------------------------

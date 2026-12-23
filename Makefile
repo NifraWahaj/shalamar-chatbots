@@ -10,6 +10,9 @@ UV  := uv run --frozen
 NPM := npm --prefix frontend run --silent
 
 .DEFAULT_GOAL := help
+# The chatbots this app is built with, as the image lists them (Dockerfile, CHATBOTS).
+APP_CHATBOTS ?= shalamar_paediatrics.bot
+
 .PHONY: help install lint lint-py lint-web types types-py types-web contract test test-py test-web check coverage e2e migration migrate db-status image up down format build clean
 
 help:  ## list the commands
@@ -35,19 +38,20 @@ types-web:
 	$(NPM) typecheck
 
 contract:  ## the API contract and the front end's generated types are up to date
-	$(UV) tools/export_openapi.py --check
+	CHATBOTS=$(APP_CHATBOTS) $(UV) tools/export_openapi.py --check
 	$(NPM) api:check
 
 test: test-py test-web  ## the Python suite and the component tests
-test-py:
-	$(UV) pytest --cov --cov-report=term
+test-py:  ## the platform's tests, then each chatbot's (with the coverage floor)
+	$(UV) pytest
+	CHATBOTS=$(APP_CHATBOTS) $(UV) pytest bots/paediatrics/tests --cov --cov-report=term
 test-web:
 	$(NPM) test
 
 check: lint types contract test  ## everything above: run before pushing
 
-coverage:  ## the Python suite with a line-by-line report: htmlcov/index.html
-	$(UV) pytest --cov --cov-report=term --cov-report=html
+coverage:  ## the paediatric chatbot's suite (it covers the platform too) with a line-by-line report: htmlcov/index.html
+	CHATBOTS=$(APP_CHATBOTS) $(UV) pytest bots/paediatrics/tests --cov --cov-report=term --cov-report=html
 	@echo "Open htmlcov/index.html"
 
 e2e:  ## the staff pages end to end, on a throwaway server

@@ -1,6 +1,6 @@
 """The platform's tables, as they were at the end of the first chain (0001 to 0008), which ended at
 platform step 6 when the database started afresh (Nifra, 23 Dec 2026). Each chatbot's tables are
-its own chain's (the paediatric chatbot's: src/shalamar/paediatric_store/migrations/).
+its own chain's (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/store/migrations/).
 
 Revision: pf0001
 Follows:  (the first)

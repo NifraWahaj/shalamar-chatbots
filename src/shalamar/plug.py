@@ -4,14 +4,16 @@ A chatbot is a module named in the CHATBOTS setting (comma-separated). It gives:
 
 - `DESCRIPTION`: a `Description`, everything the platform says or shows about it (the menu, the
   staff pages), so the platform holds none of it;
-- `make(data_dir)`: the chatbot itself, a `router.Bot`, keeping any files of its own in data_dir.
+- `make(data_dir)`: the chatbot itself, a `router.Bot`, keeping any files of its own in data_dir;
+  or `make(data_dir, platform)`, given the platform's store too, for a chatbot that keeps its tables
+  in the platform's database file on its connection (the paediatric chatbot).
 
 Each listed chatbot is imported, built and checked on its own. One that fails (it cannot be
 imported, `make` raises, its description is incomplete, it does not fit `Bot`) is left out and
 the reason kept, so the others start; the router alerts staff (src/shalamar/router.py).
 
-The paediatric chatbot is described the same way (src/shalamar/paediatric_description.py) but is
-not loaded from the list yet: it is still part of this package (src/shalamar/paediatric_bot.py).
+The paediatric chatbot is one of them (bots/paediatrics: shalamar_paediatrics.bot). The platform
+names none: the app lists them (CHATBOTS).
 """
 
 from __future__ import annotations
@@ -64,6 +66,11 @@ class Description:
     stopped_line: str = ""
     resumed_line: str = ""
     staff_messages: tuple[Mapping[str, str], ...] = ()
+    # Its own agreed Urdu (a file in the shape of knowledge/urdu.yaml), read with the platform's, and
+    # its own pictures, clips and voice notes (a folder in the shape of media/), found by name with
+    # the platform's (src/shalamar/urdu.py, src/shalamar/media.py).
+    urdu: Path | None = None
+    media: Path | None = None
     # True for a chatbot that answers families staff hold (stopped, or a doctor talking with them)
     # itself, to still answer an emergency; otherwise the platform keeps their messages for staff
     # and does not give it them (src/shalamar/router.py).
@@ -182,9 +189,31 @@ def _describe(module: str, taken: Iterable[str], prefixes: Iterable[str] = ()) -
     return found, d
 
 
+def _takes_platform(make: Any) -> bool:
+    try:
+        return "platform" in inspect.signature(make).parameters
+    except (TypeError, ValueError):
+        return False
+
+
 def _left(module: str, exc: Exception, d: Description | None = None) -> LeftOut:
     out = LeftOut(module, f"{type(exc).__name__}: {exc}", d)
     log.error("a chatbot was left out", extra={"bot": module, "problem": out.problem})
+    return out
+
+
+def declared(modules: list[str]) -> list[Description]:
+    """What the listed chatbots declare, as they declare it, not yet checked: for what checking a
+    description itself needs (their Urdu, to measure a line as sent: src/shalamar/urdu.py). One that
+    cannot be imported is skipped here; `descriptions` and `load` report it."""
+    out = []
+    for module in modules:
+        try:
+            d = getattr(importlib.import_module(module), "DESCRIPTION", None)
+        except Exception:  # noqa: S112 - reported where it is loaded
+            continue
+        if isinstance(d, Description):
+            out.append(d)
     return out
 
 
@@ -209,10 +238,16 @@ def descriptions(
 
 
 def load(
-    modules: list[str], data_dir: Path, taken: Iterable[str] = (), taken_prefixes: Iterable[str] = ()
+    modules: list[str],
+    data_dir: Path,
+    taken: Iterable[str] = (),
+    taken_prefixes: Iterable[str] = (),
+    *,
+    platform: Any = None,
 ) -> tuple[list[Loaded], list[LeftOut]]:
     """The listed chatbots, each imported, built and checked on its own; and each one that failed.
-    `taken`: programmes already on the number."""
+    `taken`: programmes already on the number; `platform`: the platform's store, for a chatbot whose
+    `make` takes it."""
     out: list[Loaded] = []
     left: list[LeftOut] = []
     seen, prefixes = set(taken), set(taken_prefixes)
@@ -220,7 +255,7 @@ def load(
         d: Description | None = None
         try:
             found, d = _describe(module, seen, prefixes)
-            bot = found.make(data_dir)
+            bot = found.make(data_dir, platform=platform) if _takes_platform(found.make) else found.make(data_dir)
             if problem := bot_problem(bot):
                 raise TypeError(problem)
         except Exception as exc:  # one chatbot never stops the rest

@@ -34,6 +34,7 @@ import os
 os.environ.setdefault("REQUIRE_ENROLMENT", "0")
 
 from shalamar import whatsapp
+from shalamar.store import PlatformStore
 
 
 def envelope(sender: str, text: str) -> dict:
@@ -88,7 +89,7 @@ def main() -> None:
         return True
 
     whatsapp.send = show  # prints instead of sending; always "went"
-    conv = whatsapp.make_conversation()
+    router = whatsapp.make_router(PlatformStore())  # the chatbots CHATBOTS lists
 
     print(f"Pretending to be {args.sender}. Type a message, or 'quit'.")
     print("Replies below are exactly what WhatsApp would show.\n")
@@ -104,7 +105,7 @@ def main() -> None:
         if not text:
             continue
         for message in whatsapp.messages_in(envelope(args.sender, text)):
-            whatsapp.handle_message(conv, message)
+            whatsapp.handle_message(router, message)
         print()
 
 
