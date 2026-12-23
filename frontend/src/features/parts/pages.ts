@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 
 import type { CasePageProps } from '@/features/cases/pages';
+import type { Lesson } from '@/features/help/content';
 import type { SectionProps } from '@/features/registry/sections';
 
 /** What a chatbot's own part is given: the plain data its `staff_part` gave, and, where this account
@@ -21,6 +22,8 @@ export type BotPages = {
   casePage?: ComponentType<CasePageProps>;
   /** Its own part of a number's page in the Patient Registry (else features/registry/PeopleSection.tsx). */
   registrySection?: ComponentType<SectionProps>;
+  /** Its lessons on the Help page, under its name; each id starts with its programme. */
+  help?: Lesson[];
   /** How each part it declares (plug.Part) looks, by the part's id. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each part knows the shape of its own data
   parts?: Record<string, ComponentType<PartProps<any>>>;

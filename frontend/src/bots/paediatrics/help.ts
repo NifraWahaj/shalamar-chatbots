@@ -1,0 +1,36 @@
+import type { Lesson } from '@/features/help/content';
+
+/** Help for what only the children's chatbot has, shown under its name on the Help page. */
+export const lessons: Lesson[] = [
+  {
+    id: 'paediatrics-register',
+    title: 'Register a child',
+    needs: ['use_registry'],
+    steps: [
+      'The chatbot covers children aged 2 months to 5 years.',
+      'Enter each child’s name, date of birth and MR number if known. Each child has their own code.',
+      '“Same child as” only links the two records: nothing is deleted or merged.',
+    ],
+  },
+  {
+    id: 'paediatrics-case',
+    title: 'Read a child’s case',
+    needs: ['view_cases'],
+    steps: [
+      'Every check ends in exactly one of the three results, decided by the Pakistan IMNCI chart booklet (2019) and nothing else.',
+      'Path shows the route through the IMNCI questions; “Why this result” names the rule and opens the exact booklet page.',
+      'The parent’s own first message is kept beside the result, and never changes it.',
+      'A “not sure” answer to a danger sign is treated as an emergency, in a check and in a check-in. In a check, so is “not sure” about any other sign where a “yes” would be an emergency.',
+      'Record your own triage and findings in the clinical assessment box, so the study can compare them.',
+    ],
+  },
+  {
+    id: 'paediatrics-follow-up',
+    title: 'Check-ins and medicines',
+    needs: ['act_on_cases', 'prescribe_medicine'],
+    steps: [
+      'Send a check-in now instead of waiting for its time, or add a medicine follow-up with dose reminders.',
+      'The bell also shows a family who cannot get to hospital, a check-in that is worse, and a family that went quiet.',
+    ],
+  },
+];

@@ -721,6 +721,8 @@ const pages: BotPages = { parts: { visits: Visits } };
 export default pages;
 ```
 
+`help` in the same file adds the chatbot's own lessons to the Help page.
+
 - **The platform checks who is asking** before either method is called: signed in, working in this programme, and allowed `needs` (to see it) or `acts` (to do something on it). It writes the Audit Log. `ref` is always one of your own cases, or `None` for a page in the menu.
 - **`where="menu"`** makes it a page in the account menu, under the chatbot's name.
 - **It fails alone.** An error, a slow answer or a crash while drawing shows a message in its place; the case and the other chatbots carry on. Code that does not compile still stops the build, so run `npm run check` before a pull request.

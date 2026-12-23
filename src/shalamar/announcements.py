@@ -65,10 +65,10 @@ def _phones(
         return [e["phone"]], f"One family (...{e['phone'][-4:]})", None
     kid = next((s for s in subjects if s["id"] == child_id), None) if child_id else None
     if kid is None:
-        raise ValueError("Choose the child.")
+        raise ValueError("Choose the patient.")
     phones = [p["phone"] for p in store.family_phones(kid["household"])]
     if not phones:
-        raise ValueError("This child's family has no registered number.")
+        raise ValueError("This patient's family has no registered number.")
     return phones, f"About {kid['name']} ({kid['mr'] or 'no MR'})", kid["name"]
 
 

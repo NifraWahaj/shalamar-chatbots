@@ -119,7 +119,7 @@ export function AuditPage() {
                         type="search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search a child, family number (last 4 digits), staff member or detail"
+                        placeholder="Search a patient, family number (last 4 digits), staff member or detail"
                         aria-label="Search the log"
                         className="pl-8"
                       />
@@ -214,7 +214,7 @@ export function AuditPage() {
                           <TableHead className="w-[150px]">When</TableHead>
                           <TableHead className="w-[160px]">Who</TableHead>
                           <TableHead className="w-[250px]">What</TableHead>
-                          <TableHead className="w-[160px]">Child / family</TableHead>
+                          <TableHead className="w-[160px]">Patient / family</TableHead>
                           <TableHead>Details</TableHead>
                         </TableRow>
                       </TableHeader>

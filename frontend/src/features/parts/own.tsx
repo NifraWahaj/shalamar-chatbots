@@ -13,6 +13,10 @@ const folders = new Map(
   ),
 );
 
+/** What a chatbot adds, or nothing for one with no folder. */
+export const ownPages = async (programme: string): Promise<BotPages> =>
+  (await folders.get(programme)?.())?.default ?? {};
+
 /**
  * One of a chatbot's own components, or `Shared` for a chatbot that has none. It loads and fails on
  * its own: what goes wrong in it is shown in its place, and the rest of the page carries on.
