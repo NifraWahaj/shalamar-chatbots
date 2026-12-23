@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import contextlib
 import json
+import shutil
 import threading
 import time
 import urllib.parse
 import urllib.request
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -155,17 +157,32 @@ def check_delivery():
     )
 
 
-def install(app, service: str) -> None:
-    """GET (or HEAD) /health on a service, for an uptime monitor: 200 when it answers and can read
-    its database, 503 when it cannot. It says nothing more, since the families' server is on the
+# Less room than this on the database's disk, and messages soon cannot be kept.
+MIN_FREE_BYTES = 200 * 1024 * 1024
+
+
+def _working(store, running: Callable[[], bool]) -> bool:
+    """Its database is there and can be read, there is room to write, and it has a chatbot to answer
+    with. The file is looked for by its path:
+    a connection already open still reads one that was deleted."""
+    path = Path(store.path)
+    if not path.is_file() or shutil.disk_usage(path.parent).free < MIN_FREE_BYTES or not running():
+        return False
+    store.db.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
+    return True
+
+
+def install(app, service: str, running: Callable[[], bool] = lambda: True) -> None:
+    """GET (or HEAD) /health on a service, for an uptime monitor: 200 when it is working (`_working`;
+    `running`: whether it has what it answers with), 503 when it is not. It says nothing more, since the families' server is on the
     internet; System status (above) is where staff see the detail. Installed before the server's
     other routes, whose last one answers every address."""
 
     @app.api_route("/health", methods=["GET", "HEAD"], include_in_schema=False)
     def alive(request: Request) -> JSONResponse:
         try:
-            request.app.state.store.db.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
-            code, state = 200, "ok"
+            ok = _working(request.app.state.store, running)
+            code, state = (200, "ok") if ok else (503, "fail")
         except Exception:
             code, state = 503, "fail"
         return JSONResponse({"status": state, "service": service}, code, headers={"Cache-Control": "no-store"})

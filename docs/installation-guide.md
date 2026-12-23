@@ -125,7 +125,7 @@ the detail. The containers start with the server and restart themselves if they 
 could not deliver.
 
 **Monitoring:** an uptime check on `https://BOT_DOMAIN/health` (200 while working, 503 if the
-database cannot be read).
+database is missing or cannot be read, less than 200 MB of disk is free, or no chatbot could be started).
 
 ## 7. Backups and restore
 
