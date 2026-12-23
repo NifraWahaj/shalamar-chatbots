@@ -107,7 +107,9 @@ class Description:
     # at a case now, by id ({"cannot_go": "Emergency: family can't get there, phone them"}).
     steps_word: tuple[str, str] = ("", "")
     attention_reasons: Mapping[str, str] = dataclass_field(default_factory=dict)
-    # Who staff register for it in the Patient Registry. None: nobody can be from there.
+    # Who staff register for it in the Patient Registry. None: one code for the number, with nothing
+    # to fill in, as with no `fields`. A chatbot that keeps its own people gives four optional hooks
+    # (src/shalamar/registering.py); otherwise the platform keeps them (store/people.py).
     registers: Registers | None = None
 
 

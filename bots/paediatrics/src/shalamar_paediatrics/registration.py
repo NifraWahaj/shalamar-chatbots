@@ -323,29 +323,47 @@ def register(
     }
 
 
-def add_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool = False) -> dict:
-    e = store.enrolment(phone)
-    if e is None:
-        return {"error": "This number is not registered."}
+def keep_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool = False) -> dict:
+    """Check and record one child on this number, without a code: `{"child", "months"}`, or what is
+    wrong. The number need not be registered yet."""
+    phone = normalise_phone(phone)
     clean, problems = _child_problems([child])
     if problems or not clean:
         return {"error": " ".join(problems) or "Enter the child's name and date of birth."}
     c = clean[0]
-    taken = _mr_taken(store, [c], home=store.household_for("phone", e["phone"]))
+    taken = _mr_taken(store, [c], home=store.family_of("phone", phone) or None)
     if taken:
         return {"error": taken}
     dups = possible_duplicates(store, [c])
     if dups and not confirm_duplicate:
         return _duplicate_reply(dups)
+    home = store.household_for("phone", phone)
     if dups:
         store.audit(
             "duplicate_overridden",
-            sender_id=e["phone"],
+            sender_id=phone,
             detail=f"{{words}} by {by['username']}",
             words=f"{c['name']} / born:{dups[0]['id']}",
         )
-    kid = store.register_child(store.household_for("phone", e["phone"]), c["name"], dob=c["dob"], emr_id=c["mr"])
-    store.audit("registered_child", sender_id=e["phone"], child_id=kid.id, detail=f"by {by['username']}")
+    kid = store.register_child(home, c["name"], dob=c["dob"], emr_id=c["mr"])
+    store.audit("registered_child", sender_id=phone, child_id=kid.id, detail=f"by {by['username']}")
+    return {"child": kid, "months": c["months"]}
+
+
+def _outside(name: str, months: float) -> list[str]:
+    if 2 <= months < 60:
+        return []
+    return [f"{name} is outside 2 to 59 months, so will be directed to Shalamar rather than assessed."]
+
+
+def add_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool = False) -> dict:
+    e = store.enrolment(phone)
+    if e is None:
+        return {"error": "This number is not registered."}
+    kept = keep_child(store, by, e["phone"], child, confirm_duplicate)
+    if "error" in kept:
+        return kept
+    kid = kept["child"]
     code = child_codes.issue(store, e["phone"], kid.id, by["name"])
     out: dict[str, Any] = {
         "ok": True,
@@ -363,11 +381,37 @@ def add_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool 
             }
         ],
     }
-    if not 2 <= c["months"] < 60:
-        out["warnings"] = [
-            f"{c['name']} is outside 2 to 59 months, so will be directed to Shalamar rather than assessed."
-        ]
+    if warnings := _outside(kid.label, kept["months"]):
+        out["warnings"] = warnings
     return out
+
+
+# ---- the shared registry's hooks (src/shalamar/registering.py) --------------------------------
+
+
+def _values(kid) -> dict[str, str]:
+    return {"name": kid.label, "dob": kid.dob or "", "mr": kid.emr_id or ""}
+
+
+def subjects(store, phone: str) -> list[dict]:
+    """The children on this number, as the platform's registry shows anyone registered."""
+    home = store.family_of("phone", phone)
+    return [{"id": k.id, "values": _values(k)} for k in store.children(home)] if home else []
+
+
+def register_subject(store, by: dict, phone: str, values: dict, confirmed: bool) -> dict:
+    kept = keep_child(store, by, phone, values, confirmed)
+    if "error" in kept:
+        return kept
+    return {"id": kept["child"].id, "warnings": _outside(kept["child"].label, kept["months"])}
+
+
+def edit_subject(store, by: dict, child_id: str, values: dict, confirmed: bool) -> dict:
+    row = store.db.execute("SELECT household_id FROM child WHERE id=?", (child_id,)).fetchone()
+    phones = store.family_phones(row["household_id"]) if row else []
+    if not phones:
+        return {"error": "That child is not registered."}
+    return edit_child(store, by, phones[0]["phone"], child_id, values, confirmed)
 
 
 def edit_child(store, by: dict, phone: str, child_id: str, child: dict, confirm_duplicate: bool = False) -> dict:

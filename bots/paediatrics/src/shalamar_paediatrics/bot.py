@@ -16,7 +16,7 @@ from shalamar import staff_actions
 from shalamar.items import Item
 from shalamar.plug import Answer
 from shalamar.replies import Reply
-from shalamar_paediatrics import admin, checkins, description, medicine
+from shalamar_paediatrics import admin, checkins, description, medicine, registration
 from shalamar_paediatrics import audit as paediatric_audit
 from shalamar_paediatrics import items as paediatric_items
 from shalamar_paediatrics import models as paediatric_models
@@ -183,6 +183,16 @@ class PaediatricBot:
         from shalamar_paediatrics import api as paediatric_api
 
         paediatric_api.install(app)
+
+    # ---- its children in the shared Patient Registry (src/shalamar/registering.py) ---------------
+    def subjects(self, phone: str) -> list[dict]:
+        return registration.subjects(self.conv.store, phone)
+
+    def register_subject(self, phone: str, values: dict, by: dict, confirmed: bool) -> dict:
+        return registration.register_subject(self.conv.store, by, phone, values, confirmed)
+
+    def edit_subject(self, child_id: str, values: dict, by: dict, confirmed: bool) -> dict:
+        return registration.edit_subject(self.conv.store, by, child_id, values, confirmed)
 
     # ---- sign-up's hooks (src/shalamar/signup.py) --------------------------------------------
     unreadable_urgent = Conversation.unreadable_urgent

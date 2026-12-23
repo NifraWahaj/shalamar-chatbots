@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import yaml
 
-from shalamar.plug import Description
+from shalamar.plug import Description, Field, Registers
 from shalamar_paediatrics.engine import RULES_PATH
 from shalamar_paediatrics.paths import KNOWLEDGE, MEDIA
 
@@ -43,6 +43,17 @@ DESCRIPTION = Description(
         "checkin_unanswered": "Check-in not answered",
         "checkin_worse": "Check-in: not improving",
     },
+    # Who staff register for it: children, kept in its own records (registration.py).
+    registers=Registers(
+        one="child",
+        many="children",
+        several=True,
+        fields=(
+            Field("name", "Name"),
+            Field("dob", "Date of birth", "date"),
+            Field("mr", "MR number", "mr", required=False),
+        ),
+    ),
     # Its own agreed Urdu, and its pictures, clips and voice notes.
     urdu=KNOWLEDGE / "urdu.yaml",
     media=MEDIA,
