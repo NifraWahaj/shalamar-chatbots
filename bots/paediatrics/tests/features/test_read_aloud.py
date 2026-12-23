@@ -265,6 +265,11 @@ def test_consent_says_it_is_a_study(check, tmp_path):
     said = words(conv.handle(CH, PHONE, "English"))
     check("says it is a research study", "research study" in said, True)
     check("says taking part is their choice", "Taking part is your choice" in said, True)
+    check(
+        "says they can stop taking part by contacting Shalamar",
+        "You can stop taking part at any time by contacting Shalamar." in said,
+        True,
+    )
     _store2, conv2, code2 = registered(tmp_path, "ur.db")
     conv2.handle(CH, PHONE, code2)
     # The Urdu once its new wording is agreed; English until then.

@@ -379,7 +379,7 @@ consent:
   # Asked once, the first time a family uses the chatbot (after their code).
   # The liability line  is in the middle; the result footer is its short form.
   # Short, in the family's own language (asked first). The liability line is in the thanks.
-  text: "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. Do you agree?"
+  text: "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?"
   agree: "I agree"
   decline: "I don't agree"
   thanks: "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone."
