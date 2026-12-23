@@ -32,16 +32,10 @@ def who(channel: str, sender: str) -> str:
 # (its description). `case` is the case; a paediatric case's messages are shown in its chat.
 
 
-def _log_ref(case) -> str | None:
-    """The case a message to the family is kept under in the message log, for a chatbot whose case
-    page is made from it (`Case.logged`: the paediatric chatbot's); none for another."""
-    return case.ref if case.logged else None
-
-
 def _named(case) -> str:
-    """How a case is named in the Audit Log's own entries: a logged case by its own id, as
-    before; another by its case number."""
-    return _log_ref(case) or case.number
+    """How a case is named in the Audit Log's own entries: one whose chatbot shows its own page
+    (`Case.logged`) by its own id, as before; another by its case number."""
+    return case.ref if case.logged else case.number
 
 
 def stop(store, case, reach, described, message_id: str | None, by: str = "admin") -> dict:
@@ -65,7 +59,7 @@ def stop(store, case, reach, described, message_id: str | None, by: str = "admin
     notice = None
     if channel and store.record_notice("family", store.held(household)["at"], channel, sender):
         notice = described.stopped_line
-        _tell(store, channel, sender, notice, case.programme, _log_ref(case))
+        _tell(store, channel, sender, notice, case.programme, case.ref)
     if text:
         store.queue_out(channel, sender, text)
         store.log_message(
@@ -75,7 +69,7 @@ def stop(store, case, reach, described, message_id: str | None, by: str = "admin
             kind="staff",
             text=text,
             data={"by": by},
-            case_ref=_log_ref(case),
+            case_ref=case.ref,
             programme=case.programme,
         )
         store.mark_seen(household)
@@ -117,7 +111,7 @@ def send(store, case, reach, described, message_id: str, by: str = "admin") -> d
         kind="staff",
         text=text,
         data={"by": by},
-        case_ref=_log_ref(case),
+        case_ref=case.ref,
         programme=case.programme,
     )
     store.mark_seen(household)
@@ -176,7 +170,7 @@ def resume(store, case, reach, described, by: str = "admin", case_of: CaseOf = N
                 n["sender_id"],
                 described.resumed_line,
                 case.programme,
-                (case_of(n["sender_id"], case.programme)[1] if case_of else None) or _log_ref(case),
+                (case_of(n["sender_id"], case.programme)[1] if case_of else None) or case.ref,
             )
             store.clear_notices("family", hold["at"], n["channel"], [n["sender_id"]])
     store.audit(
@@ -285,7 +279,7 @@ def doctor_message(store, case, reach, text: str, by: str) -> dict:
         kind="doctor",
         text=shown,
         data={"by": by},
-        case_ref=_log_ref(case),
+        case_ref=case.ref,
         programme=case.programme,
     )
     until = (datetime.now(UTC) + timedelta(minutes=DOCTOR_MINUTES)).isoformat(timespec="seconds")
@@ -305,7 +299,7 @@ def doctor_end(store, case, reach, by: str, note: str | None = None) -> dict:
         if note:
             store.queue_out(channel, sender, note)
             store.log_message(
-                channel, sender, "out", kind="note", text=note, case_ref=_log_ref(case), programme=case.programme
+                channel, sender, "out", kind="note", text=note, case_ref=case.ref, programme=case.programme
             )
     store.audit(
         "doctor_ended", channel=channel or "", sender_id=sender or "", detail=f"{_named(case)} by {by}", actor=by

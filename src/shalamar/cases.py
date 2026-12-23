@@ -19,8 +19,9 @@ its own time limit (plug.Calls). The plain ones:
   only where it differs). Nothing else: a case with any other key, or a value of the wrong kind,
   is left out of the list and logged.
 - `case(ref) -> dict`: one case: the same, plus `sections` (each `{"heading", "lines"}`: what it
-  decided and why, in its own words) and `conversation` (each `{"who": "family" | "chatbot" |
-  "staff", "text", "at"}`).
+  decided and why, in its own words). The page's conversation is the platform's own log of the
+  case, for a chatbot that says which case a family is on (`case_of`); for one that does not, its
+  `conversation` (each `{"who": "family" | "chatbot" | "staff", "text", "at"}`).
 - `alerts(patient) -> list[dict]`: after each message it answers: `ref`, `level` ("bad" or
   "warn"), `title` and `detail`, in its own words.
 
@@ -57,8 +58,8 @@ class Case(NamedTuple):
     programme: str
     ref: str
     number: str
-    # Its chatbot shows its own case page, made from the platform's message log by `ref` (the
-    # paediatric chatbot's): staff messages to the family are kept under the case there.
+    # Its chatbot shows its own case page (`case_page`: the paediatric chatbot's), and is named by
+    # `ref` in the Audit Log and the case's assignment.
     logged: bool = False
 
 
@@ -353,7 +354,7 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         for s in (row.get("sections") or [])
         if isinstance(s, dict)
     ]
-    chat = [
+    chat = _kept_conversation(store, case) or [
         {"who": m.get("who"), "text": str(m.get("text") or ""), "at": str(m.get("at") or "")}
         for m in (row.get("conversation") or [])
         if isinstance(m, dict) and m.get("who") in WHO
@@ -376,6 +377,20 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         "can_stop": bool(described.stopped_line),
         "stopped": bool(store.held(store.family_of("whatsapp", phone))) if phone else False,
     }
+
+
+def _kept_conversation(store: Any, case: Case) -> list[dict]:
+    """A case's conversation from the platform's log: what the chatbot and the family said, what
+    the family wrote while staff had them, and what staff sent."""
+    return [
+        {
+            "who": "family" if m["direction"] == "in" else "staff" if m["kind"] in ("staff", "doctor") else "chatbot",
+            "text": m["text"],
+            "at": m["at"],
+        }
+        for m in store.messages(case.ref, case.programme)
+        if m["text"]
+    ]
 
 
 def reach(store: Any, calls: plug.Calls, case: Case) -> Reach | None:

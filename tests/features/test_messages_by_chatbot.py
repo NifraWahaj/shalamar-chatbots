@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 from platform_phone import PHONE
+from standin import SAMPLE
 
 from shalamar import accounts, web
 
@@ -88,3 +89,38 @@ def test_two_chatbots_with_the_same_case_id(check, two, staff):
     rows = {r["programme"]: r for r in staff.get("/api/v2/cases").json()}
     check("only the stopped family's case is stopped", [bool(rows[p]["stopped_at"]) for p in ("sample", "other")],
           [False, True])  # fmt: skip
+
+
+def test_the_case_page_shows_what_the_platform_kept(check, two, staff):
+    """While staff have the family the chatbot hears nothing: what the family writes then, and what
+    staff send, is on its case page too, in order."""
+    phone, cases = two
+    phone.say("hi")
+    phone.say("1")
+    cases["sample"] = "c-7901"
+    phone.say("chest pain")
+    staff.post("/api/v2/cases/S-0001/stop", json={"message": "call"})
+    phone.say("please help")
+    staff.post("/api/v2/cases/S-0001/resume", json={})
+    staff.post("/api/v2/cases/S-0001/doctor-chat", json={"text": "How is Zara now?"})
+    phone.say("a little better")
+    said = [(m["who"], m["text"]) for m in staff.get("/api/v2/cases/S-0001").json()["conversation"]]
+    check("the conversation", said[said.index(("family", "chest pain")) :], [
+        ("family", "chest pain"), ("chatbot", "Sample heard: chest pain"),
+        ("chatbot", SAMPLE.stopped_line), ("staff", "Shalamar staff will call you."),
+        ("family", "please help"), ("chatbot", SAMPLE.stopped_line),
+        ("chatbot", SAMPLE.resumed_line), ("staff", "Shalamar Hospital: How is Zara now?"),
+        ("family", "a little better"),
+    ])  # fmt: skip
+    row = staff.get("/api/v2/cases").json()[0]
+    check("nothing of it in the case list", "please help" in str(row), False)
+
+
+def test_a_chatbot_that_names_no_case_shows_its_own_conversation(check, two, staff):
+    phone, _cases = two
+    del phone.bots["sample"].case_of
+    phone.say("hi")
+    phone.say("1")
+    phone.say("chest pain")
+    said = [m["text"] for m in staff.get("/api/v2/cases/S-0001").json()["conversation"]]
+    check("as it gives it", said, ["(opened)", "chest pain"])

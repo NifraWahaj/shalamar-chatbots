@@ -498,20 +498,22 @@ class Router:
         said = text if text is not None else f"({chatlog.unread(message)})"
         if self.require_enrolment:  # by the log's own rule: no words before its consent
             said = chatlog.may_keep(self.store, sender, said, typed=text is not None, programme=bot)
-        self.store.log_message(self.channel, sender, "in", kind="reply", text=said, programme=bot)
+        case = self._case_of(bot, sender)
+        self.store.log_message(self.channel, sender, "in", kind="reply", text=said,
+                               case_ref=case, programme=bot)  # fmt: skip
         log.info("a message kept for staff", extra={"family": masked(sender), "bot": bot})
         line = self.described[bot].stopped_line
         if held and line:
-            self._tell(sender, line, bot, (None, False))
+            self._tell(sender, line, bot, (None, False), case)
         elif paused and not held and not doctor:
-            self._paused(sender, bot, paused)
+            self._paused(sender, bot, paused, case)
         return True
 
-    def _paused(self, sender: str, bot: str, paused: dict) -> None:
+    def _paused(self, sender: str, bot: str, paused: dict, case: str | None = None) -> None:
         """A family writing to a chatbot while it is paused for everyone: told it is not available,
         remembered so they are told when it is back on, and its staff alerted once a pause."""
         self.store.record_notice("all", paused["at"], self.channel, sender)
-        self._tell(sender, NOT_AVAILABLE, bot, (None, False))
+        self._tell(sender, NOT_AVAILABLE, bot, (None, False), case)
         alert_programmes(
             self.store,
             [bot],
@@ -690,14 +692,16 @@ class Router:
         """Where joined voice notes are kept, beside the database (made once per set of parts)."""
         return voice.notes_dir(getattr(self.store, "path", None) or settings.get().triage_db)
 
-    def _tell(self, sender: str, line: str, bot: str | None, came: tuple[str | None, bool]) -> None:
+    def _tell(
+        self, sender: str, line: str, bot: str | None, came: tuple[str | None, bool], case: str | None = None
+    ) -> None:
         """One of the platform's own lines (in English, said in the family's language), read aloud
         first for a family who has voice notes on, and kept in the conversation log."""
         told = _say(line, self.store.family_language(sender))
         for body in self._aloud(sender, line):
             self._send(sender, body)
         self._send(sender, {"type": "text", "text": {"body": told}})
-        self._keep(sender, bot, came, [Reply("note", told)])
+        self._keep(sender, bot, came, [Reply("note", told)], case)
 
     def _case_of(self, bot: str, sender: str) -> str | None:
         """The case the family is on with this chatbot, as it says (its optional `case_of`)."""
@@ -709,10 +713,12 @@ class Router:
             log.exception("a chatbot's case could not be read", extra={"bot": bot})
             return None
 
-    def _keep(self, sender: str, bot: str | None, came: tuple[str | None, bool], sent: list) -> None:
+    def _keep(
+        self, sender: str, bot: str | None, came: tuple[str | None, bool], sent: list, case: str | None = None
+    ) -> None:
         """What the platform itself told the family (the menu, a stopped or "not available" line),
-        in the conversation log, with what came in."""
-        exchange = Exchange(came[0], tuple(sent), typed=came[1], as_seen=False, attach=False)
+        in the conversation log, with what came in, under `case` if it is about one."""
+        exchange = Exchange(came[0], tuple(sent), case=case, typed=came[1], as_seen=False, attach=False)
         chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
                      require_enrolment=self.require_enrolment)  # fmt: skip
 
