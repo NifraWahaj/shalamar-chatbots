@@ -7,12 +7,21 @@ import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
-import { casePages } from '@/bots/cases';
+import { ownOr } from '@/features/parts/own';
 
 import { isShared, recordView, useCase, useCases } from './api';
 import { CaseList, type ListOptions } from './CaseList';
+import { CaseTabs } from './CaseTabs';
 import { HomeView } from './HomeView';
+import type { CasePageProps } from './pages';
 import { SharedCaseView } from './SharedCaseView';
+
+/** The shared view of a case, for a chatbot with none of its own. */
+function SharedPage({ c, detail }: CasePageProps) {
+  if (!isShared(detail)) return <FullPageMessage title="Could not open this case" />;
+  return <SharedCaseView c={c} detail={detail} />;
+}
+const OwnCasePage = ownOr((pages) => pages.casePage, SharedPage);
 
 const FOLD_KEY = 'fold-left';
 
@@ -56,11 +65,20 @@ export function CasesPage() {
       setParams((p) => {
         const next = new URLSearchParams(p);
         next.set('id', id);
+        next.delete('part');
         return next;
       });
     },
     [setParams],
   );
+
+  const setParam = (name: string, value: string) =>
+    setParams((p) => {
+      const next = new URLSearchParams(p);
+      if (value) next.set(name, value);
+      else next.delete(name);
+      return next;
+    });
 
   // Opening a case is recorded once per case opened (not on every refresh).
   useEffect(() => {
@@ -173,35 +191,22 @@ export function CasesPage() {
         ) : !detail.data || !picked ? (
           <p className="text-muted-foreground">Loading…</p>
         ) : (
-          (() => {
-            // The chatbot's own view of its cases, by programme; the shared one otherwise.
-            const Own = casePages[picked.programme];
-            if (!Own) {
-              return isShared(detail.data) ? (
-                <SharedCaseView key={picked.id} c={picked} detail={detail.data} />
-              ) : (
-                <FullPageMessage title="Could not open this case" />
-              );
-            }
-            return (
-              <Own
-                key={picked.id}
-                c={picked}
-                detail={detail.data}
-                family={(list ?? []).filter((x) => x.family === picked.family)}
-                tab={tab}
-                onTab={(t) =>
-                  setParams((p) => {
-                    const next = new URLSearchParams(p);
-                    if (t) next.set('tab', t);
-                    else next.delete('tab');
-                    return next;
-                  })
-                }
-                onOpen={(id) => open(id)}
-              />
-            );
-          })()
+          <CaseTabs
+            key={picked.id}
+            c={picked}
+            part={params.get('part') ?? ''}
+            onPart={(id) => setParam('part', id)}
+          >
+            <OwnCasePage
+              programme={picked.programme}
+              c={picked}
+              detail={detail.data}
+              family={(list ?? []).filter((x) => x.family === picked.family)}
+              tab={tab}
+              onTab={(t) => setParam('tab', t)}
+              onOpen={(id) => open(id)}
+            />
+          </CaseTabs>
         )}
       </div>
     </div>

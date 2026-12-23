@@ -24,6 +24,8 @@ password hashing at sign-in and the database never hold up other requests.
 from __future__ import annotations
 
 import contextlib
+import json
+import logging
 from collections.abc import Callable
 from typing import Annotated, Any, Union
 
@@ -52,6 +54,8 @@ from shalamar import (
 )
 from shalamar import api_models as m
 from shalamar.store import PlatformStore
+
+log = logging.getLogger("shalamar.api")
 
 COOKIE = "sid"
 PREFIX = "/api/v2"
@@ -673,6 +677,124 @@ def case_viewed(user: CaseReader, case: Case, store: Store, calls: Calls):
     return {"ok": True}
 
 
+# ---- a chatbot's own parts of the staff pages -------------------------------------------------
+
+
+@router.get("/parts", response_model=list[m.BotPart], tags=["parts"], responses=SIGNED_IN)
+def bot_parts(user: SignedIn, calls: Calls):
+    """Every part the chatbots declare (Description.parts) that this account may see: of the programmes
+    they work in, and allowed by their role."""
+    return [
+        {
+            "programme": d.programme,
+            "programme_name": d.name,
+            "id": p.id,
+            "title": p.title,
+            "where": p.where,
+            "can_act": bool(p.acts) and accounts.allowed(user, p.acts),
+        }
+        for d in programmes.described()
+        if d.programme in programmes.of_staff(user) and d.programme in calls.bots
+        for p in d.parts
+        if accounts.allowed(user, p.needs)
+    ]
+
+
+def _part(
+    user: dict, calls: plug.Calls, programme: str, part_id: str, where: str, *, acting: bool = False
+) -> plug.Part:
+    """The part this address names, if this account may see it (or do something on it); else 404, or 403
+    when their role is what stops them."""
+    one = calls.bots.get(programme)
+    part = next((p for p in (one.description.parts if one else ()) if p.id == part_id and p.where == where), None)
+    if part is None or programme not in programmes.of_staff(user) or (acting and not part.acts):
+        raise Problem(404, "No such page.")
+    if not accounts.allowed(user, part.needs) or (acting and not accounts.allowed(user, part.acts)):
+        raise Problem(403, "Your account does not allow this.")
+    return part
+
+
+def _from_bot(calls: plug.Calls, programme: str, hook: str, *args: Any) -> dict:
+    """What the chatbot answers for its part; its own refusal in its words, any failure as a 503."""
+    try:
+        out = calls(programme, hook, *args)
+        json.dumps(out)
+        if not isinstance(out, dict):
+            raise TypeError(f"{hook} gave a {type(out).__name__}, not a dict")
+    except plug.Refused as why:
+        raise Problem(400, str(why) or "That could not be done.") from why
+    except (plug.Calls.Failed, TypeError, ValueError) as exc:
+        log.exception("a chatbot's part of the staff pages failed", extra={"bot": programme, "hook": hook})
+        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+    return out
+
+
+def _who(user: dict) -> dict:
+    """What a chatbot is told about the staff member acting on its part."""
+    return {"username": user["username"], "name": user["name"]}
+
+
+PartData = dict[str, Any]
+
+
+@router.get(
+    "/cases/{case_id}/parts/{part_id}", response_model=PartData, tags=["parts"], responses={**SIGNED_IN, **NO_CASE}
+)
+def case_part(user: CaseReader, case: Case, part_id: str, store: Store, calls: Calls):
+    """A tab of a chatbot's own on one of its cases: the chatbot is given only that case's own id.
+    Reading it is recorded as opening the case."""
+    part = _part(user, calls, case.programme, part_id, "case")
+    out = _from_bot(calls, case.programme, "staff_part", part.id, case.ref)
+    _record_view(store, calls, user, case)
+    return out
+
+
+@router.post(
+    "/cases/{case_id}/parts/{part_id}",
+    response_model=PartData,
+    tags=["parts"],
+    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
+)
+def case_part_act(user: CaseReader, case: Case, part_id: str, body: PartData, store: Store, calls: Calls):
+    """Something a staff member does on a chatbot's own tab, recorded in the Audit Log once done."""
+    part = _part(user, calls, case.programme, part_id, "case", acting=True)
+    out = _from_bot(calls, case.programme, "staff_act", part.id, case.ref, body, _who(user))
+    family, subject = _filed(store, calls, case)
+    store.audit(
+        "part_used", family=family, subject=subject, detail=f"{case.number} {case.programme} {part.title}",
+        actor=user["username"],
+    )  # fmt: skip
+    return out
+
+
+@router.get(
+    "/programmes/{programme}/parts/{part_id}",
+    response_model=PartData,
+    tags=["parts"],
+    responses={**SIGNED_IN, **NO_CASE},
+)
+def menu_part(user: SignedIn, programme: str, part_id: str, store: Store, calls: Calls):
+    """A page of a chatbot's own from the menu; opening it is recorded."""
+    part = _part(user, calls, programme, part_id, "menu")
+    out = _from_bot(calls, programme, "staff_part", part.id, None)
+    store.audit_viewed(user["username"], f"{_described(programme).name}: {part.title}", action="part_viewed")
+    return out
+
+
+@router.post(
+    "/programmes/{programme}/parts/{part_id}",
+    response_model=PartData,
+    tags=["parts"],
+    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
+)
+def menu_part_act(user: SignedIn, programme: str, part_id: str, body: PartData, store: Store, calls: Calls):
+    """Something a staff member does on a chatbot's own page, recorded in the Audit Log once done."""
+    part = _part(user, calls, programme, part_id, "menu", acting=True)
+    out = _from_bot(calls, programme, "staff_act", part.id, None, body, _who(user))
+    store.audit("part_used", detail=f"{_described(programme).name}: {part.title}", actor=user["username"])
+    return out
+
+
 @router.get("/staff-messages", response_model=list[m.StaffMessage], tags=["cases"], responses=SIGNED_IN)
 def staff_messages(user: CaseReader, programme: str):
     """The agreed messages staff may send a family of this programme when they stop the chatbot
@@ -872,6 +994,9 @@ def install(app: FastAPI, store, calls: plug.Calls, cookie_secure: bool) -> None
     app.include_router(_case_route(calls))
     for programme in programmes.known():
         if calls.has(programme, "staff_api"):
-            calls.bots[programme].bot.staff_api(app)
+            try:
+                calls.bots[programme].bot.staff_api(app)
+            except Exception:  # its own pages do without; the rest of the portal starts
+                log.exception("a chatbot's own staff routes could not be added", extra={"bot": programme})
     app.add_exception_handler(Problem, _problem)
     app.add_exception_handler(RequestValidationError, _malformed)

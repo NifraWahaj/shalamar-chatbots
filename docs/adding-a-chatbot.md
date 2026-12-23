@@ -684,7 +684,47 @@ Add one only when you need it.
 | `due`, `awaits_reply`, `withdrawn` | Check-ins and reminders (below) |
 | `forget(phones)` | Staff removed the family. Only for a chatbot that keeps records **outside** the platform's database; the example uses `on_forget` instead |
 | `begin`, `after_language`, `code_accepted`, `codes_accepted`, `wrong_code`, `subject_label`, `case_now` | Taking part in sign-up (`signup.py`) |
-| `case_page`, `case_model`, `case_reach`, `case_subject`, `staff_api` | Its own staff page. This also needs changes in `frontend/src/bots/` and `web.py` |
+| `staff_part`, `staff_act` | Its own parts of the staff pages (below) |
+| `case_page`, `case_model`, `case_reach`, `case_subject`, `staff_api` | Its own whole case page, and routes that check who is asking themselves. For a chatbot that keeps its cases its own way; use parts instead |
+
+### Its own parts of the staff pages
+
+A graph, a table or a form that only this chatbot needs is a **part**: a tab on its cases, or a page in the account menu. Two steps, both in the chatbot's own folders. No shared file changes.
+
+**1. Declare it, and answer for it,** in the chatbot's module:
+
+```python
+DESCRIPTION = Description(..., parts=(Part("visits", "Visits", acts="act_on_cases"),))
+
+
+def staff_part(self, part: str, ref: str | None) -> dict:
+    return {"visits": self.store.visits(ref)}  # plain data: words, numbers, lists
+
+
+def staff_act(self, part: str, ref: str | None, sent: dict, by: dict) -> dict:
+    if not sent.get("note"):
+        raise Refused("Write a note first.")  # shown to the staff member as it is
+    self.store.add_note(ref, sent["note"], by["name"])
+    return self.staff_part(part, ref)
+```
+
+**2. Draw it,** in `frontend/src/bots/<programme>/index.ts`. The folder has the programme's name and is found by it:
+
+```tsx
+import type { BotPages, PartProps } from '@/features/parts/pages';
+
+function Visits({ data }: PartProps<{ visits: string[] }>) {
+  return <ul>{data.visits.map((v) => <li key={v}>{v}</li>)}</ul>;
+}
+
+const pages: BotPages = { parts: { visits: Visits } };
+export default pages;
+```
+
+- **The platform checks who is asking** before either method is called: signed in, working in this programme, and allowed `needs` (to see it) or `acts` (to do something on it). It writes the Audit Log. `ref` is always one of your own cases, or `None` for a page in the menu.
+- **`where="menu"`** makes it a page in the account menu, under the chatbot's name.
+- **It fails alone.** An error, a slow answer or a crash while drawing shows a message in its place; the case and the other chatbots carry on. Code that does not compile still stops the build, so run `npm run check` before a pull request.
+- **Something two chatbots need** belongs in the platform, filled by each: raise it before writing a second copy.
 
 ### Check-ins and reminders
 

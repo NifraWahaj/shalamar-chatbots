@@ -170,8 +170,9 @@ After changing an endpoint: `uv run python tools/export_openapi.py`, then
   availability, alerts, system, help, auth); each has `api.ts` (queries) and components. Built
   into `frontend/dist`, served by `web.py`.
 - Each chatbot's own panes and pages: `frontend/src/bots/<programme>/` (the paediatric chatbot's
-  case page and its children on a number), listed by programme in `bots/cases.ts` (its case page)
-  and `bots/registry.ts` (its part of a number's page in the Patient Registry). Nothing in `features/` imports a chatbot's folder; a programme
+  case page and its children on a number), each folder named after its programme, its `index.ts`
+  saying what it adds (`BotPages`, `features/parts/pages.ts`). The folders are found, not listed (`features/parts/own.tsx`), and each one's code
+  loads and fails on its own. Nothing in `features/` imports a chatbot's folder; a programme
   with none of its own gets the shared view, drawn from what it declares.
 - `npm run build`, `npm test`, `npx tsc -b`, `npx eslint .`.
 

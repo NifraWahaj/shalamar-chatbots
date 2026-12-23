@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useLogout } from '@/features/auth/api';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { partHref, useBotParts } from '@/features/parts/api';
 import type { Summary } from '@/features/system/summary';
 import { initials } from '@/lib/format';
 import { roleColour } from '@/lib/role-colours';
@@ -52,6 +53,8 @@ export function AccountMenu({
   const me = useCurrentUser();
   const logout = useLogout();
   const here = useLocation().pathname;
+  const parts = useBotParts().data?.filter((p) => p.where === 'menu') ?? [];
+  const chatbots = [...new Map(parts.map((p) => [p.programme, p.programme_name]))];
 
   const item = (l: NavLink) => {
     const Icon = ICON[l.href];
@@ -125,6 +128,16 @@ export function AccountMenu({
             {MORE_LINKS.filter((l) => me.capabilities[l.needs]).map(item)}
           </DropdownMenuGroup>
         )}
+
+        {/* Pages of a chatbot's own, under its name. */}
+        {chatbots.map(([programme, name]) => (
+          <DropdownMenuGroup key={programme}>
+            <div className={sectionClass}>{name}</div>
+            {parts
+              .filter((p) => p.programme === programme)
+              .map((p) => item({ href: partHref(p), label: p.title }))}
+          </DropdownMenuGroup>
+        ))}
 
         <DropdownMenuSeparator />
         <DropdownMenuGroup>

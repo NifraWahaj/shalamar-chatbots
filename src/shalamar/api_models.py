@@ -643,6 +643,17 @@ class SharedCase(Model):
     stopped: bool
 
 
+class BotPart(Model):
+    """A chatbot's own part of the staff pages (src/shalamar/plug.py, Part), for an account that may see it."""
+
+    programme: Programme
+    programme_name: str
+    id: str
+    title: str
+    where: Literal["case", "menu"]
+    can_act: bool = Field(description="This account may also do something on it.")
+
+
 class StopIn(Input):
     message: str | None = Field(default=None, max_length=50, description="An agreed message to send, or none.")
 

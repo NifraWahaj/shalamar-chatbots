@@ -5,6 +5,7 @@ import { useLocation } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { StatusDot } from '@/components/StatusDot';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { partHref, useBotParts } from '@/features/parts/api';
 import { useSystemStatus } from '@/features/system/api';
 import { summarise } from '@/features/system/summary';
 import { cn } from '@/lib/utils';
@@ -38,7 +39,9 @@ export function TopBar() {
   const [statusOpen, setStatusOpen] = useState(false);
   const summary = status.data && summarise(status.data);
   // On a page from the account menu, show where you are in the bar too.
-  const menuPage = ADMIN_LINKS.find((l) => l.href === here);
+  const parts = useBotParts().data ?? [];
+  const own = parts.filter((p) => p.where === 'menu').map((p) => ({ href: partHref(p), label: p.title }));
+  const menuPage = [...ADMIN_LINKS, ...own].find((l) => l.href === here);
 
   return (
     <header className="bg-primary relative z-40 flex h-14 items-center gap-4 px-5 text-white max-[400px]:gap-2 max-[400px]:px-2">
