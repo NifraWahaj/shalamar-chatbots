@@ -12,6 +12,10 @@ from shalamar.store.base import (
     _written,
 )
 
+# A chatbot's case by its own id for it: two chatbots may use the same id. Messages kept before
+# they named their chatbot ("") count for any; no programme given, every chatbot's.
+_OF_CASE = "case_ref=:ref AND (:programme IS NULL OR programme IN (:programme, ''))"
+
 
 class Messages(Connection):
     def log_message(
@@ -47,11 +51,12 @@ class Messages(Connection):
     def attach_messages(self, channel: str, sender_id: str, case_ref: str, programme: str) -> None:
         """Messages exchanged before an assessment existed (what is wrong,
         the name, the age) belong to it once it starts: this chatbot's and
-        the platform's own, never another chatbot's."""
+        the platform's own (its menu), which become this chatbot's; never
+        another chatbot's."""
         self.db.execute(
-            """UPDATE message SET case_ref=? WHERE channel=? AND sender_id=?
+            """UPDATE message SET case_ref=?, programme=? WHERE channel=? AND sender_id=?
                  AND case_ref IS NULL AND programme IN (?, '')""",
-            (case_ref, channel, sender_id, programme),
+            (case_ref, programme, channel, sender_id, programme),
         )
         self.db.commit()
 
@@ -78,12 +83,15 @@ class Messages(Connection):
         self.db.execute("DELETE FROM hold WHERE household_id=?", (household_id,))
         self.db.commit()
 
-    def first_contact(self, case_ref: str, *, from_family: bool = False) -> tuple[str, str] | None:
+    def first_contact(
+        self, case_ref: str, programme: str | None = None, *, from_family: bool = False
+    ) -> tuple[str, str] | None:
         """The channel and number a case's first message was on (`from_family`: the first the
         family wrote)."""
         r = self.db.execute(
-            "SELECT channel, sender_id FROM message WHERE case_ref=? AND (? = 0 OR direction='in') ORDER BY id LIMIT 1",
-            (case_ref, int(from_family)),
+            f"""SELECT channel, sender_id FROM message WHERE {_OF_CASE}
+                AND (:family = 0 OR direction='in') ORDER BY id LIMIT 1""",
+            {"ref": case_ref, "programme": programme, "family": int(from_family)},
         ).fetchone()
         return (r["channel"], r["sender_id"]) if r else None
 
@@ -103,16 +111,18 @@ class Messages(Connection):
         ).fetchone()
         return {"kind": r["kind"], "text": r["text"], "data": json.loads(r["data"] or "{}")} if r else None
 
-    def last_message_at(self, case_ref: str) -> str | None:
+    def last_message_at(self, case_ref: str, programme: str | None = None) -> str | None:
         """When a case's latest message was."""
-        return self.db.execute("SELECT MAX(at) FROM message WHERE case_ref=?", (case_ref,)).fetchone()[0]
+        return self.db.execute(
+            f"SELECT MAX(at) FROM message WHERE {_OF_CASE}", {"ref": case_ref, "programme": programme}
+        ).fetchone()[0]
 
-    def written_since_hold(self, household_id: str, case_ref: str) -> int:
+    def written_since_hold(self, household_id: str, case_ref: str, programme: str | None = None) -> int:
         """How many messages the family wrote on this case since staff stopped the chatbot for them."""
         return self.db.execute(
-            """SELECT COUNT(*) FROM message m, hold h WHERE h.household_id=? AND m.case_ref=?
+            f"""SELECT COUNT(*) FROM message m, hold h WHERE h.household_id=:home AND {_OF_CASE}
                 AND m.direction='in' AND m.id > h.after_id""",
-            (household_id, case_ref),
+            {"home": household_id, "ref": case_ref, "programme": programme},
         ).fetchone()[0]
 
     def held(self, household_id: str) -> dict | None:
@@ -203,8 +213,10 @@ class Messages(Connection):
         )
         self.db.commit()
 
-    def messages(self, case_ref: str) -> list[dict]:
-        rows = self.db.execute("SELECT * FROM message WHERE case_ref=? ORDER BY id", (case_ref,)).fetchall()
+    def messages(self, case_ref: str, programme: str | None = None) -> list[dict]:
+        rows = self.db.execute(
+            f"SELECT * FROM message WHERE {_OF_CASE} ORDER BY id", {"ref": case_ref, "programme": programme}
+        ).fetchall()
         return [
             {
                 "direction": r["direction"],

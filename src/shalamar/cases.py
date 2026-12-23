@@ -281,7 +281,7 @@ def _row(store: Any, described: plug.Description, r: dict, number: str, logged: 
     ref = str(r["ref"])
     # Where the family is: the number the case's first message came from, else the one the chatbot
     # gives, else the one their household was made for.
-    first = store.first_contact(ref)
+    first = store.first_contact(ref, described.programme)
     home = str(r.get("household") or "")
     if first:
         channel, phone = first
@@ -311,14 +311,14 @@ def _row(store: Any, described: plug.Description, r: dict, number: str, logged: 
         "differs_today": _colour(r.get("differs_today")),
         "not_covered": bool(r.get("not_covered")),
         "started_at": str(r.get("started_at") or ""),
-        "last_at": store.last_message_at(ref)
+        "last_at": store.last_message_at(ref, described.programme)
         or r.get("last_at")
         or r.get("completed_at")
         or str(r.get("started_at") or ""),
         "completed_at": r.get("completed_at") or None,
         "stopped_at": held["at"] if held else None,
         "withdrawn_at": store.withdrawn_at(phone, described.programme) if phone else None,
-        "since_stop": store.written_since_hold(home, ref) if held else 0,
+        "since_stop": store.written_since_hold(home, ref, described.programme) if held else 0,
         "assignment": _assignee(store, ref if logged else number),
         "doctor": {"by": doctor["by"], "until": doctor["until"]} if doctor else None,
     }
