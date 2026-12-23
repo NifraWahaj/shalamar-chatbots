@@ -261,10 +261,10 @@ def test_auth(check, staff_conv, live_server):
 
     check(
         "the guideline booklet needs a signed-in staff member",
-        anon.call("GET", "/guideline/imnci-2019.pdf")[0],
+        anon.call("GET", "/sources/paediatrics/imnci-2019")[0],
         302,
     )
     reader = Client(base)
     login(reader, "sam")
-    st, _, hd = reader.call("GET", "/guideline/imnci-2019.pdf")
+    st, _, hd = reader.call("GET", "/sources/paediatrics/imnci-2019")
     check("a signed-in viewer can open it", (st, hd.get("Content-Type")), (200, "application/pdf"))

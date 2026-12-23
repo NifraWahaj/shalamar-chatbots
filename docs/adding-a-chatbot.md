@@ -662,13 +662,36 @@ def make(data_dir: Path, platform: PlatformStore) -> AppointmentsBot:
 ### Cases and alerts
 
 - **`cases()`** gives every case. Only the keys listed at the top of `cases.py` are accepted. A case with any other key is listed as "Details withheld", and staff get one alert a day.
-- **`case(ref)`** gives one case for its page, with `sections` and `conversation`.
+- **`case(ref)`** gives one case for its page: `sections`, and, where you have them, `reasons` and `rules_version` (below). The page shows the conversation from the platform's own log, with the pictures and buttons the family saw. The `conversation` you give is used only when the log has none.
 - **`case_of(patient)`** puts messages and alerts under the right case. Always write it.
 - **`ref`** must be unique across all chatbots: letters, digits, `_`, `-`, at most 64. Start it with the programme.
 - **`alerts(patient)`** is asked after every answer. The same case and title are raised once.
 - The platform gives a case its number (A-0001) only when the list is opened or an alert names it. The example asks for it at the start (`cases.number_of`), so numbers follow the order cases began.
 - Staff see only the programmes they work in. Give them yours on Staff Accounts.
 - Opening, taking, reviewing, stopping and withdrawing a case need no code from you.
+
+### Where a result and a question come from
+
+Staff must be able to see why, and in which document it is written. Declare the documents once:
+
+```python
+DESCRIPTION = Description(
+    ...,
+    sources=(Source("protocol", "Clinic protocol (2026)", HERE / "protocol.pdf"),),
+    questions={
+        "days": Question(
+            "How many days have you had it?",
+            records="how long it has lasted",
+            rules=(Rule("Needs a visit today", outcome="yellow", source="protocol", page=4),),
+        )
+    },
+)
+```
+
+- **A question:** name it on the item that asks it, `Item("text", "How many days...", question="days")`. Staff get a "?" beside it. The family sees nothing.
+- **A result:** `case(ref)` gives `reasons`, a list of `{"title", "text", "urgency", "source", "page"}`. Add `"where"` to say the place in words ("Table 3, page 12").
+- **The rules version:** `case(ref)` gives `rules_version`, the version the case was **answered** with. Keep it with the case; never work it out again later.
+- A source's file is a PDF in your folder, or `None` if you may not share it. Only signed-in staff of your programme can open it.
 
 ### Optional methods
 
@@ -708,20 +731,34 @@ def staff_act(self, part: str, ref: str | None, sent: dict, by: dict) -> dict:
     return self.staff_part(part, ref)
 ```
 
-**2. Draw it,** in `frontend/src/bots/<programme>/index.ts`. The folder has the programme's name and is found by it:
+**2. Draw it,** in `frontend/src/bots/<programme>/`. The folder has the programme's name and is found by it. Each component goes in its own file, `Visits.tsx`:
 
 ```tsx
-import type { BotPages, PartProps } from '@/features/parts/pages';
+import type { PartProps } from '@/features/parts/pages';
 
-function Visits({ data }: PartProps<{ visits: string[] }>) {
-  return <ul>{data.visits.map((v) => <li key={v}>{v}</li>)}</ul>;
+export function Visits({ data }: PartProps<{ visits: string[] }>) {
+  return (
+    <ul>
+      {data.visits.map((v) => (
+        <li key={v}>{v}</li>
+      ))}
+    </ul>
+  );
 }
+```
+
+`index.ts` says which part each one draws:
+
+```ts
+import type { BotPages } from '@/features/parts/pages';
+
+import { Visits } from './Visits';
 
 const pages: BotPages = { parts: { visits: Visits } };
 export default pages;
 ```
 
-`help` in the same file adds the chatbot's own lessons to the Help page.
+`help` in `index.ts` adds the chatbot's own lessons to the Help page.
 
 - **The platform checks who is asking** before either method is called: signed in, working in this programme, and allowed `needs` (to see it) or `acts` (to do something on it). It writes the Audit Log. `ref` is always one of your own cases, or `None` for a page in the menu.
 - **`where="menu"`** makes it a page in the account menu, under the chatbot's name.

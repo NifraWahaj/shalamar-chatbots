@@ -654,6 +654,47 @@ class ChatMessage(Model):
     data: ChatData | None = None
 
 
+class HelpRule(Model):
+    name: str
+    colour: Colour | None
+    outcome: str = Field(description="Its colour in the words its chatbot declared.")
+    source: str = Field(description="Where it is written, in words.")
+    page: int | None
+    link: str | None = Field(description="The document, opened at that page.")
+
+
+class DocumentPage(Model):
+    page: int
+    link: str
+
+
+class HelpDocument(Model):
+    name: str
+    pages: list[DocumentPage]
+
+
+class QuestionHelp(Model):
+    """Where a question comes from (src/shalamar/sources.py): the rules that use it, and the pages
+    they are on."""
+
+    question: str
+    records: str = ""
+    who: str = ""
+    rules: list[HelpRule]
+    documents: list[HelpDocument]
+
+
+class CaseReason(Model):
+    """One reason for a case's outcome, and where the rule is written."""
+
+    title: str
+    text: str
+    colour: Colour | None
+    source: str
+    page: int | None
+    link: str | None
+
+
 class SharedCase(Model):
     """Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
     and why, and the conversation. Opening it is recorded in the Audit Log."""
@@ -669,7 +710,10 @@ class SharedCase(Model):
     started_at: str
     last_at: str
     sections: list[CaseSection]
+    rules_version: str = Field(description="The rules it was answered with, as its chatbot names them.")
+    reasons: list[CaseReason] = Field(description="Why it came to its outcome.")
     conversation: list[ChatMessage]
+    questions: dict[str, QuestionHelp] = Field(description="Where each question in the conversation comes from.")
     staff_messages: list[StaffMessage]
     can_stop: bool
     stopped: bool

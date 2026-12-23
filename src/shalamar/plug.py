@@ -37,6 +37,7 @@ PATIENT_ARG = "923000000000"  # only to try each method's arguments
 OUTCOME_COLOURS = ("red", "yellow", "green")
 _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 _PREFIX = re.compile(r"^[A-Z]{1,3}$")
+_SOURCE_ID = re.compile(r"^[a-z][a-z0-9_-]{0,39}$")
 
 
 # The hooks of a chatbot that keeps the people registered for it itself (src/shalamar/registering.py).
@@ -87,6 +88,37 @@ class Part:
     where: str = "case"
     needs: str = "view_cases"  # what an account must be allowed to do to see it (permissions.PERMISSIONS)
     acts: str = ""  # ...and to do something on it; "": nothing can be done on it, only read
+
+
+@dataclass(frozen=True)
+class Source:
+    """A document a chatbot's rules come from: a guideline, a hospital's own protocol. Staff open its
+    file, if it has one, at the page a rule names (src/shalamar/sources.py)."""
+
+    id: str  # lower-case letters, digits, _ and - ("imnci-2019")
+    name: str  # as staff read it ("Pakistan IMNCI chart booklet (2019)")
+    file: Path | None = None  # a PDF, in the chatbot's own folder
+
+
+@dataclass(frozen=True)
+class Rule:
+    """One rule that uses a question's answer, and where it is written."""
+
+    name: str
+    outcome: str = ""  # one of OUTCOME_COLOURS, or "" for a rule that decides none
+    source: str = ""  # the id of one of its sources
+    page: int | None = None  # the page of the source's file
+    where: str = ""  # the place in words ("Table 3, page 12"); "": the source's name
+
+
+@dataclass(frozen=True)
+class Question:
+    """Where one of a chatbot's questions comes from: what staff read behind the "?" beside it."""
+
+    text: str
+    records: str = ""  # what its answer records, in a few words
+    who: str = ""  # who can answer it, or how
+    rules: tuple[Rule, ...] = ()
 
 
 class Refused(Exception):
@@ -140,6 +172,10 @@ class Description:
     registers: Registers | None = None
     # Its own parts of the staff pages, drawn from its own folder (`Part`).
     parts: tuple[Part, ...] = ()
+    # Where its rules are written, and where each question comes from, by the id an item carries when
+    # it asks it (items.Item, `question`): the "?" beside a question on its case page.
+    sources: tuple[Source, ...] = ()
+    questions: Mapping[str, Question] = dataclass_field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -244,7 +280,33 @@ def description_problem(d: object) -> str | None:
             return f"attention_reasons: {key!r} must be lower-case letters, digits and _"
         if not 1 <= len(str(words)) <= REASON_MAX or not _PLAIN.match(str(words)):
             return f"attention_reasons: {key!r} must be 1 to {REASON_MAX} characters of plain words, no digits"
-    return parts_problem(d.parts) or registers_problem(d.registers)
+    return parts_problem(d.parts) or sources_problem(d) or registers_problem(d.registers)
+
+
+def sources_problem(d: Description) -> str | None:
+    """Why a chatbot's sources, or its questions' rules, cannot be used, or None."""
+    ids = set()
+    for s in d.sources:
+        if not isinstance(s, Source) or not _SOURCE_ID.match(s.id):
+            return f"sources: {getattr(s, 'id', s)!r} must be a plug.Source, its id lower-case letters, digits, _ and -"
+        if s.id in ids:
+            return f"sources: {s.id!r} is there twice"
+        ids.add(s.id)
+        if not s.name.strip():
+            return f"sources: {s.id!r} has no name"
+        if s.file is not None and (s.file.suffix.lower() != ".pdf" or not s.file.is_file()):
+            return f"sources: {s.id!r} needs a PDF that is there, not {s.file}"
+    for key, q in dict(d.questions).items():
+        if not isinstance(q, Question) or not q.text.strip():
+            return f"questions: {key!r} must be a plug.Question with its text"
+        for r in q.rules:
+            if not isinstance(r, Rule) or not r.name.strip():
+                return f"questions: each rule of {key!r} must be a plug.Rule with a name"
+            if r.outcome not in ("", *OUTCOME_COLOURS):
+                return f"questions: {r.outcome!r}, in {key!r}, is not one of {', '.join(OUTCOME_COLOURS)}"
+            if r.source not in ("", *ids):
+                return f"questions: {r.source!r}, in {key!r}, is not one of its sources"
+    return None
 
 
 def parts_problem(parts: Iterable[Part]) -> str | None:

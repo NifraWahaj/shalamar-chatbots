@@ -271,24 +271,6 @@ class Flowchart(Model):
     edges: list[FlowEdge]
 
 
-class HelpRule(Model):
-    name: str
-    area: str = ""
-    colour: str | None
-    source: str
-    page: int | None
-
-
-class GuidelineHelp(Model):
-    """Where a question comes from: the rules that use it, and the booklet's pages."""
-
-    question: str
-    records: str = ""
-    who: str = ""
-    rules: list[HelpRule]
-    pages: list[int]
-
-
 class DoctorFindings(Model):
     colour: Literal["pink", "yellow", "green"] | None = Field(description="The doctor's own triage.")
     findings: str

@@ -1,6 +1,6 @@
 """
 The staff pages' server: the React app (frontend/, built into frontend/dist), the typed staff
-API it talks to (src/shalamar/api_v2.py), the pictures and the IMNCI booklet.
+API it talks to (src/shalamar/api_v2.py), the pictures and the chatbots' sources.
 
     uv run python -m shalamar.web     ->  http://127.0.0.1:8000
 
@@ -37,6 +37,7 @@ from shalamar import (
     plug,
     programmes,
     settings,
+    sources,
 )
 from shalamar.media import find as find_media
 from shalamar.store import PlatformStore
@@ -99,7 +100,7 @@ NOT_BUILT = (
 )
 
 
-# The pages, the pictures and the booklet. They find the conversation and the build in the app
+# The pages, the pictures and the sources. They find the conversation and the build in the app
 # they belong to (create_app), so nothing here is made when the module is imported.
 router = APIRouter()
 
@@ -187,6 +188,23 @@ def media_file(name: str):
     if not kind or not path.is_file():
         return _send(404, b'{"error": "not found"}', "application/json")
     return _send(200, path.read_bytes(), kind)
+
+
+@router.get("/sources/{programme}/{source_id}")
+def source_file(programme: str, source_id: str, request: Request):
+    """A document a chatbot's rules come from (src/shalamar/sources.py), for staff who see its cases."""
+    user = _user(request)
+    if user is None:
+        return _send(302, b"", headers={"Location": "/login"})
+    source = sources.find(programme, source_id)
+    if (
+        source is None
+        or source.file is None
+        or programme not in programmes.of_staff(user)
+        or not accounts.allowed(user, "view_cases")
+    ):
+        return error_pages.respond(request, "staff", 404)
+    return _send(200, source.file.read_bytes(), "application/pdf")
 
 
 def _part_needs(route: str) -> str | None:

@@ -22,7 +22,7 @@ describe('isSpaPath', () => {
     expect(isSpaPath('/pages/sample/clinic')).toBe(true);
   });
   it('leaves the server its own files', () => {
-    expect(isSpaPath('/guideline/imnci-2019.pdf#page=7')).toBe(false);
+    expect(isSpaPath('/sources/paediatrics/imnci-2019#page=7')).toBe(false);
     expect(isSpaPath('/media/chest.png')).toBe(false);
     expect(isSpaPath('/pages/sample')).toBe(false);
   });

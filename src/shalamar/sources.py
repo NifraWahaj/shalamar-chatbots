@@ -1,0 +1,60 @@
+"""Where a chatbot's rules and questions come from, for its staff: the documents it declares
+(Description.sources), opened at a page, and what each question is for (Description.questions).
+Every word is the chatbot's own; the platform only lays them out and checks who opens a file."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from shalamar import programmes
+from shalamar.plug import Description, Question, Source
+
+COLOURS = {"red": "pink", "yellow": "yellow", "green": "green"}
+
+
+def find(programme: str, source: str) -> Source | None:
+    """A source a chatbot declares, by its id."""
+    return next(
+        (s for d in programmes.described() if d.programme == programme for s in d.sources if s.id == source), None
+    )
+
+
+def link(d: Description, source: str, page: int | None = None) -> str | None:
+    """Its file's address (src/shalamar/web.py), at that page; None if it has no file."""
+    if not any(s.id == source and s.file for s in d.sources):
+        return None
+    return f"/sources/{d.programme}/{source}" + (f"#page={page}" if page else "")
+
+
+def name(d: Description, source: str) -> str:
+    return next((s.name for s in d.sources if s.id == source), "")
+
+
+def about(d: Description, q: Question, labels: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """Where a question comes from, in the staff API's shape (api_models.QuestionHelp). `labels`: what
+    each outcome is called there, if not as on its case list."""
+    pages: dict[str, set[int]] = {}
+    for r in q.rules:
+        if r.page and link(d, r.source):
+            pages.setdefault(r.source, set()).add(r.page)
+    return {
+        "question": q.text,
+        "records": q.records,
+        "who": q.who,
+        "rules": [
+            {
+                "name": r.name,
+                "colour": COLOURS.get(r.outcome),
+                "outcome": dict(d.outcome_labels if labels is None else labels).get(r.outcome, ""),
+                "source": r.where or name(d, r.source),
+                "page": r.page,
+                "link": link(d, r.source, r.page) if r.page else None,
+            }
+            for r in q.rules
+        ],
+        "documents": [
+            {"name": name(d, s), "pages": [{"page": p, "link": link(d, s, p)} for p in sorted(found)]}
+            for s, found in pages.items()
+        ],
+    }

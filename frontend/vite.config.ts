@@ -5,9 +5,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 // The FastAPI server (src/shalamar/web.py). In development Vite serves the React pages and passes
-// the API, the pictures and the guideline booklet through to it, so one address works.
+// the API, the pictures and the chatbots' sources through to it, so one address works.
 const backend = process.env.BACKEND_URL ?? 'http://127.0.0.1:8000';
-const passThrough = ['/api', '/media', '/guideline'];
+const passThrough = ['/api', '/media', '/sources'];
 
 export default defineConfig(({ command, mode }) => ({
   // Built files are served by FastAPI under /ui/ (src/shalamar/web.py); the pages keep their own paths.

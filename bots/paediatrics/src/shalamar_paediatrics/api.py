@@ -10,13 +10,12 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.responses import Response as RawResponse
 
-from shalamar import accounts, auth, programmes, registering
-from shalamar.api_models import Ok, PhoneIn
+from shalamar import auth, programmes, registering, sources
+from shalamar.api_models import Ok, PhoneIn, QuestionHelp
 from shalamar.api_v2 import (
-    COOKIE,
     DUPLICATE,
     NO_CASE,
     REFUSED,
@@ -32,11 +31,11 @@ from shalamar.api_v2 import (
     _done,
     staff_router,
 )
+from shalamar.plug import Question, Rule
 from shalamar_paediatrics import admin, integration_api, medicine, movecase, registration, study, study_export
 from shalamar_paediatrics import models as pm
-from shalamar_paediatrics.description import PROGRAMME
+from shalamar_paediatrics.description import BOOKLET, DESCRIPTION, PROGRAMME
 from shalamar_paediatrics.engine import Engine as RulesEngine
-from shalamar_paediatrics.paths import KNOWLEDGE
 from shalamar_paediatrics.store import PaediatricStore
 
 router = staff_router()
@@ -192,10 +191,32 @@ def flowchart(user: CaseReader, engine: Engine):
     return admin.graph(engine)
 
 
-@router.get("/guideline-help", response_model=dict[str, pm.GuidelineHelp], tags=["cases"], responses=SIGNED_IN)
+@router.get("/guideline-help", response_model=dict[str, QuestionHelp], tags=["cases"], responses=SIGNED_IN)
 def guideline_help(user: CaseReader, engine: Engine):
     """For each question, where it comes from in the IMNCI booklet (the "?" beside it)."""
-    return admin.guideline_help(engine)
+    outcome = {"pink": "red", "yellow": "yellow", "green": "green"}
+    return {
+        sign: sources.about(
+            DESCRIPTION,
+            Question(
+                text=h["question"],
+                records=h["records"],
+                who=h["who"],
+                rules=tuple(
+                    Rule(
+                        r["name"],
+                        outcome=outcome.get(r["colour"] or "", ""),
+                        source=BOOKLET.id,
+                        page=r["page"],
+                        where=r["source"],
+                    )
+                    for r in h["rules"]
+                ),
+            ),
+            labels={"red": "Emergency", "yellow": "Seen today", "green": "Home care"},
+        )
+        for sign, h in admin.guideline_help(engine).items()
+    }
 
 
 @router.post(
@@ -302,29 +323,8 @@ def study_export_csv(user: AuditExporter, store: Store, engine: Engine):
     )
 
 
-# ---- the IMNCI booklet -------------------------------------------------------------------------
-
-# The Pakistan IMNCI chart booklet (2019), opened at a page from the "?" help.
-BOOKLET = KNOWLEDGE / "guideline" / "pak_imnci_chartbook_2019.pdf"
-pages = APIRouter()
-
-
-@pages.get("/guideline/imnci-2019.pdf")
-def booklet(request: Request):
-    """Staff only: the booklet the rules come from."""
-    if accounts.current(request.app.state.store, request.cookies.get(COOKIE)) is None:
-        return RawResponse(
-            b"",
-            status_code=302,
-            media_type="text/html; charset=utf-8",
-            headers={"Location": "/login", "Cache-Control": "no-store"},
-        )
-    return RawResponse(BOOKLET.read_bytes(), media_type="application/pdf", headers={"Cache-Control": "no-store"})
-
-
 def install(app: FastAPI) -> None:
-    """Its routes on the staff pages' server, the IMNCI booklet, and Shalamar's codes API
+    """Its routes on the staff pages' server, and Shalamar's codes API
     (bots/paediatrics/src/shalamar_paediatrics/integration_api.py)."""
     app.include_router(router)
-    app.include_router(pages)
     integration_api.install(app)

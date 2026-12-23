@@ -120,6 +120,7 @@ The platform (`src/shalamar/`):
 | `emergencies.py` | The emergency words every chatbot shares, a list for each language |
 | `replies.py`, `reply_items.py`, `items.py`, `typed.py` | What a chatbot says (`Reply`, plug items) and how it is sent within WhatsApp's limits; reading what families type |
 | `languages.py`, `urdu.py`, `voice.py`, `media.py` | Urdu, voice notes and pictures, the platform's and each chatbot's own |
+| `sources.py` | Where a chatbot's rules and questions come from: its documents, opened at a page by its own staff |
 | `cases.py`, `staff_actions.py`, `assign.py` | Every programme's cases on the staff pages, through each chatbot's hooks; the shared actions (stop, message, resume, doctor chat, pause for everyone, alerts, taking a case) |
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`); each chatbot adds its own routes (`staff_api`) |
 | `auth.py`, `accounts.py`, `permissions.py`, `roles.py`, `access_admin.py` | Staff sign-in, accounts, permissions |

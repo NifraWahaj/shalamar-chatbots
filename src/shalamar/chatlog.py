@@ -95,7 +95,7 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
 
 def _data(sent: Any) -> dict:
     """What is kept with one thing sent, for staff to see it as the family did: a Reply's data; an
-    item's choices, its picture or clip, and its map pin."""
+    item's choices, its picture or clip, its map pin, and which question it asks."""
     if hasattr(sent, "data"):
         return sent.data
     kept: dict = {}
@@ -105,4 +105,6 @@ def _data(sent: Any) -> dict:
         kept["image"] = media.name_of(file)
     if place := getattr(sent, "place", None):
         kept["place"] = str(dict(place).get("name") or "")
+    if question := getattr(sent, "question", ""):
+        kept["question"] = str(question)
     return kept

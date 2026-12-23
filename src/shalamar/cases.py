@@ -45,7 +45,7 @@ import re
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
-from shalamar import plug, programmes, staff_actions
+from shalamar import plug, programmes, sources, staff_actions
 
 log = logging.getLogger(__name__)
 CASE_NUMBER = re.compile(r"^([A-Z]{1,3})-(\d{4,})$")
@@ -355,6 +355,7 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         if isinstance(s, dict)
     ]
     chat = _kept_conversation(store, case) or [_as_message(m) for m in (row.get("conversation") or []) if _said(m)]
+    asked = {m["question"] for m in chat if m["question"]}
     phone = str(row.get("phone") or "")
     return {
         "id": case.number,
@@ -368,10 +369,27 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         "started_at": str(row.get("started_at") or ""),
         "last_at": str(row.get("last_at") or ""),
         "sections": sections,
+        "rules_version": str(row.get("rules_version") or ""),
+        "reasons": [_reason(described, r) for r in (row.get("reasons") or []) if isinstance(r, dict)],
         "conversation": chat,
+        "questions": {k: sources.about(described, q) for k, q in dict(described.questions).items() if k in asked},
         "staff_messages": [dict(m) for m in described.staff_messages],
         "can_stop": bool(described.stopped_line),
         "stopped": bool(store.held(store.family_of("whatsapp", phone))) if phone else False,
+    }
+
+
+def _reason(described: plug.Description, r: dict) -> dict:
+    """One of a chatbot's reasons for an outcome, with its source's name and a link to its page."""
+    source = str(r.get("source") or "")
+    page = r["page"] if isinstance(r.get("page"), int) else None
+    return {
+        "title": str(r.get("title") or ""),
+        "text": str(r.get("text") or ""),
+        "colour": _colour(r.get("urgency")),
+        "source": str(r.get("where") or "") or sources.name(described, source),
+        "page": page,
+        "link": sources.link(described, source, page),
     }
 
 

@@ -1920,6 +1920,24 @@ export interface components {
              */
             who: string;
         };
+        /**
+         * CaseReason
+         * @description One reason for a case's outcome, and where the rule is written.
+         */
+        CaseReason: {
+            /** Colour */
+            colour: ("pink" | "yellow" | "green") | null;
+            /** Link */
+            link: string | null;
+            /** Page */
+            page: number | null;
+            /** Source */
+            source: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** CaseSection */
         CaseSection: {
             /** Heading */
@@ -2336,6 +2354,13 @@ export interface components {
             /** Until */
             until: string;
         };
+        /** DocumentPage */
+        DocumentPage: {
+            /** Link */
+            link: string;
+            /** Page */
+            page: number;
+        };
         /**
          * DuplicateError
          * @description A child who may already be registered. Send the request again with
@@ -2535,28 +2560,6 @@ export interface components {
             /** Numbers */
             numbers: components["schemas"]["FoundNumber"][];
         };
-        /**
-         * GuidelineHelp
-         * @description Where a question comes from: the rules that use it, and the booklet's pages.
-         */
-        GuidelineHelp: {
-            /** Pages */
-            pages: number[];
-            /** Question */
-            question: string;
-            /**
-             * Records
-             * @default
-             */
-            records: string;
-            /** Rules */
-            rules: components["schemas"]["HelpRule"][];
-            /**
-             * Who
-             * @default
-             */
-            who: string;
-        };
         /** Headline */
         Headline: {
             /** Colour */
@@ -2589,20 +2592,35 @@ export interface components {
              */
             state: "ok" | "warn" | "fail";
         };
-        /** HelpRule */
-        HelpRule: {
-            /**
-             * Area
-             * @default
-             */
-            area: string;
-            /** Colour */
-            colour: string | null;
+        /** HelpDocument */
+        HelpDocument: {
             /** Name */
             name: string;
+            /** Pages */
+            pages: components["schemas"]["DocumentPage"][];
+        };
+        /** HelpRule */
+        HelpRule: {
+            /** Colour */
+            colour: ("pink" | "yellow" | "green") | null;
+            /**
+             * Link
+             * @description The document, opened at that page.
+             */
+            link: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Outcome
+             * @description Its colour in the words its chatbot declared.
+             */
+            outcome: string;
             /** Page */
             page: number | null;
-            /** Source */
+            /**
+             * Source
+             * @description Where it is written, in words.
+             */
             source: string;
         };
         /** IssuedCode */
@@ -3091,6 +3109,29 @@ export interface components {
              */
             name: string;
         };
+        /**
+         * QuestionHelp
+         * @description Where a question comes from (src/shalamar/sources.py): the rules that use it, and the pages
+         *     they are on.
+         */
+        QuestionHelp: {
+            /** Documents */
+            documents: components["schemas"]["HelpDocument"][];
+            /** Question */
+            question: string;
+            /**
+             * Records
+             * @default
+             */
+            records: string;
+            /** Rules */
+            rules: components["schemas"]["HelpRule"][];
+            /**
+             * Who
+             * @default
+             */
+            who: string;
+        };
         /** Reason */
         Reason: {
             /** Certain */
@@ -3427,6 +3468,23 @@ export interface components {
             programme: string;
             /** Programme Name */
             programme_name: string;
+            /**
+             * Questions
+             * @description Where each question in the conversation comes from.
+             */
+            questions: {
+                [key: string]: components["schemas"]["QuestionHelp"];
+            };
+            /**
+             * Reasons
+             * @description Why it came to its outcome.
+             */
+            reasons: components["schemas"]["CaseReason"][];
+            /**
+             * Rules Version
+             * @description The rules it was answered with, as its chatbot names them.
+             */
+            rules_version: string;
             /** Sections */
             sections: components["schemas"]["CaseSection"][];
             /** Staff Messages */
@@ -6231,7 +6289,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: components["schemas"]["GuidelineHelp"];
+                        [key: string]: components["schemas"]["QuestionHelp"];
                     };
                 };
             };

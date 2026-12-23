@@ -1289,6 +1289,71 @@
         "title": "CasePatient",
         "type": "object"
       },
+      "CaseReason": {
+        "description": "One reason for a case's outcome, and where the rule is written.",
+        "properties": {
+          "colour": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pink",
+                  "yellow",
+                  "green"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "colour",
+          "source",
+          "page",
+          "link"
+        ],
+        "title": "CaseReason",
+        "type": "object"
+      },
       "CaseSection": {
         "properties": {
           "heading": {
@@ -2328,6 +2393,24 @@
         "title": "DoctorSent",
         "type": "object"
       },
+      "DocumentPage": {
+        "properties": {
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "link"
+        ],
+        "title": "DocumentPage",
+        "type": "object"
+      },
       "DuplicateError": {
         "description": "A child who may already be registered. Send the request again with\n`confirm_duplicate: true` to register them anyway.",
         "properties": {
@@ -2768,48 +2851,6 @@
         "title": "FoundNumbers",
         "type": "object"
       },
-      "GuidelineHelp": {
-        "description": "Where a question comes from: the rules that use it, and the booklet's pages.",
-        "properties": {
-          "pages": {
-            "items": {
-              "type": "integer"
-            },
-            "title": "Pages",
-            "type": "array"
-          },
-          "question": {
-            "title": "Question",
-            "type": "string"
-          },
-          "records": {
-            "default": "",
-            "title": "Records",
-            "type": "string"
-          },
-          "rules": {
-            "items": {
-              "$ref": "#/components/schemas/HelpRule"
-            },
-            "title": "Rules",
-            "type": "array"
-          },
-          "who": {
-            "default": "",
-            "title": "Who",
-            "type": "string"
-          }
-        },
-        "required": [
-          "question",
-          "records",
-          "who",
-          "rules",
-          "pages"
-        ],
-        "title": "GuidelineHelp",
-        "type": "object"
-      },
       "Headline": {
         "properties": {
           "colour": {
@@ -2892,16 +2933,37 @@
         "title": "HealthItem",
         "type": "object"
       },
-      "HelpRule": {
+      "HelpDocument": {
         "properties": {
-          "area": {
-            "default": "",
-            "title": "Area",
+          "name": {
+            "title": "Name",
             "type": "string"
           },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentPage"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "pages"
+        ],
+        "title": "HelpDocument",
+        "type": "object"
+      },
+      "HelpRule": {
+        "properties": {
           "colour": {
             "anyOf": [
               {
+                "enum": [
+                  "pink",
+                  "yellow",
+                  "green"
+                ],
                 "type": "string"
               },
               {
@@ -2910,8 +2972,25 @@
             ],
             "title": "Colour"
           },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The document, opened at that page.",
+            "title": "Link"
+          },
           "name": {
             "title": "Name",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "Its colour in the words its chatbot declared.",
+            "title": "Outcome",
             "type": "string"
           },
           "page": {
@@ -2926,16 +3005,18 @@
             "title": "Page"
           },
           "source": {
+            "description": "Where it is written, in words.",
             "title": "Source",
             "type": "string"
           }
         },
         "required": [
           "name",
-          "area",
           "colour",
+          "outcome",
           "source",
-          "page"
+          "page",
+          "link"
         ],
         "title": "HelpRule",
         "type": "object"
@@ -4091,6 +4172,48 @@
         "title": "ProgrammeInfo",
         "type": "object"
       },
+      "QuestionHelp": {
+        "description": "Where a question comes from (src/shalamar/sources.py): the rules that use it, and the pages\nthey are on.",
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/HelpDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "records": {
+            "default": "",
+            "title": "Records",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/HelpRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "who": {
+            "default": "",
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "records",
+          "who",
+          "rules",
+          "documents"
+        ],
+        "title": "QuestionHelp",
+        "type": "object"
+      },
       "Reason": {
         "properties": {
           "certain": {
@@ -4875,6 +4998,27 @@
             "title": "Programme Name",
             "type": "string"
           },
+          "questions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuestionHelp"
+            },
+            "description": "Where each question in the conversation comes from.",
+            "title": "Questions",
+            "type": "object"
+          },
+          "reasons": {
+            "description": "Why it came to its outcome.",
+            "items": {
+              "$ref": "#/components/schemas/CaseReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "rules_version": {
+            "description": "The rules it was answered with, as its chatbot names them.",
+            "title": "Rules Version",
+            "type": "string"
+          },
           "sections": {
             "items": {
               "$ref": "#/components/schemas/CaseSection"
@@ -4919,7 +5063,10 @@
           "started_at",
           "last_at",
           "sections",
+          "rules_version",
+          "reasons",
           "conversation",
+          "questions",
           "staff_messages",
           "can_stop",
           "stopped"
@@ -8721,7 +8868,7 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": {
-                    "$ref": "#/components/schemas/GuidelineHelp"
+                    "$ref": "#/components/schemas/QuestionHelp"
                   },
                   "title": "Response Guideline Help Api V2 Guideline Help Get",
                   "type": "object"
