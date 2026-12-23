@@ -127,7 +127,8 @@ export function StopControls({ c, choosing, onChoosing: setChoosing }: Props) {
   return (
     <Button
       size="sm"
-      variant="destructive"
+      variant="outline"
+      className="border-destructive text-destructive hover:bg-danger-bg hover:text-destructive"
       disabled={stop.isPending}
       onClick={() => {
         // Awaited, not mutate()'s onSuccess: this button is gone once the case shows stopped,

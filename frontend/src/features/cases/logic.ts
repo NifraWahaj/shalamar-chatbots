@@ -146,15 +146,19 @@ export function sortCases(rows: CaseSummary[], urgent: boolean): CaseSummary[] {
 
 export type FamilyGroup = { family: string; shown: CaseSummary[]; all: CaseSummary[]; latest: CaseSummary };
 
+/** Whose case it is; a number with no registered family is a family of its own. */
+export const familyOf = (c: CaseSummary) => c.family || c.id;
+
 /** The shown cases by family, each family led by its latest conversation. */
 export function groupByFamily(shown: CaseSummary[], every: CaseSummary[], urgent: boolean): FamilyGroup[] {
   const groups = new Map<string, FamilyGroup>();
   for (const c of [...shown].sort(newestFirst)) {
-    const g = groups.get(c.family);
+    const family = familyOf(c);
+    const g = groups.get(family);
     if (g) g.shown.push(c);
     else {
-      const all = every.filter((x) => x.family === c.family).sort(newestFirst);
-      groups.set(c.family, { family: c.family, shown: [c], all, latest: c });
+      const all = every.filter((x) => familyOf(x) === family).sort(newestFirst);
+      groups.set(family, { family, shown: [c], all, latest: c });
     }
   }
   const rank = new Map(

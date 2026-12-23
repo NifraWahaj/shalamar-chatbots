@@ -22,6 +22,10 @@ its own time limit (plug.Calls). The plain ones:
   decided and why, in its own words). The page's conversation is the platform's own log of the
   case, for a chatbot that says which case a family is on (`case_of`); for one that does not, its
   `conversation` (each `{"who": "family" | "chatbot" | "staff", "text", "at"}`).
+  Optional: `checkins`, each time it checks back on the family (`status`: one of CHECKIN_STATES,
+  `due_at`, `sent_at`, `answered_at`, `outcome`, `note` and `answers`: `{"question", "answer"}`).
+- `checkin_now(ref)`: staff pressed "Check in now": bring this case's waiting check-in forward, for
+  its next scheduled round (`due`) to send. Raises plug.Refused to say why not.
 - `alerts(patient) -> list[dict]`: after each message it answers: `ref`, `level` ("bad" or
   "warn"), `title` and `detail`, in its own words.
 
@@ -51,6 +55,8 @@ log = logging.getLogger(__name__)
 CASE_NUMBER = re.compile(r"^([A-Z]{1,3})-(\d{4,})$")
 STATES = ("open", "finished", "stopped")
 WHO = ("family", "chatbot", "staff")
+# Waiting for its time; sent; answered; to be made by phone; no answer came; not sent after all.
+CHECKIN_STATES = ("scheduled", "sent", "answered", "staff_call", "unanswered", "cancelled")
 
 
 class Case(NamedTuple):
@@ -353,8 +359,10 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
     ]
     chat = _kept_conversation(store, case) or [_as_message(m) for m in (row.get("conversation") or []) if _said(m)]
     route = chart.route(described, row) if described.path else None
+    checkins = _checkins(described, row)
     asked = {m["question"] for m in chat if m["question"]} | {s["sign"] for s in (route or {}).get("steps", [])}
     phone = str(row.get("phone") or "")
+    stopped = bool(store.held(store.family_of("whatsapp", phone))) if phone else False
     return {
         "id": case.number,
         "programme": case.programme,
@@ -371,10 +379,45 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         "conversation": chat,
         "route": route,
         "questions": {k: sources.about(described, q) for k, q in dict(described.questions).items() if k in asked},
+        "checkins": checkins,
+        "can_check_in": calls.has(case.programme, "checkin_now")
+        and not stopped
+        and any(c["status"] == "scheduled" for c in checkins),
         "staff_messages": [dict(m) for m in described.staff_messages],
         "can_stop": bool(described.stopped_line),
-        "stopped": bool(store.held(store.family_of("whatsapp", phone))) if phone else False,
+        "stopped": stopped,
     }
+
+
+def _checkins(described: plug.Description, row: dict) -> list[dict]:
+    """A case's check-ins as its chatbot gives them (`checkins`), oldest first; one that is not in the
+    shape is left out and logged."""
+    out = []
+    for c in row.get("checkins") or []:
+        if not isinstance(c, dict) or c.get("status") not in CHECKIN_STATES or not _time(c.get("due_at")):
+            log.warning("a check-in not in the shape", extra={"bot": described.programme})
+            continue
+        out.append(
+            {
+                "status": c["status"],
+                "due_at": str(c["due_at"]),
+                **{k: str(c[k]) if _time(c.get(k)) else None for k in ("sent_at", "answered_at")},
+                "outcome": checkin_result(described, c.get("outcome")),
+                "note": str(c.get("note") or ""),
+                "answers": [
+                    {"question": str(a.get("question") or ""), "answer": str(a.get("answer") or "")}
+                    for a in (c.get("answers") or [])
+                    if isinstance(a, dict)
+                ],
+            }
+        )
+    return out
+
+
+def checkin_result(described: plug.Description, outcome: str | None) -> dict[str, str] | None:
+    """What a check-in came to: one of the chatbot's `checkin_results`, or of its `outcomes` where it
+    declares none."""
+    return sources.outcome_in(described.checkin_results or described.outcomes, outcome)
 
 
 def _reason(described: plug.Description, r: dict) -> dict:

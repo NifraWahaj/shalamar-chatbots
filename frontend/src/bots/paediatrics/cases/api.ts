@@ -45,9 +45,6 @@ export function useStudy(id: string) {
   });
 }
 
-export const useCheckinNow = (id: string) =>
-  useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/checkin-now', path(id))));
-
 /** Put a finished check on the right child, when the wrong one was picked. */
 export const useMoveCase = (id: string) =>
   useCaseMutation(id, (child_id: string) =>

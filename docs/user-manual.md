@@ -135,7 +135,7 @@ minutes.
    Do not write names in the findings.
 8. A check filed under the wrong child can be moved to the right child in the same family.
 9. **Withdraw from study**: only when the family has asked Shalamar to stop taking part. Open one of
-   their cases, press **Withdraw from study**, then **Withdraw**. It covers every number of that family,
+   their cases, press **⋮**, **Withdraw from study**, then **Withdraw**. It covers every number of that family,
    for that chatbot only, and is recorded in the Audit Log. The case then shows "Withdrawn from the
    study" and the date. [What it stops and keeps](#withdrawing-from-the-study).
 

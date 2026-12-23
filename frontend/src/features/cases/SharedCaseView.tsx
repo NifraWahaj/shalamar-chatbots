@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense } from 'react';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { when } from '@/lib/format';
@@ -7,12 +7,13 @@ import { cn } from '@/lib/utils';
 import { useProgrammeChart, type CaseSummary, type SharedCase } from './api';
 import { AssignmentBar } from './AssignmentBar';
 import { Message } from './ChatMessage';
+import { CaseHeader } from './CaseHeader';
+import { Checkins } from './Checkins';
 import { LOOK } from './colours';
 import { DoctorBox } from './DoctorBox';
+import type { CasePageProps } from './pages';
 import { QuestionHelpButton } from './QuestionHelp';
 import { Reason } from './Reason';
-import { StopControls } from './StopControls';
-import { WithdrawControl } from './WithdrawControl';
 
 // Fetched when first shown: the drawing is most of its size.
 const PathPane = lazy(async () => ({ default: (await import('@/features/path/PathPane')).PathPane }));
@@ -25,19 +26,20 @@ const PathPane = lazy(async () => ({ default: (await import('@/features/path/Pat
 export function SharedCaseView({
   c,
   detail,
+  family,
   tab,
   onTab,
-}: {
-  c: CaseSummary;
-  detail: SharedCase;
-  tab: string;
-  onTab: (tab: string) => void;
-}) {
-  const [choosing, setChoosing] = useState(false);
+  onOpen,
+}: Omit<CasePageProps, 'detail'> & { detail: SharedCase }) {
   return (
     <div className="grid gap-3">
-      <div className="bg-card grid gap-2 rounded-xl border p-3">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <CaseHeader
+        c={c}
+        family={family}
+        onOpen={onOpen}
+        canStop={detail.can_stop}
+        canCheckIn={detail.can_check_in}
+        outcome={
           <span
             className={cn(
               'rounded-full px-3 py-1 text-[13px] font-semibold',
@@ -46,7 +48,9 @@ export function SharedCaseView({
           >
             {detail.outcome?.label ?? (detail.state === 'open' ? 'In progress' : 'No outcome')}
           </span>
-          <span className="min-w-0 flex-1 text-[13px]">
+        }
+        about={
+          <>
             <b className="text-sm">{detail.patient.name}</b>
             <span className="text-muted-foreground"> ({detail.case_number})</span>
             <span className="text-muted-foreground">
@@ -55,11 +59,9 @@ export function SharedCaseView({
                 <span title="The rules this case was answered with">{` · Rules ${detail.rules_version}`}</span>
               )}
             </span>
-          </span>
-        </div>
-        {detail.can_stop && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
-        <WithdrawControl c={c} />
-      </div>
+          </>
+        }
+      />
       <AssignmentBar caseId={c.id} />
       {detail.sections.map((s) => (
         <section key={s.heading} aria-label={s.heading} className="bg-card rounded-xl border p-3 text-[13px]">
@@ -93,11 +95,13 @@ export function SharedCaseView({
   );
 }
 
-/** Why the chatbot came to its outcome: each reason, and where its rule is written. */
-function Why({ reasons }: { reasons: SharedCase['reasons'] }) {
+const HEADING = 'text-muted-foreground mb-1.5 text-[11px] font-bold tracking-wider uppercase';
+
+/** Why the chatbot came to its outcome (each reason, and where its rule is written), then its check-ins. */
+function Summary({ reasons, checkins }: Pick<SharedCase, 'reasons' | 'checkins'>) {
   return (
-    <aside aria-label="Why" className="bg-card self-start rounded-xl border p-3 text-[13px]">
-      <h2 className="text-muted-foreground mb-1.5 text-[11px] font-bold tracking-wider uppercase">Why</h2>
+    <aside aria-label="Summary" className="bg-card self-start rounded-xl border p-3 text-[13px]">
+      {reasons.length > 0 && <h2 className={HEADING}>Why</h2>}
       {reasons.map((r, i) => (
         <Reason key={i} title={r.title} text={r.text} colour={r.colour}>
           {r.source}
@@ -116,14 +120,17 @@ function Why({ reasons }: { reasons: SharedCase['reasons'] }) {
           )}
         </Reason>
       ))}
+      {checkins.length > 0 && <h2 className={cn(HEADING, reasons.length > 0 && 'mt-4')}>Check-in</h2>}
+      <Checkins checkins={checkins} />
     </aside>
   );
 }
 
-/** The conversation as the family had it, with the reasons for the result beside it. */
+/** The conversation as the family had it, with the reasons for the result and the check-ins beside it. */
 function Conversation({ c, detail }: { c: CaseSummary; detail: SharedCase }) {
+  const beside = detail.reasons.length > 0 || detail.checkins.length > 0;
   return (
-    <div className={cn('grid gap-4', detail.reasons.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_340px]')}>
+    <div className={cn('grid gap-4', beside && 'lg:grid-cols-[minmax(0,1fr)_340px]')}>
       <div>
         <div role="log" aria-label="Conversation" className="space-y-1.5 rounded-xl bg-[#efeae2] p-3">
           {detail.conversation.length === 0 && (
@@ -144,7 +151,7 @@ function Conversation({ c, detail }: { c: CaseSummary; detail: SharedCase }) {
         </div>
         <DoctorBox c={c} />
       </div>
-      {detail.reasons.length > 0 && <Why reasons={detail.reasons} />}
+      {beside && <Summary reasons={detail.reasons} checkins={detail.checkins} />}
     </div>
   );
 }

@@ -58,14 +58,18 @@ const shared: Schemas['SharedCase'] = {
       documents: [{ name: 'Clinic protocol', pages: [{ page: 4, link }] }],
     },
   },
+  checkins: [],
+  can_check_in: false,
   staff_messages: [],
   can_stop: false,
   stopped: false,
 };
 
-function open(extra: Partial<Schemas['SharedCase']> = {}) {
+const row = (id: string) => summary(id, { programme: 'sample', case_number: id });
+
+function open(extra: Partial<Schemas['SharedCase']> = {}, others: Schemas['CaseSummary'][] = []) {
   server.use(
-    http.get('/api/v2/cases', () => HttpResponse.json([summary('S-0001', { programme: 'sample' })])),
+    http.get('/api/v2/cases', () => HttpResponse.json([row('S-0001'), ...others])),
     http.get('/api/v2/cases/:id', () => HttpResponse.json({ ...shared, ...extra })),
     http.post('/api/v2/cases/:id/views', () => HttpResponse.json({ ok: true })),
     http.get('/api/v2/cases/:id/assignment', () =>
@@ -91,7 +95,7 @@ describe('A case of any chatbot', () => {
 
   it('says why, with the page, and which rules it was answered with', async () => {
     open();
-    const why = await screen.findByRole('complementary', { name: 'Why' });
+    const why = await screen.findByRole('complementary', { name: 'Summary' });
     expect(within(why).getByRole('link', { name: 'page 4' })).toHaveAttribute('href', link);
     expect(within(why).getByText('A book')).toBeInTheDocument();
     expect(within(why).getAllByRole('link')).toHaveLength(1);
@@ -107,11 +111,66 @@ describe('A case of any chatbot', () => {
     expect(router.state.location.search).toContain('tab=path');
   });
 
+  it('shows its check-ins, and sends a waiting one early', async () => {
+    const sent = vi.fn();
+    server.use(
+      http.post('/api/v2/cases/:id/checkin-now', ({ params }) => {
+        sent(params.id);
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    const checkin = { sent_at: null, answered_at: null, outcome: null, note: '' };
+    const { user } = open({
+      can_check_in: true,
+      checkins: [
+        {
+          ...checkin,
+          status: 'answered',
+          due_at: '2025-10-26T09:00:00Z',
+          answered_at: '2025-10-26T10:00:00Z',
+          outcome: { id: 'better', label: 'Better', colour: 'green' },
+          answers: [{ question: 'Is it better?', answer: 'Yes' }],
+        },
+        { ...checkin, status: 'scheduled', due_at: '2025-10-28T09:00:00Z', answers: [] },
+      ],
+    });
+    const summary = await screen.findByRole('complementary', { name: 'Summary' });
+    for (const words of ['Better', 'Is it better?', 'Due'])
+      expect(within(summary).getByText(words)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Check in now' }));
+    expect(await screen.findByRole('button', { name: 'Sending…' })).toBeDisabled();
+    expect(sent).toHaveBeenCalledExactlyOnceWith('S-0001');
+  });
+
   it('leaves out what its chatbot does not give', async () => {
     open({ reasons: [], rules_version: '', conversation: [] });
     expect(await screen.findByText('No messages recorded for this conversation.')).toBeInTheDocument();
-    expect(screen.queryByRole('complementary', { name: 'Why' })).toBeNull();
+    expect(screen.queryByRole('complementary', { name: 'Summary' })).toBeNull();
     expect(screen.queryByText(/Rules/)).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Path' })).toBeNull();
+  });
+
+  it('withdraws the family from its menu, only once confirmed', async () => {
+    const withdrawn = vi.fn();
+    server.use(
+      http.post('/api/v2/cases/:id/withdraw', ({ params }) => {
+        withdrawn(params.id);
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    const { user } = open();
+    await user.click(await screen.findByRole('button', { name: 'More for S-0001' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Withdraw from study' }));
+    expect(withdrawn).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole('button', { name: 'Withdraw' }));
+    expect(withdrawn).toHaveBeenCalledWith('S-0001');
+  });
+
+  it("opens another of the family's conversations from its menu", async () => {
+    const { user, router } = open({}, [row('S-0002')]);
+    await user.click(await screen.findByRole('button', { name: 'More for S-0001' }));
+    expect(await screen.findByText('1 other conversation')).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: /S-0002/ }));
+    expect(router.state.location.search).toContain('S-0002');
   });
 });

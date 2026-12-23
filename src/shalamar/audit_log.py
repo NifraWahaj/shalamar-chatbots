@@ -32,6 +32,7 @@ EVENTS: dict[str, tuple] = {
     "case_viewed": ("Opened a case", "staff"),
     "part_viewed": ("Opened a chatbot's own page", "staff"),
     "part_used": ("Used a chatbot's own page", "staff"),
+    "checkin_brought_forward": ("Check-in sent early", "staff"),
     "staff_stopped": ("Chatbot stopped by staff", "staff"),
     "staff_message": ("Staff message sent", "staff"),
     "staff_resumed": ("Chatbot resumed by staff", "staff"),
@@ -137,6 +138,7 @@ _BY_NUMBER = re.compile(r"^([A-Z]{1,3}-\d{4,}) ([a-z][a-z0-9_]*)\b ?")
 CASE_WORDS = {
     "case_viewed": "Opened case {case} ({programme})",
     "part_used": "Used a chatbot's own page on case {case} ({programme})",
+    "checkin_brought_forward": "Check-in for case {case} sent now instead of on its due day ({programme})",
     "case_taken": "Took case {case} ({programme})",
     "case_reviewed": "Marked case {case} reviewed ({programme})",
     "bot_alert": "Chatbot raised an alert on case {case} ({programme})",

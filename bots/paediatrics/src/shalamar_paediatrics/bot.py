@@ -8,13 +8,13 @@ On the staff pages' server it gives its cases (src/shalamar/cases.py) and its ow
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from shalamar import staff_actions
 from shalamar.items import Item
-from shalamar.plug import Answer
+from shalamar.plug import Answer, Refused
 from shalamar.replies import Reply
 from shalamar_paediatrics import admin, checkins, description, medicine, registration
 from shalamar_paediatrics import audit as paediatric_audit
@@ -135,6 +135,14 @@ class PaediatricBot:
         }
         out["on_record"] = bool(child) and child["source"] == "registered"
         return out
+
+    def checkin_now(self, ref: str) -> None:
+        """Bring the check's waiting check-in forward to now; the next round (`due`) sends it."""
+        store = self.conv.store
+        waiting = [c for c in store.checkins_for(ref) if c["status"] == "scheduled"]
+        if not waiting:
+            raise Refused("No check-in is waiting for this conversation.")
+        store.update_checkin(waiting[-1]["id"], due_at=datetime.now(UTC).isoformat(timespec="seconds"))
 
     def case_reach(self, ref: str) -> tuple[str, str | None, str | None] | None:
         """Where the check's family is: their household, and the channel and number it was on."""

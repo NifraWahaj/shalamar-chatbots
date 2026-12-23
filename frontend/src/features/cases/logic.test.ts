@@ -127,6 +127,11 @@ it("groups a family's conversations under the latest", () => {
   ]);
 });
 
+it('keeps cases of numbers with no registered family apart', () => {
+  const rows = [summary('a', { family: '' }), summary('b', { family: '' })];
+  expect(groupByFamily(rows, rows, false)).toHaveLength(2);
+});
+
 it('greets by first name, keeping a title', () => {
   expect(greetName('Dr. Noor Fatima')).toBe('Dr. Noor');
   expect(greetName('Sara Khan')).toBe('Sara');

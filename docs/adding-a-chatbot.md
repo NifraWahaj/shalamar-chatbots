@@ -832,10 +832,13 @@ The example asks, 20 hours later, whether the desk replied. The rules it follows
 - **Set a latest time.** After a long stop, a late round must not send yesterday's question.
 - **Never cut into another chatbot.** Look at `route` first, and wait if the family is part-way through one.
 - **Keep what you sent** with `outbox.keep`, or staff will not see it on the case page.
-- **Check for a stopped family and a doctor's chat yourself** (`held`, `doctor_active`). A pause for everyone is handled for you, unless `answers_while_held` is on.
+- **Look for a stopped family and a doctor's chat first** (`held`, `doctor_active`), so that your question waits until they are over. If you don't, `outbox.send` still refuses (`False`), unless `answers_while_held` is on. A pause for everyone is handled for you.
 - **`awaits_reply` is powerful: use it for one message only.** While it is `True`, you get **every** message the family sends: "menu", and even an emergency meant for another chatbot. Ask once. If the reply is not an answer, stop waiting. A shared emergency is answered before this (section 6).
 - A new message after the outcome starts a new request, which cancels the check-in for the old one.
 - **`withdrawn(numbers)`** cancels everything still to come.
+- **To show them on the case page,** give `checkins` from `case(ref)`, oldest first: `{"status", "due_at"}`, and where you have them `sent_at`, `answered_at`, `outcome`, `note` and `answers` (`{"question", "answer"}`). `status` is `scheduled`, `sent`, `answered`, `staff_call` (staff must phone), `unanswered` or `cancelled`.
+- **Its `outcome`** is an id from `checkin_results`, a list of `Outcome` like your `outcomes` ("Improving", "Worse"). Leave `checkin_results` out if a check-in comes to the same results as a case.
+- **For the "Check in now" button,** write `checkin_now(ref)`: make the waiting check-in due now, and let `due` send it. Raise `Refused("...")` to say why not. Without this method there is no button.
 - **WhatsApp lets you write freely only for 24 hours after the family's last message.** Later than that needs an approved template (`outbox.template`, which is `None` when there isn't one).
 
 ## 6. Emergencies

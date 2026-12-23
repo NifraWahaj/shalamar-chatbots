@@ -80,6 +80,9 @@ export function useCaseMutation<A, R>(id: string, fn: (args: A) => Promise<R>) {
   });
 }
 
+/** Sends a waiting check-in now, in its chatbot's next round. */
+export const useCheckinNow = (id: string) =>
+  useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/checkin-now', path(id))));
 export const useStop = (id: string) =>
   useCaseMutation(id, (message: string | null) =>
     call(api.POST('/api/v2/cases/{case_id}/stop', { ...path(id), body: { message } })),
