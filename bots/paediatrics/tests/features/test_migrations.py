@@ -101,6 +101,12 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:id": [1, ["id"]], "person_phone": [0, ["phone", "programme"]]},
     }
+    # pf0005: messages Meta was told arrived, until each is handled.
+    t["arrived"] = {
+        "columns": [["id", "TEXT", 0, None, 1], ["sender_id", "TEXT", 1, None, 0], ["at", "TEXT", 1, None, 0]],
+        "foreign_keys": [],
+        "indexes": {"auto:id": [1, ["id"]]},
+    }
     for table in t.values():
         table["indexes"] = dict(sorted(table["indexes"].items()))
     return t

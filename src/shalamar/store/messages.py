@@ -244,6 +244,27 @@ class Messages(Connection):
         self.db.commit()
         return added == 0
 
+    def note_arrived(self, messages: list[tuple[str, str]]) -> None:
+        """These messages (id, sender) are here and about to be handled: written before Meta is told
+        so, since Meta never sends again what it was told arrived."""
+        with self.db:
+            self.db.executemany(
+                "INSERT OR IGNORE INTO arrived (id, sender_id, at) VALUES (?,?,?)",
+                [(message_id, sender, _now()) for message_id, sender in messages],
+            )
+
+    def arrived_done(self, message_ids: list[str]) -> None:
+        """Handled, or answered as one that could not be."""
+        with self.db:
+            self.db.executemany("DELETE FROM arrived WHERE id=?", [(m,) for m in message_ids])
+
+    def cut_off(self) -> dict[str, list[str]]:
+        """Messages that arrived and were never finished with, by sender, the oldest first."""
+        out: dict[str, list[str]] = {}
+        for r in self.db.execute("SELECT id, sender_id FROM arrived ORDER BY at, rowid"):
+            out.setdefault(r["sender_id"], []).append(r["id"])
+        return out
+
     def set_doctor(self, channel: str, sender_id: str, by: str, until: str) -> None:
         self.db.execute(
             """INSERT INTO doctor_chat (channel, sender_id, by, until) VALUES (?,?,?,?)

@@ -54,6 +54,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, BackgroundTasks, FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import PlainTextResponse
 
 from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anything below
@@ -525,10 +526,28 @@ async def receive(request: Request, background: BackgroundTasks):
         log.warning("callback refused: its signature did not match WHATSAPP_APP_SECRET")
         return PlainTextResponse("bad signature", status_code=403)
 
+    # Written down first: once Meta is told "received" it never sends the message again, so a
+    # service killed before handling it must know, when it starts, whom it left without an answer.
+    arrived = [(m["id"], m["from"]) for m in _to_handle(raw) if m.get("id") and m.get("from")]
+    if arrived:
+        try:
+            await run_in_threadpool(request.app.state.store.note_arrived, arrived)
+        except Exception:
+            log.exception("messages could not be written down: Meta is asked to send them again")
+            return PlainTextResponse("try again", status_code=503)
+
     # Acknowledge immediately and work afterwards. Meta retries anything
     # not answered quickly, and handling a message (and sending its replies) can take seconds.
     background.add_task(process, request.app.state.router, raw)
     return PlainTextResponse("ok")
+
+
+def _to_handle(raw: bytes) -> list[dict]:
+    """The messages in a callback that get an answer (not a reaction, nor a delivery receipt)."""
+    try:
+        return [m for m in messages_in(json.loads(raw or b"{}")) if m.get("type") not in IGNORED]
+    except json.JSONDecodeError:
+        return []
 
 
 def process(router: Router, raw: bytes) -> None:
@@ -561,6 +580,26 @@ def process(router: Router, raw: bytes) -> None:
             log.exception("a message could not be handled", extra={"family": masked(message.get("from", ""))})
             traceback.print_exc()
             _could_not_answer(router, message)
+        _finished_with(router, [message.get("id", "")])
+
+
+def answer_cut_off(router: Router, cut_off: dict[str, list[str]]) -> None:
+    """Families whose messages arrived just before the service was killed (`cut_off`, read as it
+    starts): each is told once that the chatbot was not available and what to do in an emergency, and
+    staff are asked to phone. The message is not answered as if nothing happened: its words were not
+    kept, and some of its answer may already have gone."""
+    for sender, message_ids in cut_off.items():
+        log.warning("messages were cut off by a stop", extra={"family": masked(sender), "messages": len(message_ids)})
+        with _family_lock(sender):
+            _could_not_answer(router, {"from": sender, "id": message_ids[-1]})
+        _finished_with(router, message_ids)
+
+
+def _finished_with(router: Router, message_ids: list[str]) -> None:
+    try:
+        router.store.arrived_done(message_ids)
+    except Exception:  # it is answered already: at worst, answered as cut off at the next start
+        log.exception("a handled message could not be crossed off")
 
 
 def _could_not_answer(router: Router, message: dict) -> None:
@@ -623,6 +662,9 @@ def main() -> None:
     ROUTER = make_router(store)
     app = create_app(ROUTER)
     threading.Thread(target=deliver_outbox, args=(store, 2.0, ROUTER), daemon=True).start()
+    # Read before the service takes new messages, so none of those is taken for one cut off.
+    if cut_off := store.cut_off():
+        threading.Thread(target=answer_cut_off, args=(ROUTER, cut_off), daemon=True).start()
     ROUTER.run_rounds()  # each chatbot's check-ins and reminders (Bot.due)
     import uvicorn
 

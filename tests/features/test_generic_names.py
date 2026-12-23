@@ -34,6 +34,7 @@ COLUMNS = {
     "announcement": {"id", "kind", "text", "audience", "audience_label", "sent_by", "sent_at"},
     "announcement_delivery": {"announcement_id", "phone", "channel", "status"},
     "api_key": {"id", "name", "key_hash", "created_by", "created_at", "revoked_at", "last_used_at"},
+    "arrived": {"id", "sender_id", "at"},  # pf0005
     "audit": {"id", "at", "channel", "sender_id", "action", "subject", "detail", "actor", "prev_hash", "hash", "family"},
     "case_assignment": {"case_ref", "assignee_id", "assignee_name", "status", "assigned_by", "assigned_at", "escalated_from", "reviewed_by", "reviewed_at", "note"},
     "case_number": {"programme", "ref", "number"},

@@ -125,6 +125,7 @@ class Households(Connection):
             (f"DELETE FROM household WHERE id IN ({q})", homes),
             (f"DELETE FROM message WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM outbox WHERE sender_id IN ({ph})", phones),
+            (f"DELETE FROM arrived WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM doctor_chat WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM enrolment WHERE phone IN ({ph})", phones),
             (f"DELETE FROM consent WHERE phone IN ({ph})", phones),
