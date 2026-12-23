@@ -32,12 +32,21 @@ export function useCase(id: string | null) {
     queryKey: caseKey(id ?? ''),
     queryFn: () => call(api.GET('/api/v2/cases/{case_id}', path(id ?? ''))),
     enabled: Boolean(id),
-    refetchInterval: (q) => (q.state.data?.state === 'complete' ? 15_000 : 3_000),
+    refetchInterval: (q) => (['complete', 'finished'].includes(q.state.data?.state ?? '') ? 15_000 : 3_000),
   });
 }
 
 /** Opening a case is access to a child's record: the server records who opened it. */
 export const recordView = (id: string) => call(api.POST('/api/v2/cases/{case_id}/views', path(id)));
+
+/** Everything a chatbot can ask and conclude; it changes only with a release. */
+export function useProgrammeChart(programme: string) {
+  return useQuery({
+    queryKey: ['chart', programme],
+    queryFn: () => call(api.GET('/api/v2/programmes/{programme}/chart', { params: { path: { programme } } })),
+    staleTime: Infinity,
+  });
+}
 
 /** The agreed messages staff may send a family: each programme's chatbot has its own. They change
  * only with a release. */

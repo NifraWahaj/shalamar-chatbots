@@ -7,6 +7,6 @@ it('has a look for each of the platform’s colours, in its order', () => {
 });
 
 it('gives no two colours the same look', () => {
-  for (const part of ['dot', 'tag', 'pill', 'card'] as const)
+  for (const part of Object.keys(LOOK.red) as (keyof typeof LOOK.red)[])
     expect(new Set(COLOURS.map((c) => LOOK[c][part])).size).toBe(COLOURS.length);
 });

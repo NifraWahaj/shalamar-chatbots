@@ -746,6 +746,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/programmes/{programme}/chart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Programme Chart
+         * @description Everything this chatbot can ask and conclude (Description.path), for its cases' Path tab.
+         */
+        get: operations["programme_chart_api_v2_programmes__programme__chart_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/programmes/{programme}/parts/{part_id}": {
         parameters: {
             query?: never;
@@ -1861,8 +1881,9 @@ export interface components {
             /**
              * Outcome
              * @description What the family was told (finished), or the outcome so far.
+             * @enum {string}
              */
-            outcome: string;
+            outcome: "pink" | "yellow" | "green";
             /** @description The child's full name and MR number: on the case page only. */
             patient: components["schemas"]["CasePatient"];
             /**
@@ -1937,6 +1958,16 @@ export interface components {
             text: string;
             /** Title */
             title: string;
+        };
+        /**
+         * CaseRoute
+         * @description The way one case went through its chatbot's chart.
+         */
+        CaseRoute: {
+            /** Findings */
+            findings: components["schemas"]["PathFinding"][];
+            /** Steps */
+            steps: components["schemas"]["PathStep"][];
         };
         /** CaseSection */
         CaseSection: {
@@ -2445,8 +2476,11 @@ export interface components {
         Finding: {
             /** Certain */
             certain: boolean;
-            /** Colour */
-            colour: string;
+            /**
+             * Colour
+             * @enum {string}
+             */
+            colour: "pink" | "yellow" | "green";
             /** Name */
             name: string;
         };
@@ -2476,11 +2510,8 @@ export interface components {
              * @default
              */
             clinical: string;
-            /**
-             * Colour
-             * @default
-             */
-            colour: string;
+            /** Colour */
+            colour: ("red" | "orange" | "yellow" | "green" | "blue") | null;
             /**
              * Gate
              * @default false
@@ -2512,7 +2543,7 @@ export interface components {
         };
         /**
          * Flowchart
-         * @description The whole IMNCI chart the rules make, laid out.
+         * @description Everything a chatbot can ask and conclude, laid out (src/shalamar/chart.py).
          */
         Flowchart: {
             /** Edges */
@@ -2943,6 +2974,18 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PathFinding */
+        PathFinding: {
+            /** Certain */
+            certain: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Outcome
+             * @description The id of the outcome it leads to.
+             */
+            outcome: string;
+        };
         /** PathStep */
         PathStep: {
             /** Answer */
@@ -2959,7 +3002,10 @@ export interface components {
             question: string;
             /** Quote */
             quote: string;
-            /** Sign */
+            /**
+             * Sign
+             * @description The question, by its chatbot's id.
+             */
             sign: string;
             /** Unsure */
             unsure: boolean;
@@ -3474,7 +3520,7 @@ export interface components {
             programme_name: string;
             /**
              * Questions
-             * @description Where each question in the conversation comes from.
+             * @description Where each question it was asked comes from.
              */
             questions: {
                 [key: string]: components["schemas"]["QuestionHelp"];
@@ -3484,6 +3530,8 @@ export interface components {
              * @description Why it came to its outcome.
              */
             reasons: components["schemas"]["CaseReason"][];
+            /** @description Null for a chatbot that declares no path. */
+            route: components["schemas"]["CaseRoute"] | null;
             /**
              * Rules Version
              * @description The rules it was answered with, as its chatbot names them.
@@ -6474,6 +6522,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgrammeInfo"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    programme_chart_api_v2_programmes__programme__chart_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Flowchart"];
                 };
             };
             /** @description Unauthorized */

@@ -43,6 +43,7 @@ from shalamar import (
     audit_log,
     auth,
     cases,
+    chart,
     health,
     numbers,
     permissions,
@@ -684,6 +685,19 @@ def case_viewed(user: CaseReader, case: Case, store: Store, calls: Calls):
     (Reading the case records it too; this stays for pages that open a case without reading it.)"""
     _record_view(store, calls, user, case)
     return {"ok": True}
+
+
+# ---- a chatbot's chart -------------------------------------------------------------------------
+
+
+@router.get("/programmes/{programme}/chart", response_model=m.Flowchart, tags=["cases"], responses=SIGNED_IN)
+def programme_chart(programme: str, user: CaseReader):
+    """Everything this chatbot can ask and conclude (Description.path), for its cases' Path tab."""
+    described = next((d for d in programmes.described() if d.programme == programme), None)
+    drawn = chart.of(described) if described and programme in programmes.of_staff(user) else None
+    if drawn is None:
+        raise Problem(404, "No such page.")
+    return drawn
 
 
 # ---- a chatbot's own parts of the staff pages -------------------------------------------------

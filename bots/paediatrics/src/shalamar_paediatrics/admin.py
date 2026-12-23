@@ -8,10 +8,8 @@ The flowchart is generated from the rulebook rather than drawn, so it can
 never disagree with what the assistant actually does: add a sign or a
 classification to imci_rules.yaml and it appears here.
 
-Layout: one column per area, in the order the guideline assesses them.
-Each column is the area's opening question, then the questions inside it,
-then the classifications it can reach. A last column holds the three
-outcomes. The path a child took is returned separately, as an ordered list
+The platform lays it out (src/shalamar/chart.py), as it does any chatbot's.
+The path a child took is returned separately, as an ordered list
 of the questions answered, so the page can draw it over the chart.
 """
 
@@ -20,13 +18,12 @@ from __future__ import annotations
 import json
 import re
 from datetime import UTC, datetime, timedelta
-from itertools import pairwise
 
+from shalamar import chart
+from shalamar.plug import Area, Outcome, Result
 from shalamar_paediatrics import decision_trace as dt
 from shalamar_paediatrics import movecase
 from shalamar_paediatrics.description import OUTCOME_OF, SHOWN_IN
-
-COL_W, ROW_H, TOP = 300, 92, 90
 
 _AREA_ORDER_SKIP = {"age_scope"}
 
@@ -88,84 +85,52 @@ def _areas(engine) -> list[dict]:
 
 
 def graph(engine) -> dict:
-    display = engine.rules.get("display", {})
-    plain = display.get("classifications", {})
-    nodes, edges = [], []
-
-    def node(nid, kind, label, x, y, **extra):
-        nodes.append({"id": nid, "kind": kind, "label": label, "x": x, "y": y, **extra})
-
-    def edge(a, b, label="", kind="flow"):
-        edges.append({"id": f"{a}->{b}", "source": a, "target": b, "label": label, "kind": kind})
-
-    # Column 0: the start.
-    node("start", "start", "Parent sends a message", 0, TOP)
-    node("q:age_months", "question", "How old is the child?", 0, TOP + ROW_H, sign="age_months")
-    edge("start", "q:age_months")
+    """The whole guideline: the child's age first, then its areas as the platform draws any chatbot's."""
+    plain = engine.rules.get("display", {}).get("classifications", {})
     infant = next(c for m in engine.modules if m["id"] == "age_scope" for c in m["classifications"])
-    node(
-        f"c:{infant['name']}",
-        "class",
-        plain.get(infant["name"], infant["name"]),
-        0,
-        TOP + 3 * ROW_H,
-        colour=infant["colour"],
-        clinical=infant["name"],
-        page=infant.get("source", ""),
-    )
-    edge("q:age_months", f"c:{infant['name']}", "under 2 months")
-
+    too_young = f"c:{infant['name']}"
+    age = "q:age_months"
+    nodes = [
+        chart.node("start", "start", "Parent sends a message", 0, chart.TOP),
+        chart.node(age, "question", "How old is the child?", 0, chart.TOP + chart.ROW_H, sign="age_months"),
+        chart.node(
+            too_young,
+            "class",
+            plain.get(infant["name"], infant["name"]),
+            0,
+            chart.TOP + 3 * chart.ROW_H,
+            colour=SHOWN_IN[infant["colour"]],
+            clinical=infant["name"],
+            page=infant.get("source", ""),
+        ),
+    ]
+    edges = [
+        chart.edge("start", age),
+        chart.edge(age, too_young, "under 2 months"),
+        chart.edge(too_young, f"t:{OUTCOME_OF['pink']}", kind="outcome"),
+    ]
     areas = _areas(engine)
-    firsts, lasts = [], []
-    for i, area in enumerate(areas):
-        x = (i + 1) * COL_W
-        node(f"a:{i}", "area", area["label"], x, 20, page=area["source"])
-        y = TOP
-        chain = []
-        if area["gate"]:
-            node(f"q:{area['gate']}", "question", _q(engine, area["gate"]), x, y, sign=area["gate"], gate=True)
-            chain.append(f"q:{area['gate']}")
-            y += ROW_H
-        for s in area["signs"]:
-            node(f"q:{s}", "question", _q(engine, s), x, y, sign=s)
-            chain.append(f"q:{s}")
-            y += ROW_H
-        for a, b in pairwise(chain):
-            edge(a, b, "yes" if a == chain[0] and area["gate"] else "")
-        y += 20
-        for c in area["classifications"]:
-            cid = f"c:{c['name']}"
-            node(
-                cid,
-                "class",
-                plain.get(c["name"], c["name"]),
-                x,
-                y,
-                colour=c["colour"],
-                clinical=c["name"],
-                page=c.get("source") or area["source"],
+    drawn = chart.areas(
+        [
+            Area(
+                a["label"],
+                (*([a["gate"]] if a["gate"] else []), *a["signs"]),
+                {
+                    c["name"]: Result(plain.get(c["name"], c["name"]), OUTCOME_OF[c["colour"]], term=c["name"])
+                    for c in a["classifications"]
+                },
+                gated=bool(a["gate"]),
             )
-            edge(chain[-1], cid, kind="classify")
-            edge(cid, f"t:{c['colour']}", kind="outcome")
-            y += ROW_H
-        firsts.append(chain[0])
-        lasts.append((chain[0], chain[-1], bool(area["gate"])))
-
-    # Areas in sequence: after one area, on to the next. A gated area
-    # answered "no" jumps straight to the next one.
-    edge("q:age_months", firsts[0], "2 months or older")
-    # Each area leads to the next one; the last area has none (hence not strict).
-    for (gate_first, last, gated), nxt in zip(lasts, firsts[1:], strict=False):
-        edge(last, nxt, "then", kind="next")
-        if gated and gate_first != last:
-            edge(gate_first, nxt, "no", kind="skip")
-
-    # The three outcomes.
-    x = (len(areas) + 1) * COL_W + 40
-    for j, colour in enumerate(("green", "yellow", "pink")):
-        node(f"t:{colour}", "tier", dt._TIER_PLAIN[colour], x, TOP + 2 * ROW_H + j * 2 * ROW_H, colour=colour)
-    edge(f"c:{infant['name']}", "t:pink", kind="outcome")
-    return {"nodes": nodes, "edges": edges}
+            for a in areas
+        ],
+        {sign: _q(engine, sign) for sign in engine.signs},
+        {c["name"]: c.get("source") or a["source"] for a in areas for c in a["classifications"]},
+        [Outcome(OUTCOME_OF[c], dt._TIER_PLAIN[c], SHOWN_IN[c]) for c in ("pink", "yellow", "green")],
+        after=age,
+        label="2 months or older",
+        notes=[a["source"] for a in areas],
+    )
+    return {"nodes": nodes + drawn["nodes"], "edges": edges + drawn["edges"]}
 
 
 def _q(engine, sign) -> str:

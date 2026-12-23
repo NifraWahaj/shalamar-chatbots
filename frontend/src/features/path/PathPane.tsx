@@ -11,13 +11,16 @@ import {
   ReactFlowProvider,
   type NodeProps,
 } from '@xyflow/react';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
+import { LOOK } from '@/features/cases/colours';
 import { HelpContent } from '@/features/cases/QuestionHelp';
 import { cn } from '@/lib/utils';
 
-import { useFlowchart, useGuidelineHelp, type CaseDetail } from './api';
-import { buildFlow, routeIds, type BoxNode } from './flow';
+import type { Schemas } from '@/api/client';
+
+import { buildFlow, routeIds, type BoxNode, type Flowchart, type Route } from './flow';
 
 const BOX: Record<string, string> = {
   area: 'border-0 bg-transparent text-[15px] font-bold text-muted-foreground shadow-none',
@@ -25,40 +28,24 @@ const BOX: Record<string, string> = {
   class: 'border-l-[6px]',
   tier: 'text-sm font-bold p-3.5 text-center border-2',
 };
-const CLASS_EDGE: Record<string, string> = {
-  green: 'border-l-[#2e7d32]',
-  yellow: 'border-l-[#dc8a06]',
-  pink: 'border-l-[#c62828]',
-};
-const TIER: Record<string, string> = {
-  green: 'text-[#2e7d32] border-[#a5d6a7]',
-  yellow: 'text-[#9a6b00] border-[#f0d27a]',
-  pink: 'text-[#c62828] border-[#f3b4b4]',
-};
-const REACHED: Record<string, string> = {
-  green: 'bg-[#2e7d32] text-white',
-  yellow: 'bg-[#dc8a06] text-white',
-  pink: 'bg-[#c62828] text-white',
-};
-const FOUND: Record<string, string> = { green: 'bg-[#e8f5e9]', yellow: 'bg-[#fff6db]', pink: 'bg-[#fdecec]' };
-
 function Box({ data }: NodeProps<BoxNode>) {
   const has = (c: string) => data.classes.includes(c);
+  const look = data.colour ? LOOK[data.colour] : undefined;
   return (
     <div
       title={data.title}
       className={cn(
         'relative w-60 rounded-[10px] border border-gray-300 bg-white px-2.5 py-2 text-[12.5px]',
         BOX[data.kind],
-        data.kind === 'class' && CLASS_EDGE[data.colour],
-        data.kind === 'tier' && TIER[data.colour],
+        data.kind === 'class' && look?.edge,
+        data.kind === 'tier' && look?.tier,
         has('gate') && 'border-2 font-semibold',
         has('dim') && 'opacity-30',
         has('visited') && 'border-[#0B6E4F] shadow-[0_0_0_3px_rgba(11,110,79,.18)]',
         has('visited') && has('unsure') && 'border-[#f0d27a] shadow-[0_0_0_3px_rgba(254,200,75,.35)]',
-        has('found') && cn(FOUND[data.colour], 'font-semibold shadow-[0_0_0_3px_rgba(0,0,0,.08)]'),
+        has('found') && cn(look?.found, 'font-semibold shadow-[0_0_0_3px_rgba(0,0,0,.08)]'),
         has('possible') && 'border-dashed',
-        has('reached') && REACHED[data.colour],
+        has('reached') && look?.pill,
         has('focus') && 'outline-3 outline-offset-2 outline-gray-900',
       )}
     >
@@ -91,13 +78,18 @@ function Box({ data }: NodeProps<BoxNode>) {
 }
 const nodeTypes = { box: Box };
 
-function NodeInfo({ id, path }: { id: string; path: CaseDetail }) {
-  const chart = useFlowchart();
-  const help = useGuidelineHelp();
+type Props = {
+  chart: UseQueryResult<Flowchart>;
+  path: Route;
+  /** Where each question comes from, by its id. */
+  help?: Record<string, Schemas['QuestionHelp']>;
+};
+
+function NodeInfo({ id, chart, path, help }: Props & { id: string }) {
   const n = chart.data?.nodes.find((x) => x.id === id);
   if (!n) return null;
   const step = path.steps.find((s) => `q:${s.sign}` === id);
-  const h = n.kind === 'question' ? help.data?.[id.slice(2)] : undefined;
+  const h = n.kind === 'question' ? help?.[id.slice(2)] : undefined;
   return (
     <aside
       aria-label="Selected"
@@ -128,8 +120,10 @@ function NodeInfo({ id, path }: { id: string; path: CaseDetail }) {
   );
 }
 
-function Chart({ path }: { path: CaseDetail }) {
-  const chart = useFlowchart();
+/** A small chart fits on the screen, and the overview map would only cover its results. */
+const MAP_FROM = 40;
+
+function Chart({ chart, path, help }: Props) {
   const [focus, setFocus] = useState<string | null>(null);
   const flow = useReactFlow();
   const { nodes, edges } = useMemo(
@@ -138,7 +132,7 @@ function Chart({ path }: { path: CaseDetail }) {
   );
   const route = useMemo(() => routeIds(path).join(','), [path]);
 
-  // Zoom to this child's route rather than the whole chart.
+  // Zoom to this case's route rather than the whole chart.
   useEffect(() => {
     if (!nodes.length) return;
     const ids = route.split(',');
@@ -170,26 +164,28 @@ function Chart({ path }: { path: CaseDetail }) {
       >
         <Background gap={22} color="#e5e7eb" />
         <Controls showInteractive={false} />
-        <MiniMap
-          pannable
-          zoomable
-          nodeColor={(n) => {
-            const c = (n.data as BoxNode['data']).classes;
-            return c.includes('visited') ? '#0B6E4F' : c.includes('found') ? '#dc8a06' : '#e5e7eb';
-          }}
-        />
+        {nodes.length > MAP_FROM && (
+          <MiniMap
+            pannable
+            zoomable
+            nodeColor={(n) => {
+              const c = (n.data as BoxNode['data']).classes;
+              return c.includes('visited') ? '#0B6E4F' : c.includes('found') ? '#dc8a06' : '#e5e7eb';
+            }}
+          />
+        )}
       </ReactFlow>
-      {focus && <NodeInfo id={focus} path={path} />}
+      {focus && <NodeInfo id={focus} chart={chart} path={path} help={help} />}
     </>
   );
 }
 
-/** The case drawn on the whole IMNCI chart. */
-export function PathPane({ path }: { path: CaseDetail }) {
+/** A case drawn on the whole of its chatbot's chart. `unsure`: what an answer nobody was sure of is called. */
+export function PathPane({ unsure = 'Not sure', ...drawn }: Props & { unsure?: string }) {
   return (
     <div className="relative h-[calc(100vh-260px)] min-h-[420px] rounded-xl border bg-white">
       <ReactFlowProvider>
-        <Chart path={path} />
+        <Chart {...drawn} />
       </ReactFlowProvider>
       <div
         aria-hidden="true"
@@ -201,7 +197,7 @@ export function PathPane({ path }: { path: CaseDetail }) {
         </span>
         <span className="flex items-center gap-1">
           <i className="size-2.5 rounded-sm bg-[#dc8a06]" />
-          Parent not sure
+          {unsure}
         </span>
         <span className="flex items-center gap-1">
           <i className="size-2.5 rounded-sm border-2 border-dashed border-gray-400" />

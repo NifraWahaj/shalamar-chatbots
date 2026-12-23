@@ -134,6 +134,29 @@ class Question:
     rules: tuple[Rule, ...] = ()
 
 
+@dataclass(frozen=True)
+class Result:
+    """One result an area of the path can reach, and where its rule is written."""
+
+    label: str  # in plain words
+    outcome: str  # the id of one of its outcomes
+    source: str = ""  # as a Rule's
+    page: int | None = None
+    where: str = ""
+    term: str = ""  # its clinical name, where staff know it by one
+
+
+@dataclass(frozen=True)
+class Area:
+    """One part of what a chatbot asks: a column of the chart on a case's Path tab, its questions in the
+    order they are asked, then the results they can reach (src/shalamar/chart.py)."""
+
+    title: str
+    questions: tuple[str, ...]  # ids in its Description.questions, each in one area only
+    results: Mapping[str, Result] = dataclass_field(default_factory=dict)  # by an id of the chatbot's own
+    gated: bool = False  # the first question decides whether the others are asked
+
+
 class Refused(Exception):
     """Raised by a chatbot's `staff_act`: not done, and why, in words for the staff member."""
 
@@ -189,6 +212,9 @@ class Description:
     # it asks it (items.Item, `question`): the "?" beside a question on its case page.
     sources: tuple[Source, ...] = ()
     questions: Mapping[str, Question] = dataclass_field(default_factory=dict)
+    # Everything it can ask and conclude, in order: with it, each case has a Path tab, its own route
+    # drawn over the whole.
+    path: tuple[Area, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -289,7 +315,11 @@ def description_problem(d: object) -> str | None:
         if not 1 <= len(str(words)) <= REASON_MAX or not _PLAIN.match(str(words)):
             return f"attention_reasons: {key!r} must be 1 to {REASON_MAX} characters of plain words, no digits"
     return (
-        outcomes_problem(d.outcomes) or parts_problem(d.parts) or sources_problem(d) or registers_problem(d.registers)
+        outcomes_problem(d.outcomes)
+        or parts_problem(d.parts)
+        or sources_problem(d)
+        or path_problem(d)
+        or registers_problem(d.registers)
     )
 
 
@@ -334,6 +364,32 @@ def sources_problem(d: Description) -> str | None:
                 return f"questions: {r.outcome!r}, in {key!r}, is not one of its outcomes"
             if r.source not in ("", *ids):
                 return f"questions: {r.source!r}, in {key!r}, is not one of its sources"
+    return None
+
+
+def path_problem(d: Description) -> str | None:
+    """Why a chatbot's path cannot be drawn, or None."""
+    asked: set[str] = set()
+    reached: set[str] = set()
+    for area in d.path:
+        if not isinstance(area, Area) or not area.title.strip() or not area.questions:
+            return "path: each must be a plug.Area with a title and at least one question"
+        for q in area.questions:
+            if q not in d.questions:
+                return f"path: {q!r}, in {area.title!r}, is not one of its questions"
+            if q in asked:
+                return f"path: {q!r} is there twice"
+            asked.add(q)
+        for key, r in dict(area.results).items():
+            if key in reached:
+                return f"path: the result {key!r} is there twice"
+            reached.add(key)
+            if not isinstance(r, Result) or not r.label.strip():
+                return f"path: {key!r} must be a plug.Result with a label"
+            if all(o.id != r.outcome for o in d.outcomes):
+                return f"path: {r.outcome!r}, in {key!r}, is not one of its outcomes"
+            if r.source and all(s.id != r.source for s in d.sources):
+                return f"path: {r.source!r}, in {key!r}, is not one of its sources"
     return None
 
 
