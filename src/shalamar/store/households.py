@@ -102,6 +102,7 @@ class Households(Connection):
             (f"DELETE FROM unavailable_notice WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM access_code WHERE phone IN ({ph})", phones),
             (f"DELETE FROM code_once_accepted WHERE phone IN ({ph})", phones),
+            (f"DELETE FROM person WHERE phone IN ({ph})", phones),
             # Which hospital announcements reached them (0009_announcements).
             (f"DELETE FROM announcement_delivery WHERE phone IN ({ph})", phones),
             (f"DELETE FROM family_language WHERE phone IN ({ph})", phones),
@@ -161,6 +162,7 @@ class Households(Connection):
             "consent",
             "access_code",
             "code_once_accepted",
+            "person",
         ):
             db.execute(f"UPDATE {table} SET phone=? WHERE phone=?", (new, old))
         for table in ("alert", "doctor_chat", "household", "message", "outbox", "unavailable_notice"):

@@ -49,6 +49,7 @@ COLUMNS = {
     "message": {"id", "channel", "sender_id", "case_ref", "direction", "kind", "text", "data", "at", "programme"},  # pf0003
     "outbox": {"id", "channel", "sender_id", "text", "created_at", "sent_at"},
     "pause_all": {"id", "at", "by", "reason", "note"},
+    "person": {"id", "programme", "phone", "details", "added_by", "added_at"},  # pf0004
     "route": {"phone", "bot", "menu_open", "finished", "last_at"},
     "seen_message": {"id", "at"},
     "session": {"token_hash", "staff_id", "created_at", "expires_at"},

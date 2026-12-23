@@ -88,6 +88,19 @@ def _today() -> dict:
     }
     # pf0003: which chatbot each message was for.
     t["message"]["columns"].append(["programme", "TEXT", 1, "''", 0])
+    # pf0004: the people registered for a chatbot that keeps none of its own.
+    t["person"] = {
+        "columns": [
+            ["id", "TEXT", 0, None, 1],
+            ["programme", "TEXT", 1, None, 0],
+            ["phone", "TEXT", 1, None, 0],
+            ["details", "TEXT", 1, "'{}'", 0],
+            ["added_by", "TEXT", 1, "''", 0],
+            ["added_at", "TEXT", 1, None, 0],
+        ],
+        "foreign_keys": [],
+        "indexes": {"auto:id": [1, ["id"]], "person_phone": [0, ["phone", "programme"]]},
+    }
     for table in t.values():
         table["indexes"] = dict(sorted(table["indexes"].items()))
     return t

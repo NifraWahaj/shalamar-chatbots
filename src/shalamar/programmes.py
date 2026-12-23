@@ -16,6 +16,7 @@ from __future__ import annotations
 from functools import cache
 from typing import Any
 
+from shalamar import access as acc
 from shalamar import plug, settings
 
 
@@ -73,6 +74,15 @@ def initials(name: str | None) -> str:
 
 def case_number(programme: str, n: int) -> str:
     return f"{prefix(programme)}-{n:04d}"
+
+
+def add_programmes(store: Any, phone: str, chosen: set[str], by: str = "") -> None:
+    """These programmes too, for this number. One already registered stays as it is, let in or
+    waiting: `store.enrol` would make it wait for a new code, closing what the family uses now."""
+    if store.enrolment(phone) is None:
+        store.enrol(phone, "", "", acc.otp_expiry(), by=by, programmes=chosen)
+    else:
+        store.set_programmes(phone, store.programmes(phone) | chosen)
 
 
 def set_programmes(store: Any, by: dict, phone: str, chosen: list[str]) -> dict:

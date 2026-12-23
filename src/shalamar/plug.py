@@ -39,6 +39,32 @@ _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 _PREFIX = re.compile(r"^[A-Z]{1,3}$")
 
 
+FIELD_KINDS = ("text", "date", "mr", "choice")
+
+
+@dataclass(frozen=True)
+class Field:
+    """One detail staff fill in about a person they register."""
+
+    id: str  # lower-case letters, digits and _
+    label: str  # what staff read
+    kind: str = "text"  # one of FIELD_KINDS; "mr": an MR number, no two of the programme's people share it
+    required: bool = True
+    options: tuple[str, ...] = ()  # for "choice"
+
+
+@dataclass(frozen=True)
+class Registers:
+    """Who a chatbot's codes are for, for the Patient Registry: the platform draws the form from it.
+    No `fields`: one code for the number, with nothing to fill in. Otherwise `name` is one of them,
+    as text and required: it is what staff call the person by."""
+
+    one: str = "patient"  # what staff call one of them, and many
+    many: str = "patients"
+    several: bool = False  # more than one on a number
+    fields: tuple[Field, ...] = (Field("name", "Name"),)
+
+
 @dataclass(frozen=True)
 class Description:
     """What the platform says and shows about one chatbot. Every line is the chatbot's own words."""
@@ -81,6 +107,8 @@ class Description:
     # at a case now, by id ({"cannot_go": "Emergency: family can't get there, phone them"}).
     steps_word: tuple[str, str] = ("", "")
     attention_reasons: Mapping[str, str] = dataclass_field(default_factory=dict)
+    # Who staff register for it in the Patient Registry. None: nobody can be from there.
+    registers: Registers | None = None
 
 
 @dataclass(frozen=True)
@@ -183,6 +211,31 @@ def description_problem(d: object) -> str | None:
             return f"attention_reasons: {key!r} must be lower-case letters, digits and _"
         if not 1 <= len(str(words)) <= REASON_MAX or not _PLAIN.match(str(words)):
             return f"attention_reasons: {key!r} must be 1 to {REASON_MAX} characters of plain words, no digits"
+    return registers_problem(d.registers)
+
+
+def registers_problem(r: Registers | None) -> str | None:
+    """Why who a chatbot registers cannot be used, or None."""
+    if r is None:
+        return None
+    if any(len(w) > 20 or not _PLAIN.match(w) for w in (r.one, r.many)):
+        return "registers: one and many, each 1 to 20 letters"
+    if r.several and not r.fields:
+        return "registers: several on a number needs fields to tell them apart"
+    ids = [f.id for f in r.fields]
+    if len(set(ids)) < len(ids):
+        return "registers: a field is there twice"
+    for f in r.fields:
+        if not _REASON_ID.match(f.id):
+            return f"registers: field {f.id!r} must be lower-case letters, digits and _"
+        if not 1 <= len(f.label.strip()) <= 40:
+            return f"registers: the label of field {f.id!r} must be 1 to 40 characters"
+        if f.kind not in FIELD_KINDS:
+            return f"registers: the kind of field {f.id!r} is not one of {', '.join(FIELD_KINDS)}"
+        if (f.kind == "choice") != bool(f.options) or not all(str(o).strip() for o in f.options):
+            return f"registers: field {f.id!r}: a choice needs options, and only a choice has them"
+    if r.fields and not any(f.id == "name" and f.kind == "text" and f.required for f in r.fields):
+        return "registers: the fields need a required text field called name"
     return None
 
 
