@@ -840,14 +840,16 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
 
 
 def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
-    from shalamar import checkins, medicine
+    """The paediatric chatbot's scheduled round (its check-ins, medicine reminders and quiet-family
+    alerts), run by the platform for WhatsApp, sending through the router."""
+    from shalamar import checkins, medicine, router
 
     sent = []
     monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: sent.append((to, body["type"])))
     conv = Conversation(Engine(), SQLiteStore(tmp_path / "checkins.db"), require_enrolment=False)
     given = {}
 
-    def due(store, conv_, channel, deliver, *, template=None, lock=None):
+    def due(store, conv_, channel, deliver, *, now=None, template=None, lock=None):
         given["channel"], given["template"] = channel, template
         deliver(PHONE, [Reply("question", "Is Ayesha better?")])
         if template:
@@ -858,34 +860,41 @@ def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
     monkeypatch.setattr(medicine, "run_due", lambda *a, **k: ["medicine reminder sent"])
     monkeypatch.setattr(whatsapp, "CHECKIN_TEMPLATE", "")
 
-    stop_after(monkeypatch)
-    with caplog.at_level(logging.INFO, logger="shalamar.whatsapp"), contextlib.suppress(Stop):
-        whatsapp.deliver_checkins(conv)
+    def one_round():
+        threads = []
+        real = router.threading.Thread
+        monkeypatch.setattr(router.threading, "Thread", lambda **kw: threads.append(real(**kw)) or threads[-1])
+        built = whatsapp.make_router(conv)
+        built.stopping.wait = lambda seconds: built.stopping.set()  # one round each, then stop
+        built.run_rounds()
+        for t in threads:
+            t.join(timeout=10)
+        monkeypatch.setattr(router.threading, "Thread", real)
+
+    with caplog.at_level(logging.INFO, logger="shalamar.router"):
+        one_round()
     check("check-ins are run for WhatsApp", given["channel"], "whatsapp")
     check("with no template set, none is offered", given["template"], None)
     check("a due check-in is sent to the family", sent, [(PHONE, "text")])
     check(
         "what was sent is logged",
-        [r.detail for r in caplog.records if r.getMessage() == "check-in"],
+        [r.detail for r in caplog.records if r.getMessage() == "scheduled"],
         ["check-in sent", "medicine reminder sent"],
     )
 
     sent.clear()
     monkeypatch.setattr(whatsapp, "CHECKIN_TEMPLATE", "checkin_v1")
-    stop_after(monkeypatch)
-    with contextlib.suppress(Stop):
-        whatsapp.deliver_checkins(conv)
+    one_round()
     check("with a template set, a late check-in uses it", sent, [(PHONE, "text"), ("923000000001", "template")])
 
     monkeypatch.setattr(checkins, "run_due", lambda *a, **k: 1 / 0)
     caplog.clear()
-    stop_after(monkeypatch)
-    with caplog.at_level(logging.ERROR, logger="shalamar.whatsapp"), contextlib.suppress(Stop):
-        whatsapp.deliver_checkins(conv)
+    with caplog.at_level(logging.ERROR, logger="shalamar.router"):
+        one_round()
     check(
         "a failure is logged and the loop carries on",
-        [r.getMessage() for r in caplog.records if r.name == "shalamar.whatsapp"],
-        ["check-ins could not be sent"],
+        [r.getMessage() for r in caplog.records if r.name == "shalamar.router"],
+        ["a chatbot's scheduled round failed"],
     )
 
 
@@ -897,14 +906,17 @@ def test_main(check, tmp_path, monkeypatch):
     started, served = [], {}
 
     class Thread:
-        def __init__(self, target, args, daemon):
-            self.target, self.daemon = target, daemon
+        def __init__(self, target, args, daemon, name=""):
+            self.target, self.daemon, self.name = target, daemon, name
 
         def start(self):
-            started.append((self.target.__name__, self.daemon))
+            started.append((self.name or self.target.__name__, self.daemon))
+
+    from shalamar import router
 
     monkeypatch.setattr(logs, "setup", lambda name: served.setdefault("logs", name))
     monkeypatch.setattr(whatsapp.threading, "Thread", Thread)
+    monkeypatch.setattr(router.threading, "Thread", Thread)
     monkeypatch.setattr(
         whatsapp, "make_conversation", lambda: whatsapp.Conversation(Engine(), SQLiteStore(tmp_path / "main.db"))
     )
@@ -913,9 +925,9 @@ def test_main(check, tmp_path, monkeypatch):
     whatsapp.main()
     check("logs as the WhatsApp service", served["logs"], "whatsapp")
     check(
-        "the staff messages and check-ins run in the background",
+        "the staff messages and each chatbot's round (check-ins) run in the background",
         started,
-        [("deliver_outbox", True), ("deliver_checkins", True)],
+        [("deliver_outbox", True), ("due-paediatrics", True)],
     )
     check(
         "the webhook is served on the configured address",

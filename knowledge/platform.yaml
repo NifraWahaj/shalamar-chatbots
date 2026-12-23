@@ -36,6 +36,11 @@ language:
   # a parent who cannot read the question. Only the Urdu is spoken.
   spoken: "Tap English or Urdu to choose the language."
 
+# What a family is told when a message could not be answered: a chatbot failed or took too long,
+# or the platform itself failed. One line for every chatbot (agreed with Nifra, English and Urdu,
+# 23 Dec 2026); staff are alerted to phone the family. Not the staff pause (below).
+not_available: "Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122."
+
 # Pausing the chatbot for every family (System status): the platform's, moved word for word from
 # the paediatric rulebook (step 6a). Families who wrote while it was paused are told once, when it
 # is back on.

@@ -23,8 +23,6 @@ DESCRIPTION = Description(
     pick_words=frozenset({"child", "child's illness"}),
     register_line="Please register at Shalamar's paediatrics desk first.",
     case_prefix="P",
-    # The rulebook's "not available" line, the one the chatbot itself sends when paused.
-    unavailable_line=str(_RULES["availability"]["paused_all"]),
     consent=_CONSENT["text"],
     consent_agree=_CONSENT["agree"],
     consent_decline=_CONSENT["decline"],
@@ -34,4 +32,6 @@ DESCRIPTION = Description(
     stopped_line=str(_RULES["availability"]["stopped"]),
     resumed_line=str(_RULES["availability"]["resumed"]),
     staff_messages=tuple(dict(m) for m in _RULES.get("staff_messages", [])),
+    # It still answers an emergency from a family staff have stopped, and keeps the rest itself.
+    answers_while_held=True,
 )

@@ -11,7 +11,7 @@ imported, `make` raises, its description is incomplete, it does not fit `Bot`) i
 the reason kept, so the others start; the router alerts staff (src/shalamar/router.py).
 
 The paediatric chatbot is described the same way (src/shalamar/paediatric_description.py) but is
-not loaded from the list yet: it is still part of this package.
+not loaded from the list yet: it is still part of this package (src/shalamar/paediatric_bot.py).
 """
 
 from __future__ import annotations
@@ -48,7 +48,6 @@ class Description:
     pick_words: frozenset[str]  # what picks it from the menu besides its number and its button
     register_line: str  # what a number not registered for it is told when it picks it
     case_prefix: str  # its case numbers: P-0001
-    unavailable_line: str  # what a family is told when it cannot answer
     # Its research consent (each chatbot is its own study), asked by the platform the first time a
     # number uses it (src/shalamar/signup.py): the question, its two buttons, and what follows.
     consent: str
@@ -65,6 +64,10 @@ class Description:
     stopped_line: str = ""
     resumed_line: str = ""
     staff_messages: tuple[Mapping[str, str], ...] = ()
+    # True for a chatbot that answers families staff hold (stopped, or a doctor talking with them)
+    # itself, to still answer an emergency; otherwise the platform keeps their messages for staff
+    # and does not give it them (src/shalamar/router.py).
+    answers_while_held: bool = False
 
 
 def description_problem(d: object) -> str | None:
@@ -78,7 +81,6 @@ def description_problem(d: object) -> str | None:
         "menu_line",
         "button",
         "register_line",
-        "unavailable_line",
         "consent",
         "consent_agree",
         "consent_decline",
@@ -96,7 +98,6 @@ def description_problem(d: object) -> str | None:
         "consent_decline": items.BUTTON_MAX,
         "consent": items.BUTTONS_BODY_MAX,
         "register_line": items.TEXT_MAX,
-        "unavailable_line": items.TEXT_MAX,
         "consent_thanks": items.TEXT_MAX,
         "consent_declined": items.TEXT_MAX,
         "stopped_line": items.TEXT_MAX,

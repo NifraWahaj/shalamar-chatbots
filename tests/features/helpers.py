@@ -64,10 +64,10 @@ class Chat:
         )
 
     def handle(self, channel, sender, text):
-        replies = self.signup.gate(channel, sender, text)
-        if replies is None:
-            replies = self.signup.pending(channel, sender, text, PAEDIATRIC.programme)
-        return self.conv.handle(channel, sender, text) if replies is None else replies
+        said = self.signup.gate(channel, sender, text)
+        if said is None:
+            said = self.signup.pending(channel, sender, text, PAEDIATRIC.programme)
+        return self.conv.handle(channel, sender, text) if said is None else said.replies
 
     def __getattr__(self, name):
         return getattr(self.conv, name)

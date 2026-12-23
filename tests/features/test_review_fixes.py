@@ -281,9 +281,9 @@ def test_a_message_that_fails_still_gets_a_reply(check, monkeypatch):
 
     whatsapp.process(conv, json.dumps(payload).encode())
     check(
-        "the family is told to call, or to go to emergency",
+        "the family is told to call, or to go to emergency (the platform's line, agreed 23 Dec 2026)",
         sent[0][1]["text"]["body"],
-        e.rules["availability"]["paused_all"],
+        whatsapp.NOT_AVAILABLE,
     )
     check("staff are asked to phone them", [a["kind"] for a in store.alerts()], ["error"])
 

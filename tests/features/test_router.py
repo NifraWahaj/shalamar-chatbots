@@ -15,6 +15,8 @@ from helpers import Chat, e
 
 from shalamar import registration, router, whatsapp
 from shalamar.conversation import Conversation
+from shalamar.paediatric_bot import PaediatricBot
+from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC
 from shalamar.plug import Description
 from shalamar.store import SQLiteStore
 
@@ -31,7 +33,6 @@ SAMPLE_DESCRIPTION = Description(
     pick_words=frozenset({"sample"}),
     register_line="Please register for the sample chatbot first.",
     case_prefix="S",
-    unavailable_line="The sample chatbot is not available.",
     consent="The sample study. Do you agree?",
     consent_agree="I agree",
     consent_decline="I don't agree",
@@ -78,10 +79,12 @@ class Phone:
         self.clock = datetime(2026, 12, 22, 9, 0, tzinfo=UTC)
         self.n = 0
         monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: self.got.append(body) or True)
+        paediatric = (PAEDIATRIC, PaediatricBot(self.conv, whatsapp.CHANNEL))
         self.router = router.Router(
-            self.conv,
-            [(SAMPLE_DESCRIPTION, self.bot)] if bots is None else bots,
+            self.store,
+            [paediatric, *([(SAMPLE_DESCRIPTION, self.bot)] if bots is None else bots)],
             channel=whatsapp.CHANNEL,
+            require_enrolment=True,
             send=lambda to, body: self.got.append(body),
             upload=lambda path: "MEDIA",
             now=lambda: self.clock,
@@ -298,9 +301,8 @@ def test_with_one_chatbot_a_family_gets_what_they_got_before_the_menu(check, tmp
             if way == "router":
                 phone.say(text)
             else:
-                phone.n += 1
-                phone.router._paediatrics({"from": PHONE, "id": f"w{phone.n}", "type": "text",
-                                           "text": {"body": text}}, text)  # fmt: skip
+                bot = phone.router.bots["paediatrics"]
+                phone.router._items(PHONE, "paediatrics", bot.handle(PHONE, text), bot.tap_state(PHONE))
         received[way] = phone.got
     check("something was said", len(received["direct"]) > 10, True)
     check("the same messages, in the same order",

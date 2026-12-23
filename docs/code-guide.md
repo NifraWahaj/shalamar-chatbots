@@ -42,7 +42,10 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 2. **Sign-up** (`signup.py`, `codes.py`): the platform's, for every chatbot. The number must be
    registered and a code accepted; until then it gets only the sign-up reply, whatever it sends.
    Then the language, and each chatbot's own consent the first time it is used
-   (`plug.Description`). The router (`router.py`) sends the rest to the chatbot.
+   (`plug.Description`). The router (`router.py`) sends the rest to the chatbot, every chatbot the
+   same way through its hooks (`router.Bot`); the paediatric chatbot is one of them
+   (`paediatric_bot.py`). One that fails or is slow gets the family the platform's "not
+   available" line (`knowledge/platform.yaml`) and its staff an alert.
 3. **Conversation** (`conversation.py`): the state machine: language, voice notes, which child,
    age, the opening words, then question by question. Emergency words and injuries are checked on
    every message first.
@@ -57,7 +60,9 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    picture, buttons or list, map pin); the router sends them, keeping WhatsApp's limits without
    cutting words (a choice that fits no buttons or list goes as numbered text). The paediatric
    chatbot makes its replies into items itself (`paediatric_items.py`, with `reply_items.py`).
-9. **After:** check-ins (`checkins.py`), medicine reminders (`medicine.py`), staff alerts.
+9. **After:** each chatbot's scheduled round (`Bot.due`, run by the router every 30 seconds): for
+   the paediatric chatbot, check-ins (`checkins.py`), medicine reminders (`medicine.py`) and the
+   quiet-family alert.
 
 ## 4. Backend modules
 
@@ -68,6 +73,9 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 | `answers.py`, `ages.py`, `speaker.py` | Reading what families type |
 | `results.py`, `replies.py`, `urdu.py`, `voice.py`, `media.py` | What families receive |
 | `whatsapp.py` | Meta Cloud API adapter (webhook, signature check, sending, uploads) |
+| `router.py`, `plug.py`, `signup.py` | The shared number: which chatbot a message goes to, the menu, each chatbot's hooks and scheduled round; loading chatbots and their descriptions; sign-up |
+| `paediatric_bot.py`, `paediatric_description.py` | The paediatric chatbot as the router sees it, and what the platform says about it |
+| `staff_actions.py`, `typed.py` | Staff actions on any programme's case (stop, message, resume, doctor chat, pause for everyone, alerts); reading what families type |
 | `cases.py` | Every programme's cases on the staff pages: case numbers, a plugged-in chatbot's cases and alerts through its hooks |
 | `items.py`, `reply_items.py`, `paediatric_items.py` | Plug items and how they are sent; `Reply` objects as items; the paediatric chatbot's layout and result wording |
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`) |

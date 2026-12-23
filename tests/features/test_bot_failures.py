@@ -31,7 +31,7 @@ def _alerts(store, kind):
 GOOD = """
 from shalamar.plug import Description
 DESCRIPTION = Description(programme="{programme}", name="{name}", menu_line="{name} chatbot", button="{name}",
-    pick_words=frozenset(), register_line="Register first.", case_prefix="{prefix}", unavailable_line="Not available.",
+    pick_words=frozenset(), register_line="Register first.", case_prefix="{prefix}",
     consent="Do you agree?", consent_agree="I agree", consent_decline="I don't agree", consent_thanks="Thanks.",
     consent_declined="No problem.")
 class Bot:
@@ -111,7 +111,7 @@ def test_the_service_starts_without_the_ones_that_fail(check, tmp_path, monkeypa
 
 def test_the_service_is_built_with_no_other_chatbot_today(check, tmp_path):
     built = whatsapp.make_router(web.make_conversation(tmp_path / "triage.db"))
-    check("the paediatric chatbot alone", (list(built.described), sorted(built.bots)), (["paediatrics"], []))
+    check("the paediatric chatbot alone", (list(built.described), list(built.bots)), (["paediatrics"], ["paediatrics"]))
 
 
 # ---------------------------------------------------------------- a reply that cannot be sent
@@ -214,10 +214,10 @@ def test_a_paediatric_failure_still_alerts_paediatric_staff(check, tmp_path, mon
     phone.say("hi")
     phone.say("1")
 
-    def breaks(conv, message):
+    def breaks(patient, text=None, *, message_id=None):
         raise RuntimeError("the paediatric chatbot broke")
 
-    phone.router._paediatrics = lambda m, text: breaks(phone.conv, m)
+    monkeypatch.setattr(phone.router.bots["paediatrics"], "handle", breaks)
     _through_the_webhook(phone, monkeypatch, "cough", 3)
     check("filed under paediatrics", [p for p, _ in _alerts(phone.store, "error")], ["paediatrics"])
 
@@ -252,7 +252,7 @@ def _quick(phone, bot, seconds=0.3):
 def test_a_failing_chatbot_gets_the_family_its_own_line(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch, bot=Crashes())
     _quick(phone, phone.bot)
-    check("its own 'not available' line", phone.say("yes"), [SAMPLE_DESCRIPTION.unavailable_line])
+    check("the platform's 'not available' line", phone.say("yes"), [router.NOT_AVAILABLE])
     check("and its staff the alert", _alerts(phone.store, "error"), [(SAMPLE, router.COULD_NOT_ANSWER)])
 
 
@@ -261,7 +261,7 @@ def test_a_slow_chatbot_is_cut_off_and_its_late_answer_never_sent(check, tmp_pat
 
     phone = Phone(tmp_path, monkeypatch, bot=Slow(1.0))
     _quick(phone, phone.bot, seconds=0.2)
-    check("the family is told it is not available", phone.say("yes"), [SAMPLE_DESCRIPTION.unavailable_line])
+    check("the family is told it is not available", phone.say("yes"), [router.NOT_AVAILABLE])
     check(
         "its staff are alerted, by its name",
         _alerts(phone.store, "bot_slow"),
@@ -282,7 +282,7 @@ def test_a_hanging_chatbot_holds_up_only_itself(check, tmp_path, monkeypatch):
     check(
         "each was cut off",
         phone.got[-1:],
-        [{"type": "text", "text": {"body": SAMPLE_DESCRIPTION.unavailable_line}}],
+        [{"type": "text", "text": {"body": router.NOT_AVAILABLE}}],
     )
     other = threading.Thread(target=lambda: phone.say("menu"))
     other.start()

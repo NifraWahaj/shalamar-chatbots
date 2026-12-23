@@ -64,9 +64,8 @@ from shalamar.engine import Engine
 from shalamar.items import split_tap
 from shalamar.logs import masked
 from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC_DESCRIPTION
-from shalamar.paediatric_description import PROGRAMME as PAEDIATRICS
 from shalamar.paths import ROOT
-from shalamar.router import COULD_NOT_ANSWER, alert_programmes, tap_of
+from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes, tap_of
 from shalamar.store import SQLiteStore
 
 if TYPE_CHECKING:
@@ -413,31 +412,30 @@ def _handle_message(conv: Conversation, message: dict) -> None:
     (ROUTER or make_router(conv)).handle(message, text)
 
 
-def _send_replies(conv: Conversation, sender: str, replies: list) -> bool:
-    """The paediatric chatbot's replies, sent as every chatbot's are (Router.send_replies)."""
-    return (ROUTER or make_router(conv)).send_replies(sender, replies)
-
-
 def make_router(conv: Conversation):
     """The router in front of the chatbots on the shared number: the paediatric chatbot and those
     listed in CHATBOTS, each loaded on its own (src/shalamar/plug.py). Each keeps its own files in
     the main database's folder."""
     from shalamar import plug
+    from shalamar.paediatric_bot import PaediatricBot
     from shalamar.router import Router
 
     loaded, left_out = plug.load(
         plug.listed(settings.get().chatbots),
         Path(conv.store.path).parent,
-        taken={PAEDIATRICS},
+        taken={PAEDIATRIC_DESCRIPTION.programme},
         taken_prefixes={PAEDIATRIC_DESCRIPTION.case_prefix},
     )
     return Router(
-        conv,
-        [(one.description, one.bot) for one in loaded],
+        conv.store,
+        [(PAEDIATRIC_DESCRIPTION, PaediatricBot(conv, CHANNEL)), *((one.description, one.bot) for one in loaded)],
         left_out=left_out,
         channel=CHANNEL,
         send=lambda to, body: send(to, body, conv.store),
         upload=upload_file,
+        require_enrolment=conv.require_enrolment,
+        lock=_family_lock,
+        template=(lambda to, words: _send_checkin_template(conv.store, to, words)) if CHECKIN_TEMPLATE else None,
     )
 
 
@@ -446,9 +444,10 @@ CHECKIN_TEMPLATE_LANG = settings.get().whatsapp_checkin_template_lang
 
 
 def _send_checkin_template(store: SQLiteStore, to: str, child_name: str) -> None:
-    """A Meta-approved template, for a check-in more than 24 hours after the
-    family last wrote (the only kind of message WhatsApp then allows). Raises if Meta did not
-    take it, so the check-in becomes a call for staff instead of being recorded as sent."""
+    """A Meta-approved template, for a chatbot's message more than 24 hours after the family last
+    wrote (the only kind of message WhatsApp then allows): the check-in template, with one line of
+    the chatbot's words (the child's name). Raises if Meta did not take it, so the chatbot can ask
+    staff to phone instead of recording it as sent."""
     went = send(
         to,
         {
@@ -463,40 +462,6 @@ def _send_checkin_template(store: SQLiteStore, to: str, child_name: str) -> None
     )
     if not went:
         raise RuntimeError("Meta did not accept the check-in template")
-
-
-def deliver_checkins(conv: Conversation, every: float = 30.0) -> None:
-    """Send check-ins as they fall due (src/shalamar/checkins.py)."""
-    from shalamar import checkins, medicine
-
-    while True:
-        try:
-
-            def deliver(to, replies):
-                with _family_lock(to):
-                    # A check-in's buttons carry the state they were sent for too, so tapping
-                    # yesterday's check-in does not answer today's question. False if any message
-                    # did not go, so the caller does not record it as sent; every message is still
-                    # tried: one that fails does not stop the rest.
-                    return _send_replies(conv, to, replies)
-
-            def template(to, child_name):
-                _send_checkin_template(conv.store, to, child_name)
-
-            done = checkins.run_due(
-                conv.store,
-                conv,
-                CHANNEL,
-                deliver,
-                template=template if CHECKIN_TEMPLATE else None,
-                lock=_family_lock,
-            )
-            done += medicine.run_due(conv.store, conv, CHANNEL, deliver)
-            for line in done:
-                log.info("check-in", extra={"detail": line})
-        except Exception:
-            log.exception("check-ins could not be sent")
-        time.sleep(every)
 
 
 def deliver_outbox(conv: Conversation, every: float = 2.0) -> None:
@@ -598,17 +563,17 @@ def process(conv: Conversation, raw: bytes) -> None:
 
 
 def _could_not_answer(conv: Conversation, message: dict) -> None:
-    """A message that failed part-way still gets a reply - the chatbot's own "not available" line
-    (src/shalamar/plug.py) - and staff are asked to phone the family. Without this the family
-    heard nothing, which looks like a broken chatbot or, worse, like being ignored."""
+    """A message the platform failed on part-way (a chatbot's own failure is answered where it
+    happens, src/shalamar/router.py) still gets a reply - the platform's "not available" line - and
+    staff are asked to phone the family: of the chatbot it was handed to, else of every programme
+    of the number. Without this the family heard nothing, which looks like a broken chatbot or,
+    worse, like being ignored."""
     sender = message.get("from", "")
     if not sender:
         return
     # The alert and the reply are tried separately: if the reply fails too, staff still know.
     try:
-        state = conv.store.get_conversation(CHANNEL, sender) or {}
-        bot = ROUTER.working_on(sender) if ROUTER is not None else PAEDIATRICS
-        for_child = bot == PAEDIATRICS
+        bot = ROUTER.working_on(sender) if ROUTER is not None else None
         alert_programmes(
             conv.store,
             [bot] if bot else sorted(conv.store.programmes(sender)),
@@ -616,15 +581,12 @@ def _could_not_answer(conv: Conversation, message: dict) -> None:
             COULD_NOT_ANSWER,
             level="bad",
             sender_id=sender,
-            child_id=state.get("child_id") if for_child else None,
-            assessment_id=state.get("assessment_id") if for_child else None,
             key=f"could_not_answer:{message.get('id', '')}",
         )
     except Exception:
         log.exception("staff could not be alerted", extra={"family": masked(sender)})
     try:
-        line = ROUTER.unavailable_line(sender) if ROUTER is not None else PAEDIATRIC_DESCRIPTION.unavailable_line
-        send(sender, {"type": "text", "text": {"body": line}}, conv.store)
+        send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}}, conv.store)
     except Exception:
         log.exception("the could-not-answer reply failed too", extra={"family": masked(sender)})
 
@@ -655,7 +617,7 @@ def main() -> None:
     ROUTER = make_router(conv)
     app = create_app(conv)
     threading.Thread(target=deliver_outbox, args=(conv,), daemon=True).start()
-    threading.Thread(target=deliver_checkins, args=(conv,), daemon=True).start()
+    ROUTER.run_rounds()  # each chatbot's check-ins and reminders (Bot.due)
     import uvicorn
 
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning", log_config=None)

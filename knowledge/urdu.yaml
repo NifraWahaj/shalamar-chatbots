@@ -175,6 +175,9 @@ messages:
   "Shalamar Hospital. What would you like help with? Tap one, or reply with its number.": {text: "شالامار ہسپتال۔ آپ کو کس چیز میں مدد چاہیے؟ ایک پر ٹیپ کریں، یا اس کا نمبر لکھیں۔", agreed: true}
   "Child's illness (2 months to 5 years)": {text: "بچے کی بیماری (2 ماہ سے 5 سال)", agreed: true}
   "Child's illness": {text: "بچے کی بیماری", agreed: true}
+  # The platform's line when a message could not be answered (knowledge/platform.yaml not_available).
+  # Agreed with Nifra, 23 Dec 2026 (step 6).
+  "Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.": {text: "معذرت، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر یہ ایمرجنسی ہے تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔", agreed: true}
   "Type menu at any time to come back to this list.": {text: "اس فہرست پر واپس آنے کے لیے کسی بھی وقت menu یا مینو لکھیں۔", agreed: true}
   "Please register at Shalamar's paediatrics desk first.": {text: "براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔", agreed: true}
   "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.":

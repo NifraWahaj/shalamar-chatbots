@@ -15,8 +15,6 @@ COOKIE_SECURE=1 then), or passwords would travel in the clear.
 """
 
 import logging
-import threading
-from datetime import UTC
 from pathlib import Path
 from urllib.parse import quote
 
@@ -240,47 +238,6 @@ def page(route: str, request: Request):
     return _spa(request)
 
 
-# ----------------------------------------------------------------------
-# Background jobs, while the staff pages run
-# ----------------------------------------------------------------------
-
-
-def watch_quiet(conv: Conversation, every: float = 60.0) -> None:
-    """Alert staff when a family goes quiet part-way through a check (no message for 30
-    minutes, within the last day), the same rule as "Needs attention"."""
-    import time
-    from datetime import datetime, timedelta
-
-    while True:
-        try:
-            now = datetime.now(UTC)
-            lo = (now - timedelta(hours=24)).isoformat(timespec="seconds")
-            hi = (now - timedelta(minutes=30)).isoformat(timespec="seconds")
-            rows = conv.store.db.execute(
-                """SELECT channel, sender_id, child_id, assessment_id FROM conversation
-                    WHERE stage IN ('opening', 'asking') AND assessment_id IS NOT NULL
-                      AND updated_at BETWEEN ? AND ?""",
-                (lo, hi),
-            ).fetchall()
-            for r in rows if not conv.paused_all() else []:
-                if conv.stopped(r["channel"], r["sender_id"]):
-                    continue
-                conv.store.add_alert(
-                    "quiet",
-                    "A family went quiet part-way through a check",
-                    level="warn",
-                    detail=conv._who(r["sender_id"], r["child_id"]),
-                    assessment_id=r["assessment_id"],
-                    child_id=r["child_id"],
-                    sender_id=r["sender_id"],
-                    key=f"quiet:{r['assessment_id']}",
-                    programme=PAEDIATRIC,
-                )
-        except Exception as exc:
-            log.exception("the quiet-family check failed", extra={"error": str(exc)})
-        time.sleep(every)
-
-
 def main() -> None:
     """Run the staff pages (uv run shalamar-web, or python -m shalamar.web)."""
     import uvicorn
@@ -293,7 +250,6 @@ def main() -> None:
             'no staff accounts yet: create the first with tools/staff.py add <username> "<Full name>" system_admin'
         )
     log.info("staff pages starting", extra={"url": f"http://localhost:{PORT}"})
-    threading.Thread(target=watch_quiet, args=(conv,), daemon=True).start()
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning", log_config=None)
 
 
