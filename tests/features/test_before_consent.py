@@ -8,6 +8,8 @@ every reply it was sent. Played through the platform alone with the stand-in cha
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 from platform_phone import PHONE
 from standin import SAMPLE
 
@@ -81,3 +83,26 @@ def test_a_voice_note_before_consent_is_kept_as_what_it_was(check, phone):
 def test_an_unregistered_number_is_unchanged(check, phone):
     phone.say("hello")
     check("only that it wrote", _came_in(phone.store), [chatlog.NOT_KEPT])
+
+
+def test_a_paused_stopped_or_doctors_family_who_has_not_agreed_keeps_no_words(check, phone):
+    """While staff have the family, what it writes is kept for them, but only once it has agreed."""
+    phone.ready({"sample"})
+    phone.say("hi")
+    phone.say("1")  # talking to it
+    home = phone.store.family_of("whatsapp", PHONE)
+    until = (datetime.now(UTC) + timedelta(hours=1)).isoformat(timespec="seconds")
+    states = {
+        "stopped": (lambda: phone.store.hold(home, by="desk"), lambda: phone.store.release(home)),
+        "paused": (lambda: phone.store.pause_all(by="admin", reason="maintenance"), phone.store.resume_all),
+        "doctor": (lambda: phone.store.set_doctor("whatsapp", PHONE, "dr", until),
+                   lambda: phone.store.finish_doctor("whatsapp", PHONE)),
+    }  # fmt: skip
+    for state, (start, end) in states.items():
+        for answer in ("declined", "withdrawn", "agreed"):
+            phone.store.set_consent(PHONE, "sample", answer)
+            start()
+            phone.say(f"private words {state} {answer}")
+            end()
+            kept = f"private words {state} {answer}" in _came_in(phone.store)
+            check(f"{state}, {answer}: the words are kept", kept, answer == "agreed")

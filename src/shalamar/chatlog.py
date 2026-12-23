@@ -38,15 +38,18 @@ def keep(store: Any, channel: str, sender_id: str, said: Any, *, programme: str 
     programmes', for None) what it typed is not kept."""
     text = said.text
     if text is not None and require_enrolment:
-        from shalamar import access as acc
-
-        state = acc.state_of(store.enrolment(sender_id))
-        if state in (acc.UNKNOWN, acc.DISABLED):
-            text = NOT_KEPT  # switched off too: only that it wrote (Nifra, 23 Dec 2026)
-        elif said.typed and not _agreed(store, sender_id, programme):
-            text = BEFORE_CONSENT
+        text = may_keep(store, sender_id, text, typed=said.typed, programme=programme)
     record(store, channel, sender_id, text, list(said.replies), case=said.case, fields=said.fields,
            sent_fields=said.sent_fields, as_seen=said.as_seen, attach=said.attach)  # fmt: skip
+
+
+def may_keep(store: Any, sender_id: str, text: str, *, typed: bool, programme: str | None) -> str:
+    """What may be kept of a message from this number: its words, or only that it wrote."""
+    from shalamar import access as acc
+
+    if acc.state_of(store.enrolment(sender_id)) in (acc.UNKNOWN, acc.DISABLED):
+        return NOT_KEPT  # switched off too: only that it wrote (Nifra, 23 Dec 2026)
+    return BEFORE_CONSENT if typed and not _agreed(store, sender_id, programme) else text
 
 
 def _agreed(store: Any, number: str, programme: str | None) -> bool:
