@@ -4,7 +4,7 @@ import type { Schemas } from '@/api/client';
  * Response objects with every field the server always sends (null where it has nothing),
  * so a test only names what it is about.
  */
-export const option = (label: string, id: string | null = null): Schemas['Option'] => ({
+export const option = (label: string, id: string | null = null): Schemas['ChatOption'] => ({
   id,
   label,
   description: null,
@@ -26,7 +26,7 @@ export const chatMessage = (
   kind: '',
   text: '',
   at: null,
-  sign: null,
+  question: null,
   notes: [],
   data: null,
   ...extra,

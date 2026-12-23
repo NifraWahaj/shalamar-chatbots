@@ -45,7 +45,7 @@ import re
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
-from shalamar import plug, programmes, staff_actions
+from shalamar import plug, programmes, sources, staff_actions
 
 log = logging.getLogger(__name__)
 CASE_NUMBER = re.compile(r"^([A-Z]{1,3})-(\d{4,})$")
@@ -354,11 +354,8 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         for s in (row.get("sections") or [])
         if isinstance(s, dict)
     ]
-    chat = _kept_conversation(store, case) or [
-        {"who": m.get("who"), "text": str(m.get("text") or ""), "at": str(m.get("at") or "")}
-        for m in (row.get("conversation") or [])
-        if isinstance(m, dict) and m.get("who") in WHO
-    ]
+    chat = _kept_conversation(store, case) or [_as_message(m) for m in (row.get("conversation") or []) if _said(m)]
+    asked = {m["question"] for m in chat if m["question"]}
     phone = str(row.get("phone") or "")
     return {
         "id": case.number,
@@ -372,25 +369,75 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         "started_at": str(row.get("started_at") or ""),
         "last_at": str(row.get("last_at") or ""),
         "sections": sections,
+        "rules_version": str(row.get("rules_version") or ""),
+        "reasons": [_reason(described, r) for r in (row.get("reasons") or []) if isinstance(r, dict)],
         "conversation": chat,
+        "questions": {k: sources.about(described, q) for k, q in dict(described.questions).items() if k in asked},
         "staff_messages": [dict(m) for m in described.staff_messages],
         "can_stop": bool(described.stopped_line),
         "stopped": bool(store.held(store.family_of("whatsapp", phone))) if phone else False,
     }
 
 
+def _reason(described: plug.Description, r: dict) -> dict:
+    """One of a chatbot's reasons for an outcome, with its source's name and a link to its page."""
+    source = str(r.get("source") or "")
+    page = r["page"] if isinstance(r.get("page"), int) else None
+    return {
+        "title": str(r.get("title") or ""),
+        "text": str(r.get("text") or ""),
+        "colour": _colour(r.get("urgency")),
+        "source": str(r.get("where") or "") or sources.name(described, source),
+        "page": page,
+        "link": sources.link(described, source, page),
+    }
+
+
+def _said(m: Any) -> bool:
+    return isinstance(m, dict) and m.get("who") in WHO
+
+
+def _as_message(m: dict) -> dict:
+    """A message as a chatbot gives it (`case`), when the platform's log has none for the case."""
+    who = m["who"]
+    return {
+        "direction": "in" if who == "family" else "out",
+        "kind": "staff" if who == "staff" else "text",
+        "text": str(m.get("text") or ""),
+        "at": str(m.get("at") or ""),
+        "question": None,
+    }
+
+
 def _kept_conversation(store: Any, case: Case) -> list[dict]:
-    """A case's conversation from the platform's log: what the chatbot and the family said, what
-    the family wrote while staff had them, and what staff sent."""
-    return [
-        {
-            "who": "family" if m["direction"] == "in" else "staff" if m["kind"] in ("staff", "doctor") else "chatbot",
-            "text": m["text"],
-            "at": m["at"],
-        }
-        for m in store.messages(case.ref, case.programme)
-        if m["text"]
-    ]
+    """A case's conversation from the platform's log, as the family had it: what the chatbot and the
+    family said, with its pictures and buttons, what the family wrote while staff had them, and what
+    staff sent. A tap shows the words on the button. A voice note, which reads out the message it goes
+    with, is not shown."""
+    out: list[dict] = []
+    offered: dict[str, str] = {}  # the last buttons sent, by id
+    for m in store.messages(case.ref, case.programme):
+        data = m["data"] or {}
+        text = m["text"] or ""
+        if m["direction"] == "in":
+            text = offered.get(text, text)
+        elif options := data.get("options"):
+            offered = {str(o.get("id")): str(o.get("label") or "") for o in options}
+        if data.get("place"):
+            text = text or f"(map pin: {data['place']})"
+        if not text and not data.get("image"):
+            continue
+        out.append(
+            {
+                "direction": m["direction"],
+                "kind": m["kind"] if m["kind"] in ("staff", "doctor") else "text",
+                "text": text,
+                "at": m["at"],
+                "question": data.get("question"),
+                "data": {k: data[k] for k in ("options", "image", "by") if data.get(k)} or None,
+            }
+        )
+    return out
 
 
 def reach(store: Any, calls: plug.Calls, case: Case) -> Reach | None:

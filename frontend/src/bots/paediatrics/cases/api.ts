@@ -5,9 +5,7 @@ import { path, useCaseMutation } from '@/features/cases/api';
 
 export type { CaseSummary } from '@/features/cases/api';
 export type CaseDetail = Schemas['CaseDetail'];
-export type ChatMessage = Schemas['ChatMessage'];
 export type Flowchart = Schemas['Flowchart'];
-export type GuidelineHelp = Schemas['GuidelineHelp'];
 export type MedicineView = Schemas['MedicineView'];
 export type CourseIn = Schemas['CourseIn'];
 export type StudyView = Schemas['StudyView'];

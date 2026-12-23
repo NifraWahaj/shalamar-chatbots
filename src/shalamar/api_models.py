@@ -616,10 +616,83 @@ class CaseSection(Model):
     lines: list[str]
 
 
-class SharedMessage(Model):
-    who: Literal["family", "chatbot", "staff"]
+class ChatOption(Model):
+    id: str | None = None
+    label: str
+    description: str | None = None
+
+
+class ChatNote(Model):
+    """What a chatbot took from a family's message: an answer, or a reply to the doctor."""
+
+    kind: str
+    label: str
+    value: str
+    quote: str = ""
+
+
+class ChatData(Model):
+    """What went with a message sent: its buttons, its picture or clip, who wrote it, a result's words."""
+
+    options: list[ChatOption] | None = None
+    image: str | None = Field(default=None, description="A picture's or clip's name under /media/.")
+    by: str | None = None
+    colour: Colour | None = None
+    header: str | None = None
+    action: str | None = None
+
+
+class ChatMessage(Model):
+    """One message as the family sent or saw it (src/shalamar/chatlog.py)."""
+
+    direction: Literal["in", "out"]
+    kind: str = Field(default="", description="staff and doctor: a person at Shalamar wrote it.")
+    text: str = ""
+    at: str | None = None
+    question: str | None = Field(default=None, description="The question it asked, by its chatbot's id.")
+    notes: list[ChatNote] = []
+    data: ChatData | None = None
+
+
+class HelpRule(Model):
+    name: str
+    colour: Colour | None
+    outcome: str = Field(description="Its colour in the words its chatbot declared.")
+    source: str = Field(description="Where it is written, in words.")
+    page: int | None
+    link: str | None = Field(description="The document, opened at that page.")
+
+
+class DocumentPage(Model):
+    page: int
+    link: str
+
+
+class HelpDocument(Model):
+    name: str
+    pages: list[DocumentPage]
+
+
+class QuestionHelp(Model):
+    """Where a question comes from (src/shalamar/sources.py): the rules that use it, and the pages
+    they are on."""
+
+    question: str
+    records: str = ""
+    who: str = ""
+    rules: list[HelpRule]
+    documents: list[HelpDocument]
+
+
+class CaseReason(Model):
+    """One reason for a case's outcome, and where the rule is written."""
+
+    title: str
     text: str
-    at: str
+    colour: Colour | None
+    source: str
+    page: int | None
+    link: str | None
 
 
 class SharedCase(Model):
@@ -637,7 +710,10 @@ class SharedCase(Model):
     started_at: str
     last_at: str
     sections: list[CaseSection]
-    conversation: list[SharedMessage]
+    rules_version: str = Field(description="The rules it was answered with, as its chatbot names them.")
+    reasons: list[CaseReason] = Field(description="Why it came to its outcome.")
+    conversation: list[ChatMessage]
+    questions: dict[str, QuestionHelp] = Field(description="Where each question in the conversation comes from.")
     staff_messages: list[StaffMessage]
     can_stop: bool
     stopped: bool

@@ -138,7 +138,7 @@ def test_its_case_page(check, portal):
     c = signed_in("dr.both")
     got = c.get(V2 + "/cases/S-0001")
     check("opens, in the shared shape", (got.status_code, got.json()["sections"][0]["heading"]), (200, "Why"))
-    check("its conversation", [m["who"] for m in got.json()["conversation"]], ["family", "chatbot"])
+    check("its conversation", [m["direction"] for m in got.json()["conversation"]], ["in", "out"])
     check(
         "its own agreed messages",
         [m["id"] for m in c.get(V2 + "/staff-messages", params={"programme": SAMPLE}).json()],
@@ -169,6 +169,53 @@ def test_the_shared_actions(check, portal):
     ]
     check("in the Audit Log by number and programme", sorted(words),
           ["Marked case S-0001 reviewed (Sample): seen", "Took case S-0001 (Sample)"])  # fmt: skip
+
+
+def test_one_admin_with_every_role_works_in_both(check, portal, staff_conv, staff_app):
+    """Someone who works in every programme sees one portal: both chatbots' cases in one list, each
+    opening its own page, and one chatbot failing leaves the other's, and the rest, as they were."""
+    store, bot, _signed_in = portal
+    child = "923000000101"  # one of the test families
+    staff_conv.greeting("web", child)
+    for said in ("1", "he has a cough"):
+        staff_conv.handle("web", child, said)
+    roles = ["doctor", "viewer", "front_desk", "communications", "system_admin"]
+    made = accounts.create(
+        store, BOSS, "all", "All", roles, PW, job_title="consultant", works_in=["paediatrics", SAMPLE]
+    )
+    assert made.get("ok"), made
+    c = TestClient(staff_app)
+    assert c.post(V2 + "/auth/login", json={"username": "all", "password": PW}).status_code == 200
+
+    def by_programme() -> dict:
+        return {r["programme"]: r["id"] for r in c.get(V2 + "/cases").json()}
+
+    mine = by_programme()
+    check("one list, both chatbots", sorted(mine), ["paediatrics", SAMPLE])
+    pages = {p: c.get(V2 + f"/cases/{number}").json() for p, number in mine.items()}
+    check("each on its own page", ("chat" in pages["paediatrics"], "sections" in pages[SAMPLE]), (True, True))
+
+    def broken(*_args):
+        raise RuntimeError("broken")
+
+    bot.case = broken
+    check("one that fails says so", c.get(V2 + f"/cases/{mine[SAMPLE]}").status_code, 503)
+    check("the other's case opens", c.get(V2 + f"/cases/{mine['paediatrics']}").status_code, 200)
+    check("both are still listed", by_programme(), mine)
+    bot.cases = broken
+    check("its list failing hides only its own", list(by_programme()), ["paediatrics"])
+    rest = (
+        "/staff",
+        "/access",
+        "/audit",
+        "/announcements",
+        "/alerts",
+        "/parts",
+        "/system/status",
+        "/registry/programmes",
+    )
+    codes = {p: c.get(V2 + p).status_code for p in rest}
+    check("the rest of the portal answers", {p: s for p, s in codes.items() if s != 200}, {})
 
 
 def test_a_slow_chatbot_does_not_hold_up_the_list(check, staff_app, staff_conv, sample):

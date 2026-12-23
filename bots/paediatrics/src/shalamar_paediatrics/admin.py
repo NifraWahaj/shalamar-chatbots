@@ -575,7 +575,7 @@ def _annotated_chat(engine, store, assessment_id, rows, facts) -> list[dict]:
         sign = asks.get(" ".join((m["text"] or "").split())) if m["direction"] == "out" else None
         if shown:
             m = {**m, "text": shown}
-        out.append({**m, "notes": notes, **({"sign": sign} if sign else {})})
+        out.append({**m, "notes": notes, **({"question": sign} if sign else {})})
     return out
 
 

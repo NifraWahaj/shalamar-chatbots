@@ -156,3 +156,10 @@ export const recentEmergency = (all: CaseSummary[], now = Date.now()) =>
     (x) =>
       x.state === 'complete' && x.colour === 'pink' && ago(x.completed_at ?? x.last_at, now) < 7 * 24 * HOUR,
   );
+
+/** An outcome’s card, in its colour. */
+export const CARD: Record<string, string> = {
+  pink: 'border-l-[#d92d20] bg-[#fef3f2]',
+  yellow: 'border-l-[#f79009] bg-[#fffaeb]',
+  green: 'border-l-[#12b76a] bg-[#ecfdf3]',
+};

@@ -5,11 +5,15 @@ from __future__ import annotations
 
 import yaml
 
-from shalamar.plug import Description, Field, Registers
+from shalamar.plug import Description, Field, Registers, Source
 from shalamar_paediatrics.engine import RULES_PATH
-from shalamar_paediatrics.paths import LANGUAGES, MEDIA
+from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
 
 PROGRAMME = "paediatrics"
+# The booklet the rules come from, opened at a page from the "?" beside a question.
+BOOKLET = Source(
+    "imnci-2019", "Pakistan IMNCI chart booklet (2019)", KNOWLEDGE / "guideline" / "pak_imnci_chartbook_2019.pdf"
+)
 
 
 _RULES = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
@@ -64,4 +68,5 @@ DESCRIPTION = Description(
     # Its own agreed Urdu, and its pictures, clips and voice notes.
     languages=LANGUAGES,
     media=MEDIA,
+    sources=(BOOKLET,),
 )

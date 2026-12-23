@@ -13,11 +13,11 @@ import {
 } from '@xyflow/react';
 import { useEffect, useMemo, useState } from 'react';
 
+import { HelpContent } from '@/features/cases/QuestionHelp';
 import { cn } from '@/lib/utils';
 
 import { useFlowchart, useGuidelineHelp, type CaseDetail } from './api';
 import { buildFlow, routeIds, type BoxNode } from './flow';
-import { HelpContent } from './GuidelineHelp';
 
 const BOX: Record<string, string> = {
   area: 'border-0 bg-transparent text-[15px] font-bold text-muted-foreground shadow-none',

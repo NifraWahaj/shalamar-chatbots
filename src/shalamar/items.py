@@ -16,6 +16,9 @@ Each may say the language its words are written in, or heard or seen in its file
 "zxx", the standard code for no language, for a map pin or a clip with no words). An item without
 one is still sent, and logged (src/shalamar/router.py): in time every item will need it.
 
+One that asks a question may name it (`question`: an id in the chatbot's `Description.questions`):
+staff then see where the question comes from beside it. The family never sees it.
+
 `Item` below is the shape; a chatbot may send any object with these attributes (only `kind` and
 `text` are needed for text).
 
@@ -76,6 +79,7 @@ class Item:
     section: str = ""
     place: dict | None = None
     lang: str = ""
+    question: str = ""
 
 
 @dataclass

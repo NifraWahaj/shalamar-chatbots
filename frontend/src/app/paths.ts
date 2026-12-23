@@ -1,5 +1,5 @@
 /**
- * The staff pages, all drawn by this app. Anything else on the server (the guideline PDF,
+ * The staff pages, all drawn by this app. Anything else on the server (a source's PDF,
  * media) is loaded, not routed to.
  */
 export const SPA_PATHS = [

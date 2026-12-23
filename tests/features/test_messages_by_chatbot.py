@@ -104,7 +104,9 @@ def test_the_case_page_shows_what_the_platform_kept(check, two, staff):
     staff.post("/api/v2/cases/S-0001/resume", json={})
     staff.post("/api/v2/cases/S-0001/doctor-chat", json={"text": "How is Zara now?"})
     phone.say("a little better")
-    said = [(m["who"], m["text"]) for m in staff.get("/api/v2/cases/S-0001").json()["conversation"]]
+    who = {"in": "family", "staff": "staff", "doctor": "staff"}
+    chat = staff.get("/api/v2/cases/S-0001").json()["conversation"]
+    said = [(who.get(m["direction"]) or who.get(m["kind"], "chatbot"), m["text"]) for m in chat]
     check("the conversation", said[said.index(("family", "chest pain")) :], [
         ("family", "chest pain"), ("chatbot", "Sample heard: chest pain"),
         ("chatbot", SAMPLE.stopped_line), ("staff", "Shalamar staff will call you."),

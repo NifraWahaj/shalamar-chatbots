@@ -1920,6 +1920,24 @@ export interface components {
              */
             who: string;
         };
+        /**
+         * CaseReason
+         * @description One reason for a case's outcome, and where the rule is written.
+         */
+        CaseReason: {
+            /** Colour */
+            colour: ("pink" | "yellow" | "green") | null;
+            /** Link */
+            link: string | null;
+            /** Page */
+            page: number | null;
+            /** Source */
+            source: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** CaseSection */
         CaseSection: {
             /** Heading */
@@ -2029,7 +2047,10 @@ export interface components {
              */
             withdrawn_at: string | null;
         };
-        /** ChatData */
+        /**
+         * ChatData
+         * @description What went with a message sent: its buttons, its picture or clip, who wrote it, a result's words.
+         */
         ChatData: {
             /** Action */
             action: string | null;
@@ -2039,12 +2060,18 @@ export interface components {
             colour: ("pink" | "yellow" | "green") | null;
             /** Header */
             header: string | null;
-            /** Image */
+            /**
+             * Image
+             * @description A picture's or clip's name under /media/.
+             */
             image: string | null;
             /** Options */
-            options: components["schemas"]["Option"][] | null;
+            options: components["schemas"]["ChatOption"][] | null;
         };
-        /** ChatMessage */
+        /**
+         * ChatMessage
+         * @description One message as the family sent or saw it (src/shalamar/chatlog.py).
+         */
         ChatMessage: {
             /** At */
             at: string | null;
@@ -2056,6 +2083,7 @@ export interface components {
             direction: "in" | "out";
             /**
              * Kind
+             * @description staff and doctor: a person at Shalamar wrote it.
              * @default
              */
             kind: string;
@@ -2065,10 +2093,10 @@ export interface components {
              */
             notes: components["schemas"]["ChatNote"][];
             /**
-             * Sign
-             * @description The question it asked, for the guideline help.
+             * Question
+             * @description The question it asked, by its chatbot's id.
              */
-            sign: string | null;
+            question: string | null;
             /**
              * Text
              * @default
@@ -2077,7 +2105,7 @@ export interface components {
         };
         /**
          * ChatNote
-         * @description What was taken from a parent's message: an answer, or a reply to the doctor.
+         * @description What a chatbot took from a family's message: an answer, or a reply to the doctor.
          */
         ChatNote: {
             /** Kind */
@@ -2091,6 +2119,15 @@ export interface components {
             quote: string;
             /** Value */
             value: string;
+        };
+        /** ChatOption */
+        ChatOption: {
+            /** Description */
+            description: string | null;
+            /** Id */
+            id: string | null;
+            /** Label */
+            label: string;
         };
         /** Checkin */
         Checkin: {
@@ -2317,6 +2354,13 @@ export interface components {
             /** Until */
             until: string;
         };
+        /** DocumentPage */
+        DocumentPage: {
+            /** Link */
+            link: string;
+            /** Page */
+            page: number;
+        };
         /**
          * DuplicateError
          * @description A child who may already be registered. Send the request again with
@@ -2516,28 +2560,6 @@ export interface components {
             /** Numbers */
             numbers: components["schemas"]["FoundNumber"][];
         };
-        /**
-         * GuidelineHelp
-         * @description Where a question comes from: the rules that use it, and the booklet's pages.
-         */
-        GuidelineHelp: {
-            /** Pages */
-            pages: number[];
-            /** Question */
-            question: string;
-            /**
-             * Records
-             * @default
-             */
-            records: string;
-            /** Rules */
-            rules: components["schemas"]["HelpRule"][];
-            /**
-             * Who
-             * @default
-             */
-            who: string;
-        };
         /** Headline */
         Headline: {
             /** Colour */
@@ -2570,20 +2592,35 @@ export interface components {
              */
             state: "ok" | "warn" | "fail";
         };
-        /** HelpRule */
-        HelpRule: {
-            /**
-             * Area
-             * @default
-             */
-            area: string;
-            /** Colour */
-            colour: string | null;
+        /** HelpDocument */
+        HelpDocument: {
             /** Name */
             name: string;
+            /** Pages */
+            pages: components["schemas"]["DocumentPage"][];
+        };
+        /** HelpRule */
+        HelpRule: {
+            /** Colour */
+            colour: ("pink" | "yellow" | "green") | null;
+            /**
+             * Link
+             * @description The document, opened at that page.
+             */
+            link: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Outcome
+             * @description Its colour in the words its chatbot declared.
+             */
+            outcome: string;
             /** Page */
             page: number | null;
-            /** Source */
+            /**
+             * Source
+             * @description Where it is written, in words.
+             */
             source: string;
         };
         /** IssuedCode */
@@ -2887,15 +2924,6 @@ export interface components {
              */
             ok: true;
         };
-        /** Option */
-        Option: {
-            /** Description */
-            description: string | null;
-            /** Id */
-            id: string | null;
-            /** Label */
-            label: string;
-        };
         /** OverviewPerson */
         OverviewPerson: {
             /** Job Title */
@@ -3080,6 +3108,29 @@ export interface components {
              * @description What staff read.
              */
             name: string;
+        };
+        /**
+         * QuestionHelp
+         * @description Where a question comes from (src/shalamar/sources.py): the rules that use it, and the pages
+         *     they are on.
+         */
+        QuestionHelp: {
+            /** Documents */
+            documents: components["schemas"]["HelpDocument"][];
+            /** Question */
+            question: string;
+            /**
+             * Records
+             * @default
+             */
+            records: string;
+            /** Rules */
+            rules: components["schemas"]["HelpRule"][];
+            /**
+             * Who
+             * @default
+             */
+            who: string;
         };
         /** Reason */
         Reason: {
@@ -3402,7 +3453,7 @@ export interface components {
             /** Colour */
             colour: ("pink" | "yellow" | "green") | null;
             /** Conversation */
-            conversation: components["schemas"]["SharedMessage"][];
+            conversation: components["schemas"]["ChatMessage"][];
             /**
              * Id
              * @description Its case number, which links use.
@@ -3417,6 +3468,23 @@ export interface components {
             programme: string;
             /** Programme Name */
             programme_name: string;
+            /**
+             * Questions
+             * @description Where each question in the conversation comes from.
+             */
+            questions: {
+                [key: string]: components["schemas"]["QuestionHelp"];
+            };
+            /**
+             * Reasons
+             * @description Why it came to its outcome.
+             */
+            reasons: components["schemas"]["CaseReason"][];
+            /**
+             * Rules Version
+             * @description The rules it was answered with, as its chatbot names them.
+             */
+            rules_version: string;
             /** Sections */
             sections: components["schemas"]["CaseSection"][];
             /** Staff Messages */
@@ -3430,18 +3498,6 @@ export interface components {
             state: "open" | "finished" | "stopped";
             /** Stopped */
             stopped: boolean;
-        };
-        /** SharedMessage */
-        SharedMessage: {
-            /** At */
-            at: string;
-            /** Text */
-            text: string;
-            /**
-             * Who
-             * @enum {string}
-             */
-            who: "family" | "chatbot" | "staff";
         };
         /**
          * Sibling
@@ -6233,7 +6289,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: components["schemas"]["GuidelineHelp"];
+                        [key: string]: components["schemas"]["QuestionHelp"];
                     };
                 };
             };
