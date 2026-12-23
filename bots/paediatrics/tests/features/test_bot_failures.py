@@ -113,9 +113,13 @@ def test_the_service_starts_without_the_ones_that_fail(check, tmp_path, monkeypa
     )
 
 
-def test_the_service_is_built_with_no_other_chatbot_today(check, tmp_path):
+def test_the_service_is_built_with_every_chatbot_listed(check, tmp_path):
+    from shalamar import plug, programmes, settings
+
     built = whatsapp.make_router(PlatformStore(tmp_path / "triage.db"))
-    check("the paediatric chatbot alone", (list(built.described), list(built.bots)), (["paediatrics"], ["paediatrics"]))
+    check("none is left out", len(built.bots), len(plug.listed(settings.get().chatbots)))
+    known = list(programmes.known())
+    check("each described and running, in the listed order", (list(built.described), list(built.bots)), (known, known))
 
 
 # ---------------------------------------------------------------- a reply that cannot be sent

@@ -1,6 +1,7 @@
 """Every recording a family can hear says exactly the agreed words: the line itself, or for a line
 that changes per family its agreed spoken version ("your child" for the name), never a template
-with its slots. And every family line has its recording, in each language it can be read in.
+with its slots. And every family line of the platform and the paediatric chatbot has its recording,
+in each language it can be read in. (Another chatbot's lines go as words until they are recorded.)
 
 Checks the recordings index (each language folder's audio/index.yaml, written by
 tools/make_audio.py --every-message) against tools/family_lines.py.
@@ -55,7 +56,7 @@ def test_every_family_line_is_recorded(check):
     index = _index()
     missing = [
         (ln.owner, lang, ln.english) for ln in family_lines() for lang, said in (("en", ln.en), ("ur", ln.ur))
-        if said and ln.english not in index.get((ln.owner, lang), {})
+        if ln.owner in FOLDERS and said and ln.english not in index.get((ln.owner, lang), {})
     ]  # fmt: skip
     check("each line, in each language it has agreed words in", missing, [])
 
