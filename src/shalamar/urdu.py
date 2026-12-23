@@ -148,7 +148,8 @@ _AS_SAID = {"by", "doctor", "quote", "word", "medicine", "code"}
 # What each placeholder can hold, so that someone's own message is never taken for one of
 # ours ("Ali is fine, we checked." is not "{name}, {age}."): a name has no commas, a number
 # has a digit.
-_NUMBER = r"(?:birth|[^.!?\n]*\d[^.!?\n]*?)"
+# ...as little as fits, so it never takes in the start of the medicine written after it.
+_NUMBER = r"(?:birth|[^.!?\n]*?\d[^.!?\n]*?)"
 _FILLS = {
     **dict.fromkeys(_AS_SAID, ".+?"),
     **dict.fromkeys(("name", "child", "new", "current"), r"[^,.!?\n]{1,40}?"),
