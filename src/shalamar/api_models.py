@@ -616,10 +616,42 @@ class CaseSection(Model):
     lines: list[str]
 
 
-class SharedMessage(Model):
-    who: Literal["family", "chatbot", "staff"]
-    text: str
-    at: str
+class ChatOption(Model):
+    id: str | None = None
+    label: str
+    description: str | None = None
+
+
+class ChatNote(Model):
+    """What a chatbot took from a family's message: an answer, or a reply to the doctor."""
+
+    kind: str
+    label: str
+    value: str
+    quote: str = ""
+
+
+class ChatData(Model):
+    """What went with a message sent: its buttons, its picture or clip, who wrote it, a result's words."""
+
+    options: list[ChatOption] | None = None
+    image: str | None = Field(default=None, description="A picture's or clip's name under /media/.")
+    by: str | None = None
+    colour: Colour | None = None
+    header: str | None = None
+    action: str | None = None
+
+
+class ChatMessage(Model):
+    """One message as the family sent or saw it (src/shalamar/chatlog.py)."""
+
+    direction: Literal["in", "out"]
+    kind: str = Field(default="", description="staff and doctor: a person at Shalamar wrote it.")
+    text: str = ""
+    at: str | None = None
+    question: str | None = Field(default=None, description="The question it asked, by its chatbot's id.")
+    notes: list[ChatNote] = []
+    data: ChatData | None = None
 
 
 class SharedCase(Model):
@@ -637,7 +669,7 @@ class SharedCase(Model):
     started_at: str
     last_at: str
     sections: list[CaseSection]
-    conversation: list[SharedMessage]
+    conversation: list[ChatMessage]
     staff_messages: list[StaffMessage]
     can_stop: bool
     stopped: bool

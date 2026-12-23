@@ -3,9 +3,10 @@ the family wrote, next to what they were told, as they saw it (src/shalamar/urdu
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
-from shalamar import urdu
+from shalamar import media, urdu
 
 NOT_KEPT = "(message not kept: this number is not registered)"
 # Before a number has agreed to a chatbot's consent, what it types is not kept: only that it wrote,
@@ -93,8 +94,15 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
 
 
 def _data(sent: Any) -> dict:
-    """What is kept with one thing sent: a Reply's data; an item's choices."""
+    """What is kept with one thing sent, for staff to see it as the family did: a Reply's data; an
+    item's choices, its picture or clip, and its map pin."""
     if hasattr(sent, "data"):
         return sent.data
-    options = list(getattr(sent, "options", ()) or ())
-    return {"options": options} if options else {}
+    kept: dict = {}
+    if options := list(getattr(sent, "options", ()) or ()):
+        kept["options"] = options
+    if sent.kind in ("image", "video") and isinstance(file := getattr(sent, "file", None), Path):
+        kept["image"] = media.name_of(file)
+    if place := getattr(sent, "place", None):
+        kept["place"] = str(dict(place).get("name") or "")
+    return kept

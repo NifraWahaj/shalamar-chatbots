@@ -1541,6 +1541,7 @@
         "type": "object"
       },
       "ChatData": {
+        "description": "What went with a message sent: its buttons, its picture or clip, who wrote it, a result's words.",
         "properties": {
           "action": {
             "anyOf": [
@@ -1600,13 +1601,14 @@
                 "type": "null"
               }
             ],
+            "description": "A picture's or clip's name under /media/.",
             "title": "Image"
           },
           "options": {
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/Option"
+                  "$ref": "#/components/schemas/ChatOption"
                 },
                 "type": "array"
               },
@@ -1629,6 +1631,7 @@
         "type": "object"
       },
       "ChatMessage": {
+        "description": "One message as the family sent or saw it (src/shalamar/chatlog.py).",
         "properties": {
           "at": {
             "anyOf": [
@@ -1661,6 +1664,7 @@
           },
           "kind": {
             "default": "",
+            "description": "staff and doctor: a person at Shalamar wrote it.",
             "title": "Kind",
             "type": "string"
           },
@@ -1672,7 +1676,7 @@
             "title": "Notes",
             "type": "array"
           },
-          "sign": {
+          "question": {
             "anyOf": [
               {
                 "type": "string"
@@ -1681,8 +1685,8 @@
                 "type": "null"
               }
             ],
-            "description": "The question it asked, for the guideline help.",
-            "title": "Sign"
+            "description": "The question it asked, by its chatbot's id.",
+            "title": "Question"
           },
           "text": {
             "default": "",
@@ -1695,7 +1699,7 @@
           "kind",
           "text",
           "at",
-          "sign",
+          "question",
           "notes",
           "data"
         ],
@@ -1703,7 +1707,7 @@
         "type": "object"
       },
       "ChatNote": {
-        "description": "What was taken from a parent's message: an answer, or a reply to the doctor.",
+        "description": "What a chatbot took from a family's message: an answer, or a reply to the doctor.",
         "properties": {
           "kind": {
             "title": "Kind",
@@ -1730,6 +1734,43 @@
           "quote"
         ],
         "title": "ChatNote",
+        "type": "object"
+      },
+      "ChatOption": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "description"
+        ],
+        "title": "ChatOption",
         "type": "object"
       },
       "Checkin": {
@@ -3592,43 +3633,6 @@
         "title": "Ok",
         "type": "object"
       },
-      "Option": {
-        "properties": {
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Id"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "label",
-          "description"
-        ],
-        "title": "Option",
-        "type": "object"
-      },
       "OverviewPerson": {
         "properties": {
           "job_title": {
@@ -4835,7 +4839,7 @@
           },
           "conversation": {
             "items": {
-              "$ref": "#/components/schemas/SharedMessage"
+              "$ref": "#/components/schemas/ChatMessage"
             },
             "title": "Conversation",
             "type": "array"
@@ -4921,34 +4925,6 @@
           "stopped"
         ],
         "title": "SharedCase",
-        "type": "object"
-      },
-      "SharedMessage": {
-        "properties": {
-          "at": {
-            "title": "At",
-            "type": "string"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          },
-          "who": {
-            "enum": [
-              "family",
-              "chatbot",
-              "staff"
-            ],
-            "title": "Who",
-            "type": "string"
-          }
-        },
-        "required": [
-          "who",
-          "text",
-          "at"
-        ],
-        "title": "SharedMessage",
         "type": "object"
       },
       "Sibling": {

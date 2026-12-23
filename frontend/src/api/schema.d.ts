@@ -2029,7 +2029,10 @@ export interface components {
              */
             withdrawn_at: string | null;
         };
-        /** ChatData */
+        /**
+         * ChatData
+         * @description What went with a message sent: its buttons, its picture or clip, who wrote it, a result's words.
+         */
         ChatData: {
             /** Action */
             action: string | null;
@@ -2039,12 +2042,18 @@ export interface components {
             colour: ("pink" | "yellow" | "green") | null;
             /** Header */
             header: string | null;
-            /** Image */
+            /**
+             * Image
+             * @description A picture's or clip's name under /media/.
+             */
             image: string | null;
             /** Options */
-            options: components["schemas"]["Option"][] | null;
+            options: components["schemas"]["ChatOption"][] | null;
         };
-        /** ChatMessage */
+        /**
+         * ChatMessage
+         * @description One message as the family sent or saw it (src/shalamar/chatlog.py).
+         */
         ChatMessage: {
             /** At */
             at: string | null;
@@ -2056,6 +2065,7 @@ export interface components {
             direction: "in" | "out";
             /**
              * Kind
+             * @description staff and doctor: a person at Shalamar wrote it.
              * @default
              */
             kind: string;
@@ -2065,10 +2075,10 @@ export interface components {
              */
             notes: components["schemas"]["ChatNote"][];
             /**
-             * Sign
-             * @description The question it asked, for the guideline help.
+             * Question
+             * @description The question it asked, by its chatbot's id.
              */
-            sign: string | null;
+            question: string | null;
             /**
              * Text
              * @default
@@ -2077,7 +2087,7 @@ export interface components {
         };
         /**
          * ChatNote
-         * @description What was taken from a parent's message: an answer, or a reply to the doctor.
+         * @description What a chatbot took from a family's message: an answer, or a reply to the doctor.
          */
         ChatNote: {
             /** Kind */
@@ -2091,6 +2101,15 @@ export interface components {
             quote: string;
             /** Value */
             value: string;
+        };
+        /** ChatOption */
+        ChatOption: {
+            /** Description */
+            description: string | null;
+            /** Id */
+            id: string | null;
+            /** Label */
+            label: string;
         };
         /** Checkin */
         Checkin: {
@@ -2887,15 +2906,6 @@ export interface components {
              */
             ok: true;
         };
-        /** Option */
-        Option: {
-            /** Description */
-            description: string | null;
-            /** Id */
-            id: string | null;
-            /** Label */
-            label: string;
-        };
         /** OverviewPerson */
         OverviewPerson: {
             /** Job Title */
@@ -3402,7 +3412,7 @@ export interface components {
             /** Colour */
             colour: ("pink" | "yellow" | "green") | null;
             /** Conversation */
-            conversation: components["schemas"]["SharedMessage"][];
+            conversation: components["schemas"]["ChatMessage"][];
             /**
              * Id
              * @description Its case number, which links use.
@@ -3430,18 +3440,6 @@ export interface components {
             state: "open" | "finished" | "stopped";
             /** Stopped */
             stopped: boolean;
-        };
-        /** SharedMessage */
-        SharedMessage: {
-            /** At */
-            at: string;
-            /** Text */
-            text: string;
-            /**
-             * Who
-             * @enum {string}
-             */
-            who: "family" | "chatbot" | "staff";
         };
         /**
          * Sibling

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 
 import { type CaseSummary, type SharedCase } from './api';
 import { AssignmentBar } from './AssignmentBar';
+import { Message } from './ChatMessage';
 import { DoctorBox } from './DoctorBox';
 import { StopControls } from './StopControls';
 import { WithdrawControl } from './WithdrawControl';
@@ -13,12 +14,6 @@ const PILL: Record<string, string> = {
   pink: 'bg-[#c62828] text-white',
   yellow: 'bg-[#dc8a06] text-white',
   green: 'bg-[#2e7d32] text-white',
-};
-
-const WHO: Record<SharedCase['conversation'][number]['who'], string> = {
-  family: 'Family',
-  chatbot: 'Chatbot',
-  staff: 'Shalamar staff',
 };
 
 /**
@@ -62,22 +57,19 @@ export function SharedCaseView({ c, detail }: { c: CaseSummary; detail: SharedCa
           </ul>
         </section>
       ))}
-      <section aria-label="Conversation" className="bg-card grid gap-2 rounded-xl border p-3 text-[13px]">
-        <b>Conversation</b>
-        {detail.conversation.length === 0 && <span className="text-muted-foreground">No messages.</span>}
-        {detail.conversation.map((m, i) => (
-          <div
-            key={`${m.at}-${String(i)}`}
-            className={cn('rounded-lg px-3 py-2', m.who === 'family' ? 'bg-muted' : 'bg-primary/5')}
-          >
-            <span className="text-muted-foreground block text-[11px]">
-              {WHO[m.who]} · {when(m.at, '')}
-            </span>
-            <span className="whitespace-pre-wrap">{m.text}</span>
-          </div>
-        ))}
-      </section>
-      <DoctorBox c={c} />
+      <div>
+        <div role="log" aria-label="Conversation" className="space-y-1.5 rounded-xl bg-[#efeae2] p-3">
+          {detail.conversation.length === 0 && (
+            <p className="text-muted-foreground p-4 text-center">
+              No messages recorded for this conversation.
+            </p>
+          )}
+          {detail.conversation.map((m, i) => (
+            <Message key={i} m={m} />
+          ))}
+        </div>
+        <DoctorBox c={c} />
+      </div>
     </div>
   );
 }

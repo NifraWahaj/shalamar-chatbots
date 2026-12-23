@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from shalamar.api_models import CasePatient, Colour, Input, Model, Ok
+from shalamar.api_models import CasePatient, ChatMessage, Input, Model, Ok
 
 
 class FamilyNumber(Model):
@@ -139,40 +139,6 @@ class ReturnAdvice(Model):
 
 class FollowUp(Model):
     lines: list[str]
-
-
-class Option(Model):
-    id: str | None = None
-    label: str
-    description: str | None = None
-
-
-class ChatNote(Model):
-    """What was taken from a parent's message: an answer, or a reply to the doctor."""
-
-    kind: str
-    label: str
-    value: str
-    quote: str = ""
-
-
-class ChatData(Model):
-    options: list[Option] | None = None
-    image: str | None = None
-    by: str | None = None
-    colour: Colour | None = None
-    header: str | None = None
-    action: str | None = None
-
-
-class ChatMessage(Model):
-    direction: Literal["in", "out"]
-    kind: str = ""
-    text: str = ""
-    at: str | None = None
-    sign: str | None = Field(default=None, description="The question it asked, for the guideline help.")
-    notes: list[ChatNote] = []
-    data: ChatData | None = None
 
 
 class PathStep(Model):

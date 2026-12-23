@@ -75,7 +75,7 @@ export const detail: Schemas['CaseDetail'] = {
       direction: 'out',
       kind: 'question',
       text: 'Does your child have a cough?',
-      sign: 'cough',
+      question: 'cough',
       data: chatData({ options: [option('Yes', 'yes')] }),
     }),
     chatMessage({
