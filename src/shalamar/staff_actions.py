@@ -234,17 +234,15 @@ def doctor_message(store, case, reach, text: str, by: str) -> dict:
     return {"ok": True, "until": until}
 
 
-def doctor_end(store, case, reach, by: str, rules: dict | None = None) -> dict:
-    """`rules`: the paediatric chatbot's, for its "the questions come back" note mid-check."""
+def doctor_end(store, case, reach, by: str, note: str | None = None) -> dict:
+    """`note`: what the chatbot tells the family as the doctor hands them back (its `doctor_ended`:
+    the paediatric chatbot's "the questions come back" mid-check), if anything."""
     if reach is None:
         return {"error": "no such assessment"}
     _, channel, sender = reach
     if channel:
         store.finish_doctor(channel, sender)
-        state = store.get_conversation(channel, sender) if _log_ref(case) else None
-        if state and state.get("stage") not in (None, "done") and rules is not None:
-            # Mid-check: say so, and that their next message brings the questions back.
-            note = rules["doctor_chat"]["ended"].format(by=by)
+        if note:
             store.queue_out(channel, sender, note)
             store.log_message(channel, sender, "out", kind="note", text=note, assessment_id=_log_ref(case))
     store.audit(

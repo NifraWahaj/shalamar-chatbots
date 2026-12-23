@@ -9,13 +9,13 @@ import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import { useCheckinNow, type CaseDetail, type CaseSummary } from './api';
-import { AssignmentBar } from './AssignmentBar';
+import { AssignmentBar } from '@/features/cases/AssignmentBar';
 import { ConversationPane } from './ConversationPane';
 import { MedicineBar } from './MedicineBar';
 import { MoveCase } from './MoveCase';
-import { OUTCOME_NAME, monthsText, plural } from './logic';
+import { OUTCOME_NAME, monthsText, plural } from '@/features/cases/logic';
 import { PathPane } from './PathPane';
-import { StopControls } from './StopControls';
+import { StopControls } from '@/features/cases/StopControls';
 import { StudyBar } from './StudyBar';
 
 const PILL: Record<string, string> = {

@@ -151,7 +151,7 @@ def test_health_address(check, tmp_path, staff_app):
         def execute(self, *a):
             raise sqlite3.OperationalError("disk I/O error")
 
-    apps["whatsapp"].state.conv = SimpleNamespace(store=SimpleNamespace(db=Unreadable()))
+    apps["whatsapp"].state.store = SimpleNamespace(db=Unreadable())
     got = TestClient(apps["whatsapp"]).get("/health")
     check("a service that cannot read its database answers 503", got.status_code, 503)
     check("saying only that it failed", got.json(), {"status": "fail", "service": "whatsapp"})

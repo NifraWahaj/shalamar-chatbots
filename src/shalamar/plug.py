@@ -233,9 +233,10 @@ def load(
 
 
 class Calls:
-    """A plugged-in chatbot's optional hooks (cases, case, alerts), each called on the chatbot's
-    own threads within its own time limit, so one that is slow or fails never holds up a staff
-    page or the others. What fails is logged and reported as such (`Calls.Failed`)."""
+    """The chatbots' optional hooks on the staff side (cases, case pages, alerts: src/shalamar/cases.py),
+    each called on the chatbot's own threads within its own time limit, so one that is slow or fails
+    never holds up a staff page or the others. What fails is logged and reported as such
+    (`Calls.Failed`)."""
 
     class Failed(Exception):
         pass
@@ -247,6 +248,11 @@ class Calls:
     def has(self, programme: str, hook: str) -> bool:
         one = self.bots.get(programme)
         return one is not None and callable(getattr(one.bot, hook, None))
+
+    def attribute(self, programme: str, name: str) -> Any:
+        """A value a chatbot declares (its `case_model`), or None."""
+        one = self.bots.get(programme)
+        return getattr(one.bot, name, None) if one is not None else None
 
     def __call__(self, programme: str, hook: str, *args: Any) -> Any:
         one = self.bots[programme]

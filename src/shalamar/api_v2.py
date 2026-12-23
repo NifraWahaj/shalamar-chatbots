@@ -2,7 +2,7 @@
 The staff API, /api/v2: everything the staff pages (frontend/) read and do.
 
 Each endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it
-needs (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, registration.py,
+needs (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,
 admin.py, assign.py, medicine.py, audit_log.py and health.py; this module only
 puts them on the web.
 
@@ -24,9 +24,9 @@ password hashing at sign-in and the database never hold up other requests.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Annotated, Any
+from typing import Annotated, Any, Union
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.responses import Response as RawResponse
@@ -35,26 +35,20 @@ from pydantic import Field
 from shalamar import (
     access_admin,
     accounts,
-    admin,
     announcements,
     assign,
     audit_log,
     auth,
     cases,
     health,
-    medicine,
-    movecase,
+    numbers,
     permissions,
     plug,
     programmes,
-    registration,
     roles,
     staff_actions,
-    study,
-    study_export,
 )
 from shalamar import api_models as m
-from shalamar.engine import Engine as RulesEngine
 from shalamar.store import SQLiteStore
 
 COOKIE = "sid"
@@ -78,26 +72,24 @@ def _json_only(request: Request) -> None:
         raise Problem(415, "expected JSON")
 
 
-router = APIRouter(
-    prefix=PREFIX,
-    dependencies=[Depends(_json_only), Depends(_no_store)],
-    responses={415: {"model": m.ApiError}, 422: {"model": m.ApiError}},
-)
+def staff_router() -> APIRouter:
+    """A router for the staff API: its address, its rules for every request (JSON only, never
+    cached) and its refusals. A chatbot's own routes are made on one (its `staff_api`)."""
+    return APIRouter(
+        prefix=PREFIX,
+        dependencies=[Depends(_json_only), Depends(_no_store)],
+        responses={415: {"model": m.ApiError}, 422: {"model": m.ApiError}},
+    )
+
+
+router = staff_router()
 
 
 # ---- the parts every endpoint shares ---------------------------------------------------------
 
 
-def _conv(request: Request):
-    return request.app.state.conv
-
-
 def _store(request: Request):
-    return request.app.state.conv.store
-
-
-def _engine(request: Request):
-    return request.app.state.conv.engine
+    return request.app.state.store
 
 
 def _signed_in(request: Request, store=Depends(_store)) -> dict:
@@ -122,7 +114,14 @@ def needs(permission: str) -> Callable[..., dict]:
 
 
 Store = Annotated[SQLiteStore, Depends(_store)]
-Engine = Annotated[RulesEngine, Depends(_engine)]
+
+
+def _calls(request: Request) -> plug.Calls:
+    """The chatbots' hooks on the staff pages' server (src/shalamar/cases.py)."""
+    return getattr(request.app.state, "calls", None) or plug.Calls([])
+
+
+Calls = Annotated[plug.Calls, Depends(_calls)]
 # The signed-in staff member, for each permission an endpoint needs (who has it: config/access.yaml).
 SignedIn = Annotated[dict, Depends(_signed_in)]
 CaseReader = Annotated[dict, Depends(needs("view_cases"))]
@@ -205,7 +204,7 @@ def programme_list(user: SignedIn):
 
 
 @router.get("/system/status", response_model=m.SystemStatus, tags=["system"], responses=SIGNED_IN)
-def system_status(user: SignedIn, store: Store, engine: Engine, refresh: bool = False):
+def system_status(user: SignedIn, store: Store, refresh: bool = False):
     """Whether it is paused, and the health checks (cached for a minute unless `refresh`).
 
     Everyone sees whether the chatbot is working; only administrators see each check, since
@@ -237,12 +236,12 @@ def delivery_handled(user: SystemAdmin, store: Store):
 
 
 @router.post("/system/pause", response_model=m.PauseState, tags=["system"], responses={**SIGNED_IN, **REFUSED})
-def pause(body: m.PauseIn, user: Pauser, store: Store, engine: Engine):
+def pause(body: m.PauseIn, user: Pauser, store: Store):
     return _done(staff_actions.pause_everyone(store, body.reason, by=user["name"], note=body.note))["paused"]
 
 
 @router.delete("/system/pause", response_model=m.Resumed, tags=["system"], responses={**SIGNED_IN, **REFUSED})
-def resume(user: Pauser, store: Store, engine: Engine):
+def resume(user: Pauser, store: Store):
     return _done(staff_actions.resume_everyone(store, by=user["name"]))
 
 
@@ -373,38 +372,6 @@ def staff_change(staff_id: str, body: m.StaffChange, user: StaffManager, store: 
 # ---- the patient registry -------------------------------------------------------------------
 
 
-@router.get("/registry/families", response_model=list[m.Family], tags=["registry"], responses=SIGNED_IN)
-def families(user: Registrar, store: Store):
-    return registration.families(store)
-
-
-@router.post(
-    "/registry/families",
-    response_model=m.CodesIssued,
-    status_code=status.HTTP_201_CREATED,
-    tags=["registry"],
-    responses={**SIGNED_IN, **REFUSED, **DUPLICATE},
-)
-def register(body: m.RegisterIn, user: Registrar, store: Store):
-    if not body.parent_agreed:
-        # Consent comes before anything is stored.
-        raise Problem(400, "Tick that the parent has agreed before registering the family.")
-    numbers = [n.model_dump() for n in body.numbers]
-    out = _done(
-        registration.register(
-            store,
-            user,
-            numbers[0]["phone"],
-            body.mr,
-            [c.model_dump() for c in body.children],
-            numbers,
-            body.confirm_duplicate,
-        )
-    )
-    store.audit("parent_agreed_at_registration", sender_id=out["phone"], detail=f"by {user['username']}")
-    return out
-
-
 @router.post("/registry/numbers/programmes", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
 def set_number_programmes(body: m.ProgrammesIn, user: Registrar, store: Store):
     """The programmes a registered number may use: what the shared menu lets it pick."""
@@ -416,12 +383,12 @@ def set_number_programmes(body: m.ProgrammesIn, user: Registrar, store: Store):
 )
 def remove_family(body: m.PhoneIn, user: FamilyRemover, store: Store):
     """The family and all their records, after a backup of the database."""
-    return _done(registration.remove_family(store, user, body.phone))
+    return _done(numbers.remove_family(store, user, body.phone))
 
 
 @router.post("/registry/numbers/access", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
 def set_access(body: m.AccessIn, user: Registrar, store: Store):
-    return _done(registration.set_access(store, user, body.phone, body.on))
+    return _done(numbers.set_access(store, user, body.phone, body.on))
 
 
 @router.post(
@@ -436,85 +403,17 @@ def change_number(body: m.NewNumberIn, user: FamilyRemover, store: Store):
     Needs the same permission as removing a family: it moves every record the number holds,
     and getting it wrong a second time hands the family's codes to another stranger.
     """
-    return _done(registration.change_number(store, user, body.phone, body.new_phone))
+    return _done(numbers.change_number(store, user, body.phone, body.new_phone))
 
 
 @router.post("/registry/numbers/language", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
 def set_language(body: m.LanguageIn, user: Registrar, store: Store):
     """The language the chatbot writes to this family in. A family who cannot read the language
     they are stuck in cannot be told the words that change it, so staff have the switch too."""
-    return _done(registration.set_language(store, user, body.phone, body.language))
-
-
-@router.post(
-    "/registry/children",
-    response_model=m.ChildAdded,
-    status_code=status.HTTP_201_CREATED,
-    tags=["registry"],
-    responses={**SIGNED_IN, **REFUSED, **DUPLICATE},
-)
-def add_child(body: m.AddChildIn, user: Registrar, store: Store):
-    return _done(registration.add_child(store, user, body.family, body.child.model_dump(), body.confirm_duplicate))
-
-
-@router.patch(
-    "/registry/children/{child_id}",
-    response_model=m.Ok,
-    tags=["registry"],
-    responses={**SIGNED_IN, **REFUSED, **DUPLICATE},
-)
-def edit_child(child_id: str, body: m.EditChildIn, user: Registrar, store: Store):
-    """Correct a child's name, date of birth or MR number."""
-    return _done(
-        registration.edit_child(store, user, body.family, child_id, body.child.model_dump(), body.confirm_duplicate)
-    )
+    return _done(numbers.set_language(store, user, body.phone, body.language))
 
 
 # One child: their own sign-in code, further MR numbers, the same child as another (child_codes.py).
-
-
-@router.post(
-    "/registry/children/{child_id}/code",
-    response_model=m.CodesIssued,
-    tags=["registry"],
-    responses={**SIGNED_IN, **REFUSED},
-)
-def new_child_code(child_id: str, body: m.ChildIdIn, user: Registrar, store: Store):
-    """A fresh 24-hour code for this child: lost, not used in time, or a new phone."""
-    return _done(registration.new_child_code(store, user, body.family, child_id))
-
-
-@router.post(
-    "/registry/children/{child_id}/mrs", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
-)
-def add_child_mr(child_id: str, body: m.ChildMrIn, user: Registrar, store: Store):
-    """Another MR number for this child."""
-    return _done(registration.add_child_mr(store, user, body.family, child_id, body.mr))
-
-
-@router.post(
-    "/registry/children/{child_id}/mrs/remove",
-    response_model=m.Ok,
-    tags=["registry"],
-    responses={**SIGNED_IN, **REFUSED},
-)
-def remove_child_mr(child_id: str, body: m.ChildMrIn, user: Registrar, store: Store):
-    return _done(registration.remove_child_mr(store, user, body.family, child_id, body.mr))
-
-
-@router.post(
-    "/registry/children/{child_id}/link", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
-)
-def link_child(child_id: str, body: m.ChildLinkIn, user: Registrar, store: Store):
-    """Mark this child as the same child as another record (a link only: nothing is merged)."""
-    return _done(registration.link_child(store, user, body.family, child_id, body.same_as))
-
-
-@router.post(
-    "/registry/children/{child_id}/unlink", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
-)
-def unlink_child(child_id: str, body: m.ChildIdIn, user: Registrar, store: Store):
-    return _done(registration.unlink_child(store, user, body.family, child_id))
 
 
 # ---- hospital announcements (src/shalamar/announcements.py) ---------------------------------
@@ -558,20 +457,11 @@ def send_announcement(body: m.AnnouncementIn, user: Announcer, store: Store):
 # ---- triage cases ---------------------------------------------------------------------------
 
 
-def _calls(request: Request) -> plug.Calls:
-    """The plugged-in chatbots' hooks (src/shalamar/cases.py); none when the server has none."""
-    return getattr(request.app.state, "calls", None) or plug.Calls([])
-
-
-Calls = Annotated[plug.Calls, Depends(_calls)]
-
-
-def _case(case_id: str, user: dict = Depends(_signed_in), store=Depends(_store)) -> cases.Case:
-    """A case of a programme this staff member works in, named by its case number (P-0001) or,
-    from before, a paediatric check's own id; or 404. Asked only of a signed-in staff member,
-    after their role (each endpoint names `user` first), so a refusal never says whether it
-    exists."""
-    found = cases.resolve(store, case_id)
+def _case(case_id: str, user: dict = Depends(_signed_in), store=Depends(_store), calls=Depends(_calls)) -> cases.Case:
+    """A case of a programme this staff member works in, named by its case number (P-0001) or its
+    chatbot's own id for it; or 404. Asked only of a signed-in staff member, after their role
+    (each endpoint names `user` first), so a refusal never says whether it exists."""
+    found = cases.resolve(store, calls, case_id)
     if found is None or found.programme not in programmes.of_staff(user):
         raise Problem(404, "No such case.")
     return found
@@ -581,28 +471,18 @@ Case = Annotated[cases.Case, Depends(_case)]
 NO_CASE: Responses = {404: {"model": m.ApiError}}
 
 
-def _paediatric(case: Case) -> str:
-    """A paediatric case's own check (its tools: the path, check-ins, medicine, moving a check,
-    clinician triage); another programme's case is not one (404)."""
-    if case.programme != programmes.PAEDIATRICS:
-        raise Problem(404, "No such case.")
-    return case.ref
-
-
-PaediatricCase = Annotated[str, Depends(_paediatric)]
-
-
 def _described(programme: str) -> plug.Description:
     return next(d for d in programmes.described() if d.programme == programme)
 
 
-def _family_of(store, calls: plug.Calls, case: cases.Case) -> str:
-    """Another programme's case's family, for its entries in the Audit Log (a paediatric case's
-    is found from its child, as before)."""
-    if case.programme == programmes.PAEDIATRICS:
-        return ""
+def _filed(store, calls: plug.Calls, case: cases.Case) -> tuple[str, str]:
+    """Whom a case's entries in the Audit Log are filed under: who the case is about, as its chatbot
+    names them (a child, who leads to the family), else the family."""
+    subject = cases.subject(calls, case)
+    if subject:
+        return "", subject
     reach = _reach(store, calls, case)
-    return reach.household if reach else ""
+    return (reach.household if reach else ""), ""
 
 
 def _reach(store, calls: plug.Calls, case: cases.Case) -> cases.Reach | None:
@@ -612,88 +492,75 @@ def _reach(store, calls: plug.Calls, case: cases.Case) -> cases.Reach | None:
         raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
 
 
-def _child_of(store, case_id: str) -> str:
-    row = store.db.execute("SELECT child_id FROM assessment WHERE id=?", (case_id,)).fetchone()
-    return row["child_id"] if row else ""
-
-
 @router.get("/cases", response_model=list[m.CaseSummary], tags=["cases"], responses=SIGNED_IN)
-def case_list(user: CaseReader, store: Store, engine: Engine, calls: Calls):
+def case_list(user: CaseReader, store: Store, calls: Calls):
     """Every conversation of the programmes this staff member works in, newest first: initials
-    and a case number only (src/shalamar/programmes.py)."""
-    return programmes.case_list(store, engine, user) + cases.plugged_rows(store, calls, user)
+    and a case number only (src/shalamar/cases.py)."""
+    return cases.case_rows(store, calls, user)
 
 
-@router.get(
-    "/cases/{case_id}",
-    response_model=m.CaseDetail | m.SharedCase,
-    tags=["cases"],
-    responses={**SIGNED_IN, **NO_CASE},
-)
-def case(user: CaseReader, case: Case, store: Store, engine: Engine, calls: Calls):
-    """A paediatric case: its path, conversation, check-ins and the child's profile. Another
-    programme's: its chatbot's own account of it, in the shared shape (src/shalamar/cases.py).
-    Reading it is recorded here, by the server, so a record fetched without the portal (straight
-    from the API) is in the Audit Log too; once per person per case every half hour, so a page
-    refreshing it every few seconds does not fill the log (store.audit_viewed)."""
-    if case.programme != programmes.PAEDIATRICS:
-        try:
-            shared = cases.plugged_case(store, calls, case)
-        except plug.Calls.Failed as exc:
-            raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
-        if shared is None:
-            raise Problem(404, "No such case.")
-        _record_view(store, user, case)
-        return shared
-    _record_view(store, user, case)
-    case_id = case.ref
-    out = admin.path(engine, store, case_id) or {}
-    child = store.db.execute(
-        """SELECT c.label, c.emr_id FROM assessment a JOIN child c ON c.id = a.child_id WHERE a.id=?""", (case_id,)
-    ).fetchone()
-    where = admin._where(store, case_id)
-    out["patient"] = {
-        "name": child["label"] if child else "",
-        "mr": child["emr_id"] if child else None,
-        "who": staff_actions.who("phone", (where[2] or "") if where else ""),
-    }
+def case(user: CaseReader, case: Case, store: Store, calls: Calls):
+    """One case: its chatbot's own page (the paediatric chatbot's: its path, conversation,
+    check-ins and the child's profile), or its account of it in the shared shape
+    (src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without
+    the portal (straight from the API) is in the Audit Log too; once per person per case every half
+    hour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).
+    Put on the server with the chatbots' own page shapes (`_case_route`)."""
+    try:
+        page = cases.case_page(store, calls, case)
+    except plug.Calls.Failed as exc:
+        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+    if page is None:
+        raise Problem(404, "No such case.")
+    _record_view(store, calls, user, case)
+    return page
+
+
+def _case_route(calls: plug.Calls) -> APIRouter:
+    """GET /cases/{case_id}, its answer in the shape of any of the chatbots' own case pages
+    (`case_model`) or the shared one."""
+    own = [shape for p in programmes.known() if (shape := calls.attribute(p, "case_model")) is not None]
+    shapes: Any = own[0] if len(own) == 1 else Union[tuple(own)] if own else None  # noqa: UP007
+    out = staff_router()
+    out.add_api_route(
+        "/cases/{case_id}",
+        case,
+        methods=["GET"],
+        response_model=(shapes | m.SharedCase) if shapes is not None else m.SharedCase,
+        tags=["cases"],
+        responses={**SIGNED_IN, **NO_CASE},
+    )
     return out
 
 
-def _record_view(store, user, case: cases.Case) -> None:
-    """Opening a case, in the Audit Log by its case number and programme (IDs only)."""
-    paediatric = case.programme == programmes.PAEDIATRICS
-    where = admin._where(store, case.ref) if paediatric else None
+def _record_view(store, calls: plug.Calls, user, case: cases.Case) -> None:
+    """Opening a case, in the Audit Log by its case number and programme (IDs only), with where its
+    family is and who it is about when its chatbot says (`case_reach`, `case_subject`)."""
+    where = None
+    if calls.has(case.programme, "case_reach"):
+        try:
+            where = cases.reach(store, calls, case)
+        except plug.Calls.Failed:
+            where = None
     store.audit_viewed(
         user["username"],
         f"{case.number} {case.programme}",
-        channel=(where[1] or "") if where else "",
-        sender_id=(where[2] or "") if where else "",
-        child_id=_child_of(store, case.ref) if paediatric else "",
+        channel=(where.channel or "") if where else "",
+        sender_id=(where.sender or "") if where else "",
+        child_id=cases.subject(calls, case),
     )
 
 
 @router.post("/cases/{case_id}/views", response_model=m.Ok, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})
-def case_viewed(user: CaseReader, case: Case, store: Store):
+def case_viewed(user: CaseReader, case: Case, store: Store, calls: Calls):
     """A staff member opened the case: access to a patient's record, recorded with who it was.
     (Reading the case records it too; this stays for pages that open a case without reading it.)"""
-    _record_view(store, user, case)
+    _record_view(store, calls, user, case)
     return {"ok": True}
 
 
-@router.get("/flowchart", response_model=m.Flowchart, tags=["cases"], responses=SIGNED_IN)
-def flowchart(user: CaseReader, engine: Engine):
-    return admin.graph(engine)
-
-
-@router.get("/guideline-help", response_model=dict[str, m.GuidelineHelp], tags=["cases"], responses=SIGNED_IN)
-def guideline_help(user: CaseReader, engine: Engine):
-    """For each question, where it comes from in the IMNCI booklet (the "?" beside it)."""
-    return admin.guideline_help(engine)
-
-
 @router.get("/staff-messages", response_model=list[m.StaffMessage], tags=["cases"], responses=SIGNED_IN)
-def staff_messages(user: CaseReader, programme: str = programmes.PAEDIATRICS):
+def staff_messages(user: CaseReader, programme: str):
     """The agreed messages staff may send a family of this programme when they stop the chatbot
     (each chatbot's own, from its description)."""
     if programme not in programmes.of_staff(user):
@@ -742,23 +609,16 @@ def doctor_message(user: CaseActor, case: Case, body: m.DoctorMessageIn, store: 
 @router.delete(
     "/cases/{case_id}/doctor-chat", response_model=m.Ok, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
 )
-def doctor_end(user: CaseActor, case: Case, store: Store, engine: Engine, calls: Calls):
-    """The family's replies go back to the chatbot."""
+def doctor_end(user: CaseActor, case: Case, store: Store, calls: Calls):
+    """The family's replies go back to the chatbot, which says so mid-check (its `doctor_ended`)."""
     reach = _reach(store, calls, case)
-    return _done(staff_actions.doctor_end(store, case, reach, by=user["name"], rules=engine.rules))
-
-
-@router.post(
-    "/cases/{case_id}/checkin-now", response_model=m.Ok, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
-)
-def checkin_now(user: CaseActor, case_id: PaediatricCase, store: Store):
-    """Bring a waiting check-in forward to now: staff checking on a family early."""
-    waiting = [c for c in store.checkins_for(case_id) if c["status"] == "scheduled"]
-    if not waiting:
-        raise Problem(400, "No check-in is waiting for this conversation.")
-    store.update_checkin(waiting[-1]["id"], due_at=auth.stamp())
-    store.audit("checkin_brought_forward", detail=f"{case_id} by {user['username']}")
-    return {"ok": True}
+    note = None
+    if reach and reach.sender and calls.has(case.programme, "doctor_ended"):
+        try:
+            note = calls(case.programme, "doctor_ended", reach.sender, user["name"])
+        except plug.Calls.Failed:
+            note = None
+    return _done(staff_actions.doctor_end(store, case, reach, by=user["name"], note=note))
 
 
 @router.get(
@@ -775,7 +635,8 @@ def assignment(user: CaseReader, case: Case, store: Store):
     responses={**SIGNED_IN, **NO_CASE, **REFUSED},
 )
 def take(user: CaseTaker, case: Case, store: Store, calls: Calls):
-    return _done(assign.take(store, user, case, family=_family_of(store, calls, case)))
+    family, subject = _filed(store, calls, case)
+    return _done(assign.take(store, user, case, family=family, subject=subject))
 
 
 @router.post(
@@ -785,71 +646,8 @@ def take(user: CaseTaker, case: Case, store: Store, calls: Calls):
     responses={**SIGNED_IN, **NO_CASE, **REFUSED},
 )
 def review(user: CaseReviewer, case: Case, body: m.ReviewIn, store: Store, calls: Calls):
-    return _done(assign.review(store, user, case, body.note, family=_family_of(store, calls, case)))
-
-
-@router.post(
-    "/cases/{case_id}/move",
-    response_model=m.MoveView,
-    tags=["cases"],
-    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
-)
-def move_case(user: CaseMover, case_id: PaediatricCase, body: m.MoveIn, store: Store):
-    """Put a finished check on the right child, when the wrong one was picked.
-
-    Only within the same family, and never onto the child it is already on. The move goes
-    into the Audit Log and the case shows where it came from, so a clinical record is
-    corrected in the open rather than quietly rewritten.
-    """
-    try:
-        return movecase.move(store, user, case_id, body.child_id)
-    except movecase.Refused as why:
-        raise HTTPException(status_code=409, detail=str(why)) from why
-
-
-@router.get("/cases/{case_id}/study", response_model=m.StudyView, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})
-def study_view(user: CaseReader, case_id: PaediatricCase, store: Store):
-    """The parent's own words, the chatbot's result and the doctor's own triage and findings."""
-    return study.view(store, user, case_id)
-
-
-@router.post(
-    "/cases/{case_id}/study",
-    response_model=m.StudyView,
-    tags=["cases"],
-    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
-)
-def study_save(user: CaseReader, case_id: PaediatricCase, body: m.DoctorFindingsIn, store: Store):
-    """The doctor's own triage and what they found (doctors only: review_cases)."""
-    return _done(study.save(store, user, case_id, body.colour, body.findings, body.outcome))
-
-
-@router.get(
-    "/cases/{case_id}/medicine", response_model=m.MedicineView, tags=["cases"], responses={**SIGNED_IN, **NO_CASE}
-)
-def medicine_view(user: CaseReader, case_id: PaediatricCase, store: Store, engine: Engine):
-    return medicine.view(store, engine, user, case_id)
-
-
-@router.post(
-    "/cases/{case_id}/medicine",
-    response_model=m.MedicineView,
-    status_code=status.HTTP_201_CREATED,
-    tags=["cases"],
-    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
-)
-def medicine_start(user: Prescriber, case_id: PaediatricCase, body: m.MedicineIn, store: Store, engine: Engine):
-    """Reminders for a prescribed medicine (Medical Officer or PG Trainee and above). The family
-    is told the medicine and its precautions at once."""
-    return _done(medicine.start(store, engine, user, case_id, body.course.model_dump()))
-
-
-@router.post(
-    "/medicine/{course_id}/stop", response_model=m.MedicineView, tags=["cases"], responses={**SIGNED_IN, **REFUSED}
-)
-def medicine_stop(course_id: str, user: Prescriber, store: Store, engine: Engine):
-    """The family is told the doctor has stopped the reminders."""
-    return _done(medicine.stop(store, engine, user, course_id))
+    family, subject = _filed(store, calls, case)
+    return _done(assign.review(store, user, case, body.note, family=family, subject=subject))
 
 
 # ---- the audit log (administrators; the MS, Heads of Department and Director of Nursing) ------
@@ -865,14 +663,14 @@ class AuditQuery(m.Input):
     limit: int = Field(default=5000, ge=1, le=10000)
 
 
-def _audit(store, engine, f: AuditQuery) -> list[dict]:
-    return audit_log.rows(store, engine, f.start, f.end, f.limit)
+def _audit(store, calls: plug.Calls, f: AuditQuery) -> list[dict]:
+    return audit_log.rows(store, calls, f.start, f.end, f.limit)
 
 
 @router.get("/audit", response_model=m.AuditPage, tags=["audit"], responses=SIGNED_IN)
-def audit(user: AuditReader, store: Store, engine: Engine, f: Annotated[AuditQuery, Query()]):
+def audit(user: AuditReader, store: Store, calls: Calls, f: Annotated[AuditQuery, Query()]):
     """Newest first. The date range is asked of the database; the other filters of what it gives."""
-    period = _audit(store, engine, f)
+    period = _audit(store, calls, f)
     others = {"category": f.category, "who": f.who, "q": f.q}
     return {
         "entries": audit_log.matching(period, tab=f.tab, **others),
@@ -893,39 +691,15 @@ def audit_verify(user: AuditReader, store: Store):
     response_class=RawResponse,
     responses={**SIGNED_IN, 200: {"content": {"text/csv": {}}, "description": "The entries as CSV."}},
 )
-def audit_export(user: AuditExporter, store: Store, engine: Engine, f: Annotated[AuditQuery, Query()]):
+def audit_export(user: AuditExporter, store: Store, calls: Calls, f: Annotated[AuditQuery, Query()]):
     """What the page shows, as a spreadsheet. Administrators only, and recorded."""
-    entries = audit_log.matching(_audit(store, engine, f), tab=f.tab, category=f.category, who=f.who, q=f.q)
+    entries = audit_log.matching(_audit(store, calls, f), tab=f.tab, category=f.category, who=f.who, q=f.q)
     store.audit("audit_exported", detail=f"{len(entries)} entries by {user['username']}", actor=user["username"])
     return RawResponse(
         audit_log.to_csv(entries),
         media_type="text/csv; charset=utf-8",
         headers={
             "Content-Disposition": f'attachment; filename="audit-log-{auth.stamp()[:10]}.csv"',
-            "Cache-Control": "no-store",
-        },
-    )
-
-
-@router.get(
-    "/study/export.csv",
-    tags=["audit"],
-    response_class=RawResponse,
-    responses={**SIGNED_IN, 200: {"content": {"text/csv": {}}, "description": "One row per check, de-identified."}},
-)
-def study_export_csv(user: AuditExporter, store: Store, engine: Engine):
-    """Case data, de-identified: one row per check, study codes instead of names, no phone
-    numbers or free text from families (src/shalamar/study_export.py). Administrators only,
-    and recorded."""
-    text = study_export.to_csv(store.db, list(engine.signs))
-    store.audit(
-        "study_exported", detail=f"{text.count(chr(10)) - 1} checks by {user['username']}", actor=user["username"]
-    )
-    return RawResponse(
-        text,
-        media_type="text/csv; charset=utf-8",
-        headers={
-            "Content-Disposition": f'attachment; filename="case-data-deidentified-{auth.stamp()[:10]}.csv"',
             "Cache-Control": "no-store",
         },
     )
@@ -952,9 +726,14 @@ def _malformed(request: Request, exc: Exception) -> JSONResponse:
     )
 
 
-def install(app: FastAPI, conv, cookie_secure: bool) -> None:
-    """Add the API to the server; before any catch-all route, which would otherwise answer first."""
-    app.state.conv, app.state.cookie_secure = conv, cookie_secure
+def install(app: FastAPI, store, calls: plug.Calls, cookie_secure: bool) -> None:
+    """Add the API to the server, with each chatbot's own routes (its `staff_api`); before any
+    catch-all route, which would otherwise answer first."""
+    app.state.store, app.state.calls, app.state.cookie_secure = store, calls, cookie_secure
     app.include_router(router)
+    app.include_router(_case_route(calls))
+    for programme in programmes.known():
+        if calls.has(programme, "staff_api"):
+            calls.bots[programme].bot.staff_api(app)
     app.add_exception_handler(Problem, _problem)
     app.add_exception_handler(RequestValidationError, _malformed)

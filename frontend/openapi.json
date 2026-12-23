@@ -4876,7 +4876,7 @@
     }
   },
   "info": {
-    "description": "The staff API, /api/v2: everything the staff pages (frontend/) read and do.\n\nEach endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it\nneeds (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, registration.py,\nadmin.py, assign.py, medicine.py, audit_log.py and health.py; this module only\nputs them on the web.\n\nConventions:\n    GET reads, POST creates or acts, PATCH changes part of something, DELETE ends it.\n    A refusal is {\"error\": \"...\"}: 400 for a request the rules refuse, 401 signed out,\n    403 not allowed, 404 no such thing, 409 a possible duplicate to confirm, 415 not JSON,\n    422 a malformed request.\n    Phone numbers travel in request bodies, never in a URL, so they cannot end up in an\n    access log or a browser's history.\n    A request with a body must say it is JSON: with the SameSite=Strict session cookie this\n    keeps another site's form from acting on a signed-in staff member's behalf (PATCH and\n    DELETE cannot come from a form at all).\n\nOrdinary (not async) functions on purpose: FastAPI runs them in a worker thread, so the\npassword hashing at sign-in and the database never hold up other requests.",
+    "description": "The staff API, /api/v2: everything the staff pages (frontend/) read and do.\n\nEach endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it\nneeds (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,\nadmin.py, assign.py, medicine.py, audit_log.py and health.py; this module only\nputs them on the web.\n\nConventions:\n    GET reads, POST creates or acts, PATCH changes part of something, DELETE ends it.\n    A refusal is {\"error\": \"...\"}: 400 for a request the rules refuse, 401 signed out,\n    403 not allowed, 404 no such thing, 409 a possible duplicate to confirm, 415 not JSON,\n    422 a malformed request.\n    Phone numbers travel in request bodies, never in a URL, so they cannot end up in an\n    access log or a browser's history.\n    A request with a body must say it is JSON: with the SameSite=Strict session cookie this\n    keeps another site's form from acting on a signed-in staff member's behalf (PATCH and\n    DELETE cannot come from a form at all).\n\nOrdinary (not async) functions on purpose: FastAPI runs them in a worker thread, so the\npassword hashing at sign-in and the database never hold up other requests.",
     "title": "Shalamar paediatric triage: staff API",
     "version": "2.0.0"
   },
@@ -6274,7 +6274,7 @@
     },
     "/api/v2/cases": {
       "get": {
-        "description": "Every conversation of the programmes this staff member works in, newest first: initials\nand a case number only (src/shalamar/programmes.py).",
+        "description": "Every conversation of the programmes this staff member works in, newest first: initials\nand a case number only (src/shalamar/cases.py).",
         "operationId": "case_list_api_v2_cases_get",
         "responses": {
           "200": {
@@ -6340,7 +6340,7 @@
     },
     "/api/v2/cases/{case_id}": {
       "get": {
-        "description": "A paediatric case: its path, conversation, check-ins and the child's profile. Another\nprogramme's: its chatbot's own account of it, in the shared shape (src/shalamar/cases.py).\nReading it is recorded here, by the server, so a record fetched without the portal (straight\nfrom the API) is in the Audit Log too; once per person per case every half hour, so a page\nrefreshing it every few seconds does not fill the log (store.audit_viewed).",
+        "description": "One case: its chatbot's own page (the paediatric chatbot's: its path, conversation,\ncheck-ins and the child's profile), or its account of it in the shared shape\n(src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without\nthe portal (straight from the API) is in the Audit Log too; once per person per case every half\nhour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).\nPut on the server with the chatbots' own page shapes (`_case_route`).",
         "operationId": "case_api_v2_cases__case_id__get",
         "parameters": [
           {
@@ -6800,7 +6800,7 @@
     },
     "/api/v2/cases/{case_id}/doctor-chat": {
       "delete": {
-        "description": "The family's replies go back to the chatbot.",
+        "description": "The family's replies go back to the chatbot, which says so mid-check (its `doctor_ended`).",
         "operationId": "doctor_end_api_v2_cases__case_id__doctor_chat_delete",
         "parameters": [
           {
@@ -9490,9 +9490,8 @@
           {
             "in": "query",
             "name": "programme",
-            "required": false,
+            "required": true,
             "schema": {
-              "default": "paediatrics",
               "title": "Programme",
               "type": "string"
             }

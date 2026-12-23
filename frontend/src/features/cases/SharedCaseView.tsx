@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 import { type CaseSummary, type SharedCase } from './api';
 import { AssignmentBar } from './AssignmentBar';
-import { DoctorBox } from './ConversationPane';
+import { DoctorBox } from './DoctorBox';
 import { StopControls } from './StopControls';
 
 const PILL: Record<string, string> = {

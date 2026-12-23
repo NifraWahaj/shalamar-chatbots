@@ -2,7 +2,9 @@
 Write the staff API's contract to frontend/, from which the front end generates its TypeScript types
 (npm run api:types):
 
-    frontend/openapi.json          the staff API (src/shalamar/api_v2.py, src/shalamar/api_models.py)
+    frontend/openapi.json          the staff API (src/shalamar/api_v2.py, src/shalamar/api_models.py),
+                                   with each chatbot's own routes and shapes as the staff pages' server
+                                   mounts them (the paediatric chatbot's: src/shalamar/paediatric_api.py)
 
     python3 tools/export_openapi.py           write them
     python3 tools/export_openapi.py --check   fail if it is out of date (make check runs this)
@@ -14,24 +16,49 @@ Run this after changing an endpoint or a model, then `npm run api:types` in fron
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
 from fastapi.openapi.utils import get_openapi
 
-from shalamar import api_v2
+from shalamar import api_v2, web
 
-# file -> (title, version, the module whose router and description it holds)
+# file -> (title, version, the module whose address and description it holds)
 CONTRACTS = {
     ROOT / "frontend" / "openapi.json": ("Shalamar paediatric triage: staff API", "2.0.0", api_v2),
 }
 
 
 def schema(title: str, version: str, module) -> str:
-    spec = get_openapi(
-        title=title, version=version, description=(module.__doc__ or "").strip(), routes=module.router.routes
-    )
+    """Every route the staff pages' server has under the module's address, the chatbots' included,
+    and the shapes they use: the server is built on an empty database to read them."""
+    with tempfile.TemporaryDirectory() as tmp:
+        app = web.create_app(web.make_conversation(Path(tmp) / "contract.db"))
+        whole = get_openapi(title=title, version=version, routes=app.routes)
+    paths = {k: v for k, v in whole["paths"].items() if k.startswith(module.PREFIX + "/")}
+    shapes = whole.get("components", {}).get("schemas", {})
+    used: set[str] = set()
+    waiting: list[object] = [paths]
+    while waiting:
+        node = waiting.pop()
+        if isinstance(node, dict):
+            ref = node.get("$ref", "")
+            if isinstance(ref, str) and ref.startswith("#/components/schemas/"):
+                name = ref.rsplit("/", 1)[1]
+                if name not in used:
+                    used.add(name)
+                    waiting.append(shapes[name])
+            waiting.extend(node.values())
+        elif isinstance(node, list):
+            waiting.extend(node)
+    spec = {
+        **whole,
+        "info": {"title": title, "version": version, "description": (module.__doc__ or "").strip()},
+        "paths": paths,
+        "components": {"schemas": {k: v for k, v in shapes.items() if k in used}},
+    }
     return json.dumps(spec, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 

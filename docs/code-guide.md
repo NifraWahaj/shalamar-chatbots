@@ -22,7 +22,7 @@ For developers maintaining the paediatric triage chatbot.
 | `media/` | Pictures, clips and voice notes (`media/audio/<lang>-<voice>/`) |
 | `config/access.yaml` | Roles, the permissions each grants, job titles |
 | `migrations/versions/` | Database schema history (Alembic) |
-| `frontend/src/` | Staff portal (`features/<page>/`), shared UI (`components/`) |
+| `frontend/src/` | Staff portal (`features/<page>/`), each chatbot's own panes and pages (`bots/<programme>/`), shared UI (`components/`) |
 | `frontend/openapi.json` | The API contract the frontend types are generated from |
 | `tests/` | Clinical, safety, snapshot and feature tests (`tests/features/`) |
 | `tools/` | Command-line tools: staff accounts, API keys, removing a family, WhatsApp checks, test chat |
@@ -74,11 +74,13 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 | `results.py`, `replies.py`, `urdu.py`, `voice.py`, `media.py` | What families receive |
 | `whatsapp.py` | Meta Cloud API adapter (webhook, signature check, sending, uploads) |
 | `router.py`, `plug.py`, `signup.py` | The shared number: which chatbot a message goes to, the menu, each chatbot's hooks and scheduled round; loading chatbots and their descriptions; sign-up |
-| `paediatric_bot.py`, `paediatric_description.py` | The paediatric chatbot as the router sees it, and what the platform says about it |
+| `paediatric_bot.py`, `paediatric_description.py` | The paediatric chatbot as the platform sees it (its hooks on the shared number and on the staff pages), and what the platform says about it |
+| `paediatric_api.py`, `paediatric_models.py`, `paediatric_audit.py` | The paediatric chatbot's own staff routes and their shapes (its case tools, its children in the Patient Registry, the IMNCI booklet, Shalamar's codes API), and its entries in the Audit Log |
 | `staff_actions.py`, `typed.py` | Staff actions on any programme's case (stop, message, resume, doctor chat, pause for everyone, alerts); reading what families type |
-| `cases.py` | Every programme's cases on the staff pages: case numbers, a plugged-in chatbot's cases and alerts through its hooks |
+| `cases.py` | Every programme's cases on the staff pages: case numbers, each chatbot's cases, case pages and alerts through its hooks |
 | `items.py`, `reply_items.py`, `paediatric_items.py` | Plug items and how they are sent; `Reply` objects as items; the paediatric chatbot's layout and result wording |
-| `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`) |
+| `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`); each chatbot adds its own routes (`staff_api`) |
+| `numbers.py` | A registered number: its language, switching it off, a corrected digit, removing the family |
 | `auth.py`, `accounts.py`, `permissions.py`, `roles.py`, `access_admin.py` | Staff sign-in, accounts, permissions |
 | `registration.py`, `child_codes.py`, `access.py` | Registering families, the children's codes, who may use the chatbot |
 | `signup.py`, `codes.py`, `chatlog.py`, `knowledge/platform.yaml` | Sign-up for every chatbot: codes, language, consent, and its words |
@@ -109,9 +111,13 @@ After changing an endpoint: `uv run python tools/export_openapi.py`, then
 
 ## 7. Frontend
 
-- Staff portal: `frontend/src/features/<page>/` (cases, registry, audit, staff, access,
-  announcements, availability, alerts, system, help, auth); each has `api.ts` (queries) and
-  components. Built into `frontend/dist`, served by `web.py`.
+- Staff portal: `frontend/src/features/<page>/` (cases, audit, staff, access, announcements,
+  availability, alerts, system, help, auth); each has `api.ts` (queries) and components. Built
+  into `frontend/dist`, served by `web.py`.
+- Each chatbot's own panes and pages: `frontend/src/bots/<programme>/` (the paediatric chatbot's
+  case page and Patient Registry), listed by programme in `bots/cases.ts` (its case page) and
+  `bots/routes.ts` (its pages). Nothing in `features/` imports a chatbot's folder; a programme
+  with no case page of its own shows its cases in the shared view.
 - `npm run build`, `npm test`, `npx tsc -b`, `npx eslint .`.
 
 ## 8. Tests

@@ -13,9 +13,10 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from helpers import paediatric_calls
 
 import maintenance
-from shalamar import accounts, assign, audit_log, cases, clock, medicine, movecase, registration, whatsapp
+from shalamar import accounts, assign, audit_log, cases, clock, medicine, movecase, numbers, registration, whatsapp
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
 
@@ -71,16 +72,18 @@ def played(tmp_path, monkeypatch):
     store.resume_all()
     aid = store.db.execute("SELECT id FROM assessment ORDER BY started_at").fetchone()[0]
     store.audit_viewed("dr.hina", aid, channel="whatsapp", sender_id=A, child_id=z.id)
-    case = cases.resolve(store, aid)
-    assign.take(store, staff, case)
-    assign.review(store, staff, case, "Spoke to the mother; Zainab is better.")
+    calls = paediatric_calls(store)
+    case = cases.resolve(store, calls, aid)
+    # As the staff pages do (src/shalamar/api_v2.py): filed under who the case is about.
+    assign.take(store, staff, case, subject=cases.subject(calls, case))
+    assign.review(store, staff, case, "Spoke to the mother; Zainab is better.", subject=cases.subject(calls, case))
     medicine.start(store, engine, staff, aid, {
         "medicine": "Amoxicillin syrup", "strength": "250 mg / 5 ml", "dose": "5 ml", "per_day": 2,
         "times": ["08:00", "20:00"], "food": "after", "days": 2,
         "start_date": (datetime.now(UTC).date() + timedelta(days=1)).isoformat(), "reminder": "both",
         "prescribed_by": "Dr. Khan (SR)"})  # fmt: skip
     movecase.move(store, staff, aid, b.id)
-    registration.change_number(store, staff, B, "923000004503")
+    numbers.change_number(store, staff, B, "923000004503")
     return store, engine, staff, aid, z, b
 
 
@@ -96,7 +99,7 @@ def test_nothing_personal_is_stored(check, played):
 
 
 def _page(store, engine):
-    return audit_log.rows(store, engine)
+    return audit_log.rows(store, paediatric_calls(store))
 
 
 def _said(rows, action):
@@ -135,7 +138,7 @@ def test_the_page_reads_as_before(check, played):
 
 def test_a_removed_family(check, played):
     store, engine, staff, _aid, _z, _b = played
-    registration.remove_family(store, staff, A)
+    numbers.remove_family(store, staff, A)
     rows = _page(store, engine)
     mine = [r for r in rows if r["action"] in ("child_edited", "child_mr_added", "case_reviewed", "emergency_bypass")]
     check(
@@ -161,7 +164,7 @@ def test_a_removed_family(check, played):
 
 def test_the_other_family_keeps_its_history(check, played):
     store, engine, staff, *_ = played
-    registration.remove_family(store, staff, A)
+    numbers.remove_family(store, staff, A)
     rows = _page(store, engine)
     check("its number change, with the old number", _said(rows, "family_number_changed"), ["Was 923000004502"])
 

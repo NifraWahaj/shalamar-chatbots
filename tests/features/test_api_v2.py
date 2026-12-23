@@ -398,7 +398,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         ),
         (403, 403),
     )
-    msgs = vic.get(V2 + "/staff-messages").json()
+    msgs = vic.get(V2 + "/staff-messages", params={"programme": "paediatrics"}).json()
     res = sam.post(V2 + f"/cases/{case_id}/stop", json={"message": msgs[0]["id"]})
     check(
         "staff stop the chatbot for a family, with an agreed message",

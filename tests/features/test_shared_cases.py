@@ -14,10 +14,10 @@ from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
+from helpers import paediatric_calls
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
 from shalamar import accounts, audit_log, paediatric_description, plug, programmes, registration, staff_actions
-from shalamar.engine import Engine
 
 V2 = "/api/v2"
 PW = "a-long-test-password"
@@ -85,7 +85,9 @@ def sample(monkeypatch):
 @pytest.fixture
 def portal(staff_app, staff_conv, sample):
     bot = WithCases()
-    staff_app.state.calls = plug.Calls([plug.Loaded("sample_bot", DESCRIBED, bot)])
+    staff_app.state.calls = plug.Calls(
+        [*staff_app.state.calls.bots.values(), plug.Loaded("sample_bot", DESCRIBED, bot)]
+    )
     store = staff_conv.store
     registration.register(
         store, {"id": "x", "username": "nurse", "name": "Nurse"}, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}]
@@ -133,7 +135,7 @@ def test_its_case_page(check, portal):
     )
     check("another programme's staff get 404", signed_in("dr.peds").get(V2 + "/cases/S-0001").status_code, 404)
     check("the paediatric tools are not its", c.get(V2 + "/cases/S-0001/medicine").status_code, 404)
-    rows = audit_log.rows(store, Engine())
+    rows = audit_log.rows(store, c.app.state.calls)
     check("opening it is in the Audit Log by number and programme", [r["detail"] for r in rows if r["action"] == "case_viewed"][:1],
           ["Opened case S-0001 (Sample)"])  # fmt: skip
     stored = [r["detail"] for r in store.db.execute("SELECT detail FROM audit WHERE action='case_viewed'")]
@@ -151,14 +153,19 @@ def test_the_shared_actions(check, portal):
     check("told again", [q["text"] for q in store.take_outbox("whatsapp")], [DESCRIBED.resumed_line])
     check("take", c.post(V2 + "/cases/S-0001/assignment/take", json={}).status_code, 200)
     check("review", c.post(V2 + "/cases/S-0001/assignment/review", json={"note": "seen"}).status_code, 200)
-    words = [r["detail"] for r in audit_log.rows(store, Engine()) if r["action"] in ("case_taken", "case_reviewed")]
+    words = [
+        r["detail"] for r in audit_log.rows(store, c.app.state.calls) if r["action"] in ("case_taken", "case_reviewed")
+    ]
     check("in the Audit Log by number and programme", sorted(words),
           ["Marked case S-0001 reviewed (Sample): seen", "Took case S-0001 (Sample)"])  # fmt: skip
 
 
 def test_a_slow_chatbot_does_not_hold_up_the_list(check, staff_app, staff_conv, sample):
     staff_app.state.calls = plug.Calls(
-        [plug.Loaded("sample_bot", replace(DESCRIBED, time_limit=0.2), WithCases(slow=2))]
+        [
+            *staff_app.state.calls.bots.values(),
+            plug.Loaded("sample_bot", replace(DESCRIBED, time_limit=0.2), WithCases(slow=2)),
+        ]
     )
     store = staff_conv.store
     accounts.create(
@@ -206,7 +213,9 @@ def test_its_alerts(check, phone):
     alerts = [a for a in phone.store.alerts() if a["kind"] == "bot_alert"]
     check("filed under its programme, linked to its case", [(a["programme"], a["case_ref"], a["title"]) for a in alerts],
           [(SAMPLE, "S-0001", "Red outcome: phone the family")])  # fmt: skip
-    rows = audit_log.rows(phone.store, Engine())
+    rows = audit_log.rows(
+        phone.store, plug.Calls([*paediatric_calls(phone.store).bots.values(), plug.Loaded("s", DESCRIBED, phone.bot)])
+    )
     check("in the Audit Log by number and programme", [r["detail"] for r in rows if r["action"] == "bot_alert"],
           ["Chatbot raised an alert on case S-0001 (Sample)"])  # fmt: skip
     phone.say("still pain")

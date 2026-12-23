@@ -6,7 +6,7 @@ that shows an entry was changed or removed afterwards.
 
 from datetime import date, timedelta
 
-from helpers import e
+from helpers import paediatric_calls
 
 from shalamar import accounts, audit_log, registration
 from shalamar.store import SQLiteStore
@@ -35,7 +35,7 @@ def test_audit(check, tmp_path):
     new_dob = (date.today() - timedelta(days=430)).isoformat()
     registration.edit_child(store, STAFF, "923001110001", kid, {"name": "Amna", "dob": new_dob, "mr": "MR-9"})
     # As the Audit Log page shows it: the values are in the family's history, not the log.
-    d = next(r["detail"] for r in audit_log.rows(store, e) if r["action"] == "child_edited")
+    d = next(r["detail"] for r in audit_log.rows(store, paediatric_calls(store)) if r["action"] == "child_edited")
     check("a correction records the old and new date of birth", f"date of birth {dob} to {new_dob}" in d, True)
     check("and the MR added", "MR (none) to MR-9" in d, True)
     check("an unchanged name is not listed", "name " in d, False)
@@ -105,7 +105,7 @@ def test_the_export_cannot_carry_a_formula(check, tmp_path):
 
     store = SQLiteStore(tmp_path / "formula.db")
     accounts.login(store, "=cmd|'/c calc'!A1", "whatever")  # nobody is signed in to type this
-    live = audit_log.to_csv(audit_log.rows(store, e))
+    live = audit_log.to_csv(audit_log.rows(store, paediatric_calls(store)))
     check("the typed username is kept, so the log is still useful", "cmd|'/c calc'!A1" in live, True)
     check("and today it was never first in its cell anyway", '"=' in live, False)
 
@@ -137,10 +137,9 @@ def test_the_database_is_not_readable_by_other_accounts(check, tmp_path):
 
 def test_audit_details_read_as_words(check):
     """Found in a phone test: "-->green" and "1 children"."""
-    from shalamar import audit_log
+    from shalamar import paediatric_audit
 
-    names = audit_log._Names(signs={}, staff_messages={})
-    plain = lambda action, text: audit_log._plain(action, text, "", names)  # noqa: E731
+    plain = lambda action, text: paediatric_audit._plain(action, text, "", {})  # noqa: E731
     check("the doctor's triage in words", plain("doctor_findings", "-->green"), "clinician triage: Care at home")
     check(
         "and a change",

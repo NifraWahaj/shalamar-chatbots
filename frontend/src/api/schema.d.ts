@@ -324,7 +324,7 @@ export interface paths {
         /**
          * Case List
          * @description Every conversation of the programmes this staff member works in, newest first: initials
-         *     and a case number only (src/shalamar/programmes.py).
+         *     and a case number only (src/shalamar/cases.py).
          */
         get: operations["case_list_api_v2_cases_get"];
         put?: never;
@@ -344,11 +344,12 @@ export interface paths {
         };
         /**
          * Case
-         * @description A paediatric case: its path, conversation, check-ins and the child's profile. Another
-         *     programme's: its chatbot's own account of it, in the shared shape (src/shalamar/cases.py).
-         *     Reading it is recorded here, by the server, so a record fetched without the portal (straight
-         *     from the API) is in the Audit Log too; once per person per case every half hour, so a page
-         *     refreshing it every few seconds does not fill the log (store.audit_viewed).
+         * @description One case: its chatbot's own page (the paediatric chatbot's: its path, conversation,
+         *     check-ins and the child's profile), or its account of it in the shared shape
+         *     (src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without
+         *     the portal (straight from the API) is in the Audit Log too; once per person per case every half
+         *     hour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).
+         *     Put on the server with the chatbots' own page shapes (`_case_route`).
          */
         get: operations["case_api_v2_cases__case_id__get"];
         put?: never;
@@ -447,7 +448,7 @@ export interface paths {
         post: operations["doctor_message_api_v2_cases__case_id__doctor_chat_post"];
         /**
          * Doctor End
-         * @description The family's replies go back to the chatbot.
+         * @description The family's replies go back to the chatbot, which says so mid-check (its `doctor_ended`).
          */
         delete: operations["doctor_end_api_v2_cases__case_id__doctor_chat_delete"];
         options?: never;
@@ -6762,8 +6763,8 @@ export interface operations {
     };
     staff_messages_api_v2_staff_messages_get: {
         parameters: {
-            query?: {
-                programme?: string;
+            query: {
+                programme: string;
             };
             header?: never;
             path?: never;

@@ -66,7 +66,7 @@ class CodeOut(BaseModel):
 
 
 def _store(request: Request) -> Any:
-    return request.app.state.conv.store
+    return request.app.state.store
 
 
 def _caller(request: Request, key: Annotated[str | None, Header(alias=api_key.HEADER)] = None) -> dict:

@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from helpers import CH, Chat, e, paediatric_case
+from helpers import handed_back as _handed_back
 
 from shalamar import access as acc
 from shalamar import staff_actions
@@ -133,7 +134,9 @@ def test_an_answer_after_the_doctor_finished_and_a_new_question(check):
     conv.handle(CH, phone, "cough")
     aid = store.get_conversation(CH, phone)["assessment_id"]
     staff_actions.doctor_message(store, *paediatric_case(store, aid)[:2], "How is he?", by="Dr Test")
-    staff_actions.doctor_end(store, *paediatric_case(store, aid)[:2], by="Dr Test", rules=e.rules)
+    staff_actions.doctor_end(
+        store, *paediatric_case(store, aid)[:2], by="Dr Test", note=_handed_back(store, aid, "Dr Test")
+    )
     # Something new is asked after the doctor finished (here: the drinking question again).
     asked = conv._ask("unable_to_drink", None)
     conv._log(CH, phone, None, asked, pending="unable_to_drink")

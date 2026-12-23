@@ -16,7 +16,7 @@ from __future__ import annotations
 from functools import cache
 from typing import Any
 
-from shalamar import admin, paediatric_description, plug, settings
+from shalamar import paediatric_description, plug, settings
 
 PAEDIATRICS = paediatric_description.PROGRAMME
 
@@ -84,32 +84,3 @@ def set_programmes(store: Any, by: dict, phone: str, chosen: list[str]) -> dict:
     store.set_programmes(phone, want)
     store.audit("programmes_changed", sender_id=phone, detail=f"{', '.join(sorted(want))} by {by['username']}")
     return {"ok": True}
-
-
-# ---- the case list ---------------------------------------------------------------------------
-
-
-def _numbers(store: Any, programme: str, refs: list[str]) -> dict[str, str]:
-    return {ref: case_number(programme, n) for ref, n in store.case_numbers(programme, refs).items()}
-
-
-def case_list(store: Any, engine: Any, user: dict) -> list[dict]:
-    """Every case of the programmes this staff member works in, newest first: initials and a
-    case number, never a name or MR number."""
-    seen = of_staff(user)
-    rows: list[dict] = []
-    if PAEDIATRICS in seen:
-        order = [r[0] for r in store.db.execute("SELECT id FROM assessment ORDER BY started_at, id")]
-        numbers = _numbers(store, PAEDIATRICS, order)
-        for r in admin.conversations(store, engine=engine):
-            rows.append(
-                {
-                    **r,
-                    "id": numbers.get(r["id"], r["id"]),  # links name a case by its number (cases.py)
-                    "programme": PAEDIATRICS,
-                    "case_number": numbers.get(r["id"], ""),
-                    "child": initials(r["child"]),
-                    "mr": None,
-                }
-            )
-    return sorted(rows, key=lambda r: r["started_at"] or "", reverse=True)

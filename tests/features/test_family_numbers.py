@@ -5,6 +5,7 @@ first messages that are not about the child.
 """
 
 from helpers import Chat, paediatric_case
+from helpers import handed_back as _handed_back
 
 from shalamar import registration, staff_actions
 from shalamar.conversation import Conversation
@@ -220,7 +221,9 @@ def test_family_numbers(check, tmp_path):
         True,
     )
     store.take_outbox(CH, m)
-    staff_actions.doctor_end(store, *paediatric_case(store, aid2)[:2], by="Dr. Test", rules=conv.engine.rules)
+    staff_actions.doctor_end(
+        store, *paediatric_case(store, aid2)[:2], by="Dr. Test", note=_handed_back(store, aid2, "Dr. Test")
+    )
     check("ending the chat closes it", store.doctor_active(CH, m), None)
     check(
         "a family mid-check is told the doctor has finished, and how to carry on",

@@ -87,12 +87,32 @@ def as_messages(replies, token: str = "") -> list[dict]:
     return out
 
 
+def paediatric_calls(store):
+    """The paediatric chatbot's hooks on the staff side, as the staff pages' server has them
+    (src/shalamar/web.py), on this database."""
+    from shalamar import plug
+    from shalamar.conversation import Conversation
+    from shalamar.engine import Engine
+    from shalamar.paediatric_bot import PaediatricBot
+
+    return plug.Calls([plug.Loaded("paediatric", PAEDIATRIC, PaediatricBot(Conversation(Engine(), store), "whatsapp"))])
+
+
 def paediatric_case(store, assessment_id):
     """A paediatric check as the shared case actions take it (src/shalamar/cases.py): the case,
     where its family is, and the paediatric chatbot's own words."""
     from shalamar import cases
-    from shalamar.admin import _where
 
-    case = cases.resolve(store, assessment_id)
-    where = _where(store, assessment_id)
-    return case, (cases.Reach(*where) if where else None), PAEDIATRIC
+    calls = paediatric_calls(store)
+    case = cases.resolve(store, calls, assessment_id)
+    return case, cases.reach(store, calls, case), PAEDIATRIC
+
+
+def handed_back(store, assessment_id: str, by: str):
+    """What the paediatric chatbot tells a check's family as the doctor hands them back (its
+    `doctor_ended`), as the staff pages ask it (src/shalamar/api_v2.py)."""
+    from shalamar import cases
+
+    calls = paediatric_calls(store)
+    reach = cases.reach(store, calls, cases.resolve(store, calls, assessment_id))
+    return calls("paediatrics", "doctor_ended", reach.sender, by) if reach and reach.sender else None

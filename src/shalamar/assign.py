@@ -35,11 +35,6 @@ def _key(case) -> str:
     return case.ref if case.programme == programmes.PAEDIATRICS else case.number
 
 
-def _child(store, case) -> str:
-    row = store.db.execute("SELECT child_id FROM assessment WHERE id=?", (case.ref,)).fetchone()
-    return row["child_id"] if row else ""
-
-
 def view(store, user: dict, case) -> dict:
     """The case's assignment, and what this person may do with it."""
     a = store.assignment(_key(case))
@@ -55,9 +50,9 @@ def view(store, user: dict, case) -> dict:
     }
 
 
-def take(store, user: dict, case, family: str = "") -> dict:
+def take(store, user: dict, case, family: str = "", subject: str = "") -> dict:
     """Any programme's case (src/shalamar/cases.py). In the Audit Log by its case number and
-    programme only."""
+    programme only, filed under who it is about (`subject`, a child) or else its `family`."""
     v = view(store, user, case)
     if not v["can"]["take"]:
         return {"error": "You cannot take this case."}
@@ -76,16 +71,16 @@ def take(store, user: dict, case, family: str = "") -> dict:
     store.audit(
         "case_taken",
         family=family,
-        child_id=_child(store, case),
+        child_id=subject,
         detail=f"{case.number} {case.programme} by {user['name']}",
         actor=user["username"],
     )
     return {"ok": True, **view(store, user, case)}
 
 
-def review(store, user: dict, case, note: str = "", family: str = "") -> dict:
-    """`family`: another programme's case's family (its household), whose history keeps the note;
-    a paediatric case's is found from its child."""
+def review(store, user: dict, case, note: str = "", family: str = "", subject: str = "") -> dict:
+    """Filed as `take` is; the note is kept in the family's history, found from the `subject` (a
+    child) or the `family` (its household)."""
     if not view(store, user, case)["can"]["review"]:
         return {"error": "Only the doctor looking after this case can mark it reviewed."}
     note = " ".join((note or "").split())[:300]
@@ -99,7 +94,7 @@ def review(store, user: dict, case, note: str = "", family: str = "") -> dict:
     store.audit(
         "case_reviewed",
         family=family,
-        child_id=_child(store, case),
+        child_id=subject,
         detail=f"{case.number} {case.programme} by {user['name']}" + (" {words}" if note else ""),
         words=note,
         actor=user["username"],

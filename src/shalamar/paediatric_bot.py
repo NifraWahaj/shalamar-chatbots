@@ -1,13 +1,17 @@
 """The paediatric chatbot as the platform sees it: a `router.Bot` like any plugged-in chatbot, with its
 optional hooks (src/shalamar/router.py, src/shalamar/signup.py). Its answers are the conversation's
 (src/shalamar/conversation.py), made into plug items in its own layout (src/shalamar/paediatric_items.py).
+
+On the staff pages' server it gives its cases (src/shalamar/cases.py) and its own routes
+(src/shalamar/paediatric_api.py).
 """
 
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from typing import Any
 
-from shalamar import checkins, medicine, paediatric_items
+from shalamar import admin, checkins, medicine, paediatric_audit, paediatric_items, paediatric_models, staff_actions
 from shalamar.conversation import Conversation
 from shalamar.items import Item
 from shalamar.paediatric_description import PROGRAMME
@@ -82,6 +86,83 @@ class PaediatricBot:
     def reply_items(replies: list[Reply]) -> list[Item]:
         """Its `Reply` objects (its own and sign-up's, when sign-up is about it) in its layout."""
         return paediatric_items.items(replies)
+
+    # ---- its cases on the staff pages (src/shalamar/cases.py) ---------------------------------
+    case_model = paediatric_models.CaseDetail  # its case page's shape, in the staff API's contract
+
+    def case_rows(self) -> list[dict]:
+        """Every check, newest first, in the case list's shape: initials and a case number, never a
+        name or MR number."""
+        from shalamar import cases, programmes
+
+        store = self.conv.store
+        order = [r[0] for r in store.db.execute("SELECT id FROM assessment ORDER BY started_at, id")]
+        numbers = cases.numbers(store, PROGRAMME, order)
+        rows = [
+            {
+                **r,
+                "id": numbers.get(r["id"], r["id"]),  # links name a case by its number (cases.py)
+                "programme": PROGRAMME,
+                "case_number": numbers.get(r["id"], ""),
+                "child": programmes.initials(r["child"]),
+                "mr": None,
+            }
+            for r in admin.conversations(store, engine=self.conv.engine)
+        ]
+        return sorted(rows, key=lambda r: r["started_at"] or "", reverse=True)
+
+    def has_case(self, ref: str) -> bool:
+        """Whether this check is still on record (it goes with a removed family)."""
+        return self.conv.store.db.execute("SELECT 1 FROM assessment WHERE id=?", (ref,)).fetchone() is not None
+
+    def case_page(self, ref: str) -> dict:
+        """One check: its path, conversation, check-ins and the child's profile."""
+        store = self.conv.store
+        out = admin.path(self.conv.engine, store, ref) or {}
+        child = store.db.execute(
+            """SELECT c.label, c.emr_id FROM assessment a JOIN child c ON c.id = a.child_id WHERE a.id=?""", (ref,)
+        ).fetchone()
+        where = admin._where(store, ref)
+        out["patient"] = {
+            "name": child["label"] if child else "",
+            "mr": child["emr_id"] if child else None,
+            "who": staff_actions.who("phone", (where[2] or "") if where else ""),
+        }
+        return out
+
+    def case_reach(self, ref: str) -> tuple[str, str | None, str | None] | None:
+        """Where the check's family is: their household, and the channel and number it was on."""
+        return admin._where(self.conv.store, ref)
+
+    def case_subject(self, ref: str) -> str:
+        """The child the check is about."""
+        row = self.conv.store.db.execute("SELECT child_id FROM assessment WHERE id=?", (ref,)).fetchone()
+        return row["child_id"] if row else ""
+
+    def doctor_ended(self, patient: str, by: str) -> str | None:
+        """What the family is told when the doctor hands them back mid-check: their next message
+        brings the questions back. None after a check (nothing to come back to)."""
+        state = self.conv.store.get_conversation(self.channel, patient)
+        if not state or state.get("stage") in (None, "done"):
+            return None
+        return str(self.conv.engine.rules["doctor_chat"]["ended"]).format(by=by)
+
+    # ---- its entries in the Audit Log (src/shalamar/audit_log.py) -------------------------------
+    audit_words = paediatric_audit.WORDS
+
+    def audit_names(self, subjects: list[str], refs: list[str]) -> dict:
+        """The children and checks its entries give by id, for the page to name."""
+        return paediatric_audit.names(self.conv.store, subjects, refs)
+
+    def audit_details(self, items: list[tuple[str, str, str]]) -> list[str]:
+        """Its entries' details in plain words (each: action, its words, the child)."""
+        return paediatric_audit.details(self.conv.engine.rules.get("display", {}).get("signs", {}), items)
+
+    def staff_api(self, app: Any) -> None:
+        """Its own routes on the staff pages' server (src/shalamar/paediatric_api.py)."""
+        from shalamar import paediatric_api
+
+        paediatric_api.install(app)
 
     # ---- sign-up's hooks (src/shalamar/signup.py) --------------------------------------------
     unreadable_urgent = Conversation.unreadable_urgent

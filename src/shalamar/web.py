@@ -31,7 +31,6 @@ from shalamar import (
     cases,
     error_pages,
     health,
-    integration_api,
     logs,
     permissions,
     plug,
@@ -40,6 +39,7 @@ from shalamar import (
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
 from shalamar.media import media_path
+from shalamar.paediatric_bot import PaediatricBot
 from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC_DESCRIPTION
 from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
 from shalamar.paths import ROOT
@@ -77,8 +77,6 @@ PAGES = {
 # Where an account that may not read cases starts instead, the first it may open.
 HOMES = ("/families", "/staff", "/announcements", "/help")
 FRONTEND_DIST = settings.get().frontend_dist
-# The Pakistan IMNCI chart booklet (2019), opened at a page from the "?" help.
-BOOKLET = ROOT / "knowledge" / "guideline" / "pak_imnci_chartbook_2019.pdf"
 
 MEDIA_TYPES = {
     ".png": "image/png",
@@ -130,22 +128,21 @@ def create_app(
     permissions.bind(conv.store)
     permissions.policy()
     app = FastAPI(title="Shalamar Triage - staff pages", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.conv = conv
     health.install(app, "staff")
     error_pages.install(app, "staff")
-    api_v2.install(app, conv, cookie_secure)
-    # The one address Shalamar's own system calls, with its own key rather than a staff
-    # session (src/shalamar/integration_api.py).
-    integration_api.install(app)
-    app.state.frontend_dist = frontend_dist
-    # The plugged-in chatbots, for their cases on the staff pages (src/shalamar/cases.py): each
-    # loaded on its own; one that cannot be is left out (the WhatsApp service alerts staff).
+    # The chatbots, for their cases and their own routes on the staff pages (src/shalamar/cases.py):
+    # the paediatric chatbot, and those listed in CHATBOTS, each loaded on its own; one that cannot
+    # be is left out (the WhatsApp service alerts staff).
     loaded, _ = plug.load(
         plug.listed(settings.get().chatbots),
         Path(conv.store.path).parent,
         taken={PAEDIATRIC},
         taken_prefixes={PAEDIATRIC_DESCRIPTION.case_prefix},
     )
-    app.state.calls = plug.Calls(loaded)
+    paediatric = plug.Loaded("shalamar.paediatric_bot", PAEDIATRIC_DESCRIPTION, PaediatricBot(conv, "whatsapp"))
+    api_v2.install(app, conv.store, plug.Calls([paediatric, *loaded]), cookie_secure)
+    app.state.frontend_dist = frontend_dist
     app.include_router(router)  # after the API: its last route answers every other address
     return app
 
@@ -157,7 +154,7 @@ def _send(code, body, content_type="text/html; charset=utf-8", headers=None) -> 
 
 
 def _user(request: Request):
-    return accounts.current(request.app.state.conv.store, request.cookies.get(api_v2.COOKIE))
+    return accounts.current(request.app.state.store, request.cookies.get(api_v2.COOKIE))
 
 
 def _spa(request: Request) -> Response:
@@ -205,14 +202,6 @@ def media_file(name: str):
     if not kind or not path.is_file():
         return _send(404, b'{"error": "not found"}', "application/json")
     return _send(200, path.read_bytes(), kind)
-
-
-@router.get("/guideline/imnci-2019.pdf")
-def booklet(request: Request):
-    """Staff only: the booklet the rules come from."""
-    if _user(request) is None:
-        return _send(302, b"", headers={"Location": "/login"})
-    return _send(200, BOOKLET.read_bytes(), "application/pdf")
 
 
 @router.get("/{route:path}")

@@ -164,7 +164,7 @@ def install(app, service: str) -> None:
     @app.api_route("/health", methods=["GET", "HEAD"], include_in_schema=False)
     def alive(request: Request) -> JSONResponse:
         try:
-            request.app.state.conv.store.db.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
+            request.app.state.store.db.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
             code, state = 200, "ok"
         except Exception:
             code, state = 503, "fail"

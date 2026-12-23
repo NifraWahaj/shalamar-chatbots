@@ -16,6 +16,7 @@ import sqlite3
 
 import pytest
 from helpers import Chat, as_messages, e, paediatric_case
+from helpers import handed_back as _handed_back
 
 from shalamar import checkins as chk
 from shalamar import registration, staff_actions
@@ -124,7 +125,9 @@ def silences(tmp_path):
         store, *paediatric_case(store, aid)[:2], "Hello, I am looking at Ali's answers.", "Dr. Test"
     )
     probe(q, "a doctor writing mid-check")
-    staff_actions.doctor_end(store, *paediatric_case(store, aid)[:2], "Dr. Test", rules=e.rules)
+    staff_actions.doctor_end(
+        store, *paediatric_case(store, aid)[:2], "Dr. Test", note=_handed_back(store, aid, "Dr. Test")
+    )
     probe(q, "the doctor finished")
     staff_actions.stop(store, *paediatric_case(store, aid), None)
     probe(q, "stopped for this family")

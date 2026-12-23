@@ -486,7 +486,7 @@ router = APIRouter()
 def create_app(conv: Conversation) -> FastAPI:
     """The webhook for this conversation: Meta's verification handshake, its messages, and /health."""
     app = FastAPI(title="Shalamar Triage - WhatsApp webhook", docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.conv = conv
+    app.state.conv, app.state.store = conv, conv.store
     health.install(app, "whatsapp")  # before the webhook, whose routes answer every address
     app.include_router(router)
     return app

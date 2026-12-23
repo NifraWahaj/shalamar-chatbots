@@ -9,9 +9,9 @@ number; each staff account sees only its programmes' cases and alerts; a number'
 
 import pytest
 from fastapi.testclient import TestClient
-from helpers import Chat
+from helpers import Chat, paediatric_calls
 
-from shalamar import accounts, programmes, registration
+from shalamar import accounts, cases, programmes, registration
 
 V2 = "/api/v2"
 PASSWORD = "a long password 1"
@@ -37,19 +37,19 @@ def test_case_numbers_initials_and_who_sees_what(check, staff_conv):
     store, conv = staff_conv.store, staff_conv
     _family(store, conv)
     admin = {"roles": ["system_admin"], "programmes": ["paediatrics"]}
-    rows = programmes.case_list(store, conv.engine, admin)
+    rows = cases.case_rows(store, paediatric_calls(store), admin)
     ours = [r for r in rows if r["who"].endswith(FAMILY[-4:])]
     check("the family's case is listed", len(ours), 1)
     check("with its programme", ours[0]["programme"], "paediatrics")
     check("a paediatric case number", ours[0]["case_number"].startswith("P-"), True)
     check("initials, not the name", ours[0]["child"], "Z.K.")
     check("no MR number in the list", {r["mr"] for r in rows}, {None})
-    again = programmes.case_list(store, conv.engine, admin)
+    again = cases.case_rows(store, paediatric_calls(store), admin)
     check("numbers never change", [r["case_number"] for r in again], [r["case_number"] for r in rows])
     numbers = [int(r["case_number"][2:]) for r in sorted(rows, key=lambda r: r["started_at"] or "")]
     check("numbered in the order the cases started", numbers, sorted(numbers))
     nobody = {"roles": ["doctor"], "programmes": ["another"]}
-    check("staff of another programme see none of these", programmes.case_list(store, conv.engine, nobody), [])
+    check("staff of another programme see none of these", cases.case_rows(store, paediatric_calls(store), nobody), [])
 
 
 def test_alerts_by_programme(check, staff_conv):

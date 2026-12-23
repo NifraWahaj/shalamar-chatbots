@@ -3,6 +3,8 @@
 uv run pytest tests/features/test_assign.py
 """
 
+from helpers import paediatric_calls
+
 from shalamar import accounts, admin, assign, cases
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
@@ -22,7 +24,9 @@ def test_assign(check, tmp_path):
     conv.handle("whatsapp", "923000005001", "yes")
     conv.handle("whatsapp", "923000005001", "she has fever")
     aid = store.get_conversation("whatsapp", "923000005001")["assessment_id"]
-    aid = cases.resolve(store, aid)  # the case, as the staff pages name it (src/shalamar/cases.py)
+    aid = cases.resolve(
+        store, paediatric_calls(store), aid
+    )  # the case, as the staff pages name it (src/shalamar/cases.py)
 
     def person(username, roles, job=""):
         return accounts.create(
@@ -78,4 +82,8 @@ def test_assign(check, tmp_path):
         )
     ]
     check("every step is in the Audit Log", acts, ["case_taken", "case_reviewed"])
-    check("an unknown case is not found (the staff pages answer 404)", cases.resolve(store, "nope"), None)
+    check(
+        "an unknown case is not found (the staff pages answer 404)",
+        cases.resolve(store, paediatric_calls(store), "nope"),
+        None,
+    )

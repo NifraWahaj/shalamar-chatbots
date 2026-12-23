@@ -7,7 +7,7 @@ import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import { useSaveStudy, useStudy, type DoctorFindingsIn, type StudyView } from './api';
-import { OUTCOME_NAME } from './logic';
+import { OUTCOME_NAME } from '@/features/cases/logic';
 
 type Colour = NonNullable<DoctorFindingsIn['colour']>;
 const COLOURS: Colour[] = ['pink', 'yellow', 'green'];

@@ -1,25 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, call, type Schemas } from '@/api/client';
+import type { paths } from '@/api/schema';
 
 export type CaseSummary = Schemas['CaseSummary'];
-export type CaseDetail = Schemas['CaseDetail'];
 export type SharedCase = Schemas['SharedCase'];
+/** One case's page: its chatbot's own shape (src/bots/), or the shared one (src/shalamar/cases.py). */
+export type CasePage =
+  paths['/api/v2/cases/{case_id}']['get']['responses'][200]['content']['application/json'];
 
-/** Another programme's case comes in the shared shape (src/shalamar/cases.py). */
-export const isShared = (d: CaseDetail | SharedCase): d is SharedCase => 'sections' in d;
-export type ChatMessage = Schemas['ChatMessage'];
-export type Flowchart = Schemas['Flowchart'];
-export type GuidelineHelp = Schemas['GuidelineHelp'];
+/** A case in the shared shape. */
+export const isShared = (d: CasePage): d is SharedCase => 'sections' in d;
 export type AssignmentView = Schemas['AssignmentView'];
-export type MedicineView = Schemas['MedicineView'];
-export type CourseIn = Schemas['CourseIn'];
-export type StudyView = Schemas['StudyView'];
-export type DoctorFindingsIn = Schemas['DoctorFindingsIn'];
 
 export const casesKey = ['cases'] as const;
 const caseKey = (id: string) => ['cases', id] as const;
-const path = (id: string) => ({ params: { path: { case_id: id } } });
+export const path = (id: string) => ({ params: { path: { case_id: id } } });
 
 /** Every conversation, refreshed every few seconds: families are writing as staff watch. */
 export function useCases() {
@@ -43,25 +39,9 @@ export function useCase(id: string | null) {
 /** Opening a case is access to a child's record: the server records who opened it. */
 export const recordView = (id: string) => call(api.POST('/api/v2/cases/{case_id}/views', path(id)));
 
-// The chart, the guideline help and the agreed messages change only with a release.
-export function useFlowchart() {
-  return useQuery({
-    queryKey: ['flowchart'],
-    queryFn: () => call(api.GET('/api/v2/flowchart')),
-    staleTime: Infinity,
-  });
-}
-
-export function useGuidelineHelp() {
-  return useQuery({
-    queryKey: ['guideline-help'],
-    queryFn: () => call(api.GET('/api/v2/guideline-help')),
-    staleTime: Infinity,
-  });
-}
-
-/** The agreed messages staff may send a family: each programme's chatbot has its own. */
-export function useStaffMessages(programme = 'paediatrics') {
+/** The agreed messages staff may send a family: each programme's chatbot has its own. They change
+ * only with a release. */
+export function useStaffMessages(programme: string) {
   return useQuery({
     queryKey: ['staff-messages', programme],
     queryFn: () => call(api.GET('/api/v2/staff-messages', { params: { query: { programme } } })),
@@ -77,25 +57,8 @@ export function useAssignment(id: string) {
   });
 }
 
-export function useMedicine(id: string) {
-  return useQuery({
-    queryKey: ['cases', id, 'medicine'],
-    queryFn: () => call(api.GET('/api/v2/cases/{case_id}/medicine', path(id))),
-    refetchInterval: 15_000,
-  });
-}
-
-/** The parent's words, the chatbot's result and the doctor's own triage, for the study. */
-export function useStudy(id: string) {
-  return useQuery({
-    queryKey: ['cases', id, 'study'],
-    queryFn: () => call(api.GET('/api/v2/cases/{case_id}/study', path(id))),
-    refetchInterval: 15_000,
-  });
-}
-
 /** Anything done to a case refreshes the list and everything about that case. */
-function useCaseMutation<A, R>(id: string, fn: (args: A) => Promise<R>) {
+export function useCaseMutation<A, R>(id: string, fn: (args: A) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
@@ -124,32 +87,9 @@ export const useDoctorMessage = (id: string) =>
   );
 export const useDoctorEnd = (id: string) =>
   useCaseMutation(id, () => call(api.DELETE('/api/v2/cases/{case_id}/doctor-chat', path(id))));
-export const useCheckinNow = (id: string) =>
-  useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/checkin-now', path(id))));
-
-/** Put a finished check on the right child, when the wrong one was picked. */
-export const useMoveCase = (id: string) =>
-  useCaseMutation(id, (child_id: string) =>
-    call(api.POST('/api/v2/cases/{case_id}/move', { ...path(id), body: { child_id } })),
-  );
-
 export const useTake = (id: string) =>
   useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/assignment/take', path(id))));
 export const useReview = (id: string) =>
   useCaseMutation(id, (note: string) =>
     call(api.POST('/api/v2/cases/{case_id}/assignment/review', { ...path(id), body: { note } })),
-  );
-
-export const useStartMedicine = (id: string) =>
-  useCaseMutation(id, (course: CourseIn) =>
-    call(api.POST('/api/v2/cases/{case_id}/medicine', { ...path(id), body: { course } })),
-  );
-export const useStopMedicine = (id: string) =>
-  useCaseMutation(id, (courseId: string) =>
-    call(api.POST('/api/v2/medicine/{course_id}/stop', { params: { path: { course_id: courseId } } })),
-  );
-
-export const useSaveStudy = (id: string) =>
-  useCaseMutation(id, (body: DoctorFindingsIn) =>
-    call(api.POST('/api/v2/cases/{case_id}/study', { ...path(id), body })),
   );

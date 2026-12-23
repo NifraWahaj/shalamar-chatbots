@@ -15,9 +15,9 @@ is a chain of hashes - so the old number stays in the history with an entry sayi
 went. Anything that lets the wrong phone back in is deleted, not moved.
 """
 
-from helpers import Chat, e
+from helpers import Chat, e, paediatric_calls
 
-from shalamar import audit_log, registration
+from shalamar import audit_log, numbers, registration
 from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
 
@@ -39,7 +39,7 @@ def test_a_wrong_digit_can_be_corrected(check, tmp_path):
         store.accept_child_code(kid.id)
     conv.handle("whatsapp", WRONG, "hi")  # something on the record under the wrong number
 
-    done = registration.change_number(store, STAFF, WRONG, RIGHT)
+    done = numbers.change_number(store, STAFF, WRONG, RIGHT)
     check("corrected", done.get("ok"), True)
     check("staff are told the codes have to go out again", done.get("reissue_codes"), True)
 
@@ -53,7 +53,7 @@ def test_a_wrong_digit_can_be_corrected(check, tmp_path):
     entries = store.audit_between(None, None)
     check(
         "the change is on the record, with the number it was",
-        [r["detail"] for r in audit_log.rows(store, e) if r["action"] == "family_number_changed"],
+        [r["detail"] for r in audit_log.rows(store, paediatric_calls(store)) if r["action"] == "family_number_changed"],
         [f"Was {WRONG}"],
     )
     check(
@@ -70,17 +70,17 @@ def test_what_it_refuses(check, tmp_path):
 
     check(
         "a number already registered to someone else",
-        "already registered" in registration.change_number(store, STAFF, WRONG, OTHER).get("error", ""),
+        "already registered" in numbers.change_number(store, STAFF, WRONG, OTHER).get("error", ""),
         True,
     )
     check(
         "half a number",
-        "in full" in registration.change_number(store, STAFF, WRONG, "0300 12").get("error", ""),
+        "in full" in numbers.change_number(store, STAFF, WRONG, "0300 12").get("error", ""),
         True,
     )
     check(
         "the number it already is",
-        "already on the record" in registration.change_number(store, STAFF, WRONG, WRONG).get("error", ""),
+        "already on the record" in numbers.change_number(store, STAFF, WRONG, WRONG).get("error", ""),
         True,
     )
     check("and the family is untouched", (store.enrolment(WRONG) or {}).get("mr_number"), "MR-100")
@@ -91,9 +91,7 @@ def test_staff_can_change_a_family_s_language(check, tmp_path):
     registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": "2023-01-01"}])
     store.set_family_language(WRONG, "ur")
 
-    check("set", registration.set_language(store, STAFF, WRONG, "en").get("ok"), True)
+    check("set", numbers.set_language(store, STAFF, WRONG, "en").get("ok"), True)
     check("changed", store.family_language(WRONG), "en")
-    check(
-        "only the two we have", "English or Urdu" in registration.set_language(store, STAFF, WRONG, "fr")["error"], True
-    )
+    check("only the two we have", "English or Urdu" in numbers.set_language(store, STAFF, WRONG, "fr")["error"], True)
     check("it shows on the family's row", [f["language"] for f in registration.families(store)], ["en"])

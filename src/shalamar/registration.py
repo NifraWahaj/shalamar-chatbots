@@ -12,11 +12,11 @@ it instead of typed in - the page and the conversation stay the same.
 from __future__ import annotations
 
 from datetime import date
-from pathlib import Path
 from typing import Any
 
 from shalamar import access as acc
 from shalamar import child_codes, clock
+from shalamar.numbers import count as _count
 from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
 from shalamar.store import normalise_phone
 
@@ -26,11 +26,6 @@ _STATE_TEXT = {
     acc.DISABLED: "Switched off",
     acc.UNKNOWN: "Not registered",
 }
-
-
-def _count(n: int, one: str, many: str = "") -> str:
-    """ "1 child", "2 children": for the Audit Log's wording."""
-    return f"{n} {one if n == 1 else (many or one + 's')}"
 
 
 def _child_problems(children: list[dict]) -> tuple[list[dict], list[str]]:
@@ -327,58 +322,6 @@ def register(
     }
 
 
-def set_language(store, by: dict, phone: str, language: str) -> dict:
-    """The language the chatbot writes to this family in.
-
-    A family can change it themselves by writing "urdu" or "english" (conversation.py), but a
-    family who cannot read the language they are stuck in cannot be told that, so staff need
-    the same switch.
-    """
-    if store.enrolment(phone) is None:
-        return {"error": "This number is not registered."}
-    if language not in ("en", "ur"):
-        return {"error": "Choose English or Urdu."}
-    store.set_family_language(phone, language)
-    store.audit("language_switched", sender_id=normalise_phone(phone), detail=f"{language} by {by['username']}")
-    return {"ok": True}
-
-
-def set_access(store, by: dict, phone: str, on: bool) -> dict:
-    if not store.set_enabled(phone, on):
-        return {"error": "This number is not registered."}
-    store.audit(
-        "access_enabled" if on else "access_disabled", sender_id=normalise_phone(phone), detail=f"by {by['username']}"
-    )
-    return {"ok": True}
-
-
-def change_number(store, by: dict, phone: str, new_phone: str) -> dict:
-    """Correct a family's number when a digit was typed wrong at registration.
-
-    A family has one number, so a wrong digit is not an inconvenience:
-    the codes go to a stranger and the real family cannot be reached at all. Backed up first,
-    like removing a family, because it touches every table that holds the number.
-    """
-    e = store.enrolment(phone)
-    if e is None:
-        return {"error": "This number is not registered."}
-    digits = normalise_phone((new_phone or "").strip())
-    if len(digits) < 10:
-        return {"error": "Enter the corrected mobile number in full, for example 0300 1234567."}
-    if digits == e["phone"]:
-        return {"error": "That is the number already on the record."}
-    if store.enrolment(digits):
-        return {"error": f"{digits[-4:]}: this number is already registered to another family."}
-    old = e["phone"]
-    root = Path(getattr(store, "path", "data/triage.db")).parent
-    store.backup_to(root / "backups" / f"before-number-{old[-4:]}-{clock.file_stamp()}.db")
-    if not store.change_phone(old, digits):
-        return {"error": "The number could not be changed."}
-    store.audit("family_number_changed", sender_id=digits, detail=f"{{words}} by {by['username']}", words=f"was {old}")
-    # Whatever code was sent went to the wrong phone.
-    return {"ok": True, "phone": digits, "was": old, "reissue_codes": True}
-
-
 def add_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool = False) -> dict:
     e = store.enrolment(phone)
     if e is None:
@@ -590,22 +533,3 @@ def unlink_child(store, by: dict, phone: str, child_id: str) -> dict:
         return {"error": "This child is not linked to another record."}
     store.audit("child_unlinked", sender_id=e["phone"], child_id=kid.id, detail=f"by {by['username']}")
     return {"ok": True}
-
-
-def remove_family(store, by: dict, phone: str) -> dict:
-    """Remove a family and all their records, after a backup."""
-    e = store.enrolment(phone)
-    if e is None:
-        return {"error": "This number is not registered."}
-    digits = e["phone"]
-    root = Path(getattr(store, "path", "data/triage.db")).parent
-    store.backup_to(root / "backups" / f"before-remove-{digits[-4:]}-{clock.file_stamp()}.db")
-    family = store.family_of("phone", digits)
-    gone = store.forget_phone(digits)
-    store.audit(
-        "family_forgotten",
-        family=family,
-        detail=f"{_count(gone['numbers'], 'number')}, {_count(gone['children'], 'child', 'children')}, "
-        f"{_count(gone['assessments'], 'assessment')} by {by['username']}",
-    )
-    return {"ok": True, **gone}
