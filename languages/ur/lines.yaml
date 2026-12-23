@@ -11,6 +11,9 @@ messages:
   # The platform's line when a message could not be answered (knowledge/platform.yaml not_available).
   # Agreed with Nifra, 23 Dec 2026 (step 6).
   "Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.": {text: "معذرت، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر یہ ایمرجنسی ہے تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔", agreed: true}
+  # The platform's reply to an emergency typed at any point (knowledge/platform.yaml emergency). Nifra
+  # said yes to these words on 23 Dec 2026; set `agreed: true` here with that approval.
+  "*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don't wait for a reply here.": {text: "*🔴 یہ ایمرجنسی ہو سکتی ہے۔* ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔ یہاں جواب کا انتظار نہ کریں۔", agreed: false}
   "Type menu at any time to come back to this list.": {text: "اس فہرست پر واپس آنے کے لیے کسی بھی وقت menu یا مینو لکھیں۔", agreed: true}
   "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.":
     text: "بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔"

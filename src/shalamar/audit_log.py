@@ -45,6 +45,7 @@ EVENTS: dict[str, tuple] = {
     "menu_choice": ("Chose a chatbot from the menu", "assess"),
     "programme_not_registered": ("Chose a programme the number is not registered for", "families", "warn"),
     "programme_code_needed": ("Chose a programme whose code the number has not sent", "families", "warn"),
+    "emergency_typed": ("Emergency typed by a family", "families", "bad"),
     "urgent_while_code_waits": ("Emergency answered while a new code waits", "families", "bad"),
     "consent_given": ("Consent given", "families"),
     "consent_declined": ("Consent declined", "families", "warn"),
@@ -117,6 +118,7 @@ FAMILY_EVENTS = {
     "menu_choice",
     "programme_not_registered",
     "programme_code_needed",
+    "emergency_typed",
     "urgent_while_code_waits",
     "access_code_locked",
 }
@@ -162,6 +164,7 @@ DEFAULT_DETAIL = {
     "menu_choice": "chose a chatbot from the menu",
     "programme_not_registered": "chose a programme this number is not registered for: told to register at the desk",
     "programme_code_needed": "chose a programme whose code this number has not sent: asked for its code",
+    "emergency_typed": "wrote an emergency: answered at once, and staff alerted",
     "urgent_while_code_waits": "wrote an emergency while a new code waits: the chatbot answered it",
     "case_taken": "took {child}'s case",
     "case_reviewed": "marked {child}'s case reviewed",

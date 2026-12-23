@@ -40,6 +40,18 @@ language:
 # 23 Dec 2026); staff are alerted to phone the family. Not the staff pause (below).
 not_available: "Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122."
 
+# What a family is told when they type a shared emergency (src/shalamar/emergencies.py) and no chatbot
+# has its own reply to give: at the menu, during sign-up, or with a chatbot that has none (agreed with
+# Nifra, English and Urdu, 23 Dec 2026). The place follows it as a map pin; the paediatric rulebook
+# has the same one for its own results (result.location).
+emergency:
+  reply: "*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don't wait for a reply here."
+  place:
+    latitude: 31.5752544
+    longitude: 74.379832
+    name: "Shalamar Hospital"
+    address: "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"
+
 # Pausing the chatbot for every family (System status): the platform's, moved word for word from
 # the paediatric rulebook (step 6a). Families who wrote while it was paused are told once, when it
 # is back on.

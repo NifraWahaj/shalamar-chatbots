@@ -5,6 +5,8 @@ description names as `languages`), each with, where it has any:
 
 - `lines.yaml`: the agreed words (src/shalamar/urdu.py);
 - `spoken.yaml`: what is read aloud in place of a line that changes per family (tools/family_lines.py);
+- `emergencies.yaml`: the emergency words every chatbot shares, the platform's folder only
+  (src/shalamar/emergencies.py);
 - `audio/<key>.ogg`: the recordings, in one voice, and `audio/index.yaml`, which line each `line.*`
   recording reads (src/shalamar/voice.py).
 

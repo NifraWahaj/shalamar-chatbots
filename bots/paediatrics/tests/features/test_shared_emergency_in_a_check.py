@@ -1,0 +1,36 @@
+"""The platform's shared emergency check (src/shalamar/emergencies.py) with the children's chatbot:
+its own reply, or the platform's where the words are not its own. The shared words here are made up.
+
+    uv run pytest tests/features/test_shared_emergency_in_a_check.py
+"""
+
+import pytest
+from test_emergency_while_code_waits import _emergency, family  # noqa: F401 - the fixture
+
+from shalamar import emergencies
+from shalamar.router import EMERGENCY, EMERGENCY_ALERT
+
+
+@pytest.fixture(autouse=True)
+def made_up(monkeypatch):
+    monkeypatch.setattr(emergencies, "words", lambda: (frozenset({"not breathing", "purple smoke"}), frozenset()))
+
+
+def test_its_own_reply_and_one_alert(check, family):  # noqa: F811
+    _conv, _router, say, sign_up, _reissue, alerts = family
+    sign_up()
+    before = len(alerts())
+    said = say("she is not breathing")
+    check("the children's own words", (_emergency(said), EMERGENCY["reply"] in said), (True, False))
+    check("one alert, not two", len(alerts()) - before, 1)
+
+
+def test_the_platforms_reply_leaves_the_check_open(check, family):  # noqa: F811
+    conv, _router, say, sign_up, _reissue, _alerts = family
+    sign_up()
+    before = conv.store.get_conversation("whatsapp", "923000007001")
+    check("the platform's", say("purple smoke"), [EMERGENCY["reply"]])
+    after = conv.store.get_conversation("whatsapp", "923000007001")
+    check("still on the same question", (after["stage"], after["pending"]), (before["stage"], before["pending"]))
+    raised = [a for a in conv.store.platform.alerts() if a["title"] == EMERGENCY_ALERT]
+    check("one alert, with the words", [a["detail"] for a in raised], ["purple smoke"])

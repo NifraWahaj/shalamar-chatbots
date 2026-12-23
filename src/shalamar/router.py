@@ -32,8 +32,10 @@ sign-up's `Reply` objects are made into items in the layout of the chatbot they 
 optional `reply_items`). A choice that had to go as numbered text is remembered for that number:
 its next message, if it is one of those numbers, is taken as a tap on that option.
 
-No chatbot is told about the menu, and the menu decides nothing clinical. There is no emergency
-check before the menu (the hospital's decision); each chatbot checks for emergencies itself.
+No chatbot is told about the menu, and the menu decides nothing clinical. Before all of this, what a
+family types is read for the emergency words every chatbot shares (src/shalamar/emergencies.py):
+the family always gets an emergency reply and staff an alert, whatever is open (`_emergency`). Each
+chatbot still checks for its own emergencies itself.
 """
 
 from __future__ import annotations
@@ -53,7 +55,7 @@ from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
 from shalamar import access as acc
-from shalamar import chatlog, oggjoin, settings, urdu, voice
+from shalamar import chatlog, emergencies, oggjoin, settings, urdu, voice
 from shalamar.items import Item, render, split_tap
 from shalamar.logs import masked
 from shalamar.media import find as find_media
@@ -123,6 +125,11 @@ PAUSED_WRITING = "A family wrote while the chatbot was paused"
 ROUND_TOO_SLOW = "The {name} chatbot's check-ins and reminders took over 5 minutes: some may be late"
 # What the family is told then (knowledge/platform.yaml; agreed with Nifra, 23 Dec 2026).
 NOT_AVAILABLE = WORDS["not_available"]
+# A shared emergency, typed at any point (src/shalamar/emergencies.py): the platform's own reply and
+# the hospital's place, and how long a chatbot has to give its own reply instead.
+EMERGENCY = WORDS["emergency"]
+EMERGENCY_ALERT = "The family wrote an emergency: phone them"
+EMERGENCY_WAIT = 3.0
 
 
 def alert_programmes(store: Any, programmes: Iterable[str], kind: str, title: str, *, key: str, **fields) -> None:
@@ -244,6 +251,8 @@ class Router:
             self._tell(sender, NOT_AVAILABLE, None, _came(text, message))
             return
         message, text = self._numbered_answer(sender, message, text)
+        if self._emergency(sender, _came(text, message)):
+            return
         if (signing := self.signup.gate(self.channel, sender, text, chatlog.unread(message))) is not None:
             self.send_replies(sender, signing)
             self._after_sign_up(sender)
@@ -323,11 +332,12 @@ class Router:
                 log.exception("a chatbot's state could not be read", extra={"bot": said.programme})
         return self._items(sender, said.programme or "", made, token)
 
-    def _run(self, bot: str, call: Callable[..., Any], *args: Any) -> Any:
-        """One call to a chatbot, on its own threads within its time limit."""
+    def _run(self, bot: str, call: Callable[..., Any], *args: Any, within: float | None = None) -> Any:
+        """One call to a chatbot, on its own threads within its time limit (or `within`, if sooner)."""
         waiting = self._threads[bot].submit(call, *args)
+        limit = self.described[bot].time_limit
         try:
-            return waiting.result(timeout=self.described[bot].time_limit)
+            return waiting.result(timeout=min(limit, within) if within else limit)
         except TookTooLong:
             waiting.cancel()
             raise
@@ -598,6 +608,70 @@ class Router:
         self._tell(sender, acc.SEND_CODE, bot, came)
         self.store.audit("programme_code_needed", channel=self.channel, sender_id=sender, detail=bot)
         return True
+
+    def _emergency(self, sender: str, came: tuple[str | None, bool]) -> bool:
+        """Typed words with a shared emergency in them (src/shalamar/emergencies.py): answered at once,
+        whatever is open, and True. Only for a programme the number is registered for and has had
+        open, never one switched off or still waiting for its first code; staff of every such
+        programme are alerted (Nifra, 23 Dec 2026), each about their own programme alone.
+
+        The family gets the reply of the chatbot it is part-way through a check with, or of the only
+        one it has (its `emergency` hook, which alerts its own staff); with several and no check under
+        way, or a chatbot with no reply within EMERGENCY_WAIT, the platform's own. Nothing else
+        changes: the menu and any other chatbot stay as they were."""
+        text, typed = came
+        if not typed or not emergencies.found(text):
+            return False
+        open_to = [p for p in self.bots if self._was_open(sender, p)]
+        if not open_to:
+            return False
+        route = self.store.route(sender) or {}
+        under_way = route.get("bot") if not route.get("finished") and not route.get("menu_open") else None
+        asked = under_way if under_way in open_to else open_to[0] if len(open_to) == 1 else None
+        for programme in open_to:
+            if programme != asked:
+                self._emergency_alert(sender, programme, text or "", None)
+        self.store.audit("emergency_typed", channel=self.channel, sender_id=sender, detail=",".join(open_to))
+        if asked:
+            call = getattr(self.bots[asked], "emergency", None)
+            replies = None
+            if callable(call):
+                try:
+                    replies = self._run(asked, call, self.channel, sender, text, within=EMERGENCY_WAIT)
+                except Exception:  # slow or failing: the platform's own reply and alert
+                    log.exception("a chatbot's emergency reply failed", extra={"family": masked(sender), "bot": asked})
+            if replies and self.send_replies(sender, Said(list(replies), asked)):
+                return True
+            self._emergency_alert(sender, asked, text or "", self._case_of(asked, sender) if under_way else None)
+        self._tell(sender, EMERGENCY["reply"], asked, came)
+        self._send(sender, {"type": "location", "location": EMERGENCY["place"]})
+        return True
+
+    def _was_open(self, sender: str, programme: str) -> bool:
+        """Whether this programme is, or has been, open to this number, which is still registered for
+        it and not switched off."""
+        if not self.require_enrolment:
+            return True
+        if programme not in self.store.programmes(sender):
+            return False
+        if acc.state_of(self.store.enrolment(sender)) in (acc.UNKNOWN, acc.DISABLED):
+            return False
+        return self.store.programme_unlocked(sender, programme) or self.store.code_once_accepted(sender, programme)
+
+    def _emergency_alert(self, sender: str, programme: str, text: str, case: str | None) -> None:
+        """Staff of this programme told to phone, once a check (once an hour outside one). The words
+        only where the family has agreed to its consent."""
+        about = case or f"{self._now():%Y-%m-%dT%H}"
+        self.store.add_alert(
+            "emergency_typed",
+            EMERGENCY_ALERT,
+            level="bad",
+            detail=text[:200] if self.store.consent(sender, programme) == "agreed" else "",
+            sender_id=sender,
+            programme=programme,
+            key=f"emergency_typed:{programme}:{sender}:{about}",
+            **case_fields(self.store, programme, case),
+        )
 
     def _urgent_while_code_waits(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
         """A family who had this programme open, and whose codes for it have all been replaced by new
