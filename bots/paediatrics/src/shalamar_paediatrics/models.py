@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from shalamar.api_models import CasePatient, ChatMessage, Input, Model, Ok
+from shalamar.api_models import CasePatient, ChatMessage, Input, Model, Ok, PathStep
 
 
 class FamilyNumber(Model):
@@ -141,21 +141,9 @@ class FollowUp(Model):
     lines: list[str]
 
 
-class PathStep(Model):
-    sign: str
-    question: str
-    answer: str
-    present: bool | None
-    unsure: bool
-    how: str
-    quote: str
-    at: str | None = None
-    changed_from: str | None = None
-
-
 class Finding(Model):
     name: str
-    colour: str
+    colour: Literal["pink", "yellow", "green"]
     certain: bool
 
 
@@ -229,7 +217,9 @@ class CaseDetail(Model):
     id: str
     state: str
     finished: bool
-    outcome: str = Field(description="What the family was told (finished), or the outcome so far.")
+    outcome: Literal["pink", "yellow", "green"] = Field(
+        description="What the family was told (finished), or the outcome so far."
+    )
     rules_version: str | None = Field(default=None, description="The rulebook the outcome was decided under.")
     immunisation: bool | str | None
     steps: list[PathStep]
@@ -241,34 +231,6 @@ class CaseDetail(Model):
     patient: CasePatient = Field(description="The child's full name and MR number: on the case page only.")
     on_record: bool = Field(description="The child was registered by staff (else added in the chat).")
     siblings: list[Sibling] = Field(default_factory=list, description="The other children this check could belong to.")
-
-
-class FlowNode(Model):
-    id: str
-    kind: str = Field(description="area, question, class (a classification), tier (an outcome), or start.")
-    label: str
-    x: int
-    y: int
-    colour: str = ""
-    gate: bool = False
-    page: str = ""
-    clinical: str = ""
-    sign: str = ""
-
-
-class FlowEdge(Model):
-    id: str
-    source: str
-    target: str
-    label: str = ""
-    kind: str = ""
-
-
-class Flowchart(Model):
-    """The whole IMNCI chart the rules make, laid out."""
-
-    nodes: list[FlowNode]
-    edges: list[FlowEdge]
 
 
 class DoctorFindings(Model):

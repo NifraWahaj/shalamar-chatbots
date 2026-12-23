@@ -1162,6 +1162,11 @@
           },
           "outcome": {
             "description": "What the family was told (finished), or the outcome so far.",
+            "enum": [
+              "pink",
+              "yellow",
+              "green"
+            ],
             "title": "Outcome",
             "type": "string"
           },
@@ -1354,6 +1359,31 @@
           "link"
         ],
         "title": "CaseReason",
+        "type": "object"
+      },
+      "CaseRoute": {
+        "description": "The way one case went through its chatbot's chart.",
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/PathFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PathStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps",
+          "findings"
+        ],
+        "title": "CaseRoute",
         "type": "object"
       },
       "CaseSection": {
@@ -2611,6 +2641,11 @@
             "type": "boolean"
           },
           "colour": {
+            "enum": [
+              "pink",
+              "yellow",
+              "green"
+            ],
             "title": "Colour",
             "type": "string"
           },
@@ -2670,9 +2705,22 @@
             "type": "string"
           },
           "colour": {
-            "default": "",
-            "title": "Colour",
-            "type": "string"
+            "anyOf": [
+              {
+                "enum": [
+                  "red",
+                  "orange",
+                  "yellow",
+                  "green",
+                  "blue"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
           },
           "gate": {
             "default": false,
@@ -2727,7 +2775,7 @@
         "type": "object"
       },
       "Flowchart": {
-        "description": "The whole IMNCI chart the rules make, laid out.",
+        "description": "Everything a chatbot can ask and conclude, laid out (src/shalamar/chart.py).",
         "properties": {
           "edges": {
             "items": {
@@ -3770,6 +3818,30 @@
         "title": "OverviewRole",
         "type": "object"
       },
+      "PathFinding": {
+        "properties": {
+          "certain": {
+            "title": "Certain",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "The id of the outcome it leads to.",
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "outcome",
+          "certain"
+        ],
+        "title": "PathFinding",
+        "type": "object"
+      },
       "PathStep": {
         "properties": {
           "answer": {
@@ -3822,6 +3894,7 @@
             "type": "string"
           },
           "sign": {
+            "description": "The question, by its chatbot's id.",
             "title": "Sign",
             "type": "string"
           },
@@ -4998,7 +5071,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/QuestionHelp"
             },
-            "description": "Where each question in the conversation comes from.",
+            "description": "Where each question it was asked comes from.",
             "title": "Questions",
             "type": "object"
           },
@@ -5009,6 +5082,17 @@
             },
             "title": "Reasons",
             "type": "array"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseRoute"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for a chatbot that declares no path."
           },
           "rules_version": {
             "description": "The rules it was answered with, as its chatbot names them.",
@@ -5061,6 +5145,7 @@
           "rules_version",
           "reasons",
           "conversation",
+          "route",
           "questions",
           "staff_messages",
           "can_stop",
@@ -9131,6 +9216,79 @@
         "summary": "Programme List",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v2/programmes/{programme}/chart": {
+      "get": {
+        "description": "Everything this chatbot can ask and conclude (Description.path), for its cases' Path tab.",
+        "operationId": "programme_chart_api_v2_programmes__programme__chart_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme",
+            "required": true,
+            "schema": {
+              "title": "Programme",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Flowchart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Programme Chart",
+        "tags": [
+          "cases"
         ]
       }
     },

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -8,13 +8,14 @@ import { useCurrentUser } from '@/features/auth/current-user';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-import { useCheckinNow, type CaseDetail, type CaseSummary } from './api';
+import { useCheckinNow, useFlowchart, useGuidelineHelp, type CaseDetail, type CaseSummary } from './api';
 import { AssignmentBar } from '@/features/cases/AssignmentBar';
 import { ConversationPane } from './ConversationPane';
 import { MedicineBar } from './MedicineBar';
 import { MoveCase } from './MoveCase';
 import { outcomeName, plural } from '@/features/cases/logic';
-import { PathPane } from './PathPane';
+import { PathPane } from '@/features/path/PathPane';
+import { routeOf } from './route';
 import { StopControls } from '@/features/cases/StopControls';
 import { WithdrawControl } from '@/features/cases/WithdrawControl';
 import { StudyBar } from './StudyBar';
@@ -50,6 +51,9 @@ function vaccines(v: CaseDetail['immunisation']): string {
 export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
   const me = useCurrentUser();
   const checkinNow = useCheckinNow(c.id);
+  const chart = useFlowchart();
+  const help = useGuidelineHelp();
+  const route = useMemo(() => routeOf(path), [path]);
   const [choosing, setChoosing] = useState(false);
   const others = family.filter((x) => x.id !== c.id);
   const waiting = path.checkins.some((k) => k.status === 'scheduled');
@@ -132,7 +136,7 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
           <ConversationPane c={c} path={path} onPath={() => onTab('path')} />
         </TabsContent>
         <TabsContent value="path">
-          <PathPane path={path} />
+          <PathPane chart={chart} path={route} help={help.data} unsure="Parent not sure" />
         </TabsContent>
       </Tabs>
     </div>

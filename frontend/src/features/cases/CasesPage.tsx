@@ -17,9 +17,9 @@ import type { CasePageProps } from './pages';
 import { SharedCaseView } from './SharedCaseView';
 
 /** The shared view of a case, for a chatbot with none of its own. */
-function SharedPage({ c, detail }: CasePageProps) {
+function SharedPage({ c, detail, tab, onTab }: CasePageProps) {
   if (!isShared(detail)) return <FullPageMessage title="Could not open this case" />;
-  return <SharedCaseView c={c} detail={detail} />;
+  return <SharedCaseView c={c} detail={detail} tab={tab} onTab={onTab} />;
 }
 const OwnCasePage = ownOr((pages) => pages.casePage, SharedPage);
 

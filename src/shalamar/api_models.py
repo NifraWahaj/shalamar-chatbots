@@ -698,6 +698,59 @@ class CaseReason(Model):
     link: str | None
 
 
+class PathStep(Model):
+    sign: str = Field(description="The question, by its chatbot's id.")
+    question: str
+    answer: str
+    present: bool | None
+    unsure: bool
+    how: str
+    quote: str
+    at: str | None = None
+    changed_from: str | None = None
+
+
+class PathFinding(Model):
+    name: str
+    outcome: str = Field(description="The id of the outcome it leads to.")
+    certain: bool
+
+
+class FlowNode(Model):
+    id: str
+    kind: str = Field(description="area, question, class (a classification), tier (an outcome), or start.")
+    label: str
+    x: int
+    y: int
+    colour: Colour | None = None
+    gate: bool = False
+    page: str = ""
+    clinical: str = ""
+    sign: str = ""
+
+
+class FlowEdge(Model):
+    id: str
+    source: str
+    target: str
+    label: str = ""
+    kind: str = ""
+
+
+class Flowchart(Model):
+    """Everything a chatbot can ask and conclude, laid out (src/shalamar/chart.py)."""
+
+    nodes: list[FlowNode]
+    edges: list[FlowEdge]
+
+
+class CaseRoute(Model):
+    """The way one case went through its chatbot's chart."""
+
+    steps: list[PathStep]
+    findings: list[PathFinding]
+
+
 class SharedCase(Model):
     """Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
     and why, and the conversation. Opening it is recorded in the Audit Log."""
@@ -715,7 +768,8 @@ class SharedCase(Model):
     rules_version: str = Field(description="The rules it was answered with, as its chatbot names them.")
     reasons: list[CaseReason] = Field(description="Why it came to its outcome.")
     conversation: list[ChatMessage]
-    questions: dict[str, QuestionHelp] = Field(description="Where each question in the conversation comes from.")
+    route: CaseRoute | None = Field(description="Null for a chatbot that declares no path.")
+    questions: dict[str, QuestionHelp] = Field(description="Where each question it was asked comes from.")
     staff_messages: list[StaffMessage]
     can_stop: bool
     stopped: bool

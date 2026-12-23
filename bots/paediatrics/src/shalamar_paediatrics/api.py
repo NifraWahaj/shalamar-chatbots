@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.responses import Response as RawResponse
 
 from shalamar import auth, programmes, registering, sources
-from shalamar.api_models import Ok, PhoneIn, QuestionHelp
+from shalamar.api_models import Flowchart, Ok, PhoneIn, QuestionHelp
 from shalamar.api_v2 import (
     DUPLICATE,
     NO_CASE,
@@ -186,7 +186,7 @@ def unlink_child(child_id: str, body: pm.ChildIdIn, user: ChildRegistrar, store:
 # ---- its case tools --------------------------------------------------------------------------
 
 
-@router.get("/flowchart", response_model=pm.Flowchart, tags=["cases"], responses=SIGNED_IN)
+@router.get("/flowchart", response_model=Flowchart, tags=["cases"], responses=SIGNED_IN)
 def flowchart(user: CaseReader, engine: Engine):
     return admin.graph(engine)
 

@@ -1,11 +1,18 @@
 import { MarkerType, type Edge, type Node } from '@xyflow/react';
 
-import type { CaseDetail, Flowchart } from './api';
+import type { Schemas } from '@/api/client';
+
+export type Flowchart = Schemas['Flowchart'];
+/** One case's way through its chatbot's chart. */
+export type Route = Pick<Schemas['CaseRoute'], 'steps' | 'findings'> & {
+  finished: boolean;
+  outcome: string | null;
+};
 
 export type BoxData = {
   kind: string;
   label: string;
-  colour: string;
+  colour: Flowchart['nodes'][number]['colour'];
   classes: string[];
   answer: string | null;
   answerTone: '' | 'bad' | 'unsure';
@@ -17,15 +24,15 @@ export type BoxNode = Node<BoxData, 'box'>;
 const BRAND = '#0B6E4F';
 
 /**
- * The IMNCI chart, with this case drawn over it: each question asked in order (numbered,
+ * A chatbot's chart, with this case drawn over it: each question asked in order (numbered,
  * with the answer), the findings, and the outcome reached; everything not needed dimmed.
  * Without a case, the bare chart.
  */
-export function buildFlow(chart: Flowchart, path: CaseDetail | null, focusId: string | null) {
+export function buildFlow(chart: Flowchart, path: Route | null, focusId: string | null) {
   const byId = new Map(chart.nodes.map((n) => [n.id, n]));
-  const visited = new Map<string, CaseDetail['steps'][number] & { step: number }>();
+  const visited = new Map<string, Route['steps'][number] & { step: number }>();
   const order: string[] = [];
-  const found = new Map<string, CaseDetail['findings'][number]>();
+  const found = new Map<string, Route['findings'][number]>();
   const reached = new Set<string>();
   if (path) {
     path.steps.forEach((s, i) => {
@@ -33,9 +40,7 @@ export function buildFlow(chart: Flowchart, path: CaseDetail | null, focusId: st
       order.push(`q:${s.sign}`);
     });
     if (path.finished) {
-      for (const f of path.findings) {
-        if (f.colour !== 'green' || path.outcome === 'green') found.set(`c:${f.name}`, f);
-      }
+      for (const f of path.findings) found.set(`c:${f.name}`, f);
       reached.add(`t:${path.outcome}`);
     }
   }
@@ -111,7 +116,7 @@ export function buildFlow(chart: Flowchart, path: CaseDetail | null, focusId: st
   }));
 
   // The route, drawn over the chart. Each area's finding sits straight after that area's
-  // questions, so the line reads as the guideline does: ask, classify, move on.
+  // questions, so the line reads as the rules do: ask, classify, move on.
   if (path) {
     const colOf = (id: string) => byId.get(id)?.x;
     const seq = ['start'];
@@ -123,7 +128,7 @@ export function buildFlow(chart: Flowchart, path: CaseDetail | null, focusId: st
       }
     });
     const decider = path.finished
-      ? [...found.entries()].find(([, f]) => f.colour === path.outcome)?.[0]
+      ? [...found.entries()].find(([, f]) => f.outcome === path.outcome)?.[0]
       : undefined;
     const pairs: [string, string][] = seq.slice(1).map((b, i) => [seq[i] ?? 'start', b]);
     // A finding leads on to the next area from where the questions ended.
@@ -156,7 +161,7 @@ export function buildFlow(chart: Flowchart, path: CaseDetail | null, focusId: st
 }
 
 /** The nodes of this case's route, to zoom to rather than the whole chart. */
-export function routeIds(path: CaseDetail | null): string[] {
+export function routeIds(path: Route | null): string[] {
   if (!path) return [];
   return ['start', ...path.steps.map((s) => `q:${s.sign}`), ...(path.finished ? [`t:${path.outcome}`] : [])];
 }

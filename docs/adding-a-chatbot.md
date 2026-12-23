@@ -693,7 +693,7 @@ def make(data_dir: Path, platform: PlatformStore) -> AppointmentsBot:
 ### Cases and alerts
 
 - **`cases()`** gives every case. Only the keys listed at the top of `cases.py` are accepted. A case with any other key is listed as "Details withheld", and staff get one alert a day.
-- **`case(ref)`** gives one case for its page: `sections`, and, where you have them, `reasons` and `rules_version` (below). The page shows the conversation from the platform's own log, with the pictures and buttons the family saw. The `conversation` you give is used only when the log has none.
+- **`case(ref)`** gives one case for its page: `sections`, and, where you have them, `reasons`, `rules_version`, `steps` and `found` (below). The page shows the conversation from the platform's own log, with the pictures and buttons the family saw. The `conversation` you give is used only when the log has none.
 - **`case_of(patient)`** puts messages and alerts under the right case. Always write it.
 - **`ref`** must be unique across all chatbots: letters, digits, `_`, `-`, at most 64. Start it with the programme.
 - **`alerts(patient)`** is asked after every answer. The same case and title are raised once.
@@ -723,6 +723,31 @@ DESCRIPTION = Description(
 - **A result:** `case(ref)` gives `reasons`, a list of `{"title", "text", "outcome", "source", "page"}`. Add `"where"` to say the place in words ("Table 3, page 12").
 - **The rules version:** `case(ref)` gives `rules_version`, the version the case was **answered** with. Keep it with the case; never work it out again later.
 - A source's file is a PDF in your folder, or `None` if you may not share it. Only signed-in staff of your programme can open it.
+
+### The Path tab
+
+Declare everything your chatbot can ask and conclude, and each case gets a **Path** tab: the whole chart, with the case's own route drawn over it.
+
+```python
+DESCRIPTION = Description(
+    ...,
+    path=(
+        Area(
+            "Fever",
+            ("fever", "days"),  # ids in `questions`, in the order they are asked
+            {"long_fever": Result("Fever for 3 days or more", "see_today", source="protocol", page=4)},
+            gated=True,  # a "no" to the first question skips the rest of the area
+        ),
+    ),
+)
+```
+
+`case(ref)` then gives the route:
+
+- **`steps`**: `{"question", "answer"}` for each question answered, in order. Optional: `concern` (`True` if the answer is a worrying one), `unsure`, `how` ("tapped a button"), `quote` (their own words), `at`, `changed_from`.
+- **`found`**: the ids of the results it reached. The box of the case's own `outcome` is filled in.
+
+Draw both from the rules themselves, so that the chart can never disagree with what the chatbot does. A question or result that the chart does not have is left out.
 
 ### Optional methods
 

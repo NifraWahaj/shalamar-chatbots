@@ -2,8 +2,8 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
-import { summary } from '@/test/cases-fixtures';
-import { chatData, chatMessage, option } from '@/test/factories';
+import { chart, summary } from '@/test/cases-fixtures';
+import { chatData, chatMessage, option, step } from '@/test/factories';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -40,6 +40,7 @@ const shared: Schemas['SharedCase'] = {
     }),
     chatMessage({ direction: 'in', text: 'Two of them' }),
   ],
+  route: null,
   questions: {
     days: {
       question: 'How many days?',
@@ -70,6 +71,7 @@ function open(extra: Partial<Schemas['SharedCase']> = {}) {
     http.get('/api/v2/cases/:id/assignment', () =>
       HttpResponse.json({ assignment: null, can: { take: true, review: false } }),
     ),
+    http.get('/api/v2/programmes/:id/chart', () => HttpResponse.json(chart)),
     http.get('/api/v2/staff-messages', () => HttpResponse.json([])),
   );
   return renderApp('/admin?id=S-0001');
@@ -96,10 +98,20 @@ describe('A case of any chatbot', () => {
     expect(screen.getByText(/Rules 2026\.1/)).toBeInTheDocument();
   });
 
+  it('draws the path it took, on its own tab', async () => {
+    const steps = [step({ sign: 'cough', answer: 'Yes', present: true })];
+    const { user, router } = open({ route: { steps, findings: [] } });
+    await user.click(await screen.findByRole('tab', { name: 'Path' }));
+    expect(await screen.findByText('Cough?')).toBeInTheDocument();
+    expect(screen.getByText('Not sure')).toBeInTheDocument();
+    expect(router.state.location.search).toContain('tab=path');
+  });
+
   it('leaves out what its chatbot does not give', async () => {
     open({ reasons: [], rules_version: '', conversation: [] });
     expect(await screen.findByText('No messages recorded for this conversation.')).toBeInTheDocument();
     expect(screen.queryByRole('complementary', { name: 'Why' })).toBeNull();
     expect(screen.queryByText(/Rules/)).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Path' })).toBeNull();
   });
 });
