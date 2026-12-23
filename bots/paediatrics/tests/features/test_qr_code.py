@@ -3,8 +3,7 @@
     uv run pytest tests/features/test_qr_code.py
 
 Each code staff are shown comes with the link for its QR code: wa.me, a chat with the chatbot,
-the code already typed in. WhatsApp only: the web app is the backup and is not offered. With no
-WHATSAPP_NUMBER set there is no QR code.
+the code already typed in. With no WHATSAPP_NUMBER set there is no QR code.
 """
 
 from helpers import app_conversation

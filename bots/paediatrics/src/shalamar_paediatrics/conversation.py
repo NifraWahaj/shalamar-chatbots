@@ -337,9 +337,8 @@ class Conversation:
         """One message from a family, as the chatbot takes it in: `text` None is a message it
         cannot open (`what` it was: "sent a voice note").
 
-        The very first message from a number is not greeted and then dropped: the web app opens a
-        page and then sends a message, so it gets a greeting first; WhatsApp has no such event,
-        and the first message is the parent's answer. Greeting them and discarding it would shift
+        The very first message from a number is not greeted and then dropped: on WhatsApp the
+        first message is already the parent's answer. Greeting them and discarding it would shift
         the whole conversation by one - the child ends up named after whatever they said next.
         The opening line only for a family that can use the chatbot (a number not registered, or
         still to send its code, never gets here), and once."""

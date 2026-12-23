@@ -18,7 +18,6 @@ from shalamar_paediatrics.store.checkins import Checkins
 from shalamar_paediatrics.store.child_codes import ChildCodes
 from shalamar_paediatrics.store.children import Children
 from shalamar_paediatrics.store.conversation_state import ConversationState
-from shalamar_paediatrics.store.family_app import FamilyApp
 from shalamar_paediatrics.store.medicine import Medicine
 
 __all__ = ["CHAIN", "Assessment", "Child", "PaediatricStore", "SQLiteStore", "Store"]
@@ -36,7 +35,6 @@ class PaediatricStore(
     Checkins,
     ChildCodes,
     Medicine,
-    FamilyApp,
     Part,
     Store,
 ):

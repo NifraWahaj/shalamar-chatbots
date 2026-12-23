@@ -3,10 +3,9 @@ Only Shalamar adds children.
 
     uv run pytest tests/features/test_staff_adds_children.py
 
-Families cannot add a child on WhatsApp or in the web app, and only registered children are
-offered. "No" (or typing "someone else") tells them to
-bring the child in or call to have them added; nothing is added and staff are not asked to
-approve anything. Children are added only on the staff portal.
+Families cannot add a child on WhatsApp, and only registered children are offered. "No" (or
+typing "someone else") tells them to bring the child in or call to have them added; nothing is
+added and staff are not asked to approve anything. Children are added only on the staff portal.
 """
 
 from helpers import Chat, e
