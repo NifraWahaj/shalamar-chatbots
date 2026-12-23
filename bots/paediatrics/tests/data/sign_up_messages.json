@@ -5,7 +5,7 @@
    [
     [
      "text",
-     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.\n\nیہ چیٹ بوٹ فی الحال صرف شالامار کے ان مریضوں کے لیے ہے جن کی اس کے لیے رجسٹریشن ہو چکی ہے۔\n\nاگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔"
     ]
    ]
   ],
@@ -14,7 +14,7 @@
    [
     [
      "text",
-     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.\n\nیہ چیٹ بوٹ فی الحال صرف شالامار کے ان مریضوں کے لیے ہے جن کی اس کے لیے رجسٹریشن ہو چکی ہے۔\n\nاگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔"
     ]
    ]
   ],
@@ -23,7 +23,7 @@
    [
     [
      "text",
-     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.\n\nیہ چیٹ بوٹ فی الحال صرف شالامار کے ان مریضوں کے لیے ہے جن کی اس کے لیے رجسٹریشن ہو چکی ہے۔\n\nاگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔"
     ]
    ]
   ]
@@ -279,7 +279,7 @@
    [
     [
      "text",
-     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help."
+     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.\nبہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔"
     ]
    ]
   ],
@@ -288,7 +288,7 @@
    [
     [
      "text",
-     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help."
+     "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.\nبہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔"
     ]
    ]
   ]
@@ -473,7 +473,7 @@
    [
     [
      "interactive",
-     "Please tap English or Urdu.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Please tap your language.\nبراہِ کرم اپنی زبان پر ٹیپ کریں۔\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
      [
       "English",
       "Urdu – اردو"
@@ -671,7 +671,7 @@
    [
     [
      "text",
-     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
     ]
    ]
   ],
@@ -703,7 +703,7 @@
    [
     [
      "text",
-     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
     ]
    ]
   ]
@@ -888,7 +888,7 @@
    [
     [
      "text",
-     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+     "This chatbot is currently available only to Shalamar patients who have been registered for it.\n\nIf you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.\n\nیہ چیٹ بوٹ فی الحال صرف شالامار کے ان مریضوں کے لیے ہے جن کی اس کے لیے رجسٹریشن ہو چکی ہے۔\n\nاگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔"
     ]
    ]
   ]

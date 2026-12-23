@@ -20,7 +20,10 @@ def _alerts(store, kind):
 # ---- sign-up ---------------------------------------------------------------------------------------
 def test_a_number_nobody_registered_gets_two_lines_and_nothing_else(check, phone):
     said = phone.say("hello")
-    check("the two lines, in one message", said, ["\n\n".join(signup.WORDS["not_registered"])])
+    english = "\n\n".join(signup.WORDS["not_registered"])
+    # In English and then Urdu: the number has no language (Nifra, 23 Dec 2026).
+    check("the two lines, in one message", said, [router._say(english, None)])
+    check("in both languages", "\n\nیہ چیٹ بوٹ" in said[0], True)
     check("no chatbot is given it", [b.seen for b in phone.bots.values()], [{}, {}])
     check(
         "nothing it wrote is kept", phone.store.db.execute("SELECT text FROM message").fetchall()[0][0] != "hello", True

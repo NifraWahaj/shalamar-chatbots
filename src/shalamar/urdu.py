@@ -84,6 +84,36 @@ def _agreed(entry: dict | None, drafts: bool = False) -> str | None:
     return entry["text"] if entry and (drafts or entry.get("agreed")) else None
 
 
+def all_agreed(text: str) -> bool:
+    """Whether every line of this English has agreed Urdu: whole, or sentence by sentence. A line
+    already in Urdu letters, or with no English words (a number, a link alone), needs none."""
+    for raw in text.split("\n"):
+        line = raw.strip()
+        if not line or _URDU_LETTER.search(line) or not re.search(r"[A-Za-z]{2}", re.sub(r"https?://\S+", "", line)):
+            continue
+        if _line(line, False) is not None:
+            continue
+        sentences = _SENTENCE.split(line)
+        if len(sentences) > 1 and all(_line(x, False) is not None for x in sentences):
+            continue
+        return False
+    return True
+
+
+def template(english: str, language: str) -> str:
+    """A message's words in this language as a template, its slots ("{name}") kept: the agreed text
+    for exactly that English, else what `say` gives (only what is agreed; the rest in English). For
+    finding a message already sent in the language (src/shalamar/voice.py)."""
+    if language != "ur":
+        return english
+    exact, _ = _table(False)
+    whole = " ".join(english.split())
+    for key, entry in (_words().get("messages") or {}).items():
+        if " ".join(key.split()) == whole and (agreed := _agreed(entry)):
+            return agreed
+    return exact.get(whole) or say(english, language)
+
+
 def sign(sign_id: str, part: str, english: str, language: str | None) -> str:
     """A sign's `question`, `instruction` or `retry`."""
     if language != "ur":

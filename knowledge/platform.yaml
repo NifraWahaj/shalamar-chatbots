@@ -24,10 +24,9 @@ language:
   options:
     - {id: en, label: "English", name: "English", in_this: "English", words: [english, eng, "انگریزی", "انگلش", "1"]}
     - {id: ur, label: "Urdu – اردو", name: "Urdu", in_this: "اردو", words: [urdu, "اردو", "2"]}
-  # Said after choosing an option marked `developing: true` (none now: Urdu is in use
-  # for the questions, their instructions and the answer buttons, knowledge/urdu.yaml).
-  under_development: "{language} is still being developed. We will continue in English for now."
-  retry: "Please tap English or Urdu."
+  # A language is offered once all of it is ready, or not shown at all. The reply to anything
+  # but a tap names no language, so it never needs changing when one is added (Nifra, 23 Dec 2026).
+  retry: "Please tap your language."
   # Said after "urdu" or "english" written on its own, at any point, whether or not a check is
   # under way (answers._wants_language). Always rendered in the language just chosen, so
   # {language} is that language's own word for itself.
@@ -45,7 +44,7 @@ not_available: "Sorry, the Shalamar Hospital chatbot is not available at the mom
 # the paediatric rulebook (step 6a). Families who wrote while it was paused are told once, when it
 # is back on.
 availability:
-  resumed_all: "Dear parent, the Shalamar Hospital chatbot is available again. You may send a message at any time about your child's health."
+  resumed_all: "The Shalamar Hospital chatbot is available again. You can send a message at any time."
   # Why it was paused for everyone: shown to staff only, never to families. The ids are
   # stored with each pause, so keep them when a label is reworded; `needs_note` means the
   # administrator must say why in their own words.

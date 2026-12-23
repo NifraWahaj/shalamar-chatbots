@@ -74,6 +74,12 @@ class Settings(BaseSettings):
     # ---- behaviour --------------------------------------------------------------------------
     whatsapp_verbose: bool = Field(False, description="Log what parents write. Patient content: keep off.")
     require_enrolment: bool = Field(True, description="False lets any number use the chatbot (development).")
+    voice_join: bool = Field(
+        True,
+        description="A message of several recorded lines (a result) is read aloud as one voice note, its "
+        "recordings joined. False if WhatsApp refuses joined notes: then only its first line (the result's "
+        "headline) is read aloud, never several notes.",
+    )
     time_zone: str = Field(
         "Asia/Karachi", description="Where dates and clock times are read and shown (an IANA time zone)."
     )

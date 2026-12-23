@@ -339,7 +339,7 @@ messages:
   "Is there still ear pain or pus from the ear?": {text: "کیا اب بھی کان میں درد ہے یا کان سے پیپ آ رہی ہے؟", agreed: true}
   "Sorry - yes, no, or not sure?": {text: "معذرت - ہاں، نہیں، یا پتہ نہیں؟", agreed: true}
   # --- medicine reminders ---
-  "Shalamar has prescribed this medicine for {name}: {medicine} For {days} days, {start} to {end}.": {text: "شالامار نے {name} کے لیے یہ دوا لکھی ہے: {medicine} {days} دن کے لیے، {start} سے {end} تک۔", agreed: true}
+  "Shalamar has prescribed this medicine for {name}: {medicine} For {days} days, {start} to {end}.": {text: "شالامار نے {name} کے لیے یہ دوا تجویز کی ہے:\n{medicine}\n{days} دن کے لیے، {start} سے {end} تک۔", agreed: true}
   "Shalamar will remind you at each dose ({times}).": {text: "شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا ({times})۔", agreed: true}
   "Shalamar will check with you once a day.": {text: "شالامار دن میں ایک بار آپ سے پوچھے گا۔", agreed: true}
   "Shalamar will remind you at each dose ({times}) and check with you once a day.": {text: "شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا ({times}) اور دن میں ایک بار آپ سے پوچھے گا۔", agreed: true}
@@ -350,16 +350,16 @@ messages:
   "Measure it with the syringe or cup that came with it, not a kitchen spoon.": {text: "دوا کے ساتھ آنے والی سرنج یا کپ سے ناپیں، باورچی خانے کے چمچ سے نہیں۔", agreed: true}
   "Do not give this medicine to anyone else, and do not keep it for later.": {text: "یہ دوا کسی اور کو نہ دیں، اور بعد کے لیے نہ رکھیں۔", agreed: true}
   "If {name} gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take {name} to Shalamar emergency now or call 1122.": {text: "اگر {name} کو دانے نکلیں اور چہرے یا ہونٹوں پر سوجن ہو، یا سانس لینے میں مشکل ہو، تو دوا بند کر دیں اور {name} کو ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔", agreed: true}
-  "Medicine time for {name} ({time}): {medicine} Have you given this dose?": {text: "{name} کی دوا کا وقت ({time}): {medicine} کیا آپ نے یہ خوراک دے دی ہے؟", agreed: true}
+  "Medicine time for {name} ({time}): {medicine} Have you given this dose?": {text: "{name} کی دوا کا وقت ({time}):\n{medicine}\nکیا آپ نے یہ خوراک دے دی ہے؟", agreed: true}
   "If you remember soon, give it now. If it is nearly time for the next dose, skip the missed one. Never give two doses together.": {text: "اگر جلد یاد آ جائے تو ابھی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔", agreed: true}
-  "Medicine check for {name}, day {day} of {days}: {medicine} Has {name} had all of today's doses?": {text: "{name} کی دوا کی جانچ، {days} میں سے دن {day}: {medicine} کیا {name} کو آج کی تمام خوراکیں مل گئی ہیں؟", agreed: true}
+  "Medicine check for {name}, day {day} of {days}: {medicine} Has {name} had all of today's doses?": {text: "{name} کی دوا کی جانچ، {days} دن میں سے دن {day}:\n{medicine}\nکیا {name} کو آج کی تمام خوراکیں مل گئی ہیں؟", agreed: true}
   "All doses given": {text: "تمام خوراکیں دے دیں", agreed: true}
   "Missed some": {text: "کچھ رہ گئیں", agreed: true}
   "Stopped giving": {text: "دینا بند کر دیا", agreed: true}
   "Given": {text: "دے دی", agreed: true}
   "Missed": {text: "رہ گئی", agreed: true}
   "Keep giving it until the course finishes on {end}, even if {name} seems better.": {text: "{end} کو کورس ختم ہونے تک دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔", agreed: true}
-  "Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205.": {text: "براہِ کرم ڈاکٹر کے کہنے کے مطابق پورے {days} دن دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔ اگر آپ دوا کے بارے میں پریشان ہیں تو شالامار کو 042-111-205-205 پر کال کریں۔", agreed: true}
+  "Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205.": {text: "براہِ کرم ڈاکٹر کے کہنے کے مطابق پورے {days} دن دوا دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔ اگر آپ دوا کے بارے میں پریشان ہیں تو شالامار کو 042-111-205-205 پر کال کریں۔", agreed: true}
   "Since starting the medicine, has {name} had a rash, swelling of the face or lips, or difficulty breathing?": {text: "دوا شروع کرنے کے بعد سے کیا {name} کو دانے، چہرے یا ہونٹوں پر سوجن، یا سانس لینے میں مشکل ہوئی ہے؟", agreed: true}
   "Yes, a reaction": {text: "ہاں، ری ایکشن ہوا", agreed: true}
   "No reaction": {text: "کوئی ری ایکشن نہیں", agreed: true}
@@ -438,7 +438,7 @@ messages:
   # The harm check and the clearer "nothing found".
   "Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?": {text: "سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟", agreed: true}
   "A child who has swallowed or drunk something harmful, or been hurt, needs a doctor now, not a chatbot.": {text: "جس بچے نے کوئی نقصان دہ چیز نگلی یا پی ہو، یا اسے چوٹ لگی ہو، اسے ابھی ڈاکٹر کی ضرورت ہے، چیٹ بوٹ کی نہیں۔", agreed: true}
-  "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess \"{quote}\", so please bring your child to Shalamar to be seen today.": {text: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ یہ \"{quote}\" کا جائزہ نہیں لے سکتی، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔", agreed: true}
+  "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess \"{quote}\", so please bring your child to Shalamar to be seen today.": {text: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ یہ \"{quote}\" کا جائزہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔", agreed: true}
   "The questions will be read out loud too. Write \"voice off\" to stop them.": {text: "سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے \"آواز بند\" لکھیں۔", agreed: true}
   "The questions will not be read out loud. Write \"voice on\" if you would like them.": {text: "سوال آواز میں نہیں سنائے جائیں گے۔ اگر آپ چاہیں تو \"آواز آن\" لکھیں۔", agreed: true}
   # Said when a parent taps a button on a question they have already answered
@@ -479,3 +479,10 @@ messages:
   "Please see a doctor at Shalamar. If you feel very unwell, go to Shalamar emergency now or call 1122.": {text: "براہِ کرم شالامار میں ڈاکٹر کو دکھائیں۔ اگر آپ کی طبیعت بہت خراب ہو تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔", agreed: true}
   "Updated recommendation, based on your change. If you are still worried, take your child to Shalamar emergency anyway.": {text: "آپ کی تبدیلی کے مطابق نیا مشورہ۔ اگر آپ پھر بھی پریشان ہیں تو اپنے بچے کو پھر بھی شالامار ایمرجنسی لے جائیں۔", agreed: true}
   "Does {name} have a high fever (101.3 °F or above, or feels very hot)?": {text: "کیا {name} کو تیز بخار ہے (101.3 °F یا اس سے زیادہ، یا جسم بہت گرم لگتا ہے)؟", agreed: true}
+  # Agreed with Nifra, 23 Dec 2026 (the review workbook).
+  "Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000": {text: "شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور 54000", agreed: true}
+  "6 weeks": {text: "6 ہفتے", agreed: true}
+  "10 weeks": {text: "10 ہفتے", agreed: true}
+  "14 weeks": {text: "14 ہفتے", agreed: true}
+  "9 months": {text: "9 مہینے", agreed: true}
+  "15 months": {text: "15 مہینے", agreed: true}

@@ -40,7 +40,6 @@ def test_language_asked_first_then_consent(check, tmp_path):
         ["English", "Urdu – اردو"],
     )
     urdu = conv.handle(CH, PHONE, "Urdu – اردو")
-    check("Urdu: no 'still being developed' note", "being developed" in words(urdu), False)
     check("the choice is kept", store.family_language(PHONE), "ur")
     check("then the consent, in Urdu", urdu[-1].data["options"][0]["label"], "میں متفق ہوں")
     after = conv.handle(CH, PHONE, "میں متفق ہوں")

@@ -14,9 +14,14 @@ same way a missing picture costs a parent nothing.
 
 from __future__ import annotations
 
+import re
 from functools import cache
+from pathlib import Path
+from typing import NamedTuple
 
-from shalamar import media
+import yaml
+
+from shalamar import media, urdu
 
 
 def voice() -> str:
@@ -67,3 +72,103 @@ def reads_aloud(store, phone: str) -> bool:
     if asked is None or chosen is None:
         return False
     return asked(phone) is not False and spoken(chosen(phone))
+
+
+def notes_dir(database: Path | str) -> Path:
+    """Where joined voice notes are kept: beside the database, made once per set of recordings. The
+    one place the router writes them and the WhatsApp upload accepts them from."""
+    return Path(database).parent / "voice-notes"
+
+
+# ---- any line, for any chatbot ------------------------------------------------------------------
+# Every recorded line, by its English words: each media folder's audio/lines.yaml, written by
+# tools/make_audio.py with the recordings: per language, {"<words>": {"file": "<lang>-female/<file>.ogg",
+# "says": "<what it reads: the agreed spoken version>"}} (a bare file name is read too). Words with
+# a slot ("{name}") stand for every message made from them, read without the slot's value ("your
+# child"), as Nifra agreed each spoken version.
+_SLOT = re.compile(r"\\\{[a-z_]+\\\}")
+_DROP = re.compile(r"[*_\u200e\u200f]|[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+
+
+def _plain(words: str) -> str:
+    """The words as spoken: no bold, emoji, direction marks or list dash."""
+    text = _DROP.sub("", words).strip()
+    return " ".join((text[2:] if text.startswith("- ") else text).split())
+
+
+def _pattern(words: str) -> re.Pattern:
+    return re.compile("^" + _SLOT.sub(".+?", re.escape(_plain(words))) + "$")
+
+
+class _Recorded(NamedTuple):
+    path: Path
+    english: str  # the line as the chatbot writes it in English, with any slots
+    text: str | None  # Urdu: the agreed Urdu text it was recorded against (None in an older index)
+    says: str
+
+
+@cache
+def _lines(language: str) -> tuple[dict[str, _Recorded], list[tuple[re.Pattern, _Recorded]]]:
+    """Every recorded line in this language, found by its English words, and (not English) by the
+    words a family in that language is sent: exact words, and words with slots as patterns."""
+    exact: dict[str, _Recorded] = {}
+    patterns: list[tuple[re.Pattern, _Recorded]] = []
+    for root in media.folders():
+        index = root / "audio" / "lines.yaml"
+        if not index.is_file():
+            continue
+        for words, entry in (yaml.safe_load(index.read_text(encoding="utf-8")) or {}).get(language, {}).items():
+            if isinstance(entry, str):
+                entry = {"file": entry}
+            path = root / "audio" / entry["file"]
+            if not path.is_file():
+                continue
+            one = _Recorded(path, words, entry.get("text"), entry.get("says", ""))
+            for key in dict.fromkeys(k for k in (words, one.text) if k):
+                if "{" in key:
+                    patterns.append((_pattern(key), one))
+                else:
+                    exact.setdefault(_plain(key), one)
+    return exact, patterns
+
+
+def _current(one: _Recorded, language: str) -> bool:
+    """Whether a recording still reads what is agreed: never old words aloud."""
+    if language == "en":
+        return True
+    if one.text is not None:
+        return urdu.template(one.english, language) == one.text  # reworded since it was recorded
+    return one.says == urdu.say(one.english, language)  # an older index: exact lines only
+
+
+def _line(words: str, language: str) -> Path | None:
+    exact, patterns = _lines(language)
+    plain = _plain(words)
+    if not plain:
+        return None
+    one = exact.get(plain) or next((r for pattern, r in patterns if pattern.match(plain)), None)
+    return one.path if one is not None and _current(one, language) else None
+
+
+def for_text(words: str, language: str | None) -> list[Path]:
+    """The recordings that read this message aloud, in order: each paragraph, else each of its
+    lines, that has one (a heading or a value with none is left unread, never misread). Empty
+    when nothing in it is recorded."""
+    if not language or not spoken(language):
+        return []
+    out: list[Path] = []
+    for paragraph in (words or "").split("\n\n"):
+        whole = _line(paragraph, language)
+        if whole is not None:
+            out.append(whole)
+            continue
+        for line in paragraph.split("\n"):
+            if (p := _line(line, language)) is not None:
+                out.append(p)
+            elif heading := _HEADED.match(line):
+                # A heading and its words on one line ("*At home:* Keep breastfeeding."): each part.
+                out += [p for part in heading.groups() if (p := _line(part, language)) is not None]
+    return out
+
+
+_HEADED = re.compile(r"^\s*(\*[^*]+\*|[^:*]{1,40}:)\s+(.+)$")

@@ -415,15 +415,17 @@ class SignUp:
         block = WORDS["language"]
         picked = _language_choice(text)
         if picked is None:
-            return [Reply("note", block["retry"]), self._ask_language(number, programme)]
+            # Before a language is chosen: in English and then Urdu, as the question is.
+            retry = block["retry"]
+            if (in_urdu := urdu.say(retry, "ur")) != retry:
+                retry = f"{retry}\n{in_urdu}"
+            return [Reply("note", retry), self._ask_language(number, programme)]
         self.store.set_family_language(number, picked["id"])
         self.store.set_signup_asking(number, None)
         self.store.audit("language_chosen", channel=channel, sender_id=number, detail=picked["id"])
         _LANGUAGE.set(picked["id"])
         _READ_ALOUD.set(self.store.family_read_aloud(number) is not False and voice.spoken(picked["id"]))
-        replies = []
-        if picked.get("developing"):
-            replies.append(Reply("note", block["under_development"].format(language=picked["name"])))
+        replies: list[Reply] = []
         if programme:
             _ABOUT.set(programme)
             replies += self._said_by(programme, "after_language", channel, number, picked["id"]) or []

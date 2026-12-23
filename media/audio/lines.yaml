@@ -1,0 +1,107 @@
+en:
+  'Codes accepted: {names}.':
+    file: en-female/line.0f252622b853.ogg
+    says: Codes accepted.
+  'I can only read written messages, not photos, voice notes or documents. Please answer this question:':
+    file: en-female/line.0f68741b4577.ogg
+    says: 'I can only read written messages, not photos, voice notes or documents. Please answer this question:'
+  ? 'If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.'
+  : file: en-female/line.7096b3dab3e6.ogg
+    says: 'If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.'
+  One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.:
+    file: en-female/line.81be28c7b938.ogg
+    says: One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.
+  Please send your Shalamar code.:
+    file: en-female/line.c16c9bcfefc1.ogg
+    says: Please send your Shalamar code.
+  Please tap your language.:
+    file: en-female/line.be206e508b8a.ogg
+    says: Please tap your language.
+  Shalamar Hospital. What would you like help with? Tap one, or reply with its number.:
+    file: en-female/line.af145c02ba4e.ogg
+    says: Shalamar Hospital. What would you like help with? Tap one, or reply with its number.
+  ? Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.
+  : file: en-female/line.b62c16d320e0.ogg
+    says: Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.
+  That code didn't work. Check it or call 042-111-205-205.:
+    file: en-female/line.ee168cf16b32.ogg
+    says: That code didn't work. Check it or call 042-111-205-205.
+  The Shalamar Hospital chatbot is available again. You can send a message at any time.:
+    file: en-female/line.0f2714757c68.ogg
+    says: The Shalamar Hospital chatbot is available again. You can send a message at any time.
+  This chatbot is currently available only to Shalamar patients who have been registered for it.:
+    file: en-female/line.828e701e48eb.ogg
+    says: This chatbot is currently available only to Shalamar patients who have been registered for it.
+  Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.:
+    file: en-female/line.52d3833772d8.ogg
+    says: Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.
+  Type menu at any time to come back to this list.:
+    file: en-female/line.ba9bcb2fea5a.ogg
+    says: Type menu at any time to come back to this list.
+  We will carry on in {language}.:
+    file: en-female/line.77114b9aa40b.ogg
+    says: We will carry on in the language you chose.
+  '{n} codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones.':
+    file: en-female/line.6de09c563210.ogg
+    says: Some codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones.
+ur:
+  'Codes accepted: {names}.':
+    file: ur-female/line.0f252622b853.ogg
+    says: کوڈ قبول ہو گئے۔
+    text: 'کوڈ قبول ہو گئے: {names}۔'
+  'I can only read written messages, not photos, voice notes or documents. Please answer this question:':
+    file: ur-female/line.0f68741b4577.ogg
+    says: 'یہ چیٹ بوٹ صرف لکھے ہوئے پیغامات پڑھ سکتا ہے، تصویریں، وائس نوٹ یا دستاویزات نہیں۔ براہِ کرم اس سوال کا جواب دیں:'
+    text: 'یہ چیٹ بوٹ صرف لکھے ہوئے پیغامات پڑھ سکتا ہے، تصویریں، وائس نوٹ یا دستاویزات نہیں۔ براہِ کرم اس سوال کا جواب دیں:'
+  ? 'If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.'
+  : file: ur-female/line.7096b3dab3e6.ogg
+    says: 'اگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔'
+    text: 'اگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔'
+  One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.:
+    file: ur-female/line.81be28c7b938.ogg
+    says: ایک کوڈ درست نہیں تھا یا اس کی مدت ختم ہو چکی ہے۔ براہِ کرم اسے دوبارہ دیکھیں، یا نئے کوڈ کے لیے شالامار کو 042-111-205-205 پر کال کریں۔
+    text: ایک کوڈ درست نہیں تھا یا اس کی مدت ختم ہو چکی ہے۔ براہِ کرم اسے دوبارہ دیکھیں، یا نئے کوڈ کے لیے شالامار کو 042-111-205-205 پر کال کریں۔
+  Please tap your language.:
+    file: ur-female/line.be206e508b8a.ogg
+    says: براہِ کرم اپنی زبان پر ٹیپ کریں۔
+    text: براہِ کرم اپنی زبان پر ٹیپ کریں۔
+  Shalamar Hospital. What would you like help with? Tap one, or reply with its number.:
+    file: ur-female/line.af145c02ba4e.ogg
+    says: شالامار ہسپتال۔ آپ کو کس چیز میں مدد چاہیے؟ ایک پر ٹیپ کریں، یا اس کا نمبر لکھیں۔
+    text: شالامار ہسپتال۔ آپ کو کس چیز میں مدد چاہیے؟ ایک پر ٹیپ کریں، یا اس کا نمبر لکھیں۔
+  ? Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.
+  : file: ur-female/line.b62c16d320e0.ogg
+    says: معذرت، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر یہ ایمرجنسی ہے تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔
+    text: معذرت، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر یہ ایمرجنسی ہے تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔
+  The Shalamar Hospital chatbot is available again. You can send a message at any time.:
+    file: ur-female/line.0f2714757c68.ogg
+    says: شالامار ہسپتال کا چیٹ بوٹ دوبارہ دستیاب ہے۔ آپ کسی بھی وقت پیغام بھیج سکتے ہیں۔
+    text: شالامار ہسپتال کا چیٹ بوٹ دوبارہ دستیاب ہے۔ آپ کسی بھی وقت پیغام بھیج سکتے ہیں۔
+  This chatbot is currently available only to Shalamar patients who have been registered for it.:
+    file: ur-female/line.828e701e48eb.ogg
+    says: یہ چیٹ بوٹ فی الحال صرف شالامار کے ان مریضوں کے لیے ہے جن کی اس کے لیے رجسٹریشن ہو چکی ہے۔
+    text: یہ چیٹ بوٹ فی الحال صرف شالامار کے ان مریضوں کے لیے ہے جن کی اس کے لیے رجسٹریشن ہو چکی ہے۔
+  Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.:
+    file: ur-female/line.52d3833772d8.ogg
+    says: بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔
+    text: بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔
+  Type menu at any time to come back to this list.:
+    file: ur-female/line.ba9bcb2fea5a.ogg
+    says: اس فہرست پر واپس آنے کے لیے کسی بھی وقت menu یا مینو لکھیں۔
+    text: اس فہرست پر واپس آنے کے لیے کسی بھی وقت menu یا مینو لکھیں۔
+  We will carry on in {language}.:
+    file: ur-female/line.77114b9aa40b.ogg
+    says: اب ہم آپ کی چنی ہوئی زبان میں بات کریں گے۔
+    text: اب ہم {language} میں بات کریں گے۔
+  '{n} codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones.':
+    file: ur-female/line.6de09c563210.ogg
+    says: کچھ کوڈ درست نہیں تھے یا ان کی مدت ختم ہو چکی ہے۔ براہِ کرم انہیں دوبارہ دیکھیں، یا نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔
+    text: '{n} کوڈ درست نہیں تھے یا ان کی مدت ختم ہو چکی ہے۔ براہِ کرم انہیں دوبارہ دیکھیں، یا نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔'
+  براہ کرم شالامار کا کوڈ بھیجیں۔:
+    file: ur-female/line.d023b00d3f6d.ogg
+    says: براہ کرم شالامار کا کوڈ بھیجیں۔
+    text: براہ کرم شالامار کا کوڈ بھیجیں۔
+  یہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔:
+    file: ur-female/line.5052f512f112.ogg
+    says: یہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔
+    text: یہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔

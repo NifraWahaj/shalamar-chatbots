@@ -140,7 +140,9 @@ def test_a_ready_family_with_no_chatbot_yet_gets_the_menu(check, tmp_path, monke
     check("the menu", menu_shown(words), True)
     check("both chatbots offered, to everyone", phone.menu_buttons(), ["menu:paediatrics", f"menu:{SAMPLE}"])
     check(
-        "numbered too, with how to come back", ("1. Child's illness" in words[0], router.BACK in words[0]), (True, True)
+        "numbered too, with how to come back",
+        ("1. Child's illness" in words[-1], router.BACK in words[-1]),
+        (True, True),
     )
     check("no emergency line before it (the hospital's decision)", "1122" in words[0], False)
 
@@ -322,7 +324,7 @@ def test_the_menu_is_built_from_each_chatbots_description(check, tmp_path, monke
     fourth = replace(SAMPLE_DESCRIPTION, programme="fourth", name="Fourth", menu_line="Fourth chatbot", button="Fourth")
     bots = [(SAMPLE_DESCRIPTION, FakeBot()), (third, FakeBot()), (fourth, FakeBot())]
     phone = Phone(tmp_path, monkeypatch, bots=bots)
-    words = phone.say("hello")[0]
+    words = phone.say("hello")[-1]  # after its voice note
     check(
         "numbered in the order they are loaded, the paediatric chatbot first",
         [line for line in words.splitlines() if line[:1].isdigit()],
@@ -385,7 +387,7 @@ def test_ten_chatbots_are_a_list_of_ten(check, tmp_path, monkeypatch):
 
 def test_over_ten_the_rest_are_picked_by_number(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch, bots=_many(11))
-    words = phone.say("hello")[0]
+    words = phone.say("hello")[-1]  # after its voice note
     check("the list has WhatsApp's ten rows", len(phone.menu_rows()), 10)
     check("the eleventh is in the message, numbered", "11. Bot 11" in words, True)
     registered_for(phone.store, PHONE, {"paediatrics", "bot11"})

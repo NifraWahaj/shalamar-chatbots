@@ -145,7 +145,7 @@ KEPT = re.compile(
 # Rulebook parts the family never reads: ids, word lists, sources, staff labels, vaccine names.
 NOT_SAID = re.compile(
     r"\.(source|id|words|when|phrases|whole_message|match|not_if|unless|key|sign|improved_if|if_not|if_unsure|"
-    r"skip_if|not_with|only_with|visit|colour|image|picture|video|emoji|name|urgent_source|behind_source|vaccines|under_development|"
+    r"skip_if|not_with|only_with|visit|colour|image|picture|video|emoji|name|urgent_source|behind_source|vaccines|"
     r"food|pause_reasons|label|already_has|classifications)\b|^language\.|^staff_messages\[\d\]\.label|"
     r"^result\.location\.|^emergency\.(?!response)|^injury\.(?!response)|^out_of_scope\.(?!now)"
 )

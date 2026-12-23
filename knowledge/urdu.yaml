@@ -16,7 +16,8 @@ messages:
     text: "بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔"
     agreed: true
   "I can only read written messages, not photos, voice notes or documents. Please answer this question:": {text: "یہ چیٹ بوٹ صرف لکھے ہوئے پیغامات پڑھ سکتا ہے، تصویریں، وائس نوٹ یا دستاویزات نہیں۔ براہِ کرم اس سوال کا جواب دیں:", agreed: true}
-  "Dear parent, the Shalamar Hospital chatbot is available again. You may send a message at any time about your child's health.": {text: "محترم والدین، شالامار ہسپتال کا چیٹ بوٹ دوبارہ دستیاب ہے۔ آپ اپنے بچے کی صحت کے بارے میں کسی بھی وقت پیغام بھیج سکتے ہیں۔", agreed: true}
+  # Agreed with Nifra, 23 Dec 2026: for every chatbot, no parent or child wording.
+  "The Shalamar Hospital chatbot is available again. You can send a message at any time.": {text: "شالامار ہسپتال کا چیٹ بوٹ دوبارہ دستیاب ہے۔ آپ کسی بھی وقت پیغام بھیج سکتے ہیں۔", agreed: true}
   "Which language would you like to use?": {text: "آپ کون سی زبان استعمال کرنا چاہیں گے؟", agreed: true}
   # The questions read aloud (knowledge/imci_rules.yaml read_aloud). The line telling a
   # family how to turn the voice back on says "آواز آن" (what people say for devices), not
@@ -33,3 +34,7 @@ messages:
   "Codes accepted: {names}.": {text: "کوڈ قبول ہو گئے: {names}۔", agreed: true}
   "One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.": {text: "ایک کوڈ درست نہیں تھا یا اس کی مدت ختم ہو چکی ہے۔ براہِ کرم اسے دوبارہ دیکھیں، یا نئے کوڈ کے لیے شالامار کو 042-111-205-205 پر کال کریں۔", agreed: true}
   "{n} codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones.": {text: "{n} کوڈ درست نہیں تھے یا ان کی مدت ختم ہو چکی ہے۔ براہِ کرم انہیں دوبارہ دیکھیں، یا نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔", agreed: true}
+  # Agreed with Nifra, 23 Dec 2026 (the review workbook).
+  "This chatbot is currently available only to Shalamar patients who have been registered for it.": {text: "یہ چیٹ بوٹ فی الحال صرف شالامار کے ان مریضوں کے لیے ہے جن کی اس کے لیے رجسٹریشن ہو چکی ہے۔", agreed: true}
+  "If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.": {text: "اگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔", agreed: true}
+  "Please tap your language.": {text: "براہِ کرم اپنی زبان پر ٹیپ کریں۔", agreed: true}

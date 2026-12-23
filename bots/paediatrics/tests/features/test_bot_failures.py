@@ -256,7 +256,9 @@ def _quick(phone, bot, seconds=0.3):
 def test_a_failing_chatbot_gets_the_family_its_own_line(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch, bot=Crashes())
     _quick(phone, phone.bot)
-    check("the platform's 'not available' line", phone.say("yes"), [router.NOT_AVAILABLE])
+    check(
+        "the platform's 'not available' line", phone.say("yes"), ["(audio)", router.NOT_AVAILABLE]
+    )  # read aloud first
     check("and its staff the alert", _alerts(phone.store, "error"), [(SAMPLE, router.COULD_NOT_ANSWER)])
 
 
@@ -265,7 +267,9 @@ def test_a_slow_chatbot_is_cut_off_and_its_late_answer_never_sent(check, tmp_pat
 
     phone = Phone(tmp_path, monkeypatch, bot=Slow(1.0))
     _quick(phone, phone.bot, seconds=0.2)
-    check("the family is told it is not available", phone.say("yes"), [router.NOT_AVAILABLE])
+    check(
+        "the family is told it is not available", phone.say("yes"), ["(audio)", router.NOT_AVAILABLE]
+    )  # read aloud first
     check(
         "its staff are alerted, by its name",
         _alerts(phone.store, "bot_slow"),

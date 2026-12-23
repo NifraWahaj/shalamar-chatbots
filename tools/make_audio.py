@@ -250,7 +250,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--as", dest="folder", help="the folder under media/audio to write to (default: from the voice)")
     ap.add_argument("--list", action="store_true", help="list the lines and write keys.txt, make nothing")
     ap.add_argument("--questions-only", action="store_true", help="skip the results and reminders")
+    ap.add_argument("--every-message", action="store_true",
+                    help="every other line a family is sent (tools/family_lines.py), with audio/lines.yaml")  # fmt: skip
     args = ap.parse_args(argv)
+    if args.every_message:
+        return every_message(args.piper, args.list)
 
     language = PIPER_VOICES.get(args.piper.stem, (args.language, ""))[0] if args.piper else args.language
     want = lines(args.questions_only, language)
@@ -306,6 +310,57 @@ def main(argv: list[str] | None = None) -> int:
     print(f"made {made} voice notes in {out.relative_to(ROOT)}, {size / 1024 / 1024:.1f} MB in all")
     if missing:
         print(f"no recording for {len(missing)}: {', '.join(missing[:8])}{' ...' if len(missing) > 8 else ''}")
+    return 0
+
+
+def every_message(model: Path | None, listing: bool) -> int:
+    """Every line a family is sent besides the questions, read aloud with this Piper voice into its
+    owner's media folder (the platform's, or the chatbot's), and listed by its English words in
+    that folder's audio/lines.yaml, which is how the platform finds a message's recordings
+    (src/shalamar/voice.py, `for_text`). Urdu only where agreed; a line with a slot only in its
+    agreed spoken version (knowledge/spoken.yaml)."""
+    import hashlib
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    from family_lines import family_lines
+    from shalamar import urdu
+
+    language = PIPER_VOICES.get(model.stem, ("en", ""))[0] if model else "en"
+    lines = [ln for ln in family_lines() if (ln.ur if language == "ur" else ln.en)]
+    print(f"{len(lines)} lines in {language}")
+    if listing or model is None:
+        for ln in lines:
+            print(f"{ln.owner}\t{ln.ur if language == 'ur' else ln.en}")
+        return 0
+    voice, exe, folder = piper_voice(model), ffmpeg(), f"{language}-female"
+    index: dict[Path, dict] = {}
+    with tempfile.TemporaryDirectory() as scratch:
+        for ln in lines:
+            words = (ln.ur if language == "ur" else ln.en) or ""
+            root = PLATFORM_OUT if ln.owner == "platform" else OUT
+            name = f"line.{hashlib.sha256(ln.english.encode()).hexdigest()[:12]}.ogg"
+            (root / folder).mkdir(parents=True, exist_ok=True)
+            wav = Path(scratch) / "line.wav"
+            speak(voice, words, wav)
+            package(exe, wav, root / folder / name)
+            # What the recording says: the agreed spoken version, never the template with its slots.
+            entry = {"file": f"{folder}/{name}", "says": words}
+            if language != "en":
+                # The agreed text it was made against: how the platform finds it in a message already
+                # in that language, and knows it is stale if the text is reworded (src/shalamar/voice.py).
+                entry["text"] = urdu.template(ln.english, language)
+            index.setdefault(root, {}).setdefault(language, {})[ln.english] = entry
+    for root, made in index.items():
+        path = root / "lines.yaml"
+        known = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.is_file() else {}
+        known[language] = made[language]  # exactly the lines made now: a retired line is not read aloud
+        listed = {Path(e["file"]).name for e in made[language].values()}
+        for old in (root / folder).glob("line.*.ogg"):
+            if old.name not in listed:
+                old.unlink()  # a recording of words no longer sent
+        path.write_text(yaml.safe_dump(known, allow_unicode=True, sort_keys=True, width=1000), encoding="utf-8")
+        print(f"wrote {path.relative_to(ROOT)}")
+    print(f"voice: {model.name}. Listen before this goes anywhere near a family.")
     return 0
 
 

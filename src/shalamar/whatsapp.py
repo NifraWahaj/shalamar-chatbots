@@ -60,7 +60,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 
-from shalamar import health, logs, plug, settings, urdu
+from shalamar import health, logs, plug, settings, urdu, voice
 from shalamar.items import split_tap
 from shalamar.logs import masked
 from shalamar.paths import ROOT
@@ -184,9 +184,14 @@ def upload_file(path: Path) -> str | None:
     keeps them inside the WhatsApp account. Ids are kept for the life of the process: they last 30
     days at Meta's end, and a restart uploading again is cheap.
 
-    None if the file is not inside the project, is missing, or the upload fails: the message then
+    None if the file is neither inside the project nor a joined voice note (voice.notes_dir, beside
+    the database, which may be kept elsewhere), is missing, or the upload fails: the message then
     goes without it (src/shalamar/items.py). Losing an aid must never cost a parent the words."""
-    if not path.resolve().is_relative_to(ROOT.resolve()):
+    where = path.resolve()
+    if not (
+        where.is_relative_to(ROOT.resolve())
+        or where.is_relative_to(voice.notes_dir(settings.get().triage_db).resolve())
+    ):
         return None
     return _upload(path, str(path))
 
@@ -455,12 +460,17 @@ def _send_checkin_template(store: PlatformStore, to: str, child_name: str) -> No
         raise RuntimeError("Meta did not accept the check-in template")
 
 
-def deliver_outbox(store: PlatformStore, every: float = 2.0) -> None:
+def deliver_outbox(store: PlatformStore, every: float = 2.0, router: Router | None = None) -> None:
     """Send messages staff chose in the admin view. The admin view runs in
-    a different process, so it leaves them in the outbox for this one."""
+    a different process, so it leaves them in the outbox for this one. A recorded line among them is
+    read aloud first, as every message is (router._aloud); what staff typed themselves has no
+    recording and goes as words only."""
     while True:
         try:
             for row in store.take_outbox(CHANNEL):
+                if router is not None:
+                    for spoken in router._aloud(row["sender_id"], row["text"]):
+                        send(row["sender_id"], spoken, store)
                 send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, store)
         except Exception:
             log.exception("staff messages could not be sent")
@@ -607,7 +617,7 @@ def main() -> None:
     global ROUTER
     ROUTER = make_router(store)
     app = create_app(ROUTER)
-    threading.Thread(target=deliver_outbox, args=(store,), daemon=True).start()
+    threading.Thread(target=deliver_outbox, args=(store, 2.0, ROUTER), daemon=True).start()
     ROUTER.run_rounds()  # each chatbot's check-ins and reminders (Bot.due)
     import uvicorn
 

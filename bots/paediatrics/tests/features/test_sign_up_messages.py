@@ -1,14 +1,17 @@
 """What a family is told while signing up, message for message, as it was before sign-up moved
-into the platform (src/shalamar/signup.py, 23 Dec 2026), except two changes Nifra decided:
+into the platform (src/shalamar/signup.py, 23 Dec 2026), except three changes Nifra decided:
 
 - a number that is not registered is told "If you or your child are unwell..." (was "If your child");
 - a registered number whose code has not been accepted gets only "Please send your Shalamar code",
   whatever it sends: an emergency, a voice note, or anything while the chatbot is paused (before,
   an emergency was answered, a voice note got the "1122" line, and a pause its notice). A number
   staff switched off likewise gets only the not-registered lines, an emergency included.
+- before a family has chosen a language, each message whose Urdu is all agreed goes in English
+  and then Urdu (23 Dec 2026): the not-registered lines, "Too many tries" and the chatbot-paused
+  notice; and the language retry is now "Please tap your language.", with its Urdu.
 
 tests/data/sign_up_messages.json holds the messages, recorded from the paediatric chatbot as it was
-(9857362) and those two changes. Every scene goes through the real WhatsApp path.
+(9857362) and those changes. Every scene goes through the real WhatsApp path.
 
     uv run pytest tests/features/test_sign_up_messages.py
 """

@@ -38,6 +38,7 @@ check before the menu (the hospital's decision); each chatbot checks for emergen
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import threading
 import time
@@ -45,13 +46,15 @@ from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as TookTooLong
 from contextlib import AbstractContextManager, nullcontext
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
+from zoneinfo import ZoneInfo
 
 from shalamar import access as acc
-from shalamar import chatlog, urdu, voice
-from shalamar.items import render, split_tap
+from shalamar import chatlog, oggjoin, settings, urdu, voice
+from shalamar.items import Item, render, split_tap
 from shalamar.logs import masked
 from shalamar.media import find as find_media
 from shalamar.plug import Answer, Description, Exchange, LeftOut
@@ -143,12 +146,17 @@ def _tidy(text: str | None) -> str:
 
 
 def _say(text: str, language: str | None) -> str:
-    """In the family's language; before they have chosen one, in English and Urdu. Urdu that is not
-    agreed yet stays in English (urdu.say)."""
+    """In the family's language; before they have chosen one, in English and then Urdu (Nifra,
+    23 Dec 2026), the Urdu only once all of it is agreed (urdu.say), else English alone."""
     if language:
         return urdu.say(text, language)
     in_urdu = urdu.say(text, "ur")
-    return text if in_urdu == text else f"{text}\n{in_urdu}"
+    if in_urdu == text or not urdu.all_agreed(text):
+        return text  # the Urdu, or some of it, not agreed yet (or already in both: the language question)
+    return f"{text}\n\n{in_urdu}" if "\n\n" in text else f"{text}\n{in_urdu}"
+
+
+_PKT = ZoneInfo("Asia/Karachi")  # the day, for counting, as Shalamar and its families have it
 
 
 class Router:
@@ -188,6 +196,8 @@ class Router:
         for gone in left_out:
             self._left_out(gone)
         self.signup = SignUp(self.store, self.described, self._hooks, require_enrolment=require_enrolment)
+        self._heard_day = ""
+        self._heard_today: set[str] = set()  # unknown numbers sent a voice note today (hashed)
         # The chatbot each number's message is being handed to, for the staff alert if it fails
         # (whatsapp._could_not_answer); set as a message is routed.
         self.answering: dict[str, str] = {}
@@ -383,6 +393,10 @@ class Router:
         shown = list(self.described.values())
         lines = [_say(MENU, language), *(f"{i}. {_say(d.menu_line, language)}" for i, d in enumerate(shown, 1))]
         body = "\n".join([*lines, "", _say(BACK, language)])
+        if not note:
+            english = "\n".join([MENU, *(d.menu_line for d in shown), "", BACK])
+            for spoken in self._aloud(sender, english):
+                self._send(sender, spoken)
         self._send(sender, {"type": "interactive", "interactive": self._choices(shown, body, language)})
         self._keep(sender, None, came, [Reply("menu", body)])
         self.store.audit("menu_shown", channel=self.channel, sender_id=sender)
@@ -415,9 +429,7 @@ class Router:
 
     def _pick(self, sender: str, bot: str, came: tuple[str | None, bool] = (None, False)) -> None:
         if bot not in self._available() or bot not in self._programmes(sender):
-            line = _say(self.described[bot].register_line, self.store.family_language(sender))
-            self._send(sender, {"type": "text", "text": {"body": line}})
-            self._keep(sender, None, came, [Reply("note", line)])
+            self._tell(sender, self.described[bot].register_line, None, came)
             self.store.audit("programme_not_registered", channel=self.channel, sender_id=sender, detail=bot)
             return
         if self._needs_code(sender, bot, came):
@@ -475,9 +487,7 @@ class Router:
         log.info("a message kept for staff", extra={"family": masked(sender), "bot": bot})
         line = self.described[bot].stopped_line
         if held and line:
-            told = _say(line, self.store.family_language(sender))
-            self._send(sender, {"type": "text", "text": {"body": told}})
-            self._keep(sender, bot, (None, False), [Reply("note", told)])
+            self._tell(sender, line, bot, (None, False))
         elif paused and not held and not doctor:
             self._paused(sender, bot, paused)
         return True
@@ -486,8 +496,7 @@ class Router:
         """A family writing to a chatbot while it is paused for everyone: told it is not available,
         remembered so they are told when it is back on, and its staff alerted once a pause."""
         self.store.record_notice("all", paused["at"], self.channel, sender)
-        self._send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}})
-        self._keep(sender, bot, (None, False), [Reply("note", NOT_AVAILABLE)])
+        self._tell(sender, NOT_AVAILABLE, bot, (None, False))
         alert_programmes(
             self.store,
             [bot],
@@ -555,10 +564,86 @@ class Router:
         Until then the number is asked for its code, in the agreed words, and True."""
         if not self.require_enrolment or self.store.programme_unlocked(sender, bot):
             return False
-        self._send(sender, {"type": "text", "text": {"body": acc.SEND_CODE}})
-        self._keep(sender, bot, came, [Reply("note", acc.SEND_CODE)])
+        self._tell(sender, acc.SEND_CODE, bot, came)
         self.store.audit("programme_code_needed", channel=self.channel, sender_id=sender, detail=bot)
         return True
+
+    def _aloud(self, sender: str, words: str) -> list[dict]:
+        """The voice note that reads these words aloud, for a family who has them on (voice off
+        stops them), from the recordings any chatbot or the platform has (voice.for_text): one
+        recording, or several joined into one note (oggjoin); with VOICE_JOIN off, or if joining
+        fails, only the first (a result's headline). Always one note per message, and never at the
+        cost of the words: empty when nothing is recorded or the note cannot be made. A number
+        nobody registered gets at most one a day (_unknown_heard)."""
+        language = self.store.family_language(sender)
+        if not words:
+            return []
+        if language is None:
+            # No language chosen yet: the English recording and then the Urdu, in one note.
+            if self.store.family_read_aloud(sender) is False:
+                return []
+            parts = [*voice.for_text(words, "en"), *voice.for_text(words, "ur")]
+        elif not voice.reads_aloud(self.store, sender):
+            return []
+        else:
+            parts = voice.for_text(words, language)
+        if not parts or not self._unknown_heard(sender):
+            return []
+        note = parts[0]
+        if len(parts) > 1 and settings.get().voice_join:
+            try:
+                note = self._joined(parts)
+            except Exception:  # a full disk, a damaged recording: the first line alone, the words still go
+                log.exception("a voice note could not be joined", extra={"family": masked(sender)})
+                note = parts[0]
+        out = render(Item("voice", file=note), "", self._upload, lambda w: w)
+        return [] if isinstance(out, str) else out.bodies
+
+    def _joined(self, parts: list[Path]) -> Path:
+        """One note of these recordings, made once and kept beside the database. Named from what
+        the recordings hold, so a line recorded again makes a new note (never the old words); written
+        under a name of its own, then renamed, so a half-written note is never kept or sent."""
+        digest = hashlib.sha256()
+        for part in parts:
+            digest.update(hashlib.sha256(part.read_bytes()).digest())
+        note = self._voice_dir / f"{digest.hexdigest()[:32]}.ogg"
+        if not note.is_file():
+            partial = note.with_name(f".{note.stem}.{threading.get_ident()}.part")
+            try:
+                oggjoin.join(parts, partial)
+                partial.replace(note)
+            finally:
+                partial.unlink(missing_ok=True)
+        return note
+
+    def _unknown_heard(self, sender: str) -> bool:
+        """A number nobody registered: one voice note a day at most (Nifra, 23 Dec 2026), so it cannot
+        be made to fetch audio without end; the words always go. Counted in memory only, by a hash of
+        the number, for the day in Pakistan time; nothing about the number is stored."""
+        if self.store.enrolment(sender) is not None:
+            return True
+        today = datetime.now(_PKT).date().isoformat()
+        if self._heard_day != today:
+            self._heard_day, self._heard_today = today, set()
+        key = hashlib.sha256(sender.encode()).hexdigest()
+        if key in self._heard_today:
+            return False
+        self._heard_today.add(key)
+        return True
+
+    @property
+    def _voice_dir(self) -> Path:
+        """Where joined voice notes are kept, beside the database (made once per set of parts)."""
+        return voice.notes_dir(getattr(self.store, "path", None) or settings.get().triage_db)
+
+    def _tell(self, sender: str, line: str, bot: str | None, came: tuple[str | None, bool]) -> None:
+        """One of the platform's own lines (in English, said in the family's language), read aloud
+        first for a family who has voice notes on, and kept in the conversation log."""
+        told = _say(line, self.store.family_language(sender))
+        for body in self._aloud(sender, line):
+            self._send(sender, body)
+        self._send(sender, {"type": "text", "text": {"body": told}})
+        self._keep(sender, bot, came, [Reply("note", told)])
 
     def _case_of(self, bot: str, sender: str) -> str | None:
         """The case the family is on with this chatbot, as it says (its optional `case_of`)."""
@@ -630,8 +715,7 @@ class Router:
             key=f"{kind}:{sender}:{self._now():%Y-%m-%dT%H}",
             **case_fields(self.store, bot, case),
         )
-        self._send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}})
-        self._keep(sender, bot, came, [Reply("note", NOT_AVAILABLE)])
+        self._tell(sender, NOT_AVAILABLE, bot, came)
 
     def _items(self, sender: str, bot: str, items: list, token: str = "") -> bool:
         """A chatbot's messages in its order (items.render); False if any did not go. A picture,
@@ -646,7 +730,23 @@ class Router:
             return urdu.right_to_left(urdu.say(words, language)) if language == "ur" else words
 
         went = True
+        voiced = False  # the chatbot sent its own voice note since the last words
         for item in items:
+            kind = getattr(item, "kind", None)
+            if kind in ("text", "choice"):
+                if not voiced:
+                    # Read aloud, for a parent who cannot read, unless the chatbot already sent its
+                    # own voice note for these words (pictures in between included). Only the words
+                    # decide whether the message went: a voice note refused costs nothing more.
+                    for body in self._aloud(sender, getattr(item, "text", "")):
+                        self._send(sender, body)
+                voiced = False
+            elif kind == "voice":
+                voiced = True
+            if language is None and kind in ("text", "choice") and item.text:
+                # No language chosen yet: the words in English and then Urdu (its buttons stay as
+                # they are, within WhatsApp's 20 characters).
+                item = replace(item, text=_say(item.text, None))
             out = render(item, token, self._upload, shown)
             if isinstance(out, str):
                 log.error(
@@ -676,7 +776,8 @@ class Router:
             elif getattr(item, "kind", None) == "choice":
                 self.numbered.pop(sender, None)  # a newer question: its buttons answer it
             for body in out.bodies:
-                went = self._send(sender, body) is not False and went
+                ok = self._send(sender, body) is not False
+                went = (ok or body.get("type") == "audio") and went  # a voice note never decides it
         return went
 
     # ------------------------------------------------------------------

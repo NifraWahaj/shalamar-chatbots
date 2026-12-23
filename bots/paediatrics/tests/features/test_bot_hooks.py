@@ -66,7 +66,7 @@ def test_after_its_outcome_what_it_still_takes_goes_to_it(check, tmp_path, monke
     phone.bot.done = True
     phone.say("one more")  # the outcome reached with this answer
     check("thanks: still its own", phone.say("thank you"), ["sample heard: thank you"])
-    check("anything else: the menu", router.MENU in phone.say("something new")[0], True)
+    check("anything else: the menu", router.MENU in phone.say("something new")[-1], True)
 
 
 # ---- a message it cannot open ------------------------------------------------------------------
@@ -109,7 +109,9 @@ def test_a_failure_alert_links_to_the_case_the_family_is_on(check, tmp_path, mon
     monkeypatch.setattr(programmes, "described", lambda: (paediatric_description.DESCRIPTION, SAMPLE_DESCRIPTION))
     phone = Phone(tmp_path, monkeypatch, bot=CrashesOnCase())
     _ready(phone)
-    check("the family gets the platform's line", phone.say("hello"), [router.NOT_AVAILABLE])
+    check(
+        "the family gets the platform's line", phone.say("hello"), ["(audio)", router.NOT_AVAILABLE]
+    )  # read aloud first
     alerts = [a for a in phone.store.alerts() if a["kind"] == "error"]
     check("linked to its case by number", [(a["programme"], a["case_ref"]) for a in alerts], [(SAMPLE, "S-0001")])
 
@@ -228,13 +230,13 @@ def test_pausing_for_everyone_pauses_every_chatbot(check, tmp_path, monkeypatch)
     _ready(phone)
     staff_actions.pause_everyone(phone.store, "maintenance", "Admin")
     before = list(phone.bot.seen)
-    check("told it is not available", phone.say("hello"), [router.NOT_AVAILABLE])
+    check("told it is not available", phone.say("hello"), ["(audio)", router.NOT_AVAILABLE])  # read aloud first
     check("the chatbot is not given it", phone.bot.seen, before)
-    check("told every time", phone.say("hello?"), [router.NOT_AVAILABLE])
+    check("told every time", phone.say("hello?"), ["(audio)", router.NOT_AVAILABLE])  # read aloud first
     alerts = [a for a in phone.store.alerts() if a["kind"] == "paused_writing"]
     check("its staff alerted, once", [a["programme"] for a in alerts], [SAMPLE])
     phone.say("menu")
-    check("not opened from the menu", phone.say("2"), [router.NOT_AVAILABLE])
+    check("not opened from the menu", phone.say("2"), ["(audio)", router.NOT_AVAILABLE])  # read aloud first
     check("its round does not run", phone.router.run_round(SAMPLE), [])
     staff_actions.resume_everyone(phone.store, "Admin")
     told = [q["text"] for q in phone.store.take_outbox("whatsapp") if q["sender_id"] == PHONE]

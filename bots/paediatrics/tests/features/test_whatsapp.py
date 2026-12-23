@@ -19,7 +19,7 @@ import urllib.request
 
 from helpers import app_conversation, as_messages, paediatric_loaded, router_for
 
-from shalamar import whatsapp
+from shalamar import router, whatsapp
 from shalamar.media import media_path
 from shalamar.store import PlatformStore
 from shalamar_paediatrics import conversation
@@ -689,7 +689,13 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     check(
         "first contact: the opening line, then the first question, in one message",
         bodies(),
-        ["I work out how urgently your child needs to be seen. I do not diagnose.\n\nWhat is your child's name?"],
+        # No language chosen yet (this family skipped sign-up): in English and then Urdu.
+        [
+            router._say(
+                "I work out how urgently your child needs to be seen. I do not diagnose.\n\nWhat is your child's name?",
+                None,
+            )
+        ],
     )
     check(
         "the first message is kept as the parent's answer, not thrown away",
@@ -742,7 +748,7 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     check(
         "a photo from a family staff have stopped gets only the not-available notice",
         [body["text"]["body"] for _, body in sent],
-        [stopped.engine.rules["availability"]["stopped"]],
+        [router._say(stopped.engine.rules["availability"]["stopped"], None)],  # no language chosen: both
     )
     check(
         "it is kept for staff, like their other messages",
