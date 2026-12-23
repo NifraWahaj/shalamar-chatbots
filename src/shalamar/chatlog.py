@@ -31,12 +31,37 @@ def unread(message: dict) -> str:
     return UNREAD.get(message.get("type", ""), "sent a message the chatbot cannot read")
 
 
+def keep(store: Any, channel: str, sender_id: str, said: Any, *, programme: str | None,
+         require_enrolment: bool = True) -> None:  # fmt: skip
+    """One exchange (plug.Exchange) in the conversation log, by the platform's rules: a number nobody
+    registered keeps only that it wrote; before it agrees to `programme`'s consent (any of its
+    programmes', for None) what it typed is not kept."""
+    text = said.text
+    if text is not None and require_enrolment:
+        from shalamar import access as acc
+
+        state = acc.state_of(store.enrolment(sender_id))
+        if state == acc.UNKNOWN:
+            text = NOT_KEPT
+        elif said.typed and state != acc.DISABLED and not _agreed(store, sender_id, programme):
+            text = BEFORE_CONSENT
+    record(store, channel, sender_id, text, list(said.replies), case=said.case, fields=said.fields,
+           sent_fields=said.sent_fields, as_seen=said.as_seen, attach=said.attach)  # fmt: skip
+
+
+def _agreed(store: Any, number: str, programme: str | None) -> bool:
+    mine = [programme] if programme else sorted(store.programmes(number))
+    return any(store.consent(number, p) == "agreed" for p in mine)
+
+
 def record(store: Any, channel: str, sender_id: str, text: str | None, replies: list, *, pending=None,
-           unregistered: bool = False, case: str | None = None) -> None:  # fmt: skip
+           unregistered: bool = False, case: str | None = None, fields: Any = None, sent_fields: Any = None,
+           as_seen: bool = True, attach: bool = True) -> None:  # fmt: skip
     """`text` None: nothing came in (a greeting). A number nobody registered: that it wrote is
     kept, not what (it has agreed to nothing). `case`: the case the family is on now, as its
     chatbot says, which the messages are kept under (with any kept before it started)."""
-    urdu.for_family(store, sender_id, replies)  # recorded as the family saw it
+    if as_seen:
+        urdu.for_family(store, sender_id, [r for r in replies if hasattr(r, "data")])  # as the family saw it
     log = getattr(store, "log_message", None)
     if log is None:
         return
@@ -44,7 +69,9 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
         text = NOT_KEPT
     aid = case or None
     if text is not None:
-        data = {"pending": pending} if pending else {}
+        data = dict(fields or {})
+        if pending:
+            data["pending"] = pending
         to_doctor = next((r for r in replies if r.kind == "to_doctor"), None)
         if to_doctor:
             data["to_doctor"] = to_doctor.data.get("by", "")
@@ -52,6 +79,17 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
     for r in replies:
         if r.kind in ("understood", "to_doctor"):
             continue
-        log(channel, sender_id, "out", kind=r.kind, text=r.text, data=r.data, case_ref=aid)
-    if aid:
+        data = _data(r)
+        if sent_fields:
+            data = {**data, **sent_fields}
+        log(channel, sender_id, "out", kind=r.kind, text=r.text, data=data, case_ref=aid)
+    if aid and attach:
         store.attach_messages(channel, sender_id, aid)
+
+
+def _data(sent: Any) -> dict:
+    """What is kept with one thing sent: a Reply's data; an item's choices."""
+    if hasattr(sent, "data"):
+        return sent.data
+    options = list(getattr(sent, "options", ()) or ())
+    return {"options": options} if options else {}

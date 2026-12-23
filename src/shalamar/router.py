@@ -53,7 +53,8 @@ from shalamar import chatlog, urdu, voice
 from shalamar.items import render, split_tap
 from shalamar.logs import masked
 from shalamar.media import find as find_media
-from shalamar.plug import Description, LeftOut
+from shalamar.plug import Answer, Description, Exchange, LeftOut
+from shalamar.replies import Reply
 from shalamar.reply_items import to_items
 from shalamar.signup import CONSENT, WORDS, Said, SignUp
 
@@ -75,7 +76,11 @@ MENU_WORDS = {"menu", "main menu", "مینو"}
 
 
 class Bot(Protocol):
-    """A chatbot on the shared number. Its answers are lists of plug items (src/shalamar/items.py).
+    """A chatbot on the shared number. Its answers are lists of plug items (src/shalamar/items.py),
+    or a `plug.Answer`: its items, or the platform's `Reply` objects in its `reply_items` layout,
+    with the exchanges to keep in the conversation log (`plug.Exchange`). Given none, the platform
+    keeps what came in and the answer, under its `case_of`. Its scheduled round keeps what it says
+    through `Outbox.keep`.
 
     Optional hooks, each used only if it has it:
     - `tap_state(patient) -> str`, the state its question is in, and `stale_tap(patient) -> list`,
@@ -241,19 +246,20 @@ class Router:
             self._answer_message(sender, waiting, message, text)
             return
         said = _tidy(text)
+        came = _came(text, message)
         if said in MENU_WORDS:
-            self._menu(sender)
+            self._menu(sender, came)
             return
         route = self.store.route(sender)
         if route and route["menu_open"]:
             pick = next((bot for bot, words in self._picks().items() if said in words), None)
             if pick is None:
-                self._menu(sender)
+                self._menu(sender, came)
             else:
-                self._pick(sender, pick)
+                self._pick(sender, pick, came)
             return
         if route is None:
-            self._menu(sender)
+            self._menu(sender, came)
             return
         bot = route["bot"] if route["bot"] in self._available() else None
         recent = self._now() - datetime.fromisoformat(route["last_at"]) < QUIET
@@ -262,7 +268,7 @@ class Router:
         ):
             self._to_bot(sender, bot, message, text)
         else:
-            self._menu(sender)
+            self._menu(sender, came)
 
     def _numbered_answer(self, sender: str, message: dict, text: str | None) -> tuple[dict, str | None]:
         """A number typed after a choice that went as numbered text, as a tap on that option. Only
@@ -331,7 +337,7 @@ class Router:
             return False
         self.send_replies(sender, said)
         if self.signup.signed_up(sender, bot) and not self._opened_at_consent(bot):
-            self._plugged(sender, bot, self.bots[bot].open, sender)
+            self._plugged(sender, bot, _opening, self.bots[bot], sender, None)
         else:
             self._save(sender, bot, menu=False, finished=False)
         return True
@@ -359,7 +365,7 @@ class Router:
     def _save(self, sender: str, bot: str | None, *, menu: bool, finished: bool) -> None:
         self.store.save_route(sender, bot=bot, menu_open=menu, finished=finished, at=self._now().isoformat())
 
-    def _menu(self, sender: str) -> None:
+    def _menu(self, sender: str, came: tuple[str | None, bool] = (None, False)) -> None:
         route = self.store.route(sender)
         self._save(sender, route["bot"] if route else None, menu=True, finished=bool(route and route["finished"]))
         language = self.store.family_language(sender)
@@ -377,6 +383,7 @@ class Router:
         lines = [_say(MENU, language), *(f"{i}. {_say(d.menu_line, language)}" for i, d in enumerate(shown, 1))]
         body = "\n".join([*lines, "", _say(BACK, language)])
         self._send(sender, {"type": "interactive", "interactive": self._choices(shown, body, language)})
+        self._keep(sender, None, came, [Reply("menu", body)])
         self.store.audit("menu_shown", channel=self.channel, sender_id=sender)
 
     @staticmethod
@@ -405,10 +412,11 @@ class Router:
             "action": {"button": urdu.say(LIST_BUTTON, said), "sections": [{"rows": rows}]},
         }
 
-    def _pick(self, sender: str, bot: str) -> None:
+    def _pick(self, sender: str, bot: str, came: tuple[str | None, bool] = (None, False)) -> None:
         if bot not in self._available() or bot not in self._programmes(sender):
-            line = self.described[bot].register_line
-            self._send(sender, {"type": "text", "text": {"body": _say(line, self.store.family_language(sender))}})
+            line = _say(self.described[bot].register_line, self.store.family_language(sender))
+            self._send(sender, {"type": "text", "text": {"body": line}})
+            self._keep(sender, None, came, [Reply("note", line)])
             self.store.audit("programme_not_registered", channel=self.channel, sender_id=sender, detail=bot)
             return
         self.store.audit("menu_choice", channel=self.channel, sender_id=sender, detail=bot)
@@ -418,7 +426,7 @@ class Router:
         if not self.described[bot].answers_while_held and (paused := self.store.paused_all()):
             self._paused(sender, bot, paused)  # not opened while paused for everyone
             return
-        self._plugged(sender, bot, self.bots[bot].open, sender)
+        self._plugged(sender, bot, _opening, self.bots[bot], sender, self.described[bot].name)
 
     def _to_bot(self, sender: str, bot: str, message: dict, text: str | None) -> None:
         self.answering[sender] = bot
@@ -439,6 +447,7 @@ class Router:
             text,
             chatlog.unread(message),
             message.get("id"),
+            came=_came(text, message),
         )
 
     def _staff_have_it(self, sender: str, bot: str, message: dict, text: str | None) -> bool:
@@ -461,7 +470,9 @@ class Router:
         log.info("a message kept for staff", extra={"family": masked(sender), "bot": bot})
         line = self.described[bot].stopped_line
         if held and line:
-            self._send(sender, {"type": "text", "text": {"body": _say(line, self.store.family_language(sender))}})
+            told = _say(line, self.store.family_language(sender))
+            self._send(sender, {"type": "text", "text": {"body": told}})
+            self._keep(sender, bot, (None, False), [Reply("note", told)])
         elif paused and not held and not doctor:
             self._paused(sender, bot, paused)
         return True
@@ -471,6 +482,7 @@ class Router:
         remembered so they are told when it is back on, and its staff alerted once a pause."""
         self.store.record_notice("all", paused["at"], self.channel, sender)
         self._send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}})
+        self._keep(sender, bot, (None, False), [Reply("note", NOT_AVAILABLE)])
         alert_programmes(
             self.store,
             [bot],
@@ -486,15 +498,24 @@ class Router:
         household = self.store.family_of(self.channel, sender)
         return bool(household and self.store.held(household))
 
-    def _plugged(self, sender: str, bot: str, call: Callable[..., list], *args, **kwargs) -> None:
-        """A chatbot's answer, on its own threads and within its time limit, sent; then where the
-        number stands. Slow or failing: the family gets the platform's "not available" line and
-        staff are alerted; a late answer is never sent."""
+    def _plugged(
+        self,
+        sender: str,
+        bot: str,
+        call: Callable[..., tuple],
+        *args,
+        came: tuple[str | None, bool] = (None, False),
+        **kwargs,
+    ) -> None:
+        """A chatbot's answer, on its own threads and within its time limit, kept in the
+        conversation log and sent; then where the number stands. Slow or failing: the family gets
+        the platform's "not available" line and staff are alerted; a late answer is never sent.
+        `call` gives the chatbot's answer and what came in, to keep (`came`, until it answers)."""
         d, pool = self.described[bot], self._threads[bot]
         waiting: Future[Any] | None = None
         try:
             waiting = pool.submit(call, *args, **kwargs)
-            items = waiting.result(timeout=d.time_limit)
+            answer, came = waiting.result(timeout=d.time_limit)
             waiting = pool.submit(self.bots[bot].finished, sender)
             finished = bool(waiting.result(timeout=d.time_limit))
             token = ""
@@ -507,15 +528,38 @@ class Router:
             if waiting is not None:
                 waiting.cancel()
             log.error("a chatbot took too long", extra={"family": masked(sender), "bot": bot, "seconds": d.time_limit})
-            self._failed(sender, bot, "bot_slow", TOO_SLOW.format(name=d.name))
+            self._failed(sender, bot, "bot_slow", TOO_SLOW.format(name=d.name), came)
             return
         except Exception:  # whatever the chatbot raises: the family is answered, the others carry on
             log.exception("a chatbot could not answer", extra={"family": masked(sender), "bot": bot})
-            self._failed(sender, bot, "error", COULD_NOT_ANSWER)
+            self._failed(sender, bot, "error", COULD_NOT_ANSWER, came)
             return
+        items, kept = unpack(self.bots[bot], answer)
+        if kept is None:  # it keeps nothing itself: what came in and its answer, under its case
+            kept = (Exchange(came[0], tuple(items), case=self._case_of(bot, sender), typed=came[1]),)
+        for exchange in kept:
+            chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
+                         require_enrolment=self.require_enrolment)  # fmt: skip
         self._items(sender, bot, items, token)
         self._save(sender, bot, menu=False, finished=finished)
         self._bot_alerts(sender, bot)
+
+    def _case_of(self, bot: str, sender: str) -> str | None:
+        """The case the family is on with this chatbot, as it says (its optional `case_of`)."""
+        if not callable(case_of := getattr(self.bots[bot], "case_of", None)):
+            return None
+        try:
+            return self._run(bot, case_of, sender)
+        except Exception:
+            log.exception("a chatbot's case could not be read", extra={"bot": bot})
+            return None
+
+    def _keep(self, sender: str, bot: str | None, came: tuple[str | None, bool], sent: list) -> None:
+        """What the platform itself told the family (the menu, a stopped or "not available" line),
+        in the conversation log, with what came in."""
+        exchange = Exchange(came[0], tuple(sent), typed=came[1], as_seen=False, attach=False)
+        chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
+                     require_enrolment=self.require_enrolment)  # fmt: skip
 
     def _bot_alerts(self, sender: str, bot: str) -> None:
         """The alerts a plugged-in chatbot raises after answering (its optional `alerts` hook,
@@ -553,15 +597,13 @@ class Router:
             if new:
                 self.store.audit("bot_alert", channel=self.channel, sender_id=sender, detail=f"{number} {bot}")
 
-    def _failed(self, sender: str, bot: str, kind: str, title: str) -> None:
+    def _failed(
+        self, sender: str, bot: str, kind: str, title: str, came: tuple[str | None, bool] = (None, False)
+    ) -> None:
         """Staff of that chatbot alerted, linked to the case the family is on if it says (its
-        optional `case_of`), and the family told the platform's "not available" line."""
-        case = None
-        if callable(case_of := getattr(self.bots[bot], "case_of", None)):
-            try:
-                case = self._run(bot, case_of, sender)
-            except Exception:
-                log.exception("a chatbot's case could not be read", extra={"bot": bot})
+        optional `case_of`), and the family told the platform's "not available" line (kept in the
+        conversation log with what came in)."""
+        case = self._case_of(bot, sender)
         alert_programmes(
             self.store,
             [bot],
@@ -573,6 +615,7 @@ class Router:
             **case_fields(self.store, bot, case),
         )
         self._send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}})
+        self._keep(sender, bot, came, [Reply("note", NOT_AVAILABLE)])
 
     def _items(self, sender: str, bot: str, items: list, token: str = "") -> bool:
         """A chatbot's messages in its order (items.render); False if any did not go. A picture,
@@ -687,6 +730,11 @@ class Outbox:
         token = str(state(patient) or "") if callable(state) else ""
         return self._router._items(patient, self._bot, items, token)
 
+    def keep(self, patient: str, exchange: Exchange) -> None:
+        """An exchange of its round (a reminder sent, a check-in) in the conversation log."""
+        r = self._router
+        chatlog.keep(r.store, r.channel, patient, exchange, programme=self._bot, require_enrolment=r.require_enrolment)
+
     def lock(self, patient: str) -> AbstractContextManager:
         """The number's own lock, held while a round starts something with the family, so a message
         from them waits for it."""
@@ -699,19 +747,51 @@ class Outbox:
         return self._router._template
 
 
-def _answer(bot: Bot, sender: str, tapped: str | None, text: str | None, what: str, message_id: str | None) -> list:
-    """A chatbot's answer to one message (run on its own threads). A button tapped on a question
-    the family has moved past (WhatsApp leaves every button tappable for ever): its `stale_tap`, if
-    it tells its states apart (items.py), checked before anything is handled. A message it cannot
-    open: its `unreadable`, if it has it. Else `handle`."""
+STALE_TAP = "(tapped an answer to an earlier question)"
+OPENED = "(chose {name} from the menu)"
+
+
+def _answer(
+    bot: Bot, sender: str, tapped: str | None, text: str | None, what: str, message_id: str | None
+) -> tuple[Any, tuple[str | None, bool]]:
+    """A chatbot's answer to one message (run on its own threads), with what came in to keep
+    (and whether it is the family's own words). A button tapped on a question the family has moved
+    past (WhatsApp leaves every button tappable for ever): its `stale_tap`, if it tells its states
+    apart (items.py), checked before anything is handled. A message it cannot open: its
+    `unreadable`, if it has it. Else `handle`."""
     state, stale = getattr(bot, "tap_state", None), getattr(bot, "stale_tap", None)
     if tapped is not None and callable(state) and callable(stale) and tapped != state(sender):
         log.info("a button from an earlier question was tapped", extra={"family": masked(sender)})
-        return list(stale(sender))
+        return stale(sender), (STALE_TAP, False)
     unreadable = getattr(bot, "unreadable", None)
     if text is None and callable(unreadable):
-        return list(unreadable(sender, what))
-    return bot.handle(sender, text or "", message_id=message_id)
+        return unreadable(sender, what), (f"({what})", False)
+    return bot.handle(sender, text or "", message_id=message_id), (
+        (text, True) if text is not None else (f"({what})", False)
+    )
+
+
+def _opening(bot: Bot, sender: str, picked: str | None) -> tuple[Any, tuple[str | None, bool]]:
+    """A chatbot opened (run on its own threads), with what to keep for it: that it was picked from
+    the menu (`picked`, its name), or nothing (opened as its consent was agreed, which sign-up
+    keeps)."""
+    return bot.open(sender), ((OPENED.format(name=picked), False) if picked else (None, False))
+
+
+def unpack(bot: Any, answer: Any) -> tuple[list, tuple[Exchange, ...] | None]:
+    """A chatbot's answer as the items to send (the platform's `Reply` objects laid out by its
+    `reply_items`), and the exchanges it gives to keep (None: it gives none, so the platform keeps
+    what came in and the answer)."""
+    replies, kept = (list(answer.replies), tuple(answer.kept)) if isinstance(answer, Answer) else (list(answer), None)
+    if any(isinstance(r, Reply) for r in replies):
+        layout = getattr(bot, "reply_items", None)
+        replies = layout(replies) if callable(layout) else to_items(replies)
+    return replies, kept
+
+
+def _came(text: str | None, message: dict) -> tuple[str | None, bool]:
+    """What came in, to keep: the family's words, or what it was ("(sent a voice note)")."""
+    return (text, True) if text is not None else (f"({chatlog.unread(message)})", False)
 
 
 def case_fields(store: Any, programme: str, case: str | None) -> dict:

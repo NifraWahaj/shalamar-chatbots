@@ -55,7 +55,12 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    (`plug.Description`). The router (`router.py`) sends the rest to the chatbot, every chatbot the
    same way through its hooks (`router.Bot`); the paediatric chatbot is one of them
    (`shalamar_paediatrics.bot`). One that fails or is slow gets the family the platform's "not
-   available" line (`knowledge/platform.yaml`) and its staff an alert.
+   available" line (`knowledge/platform.yaml`) and its staff an alert. The conversation log is
+   the platform's (`chatlog.py`): it keeps every exchange with every chatbot, and what the
+   platform itself said (the menu, "please register", "not available"), by its own rules (a number
+   nobody registered, no typed words before consent). A chatbot that keeps its exchanges in its
+   own words hands each to the platform (`plug.Exchange`); the paediatric chatbot does, as it
+   happens, since it reads the log back while it answers.
 3. **Conversation** (`conversation.py`): the state machine: language, voice notes, which child,
    age, the opening words, then question by question. Emergency words and injuries are checked on
    every message first.

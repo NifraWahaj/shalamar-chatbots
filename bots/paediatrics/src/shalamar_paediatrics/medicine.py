@@ -29,7 +29,9 @@ from collections import Counter
 from datetime import UTC, date, datetime, timedelta, tzinfo
 from typing import Any
 
-from shalamar import clock, permissions, roles, urdu
+from shalamar import chatlog, clock, permissions, roles, urdu
+from shalamar.plug import Exchange
+from shalamar.replies import Reply
 from shalamar_paediatrics.description import PROGRAMME as PAEDIATRIC
 
 REMINDERS = ("dose", "daily", "both")
@@ -261,9 +263,7 @@ def start(store, engine, user: dict, assessment_id: str, form: dict, *, now: dat
         ]
     )
     store.queue_out(channel, sender, text)
-    store.log_message(
-        channel, sender, "out", kind="note", text=text, data={"medicine": course_id}, case_ref=assessment_id
-    )
+    _note(store, channel, sender, text, course_id, assessment_id)
     # A check-in for this case that falls before the course ends waits for its end.
     last_due = max(p["due_at"] for p in prompts)
     moved = store.db.execute(
@@ -296,15 +296,7 @@ def stop(store, engine, user: dict, course_id: str) -> dict:
     store.skip_medicine_prompts(course_id, f"stopped by {user['name']}")
     text = _fill(engine, _rules(engine)["stopped_by_doctor"], course, _child(store, course))
     store.queue_out(course["channel"], course["sender_id"], text)
-    store.log_message(
-        course["channel"],
-        course["sender_id"],
-        "out",
-        kind="note",
-        text=text,
-        data={"medicine": course_id},
-        case_ref=course["assessment_id"],
-    )
+    _note(store, course["channel"], course["sender_id"], text, course_id, course["assessment_id"])
     store.audit(
         "medicine_stopped",
         child_id=course["child_id"],
@@ -364,7 +356,6 @@ def view(store, engine, user: dict, assessment_id: str) -> dict:
 
 
 def _question(text: str, prompt_id: str, options: dict):
-    from shalamar_paediatrics.conversation import Reply
 
     return Reply(
         "question",
@@ -418,15 +409,8 @@ def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None) 
             done.append(f"{course['id']} medicine {p['kind']} not delivered")
             continue
         store.update_medicine_prompt(p["id"], status="sent", sent_at=_iso(now))
-        store.log_message(
-            channel,
-            course["sender_id"],
-            "out",
-            kind="question",
-            text=reply.text,
-            data={"medicine": course["id"], "options": reply.data["options"]},
-            case_ref=course["assessment_id"],
-        )
+        asked = Reply("question", reply.text, {"options": reply.data["options"]})
+        conv.keep(channel, course["sender_id"], _exchange(course, None, [asked]))
         done.append(f"{p['id']} medicine {p['kind']} sent")
     # A course whose every message has gone out (or been withdrawn) has finished.
     for cid in {
@@ -524,11 +508,10 @@ def answer(conv, channel: str, sender_id: str, text: str, *, now: datetime | Non
     }[prompt["kind"]]
     if key not in allowed:
         return None
-    from shalamar_paediatrics.conversation import Reply
 
     if prompt["status"] != "sent":
         replies = [Reply("note", rules["already"])]
-        _log(store, course, said, replies)
+        conv.keep(course["channel"], course["sender_id"], _exchange(course, said, replies))
         return replies
     store.update_medicine_prompt(prompt["id"], status="answered", answer=key, answered_at=_iso(now))
     store.audit(
@@ -589,7 +572,7 @@ def answer(conv, channel: str, sender_id: str, text: str, *, now: datetime | Non
         )
     else:
         replies = [Reply("note", rules["no_reaction"])]
-    _log(store, course, said, replies)
+    conv.keep(course["channel"], course["sender_id"], _exchange(course, said, replies))
     return replies
 
 
@@ -639,23 +622,16 @@ def _side(store, engine, course: dict, day: int, now: datetime):
     return _prompt_reply(engine, store, course, prompt)
 
 
-def _log(store, course: dict, said: str, replies) -> None:
-    store.log_message(
-        course["channel"],
-        course["sender_id"],
-        "in",
-        kind="text",
-        text=said,
-        data={"medicine": course["id"]},
-        case_ref=course["assessment_id"],
-    )
-    for r in replies:
-        store.log_message(
-            course["channel"],
-            course["sender_id"],
-            "out",
-            kind=r.kind,
-            text=r.text,
-            data={**r.data, "medicine": course["id"]},
-            case_ref=course["assessment_id"],
-        )
+def _exchange(course: dict, said: str | None, replies) -> Exchange:
+    """A medicine exchange for the conversation log, kept under the medicine's own case (not the
+    check the family is on now), each part marked as the medicine's, as it was sent."""
+    mark = {"medicine": course["id"]}
+    return Exchange(said, tuple(replies), case=course["assessment_id"], fields=mark if said is not None else {},
+                    sent_fields=mark, as_seen=False, attach=False)  # fmt: skip
+
+
+def _note(store, channel: str, sender: str, text: str, course_id: str, case: str) -> None:
+    """A note staff's action sends the family (a course started or stopped), in the log."""
+    exchange = Exchange(None, (Reply("note", text),), case=case, sent_fields={"medicine": course_id}, as_seen=False,
+                        attach=False)  # fmt: skip
+    chatlog.keep(store, channel, sender, exchange, programme=PAEDIATRIC, require_enrolment=False)

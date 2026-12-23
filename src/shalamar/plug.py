@@ -83,6 +83,39 @@ class Description:
     attention_reasons: Mapping[str, str] = dataclass_field(default_factory=dict)
 
 
+@dataclass(frozen=True)
+class Exchange:
+    """One exchange with a family, for the platform to keep in the conversation log
+    (src/shalamar/chatlog.py). A chatbot gives these with its answer (`Answer`); without them the
+    platform keeps what came in and what it answered.
+
+    `text`: what the family sent, None when nothing came in (a reminder, a greeting); `typed`
+    when it is their own words (not kept before they agree to the consent), not a note of the
+    chatbot's ("(chose ... from the menu)"). `replies`: what they were sent. `case`: the case it
+    goes under (its own id), None for none. `fields`: kept with what came in; `sent_fields`: with
+    each thing sent. `as_seen`: recorded in the family's language, as it went. `attach`: what was
+    kept earlier under no case joins `case`."""
+
+    text: str | None
+    replies: tuple = ()
+    case: str | None = None
+    typed: bool = True
+    fields: Mapping[str, Any] = dataclass_field(default_factory=dict)
+    sent_fields: Mapping[str, Any] = dataclass_field(default_factory=dict)
+    as_seen: bool = True
+    attach: bool = True
+
+
+@dataclass(frozen=True)
+class Answer:
+    """A chatbot's answer with what to keep of it: `replies` (its items, or the platform's
+    `Reply` objects in its `reply_items` layout) and `kept` (the exchanges to keep, in order;
+    none at all is a choice)."""
+
+    replies: tuple
+    kept: tuple[Exchange, ...] = ()
+
+
 # A case list's own words: plain words and a little punctuation, no digits (a number, a name in
 # full or a reading cannot be written in them unnoticed).
 _PLAIN = re.compile(r"^[A-Za-z][A-Za-z ,:'’-]*$")

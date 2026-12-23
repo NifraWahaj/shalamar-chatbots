@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from shalamar import staff_actions
 from shalamar.items import Item
+from shalamar.plug import Answer
 from shalamar.replies import Reply
 from shalamar_paediatrics import admin, checkins, description, medicine
 from shalamar_paediatrics import audit as paediatric_audit
@@ -38,16 +39,16 @@ class PaediatricBot:
         self.conv, self.channel = conv, channel
 
     # ---- router.Bot --------------------------------------------------------------------------
-    def handle(self, patient: str, text: str | None = None, *, message_id: str | None = None) -> list[Item]:
-        return self.reply_items(self.conv.receive(self.channel, patient, text or ""))
+    def handle(self, patient: str, text: str | None = None, *, message_id: str | None = None) -> Answer:
+        return _answer(self.conv.receive, self.channel, patient, text or "")
 
-    def unreadable(self, patient: str, what: str) -> list[Item]:
+    def unreadable(self, patient: str, what: str) -> Answer:
         """A message it cannot open (a voice note): `what` it was, "sent a voice note"."""
-        return self.reply_items(self.conv.receive(self.channel, patient, None, what))
+        return _answer(self.conv.receive, self.channel, patient, None, what)
 
-    def open(self, patient: str) -> list[Item]:
+    def open(self, patient: str) -> Answer:
         """Picked from the menu: the question that was waiting, or a new check."""
-        return self.reply_items(self.conv.carry_on(self.channel, patient))
+        return _answer(self.conv.carry_on, self.channel, patient)
 
     def finished(self, patient: str) -> bool:
         state = self.conv.store.get_conversation(self.channel, patient)
@@ -56,8 +57,8 @@ class PaediatricBot:
     def tap_state(self, patient: str) -> str:
         return self.conv.tap_state(self.channel, patient)
 
-    def stale_tap(self, patient: str) -> list[Item]:
-        return self.reply_items(self.conv.stale_tap(self.channel, patient))
+    def stale_tap(self, patient: str) -> Answer:
+        return _answer(self.conv.stale_tap, self.channel, patient)
 
     def awaits_reply(self, patient: str) -> bool:
         """A check-in or medicine reminder it sent, or staff have stopped it for the family or paused
@@ -248,3 +249,9 @@ def make(data_dir: Path, platform: PlatformStore) -> PaediatricBot:
 
     conv = Conversation(Engine(), PaediatricStore(platform), settings.get().require_enrolment)
     return PaediatricBot(conv, "whatsapp")
+
+
+def _answer(call: Any, *args: Any) -> Answer:
+    """This chatbot's answer to the platform: its replies, in its `reply_items` layout. What it
+    said is already in the platform's log (Conversation.keep), so nothing more is handed over."""
+    return Answer(tuple(call(*args)), ())

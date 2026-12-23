@@ -30,6 +30,7 @@ from typing import Any
 
 from shalamar import access as acc
 from shalamar import chatlog, clock, codes, signup, urdu, voice
+from shalamar.plug import Exchange
 from shalamar.replies import (
     _LANGUAGE,
     _READ_ALOUD,
@@ -192,7 +193,7 @@ class Conversation:
             if again:
                 replies = [Reply(again["kind"], again["text"], again["data"])]
             self._log(channel, sender_id, "(chose a child's illness from the menu)", replies,
-                      pending=state.get("pending") if state else None)  # fmt: skip
+                      pending=state.get("pending") if state else None, typed=False)  # fmt: skip
             return urdu.for_family(self.store, sender_id, replies)
         finally:
             _LANGUAGE.reset(token)
@@ -329,7 +330,7 @@ class Conversation:
                 Reply("note", "\n\n".join([*first[1:], UNREADABLE_MID_CHECK])),
                 Reply(again["kind"], again["text"], again["data"]),
             ]
-        self._log(channel, sender_id, note, replies, pending=before.get("pending") if before else None)
+        self._log(channel, sender_id, note, replies, pending=before.get("pending") if before else None, typed=False)
         return replies
 
     def receive(self, channel: str, sender_id: str, text: str | None, what: str = "") -> list[Reply]:
@@ -384,6 +385,7 @@ class Conversation:
             "(tapped an answer to an earlier question)",
             replies,
             pending=before.get("pending") if before else None,
+            typed=False,
         )
         return replies
 
@@ -461,19 +463,24 @@ class Conversation:
         when), since it has not agreed to anything."""
         return self.require_enrolment and acc.state_of(self.store.enrolment(sender_id)) == acc.UNKNOWN
 
-    def _log(self, channel, sender_id, text, replies, pending=None) -> None:
-        if text is not None and self._before_consent(sender_id):
-            text = chatlog.BEFORE_CONSENT  # sign-up's rule (src/shalamar/chatlog.py)
-        chatlog.record(
-            self.store,
-            channel,
-            sender_id,
+    def _log(self, channel, sender_id, text, replies, pending=None, *, typed: bool = True) -> None:
+        """An exchange for the platform to keep (`keep`), under the check the family is on now,
+        with the question that was waiting. `typed`: `text` is the family's own words."""
+        exchange = Exchange(
             text,
-            replies,
-            pending=pending,
-            unregistered=self._unregistered(sender_id),
+            tuple(replies),
             case=self.case_now(channel, sender_id),
+            typed=typed,
+            fields={"pending": pending} if pending else {},
         )
+        self.keep(channel, sender_id, exchange)
+
+    def keep(self, channel: str, sender_id: str, exchange: Exchange) -> None:
+        """An exchange handed to the platform's conversation log (src/shalamar/chatlog.py) as it
+        happens, kept by the platform's rules. At once, not with the answer: this chatbot reads
+        the log back while it answers (the question to ask again, `last_question`)."""
+        chatlog.keep(self.store, channel, sender_id, exchange, programme=PAEDIATRIC,
+                     require_enrolment=self.require_enrolment)  # fmt: skip
 
     def _before_consent(self, sender_id: str) -> bool:
         """A registered number that has not agreed to this chatbot's consent yet."""

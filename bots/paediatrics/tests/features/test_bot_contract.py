@@ -11,7 +11,7 @@ the router can send: a text with words, or a voice note or video with a file tha
 
 from pathlib import Path
 
-from shalamar import whatsapp
+from shalamar import router, whatsapp
 from shalamar.store import PlatformStore
 
 KINDS = {"text", "voice", "video"}
@@ -44,8 +44,13 @@ def _problems(items) -> list[str]:
 
 
 def _contract_problems(name: str, bot) -> list[str]:
-    """Everything wrong with one bot's answers to the sample chat, or nothing."""
-    opened = bot.open(PATIENT)
+    """Everything wrong with one bot's answers to the sample chat, or nothing (each answer as the
+    platform sends it: router.unpack)."""
+
+    def sent(answer):
+        return router.unpack(bot, answer)[0]
+
+    opened = sent(bot.open(PATIENT))
     out = [f"opening from the menu: {p}" for p in _problems(opened)]
     if not opened:
         out.append("opening from the menu says nothing")
@@ -54,13 +59,13 @@ def _contract_problems(name: str, bot) -> list[str]:
     for n, said in enumerate(SAMPLE):
         out += [
             f"reply to {said!r} (message {n}): {p}"
-            for p in _problems(bot.handle(PATIENT, said, message_id=f"wamid.contract.{n}"))
+            for p in _problems(sent(bot.handle(PATIENT, said, message_id=f"wamid.contract.{n}")))
         ]
         if not isinstance(bot.finished(PATIENT), bool):
             out.append(f"finished() after message {n} is not a bool")
-    again = bot.handle(PATIENT, SAMPLE[-1], message_id=f"wamid.contract.{len(SAMPLE) - 1}")
+    again = sent(bot.handle(PATIENT, SAMPLE[-1], message_id=f"wamid.contract.{len(SAMPLE) - 1}"))
     out += [f"a message delivered twice: {p}" for p in _problems(again)]
-    out += [f"opening again: {p}" for p in _problems(bot.open(PATIENT))]
+    out += [f"opening again: {p}" for p in _problems(sent(bot.open(PATIENT)))]
     return [f"{name}: {p}" for p in out]
 
 

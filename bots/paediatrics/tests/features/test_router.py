@@ -303,7 +303,8 @@ def test_with_one_chatbot_a_family_gets_what_they_got_before_the_menu(check, tmp
                 phone.say(text)
             else:
                 bot = phone.router.bots["paediatrics"]
-                phone.router._items(PHONE, "paediatrics", bot.handle(PHONE, text), bot.tap_state(PHONE))
+                items, _kept = router.unpack(bot, bot.handle(PHONE, text))
+                phone.router._items(PHONE, "paediatrics", items, bot.tap_state(PHONE))
         received[way] = phone.got
     check("something was said", len(received["direct"]) > 10, True)
     check("the same messages, in the same order",
