@@ -1,7 +1,7 @@
 # Installation guide
 
-For Shalamar's IT team: setting up, running, backing up and updating the paediatric triage
-chatbot. Commands are run on the server, as the chatbot's user, from the project folder
+For Shalamar's IT team: setting up, running, backing up and updating Shalamar Triage
+(the shared WhatsApp number, the staff portal and the chatbots on it). Commands are run on the server, as the chatbot's user, from the project folder
 (`/srv/triage` below).
 
 ## 1. What runs

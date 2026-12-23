@@ -11,7 +11,8 @@ paediatric triage chatbot that runs on it.
   pages, the shared case actions, the Audit Log) names no chatbot. Each chatbot is a package of its
   own in `bots/<programme>/` and is listed by the app in `CHATBOTS`; the paediatric chatbot is
   `bots/paediatrics` (`shalamar_paediatrics`). A check keeps it so
-  (`tests/features/test_platform_imports.py`).
+  (`tests/features/test_platform_imports.py`). To add one, follow
+  [adding-a-chatbot.md](adding-a-chatbot.md).
 - **Two services** from one codebase: WhatsApp (`shalamar.whatsapp`, port 8001) and the staff
   portal (`shalamar.web`, 8000), plus a maintenance job.
 - **Clinical logic is data:** the IMNCI booklet as rules in
@@ -41,6 +42,11 @@ paediatric triage chatbot that runs on it.
 
 ## 3. How a message becomes a result
 
+| Steps | Whose | Files |
+|---|---|---|
+| 1, 2, 8, 9 | **The platform's**, the same for every chatbot | `src/shalamar/` |
+| 3 to 7 | **The children's chatbot's own**; another chatbot decides in its own way | `bots/paediatrics/src/shalamar_paediatrics/` |
+
 ```
 WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ engine.py ─▶ results.py ─▶ reply
                                         │        │                 ▲
@@ -49,9 +55,13 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 ```
 
 1. **Channel in** (`whatsapp.py`): verifies the caller, turns the message into
-   text or a button id.
+   text or a button id. Which message arrived, from whom, is written down before Meta is told
+   (`arrived`), so that one cut off by a stop is known at the next start. Then the shared emergency
+   words (`emergencies.py`) are looked for, before anything below.
 2. **Sign-up** (`signup.py`, `codes.py`): the platform's, for every chatbot. The number must be
    registered and a code accepted; until then it gets only the sign-up reply, whatever it sends.
+   One exception: a family let in before, now waiting on a replacement code, is still answered in an
+   emergency (the chatbot's `emergency` hook).
    Then the language, and each chatbot's own consent the first time it is used
    (`plug.Description`). The router (`router.py`) sends the rest to the chatbot, every chatbot the
    same way through its hooks (`router.Bot`); the paediatric chatbot is one of them
@@ -62,23 +72,42 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    nobody registered, no typed words before consent). A chatbot that keeps its exchanges in its
    own words hands each to the platform (`plug.Exchange`); the paediatric chatbot does, as it
    happens, since it reads the log back while it answers.
-3. **Conversation** (`conversation.py`): the state machine: language, voice notes, which child,
+3. **Conversation** (children's; `conversation.py`): the state machine: language, voice notes, which child,
    age, the opening words, then question by question. Emergency words and injuries are checked on
    every message first.
-4. **Reading the answer** (`answers.py`, `ages.py`): yes / no / not sure / a number, in English,
+4. **Reading the answer** (children's; `answers.py`, `ages.py`): yes / no / not sure / a number, in English,
    Roman Urdu or Urdu.
-5. **Next question** (`questions.py`): only what the rules still need; a danger sign ends it.
-6. **Decision** (`engine.py`): evaluates every classification's `when` against the facts; the
+5. **Next question** (children's; `questions.py`): only what the rules still need; a danger sign ends it.
+6. **Decision** (children's; `engine.py`): evaluates every classification's `when` against the facts; the
    most urgent wins. `decision_trace.py` records why, for the staff "Path" view.
-7. **Result** (`results.py`, `replies.py`): the family's message, in the agreed order, in their
+7. **Result** (children's; `results.py`, `replies.py`): the family's message, in the agreed order, in their
    language (`urdu.py`), with voice (`voice.py`) and pictures (`media.py`).
 8. **Channel out** (`items.py`): every chatbot answers with plug items (text, voice note, clip,
    picture, buttons or list, map pin); the router sends them, keeping WhatsApp's limits without
-   cutting words (a choice that fits no buttons or list goes as numbered text). The paediatric
+   cutting words (a choice that fits no buttons or list goes as numbered text). Any message whose
+   words are recorded gets one voice note first (below). The paediatric
    chatbot makes its replies into items itself (its `items.py`, with `reply_items.py`).
 9. **After:** each chatbot's scheduled round (`Bot.due`, run by the router every 30 seconds): for
    the paediatric chatbot, check-ins (`checkins.py`), medicine reminders (`medicine.py`) and the
    quiet-family alert.
+
+### Voice notes and languages
+
+- **Finding a recording.** `voice.py` finds one by the words of the message, in the platform's and every
+  chatbot's `languages/<code>/audio/`. A line with a name or number in it is read in its spoken version
+  ("your child"). A line with no recording goes as words only.
+- **One note for each message.** Several recordings are joined into one (`oggjoin.py`) and kept in
+  `voice-notes/` beside the database. With `VOICE_JOIN` off, or if joining fails, only the first is sent.
+- **Before a language is chosen,** a message goes in English and then Urdu, and its note reads both.
+- **"voice off" and "voice on"** stop and start them. A number nobody registered gets one a day at most.
+- **Urdu** goes out only for lines marked `agreed: true`; the rest go in English.
+
+### Withdrawing from a study
+
+Staff withdraw a family on a case (`staff_actions.withdraw`). Every number of theirs gets the consent
+`withdrawn` for that programme, and `router.Outbox` sends them nothing more for it. The chatbot's
+`withdrawn(numbers)` hook, if it has one, does its own part: the children's cancels check-ins and
+medicine reminders. Its study export leaves the family out. Nothing is deleted.
 
 ## 4. Backend modules
 
@@ -88,6 +117,7 @@ The platform (`src/shalamar/`):
 |---|---|
 | `whatsapp.py` | Meta Cloud API adapter (webhook, signature check, sending, uploads) |
 | `router.py`, `plug.py`, `signup.py` | The shared number: which chatbot a message goes to, the menu, each chatbot's hooks and scheduled round; loading the chatbots CHATBOTS lists and their descriptions; sign-up |
+| `emergencies.py` | The emergency words every chatbot shares, a list for each language |
 | `replies.py`, `reply_items.py`, `items.py`, `typed.py` | What a chatbot says (`Reply`, plug items) and how it is sent within WhatsApp's limits; reading what families type |
 | `languages.py`, `urdu.py`, `voice.py`, `media.py` | Urdu, voice notes and pictures, the platform's and each chatbot's own |
 | `cases.py`, `staff_actions.py`, `assign.py` | Every programme's cases on the staff pages, through each chatbot's hooks; the shared actions (stop, message, resume, doctor chat, pause for everyone, alerts, taking a case) |
@@ -164,6 +194,9 @@ uv run pytest bots/paediatrics/tests/test_safety.py -q
 | `tests/features/` | The platform on its own: settings, dependencies, media names, Urdu numbers, that it imports no chatbot |
 
 ## 9. Making changes
+
+**Adding a chatbot:** no platform code changes. [Adding a chatbot](adding-a-chatbot.md) goes through it
+step by step, with a small working example.
 
 - **What families see and hear** (the rules, every message and question, the Urdu, pictures,
   clips and voice notes) is clinical content. Do not change it here: any change goes through the
