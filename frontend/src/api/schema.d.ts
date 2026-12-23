@@ -422,7 +422,8 @@ export interface paths {
         put?: never;
         /**
          * Checkin Now
-         * @description Bring a waiting check-in forward to now: staff checking on a family early.
+         * @description Bring a waiting check-in forward to now: staff checking on a family early. The chatbot sends it
+         *     in its next scheduled round.
          */
         post: operations["checkin_now_api_v2_cases__case_id__checkin_now_post"];
         delete?: never;
@@ -2149,7 +2150,10 @@ export interface components {
             /** Label */
             label: string;
         };
-        /** Checkin */
+        /**
+         * Checkin
+         * @description One time a chatbot checks back on a family after a case.
+         */
         Checkin: {
             /** Answered At */
             answered_at: string | null;
@@ -2159,12 +2163,15 @@ export interface components {
             due_at: string;
             /** Note */
             note: string;
-            /** Outcome */
-            outcome: string | null;
+            /** @description What it came to, as its chatbot declares it. */
+            outcome: components["schemas"]["Outcome"] | null;
             /** Sent At */
             sent_at: string | null;
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "scheduled" | "sent" | "answered" | "staff_call" | "unanswered" | "cancelled";
         };
         /** CheckinAnswer */
         CheckinAnswer: {
@@ -3499,10 +3506,17 @@ export interface components {
          *     and why, and the conversation. Opening it is recorded in the Audit Log.
          */
         SharedCase: {
+            /**
+             * Can Check In
+             * @description A check-in is waiting, and staff can have it sent now.
+             */
+            can_check_in: boolean;
             /** Can Stop */
             can_stop: boolean;
             /** Case Number */
             case_number: string;
+            /** Checkins */
+            checkins: components["schemas"]["Checkin"][];
             /** Conversation */
             conversation: components["schemas"]["ChatMessage"][];
             /**

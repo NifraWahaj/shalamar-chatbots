@@ -1,23 +1,18 @@
-import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useCurrentUser } from '@/features/auth/current-user';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-import { useCheckinNow, useFlowchart, useGuidelineHelp, type CaseDetail, type CaseSummary } from './api';
+import { useFlowchart, useGuidelineHelp, type CaseDetail, type CaseSummary } from './api';
 import { AssignmentBar } from '@/features/cases/AssignmentBar';
+import { CaseHeader } from '@/features/cases/CaseHeader';
 import { ConversationPane } from './ConversationPane';
 import { MedicineBar } from './MedicineBar';
 import { MoveCase } from './MoveCase';
-import { outcomeName, plural } from '@/features/cases/logic';
+import { plural } from '@/features/cases/logic';
 import { PathPane } from '@/features/path/PathPane';
 import { routeOf } from './route';
-import { StopControls } from '@/features/cases/StopControls';
-import { WithdrawControl } from '@/features/cases/WithdrawControl';
 import { StudyBar } from './StudyBar';
 
 /** A child's age: "7 mo" under two years, "3 yr" from then (as the case list shows it). */
@@ -49,20 +44,20 @@ function vaccines(v: CaseDetail['immunisation']): string {
 
 /** One case: who and what it came to, what staff can do about it, then the conversation or the path. */
 export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
-  const me = useCurrentUser();
-  const checkinNow = useCheckinNow(c.id);
   const chart = useFlowchart();
   const help = useGuidelineHelp();
   const route = useMemo(() => routeOf(path), [path]);
-  const [choosing, setChoosing] = useState(false);
-  const others = family.filter((x) => x.id !== c.id);
-  const waiting = path.checkins.some((k) => k.status === 'scheduled');
   const s = path.story;
 
   return (
     <div className="grid gap-3">
-      <div className="bg-card grid gap-2 rounded-xl border p-3">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <CaseHeader
+        c={c}
+        family={family}
+        onOpen={onOpen}
+        canStop
+        canCheckIn={path.checkins.some((k) => k.status === 'scheduled')}
+        outcome={
           <span
             className={cn(
               'rounded-full px-3 py-1 text-[13px] font-semibold',
@@ -71,7 +66,9 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
           >
             {path.finished ? s.headline.text : `In progress · ${plural(path.steps.length, 'answer')}`}
           </span>
-          <span className="min-w-0 flex-1 text-[13px]">
+        }
+        about={
+          <>
             <b className="text-sm">{path.patient.name}</b>
             <span className="text-muted-foreground"> ({c.case_number})</span>
             {s.age != null && `, ${monthsText(Math.round(s.age))}`}
@@ -86,44 +83,11 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
                 </span>
               )}
             </span>
-          </span>
-          {others.length > 0 && (
-            <Select value="" onValueChange={onOpen}>
-              <SelectTrigger size="sm" className="w-auto" aria-label="This family's other conversations">
-                <SelectValue placeholder={plural(others.length, 'other conversation')} />
-              </SelectTrigger>
-              <SelectContent>
-                {others.map((x) => (
-                  <SelectItem key={x.id} value={x.id}>
-                    {x.case_number} · {x.patient} · {when(x.last_at)} ·{' '}
-                    {(x.state === 'abandoned'
-                      ? 'left unfinished'
-                      : x.state !== 'complete'
-                        ? 'in progress'
-                        : outcomeName(x)
-                    ).toLowerCase()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {waiting && me.capabilities.act_on_cases && (
-            <Button
-              size="sm"
-              variant="outline"
-              title="Send the check-in now instead of waiting"
-              disabled={checkinNow.isPending || checkinNow.isSuccess}
-              onClick={() => checkinNow.mutate(undefined, { onError: (e) => toast.error(e.message) })}
-            >
-              {checkinNow.isSuccess ? 'Sending…' : 'Check in now'}
-            </Button>
-          )}
-          {!c.stopped_at && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
-        </div>
-        {c.stopped_at && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
-        <WithdrawControl c={c} />
+          </>
+        }
+      >
         <MoveCase caseId={c.id} path={path} child={path.patient.name} />
-      </div>
+      </CaseHeader>
       <AssignmentBar caseId={c.id} />
       <MedicineBar caseId={c.id} />
       <StudyBar caseId={c.id} />

@@ -751,6 +751,23 @@ class CaseRoute(Model):
     findings: list[PathFinding]
 
 
+class CheckinAnswer(Model):
+    question: str
+    answer: str
+
+
+class Checkin(Model):
+    """One time a chatbot checks back on a family after a case."""
+
+    status: Literal["scheduled", "sent", "answered", "staff_call", "unanswered", "cancelled"]
+    due_at: str
+    sent_at: str | None
+    answered_at: str | None
+    outcome: Outcome | None = Field(description="What it came to, as its chatbot declares it.")
+    note: str
+    answers: list[CheckinAnswer]
+
+
 class SharedCase(Model):
     """Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
     and why, and the conversation. Opening it is recorded in the Audit Log."""
@@ -770,6 +787,8 @@ class SharedCase(Model):
     conversation: list[ChatMessage]
     route: CaseRoute | None = Field(description="Null for a chatbot that declares no path.")
     questions: dict[str, QuestionHelp] = Field(description="Where each question it was asked comes from.")
+    checkins: list[Checkin]
+    can_check_in: bool = Field(description="A check-in is waiting, and staff can have it sent now.")
     staff_messages: list[StaffMessage]
     can_stop: bool
     stopped: bool

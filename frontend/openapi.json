@@ -1848,6 +1848,7 @@
         "type": "object"
       },
       "Checkin": {
+        "description": "One time a chatbot checks back on a family after a case.",
         "properties": {
           "answered_at": {
             "anyOf": [
@@ -1878,13 +1879,13 @@
           "outcome": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Outcome"
+            "description": "What it came to, as its chatbot declares it."
           },
           "sent_at": {
             "anyOf": [
@@ -1898,6 +1899,14 @@
             "title": "Sent At"
           },
           "status": {
+            "enum": [
+              "scheduled",
+              "sent",
+              "answered",
+              "staff_call",
+              "unanswered",
+              "cancelled"
+            ],
             "title": "Status",
             "type": "string"
           }
@@ -5022,6 +5031,11 @@
       "SharedCase": {
         "description": "Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided\nand why, and the conversation. Opening it is recorded in the Audit Log.",
         "properties": {
+          "can_check_in": {
+            "description": "A check-in is waiting, and staff can have it sent now.",
+            "title": "Can Check In",
+            "type": "boolean"
+          },
           "can_stop": {
             "title": "Can Stop",
             "type": "boolean"
@@ -5029,6 +5043,13 @@
           "case_number": {
             "title": "Case Number",
             "type": "string"
+          },
+          "checkins": {
+            "items": {
+              "$ref": "#/components/schemas/Checkin"
+            },
+            "title": "Checkins",
+            "type": "array"
           },
           "conversation": {
             "items": {
@@ -5147,6 +5168,8 @@
           "conversation",
           "route",
           "questions",
+          "checkins",
+          "can_check_in",
           "staff_messages",
           "can_stop",
           "stopped"
@@ -7441,7 +7464,7 @@
     },
     "/api/v2/cases/{case_id}/checkin-now": {
       "post": {
-        "description": "Bring a waiting check-in forward to now: staff checking on a family early.",
+        "description": "Bring a waiting check-in forward to now: staff checking on a family early. The chatbot sends it\nin its next scheduled round.",
         "operationId": "checkin_now_api_v2_cases__case_id__checkin_now_post",
         "parameters": [
           {

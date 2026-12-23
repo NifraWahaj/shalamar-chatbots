@@ -535,6 +535,11 @@ class Router:
             key=f"paused_writing:{sender}:{paused['at']}",
         )
 
+    def staff_have(self, sender: str) -> bool:
+        """The chatbots are stopped for this number's family or paused for every family, or a doctor
+        is talking with them."""
+        return bool(self._stopped(sender) or self.store.doctor_active(self.channel, sender) or self.store.paused_all())
+
     def _stopped(self, sender: str) -> bool:
         """Staff have stopped the chatbots for this number's family."""
         household = self.store.family_of(self.channel, sender)
@@ -983,8 +988,13 @@ class Outbox:
 
     def send(self, patient: str, items: list) -> bool:
         """These messages to this number; False if any did not go (staff are alerted). Never to a
-        number staff have withdrawn from this programme's study (False, and nothing is sent)."""
+        number staff have withdrawn from this programme's study, nor, for a chatbot that does not see
+        to that itself (`Description.answers_while_held`), while staff have the family: stopped, paused
+        for every family, or a doctor talking with them (False, and nothing is sent)."""
         r = self._router
+        if not r.described[self._bot].answers_while_held and r.staff_have(patient):
+            log.info("not sent: staff have this family", extra={"family": masked(patient), "bot": self._bot})
+            return False
         if r.require_enrolment and r.store.consent(patient, self._bot) == "withdrawn":
             log.info("not sent: withdrawn from the study", extra={"family": masked(patient), "bot": self._bot})
             return False

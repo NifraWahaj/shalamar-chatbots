@@ -22,7 +22,6 @@ from shalamar.api_v2 import (
     SIGNED_IN,
     AuditExporter,
     Case,
-    CaseActor,
     CaseMover,
     CaseReader,
     Prescriber,
@@ -215,19 +214,6 @@ def guideline_help(user: CaseReader, engine: Engine):
         )
         for sign, h in admin.guideline_help(engine).items()
     }
-
-
-@router.post(
-    "/cases/{case_id}/checkin-now", response_model=Ok, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
-)
-def checkin_now(user: CaseActor, case_id: PaediatricCase, store: Store):
-    """Bring a waiting check-in forward to now: staff checking on a family early."""
-    waiting = [c for c in store.checkins_for(case_id) if c["status"] == "scheduled"]
-    if not waiting:
-        raise Problem(400, "No check-in is waiting for this conversation.")
-    store.update_checkin(waiting[-1]["id"], due_at=auth.stamp())
-    store.audit("checkin_brought_forward", detail=f"{case_id} by {user['username']}")
-    return {"ok": True}
 
 
 @router.post(

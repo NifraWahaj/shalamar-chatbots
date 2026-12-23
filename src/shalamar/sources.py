@@ -4,10 +4,11 @@ Every word is the chatbot's own; the platform only lays them out and checks who 
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 
 from shalamar import programmes
-from shalamar.plug import Description, Question, Source
+from shalamar.plug import Description, Outcome, Question, Source
 
 
 def find(programme: str, source: str) -> Source | None:
@@ -30,7 +31,11 @@ def name(d: Description, source: str) -> str:
 
 def outcome(d: Description, id: str | None) -> dict[str, str] | None:
     """One of the results a chatbot declares, in the staff API's shape (api_models.Outcome)."""
-    return next(({"id": o.id, "label": o.label, "colour": o.colour} for o in d.outcomes if o.id == id), None)
+    return outcome_in(d.outcomes, id)
+
+
+def outcome_in(outcomes: Iterable[Outcome], id: str | None) -> dict[str, str] | None:
+    return next(({"id": o.id, "label": o.label, "colour": o.colour} for o in outcomes if o.id == id), None)
 
 
 def about(d: Description, q: Question) -> dict[str, Any]:

@@ -19,11 +19,11 @@ import json
 import re
 from datetime import UTC, datetime, timedelta
 
-from shalamar import chart
+from shalamar import cases, chart
 from shalamar.plug import Area, Outcome, Result
 from shalamar_paediatrics import decision_trace as dt
 from shalamar_paediatrics import movecase
-from shalamar_paediatrics.description import OUTCOME_OF, SHOWN_IN
+from shalamar_paediatrics.description import DESCRIPTION, OUTCOME_OF, SHOWN_IN
 
 _AREA_ORDER_SKIP = {"age_scope"}
 
@@ -433,8 +433,8 @@ def path(engine, store, assessment_id: str) -> dict | None:
                 "due_at": c["due_at"],
                 "sent_at": c["sent_at"],
                 "answered_at": c["answered_at"],
-                "outcome": c["outcome"],
-                "note": c["note"],
+                "outcome": cases.checkin_result(DESCRIPTION, OUTCOME_OF.get(c["outcome"])),
+                "note": c["note"] or "",
                 "answers": [
                     {
                         "question": q["text"].replace("{name}", "the child"),

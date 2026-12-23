@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from shalamar.api_models import CasePatient, ChatMessage, Input, Model, Ok, PathStep
+from shalamar.api_models import CasePatient, ChatMessage, Checkin, Input, Model, Ok, PathStep
 
 
 class FamilyNumber(Model):
@@ -168,21 +168,6 @@ class Story(Model):
     reasons: list[Reason]
     cautious: list[Reason]
     age: float | None = None
-
-
-class CheckinAnswer(Model):
-    question: str
-    answer: str
-
-
-class Checkin(Model):
-    status: str
-    due_at: str
-    sent_at: str | None
-    answered_at: str | None
-    outcome: str | None
-    note: str
-    answers: list[CheckinAnswer]
 
 
 class CaseMove(Model):

@@ -215,6 +215,8 @@ class Description:
     # Everything it can ask and conclude, in order: with it, each case has a Path tab, its own route
     # drawn over the whole.
     path: tuple[Area, ...] = ()
+    # What a check-in can come to, if not its `outcomes` in the same words ("Improving").
+    checkin_results: tuple[Outcome, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -316,6 +318,7 @@ def description_problem(d: object) -> str | None:
             return f"attention_reasons: {key!r} must be 1 to {REASON_MAX} characters of plain words, no digits"
     return (
         outcomes_problem(d.outcomes)
+        or outcomes_problem(d.checkin_results, "checkin_results")
         or parts_problem(d.parts)
         or sources_problem(d)
         or path_problem(d)
@@ -323,20 +326,20 @@ def description_problem(d: object) -> str | None:
     )
 
 
-def outcomes_problem(outcomes: Iterable[Outcome]) -> str | None:
+def outcomes_problem(outcomes: Iterable[Outcome], field: str = "outcomes") -> str | None:
     """Why the results a chatbot declares cannot be used, or None."""
     seen: list[Outcome] = []
     for o in outcomes:
         if not isinstance(o, Outcome) or not _REASON_ID.match(o.id):
-            return f"outcomes: {getattr(o, 'id', o)!r} must be a plug.Outcome, its id lower-case letters, digits and _"
+            return f"{field}: {getattr(o, 'id', o)!r} must be a plug.Outcome, its id lower-case letters, digits and _"
         if any(s.id == o.id or s.label == o.label for s in seen):
-            return f"outcomes: {o.id!r} is there twice, or its label is"
+            return f"{field}: {o.id!r} is there twice, or its label is"
         if not 1 <= len(o.label.strip()) <= 40:
-            return f"outcomes: the label of {o.id!r} must be 1 to 40 characters"
+            return f"{field}: the label of {o.id!r} must be 1 to 40 characters"
         if o.colour not in OUTCOME_COLOURS:
-            return f"outcomes: the colour of {o.id!r} is not one of {', '.join(OUTCOME_COLOURS)}"
+            return f"{field}: the colour of {o.id!r} is not one of {', '.join(OUTCOME_COLOURS)}"
         if seen and OUTCOME_COLOURS.index(o.colour) < OUTCOME_COLOURS.index(seen[-1].colour):
-            return f"outcomes: {o.id!r} is {o.colour}, after a {seen[-1].colour} one: the most urgent goes first"
+            return f"{field}: {o.id!r} is {o.colour}, after a {seen[-1].colour} one: the most urgent goes first"
         seen.append(o)
     return None
 

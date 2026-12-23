@@ -55,6 +55,11 @@ DESCRIPTION = Description(
         "checkin_unanswered": "Check-in not answered",
         "checkin_worse": "Check-in: not improving",
     },
+    checkin_results=(
+        Outcome("emergency", "Emergency now", "red"),
+        Outcome("seen_today", "Not improving: seen today", "yellow"),
+        Outcome("home_care", "Improving", "green"),
+    ),
     # Who staff register for it: children, kept in its own records (registration.py).
     registers=Registers(
         one="child",

@@ -13,13 +13,14 @@ import { isShared, recordView, useCase, useCases } from './api';
 import { CaseList, type ListOptions } from './CaseList';
 import { CaseTabs } from './CaseTabs';
 import { HomeView } from './HomeView';
+import { familyOf } from './logic';
 import type { CasePageProps } from './pages';
 import { SharedCaseView } from './SharedCaseView';
 
 /** The shared view of a case, for a chatbot with none of its own. */
-function SharedPage({ c, detail, tab, onTab }: CasePageProps) {
+function SharedPage({ detail, ...page }: CasePageProps) {
   if (!isShared(detail)) return <FullPageMessage title="Could not open this case" />;
-  return <SharedCaseView c={c} detail={detail} tab={tab} onTab={onTab} />;
+  return <SharedCaseView detail={detail} {...page} />;
 }
 const OwnCasePage = ownOr((pages) => pages.casePage, SharedPage);
 
@@ -93,7 +94,7 @@ export function CasesPage() {
   const list = cases.data;
   const picked = list?.find((c) => c.id === selected);
   useEffect(() => {
-    if (picked && list && list.filter((x) => x.family === picked.family).length > 1) {
+    if (picked && list && list.filter((x) => familyOf(x) === familyOf(picked)).length > 1) {
       setExpanded((e) => (e.has(picked.family) ? e : new Set(e).add(picked.family)));
     }
   }, [picked, list]);
@@ -201,7 +202,7 @@ export function CasesPage() {
               programme={picked.programme}
               c={picked}
               detail={detail.data}
-              family={(list ?? []).filter((x) => x.family === picked.family)}
+              family={(list ?? []).filter((x) => familyOf(x) === familyOf(picked))}
               tab={tab}
               onTab={(t) => setParam('tab', t)}
               onOpen={(id) => open(id)}

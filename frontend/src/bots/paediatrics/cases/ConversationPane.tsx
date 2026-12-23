@@ -1,8 +1,9 @@
 import { Button } from '@/components/ui/button';
-import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import { Message } from '@/features/cases/ChatMessage';
+import { Checkins } from '@/features/cases/Checkins';
+import { LOOK } from '@/features/cases/colours';
 import { DoctorBox } from '@/features/cases/DoctorBox';
 import { plural } from '@/features/cases/logic';
 import { Reason } from '@/features/cases/Reason';
@@ -10,27 +11,6 @@ import { Reason } from '@/features/cases/Reason';
 import type { CaseDetail, CaseSummary } from './api';
 import { SHOWN_IN } from './colours';
 import { HelpButton } from './GuidelineHelp';
-
-/** A doctor messaging the family directly (free text; the chatbot keeps running). */
-const CHECKIN_STATUS: Record<string, string> = {
-  scheduled: 'Due',
-  sent: 'Sent, waiting for a reply',
-  answered: 'Answered',
-  staff_call: 'Phone the family',
-  unanswered: 'No reply',
-  cancelled: 'Withdrawn',
-};
-const CHECKIN_OUTCOME: Record<string, string> = {
-  green: 'Improving',
-  yellow: 'Not improving: seen today',
-  pink: 'Emergency now',
-};
-const PILL: Record<string, string> = {
-  pink: 'bg-[#fdecec] text-[#c62828]',
-  yellow: 'bg-[#fff6db] text-[#9a6b00]',
-  green: 'bg-[#e8f5e9] text-[#2e7d32]',
-  pending: 'bg-muted text-muted-foreground',
-};
 
 function Heading({ children }: { children: string }) {
   return (
@@ -45,7 +25,12 @@ function Summary({ path, onPath }: { path: CaseDetail; onPath: () => void }) {
   const s = path.story;
   return (
     <aside aria-label="Summary" className="bg-card self-start rounded-xl border p-3 text-[13px]">
-      <div className={cn('rounded-lg px-3 py-2', PILL[path.finished ? path.outcome : 'pending'])}>
+      <div
+        className={cn(
+          'rounded-lg px-3 py-2',
+          path.finished ? LOOK[SHOWN_IN[path.outcome]].tag : 'bg-muted text-muted-foreground',
+        )}
+      >
         <span className="block text-[11px] font-bold tracking-wider uppercase">
           {path.finished ? 'Outcome' : 'In progress'}
         </span>
@@ -82,35 +67,7 @@ function Summary({ path, onPath }: { path: CaseDetail; onPath: () => void }) {
       {path.checkins.length > 0 && (
         <>
           <Heading>Check-in</Heading>
-          {path.checkins.map((k, i) => (
-            <div key={i} className="mb-2 rounded-md border px-2.5 py-1.5">
-              <b>{CHECKIN_STATUS[k.status] ?? k.status}</b>{' '}
-              <span className="text-muted-foreground text-xs">
-                {k.status === 'scheduled'
-                  ? when(k.due_at)
-                  : k.answered_at
-                    ? when(k.answered_at)
-                    : k.sent_at
-                      ? when(k.sent_at)
-                      : ''}
-              </span>
-              {k.outcome && (
-                <div className={cn('my-1 inline-block rounded px-2 text-xs font-semibold', PILL[k.outcome])}>
-                  {CHECKIN_OUTCOME[k.outcome]}
-                </div>
-              )}
-              {k.note && <p className="text-muted-foreground text-xs">{k.note}</p>}
-              {k.answers.length > 0 && (
-                <ol className="mt-1 list-decimal pl-4 text-xs">
-                  {k.answers.map((a, j) => (
-                    <li key={j}>
-                      {a.question} <b>{a.answer}</b>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          ))}
+          <Checkins checkins={path.checkins} />
         </>
       )}
 

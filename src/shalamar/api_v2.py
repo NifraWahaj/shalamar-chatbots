@@ -737,16 +737,24 @@ def _part(
     return part
 
 
+def _ask(calls: plug.Calls, programme: str, hook: str, *args: Any) -> Any:
+    """What the chatbot's hook gives; its own refusal in its words, a failure as a 503."""
+    try:
+        return calls(programme, hook, *args)
+    except plug.Refused as why:
+        raise Problem(400, str(why) or "That could not be done.") from why
+    except plug.Calls.Failed as exc:
+        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+
+
 def _from_bot(calls: plug.Calls, programme: str, hook: str, *args: Any) -> dict:
     """What the chatbot answers for its part; its own refusal in its words, any failure as a 503."""
+    out = _ask(calls, programme, hook, *args)
     try:
-        out = calls(programme, hook, *args)
         json.dumps(out)
         if not isinstance(out, dict):
             raise TypeError(f"{hook} gave a {type(out).__name__}, not a dict")
-    except plug.Refused as why:
-        raise Problem(400, str(why) or "That could not be done.") from why
-    except (plug.Calls.Failed, TypeError, ValueError) as exc:
+    except (TypeError, ValueError) as exc:
         log.exception("a chatbot's part of the staff pages failed", extra={"bot": programme, "hook": hook})
         raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
     return out
@@ -816,6 +824,26 @@ def menu_part_act(user: SignedIn, programme: str, part_id: str, body: PartData, 
     out = _from_bot(calls, programme, "staff_act", part.id, None, body, _who(user))
     store.audit("part_used", detail=f"{_described(programme).name}: {part.title}", actor=user["username"])
     return out
+
+
+@router.post(
+    "/cases/{case_id}/checkin-now", response_model=m.Ok, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
+)
+def checkin_now(user: CaseActor, case: Case, store: Store, calls: Calls):
+    """Bring a waiting check-in forward to now: staff checking on a family early. The chatbot sends it
+    in its next scheduled round."""
+    if not calls.has(case.programme, "checkin_now"):
+        raise Problem(404, "No such page.")
+    reach = _reach(store, calls, case)
+    if reach and store.held(reach.household) and not _described(case.programme).answers_while_held:
+        raise Problem(400, "The chatbot is stopped for this family.")
+    _ask(calls, case.programme, "checkin_now", case.ref)
+    family, subject = _filed(store, calls, case)
+    store.audit(
+        "checkin_brought_forward", family=family, subject=subject, detail=f"{case.number} {case.programme}",
+        actor=user["username"],
+    )  # fmt: skip
+    return {"ok": True}
 
 
 @router.get("/staff-messages", response_model=list[m.StaffMessage], tags=["cases"], responses=SIGNED_IN)
