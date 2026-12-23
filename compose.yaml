@@ -31,6 +31,15 @@ x-app: &app
   volumes:
     - data:/data
   restart: unless-stopped
+  # On a stop or an update, time to finish the replies already being sent: Meta has been told their
+  # messages arrived and will not send them again. Docker's own 10 seconds can cut them off.
+  stop_grace_period: 60s
+  # At most 50 MB of logs for each container (Docker keeps them for ever otherwise).
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
   extra_hosts:
     - host.docker.internal:host-gateway
 
@@ -65,6 +74,8 @@ services:
     <<: *app
     # Once a day: the daily backup, the Audit Log sealed (tools/maintenance.py).
     command: ["sh", "-c", "while true; do python tools/maintenance.py; sleep 86400; done"]
+    # A small first process that passes a stop on to the shell, which ignores it as the first process.
+    init: true
     depends_on:
       web:
         condition: service_healthy

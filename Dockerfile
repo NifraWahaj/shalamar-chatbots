@@ -63,5 +63,5 @@ ENV PATH="/app/.venv/bin:${PATH}" \
 
 USER app
 VOLUME ["/data"]
-EXPOSE 8000 8001 8002
+EXPOSE 8000 8001
 CMD ["python", "-m", "shalamar.web"]

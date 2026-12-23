@@ -15,6 +15,7 @@ on:
     branches: [main, integration]
   pull_request:
     branches: [main, integration]
+  workflow_call: # by image.yml, before a release image is built: runs every check
 
 # A newer push to integration cancels the run of the one before it, if it is still going. Every
 # other run (main, pull requests) has a group of its own, so nothing else is cancelled.
