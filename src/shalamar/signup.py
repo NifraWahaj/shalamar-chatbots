@@ -33,7 +33,7 @@ from typing import Any, NamedTuple
 import yaml
 
 from shalamar import access as acc
-from shalamar import auth, chatlog, codes, urdu, voice
+from shalamar import auth, chatlog, codes, programmes, urdu, voice
 from shalamar.codes import codes_in
 from shalamar.paths import ROOT
 from shalamar.plug import Description
@@ -338,7 +338,10 @@ class SignUp:
 
     def _label(self, row: dict) -> str:
         hook = getattr(self._hooks(row["programme"]), "subject_label", None)
-        return hook(row["subject"]) if hook else row["subject"]
+        if hook:
+            return hook(row["subject"])
+        person = self.store.person(row["programme"], row["subject"])
+        return (person or {"values": {}})["values"].get("name") or programmes.name(row["programme"])
 
     # ---- the language, then the consent ----------------------------------------------------------
     def _pending(self, channel: str, number: str, text: str | None, programme: str, what: str) -> list[Reply]:

@@ -68,6 +68,10 @@ EVENTS: dict[str, tuple] = {
     "family_number_changed": ("Family's phone number corrected", "families", "warn"),
     "family_forgotten": ("Family and all their records removed", "families", "warn"),
     "programmes_changed": ("Programmes changed for a number", "families"),
+    "family_opened": ("Opened a family in the Patient Registry", "families"),
+    "person_registered": ("Registered for a chatbot", "families"),
+    "person_edited": ("Registered details corrected", "families"),
+    "person_code_issued": ("New access code issued for a person", "families"),
     "number_added": ("Number added to a family", "families"),
     "doctor_message": ("Doctor messaged the family", "staff"),
     "doctor_ended": ("Doctor handed the family back to the chatbot", "staff"),
@@ -272,6 +276,8 @@ def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = N
     subjects += [m[2] for _, detail, *_ in staged for m in _CHILD.finditer(detail)]
     refs = [ref for *_, ref in staged if ref]
     kids, checks = _names(calls, subjects, refs)
+    for person in store.people_by_id([s for s in set(subjects) if s not in kids]):
+        kids[person["id"]] = {"name": person["values"].get("name", ""), "dob": "", "mr": ""}
 
     def child_token(m) -> str:
         k = kids.get(m[2])

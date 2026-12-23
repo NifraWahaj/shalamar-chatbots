@@ -3348,6 +3348,89 @@
         "title": "NumberIn",
         "type": "object"
       },
+      "NumberProgramme": {
+        "properties": {
+          "consent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent"
+          },
+          "failed": {
+            "description": "The chatbot could not say who is registered just now.",
+            "title": "Failed",
+            "type": "boolean"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/RegisterField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "many": {
+            "title": "Many",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on": {
+            "description": "The number may use this chatbot.",
+            "title": "On",
+            "type": "boolean"
+          },
+          "one": {
+            "description": "What staff call a person registered for it.",
+            "title": "One",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/RegisteredPerson"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "same_person": {
+            "items": {
+              "$ref": "#/components/schemas/SamePerson"
+            },
+            "title": "Same Person",
+            "type": "array"
+          },
+          "several": {
+            "description": "More than one on a number.",
+            "title": "Several",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "programme",
+          "name",
+          "one",
+          "many",
+          "several",
+          "fields",
+          "on",
+          "consent",
+          "failed",
+          "people",
+          "same_person"
+        ],
+        "title": "NumberProgramme",
+        "type": "object"
+      },
       "Ok": {
         "properties": {
           "ok": {
@@ -3661,6 +3744,119 @@
         "title": "PermissionInfo",
         "type": "object"
       },
+      "PersonCode": {
+        "description": "A person's one-time code, shown once to staff to give to the family; never stored as itself.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "code_hours": {
+            "title": "Code Hours",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "qr_url": {
+            "description": "What the QR code opens: WhatsApp with the code typed in; blank: no QR.",
+            "title": "Qr Url",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "programme",
+          "id",
+          "phone",
+          "code",
+          "qr_url",
+          "code_hours",
+          "warnings"
+        ],
+        "title": "PersonCode",
+        "type": "object"
+      },
+      "PersonCodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "phone": {
+            "maxLength": 30,
+            "title": "Phone",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "programme"
+        ],
+        "title": "PersonCodeIn",
+        "type": "object"
+      },
+      "PersonIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_duplicate": {
+            "default": false,
+            "title": "Confirm Duplicate",
+            "type": "boolean"
+          },
+          "phone": {
+            "maxLength": 30,
+            "title": "Phone",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "maxProperties": 30,
+            "propertyNames": {
+              "maxLength": 40
+            },
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "phone",
+          "programme",
+          "values"
+        ],
+        "title": "PersonIn",
+        "type": "object"
+      },
       "PhoneIn": {
         "additionalProperties": false,
         "properties": {
@@ -3891,6 +4087,92 @@
         "title": "Recipients",
         "type": "object"
       },
+      "RegisterField": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "date",
+              "mr",
+              "choice"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "required",
+          "options"
+        ],
+        "title": "RegisterField",
+        "type": "object"
+      },
+      "RegisterForm": {
+        "description": "What staff fill in to register someone for a chatbot, as it declares it. No fields: one code\nfor the number.",
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/RegisterField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "many": {
+            "title": "Many",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "one": {
+            "description": "What staff call a person registered for it.",
+            "title": "One",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "several": {
+            "description": "More than one on a number.",
+            "title": "Several",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "programme",
+          "name",
+          "one",
+          "many",
+          "several",
+          "fields"
+        ],
+        "title": "RegisterForm",
+        "type": "object"
+      },
       "RegisterIn": {
         "additionalProperties": false,
         "properties": {
@@ -3934,6 +4216,61 @@
           "children"
         ],
         "title": "RegisterIn",
+        "type": "object"
+      },
+      "RegisterPersonIn": {
+        "additionalProperties": false,
+        "properties": {
+          "agreed": {
+            "description": "The family agreed to be registered for this chatbot.",
+            "title": "Agreed",
+            "type": "boolean"
+          },
+          "confirm_duplicate": {
+            "default": false,
+            "title": "Confirm Duplicate",
+            "type": "boolean"
+          },
+          "phone": {
+            "maxLength": 30,
+            "title": "Phone",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "relation": {
+            "default": "",
+            "enum": [
+              "",
+              "Mother",
+              "Father",
+              "Guardian"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "maxProperties": 30,
+            "propertyNames": {
+              "maxLength": 40
+            },
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "phone",
+          "programme",
+          "values",
+          "agreed"
+        ],
+        "title": "RegisterPersonIn",
         "type": "object"
       },
       "RegisteredChild": {
@@ -4045,6 +4382,97 @@
         "title": "RegisteredChild",
         "type": "object"
       },
+      "RegisteredNumber": {
+        "properties": {
+          "elsewhere": {
+            "description": "It also uses a chatbot this staff member does not work in.",
+            "title": "Elsewhere",
+            "type": "boolean"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "programmes": {
+            "items": {
+              "$ref": "#/components/schemas/NumberProgramme"
+            },
+            "title": "Programmes",
+            "type": "array"
+          },
+          "registered": {
+            "title": "Registered",
+            "type": "boolean"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "registered",
+          "state",
+          "relation",
+          "language",
+          "elsewhere",
+          "programmes"
+        ],
+        "title": "RegisteredNumber",
+        "type": "object"
+      },
+      "RegisteredPerson": {
+        "properties": {
+          "code_state": {
+            "enum": [
+              "waiting",
+              "active",
+              "expired"
+            ],
+            "title": "Code State",
+            "type": "string"
+          },
+          "code_state_text": {
+            "title": "Code State Text",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Their details, by field id.",
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "values",
+          "code_state",
+          "code_state_text"
+        ],
+        "title": "RegisteredPerson",
+        "type": "object"
+      },
       "Resumed": {
         "properties": {
           "ok": {
@@ -4146,6 +4574,30 @@
           "roles"
         ],
         "title": "RolesOverview",
+        "type": "object"
+      },
+      "SamePerson": {
+        "description": "Someone on the number in another of this staff member's chatbots.",
+        "properties": {
+          "from": {
+            "description": "That chatbot's name.",
+            "title": "From",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Their details that this chatbot asks for too.",
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "from",
+          "values"
+        ],
+        "title": "SamePerson",
         "type": "object"
       },
       "SendIn": {
@@ -9265,6 +9717,88 @@
         ]
       }
     },
+    "/api/v2/registry/numbers/open": {
+      "post": {
+        "description": "One number, with its people in this staff member's chatbots; recorded in the Audit Log.",
+        "operationId": "open_number_api_v2_registry_numbers_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisteredNumber"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Open Number",
+        "tags": [
+          "registry"
+        ]
+      }
+    },
     "/api/v2/registry/numbers/programmes": {
       "post": {
         "description": "The programmes a registered number may use: what the shared menu lets it pick.",
@@ -9342,6 +9876,360 @@
           }
         },
         "summary": "Set Number Programmes",
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v2/registry/people": {
+      "post": {
+        "description": "Someone for one chatbot, on a new number or one already registered, and their code.",
+        "operationId": "register_person_api_v2_registry_people_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterPersonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonCode"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Register Person",
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v2/registry/people/{person_id}": {
+      "patch": {
+        "description": "Correct a person's details.",
+        "operationId": "edit_person_api_v2_registry_people__person_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Edit Person",
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v2/registry/people/{person_id}/code": {
+      "post": {
+        "description": "A fresh 24-hour code for a person: lost, not used in time, or a new phone.",
+        "operationId": "new_person_code_api_v2_registry_people__person_id__code_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonCodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonCode"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "New Person Code",
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v2/registry/programmes": {
+      "get": {
+        "description": "What to fill in for each chatbot this staff member registers for (src/shalamar/registering.py).",
+        "operationId": "registry_forms_api_v2_registry_programmes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RegisterForm"
+                  },
+                  "title": "Response Registry Forms Api V2 Registry Programmes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Registry Forms",
         "tags": [
           "registry"
         ]

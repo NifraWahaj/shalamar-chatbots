@@ -30,6 +30,15 @@ class People(Connection):
         r = self.db.execute("SELECT * FROM person WHERE id=? AND programme=?", (person_id, programme)).fetchone()
         return _person(r) if r else None
 
+    def people_by_id(self, ids: list[str]) -> list[dict]:
+        """Any programme's people with these ids: for the Audit Log, which keeps ids only."""
+        out = []
+        for i in range(0, len(ids), 500):
+            some = ids[i : i + 500]
+            marks = ",".join("?" * len(some))
+            out += [_person(r) for r in self.db.execute(f"SELECT * FROM person WHERE id IN ({marks})", some)]
+        return out
+
     def people(self, programme: str, phone: str) -> list[dict]:
         return [
             _person(r)

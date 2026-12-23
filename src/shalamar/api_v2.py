@@ -46,6 +46,7 @@ from shalamar import (
     permissions,
     plug,
     programmes,
+    registering,
     roles,
     staff_actions,
 )
@@ -153,6 +154,8 @@ def _done(result: dict) -> dict:
     """A domain function's answer: itself, or a refusal (a possible duplicate is a 409)."""
     if "error" not in result:
         return result
+    if result.get("refused"):
+        raise Problem(403, result["error"])
     if result.get("needs_confirm"):
         raise Problem(409, result["error"], duplicate=result.get("duplicate", []), needs_confirm=True)
     raise Problem(400, result["error"])
@@ -375,6 +378,80 @@ def staff_change(staff_id: str, body: m.StaffChange, user: StaffManager, store: 
 
 
 # ---- the patient registry -------------------------------------------------------------------
+
+
+@router.get("/registry/programmes", response_model=list[m.RegisterForm], tags=["registry"], responses=SIGNED_IN)
+def registry_forms(user: Registrar):
+    """What to fill in for each chatbot this staff member registers for (src/shalamar/registering.py)."""
+    return registering.forms(user)
+
+
+@router.post(
+    "/registry/numbers/open",
+    response_model=m.RegisteredNumber,
+    tags=["registry"],
+    responses={**SIGNED_IN, **REFUSED},
+)
+def open_number(body: m.PhoneIn, user: Registrar, store: Store, calls: Calls):
+    """One number, with its people in this staff member's chatbots; recorded in the Audit Log."""
+    return _done(registering.number(store, calls, user, body.phone))
+
+
+@router.post(
+    "/registry/people",
+    response_model=m.PersonCode,
+    status_code=status.HTTP_201_CREATED,
+    tags=["registry"],
+    responses={**SIGNED_IN, **REFUSED, **DUPLICATE},
+)
+def register_person(body: m.RegisterPersonIn, user: Registrar, store: Store, calls: Calls):
+    """Someone for one chatbot, on a new number or one already registered, and their code."""
+    return _done(
+        registering.register(
+            store,
+            calls,
+            user,
+            body.programme,
+            body.phone,
+            dict(body.values),
+            relation=body.relation,
+            agreed=body.agreed,
+            confirmed=body.confirm_duplicate,
+        )
+    )
+
+
+@router.patch(
+    "/registry/people/{person_id}",
+    response_model=m.Ok,
+    tags=["registry"],
+    responses={**SIGNED_IN, **REFUSED, **DUPLICATE},
+)
+def edit_person(person_id: str, body: m.PersonIn, user: Registrar, store: Store, calls: Calls):
+    """Correct a person's details."""
+    return _done(
+        registering.edit(
+            store,
+            calls,
+            user,
+            body.programme,
+            body.phone,
+            person_id,
+            dict(body.values),
+            confirmed=body.confirm_duplicate,
+        )
+    )
+
+
+@router.post(
+    "/registry/people/{person_id}/code",
+    response_model=m.PersonCode,
+    tags=["registry"],
+    responses={**SIGNED_IN, **REFUSED},
+)
+def new_person_code(person_id: str, body: m.PersonCodeIn, user: Registrar, store: Store, calls: Calls):
+    """A fresh 24-hour code for a person: lost, not used in time, or a new phone."""
+    return _done(registering.new_code(store, calls, user, body.programme, body.phone, person_id))
 
 
 @router.post("/registry/numbers/programmes", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})

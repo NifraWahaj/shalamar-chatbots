@@ -39,6 +39,8 @@ _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 _PREFIX = re.compile(r"^[A-Z]{1,3}$")
 
 
+# The hooks of a chatbot that keeps the people registered for it itself (src/shalamar/registering.py).
+PEOPLE_HOOKS = ("register_subject", "subjects", "edit_subject")
 FIELD_KINDS = ("text", "date", "mr", "choice")
 
 
@@ -259,6 +261,11 @@ def bot_problem(bot: object) -> str | None:
             return f"its {method}() does not take the router's arguments: {exc}"
         except ValueError:
             continue  # no signature to read (a builtin): left to the contract test
+    own = [h for h in PEOPLE_HOOKS if callable(getattr(bot, h, None))]
+    if own and len(own) < len(PEOPLE_HOOKS):
+        return (
+            f"a chatbot that keeps its own people needs all of {', '.join(PEOPLE_HOOKS)}: it has only {', '.join(own)}"
+        )
     return None
 
 

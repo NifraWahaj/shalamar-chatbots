@@ -304,6 +304,87 @@ class ProgrammesIn(Input):
     programmes: list[Programme] = Field(max_length=20)
 
 
+class RegisterField(Model):
+    id: str
+    label: str
+    kind: Literal["text", "date", "mr", "choice"]
+    required: bool
+    options: list[str]
+
+
+class RegisterForm(Model):
+    """What staff fill in to register someone for a chatbot, as it declares it. No fields: one code
+    for the number."""
+
+    programme: Programme
+    name: str
+    one: str = Field(description="What staff call a person registered for it.")
+    many: str
+    several: bool = Field(description="More than one on a number.")
+    fields: list[RegisterField]
+
+
+class RegisteredPerson(Model):
+    id: str
+    values: dict[str, str] = Field(description="Their details, by field id.")
+    code_state: Literal["waiting", "active", "expired"]
+    code_state_text: str
+
+
+class SamePerson(Model):
+    """Someone on the number in another of this staff member's chatbots."""
+
+    from_: str = Field(alias="from", description="That chatbot's name.")
+    values: dict[str, str] = Field(description="Their details that this chatbot asks for too.")
+
+
+class NumberProgramme(RegisterForm):
+    on: bool = Field(description="The number may use this chatbot.")
+    consent: str | None
+    failed: bool = Field(description="The chatbot could not say who is registered just now.")
+    people: list[RegisteredPerson]
+    same_person: list[SamePerson]
+
+
+class RegisteredNumber(Model):
+    phone: str
+    registered: bool
+    state: str
+    relation: str
+    language: str | None
+    elsewhere: bool = Field(description="It also uses a chatbot this staff member does not work in.")
+    programmes: list[NumberProgramme]
+
+
+class PersonIn(Input):
+    phone: str = Field(max_length=30)
+    programme: Programme
+    values: dict[Annotated[str, Field(max_length=40)], Annotated[str, Field(max_length=1000)]] = Field(max_length=30)
+    confirm_duplicate: bool = False
+
+
+class RegisterPersonIn(PersonIn):
+    relation: Literal["", "Mother", "Father", "Guardian"] = ""
+    agreed: bool = Field(description="The family agreed to be registered for this chatbot.")
+
+
+class PersonCodeIn(Input):
+    phone: str = Field(max_length=30)
+    programme: Programme
+
+
+class PersonCode(Ok):
+    """A person's one-time code, shown once to staff to give to the family; never stored as itself."""
+
+    programme: Programme
+    id: str
+    phone: str
+    code: str
+    qr_url: str = Field(description="What the QR code opens: WhatsApp with the code typed in; blank: no QR.")
+    code_hours: int
+    warnings: list[str]
+
+
 class PhoneIn(Input):
     phone: str = Field(max_length=30)
 

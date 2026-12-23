@@ -931,6 +931,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/registry/numbers/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Number
+         * @description One number, with its people in this staff member's chatbots; recorded in the Audit Log.
+         */
+        post: operations["open_number_api_v2_registry_numbers_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/registry/numbers/programmes": {
         parameters: {
             query?: never;
@@ -945,6 +965,86 @@ export interface paths {
          * @description The programmes a registered number may use: what the shared menu lets it pick.
          */
         post: operations["set_number_programmes_api_v2_registry_numbers_programmes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/registry/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register Person
+         * @description Someone for one chatbot, on a new number or one already registered, and their code.
+         */
+        post: operations["register_person_api_v2_registry_people_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/registry/people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Person
+         * @description Correct a person's details.
+         */
+        patch: operations["edit_person_api_v2_registry_people__person_id__patch"];
+        trace?: never;
+    };
+    "/api/v2/registry/people/{person_id}/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Person Code
+         * @description A fresh 24-hour code for a person: lost, not used in time, or a new phone.
+         */
+        post: operations["new_person_code_api_v2_registry_people__person_id__code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/registry/programmes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Registry Forms
+         * @description What to fill in for each chatbot this staff member registers for (src/shalamar/registering.py).
+         */
+        get: operations["registry_forms_api_v2_registry_programmes_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2564,6 +2664,43 @@ export interface components {
              */
             relation?: string;
         };
+        /** NumberProgramme */
+        NumberProgramme: {
+            /** Consent */
+            consent: string | null;
+            /**
+             * Failed
+             * @description The chatbot could not say who is registered just now.
+             */
+            failed: boolean;
+            /** Fields */
+            fields: components["schemas"]["RegisterField"][];
+            /** Many */
+            many: string;
+            /** Name */
+            name: string;
+            /**
+             * On
+             * @description The number may use this chatbot.
+             */
+            on: boolean;
+            /**
+             * One
+             * @description What staff call a person registered for it.
+             */
+            one: string;
+            /** People */
+            people: components["schemas"]["RegisteredPerson"][];
+            /** Programme */
+            programme: string;
+            /** Same Person */
+            same_person: components["schemas"]["SamePerson"][];
+            /**
+             * Several
+             * @description More than one on a number.
+             */
+            several: boolean;
+        };
         /** Ok */
         Ok: {
             /**
@@ -2679,6 +2816,58 @@ export interface components {
             /** Id */
             id: string;
         };
+        /**
+         * PersonCode
+         * @description A person's one-time code, shown once to staff to give to the family; never stored as itself.
+         */
+        PersonCode: {
+            /** Code */
+            code: string;
+            /** Code Hours */
+            code_hours: number;
+            /** Id */
+            id: string;
+            /**
+             * Ok
+             * @default true
+             * @constant
+             */
+            ok: true;
+            /** Phone */
+            phone: string;
+            /** Programme */
+            programme: string;
+            /**
+             * Qr Url
+             * @description What the QR code opens: WhatsApp with the code typed in; blank: no QR.
+             */
+            qr_url: string;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** PersonCodeIn */
+        PersonCodeIn: {
+            /** Phone */
+            phone: string;
+            /** Programme */
+            programme: string;
+        };
+        /** PersonIn */
+        PersonIn: {
+            /**
+             * Confirm Duplicate
+             * @default false
+             */
+            confirm_duplicate?: boolean;
+            /** Phone */
+            phone: string;
+            /** Programme */
+            programme: string;
+            /** Values */
+            values: {
+                [key: string]: string;
+            };
+        };
         /** PhoneIn */
         PhoneIn: {
             /** Phone */
@@ -2762,6 +2951,47 @@ export interface components {
             /** Families */
             families: components["schemas"]["RecipientFamily"][];
         };
+        /** RegisterField */
+        RegisterField: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "date" | "mr" | "choice";
+            /** Label */
+            label: string;
+            /** Options */
+            options: string[];
+            /** Required */
+            required: boolean;
+        };
+        /**
+         * RegisterForm
+         * @description What staff fill in to register someone for a chatbot, as it declares it. No fields: one code
+         *     for the number.
+         */
+        RegisterForm: {
+            /** Fields */
+            fields: components["schemas"]["RegisterField"][];
+            /** Many */
+            many: string;
+            /** Name */
+            name: string;
+            /**
+             * One
+             * @description What staff call a person registered for it.
+             */
+            one: string;
+            /** Programme */
+            programme: string;
+            /**
+             * Several
+             * @description More than one on a number.
+             */
+            several: boolean;
+        };
         /** RegisterIn */
         RegisterIn: {
             /** Children */
@@ -2784,6 +3014,33 @@ export interface components {
              * @default false
              */
             parent_agreed?: boolean;
+        };
+        /** RegisterPersonIn */
+        RegisterPersonIn: {
+            /**
+             * Agreed
+             * @description The family agreed to be registered for this chatbot.
+             */
+            agreed: boolean;
+            /**
+             * Confirm Duplicate
+             * @default false
+             */
+            confirm_duplicate?: boolean;
+            /** Phone */
+            phone: string;
+            /** Programme */
+            programme: string;
+            /**
+             * Relation
+             * @default
+             * @enum {string}
+             */
+            relation?: "" | "Mother" | "Father" | "Guardian";
+            /** Values */
+            values: {
+                [key: string]: string;
+            };
         };
         /** RegisteredChild */
         RegisteredChild: {
@@ -2819,6 +3076,45 @@ export interface components {
             same_as: string | null;
             /** Same As Name */
             same_as_name: string | null;
+        };
+        /** RegisteredNumber */
+        RegisteredNumber: {
+            /**
+             * Elsewhere
+             * @description It also uses a chatbot this staff member does not work in.
+             */
+            elsewhere: boolean;
+            /** Language */
+            language: string | null;
+            /** Phone */
+            phone: string;
+            /** Programmes */
+            programmes: components["schemas"]["NumberProgramme"][];
+            /** Registered */
+            registered: boolean;
+            /** Relation */
+            relation: string;
+            /** State */
+            state: string;
+        };
+        /** RegisteredPerson */
+        RegisteredPerson: {
+            /**
+             * Code State
+             * @enum {string}
+             */
+            code_state: "waiting" | "active" | "expired";
+            /** Code State Text */
+            code_state_text: string;
+            /** Id */
+            id: string;
+            /**
+             * Values
+             * @description Their details, by field id.
+             */
+            values: {
+                [key: string]: string;
+            };
         };
         /** Resumed */
         Resumed: {
@@ -2864,6 +3160,24 @@ export interface components {
         RolesOverview: {
             /** Roles */
             roles: components["schemas"]["OverviewRole"][];
+        };
+        /**
+         * SamePerson
+         * @description Someone on the number in another of this staff member's chatbots.
+         */
+        SamePerson: {
+            /**
+             * From
+             * @description That chatbot's name.
+             */
+            from: string;
+            /**
+             * Values
+             * @description Their details that this chatbot asks for too.
+             */
+            values: {
+                [key: string]: string;
+            };
         };
         /** SendIn */
         SendIn: {
@@ -6661,6 +6975,75 @@ export interface operations {
             };
         };
     };
+    open_number_api_v2_registry_numbers_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisteredNumber"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     set_number_programmes_api_v2_registry_numbers_programmes_post: {
         parameters: {
             query?: never;
@@ -6690,6 +7073,291 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    register_person_api_v2_registry_people_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterPersonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonCode"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    edit_person_api_v2_registry_people__person_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    new_person_code_api_v2_registry_people__person_id__code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonCodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonCode"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    registry_forms_api_v2_registry_programmes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterForm"][];
                 };
             };
             /** @description Unauthorized */

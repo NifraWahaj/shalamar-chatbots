@@ -65,3 +65,38 @@ def test_a_child_outside_the_ages_is_said(check, made):
     out = made.register_subject(PHONE, {"name": "Omar Testname", "dob": old}, BY, False)
     check("as on its own screens", "outside 2 to 59 months" in out["warnings"][0], True)
     check("the same words", out["warnings"], registration._outside("Omar Testname", 96))
+
+
+def test_a_child_from_the_shared_registry(check, tmp_path):
+    """The whole way: the shared endpoint, the child in its own records, the code on WhatsApp."""
+    from fastapi.testclient import TestClient
+
+    from shalamar import accounts, web
+
+    store = PlatformStore(tmp_path / "w.db")
+    made = bot.make(tmp_path, platform=store)
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html>")
+    app = web.create_app(store, chatbots=[plug.Loaded("children", bot.DESCRIPTION, made)], frontend_dist=dist)
+    pw = "a-long-test-password"
+    boss = {"id": "x", "username": "boss", "name": "Boss"}
+    accounts.create(store, boss, "desk", "Desk", ["front_desk"], pw, works_in=["paediatrics"])
+    c = TestClient(app)
+    c.post("/api/v2/auth/login", json={"username": "desk", "password": pw})
+    body = {"phone": PHONE, "programme": "paediatrics", "values": AISHA, "agreed": True, "relation": "Mother"}
+    out = c.post("/api/v2/registry/people", json=body)
+    check("registered", (out.status_code, len(out.json()["code"])), (201, 6))
+    check(
+        "in its own list too",
+        [f["children"][0]["name"] for f in registration.families(made.conv.store)],
+        ["Aisha Testname"],
+    )
+    check("the same child's code", store.code("paediatrics", made.subjects(PHONE)[0]["id"])["phone"], PHONE)
+    twin = {**body, "phone": OTHER, "values": {**AISHA, "name": "Ayesha Testname", "mr": ""}}
+    asked = c.post("/api/v2/registry/people", json=twin)
+    check(
+        "a possible duplicate, asked as on its own screens",
+        (asked.status_code, asked.json()["needs_confirm"]),
+        (409, True),
+    )
