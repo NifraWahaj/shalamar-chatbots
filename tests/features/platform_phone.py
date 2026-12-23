@@ -41,12 +41,19 @@ class Phone:
         return codes.issue(self.store, programme, subject, phone, by="desk")
 
     def ready(self, programmes_: set[str], phone: str = PHONE, language: str = "en") -> None:
-        """Signed up: code sent, language chosen, each programme's consent given."""
+        """Signed up: each programme's code accepted, language chosen, each programme's consent given."""
         self.register(programmes_, phone)
         self.store.grant_access(phone)
+        for p in programmes_:
+            self.unlock(p, phone)
         self.store.set_family_language(phone, language)
         for p in programmes_:
             self.store.set_consent(phone, p, "agreed")
+
+    def unlock(self, programme: str, phone: str = PHONE) -> None:
+        """One of this programme's codes accepted on the number (as if the family had sent it)."""
+        codes.issue(self.store, programme, f"s-{programme}", phone, by="desk")
+        self.store.accept_code(programme, f"s-{programme}")
 
     def later(self, hours: float) -> None:
         self.clock += timedelta(hours=hours)

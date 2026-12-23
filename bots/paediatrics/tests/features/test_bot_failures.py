@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from helpers import registered_for
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
 from shalamar import router, whatsapp
@@ -139,7 +140,7 @@ class BrokenReply(FakeBot):
 def test_a_reply_the_router_cannot_send_is_alerted_not_dropped(check, tmp_path, monkeypatch, item, problem):
     bot = BrokenReply([Item("text", "before"), item, Item("text", "after")])
     phone = Phone(tmp_path, monkeypatch, bot=bot)
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
 
     phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
@@ -158,7 +159,7 @@ def test_a_good_voice_note_is_not_alerted(check, tmp_path, monkeypatch):
     note = tmp_path / "note.ogg"
     note.write_bytes(b"OggS")
     phone = Phone(tmp_path, monkeypatch, bot=BrokenReply([Item("voice", "", note)]))
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
 
     phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
@@ -181,7 +182,7 @@ def _through_the_webhook(phone, monkeypatch, text, n):
 
 def test_a_chatbot_failure_alerts_its_own_staff(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch, bot=Crashes())
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
 
     phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
@@ -194,7 +195,7 @@ def test_a_chatbot_failure_alerts_its_own_staff(check, tmp_path, monkeypatch):
 
 def test_a_failure_before_any_chatbot_alerts_every_programme_of_the_number(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
 
     phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
@@ -211,7 +212,7 @@ def test_a_failure_before_any_chatbot_alerts_every_programme_of_the_number(check
 
 def test_a_paediatric_failure_still_alerts_paediatric_staff(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch)
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
 
     phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")
@@ -245,7 +246,7 @@ def _quick(phone, bot, seconds=0.3):
     from dataclasses import replace
 
     phone.router.described[SAMPLE] = replace(SAMPLE_DESCRIPTION, time_limit=seconds)
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
 
     phone.store.set_consent(PHONE, SAMPLE, "agreed")  # its consent given before (see test_consent_per_programme)
     phone.say("hi")

@@ -44,6 +44,7 @@ EVENTS: dict[str, tuple] = {
     "menu_shown": ("Menu shown on the shared number", "assess"),
     "menu_choice": ("Chose a chatbot from the menu", "assess"),
     "programme_not_registered": ("Chose a programme the number is not registered for", "families", "warn"),
+    "programme_code_needed": ("Chose a programme whose code the number has not sent", "families", "warn"),
     "consent_given": ("Consent given", "families"),
     "consent_declined": ("Consent declined", "families", "warn"),
     "login": ("Signed in", "signin"),
@@ -109,6 +110,7 @@ FAMILY_EVENTS = {
     "menu_shown",
     "menu_choice",
     "programme_not_registered",
+    "programme_code_needed",
     "access_code_locked",
 }
 # An internal id in an entry (a chatbot's own id for a case): never shown, and a link to the case.
@@ -151,6 +153,7 @@ DEFAULT_DETAIL = {
     "menu_shown": "the menu of chatbots was sent",
     "menu_choice": "chose a chatbot from the menu",
     "programme_not_registered": "chose a programme this number is not registered for: told to register at the desk",
+    "programme_code_needed": "chose a programme whose code this number has not sent: asked for its code",
     "case_taken": "took {child}'s case",
     "case_reviewed": "marked {child}'s case reviewed",
     "staff_resumed": "the chatbot answers this family again",

@@ -11,6 +11,7 @@ tells its question's state apart gets old buttons handed to it as such.
 
 from pathlib import Path
 
+from helpers import registered_for
 from test_router import PHONE, SAMPLE, FakeBot, Phone
 
 from shalamar import items, router, urdu, whatsapp
@@ -36,7 +37,7 @@ class Says(FakeBot):
 
 def opened(tmp_path, monkeypatch, bot) -> Phone:
     phone = Phone(tmp_path, monkeypatch, bot=bot)
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
     phone.store.set_consent(PHONE, SAMPLE, "agreed")
     phone.say("hi")
     phone.say("2")  # the sample chatbot, from the menu

@@ -101,6 +101,19 @@ def paediatric_calls(store):
     return plug.Calls([plug.Loaded("paediatric", PAEDIATRIC, PaediatricBot(Conversation(Engine(), store), "whatsapp"))])
 
 
+def registered_for(store, phone, programmes):
+    """A number registered for these programmes, with one code of each accepted on it (the
+    platform opens a programme only then: router.Router._needs_code). The paediatric chatbot's
+    codes are its children's, accepted as the family sends them."""
+    from shalamar import codes
+
+    store.set_programmes(phone, set(programmes))
+    for p in sorted(set(programmes) - {"paediatrics"}):
+        if not store.programme_unlocked(phone, p):
+            codes.issue(store, p, f"test-{p}", phone, by="test")
+            store.accept_code(p, f"test-{p}")
+
+
 def listed(store):
     """The case list as staff get it (src/shalamar/cases.py), each row with the check's own id
     (`ref`) beside its case number, for the tests."""

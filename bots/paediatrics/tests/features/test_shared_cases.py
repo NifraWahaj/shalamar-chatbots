@@ -15,7 +15,7 @@ from typing import ClassVar
 
 import pytest
 from fastapi.testclient import TestClient
-from helpers import paediatric_calls
+from helpers import paediatric_calls, registered_for
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
 from shalamar import accounts, audit_log, cases, plug, programmes, staff_actions
@@ -96,7 +96,7 @@ def portal(staff_app, staff_conv, sample):
     registration.register(
         store, {"id": "x", "username": "nurse", "name": "Nurse"}, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}]
     )
-    store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(store, PHONE, {"paediatrics", SAMPLE})
     for username, works in (("dr.both", ["paediatrics", SAMPLE]), ("dr.peds", ["paediatrics"])):
         accounts.create(store, BOSS, username, username, ["doctor"], PW, job_title="medical_officer", works_in=works)
 
@@ -211,7 +211,7 @@ def test_old_and_new_case_addresses(check, staff_app, staff_conv):
 def phone(tmp_path, monkeypatch, sample):
     bot = WithCases()
     p = Phone(tmp_path, monkeypatch, bot=bot, bots=[(DESCRIBED, bot)])
-    p.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(p.store, PHONE, {"paediatrics", SAMPLE})
     p.store.set_consent(PHONE, SAMPLE, "agreed")
     p.say("hi")
     p.say("2")

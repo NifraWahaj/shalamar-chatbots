@@ -48,6 +48,14 @@ class Codes(Connection):
         )
         self.db.commit()
 
+    def programme_unlocked(self, phone: str, programme: str) -> bool:
+        """Whether one of this programme's codes has been accepted on this number."""
+        r = self.db.execute(
+            "SELECT 1 FROM access_code WHERE phone=? AND programme=? AND verified_at IS NOT NULL LIMIT 1",
+            (normalise_phone(phone), programme),
+        ).fetchone()
+        return r is not None
+
     def code_accepted(self, programme: str, subject: str) -> bool:
         row = self.code(programme, subject)
         return row is not None and bool(row.get("verified_at"))

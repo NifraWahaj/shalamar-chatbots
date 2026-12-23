@@ -12,6 +12,7 @@ import threading
 from contextlib import contextmanager
 from dataclasses import replace
 
+from helpers import registered_for
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Item, Phone
 
 from shalamar import router, staff_actions, urdu
@@ -19,7 +20,7 @@ from shalamar import router, staff_actions, urdu
 
 def _ready(phone) -> None:
     """Registered for both, the sample chatbot's consent given, and talking to it."""
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
     phone.store.set_consent(PHONE, SAMPLE, "agreed")
     phone.say("hi")
     phone.say("2")
@@ -134,7 +135,7 @@ class Lays(FakeBot):
 
 def test_sign_up_about_a_chatbot_is_in_its_layout_with_its_state(check, tmp_path, monkeypatch):
     phone = Phone(tmp_path, monkeypatch, bot=Lays())
-    phone.store.set_programmes(PHONE, {"paediatrics", SAMPLE})
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
     phone.say("hi")
     check("its consent, laid out as it lays out", phone.say("2"), [f"[sample] {SAMPLE_DESCRIPTION.consent}"])
     buttons = [b["reply"]["id"] for b in phone.got[-1]["interactive"]["action"]["buttons"]]

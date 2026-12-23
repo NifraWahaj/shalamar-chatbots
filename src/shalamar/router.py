@@ -49,6 +49,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
+from shalamar import access as acc
 from shalamar import chatlog, urdu, voice
 from shalamar.items import render, split_tap
 from shalamar.logs import masked
@@ -419,6 +420,8 @@ class Router:
             self._keep(sender, None, came, [Reply("note", line)])
             self.store.audit("programme_not_registered", channel=self.channel, sender_id=sender, detail=bot)
             return
+        if self._needs_code(sender, bot, came):
+            return
         self.store.audit("menu_choice", channel=self.channel, sender_id=sender, detail=bot)
         self.answering[sender] = bot
         if self._signing(sender, bot, None):
@@ -429,6 +432,8 @@ class Router:
         self._plugged(sender, bot, _opening, self.bots[bot], sender, self.described[bot].name)
 
     def _to_bot(self, sender: str, bot: str, message: dict, text: str | None) -> None:
+        if self._needs_code(sender, bot, _came(text, message)):
+            return
         self.answering[sender] = bot
         if self._signing(sender, bot, text, chatlog.unread(message)):
             return
@@ -543,6 +548,17 @@ class Router:
         self._items(sender, bot, items, token)
         self._save(sender, bot, menu=False, finished=finished)
         self._bot_alerts(sender, bot)
+
+    def _needs_code(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
+        """A programme opens for a number only once one of its own codes has been accepted on it
+        (src/shalamar/codes.py): any code lets the number in, but each programme needs its own.
+        Until then the number is asked for its code, in the agreed words, and True."""
+        if not self.require_enrolment or self.store.programme_unlocked(sender, bot):
+            return False
+        self._send(sender, {"type": "text", "text": {"body": acc.SEND_CODE}})
+        self._keep(sender, bot, came, [Reply("note", acc.SEND_CODE)])
+        self.store.audit("programme_code_needed", channel=self.channel, sender_id=sender, detail=bot)
+        return True
 
     def _case_of(self, bot: str, sender: str) -> str | None:
         """The case the family is on with this chatbot, as it says (its optional `case_of`)."""

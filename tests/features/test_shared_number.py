@@ -151,3 +151,23 @@ def test_a_chatbots_alert_is_filed_under_its_programme_and_case(check, phone):
     rows = audit_log.rows(phone.store, plug.Calls(phone.loaded))
     check("in the Audit Log by case number", [r["detail"] for r in rows if r["action"] == "bot_alert"],
           ["Chatbot raised an alert on case S-0001 (Sample)"])  # fmt: skip
+
+
+# ---- each programme its own code ------------------------------------------------------------------
+def test_a_programme_opens_only_once_its_own_code_is_accepted(check, phone):
+    from shalamar import access as acc
+
+    phone.register({"sample", "other"})
+    phone.say(phone.code("sample", "s1"))  # in, by Sample's code
+    phone.say("English")
+    phone.say("I agree")
+    phone.say("menu")
+    check("Other, whose code it has not sent: asked for it", phone.say("2"), [acc.SEND_CODE])
+    check("and Other is not opened", phone.bots["other"].seen, {})
+    acts = [r[0] for r in phone.store.db.execute("SELECT action FROM audit")]
+    check("in the Audit Log", "programme_code_needed" in acts, True)
+    asked = phone.say(phone.code("other", "o1"))
+    check("Other's code accepted: its consent is asked", asked[-1], OTHER.consent)
+    check("agreed: it opens", phone.say("I agree"), [OTHER.consent_thanks, "Other: first question"])
+    phone.say("menu")
+    check("Sample still opens as before", phone.say("1"), ["Sample: first question"])
