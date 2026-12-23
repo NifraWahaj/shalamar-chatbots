@@ -564,8 +564,41 @@ class Router:
         Until then the number is asked for its code, in the agreed words, and True."""
         if not self.require_enrolment or self.store.programme_unlocked(sender, bot):
             return False
+        if self._urgent_while_code_waits(sender, bot, came):
+            return True
         self._tell(sender, acc.SEND_CODE, bot, came)
         self.store.audit("programme_code_needed", channel=self.channel, sender_id=sender, detail=bot)
+        return True
+
+    def _urgent_while_code_waits(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
+        """A family who had this programme open, and whose codes for it have all been replaced by new
+        ones still waiting (staff gave a new code): an emergency they type is still answered (Nifra,
+        23 Dec 2026). The chatbot decides, through its sign-up hook `answer_first`, as it does for a
+        number still signing up; it answers and alerts its staff as it always does. True if it did.
+        Never for a number that has not had the programme open, nor while the family is stopped,
+        with a doctor, or everything is paused, nor without the programme's consent: those keep the
+        code reply. A hook that fails or is too slow gets the code reply too, and staff an alert."""
+        text, typed = came
+        if not typed or not text or not self.store.code_once_accepted(sender, bot):
+            return False
+        call = getattr(self.bots.get(bot), "answer_first", None)
+        if not callable(call) or self.store.consent(sender, bot) != "agreed":
+            return False
+        if self._stopped(sender) or self.store.doctor_active(self.channel, sender) or self.store.paused_all():
+            return False
+        try:
+            replies = self._run(bot, call, self.channel, sender, text)
+        except Exception:  # slow or failing: the code reply, and its staff told to phone the family
+            log.exception("a chatbot's emergency check failed", extra={"family": masked(sender), "bot": bot})
+            self.store.add_alert(
+                "error", COULD_NOT_ANSWER, level="bad", detail=self.described[bot].name, sender_id=sender,
+                programme=bot,
+            )  # fmt: skip
+            return False
+        if not replies:
+            return False
+        self.store.audit("urgent_while_code_waits", channel=self.channel, sender_id=sender, detail=bot)
+        self.send_replies(sender, Said(list(replies), bot))
         return True
 
     def _aloud(self, sender: str, words: str) -> list[dict]:

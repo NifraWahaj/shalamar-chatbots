@@ -650,6 +650,11 @@ class Conversation:
         if state is None:
             return self._begin(channel, sender_id)
 
+        # A child whose code has not been accepted yet, named at any step: never taken as about
+        # another child (Nifra, 23 Dec 2026). Told, in the agreed words, then asked again.
+        if (named := self._locked_named(channel, sender_id, state, text)) is not None:
+            return named
+
         stage = state["stage"]
         if stage == "confirm_subject":
             return self._confirm_subject(channel, sender_id, state, text)
@@ -1002,6 +1007,32 @@ class Conversation:
         options = [{"id": "finish", "label": block["finish"]}, {"id": "switch", "label": block["switch"]}]
         return [Reply("choice", block["mid_check"].format(**names), {"options": options})]
 
+    def _locked_named(self, channel: str, sender_id: str, state: dict, text: str) -> list[Reply] | None:
+        """A message naming a child of the family whose code has not been accepted (its whole name,
+        as a word; a name typed in another script or spelled otherwise is not recognised): the agreed
+        line about them, then the question on screen again. The words are never an answer, so they
+        are filed under no other child. None when no such child is named."""
+        if not self.require_enrolment or not hasattr(self.store, "child_access") or not text:
+            return None
+        waiting = [
+            k for k in child_codes.locked(self.store, sender_id, but=state.get("child_id"))
+            if re.search(rf"(?<!\w){re.escape(k.label.strip())}(?!\w)", text, re.IGNORECASE)
+        ]  # fmt: skip
+        if not waiting:
+            return None
+        block = self.engine.rules["child_codes"]
+        if len(waiting) == 1:
+            note = Reply("note", block["locked_one"].format(name=waiting[0].label))
+        else:
+            note = Reply("note", block["locked_many"].format(names=_join([k.label for k in waiting])))
+        for k in waiting:
+            self.store.audit("locked_child_named", channel=channel, sender_id=sender_id, child_id=k.id)
+        if state.get("stage") in ("identify", "confirm_subject"):
+            household = self.store.household_for(channel, sender_id)
+            return [note, self._who_prompt(self._usable(self.store.children(household)))]
+        again = self.store.last_question(channel, sender_id)
+        return [note, Reply(again["kind"], again["text"], again["data"])] if again else [note]
+
     def _locked_note(self, sender_id: str, child_id: str | None) -> list[Reply]:
         """At the end of a check: the family's other children who cannot be checked yet, and how
         to unlock them (their own code)."""
@@ -1241,8 +1272,13 @@ class Conversation:
 
     def _someone_else(self, channel, sender_id) -> list[Reply]:
         """Not one of the children offered: told only registered children can be checked, or, where
-        families may add children, asked for the name."""
+        families may add children, asked for the name. A registered child whose code is still to be
+        sent is named first, with how to unlock them (the agreed child_codes lines)."""
         if self.require_enrolment:
+            waiting = self._locked_note(sender_id, None)
+            if waiting:
+                household = self.store.household_for(channel, sender_id)
+                return [*waiting, self._who_prompt(self._usable(self.store.children(household)))]
             return self._not_on_record(channel, sender_id)
         self.store.save_conversation(channel, sender_id, stage="naming")
         return [Reply("question", "What is the child's name?")]

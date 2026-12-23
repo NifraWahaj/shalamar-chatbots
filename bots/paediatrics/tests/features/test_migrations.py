@@ -80,6 +80,12 @@ def _today() -> dict:
     t["alert"]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programme" else c for c in alert]
     for table in ("staff", "enrolment"):
         t[table]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programmes" else c for c in t[table]["columns"]]
+    # pf0002: that a programme's code was once accepted on a number (Nifra, 23 Dec 2026).
+    t["code_once_accepted"] = {
+        "columns": [["phone", "TEXT", 1, None, 1], ["programme", "TEXT", 1, None, 2], ["at", "TEXT", 1, None, 0]],
+        "foreign_keys": [],
+        "indexes": {"auto:phone,programme": [1, ["phone", "programme"]]},
+    }
     for table in t.values():
         table["indexes"] = dict(sorted(table["indexes"].items()))
     return t

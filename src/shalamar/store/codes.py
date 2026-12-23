@@ -42,9 +42,16 @@ class Codes(Connection):
 
     def accept_code(self, programme: str, subject: str) -> None:
         """The code was right: the subject can be used for the whole pilot."""
+        at = _now()
         self.db.execute(
             "UPDATE access_code SET verified_at=?, otp_hash=NULL, otp_expires_at=NULL WHERE programme=? AND subject=?",
-            (_now(), programme, subject),
+            (at, programme, subject),
+        )
+        # Kept apart, as a new code clears verified_at: that this number has had the programme open.
+        self.db.execute(
+            """INSERT OR IGNORE INTO code_once_accepted (phone, programme, at)
+               SELECT phone, programme, ? FROM access_code WHERE programme=? AND subject=? AND phone != ''""",
+            (at, programme, subject),
         )
         self.db.commit()
 
@@ -53,6 +60,14 @@ class Codes(Connection):
         r = self.db.execute(
             "SELECT 1 FROM access_code WHERE phone=? AND programme=? AND verified_at IS NOT NULL LIMIT 1",
             (normalise_phone(phone), programme),
+        ).fetchone()
+        return r is not None
+
+    def code_once_accepted(self, phone: str, programme: str) -> bool:
+        """Whether a code of this programme has ever been accepted on this number, even if every one
+        has since been replaced by a new code that is still waiting."""
+        r = self.db.execute(
+            "SELECT 1 FROM code_once_accepted WHERE phone=? AND programme=?", (normalise_phone(phone), programme)
         ).fetchone()
         return r is not None
 

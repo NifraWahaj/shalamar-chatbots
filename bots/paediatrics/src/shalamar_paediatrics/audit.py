@@ -40,6 +40,7 @@ EVENTS: dict[str, tuple] = {
     "child_edited": ("Child details corrected", "families"),
     "child_code_issued": ("New code issued for a child", "families"),
     "child_code_accepted": ("Family sent a child's code", "families"),
+    "locked_child_named": ("Named a child whose code is still to be sent", "families"),
     "child_mr_added": ("MR number added to a child", "families"),
     "child_mr_removed": ("MR number removed from a child", "families"),
     "child_linked": ("Child marked as the same child as another record", "families", "warn"),

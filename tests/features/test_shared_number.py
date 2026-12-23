@@ -174,3 +174,33 @@ def test_a_programme_opens_only_once_its_own_code_is_accepted(check, phone):
     check("agreed: it opens", phone.say("I agree"), [OTHER.consent_thanks, "Other: first question"])
     phone.say("menu")
     check("Sample still opens as before", phone.say("1"), ["Sample: first question"])
+
+
+def test_an_emergency_while_new_codes_wait_in_two_programmes(check, phone):
+    """Nifra, 23 Dec 2026 ("Yes, emergencies only"): a family whose codes for a programme were all
+    replaced still has an emergency answered, by the chatbot the message goes to, through its
+    `answer_first` hook. With two such programmes, only that one is asked; the other is never told.
+    (At the menu no chatbot is asked, as for a family whose codes are all accepted.)"""
+    from shalamar import access as acc
+    from shalamar import codes
+    from shalamar.replies import Reply
+
+    phone.ready({"sample", "other"})
+    asked = {"sample": 0, "other": 0}
+
+    def urgent(programme):
+        def answer_first(channel, number, text):
+            asked[programme] += 1
+            return [Reply("note", f"{programme}: emergency")] if "not breathing" in text else None
+
+        return answer_first
+
+    phone.say("hi")
+    phone.say("1")  # talking to Sample
+    for p in ("sample", "other"):
+        phone.bots[p].answer_first = urgent(p)
+        codes.issue(phone.store, p, f"s-{p}", PHONE, by="desk")  # staff replaced each code
+    said = phone.say("she is not breathing")
+    check("the chatbot the message went to answers", said[-1], "sample: emergency")
+    check("the other is not asked", asked["other"], 0)
+    check("anything else: the code reply", phone.say("she has a cough")[-1], acc.SEND_CODE)
