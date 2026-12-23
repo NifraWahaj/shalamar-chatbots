@@ -58,3 +58,10 @@ def test_a_message_that_does_not_say_its_language_still_goes(check, tmp_path, mo
         phone.bots["sample"].handle = lambda *a, **k: [Item("text", "Untagged.")]
         check("one that does not", phone.say("b") + phone.say("c"), ["Untagged.", "Untagged."])
     check("logged once", caplog.text.count(said), 1)
+
+
+def test_the_platforms_own_sign_up_is_not_logged_against_the_chatbot(check, tmp_path, monkeypatch, caplog):
+    phone = Phone(tmp_path, monkeypatch, (SAMPLE,))
+    with caplog.at_level(logging.INFO):
+        phone.ready({"sample"})
+    check("nothing about the chatbot's messages", "do not say their language" in caplog.text, False)

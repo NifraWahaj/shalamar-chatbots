@@ -432,3 +432,16 @@ def test_the_family_can_stop_the_reminders(check, tmp_path):
     check(
         "it is in the audit log", any(r["action"] == "medicine_stopped_by_family" for r in store.recent_audit()), True
     )
+
+
+def test_the_medicine_line_stays_whole_in_urdu(check):
+    """The doctor's own line has a colon and numbers in it; the numbers before it take none of it."""
+    from shalamar import urdu
+
+    line = "Amoxicillin syrup 250 mg / 5 ml: 5 ml, 3 times a day"
+    daily = urdu.say(f"Medicine check for Ali, day 2 of 5:\n{line}\nHas Ali had all of today's doses?", "ur")
+    dose = urdu.say(f"Medicine time for Ali (08:00):\n{line}\nHave you given this dose?", "ur")
+    check(
+        "the daily check", (daily.split("\n")[0], daily.split("\n")[1]), ("Ali کی دوا کی جانچ، 5 دن میں سے دن 2:", line)
+    )
+    check("the reminder", (dose.split("\n")[0], dose.split("\n")[1]), ("Ali کی دوا کا وقت (08:00):", line))

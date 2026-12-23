@@ -228,7 +228,7 @@ one without a chatbot's name is from before the whole update.)
 | Reset a password / disable an account | `dc exec web python tools/staff.py password <username>` / `disable <username>` |
 | API key for Shalamar's own system | `dc exec web python tools/api_key.py new "Shalamar IT"` (shown once) |
 | List / switch off keys | `dc exec web python tools/api_key.py list` / `off <id>` |
-| Remove a family's records | `dc exec web python tools/forget_family.py <number>` (add `--yes` to delete) |
+| Remove a family's records | `dc exec web python tools/forget_family.py <number>` (add `--yes` to delete). Every chatbot in `CHATBOTS` is told to remove its own records; one that could not is named |
 
 ## 10. Connecting Shalamar's systems
 

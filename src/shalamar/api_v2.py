@@ -479,18 +479,7 @@ def remove_family(body: m.PhoneIn, user: FamilyRemover, store: Store, calls: Cal
     """The family and all their records, after a backup of the database; each chatbot that keeps
     records of its own is told to remove theirs (its `forget` hook)."""
     _of_theirs(store, user, body.phone)
-
-    def forget(phones: list[str]) -> list[str]:
-        left = []
-        for programme, one in calls.bots.items():
-            if calls.has(programme, "forget"):
-                try:
-                    calls(programme, "forget", phones)
-                except plug.Calls.Failed:
-                    left.append(one.description.name)
-        return left
-
-    return _done(numbers.remove_family(store, user, body.phone, forget))
+    return _done(numbers.remove_family(store, user, body.phone, calls.forget))
 
 
 @router.post("/registry/numbers/access", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})

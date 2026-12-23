@@ -234,6 +234,11 @@ def test_removing_a_family_tells_each_chatbot_that_keeps_its_own_records(check, 
     check("the one that failed is named", "not removed by: Other" in forgotten["detail"], True)
 
 
+def test_a_chatbot_that_could_not_be_loaded_is_named_too(check):
+    gone = plug.LeftOut("no.such.chatbot", "it is not there")
+    check("its records may still be there", plug.Calls([], left_out=[gone]).forget([PHONE]), ["no.such.chatbot"])
+
+
 def test_a_removal_that_fails_part_way_removes_nothing(check, phone):
     """Review A7: one chatbot's part of a removal failing must not leave a half-removed family for the
     next save to keep."""
