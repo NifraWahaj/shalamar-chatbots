@@ -3,6 +3,7 @@ import { setupServer } from 'msw/node';
 
 import type { Schemas } from '@/api/client';
 
+import { paediatrics } from './cases-fixtures';
 import { adminMe, childForm, families, found, healthy, opened, staffList, staffOptions } from './fixtures';
 
 const V2 = '/api/v2';
@@ -28,11 +29,7 @@ export const handlers = [
     return HttpResponse.json(families.find((f) => f.phone === phone));
   }),
   http.get(`${V2}/parts`, () => HttpResponse.json<Schemas['BotPart'][]>([])),
-  http.get(`${V2}/programmes`, () =>
-    HttpResponse.json<Schemas['ProgrammeInfo'][]>([
-      { id: 'paediatrics', name: "Child's illness", case_prefix: 'P' },
-    ]),
-  ),
+  http.get(`${V2}/programmes`, () => HttpResponse.json([paediatrics])),
 ];
 
 export const server = setupServer(...handlers);

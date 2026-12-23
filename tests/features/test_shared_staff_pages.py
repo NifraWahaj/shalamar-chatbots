@@ -49,8 +49,8 @@ def test_the_case_list_shows_only_what_the_platform_makes(check, portal):
     rows = signed_in("dr.sample").get(V2 + "/cases").json()
     check("its case, by its own prefix", [r["id"] for r in rows], ["S-0001"])
     row = rows[0]
-    check("initials, last four digits, colour and its label", (row["patient"], row["who"], row["colour"], row["outcome_label"]),
-          ("Z.T.", "•••" + PHONE[-4:], "pink", "Go to emergency"))  # fmt: skip
+    check("initials, last four digits and its outcome", (row["patient"], row["who"], row["outcome"]),
+          ("Z.T.", "•••" + PHONE[-4:], {"id": "emergency", "label": "Go to emergency", "colour": "red"}))  # fmt: skip
     check("no words of the chatbot's in the list", "chest pain" in " ".join(str(v) for v in row.values()), False)
     check("staff of another programme see none", signed_in("dr.other").get(V2 + "/cases").json(), [])
 
@@ -129,7 +129,7 @@ def test_the_list_takes_values_only_and_writes_the_words_itself(check):
 
     d = replace(SAMPLE, steps_word=("step", "steps"), attention_reasons={"call": "Phone the family"})
     good = {"ref": "c-1", "patient": "Zara Testname", "phone": "923000007901", "state": "open",
-            "urgency": None, "started_at": "2026-12-22T09:00:00+00:00", "age_months": 30, "steps": 1,
+            "outcome": None, "started_at": "2026-12-22T09:00:00+00:00", "age_months": 30, "steps": 1,
             "attention": "call", "subject_ref": "z1"}  # fmt: skip
     check("a case in values is taken", cases.row_problem(good, d), None)
     refused = {
@@ -163,7 +163,7 @@ def test_a_case_in_the_wrong_shape_still_lists_without_its_details(check, portal
 
     bot.cases = wrong
     (row,) = signed_in("dr.sample").get(V2 + "/cases").json()
-    check("by its case number and colour", (row["case_number"], row["colour"]), ("S-0001", "pink"))
+    check("by its case number and colour", (row["case_number"], row["outcome"]["colour"]), ("S-0001", "red"))
     check("its last four digits", row["who"], "•••" + PHONE[-4:])
     check("its details withheld", (row["patient"], row["attention"]),
           ("?", "Details withheld: chatbot sent them in the wrong shape"))  # fmt: skip

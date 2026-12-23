@@ -4,13 +4,10 @@ Every word is the chatbot's own; the platform only lays them out and checks who 
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import Any
 
 from shalamar import programmes
 from shalamar.plug import Description, Question, Source
-
-COLOURS = {"red": "pink", "yellow": "yellow", "green": "green"}
 
 
 def find(programme: str, source: str) -> Source | None:
@@ -31,9 +28,13 @@ def name(d: Description, source: str) -> str:
     return next((s.name for s in d.sources if s.id == source), "")
 
 
-def about(d: Description, q: Question, labels: Mapping[str, str] | None = None) -> dict[str, Any]:
-    """Where a question comes from, in the staff API's shape (api_models.QuestionHelp). `labels`: what
-    each outcome is called there, if not as on its case list."""
+def outcome(d: Description, id: str | None) -> dict[str, str] | None:
+    """One of the results a chatbot declares, in the staff API's shape (api_models.Outcome)."""
+    return next(({"id": o.id, "label": o.label, "colour": o.colour} for o in d.outcomes if o.id == id), None)
+
+
+def about(d: Description, q: Question) -> dict[str, Any]:
+    """Where a question comes from, in the staff API's shape (api_models.QuestionHelp)."""
     pages: dict[str, set[int]] = {}
     for r in q.rules:
         if r.page and link(d, r.source):
@@ -45,8 +46,7 @@ def about(d: Description, q: Question, labels: Mapping[str, str] | None = None) 
         "rules": [
             {
                 "name": r.name,
-                "colour": COLOURS.get(r.outcome),
-                "outcome": dict(d.outcome_labels if labels is None else labels).get(r.outcome, ""),
+                "outcome": outcome(d, r.outcome),
                 "source": r.where or name(d, r.source),
                 "page": r.page,
                 "link": link(d, r.source, r.page) if r.page else None,

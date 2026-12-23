@@ -1,15 +1,21 @@
-import type { CaseSummary } from './api';
+import type { Me } from '@/features/auth/api';
+import type { ProgrammeInfo } from '@/features/staff/programmes';
 
-export const OUTCOME_NAME: Record<string, string> = {
-  green: 'Home care',
-  yellow: 'Seen today',
-  pink: 'Emergency',
-};
-const RANK: Record<string, number> = { pink: 0, yellow: 1, green: 2 };
+import type { CaseSummary } from './api';
+import { LOOK, urgency } from './colours';
+
 const HOUR = 3600 * 1000;
 
 const ago = (iso: string, now: number) => now - new Date(iso).getTime();
 export const plural = (n: number, word: string) => `${String(n)} ${word}${n === 1 ? '' : 's'}`;
+
+/** A finished case that was an emergency, whatever its chatbot calls that. */
+export const isEmergency = (c: CaseSummary) => c.state === 'complete' && c.outcome?.colour === 'red';
+
+/** The programmes whose cases a staff member sees; an administrator, every one. */
+export const programmesOf = (me: Me, all: readonly ProgrammeInfo[]) =>
+  me.roles.includes('system_admin') ? all : all.filter((p) => me.programmes.includes(p.id));
+
 /**
  * Worth a person's attention now: what its chatbot says needs one (the paediatric chatbot: the
  * family cannot get to the emergency, a check-in in trouble), a stopped family still writing, a
@@ -18,8 +24,7 @@ export const plural = (n: number, word: string) => `${String(n)} ${word}${n === 
 export function needsAttention(c: CaseSummary, now = Date.now()): boolean {
   if (c.attention) return true;
   if (c.stopped_at && c.since_stop) return true;
-  if (c.state === 'complete' && c.colour === 'pink' && ago(c.completed_at ?? c.last_at, now) < 6 * HOUR)
-    return true;
+  if (isEmergency(c) && ago(c.completed_at ?? c.last_at, now) < 6 * HOUR) return true;
   if (
     c.state === 'active' &&
     !c.stopped_at &&
@@ -34,8 +39,31 @@ export function needsAttention(c: CaseSummary, now = Date.now()): boolean {
 export function attentionReason(c: CaseSummary): string {
   if (c.attention) return c.attention;
   if (c.stopped_at && c.since_stop) return `Stopped, ${String(c.since_stop)} unanswered`;
-  if (c.state === 'complete' && c.colour === 'pink') return 'Emergency outcome';
+  if (isEmergency(c)) return 'Emergency outcome';
   return 'No reply mid-assessment';
+}
+
+export const EMERGENCY = 'emergency';
+export const NOT_COVERED = 'not_covered';
+
+/** What the outcome filter offers: emergencies of every programme together, then each programme's own
+ * outcomes, under its name where there are several. */
+export function outcomeOptions(programmes: readonly ProgrammeInfo[]): [string, string][] {
+  const own = programmes.flatMap((p) =>
+    p.outcomes
+      .filter((o) => o.colour !== 'red')
+      .map((o): [string, string] => [
+        `${p.id}:${o.id}`,
+        programmes.length > 1 ? `${o.label} · ${p.name}` : o.label,
+      ]),
+  );
+  return [['', 'Any outcome'], [EMERGENCY, 'Emergency'], ...own, [NOT_COVERED, 'Not covered']];
+}
+
+function hasOutcome(c: CaseSummary, wanted: string): boolean {
+  if (wanted === NOT_COVERED) return c.not_covered;
+  if (c.state !== 'complete' || c.not_covered) return false;
+  return wanted === EMERGENCY ? isEmergency(c) : wanted === `${c.programme}:${c.outcome?.id ?? ''}`;
 }
 
 export type Filters = { status: string; outcome: string; q: string; programme?: string };
@@ -68,13 +96,7 @@ export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now
       break;
   }
   if (f.programme && c.programme !== f.programme) return false;
-  if (f.outcome === 'not_covered' && !c.not_covered) return false;
-  if (
-    f.outcome &&
-    f.outcome !== 'not_covered' &&
-    (c.state !== 'complete' || c.colour !== f.outcome || c.not_covered)
-  )
-    return false;
+  if (f.outcome && !hasOutcome(c, f.outcome)) return false;
   const q = f.q.trim().toLowerCase();
   // Lists hold initials and a case number, never a name or MR number (the case page has those).
   return (
@@ -82,25 +104,40 @@ export function matches(c: CaseSummary, f: Filters, meId: string, now = Date.now
   );
 }
 
-/** The tag beside a case: stopped, in progress, or its outcome. */
-export function tagOf(c: CaseSummary): { tone: string; label: string } {
+/** What a finished case came to, in its chatbot's words. */
+export const outcomeName = (c: CaseSummary) =>
+  c.not_covered ? 'Not covered' : (c.outcome?.label ?? 'No outcome');
+
+const TAG = {
+  stop: 'bg-danger-bg text-destructive',
+  live: 'bg-secondary text-primary',
+  other: 'bg-muted text-muted-foreground',
+};
+
+/** The tag beside a case: stopped, in progress, or its outcome in its colour. */
+export function tagOf(c: CaseSummary): { look: string; label: string } {
   if (c.stopped_at)
-    return { tone: 'stop', label: `Stopped${c.since_stop ? ` · ${String(c.since_stop)} new` : ''}` };
-  if (c.state === 'abandoned') return { tone: 'other', label: 'Left unfinished' };
-  if (c.state !== 'complete') return { tone: 'live', label: 'In progress' };
-  return c.not_covered
-    ? { tone: 'other', label: 'Not covered' }
-    : { tone: c.colour ?? '', label: OUTCOME_NAME[c.colour ?? ''] ?? '' };
+    return { look: TAG.stop, label: `Stopped${c.since_stop ? ` · ${String(c.since_stop)} new` : ''}` };
+  if (c.state === 'abandoned') return { look: TAG.other, label: 'Left unfinished' };
+  if (c.state !== 'complete') return { look: TAG.live, label: 'In progress' };
+  return {
+    look: c.outcome && !c.not_covered ? LOOK[c.outcome.colour].tag : TAG.other,
+    label: outcomeName(c),
+  };
 }
+
+/** The dot beside a case: grey until it has an outcome. */
+export const dotOf = (c: CaseSummary) =>
+  c.state === 'complete' && c.outcome ? LOOK[c.outcome.colour].dot : 'bg-gray-300';
 
 const newestFirst = (a: CaseSummary, b: CaseSummary) =>
   new Date(b.last_at).getTime() - new Date(a.last_at).getTime();
 
-/** Newest first, or (urgent) emergencies first, then seen today, home care, the rest. */
+/** Newest first, or (urgent) by the colour of the outcome, most urgent first. */
 export function sortCases(rows: CaseSummary[], urgent: boolean): CaseSummary[] {
   return [...rows].sort((a, b) => {
     if (urgent) {
-      const d = (RANK[a.colour ?? ''] ?? 3) - (RANK[b.colour ?? ''] ?? 3);
+      const d = urgency(a.outcome?.colour) - urgency(b.outcome?.colour);
       if (d) return d;
     }
     return newestFirst(a, b);
@@ -139,27 +176,31 @@ export function greeting(hour: number): string {
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 }
 
-/** Outcomes of the conversations finished in the last 7 days. */
-export function weekTally(cases: CaseSummary[], now = Date.now()) {
-  const tally = { pink: 0, yellow: 0, green: 0, other: 0 };
-  for (const c of cases) {
-    if (c.state !== 'complete' || ago(c.last_at, now) >= 7 * 24 * HOUR) continue;
-    const k = c.not_covered || !c.colour ? 'other' : c.colour;
-    tally[k] += 1;
-  }
-  return tally;
+export type Tally = { name: string; total: number; counts: { label: string; dot: string; n: number }[] };
+
+/** What the conversations finished in the last 7 days came to, for each programme, in its own words. */
+export function weekTally(
+  cases: CaseSummary[],
+  programmes: readonly ProgrammeInfo[],
+  now = Date.now(),
+): Tally[] {
+  const week = cases.filter((c) => c.state === 'complete' && ago(c.last_at, now) < 7 * 24 * HOUR);
+  return programmes.map((p) => {
+    const mine = week.filter((c) => c.programme === p.id);
+    const came = (id: string) => mine.filter((c) => !c.not_covered && c.outcome?.id === id).length;
+    const none = mine.filter((c) => !c.not_covered && !c.outcome).length;
+    return {
+      name: p.name,
+      total: mine.length,
+      counts: [
+        ...p.outcomes.map((o) => ({ label: o.label, dot: LOOK[o.colour].dot, n: came(o.id) })),
+        { label: 'Not covered', dot: 'bg-gray-400', n: mine.filter((c) => c.not_covered).length },
+        ...(none ? [{ label: 'No outcome', dot: 'bg-gray-300', n: none }] : []),
+      ],
+    };
+  });
 }
 
 /** An emergency in this family in the last 7 days (shown when the latest is not one). */
 export const recentEmergency = (all: CaseSummary[], now = Date.now()) =>
-  all.some(
-    (x) =>
-      x.state === 'complete' && x.colour === 'pink' && ago(x.completed_at ?? x.last_at, now) < 7 * 24 * HOUR,
-  );
-
-/** An outcome’s card, in its colour. */
-export const CARD: Record<string, string> = {
-  pink: 'border-l-[#d92d20] bg-[#fef3f2]',
-  yellow: 'border-l-[#f79009] bg-[#fffaeb]',
-  green: 'border-l-[#12b76a] bg-[#ecfdf3]',
-};
+  all.some((x) => isEmergency(x) && ago(x.completed_at ?? x.last_at, now) < 7 * 24 * HOUR);

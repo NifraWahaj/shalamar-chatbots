@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import yaml
 
-from shalamar.plug import Description, Field, Registers, Source
+from shalamar.plug import Description, Field, Outcome, Registers, Source
 from shalamar_paediatrics.engine import RULES_PATH
 from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
 
@@ -20,6 +20,10 @@ _RULES = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
 _CONSENT = _RULES["consent"]
 
 
+# The booklet's colours, which its rules and records keep, and the outcomes the platform shows.
+OUTCOME_OF = {"pink": "emergency", "yellow": "seen_today", "green": "home_care"}
+SHOWN_IN = {"pink": "red", "yellow": "yellow", "green": "green"}
+
 DESCRIPTION = Description(
     programme=PROGRAMME,
     name="Child's illness",
@@ -33,7 +37,11 @@ DESCRIPTION = Description(
     consent_decline=_CONSENT["decline"],
     consent_thanks=_CONSENT["thanks"],
     consent_declined=_CONSENT["declined"],
-    # Its case list shows its own colours and words (bots/paediatrics/src/shalamar_paediatrics/admin.py), so none are needed here.
+    outcomes=(
+        Outcome("emergency", "Emergency", "red"),
+        Outcome("seen_today", "Seen today", "yellow"),
+        Outcome("home_care", "Home care", "green"),
+    ),
     stopped_line=str(_RULES["availability"]["stopped"]),
     resumed_line=str(_RULES["availability"]["resumed"]),
     staff_messages=tuple(dict(m) for m in _RULES.get("staff_messages", [])),

@@ -83,7 +83,7 @@ File: `bots/appointments/src/shalamar_appointments/description.py`
 
 from pathlib import Path
 
-from shalamar.plug import Description, Registers
+from shalamar.plug import Description, Outcome, Registers
 
 HOME = Path(__file__).resolve().parents[2]  # bots/appointments
 PROGRAMME = "appointments"
@@ -101,8 +101,12 @@ DESCRIPTION = Description(
     consent_decline="I don't agree",
     consent_thanks="Thank you.",
     consent_declined="No problem. You can write again at any time.",
-    # For the staff pages. Colours are always red, yellow and green; the words are yours.
-    outcome_labels={"red": "Emergency", "yellow": "Phone the family", "green": "Request noted"},
+    # For the staff pages: every result a case can come to, most urgent first.
+    outcomes=(
+        Outcome("emergency", "Emergency", "red"),
+        Outcome("phone_them", "Phone the family", "yellow"),
+        Outcome("noted", "Request noted", "green"),
+    ),
     attention_reasons={"asked_for_call": "The family asked for a phone call"},  # no digits
     # Without these two, staff cannot stop the chatbot for a family.
     stopped_line="The appointments chatbot is not available to you just now.",
@@ -117,6 +121,33 @@ DESCRIPTION = Description(
 The limits are WhatsApp's. A line that is too long, in English or in agreed Urdu, stops the chatbot loading.
 
 Other fields: `time_limit` (seconds for one message, 20 unless you change it), `steps_word`, and `answers_while_held` (section 6). `plug.Description` explains each.
+
+### Its results
+
+A chatbot has as many results as it needs. Each is an `Outcome` with an id, the words staff read and
+a colour. The case list, the filter, the home page and the case page all use them. A chatbot with
+four:
+
+```python
+DESCRIPTION = Description(
+    ...,
+    outcomes=(
+        Outcome("emergency", "Go to emergency", "red"),
+        Outcome("two_days", "Seen within two days", "orange"),
+        Outcome("this_week", "Seen this week", "yellow"),
+        Outcome("home", "Manage at home", "green"),
+    ),
+)
+```
+
+- Your code gives the **id**, never the words or the colour: as a case's `outcome`, a reason's and a rule's. `None` means no result yet.
+- The colours, most urgent first: **red, orange, yellow, green, blue**. List your results in that order. Two may share a colour.
+- **Red means an emergency, and only that.** The staff pages count red cases as emergencies and keep them under "Needs attention" for six hours.
+- An id you did not declare is refused: the list shows "Details withheld" and the case page does not open. Keep an old id declared while cases still have it.
+
+To add a colour, change two places, in the order of urgency, and nothing else: `Colour` in
+`src/shalamar/plug.py`, and its look in `LOOK` in `frontend/src/features/cases/colours.ts`. Then run
+`tools/export_openapi.py` and `npm run api:types`. A test fails if the two do not match.
 
 ### Who it registers
 
@@ -223,11 +254,11 @@ class Store:
         with self.db:
             self.db.execute("UPDATE appointments_request SET topic=?, step='day' WHERE ref=?", (topic, ref))
 
-    def finish(self, ref: str, urgency: str, day: str = "") -> None:
+    def finish(self, ref: str, outcome: str, day: str = "") -> None:
         with self.db:
             self.db.execute(
-                "UPDATE appointments_request SET urgency=?, day=?, step='done', finished_at=? WHERE ref=?",
-                (urgency, day, _now(), ref),
+                "UPDATE appointments_request SET outcome=?, day=?, step='done', finished_at=? WHERE ref=?",
+                (outcome, day, _now(), ref),
             )
 
     # The check-in: `checkin` is '' (none), 'due', 'asked', then 'yes', 'no', 'unanswered' or 'cancelled'.
@@ -334,7 +365,7 @@ def upgrade() -> None:
           step TEXT NOT NULL,
           topic TEXT NOT NULL DEFAULT '',
           day TEXT NOT NULL DEFAULT '',
-          urgency TEXT,
+          outcome TEXT,
           started_at TEXT NOT NULL,
           finished_at TEXT,
           checkin TEXT NOT NULL DEFAULT '',
@@ -456,7 +487,7 @@ class AppointmentsBot:
         said = _tidy(text or "")
         row = self._unfinished(patient)
         if _emergency(text):  # first, on every message
-            self.store.finish((row or self.store.start(patient))["ref"], "red")
+            self.store.finish((row or self.store.start(patient))["ref"], "emergency")
             return [Item("text", EMERGENCY)]
         if language := _wants_language(text or ""):
             self.store.platform.set_family_language(patient, language)
@@ -472,14 +503,14 @@ class AppointmentsBot:
             if topic is None:
                 return [self._question(row)]
             if topic == "call":
-                self.store.finish(row["ref"], "yellow")
+                self.store.finish(row["ref"], "phone_them")
                 return [Item("text", CALL)]
             self.store.topic(row["ref"], topic)
             return [Item("text", DAY)]
         if not said:
             return [self._question(row)]
         day = " ".join((text or "").split())[:200]
-        self.store.finish(row["ref"], "green", day)
+        self.store.finish(row["ref"], "noted", day)
         self.store.check_in_at(row["ref"], datetime.now(UTC) + CHECK_IN_AFTER)
         return [Item("text", NOTED.format(quote=day))]
 
@@ -519,12 +550,12 @@ class AppointmentsBot:
 
     def alerts(self, patient: str) -> list[dict]:
         row = self.store.latest(patient)
-        if row and row["urgency"] == "red":
+        if row and row["outcome"] == "emergency":
             return [{"ref": row["ref"], "level": "bad", "title": "Emergency: phone the family", "detail": ""}]
         if row is None:
             return []
         found = []
-        if row["urgency"] == "yellow":
+        if row["outcome"] == "phone_them":
             found.append(("warn", "A family asked for a phone call"))
         if row["checkin"] == "no":
             found.append(("warn", "A family is still waiting for a reply"))
@@ -647,10 +678,10 @@ class AppointmentsBot:
             "patient": "",  # the name, if you know it: the list shows only initials
             "phone": r["phone"],
             "state": "finished" if r["step"] == "done" else "open",
-            "urgency": r["urgency"],
+            "outcome": r["outcome"],
             "started_at": r["started_at"],
             "completed_at": r["finished_at"],
-            "attention": "asked_for_call" if r["urgency"] == "yellow" else None,
+            "attention": "asked_for_call" if r["outcome"] == "phone_them" else None,
         }
 
 
@@ -682,14 +713,14 @@ DESCRIPTION = Description(
         "days": Question(
             "How many days have you had it?",
             records="how long it has lasted",
-            rules=(Rule("Needs a visit today", outcome="yellow", source="protocol", page=4),),
+            rules=(Rule("Needs a visit today", outcome="see_today", source="protocol", page=4),),
         )
     },
 )
 ```
 
 - **A question:** name it on the item that asks it, `Item("text", "How many days...", question="days")`. Staff get a "?" beside it. The family sees nothing.
-- **A result:** `case(ref)` gives `reasons`, a list of `{"title", "text", "urgency", "source", "page"}`. Add `"where"` to say the place in words ("Table 3, page 12").
+- **A result:** `case(ref)` gives `reasons`, a list of `{"title", "text", "outcome", "source", "page"}`. Add `"where"` to say the place in words ("Table 3, page 12").
 - **The rules version:** `case(ref)` gives `rules_version`, the version the case was **answered** with. Keep it with the case; never work it out again later.
 - A source's file is a PDF in your folder, or `None` if you may not share it. Only signed-in staff of your programme can open it.
 
@@ -1134,10 +1165,10 @@ def test_the_case_list_and_page(family, tmp_path):
     family.tap("call")
     staff = _staff(family, tmp_path)
     (row,) = staff.get("/api/v2/cases").json()
-    assert (row["id"], row["colour"], row["outcome_label"]) == ("A-0001", "yellow", "Phone the family")
+    assert (row["id"], row["outcome"]["label"], row["outcome"]["colour"]) == ("A-0001", "Phone the family", "yellow")
     assert row["attention"] == "The family asked for a phone call"
     page = staff.get("/api/v2/cases/A-0001").json()
-    assert [m["who"] for m in page["conversation"]] == ["family", "chatbot", "family", "chatbot"]
+    assert [m["direction"] for m in page["conversation"]] == ["in", "out", "in", "out"]
     assert staff.get("/api/v2/alerts").json()["alerts"][0]["case"] == "A-0001"
 
 

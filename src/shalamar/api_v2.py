@@ -50,6 +50,7 @@ from shalamar import (
     programmes,
     registering,
     roles,
+    sources,
     staff_actions,
 )
 from shalamar import api_models as m
@@ -205,7 +206,15 @@ def me(user: SignedIn):
 @router.get("/programmes", response_model=list[m.ProgrammeInfo], tags=["auth"], responses=SIGNED_IN)
 def programme_list(user: SignedIn):
     """The programmes on the shared number, in their order, as each chatbot describes itself."""
-    return [{"id": d.programme, "name": d.name, "case_prefix": d.case_prefix} for d in programmes.described()]
+    return [
+        {
+            "id": d.programme,
+            "name": d.name,
+            "case_prefix": d.case_prefix,
+            "outcomes": [sources.outcome(d, o.id) for o in d.outcomes],
+        }
+        for d in programmes.described()
+    ]
 
 
 # ---- system status and the chatbot paused for everyone ----------------------------------------

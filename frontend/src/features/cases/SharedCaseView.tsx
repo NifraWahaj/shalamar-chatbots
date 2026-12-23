@@ -6,17 +6,12 @@ import { cn } from '@/lib/utils';
 import { type CaseSummary, type SharedCase } from './api';
 import { AssignmentBar } from './AssignmentBar';
 import { Message } from './ChatMessage';
+import { LOOK } from './colours';
 import { DoctorBox } from './DoctorBox';
 import { QuestionHelpButton } from './QuestionHelp';
 import { Reason } from './Reason';
 import { StopControls } from './StopControls';
 import { WithdrawControl } from './WithdrawControl';
-
-const PILL: Record<string, string> = {
-  pink: 'bg-[#c62828] text-white',
-  yellow: 'bg-[#dc8a06] text-white',
-  green: 'bg-[#2e7d32] text-white',
-};
 
 /**
  * Another programme's case, as its chatbot gives it (src/shalamar/cases.py): who and what it came
@@ -32,10 +27,10 @@ export function SharedCaseView({ c, detail }: { c: CaseSummary; detail: SharedCa
           <span
             className={cn(
               'rounded-full px-3 py-1 text-[13px] font-semibold',
-              detail.colour ? PILL[detail.colour] : 'bg-muted text-muted-foreground',
+              detail.outcome ? LOOK[detail.outcome.colour].pill : 'bg-muted text-muted-foreground',
             )}
           >
-            {detail.outcome_label ?? (detail.state === 'open' ? 'In progress' : 'No outcome')}
+            {detail.outcome?.label ?? (detail.state === 'open' ? 'In progress' : 'No outcome')}
           </span>
           <span className="min-w-0 flex-1 text-[13px]">
             <b className="text-sm">{detail.patient.name}</b>

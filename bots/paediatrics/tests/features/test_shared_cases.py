@@ -27,7 +27,7 @@ PW = "a-long-test-password"
 BOSS = {"id": "x", "username": "boss", "name": "Boss"}
 DESCRIBED = replace(
     SAMPLE_DESCRIPTION,
-    outcome_labels={"red": "Go to emergency", "green": "Fine at home"},
+    outcomes=(plug.Outcome("emergency", "Go to emergency", "red"), plug.Outcome("home", "Fine at home", "green")),
     stopped_line="The sample chatbot is not available to you just now.",
     resumed_line="The sample chatbot is available to you again.",
     staff_messages=({"id": "call", "label": "We will call", "text": "Shalamar staff will call you."},),
@@ -50,7 +50,7 @@ class WithCases(FakeBot):
             "started_at": "2026-12-22T09:00:00+00:00",
             "last_at": "2026-12-22T09:05:00+00:00",
             "state": "finished",
-            "urgency": "red",
+            "outcome": "emergency",
         }
 
     rows_extra: ClassVar[dict] = {}
@@ -116,9 +116,9 @@ def test_the_list_shows_only_what_the_platform_makes(check, portal):
     check("its case, by its own prefix", [r["id"] for r in rows], ["S-0001"])
     row = rows[0]
     check(
-        "initials, last four digits, colour and its declared outcome label",
-        (row["patient"], row["who"], row["colour"], row["outcome_label"]),
-        ("Z.T.", "•••" + PHONE[-4:], "pink", "Go to emergency"),
+        "initials, last four digits and the outcome its chatbot declared",
+        (row["patient"], row["who"], row["outcome"]),
+        ("Z.T.", "•••" + PHONE[-4:], {"id": "emergency", "label": "Go to emergency", "colour": "red"}),
     )
     shown = " ".join(str(v) for v in row.values())
     check("no words of the chatbot's in the list", ("chest pain" in shown, "Zara" in shown), (False, False))

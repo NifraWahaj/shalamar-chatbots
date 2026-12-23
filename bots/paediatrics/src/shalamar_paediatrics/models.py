@@ -164,7 +164,7 @@ class Reason(Model):
     text: str
     page: str
     clinical: str
-    colour: str
+    colour: Literal["pink", "yellow", "green"]
     certain: bool | None = None
 
 

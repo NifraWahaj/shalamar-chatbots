@@ -1296,9 +1296,11 @@
             "anyOf": [
               {
                 "enum": [
-                  "pink",
+                  "red",
+                  "orange",
                   "yellow",
-                  "green"
+                  "green",
+                  "blue"
                 ],
                 "type": "string"
               },
@@ -1405,23 +1407,6 @@
             "title": "Case Number",
             "type": "string"
           },
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What the family was told. Never changed afterwards.",
-            "title": "Colour"
-          },
           "completed_at": {
             "anyOf": [
               {
@@ -1436,19 +1421,13 @@
           "differs_today": {
             "anyOf": [
               {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "What the chatbot's rules today would give the same answers, only where it differs from `colour`.",
-            "title": "Differs Today"
+            "description": "What the chatbot's rules today would give the same answers, only where it differs from `outcome`."
           },
           "doctor": {
             "anyOf": [
@@ -1478,17 +1457,16 @@
             "title": "Not Covered",
             "type": "boolean"
           },
-          "outcome_label": {
+          "outcome": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
-            "title": "Outcome Label"
+            "description": "What the family was told. Never changed afterwards."
           },
           "patient": {
             "description": "Initials only.",
@@ -1589,8 +1567,7 @@
           "progress",
           "attention",
           "state",
-          "colour",
-          "outcome_label",
+          "outcome",
           "differs_today",
           "not_covered",
           "started_at",
@@ -1634,9 +1611,11 @@
             "anyOf": [
               {
                 "enum": [
-                  "pink",
+                  "red",
+                  "orange",
                   "yellow",
-                  "green"
+                  "green",
+                  "blue"
                 ],
                 "type": "string"
               },
@@ -2956,22 +2935,6 @@
       },
       "HelpRule": {
         "properties": {
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Colour"
-          },
           "link": {
             "anyOf": [
               {
@@ -2989,9 +2952,14 @@
             "type": "string"
           },
           "outcome": {
-            "description": "Its colour in the words its chatbot declared.",
-            "title": "Outcome",
-            "type": "string"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "page": {
             "anyOf": [
@@ -3012,7 +2980,6 @@
         },
         "required": [
           "name",
-          "colour",
           "outcome",
           "source",
           "page",
@@ -3714,6 +3681,38 @@
         "title": "Ok",
         "type": "object"
       },
+      "Outcome": {
+        "description": "A result, as its chatbot declares it (src/shalamar/plug.py).",
+        "properties": {
+          "colour": {
+            "description": "Red is an emergency, and only that.",
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "colour"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      },
       "OverviewPerson": {
         "properties": {
           "job_title": {
@@ -4162,12 +4161,21 @@
             "description": "What staff read.",
             "title": "Name",
             "type": "string"
+          },
+          "outcomes": {
+            "description": "Every result its cases can come to, most urgent first.",
+            "items": {
+              "$ref": "#/components/schemas/Outcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
           }
         },
         "required": [
           "id",
           "name",
-          "case_prefix"
+          "case_prefix",
+          "outcomes"
         ],
         "title": "ProgrammeInfo",
         "type": "object"
@@ -4232,6 +4240,11 @@
             "type": "string"
           },
           "colour": {
+            "enum": [
+              "pink",
+              "yellow",
+              "green"
+            ],
             "title": "Colour",
             "type": "string"
           },
@@ -4944,22 +4957,6 @@
             "title": "Case Number",
             "type": "string"
           },
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Colour"
-          },
           "conversation": {
             "items": {
               "$ref": "#/components/schemas/ChatMessage"
@@ -4976,16 +4973,15 @@
             "title": "Last At",
             "type": "string"
           },
-          "outcome_label": {
+          "outcome": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Outcome Label"
+            ]
           },
           "patient": {
             "$ref": "#/components/schemas/CasePatient"
@@ -5057,8 +5053,7 @@
           "programme_name",
           "case_number",
           "state",
-          "colour",
-          "outcome_label",
+          "outcome",
           "patient",
           "started_at",
           "last_at",

@@ -15,6 +15,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from shalamar import programmes as _programmes
+from shalamar.plug import Colour
 
 
 def _known_programme(name: str) -> str:
@@ -294,6 +295,7 @@ class ProgrammeInfo(Model):
     id: str
     name: str = Field(description="What staff read.")
     case_prefix: str = Field(description="Its case numbers: P-0001.")
+    outcomes: list[Outcome] = Field(description="Every result its cases can come to, most urgent first.")
 
 
 # ---- the patient registry -------------------------------------------------------------------
@@ -542,7 +544,13 @@ class AuditSeal(Model):
 
 # ---- triage cases ---------------------------------------------------------------------------
 
-Colour = Literal["pink", "yellow", "green"]
+
+class Outcome(Model):
+    """A result, as its chatbot declares it (src/shalamar/plug.py)."""
+
+    id: str
+    label: str
+    colour: Colour = Field(description="Red is an emergency, and only that.")
 
 
 class CaseAssignee(Model):
@@ -577,14 +585,10 @@ class CaseSummary(Model):
     progress: str | None = Field(description='How many steps, in the words its chatbot declared ("8 answers").')
     attention: str | None = Field(description="Why a person should look now: one of the reasons its chatbot declared.")
     state: str = Field(description="active, complete or abandoned (left unfinished).")
-    colour: Colour | None = Field(description="What the family was told. Never changed afterwards.")
-    outcome_label: str | None = Field(
+    outcome: Outcome | None = Field(description="What the family was told. Never changed afterwards.")
+    differs_today: Outcome | None = Field(
         default=None,
-        description="The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
-    )
-    differs_today: Colour | None = Field(
-        default=None,
-        description="What the chatbot's rules today would give the same answers, only where it differs from `colour`.",
+        description="What the chatbot's rules today would give the same answers, only where it differs from `outcome`.",
     )
     not_covered: bool = Field(description="The chatbot could give no outcome for what the family has.")
     started_at: str
@@ -656,8 +660,7 @@ class ChatMessage(Model):
 
 class HelpRule(Model):
     name: str
-    colour: Colour | None
-    outcome: str = Field(description="Its colour in the words its chatbot declared.")
+    outcome: Outcome | None
     source: str = Field(description="Where it is written, in words.")
     page: int | None
     link: str | None = Field(description="The document, opened at that page.")
@@ -704,8 +707,7 @@ class SharedCase(Model):
     programme_name: str
     case_number: str
     state: Literal["open", "finished", "stopped"]
-    colour: Colour | None
-    outcome_label: str | None
+    outcome: Outcome | None
     patient: CasePatient
     started_at: str
     last_at: str

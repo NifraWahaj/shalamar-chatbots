@@ -4,7 +4,7 @@ import type { Schemas } from '@/api/client';
 import { VisualAid } from '@/components/chat/VisualAid';
 import { cn } from '@/lib/utils';
 
-import { CARD } from './logic';
+import { LOOK } from './colours';
 
 type ChatMessage = Schemas['ChatMessage'];
 
@@ -52,7 +52,7 @@ export function Message({ m, help }: { m: ChatMessage; help?: ReactNode }) {
         <div
           className={cn(
             'max-w-[78%] rounded-lg border-l-4 px-3 py-2 text-[13.5px] shadow-sm',
-            CARD[d?.colour ?? ''] ?? 'bg-white',
+            d?.colour ? LOOK[d.colour].card : 'bg-white',
           )}
         >
           <b>{header}</b>

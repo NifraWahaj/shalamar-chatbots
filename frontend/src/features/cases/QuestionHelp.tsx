@@ -4,9 +4,9 @@ import type { Schemas } from '@/api/client';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
-type QuestionHelp = Schemas['QuestionHelp'];
+import { LOOK } from './colours';
 
-const DOT: Record<string, string> = { pink: 'bg-[#d92d20]', yellow: 'bg-[#f79009]', green: 'bg-[#12b76a]' };
+type QuestionHelp = Schemas['QuestionHelp'];
 
 /** Where a question comes from: what it records, the rules that use it, and the pages they are on. */
 export function HelpContent({ help, compact = false }: { help: QuestionHelp; compact?: boolean }) {
@@ -27,11 +27,14 @@ export function HelpContent({ help, compact = false }: { help: QuestionHelp; com
           <li key={r.name} className="grid grid-cols-[10px_1fr_auto] items-start gap-2">
             <span
               aria-hidden="true"
-              className={cn('mt-1 size-2 rounded-full', r.colour ? DOT[r.colour] : 'border border-gray-400')}
+              className={cn(
+                'mt-1 size-2 rounded-full',
+                r.outcome ? LOOK[r.outcome.colour].dot : 'border border-gray-400',
+              )}
             />
             <div>
               <b>{r.name}</b>
-              {r.outcome && <span className="text-muted-foreground ml-1">{r.outcome}</span>}
+              {r.outcome && <span className="text-muted-foreground ml-1">{r.outcome.label}</span>}
               <div className="text-muted-foreground">{r.source}</div>
             </div>
             {r.link && (

@@ -13,7 +13,7 @@ import { AssignmentBar } from '@/features/cases/AssignmentBar';
 import { ConversationPane } from './ConversationPane';
 import { MedicineBar } from './MedicineBar';
 import { MoveCase } from './MoveCase';
-import { OUTCOME_NAME, plural } from '@/features/cases/logic';
+import { outcomeName, plural } from '@/features/cases/logic';
 import { PathPane } from './PathPane';
 import { StopControls } from '@/features/cases/StopControls';
 import { WithdrawControl } from '@/features/cases/WithdrawControl';
@@ -96,9 +96,7 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
                       ? 'left unfinished'
                       : x.state !== 'complete'
                         ? 'in progress'
-                        : x.not_covered
-                          ? 'not covered'
-                          : (OUTCOME_NAME[x.colour ?? ''] ?? '')
+                        : outcomeName(x)
                     ).toLowerCase()}
                   </SelectItem>
                 ))}

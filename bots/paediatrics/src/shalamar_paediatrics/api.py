@@ -34,7 +34,7 @@ from shalamar.api_v2 import (
 from shalamar.plug import Question, Rule
 from shalamar_paediatrics import admin, integration_api, medicine, movecase, registration, study, study_export
 from shalamar_paediatrics import models as pm
-from shalamar_paediatrics.description import BOOKLET, DESCRIPTION, PROGRAMME
+from shalamar_paediatrics.description import BOOKLET, DESCRIPTION, OUTCOME_OF, PROGRAMME
 from shalamar_paediatrics.engine import Engine as RulesEngine
 from shalamar_paediatrics.store import PaediatricStore
 
@@ -194,7 +194,6 @@ def flowchart(user: CaseReader, engine: Engine):
 @router.get("/guideline-help", response_model=dict[str, QuestionHelp], tags=["cases"], responses=SIGNED_IN)
 def guideline_help(user: CaseReader, engine: Engine):
     """For each question, where it comes from in the IMNCI booklet (the "?" beside it)."""
-    outcome = {"pink": "red", "yellow": "yellow", "green": "green"}
     return {
         sign: sources.about(
             DESCRIPTION,
@@ -205,7 +204,7 @@ def guideline_help(user: CaseReader, engine: Engine):
                 rules=tuple(
                     Rule(
                         r["name"],
-                        outcome=outcome.get(r["colour"] or "", ""),
+                        outcome=OUTCOME_OF.get(r["colour"], ""),
                         source=BOOKLET.id,
                         page=r["page"],
                         where=r["source"],
@@ -213,7 +212,6 @@ def guideline_help(user: CaseReader, engine: Engine):
                     for r in h["rules"]
                 ),
             ),
-            labels={"red": "Emergency", "yellow": "Seen today", "green": "Home care"},
         )
         for sign, h in admin.guideline_help(engine).items()
     }

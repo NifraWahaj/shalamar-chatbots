@@ -1,6 +1,6 @@
 /**
  * One colour per role, wherever a role is shown (the account menu, Roles and permissions), kept
- * apart from the outcome colours (pink, yellow, green). A role without one here is grey.
+ * apart from the outcome colours (src/features/cases/colours.ts). A role without one here is grey.
  */
 export const ROLE_COLOUR: Record<string, { accent: string; chip: string; dot: string }> = {
   doctor: { accent: 'border-t-[#1e5aa8]', chip: 'bg-[#e8f0fb] text-[#1e5aa8]', dot: 'bg-[#1e5aa8]' },
