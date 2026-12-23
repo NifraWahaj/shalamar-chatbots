@@ -400,7 +400,8 @@ class Calls:
     class Failed(Exception):
         pass
 
-    def __init__(self, loaded: Iterable[Loaded], threads: int = 2) -> None:
+    def __init__(self, loaded: Iterable[Loaded], threads: int = 2, left_out: Iterable[LeftOut] = ()) -> None:
+        self.left_out = list(left_out)
         self.bots = {one.description.programme: one for one in loaded}
         self._pools = {p: ThreadPoolExecutor(max_workers=threads, thread_name_prefix=f"hooks-{p}") for p in self.bots}
 
@@ -423,3 +424,16 @@ class Calls:
             waiting.cancel()
             log.error("a chatbot hook failed", extra={"bot": programme, "hook": hook, "problem": repr(exc)})
             raise Calls.Failed(f"{one.description.name}: {hook} failed") from exc
+
+    def forget(self, phones: list[str]) -> list[str]:
+        """Tell each chatbot that keeps records of its own to remove these numbers' (its `forget`
+        hook). The names of those whose records may still be there: the hook failed, or the chatbot
+        could not be loaded."""
+        left = [one.description.name if one.description else one.module for one in self.left_out]
+        for programme, one in self.bots.items():
+            if self.has(programme, "forget"):
+                try:
+                    self(programme, "forget", phones)
+                except Calls.Failed:
+                    left.append(one.description.name)
+        return left

@@ -122,9 +122,10 @@ def create_app(
     app = FastAPI(title="Shalamar Triage - staff pages", docs_url=None, redoc_url=None, openapi_url=None)
     health.install(app, "staff")
     error_pages.install(app, "staff")
+    left_out: list[plug.LeftOut] = []
     if chatbots is None:
-        chatbots, _ = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
-    api_v2.install(app, store, plug.Calls(chatbots), cookie_secure)
+        chatbots, left_out = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
+    api_v2.install(app, store, plug.Calls(chatbots, left_out=left_out), cookie_secure)
     app.state.frontend_dist = frontend_dist
     app.include_router(router)  # after the API: its last route answers every other address
     return app
