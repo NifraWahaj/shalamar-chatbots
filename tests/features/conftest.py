@@ -19,3 +19,11 @@ def check(subtests):
         return got == want
 
     return check
+
+
+@pytest.fixture
+def phone(tmp_path, monkeypatch):
+    """A family's WhatsApp on the shared number, with the two stand-in chatbots (platform_phone.py)."""
+    from platform_phone import Phone
+
+    return Phone(tmp_path, monkeypatch)
