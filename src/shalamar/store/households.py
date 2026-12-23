@@ -44,8 +44,9 @@ class Households(Connection):
         `hook(households, numbers)` deletes them without committing, and says what went:
         `{"counts": {"children": 2, ...}, "counted": [(2, "child", "children"), ...],
         "subjects": [...], "codes": [(programme, subject), ...], "cases": [...]}`: its own counts,
-        those counts as the Audit Log words them, and the subjects, codes and cases whose rows the
-        platform holds."""
+        those counts as the Audit Log words them, and the subjects, codes and cases (the chatbot's own
+        ids) whose rows the platform holds. `"programme"` too for a chatbot that gives no codes: a
+        case's id is its chatbot's own, so two chatbots may use the same one."""
         self._forget_hooks.append(hook)
 
     def on_renumber(self, hook: Callable[[str, str], None]) -> None:
@@ -65,6 +66,8 @@ class Households(Connection):
             raise
 
     def _forget_phone(self, phone: str) -> dict:
+        from shalamar import programmes  # it reads the chatbots, which read the store
+
         db = self.db
         phone = normalise_phone(phone)
         linked = db.execute("SELECT household_id FROM household_phone WHERE phone=?", (phone,)).fetchone()
@@ -91,7 +94,15 @@ class Households(Connection):
             counted += [tuple(c) for c in got.get("counted", [])]
             subjects += got.get("subjects", [])
             codes += got.get("codes", [])
-            cases += got.get("cases", [])
+            refs = [str(c) for c in got.get("cases", [])]
+            cases += refs
+            # Who took a case is kept by its case number for most chatbots (assign._key).
+            whose = {got["programme"]} if got.get("programme") else {p for p, _ in got.get("codes", [])}
+            cases += [
+                programmes.case_number(r["programme"], r["number"])
+                for r in db.execute("SELECT programme, ref, number FROM case_number")
+                if r["programme"] in whose and r["ref"] in refs
+            ]
         k = ",".join("?" * len(subjects)) or "''"
         a = ",".join("?" * len(cases)) or "''"
         for programme, subject in codes:
