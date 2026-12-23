@@ -1926,7 +1926,7 @@ export interface components {
          */
         CaseReason: {
             /** Colour */
-            colour: ("pink" | "yellow" | "green") | null;
+            colour: ("red" | "orange" | "yellow" | "green" | "blue") | null;
             /** Link */
             link: string | null;
             /** Page */
@@ -1963,18 +1963,10 @@ export interface components {
              * @description The programme's prefix and number: P-0001.
              */
             case_number: string;
-            /**
-             * Colour
-             * @description What the family was told. Never changed afterwards.
-             */
-            colour: ("pink" | "yellow" | "green") | null;
             /** Completed At */
             completed_at: string | null;
-            /**
-             * Differs Today
-             * @description What the chatbot's rules today would give the same answers, only where it differs from `colour`.
-             */
-            differs_today: ("pink" | "yellow" | "green") | null;
+            /** @description What the chatbot's rules today would give the same answers, only where it differs from `outcome`. */
+            differs_today: components["schemas"]["Outcome"] | null;
             doctor: components["schemas"]["DoctorChat"] | null;
             /**
              * Family
@@ -1990,11 +1982,8 @@ export interface components {
              * @description The chatbot could give no outcome for what the family has.
              */
             not_covered: boolean;
-            /**
-             * Outcome Label
-             * @description The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.
-             */
-            outcome_label: string | null;
+            /** @description What the family was told. Never changed afterwards. */
+            outcome: components["schemas"]["Outcome"] | null;
             /**
              * Patient
              * @description Initials only.
@@ -2057,7 +2046,7 @@ export interface components {
             /** By */
             by: string | null;
             /** Colour */
-            colour: ("pink" | "yellow" | "green") | null;
+            colour: ("red" | "orange" | "yellow" | "green" | "blue") | null;
             /** Header */
             header: string | null;
             /**
@@ -2601,8 +2590,6 @@ export interface components {
         };
         /** HelpRule */
         HelpRule: {
-            /** Colour */
-            colour: ("pink" | "yellow" | "green") | null;
             /**
              * Link
              * @description The document, opened at that page.
@@ -2610,11 +2597,7 @@ export interface components {
             link: string | null;
             /** Name */
             name: string;
-            /**
-             * Outcome
-             * @description Its colour in the words its chatbot declared.
-             */
-            outcome: string;
+            outcome: components["schemas"]["Outcome"] | null;
             /** Page */
             page: number | null;
             /**
@@ -2924,6 +2907,22 @@ export interface components {
              */
             ok: true;
         };
+        /**
+         * Outcome
+         * @description A result, as its chatbot declares it (src/shalamar/plug.py).
+         */
+        Outcome: {
+            /**
+             * Colour
+             * @description Red is an emergency, and only that.
+             * @enum {string}
+             */
+            colour: "red" | "orange" | "yellow" | "green" | "blue";
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** OverviewPerson */
         OverviewPerson: {
             /** Job Title */
@@ -3108,6 +3107,11 @@ export interface components {
              * @description What staff read.
              */
             name: string;
+            /**
+             * Outcomes
+             * @description Every result its cases can come to, most urgent first.
+             */
+            outcomes: components["schemas"]["Outcome"][];
         };
         /**
          * QuestionHelp
@@ -3138,8 +3142,11 @@ export interface components {
             certain: boolean | null;
             /** Clinical */
             clinical: string;
-            /** Colour */
-            colour: string;
+            /**
+             * Colour
+             * @enum {string}
+             */
+            colour: "pink" | "yellow" | "green";
             /** Page */
             page: string;
             /** Text */
@@ -3450,8 +3457,6 @@ export interface components {
             can_stop: boolean;
             /** Case Number */
             case_number: string;
-            /** Colour */
-            colour: ("pink" | "yellow" | "green") | null;
             /** Conversation */
             conversation: components["schemas"]["ChatMessage"][];
             /**
@@ -3461,8 +3466,7 @@ export interface components {
             id: string;
             /** Last At */
             last_at: string;
-            /** Outcome Label */
-            outcome_label: string | null;
+            outcome: components["schemas"]["Outcome"] | null;
             patient: components["schemas"]["CasePatient"];
             /** Programme */
             programme: string;

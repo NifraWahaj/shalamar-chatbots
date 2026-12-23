@@ -8,6 +8,7 @@ import { plural } from '@/features/cases/logic';
 import { Reason } from '@/features/cases/Reason';
 
 import type { CaseDetail, CaseSummary } from './api';
+import { SHOWN_IN } from './colours';
 import { HelpButton } from './GuidelineHelp';
 
 /** A doctor messaging the family directly (free text; the chatbot keeps running). */
@@ -54,7 +55,7 @@ function Summary({ path, onPath }: { path: CaseDetail; onPath: () => void }) {
       <Heading>Why</Heading>
       {path.finished && s.reasons.length > 0 ? (
         s.reasons.map((r) => (
-          <Reason key={r.title} title={r.title} text={r.text} colour={r.colour}>
+          <Reason key={r.title} title={r.title} text={r.text} colour={SHOWN_IN[r.colour]}>
             {r.page} · {r.clinical}
           </Reason>
         ))

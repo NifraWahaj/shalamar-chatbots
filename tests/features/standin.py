@@ -13,7 +13,7 @@ import threading
 from dataclasses import replace
 
 from shalamar.items import Item
-from shalamar.plug import Description, Part, Refused
+from shalamar.plug import Description, Outcome, Part, Refused
 
 
 def describe(programme: str, prefix: str, name: str) -> Description:
@@ -31,7 +31,7 @@ def describe(programme: str, prefix: str, name: str) -> Description:
         consent_thanks=f"Thank you. This is {name}.",
         consent_declined="No problem.",
         time_limit=2,
-        outcome_labels={"red": "Go to emergency", "green": "Care at home"},
+        outcomes=(Outcome("emergency", "Go to emergency", "red"), Outcome("home", "Care at home", "green")),
         stopped_line=f"{name} is not available to you just now.",
         resumed_line=f"{name} is available again.",
         staff_messages=({"id": "call", "label": "We will call", "text": "Shalamar staff will call you."},),
@@ -86,7 +86,7 @@ class StandIn:
             "started_at": "2026-12-22T09:00:00+00:00",
             "last_at": "2026-12-22T09:05:00+00:00",
             "state": "finished" if patient in self.done else "open",
-            "urgency": "red" if red else None,
+            "outcome": "emergency" if red else None,
         }
 
     def cases(self):

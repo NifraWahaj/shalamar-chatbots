@@ -27,14 +27,18 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast, get_args
 
 from shalamar import items, permissions, urdu
 
 log = logging.getLogger("shalamar.plug")
 
 PATIENT_ARG = "923000000000"  # only to try each method's arguments
-OUTCOME_COLOURS = ("red", "yellow", "green")
+# What an outcome can be shown in, most urgent first. Red is an emergency, and only that: the staff
+# pages count it, keep it under "Needs attention" and list it first. The only list of them here; how
+# each looks is in frontend/src/features/cases/colours.ts (docs/adding-a-chatbot.md says how to add one).
+Colour = Literal["red", "orange", "yellow", "green", "blue"]
+OUTCOME_COLOURS: tuple[str, ...] = get_args(Colour)
 _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 _PREFIX = re.compile(r"^[A-Z]{1,3}$")
 _SOURCE_ID = re.compile(r"^[a-z][a-z0-9_-]{0,39}$")
@@ -91,6 +95,15 @@ class Part:
 
 
 @dataclass(frozen=True)
+class Outcome:
+    """One result a chatbot's cases can come to."""
+
+    id: str  # lower-case letters, digits and _ ("see_today"): what its hooks give for a case
+    label: str  # as staff read it ("Seen today"), at most 40 characters
+    colour: str  # one of OUTCOME_COLOURS; two may share one
+
+
+@dataclass(frozen=True)
 class Source:
     """A document a chatbot's rules come from: a guideline, a hospital's own protocol. Staff open its
     file, if it has one, at the page a rule names (src/shalamar/sources.py)."""
@@ -105,7 +118,7 @@ class Rule:
     """One rule that uses a question's answer, and where it is written."""
 
     name: str
-    outcome: str = ""  # one of OUTCOME_COLOURS, or "" for a rule that decides none
+    outcome: str = ""  # the id of one of its outcomes, or "" for a rule that decides none
     source: str = ""  # the id of one of its sources
     page: int | None = None  # the page of the source's file
     where: str = ""  # the place in words ("Table 3, page 12"); "": the source's name
@@ -144,11 +157,11 @@ class Description:
     consent_thanks: str
     consent_declined: str
     time_limit: float = 20.0  # seconds it may take over one message
-    # For its cases on the staff pages (src/shalamar/cases.py), all optional: what each outcome
-    # colour ("red", "yellow", "green") is called in its case list; what a family is told when
-    # staff stop the chatbot for them, and when it answers them again; and the agreed messages
-    # staff may send ({"id", "label", "text"}). Without the lines, staff cannot stop it for a family.
-    outcome_labels: Mapping[str, str] = dataclass_field(default_factory=dict)
+    # For its cases on the staff pages (src/shalamar/cases.py), all optional: every result a case can
+    # come to, as many as it has, most urgent first; what a family is told when staff stop the chatbot
+    # for them, and when it answers them again; and the agreed messages staff may send
+    # ({"id", "label", "text"}). Without the lines, staff cannot stop it for a family.
+    outcomes: tuple[Outcome, ...] = ()
     stopped_line: str = ""
     resumed_line: str = ""
     staff_messages: tuple[Mapping[str, str], ...] = ()
@@ -256,11 +269,6 @@ def description_problem(d: object) -> str | None:
         for size in (len(words), len(urdu.right_to_left(urdu.say(words, "ur")))):
             if size > most:
                 return f"{field} {words[:40]!r}… is longer than WhatsApp's {most} characters ({size})"
-    for colour, label in dict(d.outcome_labels).items():
-        if colour not in OUTCOME_COLOURS:
-            return f"outcome_labels: {colour!r} is not one of {', '.join(OUTCOME_COLOURS)}"
-        if not str(label).strip() or len(str(label)) > 40:
-            return f"outcome_labels: the label for {colour} must be 1 to 40 characters"
     for m in d.staff_messages:
         if not all(str(m.get(k) or "").strip() for k in ("id", "label", "text")):
             return "staff_messages: each needs an id, a label and a text"
@@ -280,7 +288,27 @@ def description_problem(d: object) -> str | None:
             return f"attention_reasons: {key!r} must be lower-case letters, digits and _"
         if not 1 <= len(str(words)) <= REASON_MAX or not _PLAIN.match(str(words)):
             return f"attention_reasons: {key!r} must be 1 to {REASON_MAX} characters of plain words, no digits"
-    return parts_problem(d.parts) or sources_problem(d) or registers_problem(d.registers)
+    return (
+        outcomes_problem(d.outcomes) or parts_problem(d.parts) or sources_problem(d) or registers_problem(d.registers)
+    )
+
+
+def outcomes_problem(outcomes: Iterable[Outcome]) -> str | None:
+    """Why the results a chatbot declares cannot be used, or None."""
+    seen: list[Outcome] = []
+    for o in outcomes:
+        if not isinstance(o, Outcome) or not _REASON_ID.match(o.id):
+            return f"outcomes: {getattr(o, 'id', o)!r} must be a plug.Outcome, its id lower-case letters, digits and _"
+        if any(s.id == o.id or s.label == o.label for s in seen):
+            return f"outcomes: {o.id!r} is there twice, or its label is"
+        if not 1 <= len(o.label.strip()) <= 40:
+            return f"outcomes: the label of {o.id!r} must be 1 to 40 characters"
+        if o.colour not in OUTCOME_COLOURS:
+            return f"outcomes: the colour of {o.id!r} is not one of {', '.join(OUTCOME_COLOURS)}"
+        if seen and OUTCOME_COLOURS.index(o.colour) < OUTCOME_COLOURS.index(seen[-1].colour):
+            return f"outcomes: {o.id!r} is {o.colour}, after a {seen[-1].colour} one: the most urgent goes first"
+        seen.append(o)
+    return None
 
 
 def sources_problem(d: Description) -> str | None:
@@ -302,8 +330,8 @@ def sources_problem(d: Description) -> str | None:
         for r in q.rules:
             if not isinstance(r, Rule) or not r.name.strip():
                 return f"questions: each rule of {key!r} must be a plug.Rule with a name"
-            if r.outcome not in ("", *OUTCOME_COLOURS):
-                return f"questions: {r.outcome!r}, in {key!r}, is not one of {', '.join(OUTCOME_COLOURS)}"
+            if r.outcome not in ("", *(o.id for o in d.outcomes)):
+                return f"questions: {r.outcome!r}, in {key!r}, is not one of its outcomes"
             if r.source not in ("", *ids):
                 return f"questions: {r.source!r}, in {key!r}, is not one of its sources"
     return None

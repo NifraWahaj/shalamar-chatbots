@@ -24,6 +24,7 @@ from itertools import pairwise
 
 from shalamar_paediatrics import decision_trace as dt
 from shalamar_paediatrics import movecase
+from shalamar_paediatrics.description import OUTCOME_OF, SHOWN_IN
 
 COL_W, ROW_H, TOP = 300, 92, 90
 
@@ -258,8 +259,8 @@ def case_list(store, engine=None, limit: int = 200, now: datetime | None = None)
             "steps": r["answers"],
             "attention": "cannot_go" if recent else checkin_trouble(_latest_checkin(store, r["id"])),
             "state": _STATE.get(r["state"], "open"),
-            "urgency": _URGENCY.get(r["colour"]) if r["colour"] else None,
-            "differs_today": _URGENCY.get(today) if today and today != r["colour"] else None,
+            "outcome": OUTCOME_OF.get(r["colour"]),
+            "differs_today": OUTCOME_OF.get(today or "") if today != r["colour"] else None,
             "not_covered": _not_covered(store, engine, r),
             "started_at": r["started_at"],
         }
@@ -267,9 +268,6 @@ def case_list(store, engine=None, limit: int = 200, now: datetime | None = None)
             row["completed_at"] = r["completed_at"]
         out.append(row)
     return out
-
-
-_URGENCY = {"pink": "red", "yellow": "yellow", "green": "green"}
 
 
 def _latest_checkin(store, assessment_id) -> dict | None:
@@ -575,6 +573,8 @@ def _annotated_chat(engine, store, assessment_id, rows, facts) -> list[dict]:
         sign = asks.get(" ".join((m["text"] or "").split())) if m["direction"] == "out" else None
         if shown:
             m = {**m, "text": shown}
+        if colour := (m["data"] or {}).get("colour"):
+            m = {**m, "data": {**m["data"], "colour": SHOWN_IN.get(colour)}}
         out.append({**m, "notes": notes, **({"question": sign} if sign else {})})
     return out
 

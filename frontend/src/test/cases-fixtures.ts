@@ -6,6 +6,31 @@ import { chatData, chatMessage, option, step } from './factories';
 export const NOW = new Date('2025-10-25T12:00:00Z').getTime();
 const at = (hoursAgo: number) => new Date(NOW - hoursAgo * 3600 * 1000).toISOString();
 
+/** The children's outcomes, as their chatbot declares them. */
+export const EMERGENCY: Schemas['Outcome'] = { id: 'emergency', label: 'Emergency', colour: 'red' };
+export const SEEN_TODAY: Schemas['Outcome'] = { id: 'seen_today', label: 'Seen today', colour: 'yellow' };
+export const HOME_CARE: Schemas['Outcome'] = { id: 'home_care', label: 'Home care', colour: 'green' };
+export const paediatrics: Schemas['ProgrammeInfo'] = {
+  id: 'paediatrics',
+  name: "Child's illness",
+  case_prefix: 'P',
+  outcomes: [EMERGENCY, SEEN_TODAY, HOME_CARE],
+};
+/** A made-up programme with more outcomes, two of them in one colour. */
+export const clinic: Schemas['ProgrammeInfo'] = {
+  id: 'clinic',
+  name: 'Clinic',
+  case_prefix: 'C',
+  outcomes: [
+    { id: 'go_now', label: 'Go to emergency', colour: 'red' },
+    { id: 'two_days', label: 'Seen within two days', colour: 'orange' },
+    { id: 'this_week', label: 'Seen this week', colour: 'yellow' },
+    { id: 'next_week', label: 'Seen next week', colour: 'yellow' },
+    { id: 'at_home', label: 'Manage at home', colour: 'green' },
+    { id: 'advice', label: 'Advice only', colour: 'blue' },
+  ],
+};
+
 export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {}): Schemas['CaseSummary'] => ({
   id,
   programme: 'paediatrics',
@@ -19,7 +44,7 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
   progress: '8 answers',
   attention: null,
   state: 'complete',
-  colour: 'green',
+  outcome: HOME_CARE,
   differs_today: null,
   not_covered: false,
   started_at: at(2),
@@ -30,7 +55,6 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
   withdrawn_at: null,
   assignment: null,
   doctor: null,
-  outcome_label: null,
   ...extra,
 });
 

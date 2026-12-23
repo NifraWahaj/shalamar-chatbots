@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
-import { chart, detail, summary } from '@/test/cases-fixtures';
+import { chart, detail, EMERGENCY, HOME_CARE, SEEN_TODAY, summary } from '@/test/cases-fixtures';
 import { doctorMe, viewerMe } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -27,7 +27,7 @@ const study: Schemas['StudyView'] = {
   can_enter: true,
 };
 
-function serve(cases: Schemas['CaseSummary'][] = [summary('k1', { colour: 'yellow' })]) {
+function serve(cases: Schemas['CaseSummary'][] = [summary('k1', { outcome: SEEN_TODAY })]) {
   const posted: string[] = [];
   const record = (label: string) => () => {
     posted.push(label);
@@ -94,8 +94,8 @@ describe('Triage Cases', () => {
     // One family, two children: the newest conversation is Zain's (home care); a search for
     // Hina's initials shows the family by Hina's emergency, and the click must open that one.
     serve([
-      summary('k2', { patient: 'Zain', subject: 'c2', colour: 'green', last_at: '2025-10-25T11:00:00Z' }),
-      summary('k1', { colour: 'pink', last_at: '2025-10-25T09:00:00Z' }),
+      summary('k2', { patient: 'Zain', subject: 'c2', outcome: HOME_CARE, last_at: '2025-10-25T11:00:00Z' }),
+      summary('k1', { outcome: EMERGENCY, last_at: '2025-10-25T09:00:00Z' }),
     ]);
     const { user, router } = renderApp('/admin');
     const list = await screen.findByRole('complementary', { name: 'Conversations' });
@@ -111,7 +111,7 @@ describe('Triage Cases', () => {
   });
 
   it('offers "Would differ today" to doctors, and shows what today’s rules would say', async () => {
-    serve([summary('k1', { colour: 'yellow', differs_today: 'pink' })]);
+    serve([summary('k1', { outcome: SEEN_TODAY, differs_today: EMERGENCY })]);
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
     const { user } = renderApp('/admin');
     const list = await screen.findByRole('complementary', { name: 'Conversations' });
@@ -138,7 +138,7 @@ describe('Triage Cases', () => {
       http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)),
       http.get('/api/v2/cases', () =>
         HttpResponse.json([
-          summary('k1', { colour: 'yellow', stopped_at: stopped ? '2025-10-25T11:00:00Z' : null }),
+          summary('k1', { outcome: SEEN_TODAY, stopped_at: stopped ? '2025-10-25T11:00:00Z' : null }),
         ]),
       ),
       http.post('/api/v2/cases/:id/stop', () => {
@@ -178,7 +178,7 @@ describe('Triage Cases', () => {
 
   it('filters to cases that need attention from the home screen', async () => {
     serve([
-      summary('k1', { colour: 'green' }),
+      summary('k1', { outcome: HOME_CARE }),
       summary('k2', { family: 'fam-2', patient: 'Zain', attention: 'Check-in: phone the family' }),
     ]);
     const { user } = renderApp('/admin');
@@ -224,7 +224,7 @@ describe('Triage Cases', () => {
   it('while a doctor is talking, End chat hands the family back to the chatbot', async () => {
     let ended = false;
     const until = new Date(Date.now() + 10 * 60_000).toISOString();
-    serve([summary('k1', { colour: 'pink', doctor: { by: 'Dr. A', until } })]);
+    serve([summary('k1', { outcome: EMERGENCY, doctor: { by: 'Dr. A', until } })]);
     server.use(
       http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)),
       http.delete('/api/v2/cases/:id/doctor-chat', () => {

@@ -41,9 +41,9 @@ def test_a_rule_change_never_changes_what_was_told(check, tmp_path):
     store.db.execute("UPDATE assessment SET colour='green', rules_version=NULL WHERE id=?", (aid,))
     store.db.commit()
     listed = _listed(store, aid)
-    check("the list shows what the family was told", listed["colour"], "green")
+    check("the list shows what the family was told", listed["outcome"]["id"], "home_care")
     check("an outcome from before versions is marked so", admin.path(e, store, aid)["rules_version"], None)
-    check("and flags what today's rules would say", listed["differs_today"], "yellow")
+    check("and flags what today's rules would say", listed["differs_today"]["id"], "seen_today")
     path = admin.path(e, store, aid)
     check("the case page shows what the family was told", path["outcome"], "green")
     check("its headline too", path["story"]["headline"]["colour"], "green")
@@ -62,5 +62,5 @@ def test_an_emergency_from_typed_words_is_not_flagged(check, tmp_path):
     row = store.db.execute("SELECT id, colour, state FROM assessment ORDER BY started_at DESC LIMIT 1").fetchone()
     check("closed as an emergency", (row[1], row[2]), ("pink", "complete"))
     # The answers alone hold no danger sign, but the emergency came from the parent's own words.
-    check("the list shows the emergency", _listed(store, row[0])["colour"], "pink")
+    check("the list shows the emergency", _listed(store, row[0])["outcome"]["id"], "emergency")
     check("and does not call it a difference", _listed(store, row[0])["differs_today"], None)

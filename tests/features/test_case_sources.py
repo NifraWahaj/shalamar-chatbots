@@ -22,7 +22,7 @@ DAYS = plug.Question(
     "How many days?",
     records="how long it has lasted",
     rules=(
-        plug.Rule("Seen today", outcome="red", source="protocol", page=4),
+        plug.Rule("Seen today", outcome="emergency", source="protocol", page=4),
         plug.Rule("Our own rule", where="Note 2"),
     ),
 )
@@ -98,8 +98,8 @@ def test_where_a_question_comes_from(check, portal):
     asked = _case(signed_in("dr.sample"))["questions"]
     check("only the questions it was asked", list(asked), ["days"])
     first, second = asked["days"]["rules"]
-    check("its rule, colour and page", (first["name"], first["colour"], first["outcome"], first["source"], first["link"]),
-          ("Seen today", "pink", "Go to emergency", "Clinic protocol", "/sources/sample/protocol#page=4"))  # fmt: skip
+    check("its rule, outcome and page", (first["name"], first["outcome"], first["source"], first["link"]),
+          ("Seen today", {"id": "emergency", "label": "Go to emergency", "colour": "red"}, "Clinic protocol", "/sources/sample/protocol#page=4"))  # fmt: skip
     check("a rule with no document says where in words", (second["source"], second["link"]), ("Note 2", None))
     check("the pages to open", asked["days"]["documents"],
           [{"name": "Clinic protocol", "pages": [{"page": 4, "link": "/sources/sample/protocol#page=4"}]}])  # fmt: skip
@@ -112,14 +112,20 @@ def test_the_reasons_and_the_rules_version(check, portal):
         **plain(ref),
         "rules_version": "2026.1",
         "reasons": [
-            {"title": "Three days", "text": "Longer than two.", "urgency": "red", "source": "protocol", "page": 4},
+            {
+                "title": "Three days",
+                "text": "Longer than two.",
+                "outcome": "emergency",
+                "source": "protocol",
+                "page": 4,
+            },
             {"title": "By the book", "text": "", "source": "book", "page": 9},
         ],
     }
     got = _case(signed_in("dr.sample"))
     check("the version it was answered with", got["rules_version"], "2026.1")
     check("why, and the page", got["reasons"][0], {
-        "title": "Three days", "text": "Longer than two.", "colour": "pink", "source": "Clinic protocol", "page": 4,
+        "title": "Three days", "text": "Longer than two.", "colour": "red", "source": "Clinic protocol", "page": 4,
         "link": "/sources/sample/protocol#page=4"})  # fmt: skip
     check(
         "a source with no file has no link", (got["reasons"][1]["source"], got["reasons"][1]["link"]), ("A book", None)
@@ -149,7 +155,10 @@ def test_who_may_open_a_source(check, portal):
         ({"sources": (plug.Source("a", " "),)}, "no name"),
         ({"questions": {"q": plug.Question("")}}, "with its text"),
         ({"questions": {"q": plug.Question("Q?", rules=(plug.Rule("r", source="gone"),))}}, "not one of its sources"),
-        ({"questions": {"q": plug.Question("Q?", rules=(plug.Rule("r", outcome="pink"),))}}, "is not one of red"),
+        (
+            {"questions": {"q": plug.Question("Q?", rules=(plug.Rule("r", outcome="pink"),))}},
+            "is not one of its outcomes",
+        ),
     ],
 )
 def test_a_wrong_declaration_is_refused_when_loaded(wrong, said):

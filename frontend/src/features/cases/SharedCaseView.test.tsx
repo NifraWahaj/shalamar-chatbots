@@ -14,8 +14,7 @@ const shared: Schemas['SharedCase'] = {
   programme_name: 'Sample',
   case_number: 'S-0001',
   state: 'finished',
-  colour: 'pink',
-  outcome_label: 'Go to emergency',
+  outcome: { id: 'go_now', label: 'Go to emergency', colour: 'red' },
   patient: { name: 'Zara Testname', mr: null, who: '•••2223' },
   started_at: '2025-10-25T09:00:00Z',
   last_at: '2025-10-25T09:05:00Z',
@@ -25,7 +24,7 @@ const shared: Schemas['SharedCase'] = {
     {
       title: 'Three days',
       text: 'Longer than two.',
-      colour: 'pink',
+      colour: 'red',
       source: 'Clinic protocol',
       page: 4,
       link,
@@ -49,8 +48,7 @@ const shared: Schemas['SharedCase'] = {
       rules: [
         {
           name: 'Seen today',
-          colour: 'yellow',
-          outcome: 'Come today',
+          outcome: { id: 'today', label: 'Come today', colour: 'yellow' },
           source: 'Clinic protocol',
           page: 4,
           link,
