@@ -73,6 +73,21 @@ class Medicine(Part):
             )
             self.db.commit()
 
+    def withdraw_numbers(self, numbers: list[str], note: str) -> None:
+        """A family withdrawn from the study: its check-ins and medicine messages still waiting
+        are cancelled."""
+        marks = ",".join("?" * len(numbers)) or "''"
+        self.db.execute(
+            f"UPDATE checkin SET status='cancelled', note=? WHERE status='scheduled' AND sender_id IN ({marks})",
+            (note, *numbers),
+        )
+        self.db.execute(
+            f"""UPDATE medicine_prompt SET status='skipped', note=? WHERE status='scheduled'
+                 AND course_id IN (SELECT id FROM medicine_course WHERE sender_id IN ({marks}))""",
+            (note, *numbers),
+        )
+        self.db.commit()
+
     def skip_medicine_prompts(self, course_id: str, note: str) -> int:
         """Every message of a course still waiting to go out is withdrawn."""
         cur = self.db.execute(

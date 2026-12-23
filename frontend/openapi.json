@@ -1453,6 +1453,18 @@
             "description": "The family's number by its last four digits only.",
             "title": "Who",
             "type": "string"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When staff withdrew the family from this study.",
+            "title": "Withdrawn At"
           }
         },
         "required": [
@@ -1477,6 +1489,7 @@
           "completed_at",
           "stopped_at",
           "since_stop",
+          "withdrawn_at",
           "assignment",
           "doctor"
         ],
@@ -7749,6 +7762,99 @@
           }
         },
         "summary": "Case Viewed",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
+    "/api/v2/cases/{case_id}/withdraw": {
+      "post": {
+        "description": "The family asked Shalamar to stop taking part in this programme's study: no more messages\nfor it, and left out of its study export from now on. What they said before is kept.",
+        "operationId": "case_withdraw_api_v2_cases__case_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Case Withdraw",
         "tags": [
           "cases"
         ]

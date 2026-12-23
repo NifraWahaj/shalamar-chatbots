@@ -28,6 +28,8 @@ if TYPE_CHECKING:
 
 # A family that stops answering part-way through a check (the same rule as "Needs attention"):
 # no message for this long, within the last day.
+# Why a check-in or reminder was not sent: the family asked to stop taking part.
+WITHDRAWN = "withdrawn from the study"
 QUIET_AFTER = timedelta(minutes=30)
 QUIET_WITHIN = timedelta(hours=24)
 
@@ -107,6 +109,11 @@ class PaediatricBot:
         order = [r[0] for r in store.db.execute("SELECT id FROM assessment ORDER BY started_at, id")]
         cases.numbers(store, PROGRAMME, order)
         return admin.case_list(store, engine=self.conv.engine)
+
+    def withdrawn(self, numbers: list[str]) -> None:
+        """Staff withdrew this family from the study (src/shalamar/staff_actions.py): their
+        check-ins and medicine reminders still waiting are cancelled."""
+        self.conv.store.withdraw_numbers(numbers, WITHDRAWN)
 
     def has_case(self, ref: str) -> bool:
         """Whether this check is still on record (it goes with a removed family)."""

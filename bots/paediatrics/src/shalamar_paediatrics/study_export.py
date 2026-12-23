@@ -31,6 +31,8 @@ import io
 import json
 from datetime import datetime
 
+from shalamar_paediatrics.description import PROGRAMME
+
 _FIXED = [
     "study_code",
     "check_number",
@@ -75,6 +77,14 @@ def _answer(raw: str) -> str:
     return str(v)
 
 
+def _withdrawn(store, household: str) -> bool:
+    """Whether staff withdrew this family from the study (any of its numbers)."""
+    numbers = [p["phone"] for p in store.family_phones(household)]
+    contact = store.household_contact(household)
+    numbers += [contact[1]] if contact else []
+    return any(store.consent(n, PROGRAMME) == "withdrawn" for n in numbers)
+
+
 def rows(store, sign_names: list[str]) -> list[dict]:
     db = store.db
     codes: dict[str, str] = {}
@@ -94,6 +104,8 @@ def rows(store, sign_names: list[str]) -> list[dict]:
         }
         # The language the household's own number chose, and whether it asked for voice notes.
         phone = (store.household_contact(a["household_id"]) or ("", ""))[1]
+        if _withdrawn(store, a["household_id"]):
+            continue  # the family asked to stop taking part: left out from then on
         language, aloud = store.family_language(phone), store.family_read_aloud(phone)
         review = db.execute("SELECT * FROM doctor_review WHERE assessment_id=?", (a["id"],)).fetchone()
         checkin = db.execute(

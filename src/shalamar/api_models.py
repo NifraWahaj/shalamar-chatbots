@@ -491,6 +491,7 @@ class CaseSummary(Model):
     completed_at: str | None
     stopped_at: str | None
     since_stop: int = Field(description="Family messages since staff stopped the chatbot.")
+    withdrawn_at: str | None = Field(description="When staff withdrew the family from this study.")
     assignment: CaseAssignee | None
     doctor: DoctorChat | None
 

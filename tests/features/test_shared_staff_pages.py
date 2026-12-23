@@ -172,3 +172,21 @@ def test_a_case_in_the_wrong_shape_still_lists_without_its_details(check, portal
     alerts = [a for a in phone.store.alerts() if a["kind"] == "cases_wrong_shape"]
     check("its staff alerted, once a day", [(a["programme"], a["title"]) for a in alerts],
           [("sample", "The Sample chatbot sent cases in the wrong shape: their details are withheld")])  # fmt: skip
+
+
+def test_withdrawing_a_family_from_the_study(check, portal):
+    phone, app, signed_in = portal
+    c = signed_in("dr.sample")
+    check("withdrawn", c.post(V2 + "/cases/S-0001/withdraw", json={}).status_code, 200)
+    check("their consent is withdrawn", phone.store.consent(PHONE, "sample"), "withdrawn")
+    check("the other programme's is not", phone.store.consent(PHONE, "other"), "agreed")
+    (row,) = c.get(V2 + "/cases").json()
+    check("the list says when", row["withdrawn_at"] is not None, True)
+    from shalamar.router import Outbox
+
+    check("nothing more is sent for it", Outbox(phone.router, "sample").send(PHONE, []), False)
+    rows = audit_log.rows(phone.store, app.state.calls)
+    check(
+        "in the Audit Log, by case number", [r["detail"] for r in rows if r["action"] == "study_withdrawn"], ["S-0001"]
+    )
+    check("if they write again, its consent is asked again", phone.say("hello")[-1], SAMPLE.consent)

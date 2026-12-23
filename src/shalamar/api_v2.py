@@ -599,6 +599,21 @@ def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: 
 
 
 @router.post(
+    "/cases/{case_id}/withdraw", response_model=m.Ok, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
+)
+def case_withdraw(user: CaseActor, case: Case, store: Store, calls: Calls):
+    """The family asked Shalamar to stop taking part in this programme's study: no more messages
+    for it, and left out of its study export from now on. What they said before is kept."""
+    reach = _reach(store, calls, case)
+
+    def withdrawn(numbers: list[str]) -> None:
+        if calls.has(case.programme, "withdrawn"):
+            calls(case.programme, "withdrawn", numbers)
+
+    return _done(staff_actions.withdraw(store, case, reach, by=user["name"], withdrawn=withdrawn))
+
+
+@router.post(
     "/cases/{case_id}/messages", response_model=m.Sent, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
 )
 def case_send(user: CaseActor, case: Case, body: m.SendIn, store: Store, calls: Calls):

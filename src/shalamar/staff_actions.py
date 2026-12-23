@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import UTC
+from typing import Any
 
 from shalamar.signup import WORDS
 
@@ -104,6 +105,31 @@ def send(store, case, reach, described, message_id: str, by: str = "admin") -> d
         "staff_message", channel=channel, sender_id=sender, detail=f"{_named(case)} {message_id} by {by}", actor=by
     )
     return {"ok": True, "sent": text}
+
+
+def withdraw(store, case, reach, by: str, withdrawn: Callable[[list[str]], Any] | None = None) -> dict:
+    """The family asked Shalamar to stop taking part in this programme's study: every number of
+    theirs is withdrawn from it. The platform sends them nothing more for it (router.Outbox), its
+    chatbot is told (`withdrawn(numbers)`: its own check-ins and reminders are cancelled, and they
+    are left out of its study export from now on), and the Audit Log records it. What they said
+    before is kept; removing it is a separate request (numbers.remove_family). If they write
+    again, the chatbot asks its consent again, as for anyone who has not agreed."""
+    if reach is None:
+        return {"error": "no such assessment"}
+    household, channel, sender = reach
+    contact = store.household_contact(household)
+    numbers = list(dict.fromkeys([p["phone"] for p in store.family_phones(household)]
+                                 + ([contact[1]] if contact else []) + ([sender] if sender else [])))  # fmt: skip
+    if not numbers:
+        return {"error": "no number to withdraw for this family"}
+    for number in numbers:
+        store.set_consent(number, case.programme, "withdrawn")
+    if withdrawn is not None:
+        withdrawn(numbers)
+    store.audit(
+        "study_withdrawn", channel=channel or "", sender_id=numbers[0], detail=f"{_named(case)} by {by}", actor=by
+    )
+    return {"ok": True}
 
 
 def resume(store, case, reach, described, by: str = "admin", case_of: CaseOf = None) -> dict:

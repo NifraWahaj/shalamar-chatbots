@@ -7,6 +7,7 @@ import { type CaseSummary, type SharedCase } from './api';
 import { AssignmentBar } from './AssignmentBar';
 import { DoctorBox } from './DoctorBox';
 import { StopControls } from './StopControls';
+import { WithdrawControl } from './WithdrawControl';
 
 const PILL: Record<string, string> = {
   pink: 'bg-[#c62828] text-white',
@@ -48,6 +49,7 @@ export function SharedCaseView({ c, detail }: { c: CaseSummary; detail: SharedCa
           </span>
         </div>
         {detail.can_stop && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
+        <WithdrawControl c={c} />
       </div>
       <AssignmentBar caseId={c.id} />
       {detail.sections.map((s) => (

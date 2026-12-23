@@ -16,6 +16,7 @@ import { MoveCase } from './MoveCase';
 import { OUTCOME_NAME, plural } from '@/features/cases/logic';
 import { PathPane } from './PathPane';
 import { StopControls } from '@/features/cases/StopControls';
+import { WithdrawControl } from '@/features/cases/WithdrawControl';
 import { StudyBar } from './StudyBar';
 
 /** A child's age: "7 mo" under two years, "3 yr" from then (as the case list shows it). */
@@ -118,6 +119,7 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
           {!c.stopped_at && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
         </div>
         {c.stopped_at && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />}
+        <WithdrawControl c={c} />
         <MoveCase caseId={c.id} path={path} child={path.patient.name} />
       </div>
       <AssignmentBar caseId={c.id} />

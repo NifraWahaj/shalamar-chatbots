@@ -27,6 +27,7 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
   completed_at: at(2),
   stopped_at: null,
   since_stop: 0,
+  withdrawn_at: null,
   assignment: null,
   doctor: null,
   outcome_label: null,

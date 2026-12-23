@@ -1,0 +1,38 @@
+"""A family who asked Shalamar to stop taking part, withdrawn by staff (src/shalamar/staff_actions.py):
+the children's chatbot cancels their check-ins and medicine reminders still waiting, sends none
+from then on, and leaves them out of the study export. What they said before is kept.
+
+    uv run pytest bots/paediatrics/tests/features/test_withdrawn.py
+"""
+
+from helpers import CH, e, paediatric_case, run_to_outcome
+
+from shalamar import staff_actions
+from shalamar_paediatrics import study_export
+from shalamar_paediatrics.bot import PaediatricBot
+from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.store import SQLiteStore
+
+PNEUMONIA = {"cough_or_difficult_breathing": True, "cough_duration_days": 3, "chest_indrawing": True}
+
+
+def _family(tmp_path):
+    store = SQLiteStore(tmp_path / "w.db")
+    conv = Conversation(e, store, require_enrolment=False)
+    run_to_outcome(conv, "a", PNEUMONIA)
+    aid = store.get_conversation(CH, "a")["assessment_id"]
+    return store, conv, aid
+
+
+def test_withdrawn_check_ins_are_cancelled_and_the_export_leaves_them_out(check, tmp_path):
+    store, conv, aid = _family(tmp_path)
+    check("a check-in is waiting", [c["status"] for c in store.checkins_for(aid)], ["scheduled"])
+    check("in the study export", len(study_export.rows(store, [])), 1)
+    case, reach, _described = paediatric_case(store, aid)
+    bot = PaediatricBot(conv, CH)
+    out = staff_actions.withdraw(store, case, reach, by="Dr A", withdrawn=bot.withdrawn)
+    check("withdrawn", out, {"ok": True})
+    check("its check-in cancelled", [(c["status"], c["note"]) for c in store.checkins_for(aid)],
+          [("cancelled", "withdrawn from the study")])  # fmt: skip
+    check("left out of the study export", study_export.rows(store, []), [])
+    check("what they said is kept", len(store.messages(aid)) > 0, True)

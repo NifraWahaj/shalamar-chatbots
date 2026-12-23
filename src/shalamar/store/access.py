@@ -45,8 +45,17 @@ class Access(Connection):
         )
         self.db.commit()
 
+    def withdrawn_at(self, phone: str, programme: str) -> str | None:
+        """When staff withdrew this number from a programme's study, or None."""
+        r = self.db.execute(
+            "SELECT at FROM consent WHERE phone=? AND programme=? AND answer='withdrawn'",
+            (normalise_phone(phone), programme),
+        ).fetchone()
+        return r[0] if r else None
+
     def consent(self, phone: str, programme: str) -> str | None:
-        """'agreed', 'declined', or None if the number has not been asked."""
+        """'agreed', 'declined', 'withdrawn' (by staff, at the family's request), or None if the
+        number has not been asked."""
         r = self.db.execute(
             "SELECT answer FROM consent WHERE phone=? AND programme=?", (normalise_phone(phone), programme)
         ).fetchone()

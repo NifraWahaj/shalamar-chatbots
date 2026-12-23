@@ -79,6 +79,8 @@ export const useSendMessage = (id: string) =>
   useCaseMutation(id, (message: string) =>
     call(api.POST('/api/v2/cases/{case_id}/messages', { ...path(id), body: { message } })),
   );
+export const useWithdraw = (id: string) =>
+  useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/withdraw', path(id))));
 export const useResume = (id: string) =>
   useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/resume', path(id))));
 export const useDoctorMessage = (id: string) =>

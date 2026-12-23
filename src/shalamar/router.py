@@ -741,10 +741,15 @@ class Outbox:
         self._router, self._bot = router, bot
 
     def send(self, patient: str, items: list) -> bool:
-        """These messages to this number; False if any did not go (staff are alerted)."""
-        state = getattr(self._router.bots[self._bot], "tap_state", None)
+        """These messages to this number; False if any did not go (staff are alerted). Never to a
+        number staff have withdrawn from this programme's study (False, and nothing is sent)."""
+        r = self._router
+        if r.require_enrolment and r.store.consent(patient, self._bot) == "withdrawn":
+            log.info("not sent: withdrawn from the study", extra={"family": masked(patient), "bot": self._bot})
+            return False
+        state = getattr(r.bots[self._bot], "tap_state", None)
         token = str(state(patient) or "") if callable(state) else ""
-        return self._router._items(patient, self._bot, items, token)
+        return r._items(patient, self._bot, items, token)
 
     def keep(self, patient: str, exchange: Exchange) -> None:
         """An exchange of its round (a reminder sent, a check-in) in the conversation log."""

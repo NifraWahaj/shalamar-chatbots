@@ -130,6 +130,9 @@ def _run_one(store, conv, channel, deliver, template, c, now) -> str | None:
     """One due check-in: sent, waiting, or a call for staff. Returns what was done, for the log."""
     child = store.get_child(c["child_id"])
     name = child.label if child else "your child"
+    if store.consent(c["sender_id"], PAEDIATRIC) == "withdrawn":
+        store.update_checkin(c["id"], status="cancelled", note="withdrawn from the study")
+        return f"{c['id']} cancelled: withdrawn from the study"
     if conv.stopped(channel, c["sender_id"]):
         store.update_checkin(c["id"], status="staff_call", note="chatbot stopped by staff")
         _alert(store, conv, c, "Check-in due: phone the family (chatbot stopped)")

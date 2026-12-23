@@ -397,6 +397,9 @@ def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None) 
         if now - datetime.fromisoformat(p["due_at"]) > late:
             store.update_medicine_prompt(p["id"], status="skipped", note="not sent in time")
             continue
+        if store.consent(course["sender_id"], PAEDIATRIC) == "withdrawn":
+            store.update_medicine_prompt(p["id"], status="skipped", note="withdrawn from the study")
+            continue
         if conv.stopped(channel, course["sender_id"]):
             store.update_medicine_prompt(p["id"], status="skipped", note="chatbot stopped by staff")
             continue

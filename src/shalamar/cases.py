@@ -317,6 +317,7 @@ def _row(store: Any, described: plug.Description, r: dict, number: str, logged: 
         or str(r.get("started_at") or ""),
         "completed_at": r.get("completed_at") or None,
         "stopped_at": held["at"] if held else None,
+        "withdrawn_at": store.withdrawn_at(phone, described.programme) if phone else None,
         "since_stop": store.written_since_hold(home, ref) if held else 0,
         "assignment": _assignee(store, ref if logged else number),
         "doctor": {"by": doctor["by"], "until": doctor["until"]} if doctor else None,
