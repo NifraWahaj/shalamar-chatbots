@@ -34,16 +34,16 @@ def unread(message: dict) -> str:
 def keep(store: Any, channel: str, sender_id: str, said: Any, *, programme: str | None,
          require_enrolment: bool = True) -> None:  # fmt: skip
     """One exchange (plug.Exchange) in the conversation log, by the platform's rules: a number nobody
-    registered keeps only that it wrote; before it agrees to `programme`'s consent (any of its
+    registered, or switched off, keeps only that it wrote; before it agrees to `programme`'s consent (any of its
     programmes', for None) what it typed is not kept."""
     text = said.text
     if text is not None and require_enrolment:
         from shalamar import access as acc
 
         state = acc.state_of(store.enrolment(sender_id))
-        if state == acc.UNKNOWN:
-            text = NOT_KEPT
-        elif said.typed and state != acc.DISABLED and not _agreed(store, sender_id, programme):
+        if state in (acc.UNKNOWN, acc.DISABLED):
+            text = NOT_KEPT  # switched off too: only that it wrote (Nifra, 23 Dec 2026)
+        elif said.typed and not _agreed(store, sender_id, programme):
             text = BEFORE_CONSENT
     record(store, channel, sender_id, text, list(said.replies), case=said.case, fields=said.fields,
            sent_fields=said.sent_fields, as_seen=said.as_seen, attach=said.attach)  # fmt: skip

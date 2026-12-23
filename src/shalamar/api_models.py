@@ -392,9 +392,10 @@ class Recipients(Model):
 
 
 class FamilyRemoved(Ok):
+    """How many numbers were removed. Each chatbot's own counts ("2 children") are in the Audit Log
+    entry: the platform names none of them."""
+
     numbers: int
-    children: int
-    assessments: int
 
 
 # ---- the audit log --------------------------------------------------------------------------

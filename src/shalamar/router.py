@@ -98,7 +98,11 @@ class Bot(Protocol):
     - `due(now, outbox) -> list[str]`: its scheduled round (check-ins, reminders), run by the
       platform every ROUND seconds on a thread of its own, sending through `outbox` (`Outbox`);
       what it did, for the log;
-    - `alerts(patient) -> list` (src/shalamar/cases.py) and sign-up's hooks (src/shalamar/signup.py).
+    - `alerts(patient) -> list` (src/shalamar/cases.py) and sign-up's hooks (src/shalamar/signup.py);
+    - `forget(phones: list[str]) -> None`: remove everything it keeps of its own about a family that
+      staff removed (src/shalamar/numbers.py); the platform has already removed its own records.
+      A chatbot whose store holds its records with the platform's (`make(data_dir, platform)`)
+      can register with the platform's store instead.
     """
 
     def handle(self, patient: str, text: str | None = None, *, message_id: str | None = None) -> list: ...
@@ -229,6 +233,12 @@ class Router:
     def handle(self, message: dict, text: str | None) -> None:
         sender = message.get("from", "")
         self.answering.pop(sender, None)
+        if not self.bots:
+            # Every chatbot listed failed to load (staff were alerted for each, _left_out): the
+            # family gets the platform's "not available" line, with what to do in an emergency,
+            # rather than an empty menu.
+            self._tell(sender, NOT_AVAILABLE, None, _came(text, message))
+            return
         message, text = self._numbered_answer(sender, message, text)
         if (signing := self.signup.gate(self.channel, sender, text, chatlog.unread(message))) is not None:
             self.send_replies(sender, signing)
@@ -527,6 +537,8 @@ class Router:
         `call` gives the chatbot's answer and what came in, to keep (`came`, until it answers)."""
         d, pool = self.described[bot], self._threads[bot]
         waiting: Future[Any] | None = None
+        items: list
+        kept: tuple | None
         try:
             waiting = pool.submit(call, *args, **kwargs)
             answer, came = waiting.result(timeout=d.time_limit)
@@ -536,6 +548,7 @@ class Router:
             if callable(state := getattr(self.bots[bot], "tap_state", None)):
                 waiting = pool.submit(state, sender)
                 token = str(waiting.result(timeout=d.time_limit) or "")
+            items, kept = unpack(self.bots[bot], answer)
         except TookTooLong:
             # Not yet started (its threads all busy): it never runs, so the chatbot is not given a
             # message the family was told could not be answered.
@@ -544,17 +557,25 @@ class Router:
             log.error("a chatbot took too long", extra={"family": masked(sender), "bot": bot, "seconds": d.time_limit})
             self._failed(sender, bot, "bot_slow", TOO_SLOW.format(name=d.name), came)
             return
-        except Exception:  # whatever the chatbot raises: the family is answered, the others carry on
+        except KeyboardInterrupt:
+            raise
+        except BaseException:  # whatever the chatbot raises or answers, sys.exit included: the family
+            # is answered, the others carry on (review H5)
             log.exception("a chatbot could not answer", extra={"family": masked(sender), "bot": bot})
             self._failed(sender, bot, "error", COULD_NOT_ANSWER, came)
             return
-        items, kept = unpack(self.bots[bot], answer)
         if kept is None:  # it keeps nothing itself: what came in and its answer, under its case
             kept = (Exchange(came[0], tuple(items), case=self._case_of(bot, sender), typed=came[1]),)
         for exchange in kept:
             chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
                          require_enrolment=self.require_enrolment)  # fmt: skip
-        self._items(sender, bot, items, token)
+        sent: list[int] = []
+        self._items(sender, bot, items, token, sent)
+        if not sum(sent):
+            # Nothing of its answer could go (none, too long, unreadable): the family is told it is
+            # not available and its staff are alerted, never silence (Nifra, 23 Dec 2026; review H4).
+            log.error("a chatbot answer could not be sent", extra={"family": masked(sender), "bot": bot})
+            self._failed(sender, bot, "error", COULD_NOT_ANSWER)
         self._save(sender, bot, menu=False, finished=finished)
         self._bot_alerts(sender, bot)
 
@@ -750,7 +771,7 @@ class Router:
         )
         self._tell(sender, NOT_AVAILABLE, bot, came)
 
-    def _items(self, sender: str, bot: str, items: list, token: str = "") -> bool:
+    def _items(self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None) -> bool:
         """A chatbot's messages in its order (items.render); False if any did not go. A picture,
         clip or voice note that cannot be uploaded is left out, never the words. A message that
         cannot be sent at all (an unknown kind, no words, a voice note with no file, words too long
@@ -811,6 +832,8 @@ class Router:
             for body in out.bodies:
                 ok = self._send(sender, body) is not False
                 went = (ok or body.get("type") == "audio") and went  # a voice note never decides it
+                if sent is not None and ok:
+                    sent.append(1)  # one of the chatbot's own messages went
         return went
 
     # ------------------------------------------------------------------

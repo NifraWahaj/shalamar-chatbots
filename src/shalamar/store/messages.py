@@ -4,7 +4,6 @@ everyone, and a doctor talking with a family."""
 from __future__ import annotations
 
 import json
-import sqlite3
 
 from shalamar import urdu
 from shalamar.store.base import (
@@ -221,12 +220,13 @@ class Messages(Connection):
         parent answered once, and could advance the assessment on a single
         reply. Recording the id is what makes delivery idempotent.
         """
-        try:
-            self.db.execute("INSERT INTO seen_message (id, at) VALUES (?,?)", (message_id, _now()))
-            self.db.commit()
-            return False
-        except sqlite3.IntegrityError:
-            return True
+        # OR IGNORE, and always committed: a repeat raising inside the write would leave its
+        # transaction open, holding the database's write lock from every other family (review H1).
+        added = self.db.execute(
+            "INSERT OR IGNORE INTO seen_message (id, at) VALUES (?,?)", (message_id, _now())
+        ).rowcount
+        self.db.commit()
+        return added == 0
 
     def set_doctor(self, channel: str, sender_id: str, by: str, until: str) -> None:
         self.db.execute(

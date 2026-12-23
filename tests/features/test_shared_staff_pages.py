@@ -190,3 +190,63 @@ def test_withdrawing_a_family_from_the_study(check, portal):
         "in the Audit Log, by case number", [r["detail"] for r in rows if r["action"] == "study_withdrawn"], ["S-0001"]
     )
     check("if they write again, its consent is asked again", phone.say("hello")[-1], SAMPLE.consent)
+
+
+def test_a_withdrawal_is_recorded_even_when_the_chatbots_clean_up_fails(check, phone):
+    """Review A12: the chatbot's `withdrawn` hook failing must not leave the withdrawal unrecorded,
+    nor the Audit Log claiming its clean-up worked."""
+    from types import SimpleNamespace
+
+    import pytest
+
+    from shalamar import staff_actions
+
+    phone.ready({"sample"})
+    case = SimpleNamespace(programme="sample", number="S-0001", id="x", logged=False)
+
+    def boom(numbers):
+        raise RuntimeError("its store is locked")
+
+    with pytest.raises(RuntimeError):
+        staff_actions.withdraw(phone.store, case, ("h1", "whatsapp", PHONE), "dr.sample", withdrawn=boom)
+    check("the consent is still withdrawn", phone.store.consent(PHONE, "sample"), "withdrawn")
+    (entry,) = phone.store.db.execute("SELECT detail FROM audit WHERE action='study_withdrawn'").fetchall()
+    check("recorded, saying the clean-up failed", "clean-up (its check-ins and reminders) failed" in entry[0], True)
+
+
+def test_removing_a_family_tells_each_chatbot_that_keeps_its_own_records(check, portal):
+    """Review A9: a chatbot that keeps records outside the platform's store (made with
+    `make(data_dir)`) is told to remove a removed family's (its `forget` hook); one that fails is
+    named in the Audit Log, and the removal still goes ahead."""
+    phone, app, signed_in = portal
+    told: list[list[str]] = []
+    phone.bots["sample"].forget = lambda phones: told.append(phones)
+
+    def broken(phones):
+        raise RuntimeError("its files are locked")
+
+    phone.bots["other"].forget = broken
+    c = signed_in("admin")
+    check("removed", c.post(V2 + "/registry/families/remove", json={"phone": PHONE}).status_code, 200)
+    check("the chatbot with the hook is told the family's numbers", told, [[PHONE]])
+    rows = audit_log.rows(phone.store, app.state.calls)
+    forgotten = next(r for r in rows if r["action"] == "family_forgotten")
+    check("the one that failed is named", "not removed by: Other" in forgotten["detail"], True)
+
+
+def test_a_removal_that_fails_part_way_removes_nothing(check, phone):
+    """Review A7: one chatbot's part of a removal failing must not leave a half-removed family for the
+    next save to keep."""
+    import pytest
+
+    phone.ready({"sample"})
+
+    def half(homes, phones):
+        phone.store.db.execute("DELETE FROM consent WHERE phone=?", (PHONE,))
+        raise RuntimeError("its table is missing")
+
+    phone.store.on_forget(half)
+    with pytest.raises(RuntimeError):
+        phone.store.forget_phone(PHONE)
+    phone.store.db.commit()  # the next save, by anyone
+    check("the family is all still there", phone.store.consent(PHONE, "sample"), "agreed")

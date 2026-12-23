@@ -328,3 +328,32 @@ def test_the_paediatric_description_fits_whatsapp(check):
     from shalamar_paediatrics.description import DESCRIPTION
 
     check("no problem", plug.description_problem(DESCRIPTION), None)
+
+
+# ------------------------------------------- nothing of the answer can go (Nifra, 23 Dec 2026; H4, H5)
+@pytest.mark.parametrize(
+    "items",
+    [[], [Item("text", "x" * 5000)], [Item("sticker", "hi")]],
+    ids=["no answer", "too long", "unreadable"],
+)
+def test_an_answer_that_cannot_go_gets_the_not_available_line_and_an_alert(check, tmp_path, monkeypatch, items):
+    phone = Phone(tmp_path, monkeypatch, bot=BrokenReply(items))
+    registered_for(phone.store, PHONE, {"paediatrics", SAMPLE})
+    phone.store.set_consent(PHONE, SAMPLE, "agreed")
+    phone.say("hi")
+    phone.say("2")
+    said = [w for w in phone.say("yes") if w != "(audio)"]
+    check("the family is told it is not available", said, [router.NOT_AVAILABLE])
+    check("its staff are alerted", (SAMPLE, router.COULD_NOT_ANSWER) in _alerts(phone.store, "error"), True)
+
+
+class Exits(FakeBot):
+    def handle(self, patient, text=None, *, message_id=None):
+        raise SystemExit(0)
+
+
+def test_a_chatbot_that_exits_is_answered_for(check, tmp_path, monkeypatch):
+    phone = Phone(tmp_path, monkeypatch, bot=Exits())
+    _quick(phone, phone.bot)
+    check("the platform's line", [w for w in phone.say("yes") if w != "(audio)"], [router.NOT_AVAILABLE])
+    check("and its staff the alert", _alerts(phone.store, "error"), [(SAMPLE, router.COULD_NOT_ANSWER)])

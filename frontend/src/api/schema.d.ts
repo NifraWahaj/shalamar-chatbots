@@ -860,7 +860,8 @@ export interface paths {
         put?: never;
         /**
          * Remove Family
-         * @description The family and all their records, after a backup of the database.
+         * @description The family and all their records, after a backup of the database; each chatbot that keeps
+         *     records of its own is told to remove theirs (its `forget` hook).
          */
         post: operations["remove_family_api_v2_registry_families_remove_post"];
         delete?: never;
@@ -2154,12 +2155,12 @@ export interface components {
             /** State Text */
             state_text: string;
         };
-        /** FamilyRemoved */
+        /**
+         * FamilyRemoved
+         * @description How many numbers were removed. Each chatbot's own counts ("2 children") are in the Audit Log
+         *     entry: the platform names none of them.
+         */
         FamilyRemoved: {
-            /** Assessments */
-            assessments: number;
-            /** Children */
-            children: number;
             /** Numbers */
             numbers: number;
             /**

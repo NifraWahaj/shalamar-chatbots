@@ -4,6 +4,7 @@ and on, correcting a wrong digit, and removing the family with all their records
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from shalamar import clock
@@ -67,8 +68,10 @@ def change_number(store, by: dict, phone: str, new_phone: str) -> dict:
     return {"ok": True, "phone": digits, "was": old, "reissue_codes": True}
 
 
-def remove_family(store, by: dict, phone: str) -> dict:
-    """Remove a family and all their records, after a backup."""
+def remove_family(store, by: dict, phone: str, forget: Callable[[list[str]], list[str]] | None = None) -> dict:
+    """Remove a family and all their records, after a backup. `forget`: tells each chatbot that keeps
+    records of its own outside the platform's store (its `forget` hook) to remove theirs, and returns
+    the names of those that could not; the Audit Log says so."""
     e = store.enrolment(phone)
     if e is None:
         return {"error": "This number is not registered."}
@@ -77,11 +80,13 @@ def remove_family(store, by: dict, phone: str) -> dict:
     store.backup_to(root / "backups" / f"before-remove-{digits[-4:]}-{clock.file_stamp()}.db")
     family = store.family_of("phone", digits)
     gone = store.forget_phone(digits)
+    left = forget(list(gone["phones"])) if forget else []
     store.audit(
         "family_forgotten",
         family=family,
         # How many numbers, then each chatbot's own count of what it removed ("2 children").
         detail=", ".join([count(gone["numbers"], "number"), *(count(*c) for c in gone["counted"])])
-        + f" by {by['username']}",
+        + f" by {by['username']}"
+        + (f"; not removed by: {', '.join(left)}" if left else ""),
     )
-    return {"ok": True, **{k: v for k, v in gone.items() if k != "counted"}}
+    return {"ok": True, **{k: v for k, v in gone.items() if k not in ("counted", "phones")}}

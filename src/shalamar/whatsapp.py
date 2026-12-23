@@ -613,6 +613,11 @@ def main() -> None:
             "Copy the App secret from Meta (App settings > Basic) into .env."
         )
         raise SystemExit(1)
+    if not plug.listed(settings.get().chatbots):
+        # No chatbot named at all is a setting left empty (an older .env), never meant: families
+        # would get nothing useful and staff no alert. Refused, as above.
+        log.error("not starting: CHATBOTS is empty. Name the chatbots this service runs in .env, as .env.example does.")
+        raise SystemExit(1)
     store = PlatformStore()
     global ROUTER
     ROUTER = make_router(store)

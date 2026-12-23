@@ -59,13 +59,13 @@ e2e:  ## the staff pages end to end, on a throwaway server
 
 migration:  ## a new platform migration to fill in: make migration m="what changes" (a chatbot's: chain=paediatrics)
 	@test -n "$(m)" || (echo 'Say what changes: make migration m="add the child weight column"' && exit 1)
-	$(UV) python -c "import shalamar.paediatric_store; from shalamar import migrate; print(migrate.new_revision('$(m)', migrate.chain_named('$(or $(chain),platform)')))"
+	$(UV) python -c "from shalamar import migrate; migrate.with_chatbots(); print(migrate.new_revision('$(m)', migrate.chain_named('$(or $(chain),platform)')))"
 
 migrate:  ## bring the database (TRIAGE_DB) up to date now, after a backup; the services also do it on start
-	$(UV) python -c "import shalamar.paediatric_store; from shalamar import migrate; [print(c.name, migrate.upgrade(None, c) or 'up to date, or new: no backup needed') for c in migrate.chains()]"
+	$(UV) python -c "from shalamar import migrate; migrate.with_chatbots(); [print(c.name, migrate.upgrade(None, c) or 'up to date, or new: no backup needed') for c in migrate.chains()]"
 
 db-status:  ## where the database is in each chain of migrations, and the newest each has
-	$(UV) python -c "import shalamar.paediatric_store; from shalamar import migrate; [print(c.name, migrate.current(migrate.default_path(), c), 'newest', migrate.head(c)) for c in migrate.chains()]"
+	$(UV) python -c "from shalamar import migrate; migrate.with_chatbots(); [print(c.name, migrate.current(migrate.default_path(), c), 'newest', migrate.head(c)) for c in migrate.chains()]"
 
 image:  ## the Docker image (docs/installation-guide.md)
 	docker build -t shalamar-triage:local .

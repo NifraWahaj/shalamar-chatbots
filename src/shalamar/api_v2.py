@@ -386,9 +386,21 @@ def set_number_programmes(body: m.ProgrammesIn, user: Registrar, store: Store):
 @router.post(
     "/registry/families/remove", response_model=m.FamilyRemoved, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
 )
-def remove_family(body: m.PhoneIn, user: FamilyRemover, store: Store):
-    """The family and all their records, after a backup of the database."""
-    return _done(numbers.remove_family(store, user, body.phone))
+def remove_family(body: m.PhoneIn, user: FamilyRemover, store: Store, calls: Calls):
+    """The family and all their records, after a backup of the database; each chatbot that keeps
+    records of its own is told to remove theirs (its `forget` hook)."""
+
+    def forget(phones: list[str]) -> list[str]:
+        left = []
+        for programme, one in calls.bots.items():
+            if calls.has(programme, "forget"):
+                try:
+                    calls(programme, "forget", phones)
+                except plug.Calls.Failed:
+                    left.append(one.description.name)
+        return left
+
+    return _done(numbers.remove_family(store, user, body.phone, forget))
 
 
 @router.post("/registry/numbers/access", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})

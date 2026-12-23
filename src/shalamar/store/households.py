@@ -56,7 +56,15 @@ class Households(Connection):
     def forget_phone(self, phone: str) -> dict:
         """Remove one family and everything about them: every number's registration, every
         chatbot's records of them (its children, assessments, answers), messages. The audit log
-        keeps its entries. All in one transaction. Callers back up first."""
+        keeps its entries. All in one transaction: if any part fails, none of it is kept (review
+        A7), and the error is raised. Callers back up first."""
+        try:
+            return self._forget_phone(phone)
+        except BaseException:
+            self.db.rollback()  # never a half-removed family, kept by the next commit
+            raise
+
+    def _forget_phone(self, phone: str) -> dict:
         db = self.db
         phone = normalise_phone(phone)
         linked = db.execute("SELECT household_id FROM household_phone WHERE phone=?", (phone,)).fetchone()
@@ -115,7 +123,7 @@ class Households(Connection):
         ]:
             db.execute(sql, args)
         db.commit()
-        return {**gone, "counted": counted, "messages": msgs, "numbers": len(phones)}
+        return {**gone, "counted": counted, "messages": msgs, "numbers": len(phones), "phones": phones}
 
     def change_phone(self, old: str, new: str) -> bool:
         """Correct one wrong digit in a family's number, keeping everything else.

@@ -124,11 +124,18 @@ def withdraw(store, case, reach, by: str, withdrawn: Callable[[list[str]], Any] 
         return {"error": "no number to withdraw for this family"}
     for number in numbers:
         store.set_consent(number, case.programme, "withdrawn")
+    failed: Exception | None = None
     if withdrawn is not None:
-        withdrawn(numbers)
-    store.audit(
-        "study_withdrawn", channel=channel or "", sender_id=numbers[0], detail=f"{_named(case)} by {by}", actor=by
-    )
+        try:
+            withdrawn(numbers)
+        except Exception as exc:  # the withdrawal stands: it is recorded, then the error is raised
+            failed = exc
+    detail = f"{_named(case)} by {by}"
+    if failed is not None:
+        detail += "; the chatbot's own clean-up (its check-ins and reminders) failed"
+    store.audit("study_withdrawn", channel=channel or "", sender_id=numbers[0], detail=detail, actor=by)
+    if failed is not None:
+        raise failed
     return {"ok": True}
 
 

@@ -204,3 +204,15 @@ def test_an_emergency_while_new_codes_wait_in_two_programmes(check, phone):
     check("the chatbot the message went to answers", said[-1], "sample: emergency")
     check("the other is not asked", asked["other"], 0)
     check("anything else: the code reply", phone.say("she has a cough")[-1], acc.SEND_CODE)
+
+
+def test_a_switched_off_number_keeps_only_that_it_wrote(check, phone):
+    """Nifra, 23 Dec 2026 (review H3a): as for a number nobody registered, never its words."""
+    from shalamar import chatlog
+
+    phone.ready({"sample"})
+    phone.store.set_enabled(PHONE, False)
+    phone.say("my child has a rash on her arm")
+    kept = [r[0] for r in phone.store.db.execute("SELECT text FROM message WHERE direction='in'")]
+    check("not its words", any("rash" in (t or "") for t in kept), False)
+    check("only that it wrote", kept[-1], chatlog.NOT_KEPT)

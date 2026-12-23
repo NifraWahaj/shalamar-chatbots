@@ -186,7 +186,8 @@ class SignUp:
         if state in (acc.UNKNOWN, acc.DISABLED):
             replies = [Reply("note", line) for line in WORDS["not_registered"]]
             self.store.audit("access_denied", channel=channel, sender_id=number, detail=state)
-            self._record(channel, number, said, replies, unregistered=state == acc.UNKNOWN)
+            # Switched off too: only that it wrote, as for a number nobody registered (Nifra, 23 Dec 2026).
+            self._record(channel, number, said, replies, unregistered=True)
             return replies
         typed = codes_in(text or "")
         if state == acc.AWAITING_OTP:

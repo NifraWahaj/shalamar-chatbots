@@ -233,6 +233,22 @@ def register(chain: Chain) -> Chain:
     return chain
 
 
+def with_chatbots() -> list[Chain]:
+    """Every chain, after importing each chatbot listed in CHATBOTS so their stores register their
+    own (for the make targets, which run outside the services). A chatbot that cannot be imported
+    is named and skipped: its chain is then missing from what they show."""
+    import importlib
+
+    from shalamar import plug
+
+    for module in plug.listed(settings.get().chatbots):
+        try:
+            importlib.import_module(module)
+        except Exception as exc:  # reported; the others are still shown
+            print(f"{module}: not imported ({type(exc).__name__}: {exc}); its migrations are not shown")
+    return chains()
+
+
 def chains() -> list[Chain]:
     """The platform's chain, then each chatbot's whose store has been imported."""
     return [PLATFORM, *_CHAINS.values()]

@@ -2432,15 +2432,8 @@
         "type": "object"
       },
       "FamilyRemoved": {
+        "description": "How many numbers were removed. Each chatbot's own counts (\"2 children\") are in the Audit Log\nentry: the platform names none of them.",
         "properties": {
-          "assessments": {
-            "title": "Assessments",
-            "type": "integer"
-          },
-          "children": {
-            "title": "Children",
-            "type": "integer"
-          },
           "numbers": {
             "title": "Numbers",
             "type": "integer"
@@ -2454,9 +2447,7 @@
         },
         "required": [
           "ok",
-          "numbers",
-          "children",
-          "assessments"
+          "numbers"
         ],
         "title": "FamilyRemoved",
         "type": "object"
@@ -8949,7 +8940,7 @@
     },
     "/api/v2/registry/families/remove": {
       "post": {
-        "description": "The family and all their records, after a backup of the database.",
+        "description": "The family and all their records, after a backup of the database; each chatbot that keeps\nrecords of its own is told to remove theirs (its `forget` hook).",
         "operationId": "remove_family_api_v2_registry_families_remove_post",
         "requestBody": {
           "content": {
