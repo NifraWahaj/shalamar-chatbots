@@ -1,6 +1,7 @@
 """Every line a family can be sent, as tools/make_audio.py reads them aloud for --every-message:
-the platform's own (knowledge/platform.yaml, sign-up and the shared number's lines) and the
-paediatric chatbot's (its rulebook and description). For each, by its English words: whose it is
+the platform's own (knowledge/platform.yaml, sign-up and the shared number's lines), the paediatric
+chatbot's (its rulebook and description), and those of any other chatbot listed in CHATBOTS (its
+description, and the lines of its languages/ur/lines.yaml). For each, by its English words: whose it is
 (where its recording goes), and the words to speak in English and in Urdu.
 
 - A line with a slot ("{name}") is spoken in its agreed spoken version (the owner's
@@ -17,7 +18,7 @@ from typing import NamedTuple
 
 import yaml
 
-from shalamar import access, router, signup, urdu
+from shalamar import access, plug, router, settings, signup, urdu
 from shalamar.paths import ROOT
 
 BOT = ROOT / "bots" / "paediatrics"
@@ -43,7 +44,7 @@ def _both(line: str) -> list[tuple[str, str, str | None]]:
 
 
 class Line(NamedTuple):
-    owner: str  # "platform" or "paediatrics": whose media folder its recording goes in
+    owner: str  # "platform", or the chatbot's programme: whose languages folder its recording goes in
     english: str  # the words as the chatbot sends them (what voice.for_text matches)
     en: str  # what is spoken in English
     ur: str | None  # what is spoken in Urdu, if agreed
@@ -89,6 +90,35 @@ def _line(owner: str, english: str, spoken: dict) -> Line | None:
     return Line(owner, english, version["en"]["text"], ur.get("text") if ur.get("agreed") else None)
 
 
+def homes() -> dict[str, Path]:
+    """Each owner's folder of languages: the platform's, the paediatric chatbot's, and any other listed."""
+    listed = plug.declared(plug.listed(settings.get().chatbots))
+    return {
+        "platform": ROOT / "languages",
+        "paediatrics": BOT / "languages",
+        **{d.programme: d.languages for d in listed if d.languages and d.programme != "paediatrics"},
+    }
+
+
+def _described(d: plug.Description) -> list[str]:
+    """What a chatbot's description says to families."""
+    return [d.menu_line, d.register_line, d.consent, d.consent_agree, d.consent_decline, d.consent_thanks,
+            d.consent_declined, d.stopped_line, d.resumed_line, *(m["text"] for m in d.staff_messages)]  # fmt: skip
+
+
+def _other_chatbots() -> list[tuple[str, list[str], dict]]:
+    """Every other listed chatbot's lines: its description's, and every line with Urdu, agreed or not."""
+    out = []
+    for d in plug.declared(plug.listed(settings.get().chatbots)):
+        if d.programme == "paediatrics" or not d.languages:
+            continue
+        path = d.languages / "ur" / "lines.yaml"
+        words = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.is_file() else {}
+        said = [m for m in words.get("messages") or {} if " " in m.strip()]  # a lone word is a button
+        out.append((d.programme, [*_described(d), *said], _spoken(d.languages)))
+    return out
+
+
 def family_lines() -> list[Line]:
     """Every family line to read aloud, the platform's first, each once."""
     platform_spoken = _spoken(ROOT / "languages")
@@ -100,8 +130,7 @@ def family_lines() -> list[Line]:
     from shalamar_paediatrics.description import DESCRIPTION as D
 
     rules = yaml.safe_load((KNOWLEDGE / "imci_rules.yaml").read_text(encoding="utf-8"))
-    bot = [D.menu_line, D.register_line, D.consent, D.consent_agree, D.consent_decline, D.consent_thanks,
-           D.consent_declined, D.stopped_line, D.resumed_line, *(m["text"] for m in D.staff_messages)]  # fmt: skip
+    bot = _described(D)
     bot += [s for block in FAMILY_BLOCKS for s in _strings(rules.get(block))]
     bot += list(rules["emergency"].get("extra", []))
     # A module's opening line ("If you tap a wrong answer, type 'go back'..."); its Urdu is the
@@ -116,12 +145,13 @@ def family_lines() -> list[Line]:
             platform.append(said)  # English only, its Urdu from languages/ur/lines.yaml
     for english in intros:
         out[english] = Line("paediatrics", english, english, None)
-    for owner, texts, spoken in (("platform", platform, platform_spoken), ("paediatrics", bot, bot_spoken)):
+    others = _other_chatbots()
+    for owner, texts, spoken in (("platform", platform, platform_spoken), ("paediatrics", bot, bot_spoken), *others):
         for text in texts:
             if text and text.strip() not in out and (line := _line(owner, text, spoken)):
                 out[line.english] = line
     # A line a chatbot writes in its code, not its rulebook, is listed by its agreed spoken version.
-    for owner, spoken in (("platform", platform_spoken), ("paediatrics", bot_spoken)):
+    for owner, spoken in (("platform", platform_spoken), ("paediatrics", bot_spoken), *((o, s) for o, _, s in others)):
         for english in spoken:
             if english.strip() not in out and (line := _line(owner, english, spoken)):
                 out[line.english] = line

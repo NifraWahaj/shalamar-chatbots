@@ -309,7 +309,7 @@ def every_message(model: Path | None, listing: bool) -> int:
     import hashlib
 
     sys.path.insert(0, str(Path(__file__).parent))
-    from family_lines import family_lines
+    from family_lines import family_lines, homes
     from shalamar import urdu
 
     language = PIPER_VOICES.get(model.stem, "en") if model else "en"
@@ -324,7 +324,7 @@ def every_message(model: Path | None, listing: bool) -> int:
     with tempfile.TemporaryDirectory() as scratch:
         for ln in lines:
             words = (ln.ur if language == "ur" else ln.en) or ""
-            folder = (PLATFORM_OUT if ln.owner == "platform" else OUT) / language / "audio"
+            folder = homes()[ln.owner] / language / "audio"
             name = f"line.{hashlib.sha256(ln.english.encode()).hexdigest()[:12]}.ogg"
             folder.mkdir(parents=True, exist_ok=True)
             wav = Path(scratch) / "line.wav"
