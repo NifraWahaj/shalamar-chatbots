@@ -12,11 +12,10 @@ The states a number can be in:
   active         verified
   disabled       enrolled but switched off by Shalamar
 
-A registered number (waiting for its code, active or switched off) that writes an
-emergency gets the emergency reply whatever its state: a caregiver saying the child is
-not breathing is not told to send a code. That check runs before this one. A number
-nobody registered gets only the "please register" reply, even for an emergency
-(Nifra, 22 Dec 2026).
+An emergency is answered before anything else once one of the number's codes has been
+accepted, also while a replacement code waits (src/shalamar/router.py). Until then, an
+emergency gets the same reply as any other message: "please register", or "send your code"
+(Nifra, 23 Dec 2026).
 """
 
 from __future__ import annotations
