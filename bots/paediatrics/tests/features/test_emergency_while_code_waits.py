@@ -3,8 +3,7 @@ only"): while the new code waits, an emergency they type gets the chatbot's emer
 staff the alert; everything else still gets "Please send your Shalamar code". A number that never
 had the programme open gets only the code reply, emergencies included.
 
-Through the real WhatsApp path, the platform asking the children's chatbot (its `answer_first`
-sign-up hook).
+Through the real WhatsApp path, the platform asking the children's chatbot (its `emergency` hook).
 
     uv run pytest tests/features/test_emergency_while_code_waits.py
 """
@@ -12,6 +11,7 @@ sign-up hook).
 from __future__ import annotations
 
 import time
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from helpers import app_conversation, router_for
@@ -124,20 +124,46 @@ def test_a_failing_or_slow_check_gives_the_code_reply_and_an_alert(check, family
     def broken(*args):
         raise RuntimeError("its store is locked")
 
-    monkeypatch.setattr(bot, "answer_first", broken)
+    monkeypatch.setattr(bot, "emergency", broken)
     check("failing: the code reply", say(URGENT)[-1], acc.SEND_CODE)
     check("staff told to phone the family", "error" in alerts(), True)
 
     def slow(*args):
         time.sleep(router.described["paediatrics"].time_limit + 0.5)
 
-    monkeypatch.setattr(bot, "answer_first", slow)
+    monkeypatch.setattr(bot, "emergency", slow)
     check("too slow: the code reply", say(URGENT)[-1], acc.SEND_CODE)
 
 
-def test_paused_or_stopped_keep_the_code_reply(check, family):
-    conv, _router, say, sign_up, reissue, _alerts = family
+HELD = ("paused", "stopped", "doctor", "declined", "withdrawn")
+
+
+def _hold(conv, how: str) -> None:
+    store = conv.store.platform
+    if how == "paused":
+        store.pause_all(by="test", reason="maintenance")
+    elif how == "stopped":
+        store.hold(store.family_of("whatsapp", PHONE), by="test")
+    elif how == "doctor":
+        store.set_doctor("whatsapp", PHONE, "dr", (datetime.now(UTC) + timedelta(hours=1)).isoformat())
+    else:
+        store.set_consent(PHONE, "paediatrics", how)
+
+
+@pytest.mark.parametrize("how", HELD)
+def test_whatever_staff_have_done_an_emergency_is_answered(check, family, how):
+    """ "Emergencies only", with no exceptions (Nifra, 23 Dec 2026): paused, stopped, with a doctor or
+    without the consent too. Everything else still gets the code reply, never a notice."""
+    conv, _router, say, sign_up, reissue, alerts = family
     (ayesha,) = sign_up()
     reissue(ayesha)
-    conv.store.pause_all(by="test", reason="maintenance")
-    check("paused for everyone: the code reply", say(URGENT)[-1], acc.SEND_CODE)
+    _hold(conv, how)
+    before = alerts()
+    check("anything else: only the code reply", say("she has a cough"), [acc.SEND_CODE])
+    check("and no alert", alerts(), before)
+    check("an emergency: the emergency reply", _emergency(say(URGENT)), True)
+    check("and staff alerted", alerts().count("emergency"), before.count("emergency") + 1)
+    kept = [r[0] for r in conv.store.platform.db.execute("SELECT text FROM message WHERE direction='in'")]
+    check("their words kept only with the consent", URGENT in kept, how not in ("declined", "withdrawn"))
+    told = conv.store.platform.db.execute("SELECT COUNT(*) FROM unavailable_notice").fetchone()[0]
+    check("never told it is not available, so never told it is again", told, 0)

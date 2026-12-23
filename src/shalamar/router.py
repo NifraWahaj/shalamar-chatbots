@@ -94,6 +94,9 @@ class Bot(Protocol):
     - `awaits_reply(patient) -> bool`: it is waiting on this family whatever the menu says;
     - `follows_outcome(patient, text) -> bool`: a message after its outcome that is still its own;
     - `case_of(patient) -> str | None`: the case the family is on, for an alert about them;
+    - `emergency(channel, number, text) -> list[Reply] | None`: its emergency reply alone, its staff
+      alerted, if these words are an emergency; else None, with nothing said or recorded (no "paused"
+      or "stopped" notice). Asked while a family waits on a replacement code;
     - `reply_items(replies) -> list`: sign-up's `Reply` objects about it, in its layout;
     - `due(now, outbox) -> list[str]`: its scheduled round (check-ins, reminders), run by the
       platform every ROUND seconds on a thread of its own, sending through `outbox` (`Outbox`);
@@ -593,19 +596,14 @@ class Router:
 
     def _urgent_while_code_waits(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
         """A family who had this programme open, and whose codes for it have all been replaced by new
-        ones still waiting (staff gave a new code): an emergency they type is still answered (Nifra,
-        23 Dec 2026). The chatbot decides, through its sign-up hook `answer_first`, as it does for a
-        number still signing up; it answers and alerts its staff as it always does. True if it did.
-        Never for a number that has not had the programme open, nor while the family is stopped,
-        with a doctor, or everything is paused, nor without the programme's consent: those keep the
-        code reply. A hook that fails or is too slow gets the code reply too, and staff an alert."""
+        ones still waiting (staff gave a new code): an emergency they type is still answered, whatever
+        else staff have done: also paused, stopped, with a doctor, or without the programme's consent
+        (Nifra, 23 Dec 2026: "emergencies only", no exceptions). The chatbot decides, through its
+        `emergency` hook, and alerts its staff. True if it did. Never for a number that has not had
+        the programme open. A hook that fails or is too slow gets the code reply, and staff an alert."""
         text, typed = came
-        if not typed or not text or not self.store.code_once_accepted(sender, bot):
-            return False
-        call = getattr(self.bots.get(bot), "answer_first", None)
-        if not callable(call) or self.store.consent(sender, bot) != "agreed":
-            return False
-        if self._stopped(sender) or self.store.doctor_active(self.channel, sender) or self.store.paused_all():
+        call = getattr(self.bots.get(bot), "emergency", None)
+        if not typed or not text or not callable(call) or not self.store.code_once_accepted(sender, bot):
             return False
         try:
             replies = self._run(bot, call, self.channel, sender, text)
