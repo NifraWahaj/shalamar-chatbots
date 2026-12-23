@@ -111,6 +111,7 @@ describe('the app bar', () => {
           seen_at: null,
           seen_by: '',
           programme: 'paediatrics',
+          case: 'k9',
         },
       ],
     };

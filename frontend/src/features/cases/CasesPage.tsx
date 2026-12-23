@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
-import { recordView, useCase, useCases } from './api';
+import { isShared, recordView, useCase, useCases } from './api';
 import { CaseList, type ListOptions } from './CaseList';
 import { CaseView, type CaseTab } from './CaseView';
+import { SharedCaseView } from './SharedCaseView';
 import { HomeView } from './HomeView';
 
 const FOLD_KEY = 'fold-left';
@@ -170,6 +171,8 @@ export function CasesPage() {
           <FullPageMessage title="Could not open this case" detail={detail.error.message} />
         ) : !detail.data || !picked ? (
           <p className="text-muted-foreground">Loading…</p>
+        ) : isShared(detail.data) ? (
+          <SharedCaseView key={picked.id} c={picked} detail={detail.data} />
         ) : (
           <CaseView
             key={picked.id}

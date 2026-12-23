@@ -105,7 +105,7 @@ function Message({ m }: { m: ChatMessage }) {
 }
 
 /** A doctor messaging the family directly (free text; the chatbot keeps running). */
-function DoctorBox({ c }: { c: CaseSummary }) {
+export function DoctorBox({ c }: { c: CaseSummary }) {
   const me = useCurrentUser();
   const send = useDoctorMessage(c.id);
   const end = useDoctorEnd(c.id);

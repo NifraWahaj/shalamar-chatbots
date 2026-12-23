@@ -207,6 +207,7 @@ class Alert(Model):
     seen_at: str | None
     seen_by: str
     programme: Programme = "paediatrics"
+    case: str | None = Field(default=None, description="The case to open: its case number, or a paediatric check's id.")
 
 
 class AlertList(Model):
@@ -633,6 +634,10 @@ class CaseSummary(Model):
     assignment: CaseAssignee | None
     checkin: CaseCheckin | None
     doctor: DoctorChat | None
+    outcome_label: str | None = Field(
+        default=None,
+        description="Another programme's outcome, in the words its chatbot declared; null for paediatrics.",
+    )
 
 
 class Option(Model):
@@ -828,6 +833,38 @@ class StaffMessage(Model):
     id: str
     label: str
     text: str
+
+
+class CaseSection(Model):
+    heading: str
+    lines: list[str]
+
+
+class SharedMessage(Model):
+    who: Literal["family", "chatbot", "staff"]
+    text: str
+    at: str
+
+
+class SharedCase(Model):
+    """Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
+    and why, and the conversation. Opening it is recorded in the Audit Log."""
+
+    id: str = Field(description="Its case number, which links use.")
+    programme: Programme
+    programme_name: str
+    case_number: str
+    state: Literal["open", "finished", "stopped"]
+    colour: Colour | None
+    outcome_label: str | None
+    patient: CasePatient
+    started_at: str
+    last_at: str
+    sections: list[CaseSection]
+    conversation: list[SharedMessage]
+    staff_messages: list[StaffMessage]
+    can_stop: bool
+    stopped: bool
 
 
 class StopIn(Input):

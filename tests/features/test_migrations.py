@@ -201,6 +201,27 @@ def test_0006_ids_only_audit_up_and_down(check, tmp_path):
     check("and up again", "family_history" in _tables(path), True)
 
 
+def test_0008_alert_case_up_and_down(check, tmp_path):
+    """An alert names its case; one from before keeps its check's id there."""
+    from alembic import command
+
+    path = tmp_path / "at0007.db"
+    command.upgrade(migrate._config(path), "0007")
+    _sql(
+        path,
+        "INSERT INTO alert (at, kind, title, assessment_id, programme) VALUES ('2026-01-01', 'quiet', 'Quiet', 'a1', 'paediatrics')",
+    )
+    migrate.upgrade(path)
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        check(
+            "the old alert keeps its check's id as its case",
+            db.execute("SELECT case_ref FROM alert").fetchone()[0],
+            "a1",
+        )
+    command.downgrade(migrate._config(path), "0007")
+    check("and back", "case_ref" in _cols(path, "alert"), False)
+
+
 def test_0007_notices_move_to_the_family(check, tmp_path):
     """A notice already sent to one family: its words move to that family's history; one to every
     family keeps its words; and back."""

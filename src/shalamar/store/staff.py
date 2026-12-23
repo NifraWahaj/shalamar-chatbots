@@ -98,14 +98,15 @@ class Staff(Connection):
         for_role: str = "",
         for_staff: str = "",
         programme: str,
+        case_ref: str | None = None,
     ) -> bool:
         """Raise an alert, for the staff of `programme` (every alert names one; "" with for_role
         'admin' for administrators only). `key` stops the same thing being raised twice. `for_role`
         ('admin') shows it to administrators only; `for_staff` (a staff id) to that person only."""
         cur = self.db.execute(
             """INSERT OR IGNORE INTO alert (at, kind, level, title, detail, assessment_id, child_id,
-                                            sender_id, key, for_role, for_staff, programme)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                                            sender_id, key, for_role, for_staff, programme, case_ref)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 _now(),
                 kind,
@@ -119,6 +120,7 @@ class Staff(Connection):
                 for_role,
                 for_staff,
                 programme,
+                case_ref if case_ref is not None else assessment_id,
             ),
         )
         self.db.commit()

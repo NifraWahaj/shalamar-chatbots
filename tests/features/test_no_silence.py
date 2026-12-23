@@ -15,7 +15,7 @@ their further messages in that chat go to the doctor alone, as in any chat with 
 import sqlite3
 
 import pytest
-from helpers import Chat, as_messages, e
+from helpers import Chat, as_messages, e, paediatric_case
 
 from shalamar import admin, registration
 from shalamar import checkins as chk
@@ -120,11 +120,11 @@ def silences(tmp_path):
     for text in ("hi", "English", "I agree", "yes", "he has fever"):
         conv.handle(CH, q, text)
     aid = store.get_conversation(CH, q)["assessment_id"]
-    admin.doctor_message(store, aid, "Hello, I am looking at Ali's answers.", "Dr. Test")
+    admin.doctor_message(store, *paediatric_case(store, aid)[:2], "Hello, I am looking at Ali's answers.", "Dr. Test")
     probe(q, "a doctor writing mid-check")
-    admin.doctor_end(store, aid, "Dr. Test", rules=e.rules)
+    admin.doctor_end(store, *paediatric_case(store, aid)[:2], "Dr. Test", rules=e.rules)
     probe(q, "the doctor finished")
-    admin.stop(e, store, aid, None)
+    admin.stop(store, *paediatric_case(store, aid), None)
     probe(q, "stopped for this family")
     store.pause_all(by="admin", reason="test")
     probe(p, "paused for everyone")
@@ -144,14 +144,14 @@ def test_doctor_chat_confirmed_once(check, tmp_path):
     conv.handle(CH, p, "yes")
     conv.handle(CH, p, "he has fever")
     aid = store.get_conversation(CH, p)["assessment_id"]
-    admin.doctor_message(store, aid, "How is he now?", "Dr. Test")
+    admin.doctor_message(store, *paediatric_case(store, aid)[:2], "How is he now?", "Dr. Test")
     first = conv.handle(CH, p, "better, thank you")
     check(
         "the first reply to the doctor: told it was sent", first[0].text, "Sent to Shalamar staff, who will reply here."
     )
     again = conv.handle(CH, p, "he ate a little")
     check("the next: to the doctor only", [r.kind for r in again], ["to_doctor"])
-    admin.doctor_message(store, aid, "Good. Keep giving fluids.", "Dr. Test")
+    admin.doctor_message(store, *paediatric_case(store, aid)[:2], "Good. Keep giving fluids.", "Dr. Test")
     check("after the doctor writes again: told again", conv.handle(CH, p, "ok")[0].kind, "note")
 
 

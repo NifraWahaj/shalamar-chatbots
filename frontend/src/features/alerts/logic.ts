@@ -1,8 +1,9 @@
 import type { Alert } from './api';
 
-/** Where an alert takes you: its case. */
-export function alertLink(a: Pick<Alert, 'kind' | 'assessment_id'>): string {
-  return a.assessment_id ? `/admin?id=${encodeURIComponent(a.assessment_id)}` : '/admin';
+/** Where an alert takes you: its case (by its case number; an alert from before, by the check's id). */
+export function alertLink(a: Pick<Alert, 'kind' | 'assessment_id'> & { case?: string | null }): string {
+  const target = a.case ?? a.assessment_id;
+  return target ? `/admin?id=${encodeURIComponent(target)}` : '/admin';
 }
 
 /**

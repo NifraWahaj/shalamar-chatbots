@@ -298,6 +298,18 @@
             "title": "At",
             "type": "string"
           },
+          "case": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The case to open: its case number, or a paediatric check's id.",
+            "title": "Case"
+          },
           "child_id": {
             "anyOf": [
               {
@@ -367,7 +379,8 @@
           "family",
           "seen_at",
           "seen_by",
-          "programme"
+          "programme",
+          "case"
         ],
         "title": "Alert",
         "type": "object"
@@ -1281,6 +1294,27 @@
         "title": "CasePatient",
         "type": "object"
       },
+      "CaseSection": {
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "heading",
+          "lines"
+        ],
+        "title": "CaseSection",
+        "type": "object"
+      },
       "CaseSummary": {
         "description": "One conversation in the list: initials and a case number, never a name or MR number (the\ncase page has those). Every programme's cases alike (src/shalamar/programmes.py).",
         "properties": {
@@ -1437,6 +1471,18 @@
             "title": "On Record",
             "type": "boolean"
           },
+          "outcome_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Another programme's outcome, in the words its chatbot declared; null for paediatrics.",
+            "title": "Outcome Label"
+          },
           "programme": {
             "title": "Programme",
             "type": "string"
@@ -1519,7 +1565,8 @@
           "answers",
           "assignment",
           "checkin",
-          "doctor"
+          "doctor",
+          "outcome_label"
         ],
         "title": "CaseSummary",
         "type": "object"
@@ -4228,6 +4275,151 @@
         "title": "Sent",
         "type": "object"
       },
+      "SharedCase": {
+        "description": "Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided\nand why, and the conversation. Opening it is recorded in the Audit Log.",
+        "properties": {
+          "can_stop": {
+            "title": "Can Stop",
+            "type": "boolean"
+          },
+          "case_number": {
+            "title": "Case Number",
+            "type": "string"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pink",
+                  "yellow",
+                  "green"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "conversation": {
+            "items": {
+              "$ref": "#/components/schemas/SharedMessage"
+            },
+            "title": "Conversation",
+            "type": "array"
+          },
+          "id": {
+            "description": "Its case number, which links use.",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_at": {
+            "title": "Last At",
+            "type": "string"
+          },
+          "outcome_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome Label"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/CasePatient"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "programme_name": {
+            "title": "Programme Name",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/CaseSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "staff_messages": {
+            "items": {
+              "$ref": "#/components/schemas/StaffMessage"
+            },
+            "title": "Staff Messages",
+            "type": "array"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "finished",
+              "stopped"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "programme",
+          "programme_name",
+          "case_number",
+          "state",
+          "colour",
+          "outcome_label",
+          "patient",
+          "started_at",
+          "last_at",
+          "sections",
+          "conversation",
+          "staff_messages",
+          "can_stop",
+          "stopped"
+        ],
+        "title": "SharedCase",
+        "type": "object"
+      },
+      "SharedMessage": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "who": {
+            "enum": [
+              "family",
+              "chatbot",
+              "staff"
+            ],
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "who",
+          "text",
+          "at"
+        ],
+        "title": "SharedMessage",
+        "type": "object"
+      },
       "Sibling": {
         "description": "Another child in the same family, that a check may be moved to.",
         "properties": {
@@ -6083,7 +6275,7 @@
     "/api/v2/cases": {
       "get": {
         "description": "Every conversation of the programmes this staff member works in, newest first: initials\nand a case number only (src/shalamar/programmes.py).",
-        "operationId": "cases_api_v2_cases_get",
+        "operationId": "case_list_api_v2_cases_get",
         "responses": {
           "200": {
             "content": {
@@ -6092,7 +6284,7 @@
                   "items": {
                     "$ref": "#/components/schemas/CaseSummary"
                   },
-                  "title": "Response Cases Api V2 Cases Get",
+                  "title": "Response Case List Api V2 Cases Get",
                   "type": "array"
                 }
               }
@@ -6140,7 +6332,7 @@
             "description": "Unprocessable Content"
           }
         },
-        "summary": "Cases",
+        "summary": "Case List",
         "tags": [
           "cases"
         ]
@@ -6148,7 +6340,7 @@
     },
     "/api/v2/cases/{case_id}": {
       "get": {
-        "description": "The case's path, conversation, check-ins and the child's profile. Reading it is recorded\nhere, by the server, so a record fetched without the portal (straight from the API) is in\nthe Audit Log too; once per person per case every half hour, so a page refreshing it every\nfew seconds does not fill the log (store.audit_viewed).",
+        "description": "A paediatric case: its path, conversation, check-ins and the child's profile. Another\nprogramme's: its chatbot's own account of it, in the shared shape (src/shalamar/cases.py).\nReading it is recorded here, by the server, so a record fetched without the portal (straight\nfrom the API) is in the Audit Log too; once per person per case every half hour, so a page\nrefreshing it every few seconds does not fill the log (store.audit_viewed).",
         "operationId": "case_api_v2_cases__case_id__get",
         "parameters": [
           {
@@ -6166,7 +6358,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CaseDetail"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CaseDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SharedCase"
+                    }
+                  ],
+                  "title": "Response Case Api V2 Cases  Case Id  Get"
                 }
               }
             },
@@ -7274,7 +7474,7 @@
     },
     "/api/v2/cases/{case_id}/stop": {
       "post": {
-        "description": "Stop the chatbot for this family: their later messages are kept, not answered\n(emergencies still are). Optionally send one of the agreed messages.",
+        "description": "Stop the chatbot for this family: their later messages are kept, not answered\n(the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.",
         "operationId": "case_stop_api_v2_cases__case_id__stop_post",
         "parameters": [
           {
@@ -7561,7 +7761,7 @@
     },
     "/api/v2/cases/{case_id}/views": {
       "post": {
-        "description": "A staff member opened the case: access to a child's record, recorded with who it was.\n(Reading the case records it too; this stays for pages that open a case without reading it.)",
+        "description": "A staff member opened the case: access to a patient's record, recorded with who it was.\n(Reading the case records it too; this stays for pages that open a case without reading it.)",
         "operationId": "case_viewed_api_v2_cases__case_id__views_post",
         "parameters": [
           {
@@ -9284,8 +9484,20 @@
     },
     "/api/v2/staff-messages": {
       "get": {
-        "description": "The agreed messages staff may send a family when they stop the chatbot.",
+        "description": "The agreed messages staff may send a family of this programme when they stop the chatbot\n(each chatbot's own, from its description).",
         "operationId": "staff_messages_api_v2_staff_messages_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "programme",
+            "required": false,
+            "schema": {
+              "default": "paediatrics",
+              "title": "Programme",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

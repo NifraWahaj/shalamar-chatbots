@@ -30,16 +30,19 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 from shalamar import (
     accounts,
     api_v2,
+    cases,
     error_pages,
     health,
     integration_api,
     logs,
     permissions,
+    plug,
     settings,
 )
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
 from shalamar.media import media_path
+from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC_DESCRIPTION
 from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
 from shalamar.paths import ROOT
 from shalamar.store import SQLiteStore
@@ -136,6 +139,15 @@ def create_app(
     # session (src/shalamar/integration_api.py).
     integration_api.install(app)
     app.state.frontend_dist = frontend_dist
+    # The plugged-in chatbots, for their cases on the staff pages (src/shalamar/cases.py): each
+    # loaded on its own; one that cannot be is left out (the WhatsApp service alerts staff).
+    loaded, _ = plug.load(
+        plug.listed(settings.get().chatbots),
+        Path(conv.store.path).parent,
+        taken={PAEDIATRIC},
+        taken_prefixes={PAEDIATRIC_DESCRIPTION.case_prefix},
+    )
+    app.state.calls = plug.Calls(loaded)
     app.include_router(router)  # after the API: its last route answers every other address
     return app
 
@@ -210,6 +222,9 @@ def page(route: str, request: Request):
     route = "/" + route.strip("/")
     if route == "/":  # the portal's own address opens on Triage Cases, signed in or not
         return _send(302, b"", headers={"Location": "/admin"})
+    if route.startswith("/cases/") and cases.CASE_NUMBER.match(route.removeprefix("/cases/")):
+        # A case's own address (/cases/P-0001): opened on Triage Cases, which checks who may see it.
+        return _send(302, b"", headers={"Location": "/admin?id=" + quote(route.removeprefix("/cases/"))})
     if route not in PAGES:
         return error_pages.respond(request, "staff", 404)
     user = _user(request)

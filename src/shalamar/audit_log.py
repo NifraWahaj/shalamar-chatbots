@@ -32,6 +32,7 @@ EVENTS: dict[str, tuple] = {
     "case_assigned": ("Case assigned to a doctor", "staff"),
     "case_escalated": ("Case escalated to a senior doctor", "staff", "warn"),
     "case_reviewed": ("Case marked reviewed", "staff"),
+    "bot_alert": ("A chatbot raised an alert", "problems", "warn"),
     "doctor_findings": ("Clinician triage and findings recorded", "staff"),
     "medicine_started": ("Medicine follow-up started", "staff"),
     "medicine_stopped": ("Medicine follow-up stopped by a doctor", "staff"),
@@ -188,6 +189,14 @@ REMOVED_FAMILY = "Removed family"
 REMOVED_WORDS = "(removed with the family)"
 REMOVED_CHILD = "a removed child"
 CASE_REMOVED = "Case removed"
+# An entry about a case, by its case number and programme (IDs only, step 5).
+_BY_NUMBER = re.compile(r"^([A-Z]{1,3}-\d{4,}) ([a-z][a-z0-9_]*)\b ?")
+CASE_WORDS = {
+    "case_viewed": "Opened case {case} ({programme})",
+    "case_taken": "Took case {case} ({programme})",
+    "case_reviewed": "Marked case {case} reviewed ({programme})",
+    "bot_alert": "Chatbot raised an alert on case {case} ({programme})",
+}
 NOT_REGISTERED = "Not registered"
 
 
@@ -381,19 +390,36 @@ def rows(store, engine, start: str | None = None, end: str | None = None, limit:
         if store.enrolment(r[0]) is None
     }
     out = []
+    from shalamar import cases as case_ids
+    from shalamar import programmes
+
     for r in entries:
         detail = _HISTORY.sub(lambda m: kept.get(int(m[1]), REMOVED_WORDS), r["detail"] or "")
         detail = _CHILD.sub(child_token, detail)
-        aid = (_AID.search(detail) or [None])[0]
+        numbered = _BY_NUMBER.match(detail) if r["action"] in CASE_WORDS else None
+        link = ""
+        if numbered:
+            # "<case number> <programme> ...": the case by its number; a paediatric one's child.
+            found = case_ids.resolve(store, numbered[1])
+            aid = found.ref if found and found.programme == programmes.PAEDIATRICS else None
+            link = numbered[1] if found else ""
+            detail = detail[numbered.end() :]
+        else:
+            aid = (_AID.search(detail) or [None])[0]
         child = child_name(r["child_id"]) or (child_name(case_child(aid)) if aid else "")
-        if not child and aid and not case_child(aid):
+        if not child and ((aid and not case_child(aid)) or (numbered and not link)):
             child = CASE_REMOVED  # its check went with a removed family
         text = _AID.sub("", detail)
         text = re.sub(r"\s*\bby [A-Za-z0-9._]+$", "", text)  # shown in the Who column
         actor = r["actor"] or ""
         for name in {actor, names.get(actor, "")} - {""}:
             text = text.replace(f" by {name}", " ").replace(f"by {name}", "")  # shown in the Who column
-        text = _readable(r["action"], text.strip(), child, wording)
+        if numbered:
+            said = CASE_WORDS[r["action"]].format(case=numbered[1], programme=programmes.name(numbered[2]))
+            rest = text.strip(" :,")
+            text = f"{said}: {rest}" if rest else said
+        else:
+            text = _readable(r["action"], text.strip(), child, wording)
         for said, meant in _CHANNEL_WORDS.get(r["channel"] or "", ()):
             text = text.replace(said, meant)
         chatbot = "Web app chatbot" if r["channel"] == "app" else "WhatsApp chatbot"
@@ -411,7 +437,7 @@ def rows(store, engine, start: str | None = None, end: str | None = None, limit:
                 "by": by,
                 "family": family_number(r["family"]) if r["family"] else _who_was(r, removed),
                 "child": child,
-                "case": aid if aid and case_child(aid) else "",
+                "case": link or (aid if aid and case_child(aid) else ""),
                 "detail": text,
             }
         )

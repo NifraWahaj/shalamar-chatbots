@@ -25,7 +25,11 @@ PAEDIATRICS = paediatric_description.PROGRAMME
 def described() -> tuple[plug.Description, ...]:
     """Every programme on the shared number, by its chatbot's own description: the paediatric
     chatbot's, then those listed in CHATBOTS that can be read (one that cannot is left out)."""
-    rest, _ = plug.descriptions(plug.listed(settings.get().chatbots), taken={PAEDIATRICS})
+    rest, _ = plug.descriptions(
+        plug.listed(settings.get().chatbots),
+        taken={PAEDIATRICS},
+        taken_prefixes={paediatric_description.DESCRIPTION.case_prefix},
+    )
     return (paediatric_description.DESCRIPTION, *rest)
 
 
@@ -101,6 +105,7 @@ def case_list(store: Any, engine: Any, user: dict) -> list[dict]:
             rows.append(
                 {
                     **r,
+                    "id": numbers.get(r["id"], r["id"]),  # links name a case by its number (cases.py)
                     "programme": PAEDIATRICS,
                     "case_number": numbers.get(r["id"], ""),
                     "child": initials(r["child"]),

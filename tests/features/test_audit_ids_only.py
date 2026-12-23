@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import maintenance
-from shalamar import accounts, assign, audit_log, clock, medicine, movecase, registration, whatsapp
+from shalamar import accounts, assign, audit_log, cases, clock, medicine, movecase, registration, whatsapp
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
 
@@ -71,8 +71,9 @@ def played(tmp_path, monkeypatch):
     store.resume_all()
     aid = store.db.execute("SELECT id FROM assessment ORDER BY started_at").fetchone()[0]
     store.audit_viewed("dr.hina", aid, channel="whatsapp", sender_id=A, child_id=z.id)
-    assign.take(store, staff, aid)
-    assign.review(store, staff, aid, "Spoke to the mother; Zainab is better.")
+    case = cases.resolve(store, aid)
+    assign.take(store, staff, case)
+    assign.review(store, staff, case, "Spoke to the mother; Zainab is better.")
     medicine.start(store, engine, staff, aid, {
         "medicine": "Amoxicillin syrup", "strength": "250 mg / 5 ml", "dose": "5 ml", "per_day": 2,
         "times": ["08:00", "20:00"], "food": "after", "days": 2,
@@ -114,7 +115,11 @@ def test_the_page_reads_as_before(check, played):
     )
     check("an MR number added and removed", (_said(rows, "child_mr_added"), _said(rows, "child_mr_removed")),
           (["Zainab Testname: MR-Z2"], ["Zainab Testname: MR-Z2"]))  # fmt: skip
-    check("the doctor's note", _said(rows, "case_reviewed"), ["Spoke to the mother; Zainab is better."])
+    check(
+        "the doctor's note",
+        _said(rows, "case_reviewed"),
+        ["Marked case P-0001 reviewed (Child's illness): Spoke to the mother; Zainab is better."],
+    )
     check("the parent's words", _said(rows, "emergency_bypass"), ["My child is not breathing"])
     check("the medicine", _said(rows, "medicine_started")[0].startswith("Amoxicillin syrup 250 mg / 5 ml"), True)
     check("access by MR number", _said(rows, "access_granted"), ["Code accepted on WhatsApp: access granted (MR-A1)"])
@@ -138,7 +143,7 @@ def test_a_removed_family(check, played):
         {r["family"] for r in mine if r["action"] != "case_reviewed"},
         {audit_log.REMOVED_FAMILY},
     )
-    check("its words went with it", {r["detail"] for r in mine}, {audit_log.REMOVED_WORDS})
+    check("its words went with it", {r["detail"].endswith(audit_log.REMOVED_WORDS) for r in mine}, {True})
     check("its case is gone", {r["child"] for r in rows if r["action"] == "case_viewed"}, {audit_log.CASE_REMOVED})
     check("its history deleted", store.db.execute("SELECT COUNT(*) FROM family_history WHERE child_id<>''").fetchone()[0]
           >= 0, True)  # fmt: skip

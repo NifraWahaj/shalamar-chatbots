@@ -630,16 +630,36 @@ def _where(store, assessment_id: str):
     return row["household_id"], (last["channel"] if last else None), (last["sender_id"] if last else None)
 
 
-def stop(engine, store, assessment_id: str, message_id: str | None, by: str = "admin") -> dict:
+# The actions staff take on any programme's case (src/shalamar/cases.py): stop the chatbot for a
+# family and send one of its agreed messages, resume it, and the doctor's chat below. Each acts on
+# where the family is (`reach`: household, channel, number) with the case's chatbot's own words
+# (its description). `case` is the case; a paediatric case's messages are shown in its chat.
+
+
+def _log_ref(case) -> str | None:
+    """The paediatric check a message belongs to, for its chat; none for another programme."""
+    from shalamar import programmes
+
+    return case.ref if case.programme == programmes.PAEDIATRICS else None
+
+
+def _named(case) -> str:
+    """How a case is named in the Audit Log's own entries: a paediatric check by its id, as
+    before; another programme's by its case number."""
+    return _log_ref(case) or case.number
+
+
+def stop(store, case, reach, described, message_id: str | None, by: str = "admin") -> dict:
     """Stop the assistant for this family, optionally sending one of the
     agreed staff messages. The family's later messages are kept, not answered."""
-    where = _where(store, assessment_id)
-    if where is None:
+    if reach is None:
         return {"error": "no such assessment"}
-    household, channel, sender = where
+    if not described.stopped_line:
+        return {"error": "This chatbot cannot be stopped for one family."}
+    household, channel, sender = reach
     text = None
     if message_id:
-        text = next((m["text"] for m in engine.rules.get("staff_messages", []) if m["id"] == message_id), None)
+        text = next((m["text"] for m in described.staff_messages if m["id"] == message_id), None)
         if text is None:
             return {"error": "unknown message"}
         if not channel:
@@ -649,17 +669,19 @@ def stop(engine, store, assessment_id: str, message_id: str | None, by: str = "a
     # never left with silence. Once per stop.
     notice = None
     if channel and store.record_notice("family", store.held(household)["at"], channel, sender):
-        notice = engine.rules["availability"]["stopped"]
-        _tell(store, channel, sender, notice, assessment_id)
+        notice = described.stopped_line
+        _tell(store, channel, sender, notice, _log_ref(case))
     if text:
         store.queue_out(channel, sender, text)
-        store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, assessment_id=assessment_id)
+        store.log_message(
+            channel, sender, "out", kind="staff", text=text, data={"by": by}, assessment_id=_log_ref(case)
+        )
         store.mark_seen(household)
     store.audit(
         "staff_stopped",
         channel=channel or "",
         sender_id=sender or "",
-        detail=f"{assessment_id} by {by}" + (f" sent {message_id}" if text else " silently"),
+        detail=f"{_named(case)} by {by}" + (f" sent {message_id}" if text else " silently"),
         actor=by,
     )
     return {"ok": True, "sent": text, "notice": notice}
@@ -674,13 +696,12 @@ def _tell(store, channel: str, sender: str, text: str, assessment_id: str | None
     )
 
 
-def send(engine, store, assessment_id: str, message_id: str, by: str = "admin") -> dict:
+def send(store, case, reach, described, message_id: str, by: str = "admin") -> dict:
     """One of the agreed staff messages, to a family already stopped."""
-    where = _where(store, assessment_id)
-    if where is None:
+    if reach is None:
         return {"error": "no such assessment"}
-    household, channel, sender = where
-    text = next((m["text"] for m in engine.rules.get("staff_messages", []) if m["id"] == message_id), None)
+    household, channel, sender = reach
+    text = next((m["text"] for m in described.staff_messages if m["id"] == message_id), None)
     if text is None:
         return {"error": "unknown message"}
     if not channel:
@@ -688,34 +709,33 @@ def send(engine, store, assessment_id: str, message_id: str, by: str = "admin") 
     if not store.held(household):
         store.hold(household, by=by, note=message_id)
     store.queue_out(channel, sender, text)
-    store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, assessment_id=assessment_id)
+    store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, assessment_id=_log_ref(case))
     store.mark_seen(household)
     store.audit(
-        "staff_message", channel=channel, sender_id=sender, detail=f"{assessment_id} {message_id} by {by}", actor=by
+        "staff_message", channel=channel, sender_id=sender, detail=f"{_named(case)} {message_id} by {by}", actor=by
     )
     return {"ok": True, "sent": text}
 
 
-def resume(store, assessment_id: str, by: str = "admin", engine=None) -> dict:
-    where = _where(store, assessment_id)
-    if where is None:
+def resume(store, case, reach, described, by: str = "admin") -> dict:
+    if reach is None:
         return {"error": "no such assessment"}
-    household, channel, sender = where
+    household, channel, sender = reach
     hold = store.held(household)
     store.release(household)
     # Every number that was told it is not available is told, once, that it is again.
-    if hold and engine is not None:
+    if hold and described.resumed_line:
         for n in store.notices("family", hold["at"]):
             _tell(
                 store,
                 n["channel"],
                 n["sender_id"],
-                engine.rules["availability"]["resumed"],
-                _current_assessment(store, n["channel"], n["sender_id"]) or assessment_id,
+                described.resumed_line,
+                _current_assessment(store, n["channel"], n["sender_id"]) or _log_ref(case),
             )
             store.clear_notices("family", hold["at"], n["channel"], [n["sender_id"]])
     store.audit(
-        "staff_resumed", channel=channel or "", sender_id=sender or "", detail=f"{assessment_id} by {by}", actor=by
+        "staff_resumed", channel=channel or "", sender_id=sender or "", detail=f"{_named(case)} by {by}", actor=by
     )
     return {"ok": True}
 
@@ -790,7 +810,7 @@ DOCTOR_MINUTES = 15
 MAX_DOCTOR_TEXT = 1000
 
 
-def doctor_message(store, assessment_id: str, text: str, by: str) -> dict:
+def doctor_message(store, case, reach, text: str, by: str) -> dict:
     from datetime import datetime, timedelta
 
     text = (text or "").strip()
@@ -798,10 +818,9 @@ def doctor_message(store, assessment_id: str, text: str, by: str) -> dict:
         return {"error": "Type a message first."}
     if len(text) > MAX_DOCTOR_TEXT:
         return {"error": f"Please keep it under {MAX_DOCTOR_TEXT} characters."}
-    where = _where(store, assessment_id)
-    if where is None:
+    if reach is None:
         return {"error": "no such assessment"}
-    _household, channel, sender = where
+    _household, channel, sender = reach
     if not channel:
         return {"error": "no channel to reach this family on"}
     if channel == "whatsapp":
@@ -817,28 +836,28 @@ def doctor_message(store, assessment_id: str, text: str, by: str) -> dict:
     urdu_family = getattr(store, "family_language", lambda *_: None)(sender) == "ur"
     shown = f"{'شالامار ہسپتال' if urdu_family else 'Shalamar Hospital'}: {text}"
     store.queue_out(channel, sender, shown)
-    store.log_message(channel, sender, "out", kind="doctor", text=shown, data={"by": by}, assessment_id=assessment_id)
+    store.log_message(channel, sender, "out", kind="doctor", text=shown, data={"by": by}, assessment_id=_log_ref(case))
     until = (datetime.now(UTC) + timedelta(minutes=DOCTOR_MINUTES)).isoformat(timespec="seconds")
     store.set_doctor(channel, sender, by, until)
-    store.audit("doctor_message", channel=channel, sender_id=sender, detail=f"{assessment_id} by {by}", actor=by)
+    store.audit("doctor_message", channel=channel, sender_id=sender, detail=f"{_named(case)} by {by}", actor=by)
     return {"ok": True, "until": until}
 
 
-def doctor_end(store, assessment_id: str, by: str, rules: dict | None = None) -> dict:
-    where = _where(store, assessment_id)
-    if where is None:
+def doctor_end(store, case, reach, by: str, rules: dict | None = None) -> dict:
+    """`rules`: the paediatric chatbot's, for its "the questions come back" note mid-check."""
+    if reach is None:
         return {"error": "no such assessment"}
-    _, channel, sender = where
+    _, channel, sender = reach
     if channel:
         store.finish_doctor(channel, sender)
-        state = store.get_conversation(channel, sender)
+        state = store.get_conversation(channel, sender) if _log_ref(case) else None
         if state and state.get("stage") not in (None, "done") and rules is not None:
             # Mid-check: say so, and that their next message brings the questions back.
             note = rules["doctor_chat"]["ended"].format(by=by)
             store.queue_out(channel, sender, note)
-            store.log_message(channel, sender, "out", kind="note", text=note, assessment_id=assessment_id)
+            store.log_message(channel, sender, "out", kind="note", text=note, assessment_id=_log_ref(case))
     store.audit(
-        "doctor_ended", channel=channel or "", sender_id=sender or "", detail=f"{assessment_id} by {by}", actor=by
+        "doctor_ended", channel=channel or "", sender_id=sender or "", detail=f"{_named(case)} by {by}", actor=by
     )
     return {"ok": True}
 
@@ -849,4 +868,5 @@ def alert_list(store, admin: bool = True, staff_id: str | None = None, programme
     rows = store.alerts(60, admin=admin, staff_id=staff_id, programmes=programmes)
     for r in rows:
         r["family"] = _who("phone", r.get("sender_id") or "")
+        r["case"] = r.get("case_ref") or r.get("assessment_id")
     return {"unseen": store.unseen_alerts(admin=admin, staff_id=staff_id, programmes=programmes), "alerts": rows}

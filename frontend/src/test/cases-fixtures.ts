@@ -35,6 +35,7 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
   assignment: null,
   checkin: null,
   doctor: null,
+  outcome_label: null,
   ...extra,
 });
 

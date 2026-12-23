@@ -10,7 +10,7 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-from helpers import CH, Chat, e
+from helpers import CH, Chat, e, paediatric_case
 
 from shalamar import access as acc
 from shalamar.conversation import Conversation
@@ -132,8 +132,8 @@ def test_an_answer_after_the_doctor_finished_and_a_new_question(check):
     conv.handle(CH, phone, "yes")
     conv.handle(CH, phone, "cough")
     aid = store.get_conversation(CH, phone)["assessment_id"]
-    admin.doctor_message(store, aid, "How is he?", by="Dr Test")
-    admin.doctor_end(store, aid, by="Dr Test", rules=e.rules)
+    admin.doctor_message(store, *paediatric_case(store, aid)[:2], "How is he?", by="Dr Test")
+    admin.doctor_end(store, *paediatric_case(store, aid)[:2], by="Dr Test", rules=e.rules)
     # Something new is asked after the doctor finished (here: the drinking question again).
     asked = conv._ask("unable_to_drink", None)
     conv._log(CH, phone, None, asked, pending="unable_to_drink")

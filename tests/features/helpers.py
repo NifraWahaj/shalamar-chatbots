@@ -85,3 +85,14 @@ def as_messages(replies, token: str = "") -> list[dict]:
         assert not isinstance(sent, str), sent
         out += sent.bodies
     return out
+
+
+def paediatric_case(store, assessment_id):
+    """A paediatric check as the shared case actions take it (src/shalamar/cases.py): the case,
+    where its family is, and the paediatric chatbot's own words."""
+    from shalamar import cases
+    from shalamar.admin import _where
+
+    case = cases.resolve(store, assessment_id)
+    where = _where(store, assessment_id)
+    return case, (cases.Reach(*where) if where else None), PAEDIATRIC

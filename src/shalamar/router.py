@@ -205,6 +205,9 @@ class Router:
             (only,) = loaded
             self._to_bot(sender, only, message, text)
             return
+        talking_to = (self.store.route(sender) or {}).get("bot")
+        if talking_to in self.bots and self._staff_have_it(sender, talking_to, message, text):
+            return
         if self.conv.awaits_reply(self.channel, sender):
             self.answering[sender] = PAEDIATRICS
             self._paediatrics(message, text)
@@ -382,9 +385,29 @@ class Router:
         if bot == PAEDIATRICS:
             self._paediatrics(message, text)
             self._save(sender, bot, menu=False, finished=self._paediatrics_done(sender))
-        else:
+        elif not self._staff_have_it(sender, bot, message, text):
             one = self.bots[bot]
             self._plugged(sender, bot, _answer, one, sender, tap_of(message), text or "", message.get("id"))
+
+    def _staff_have_it(self, sender: str, bot: str, message: dict, text: str | None) -> bool:
+        """Staff have stopped the chatbot for this family, or a doctor is talking with them
+        (src/shalamar/admin.py), while the family is with a plugged-in chatbot: the family's
+        message is kept for staff and the chatbot is not given it. A stopped family is told, each
+        time, in that chatbot's own words (as the paediatric chatbot tells its families). (The
+        paediatric chatbot does this itself, and still answers an emergency; a plugged-in chatbot
+        is not asked at all.)"""
+        household = self.store.family_of(self.channel, sender)
+        held = bool(household and self.store.held(household))
+        doctor = self.store.doctor_active(self.channel, sender)
+        if not held and not doctor:
+            return False
+        said = text if text is not None else f"({chatlog.unread(message)})"
+        self.store.log_message(self.channel, sender, "in", kind="reply", text=said, data={"programme": bot})
+        log.info("a message kept for staff", extra={"family": masked(sender), "bot": bot})
+        line = self.described[bot].stopped_line
+        if held and line:
+            self._send(sender, {"type": "text", "text": {"body": _say(line, self.store.family_language(sender))}})
+        return True
 
     def _plugged(self, sender: str, bot: str, call: Callable[..., list], *args, **kwargs) -> None:
         """A plugged-in chatbot's answer, on its own threads and within its time limit, sent; then
@@ -415,6 +438,43 @@ class Router:
             return
         self._items(sender, bot, items, token)
         self._save(sender, bot, menu=False, finished=finished)
+        self._bot_alerts(sender, bot)
+
+    def _bot_alerts(self, sender: str, bot: str) -> None:
+        """The alerts a plugged-in chatbot raises after answering (its optional `alerts` hook,
+        src/shalamar/cases.py), on its own threads within its time limit: each filed under its
+        programme for that programme's staff, linked to its case, and in the Audit Log by case
+        number and programme. A hook that fails is logged; the family has had its answer."""
+        hook = getattr(self.bots[bot], "alerts", None)
+        if not callable(hook):
+            return
+        d = self.described[bot]
+        try:
+            raised = self._threads[bot].submit(hook, sender).result(timeout=d.time_limit) or []
+        except Exception:
+            log.exception("a chatbot's alerts could not be read", extra={"family": masked(sender), "bot": bot})
+            return
+        from shalamar import cases
+
+        for a in raised:
+            ref = str(a.get("ref") or "") if isinstance(a, dict) else ""
+            title = str(a.get("title") or "").strip() if isinstance(a, dict) else ""
+            if not ref or not title or a.get("level") not in ("bad", "warn"):
+                log.error("a chatbot alert was not in the shape", extra={"bot": bot})
+                continue
+            number = cases.number_of(self.store, bot, ref)
+            new = self.store.add_alert(
+                "bot_alert",
+                title[:200],
+                level=a["level"],
+                detail=str(a.get("detail") or "")[:500],
+                sender_id=sender,
+                programme=bot,
+                case_ref=number,
+                key=f"bot_alert:{bot}:{ref}:{title[:80]}",
+            )
+            if new:
+                self.store.audit("bot_alert", channel=self.channel, sender_id=sender, detail=f"{number} {bot}")
 
     def _failed(self, sender: str, d: Description, kind: str, title: str) -> None:
         alert_programmes(

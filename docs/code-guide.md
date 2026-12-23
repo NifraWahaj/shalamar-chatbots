@@ -68,6 +68,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 | `answers.py`, `ages.py`, `speaker.py` | Reading what families type |
 | `results.py`, `replies.py`, `urdu.py`, `voice.py`, `media.py` | What families receive |
 | `whatsapp.py` | Meta Cloud API adapter (webhook, signature check, sending, uploads) |
+| `cases.py` | Every programme's cases on the staff pages: case numbers, a plugged-in chatbot's cases and alerts through its hooks |
 | `items.py`, `reply_items.py`, `paediatric_items.py` | Plug items and how they are sent; `Reply` objects as items; the paediatric chatbot's layout and result wording |
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`) |
 | `auth.py`, `accounts.py`, `permissions.py`, `roles.py`, `access_admin.py` | Staff sign-in, accounts, permissions |

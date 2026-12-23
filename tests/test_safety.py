@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from helpers import Chat
+from helpers import Chat, paediatric_case
 
 from shalamar import access as acc
 from shalamar import admin
@@ -71,7 +71,7 @@ def _states():
     conv.handle(CH, p, "yes")
     conv.handle(CH, p, "cough")
     aid = store.get_conversation(CH, p)["assessment_id"]
-    assert admin.stop(ENGINE, store, aid, None, by="test").get("ok"), "could not stop"
+    assert admin.stop(store, *paediatric_case(store, aid), None, by="test").get("ok"), "could not stop"
     states["stopped by staff"] = p
     p = phone()
     _family(store, p)

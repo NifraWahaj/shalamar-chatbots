@@ -30,4 +30,8 @@ DESCRIPTION = Description(
     consent_decline=_CONSENT["decline"],
     consent_thanks=_CONSENT["thanks"],
     consent_declined=_CONSENT["declined"],
+    # Its case list shows its own colours and words (src/shalamar/admin.py), so none are needed here.
+    stopped_line=str(_RULES["availability"]["stopped"]),
+    resumed_line=str(_RULES["availability"]["resumed"]),
+    staff_messages=tuple(dict(m) for m in _RULES.get("staff_messages", [])),
 )

@@ -27,9 +27,22 @@ def _label(s: dict) -> str:
     return s["name"] + (f" ({j['job_title_short']})" if j["job_title_short"] else "")
 
 
-def view(store, user: dict, assessment_id: str) -> dict:
+def _key(case) -> str:
+    """Where a case's assignment is kept: a paediatric check by its own id (as before), another
+    programme's case by its case number."""
+    from shalamar import programmes
+
+    return case.ref if case.programme == programmes.PAEDIATRICS else case.number
+
+
+def _child(store, case) -> str:
+    row = store.db.execute("SELECT child_id FROM assessment WHERE id=?", (case.ref,)).fetchone()
+    return row["child_id"] if row else ""
+
+
+def view(store, user: dict, case) -> dict:
     """The case's assignment, and what this person may do with it."""
-    a = store.assignment(assessment_id)
+    a = store.assignment(_key(case))
     return {
         "assignment": a,
         "can": {
@@ -42,24 +55,14 @@ def view(store, user: dict, assessment_id: str) -> dict:
     }
 
 
-def _case(store, assessment_id: str):
-    return store.db.execute("SELECT id, child_id FROM assessment WHERE id=?", (assessment_id,)).fetchone()
-
-
-def _child_label(store, child_id) -> str:
-    child = store.get_child(child_id) if child_id else None
-    return child.label if child else "a child"
-
-
-def take(store, user: dict, assessment_id: str) -> dict:
-    case = _case(store, assessment_id)
-    if case is None:
-        return {"error": "No such case."}
-    v = view(store, user, assessment_id)
+def take(store, user: dict, case, family: str = "") -> dict:
+    """Any programme's case (src/shalamar/cases.py). In the Audit Log by its case number and
+    programme only."""
+    v = view(store, user, case)
     if not v["can"]["take"]:
         return {"error": "You cannot take this case."}
     store.set_assignment(
-        assessment_id,
+        _key(case),
         assignee_id=user["id"],
         assignee_name=_label(user),
         status="assigned",
@@ -71,20 +74,23 @@ def take(store, user: dict, assessment_id: str) -> dict:
         note="",
     )
     store.audit(
-        "case_taken", child_id=case["child_id"], detail=f"{assessment_id} by {user['name']}", actor=user["username"]
+        "case_taken",
+        family=family,
+        child_id=_child(store, case),
+        detail=f"{case.number} {case.programme} by {user['name']}",
+        actor=user["username"],
     )
-    return {"ok": True, **view(store, user, assessment_id)}
+    return {"ok": True, **view(store, user, case)}
 
 
-def review(store, user: dict, assessment_id: str, note: str = "") -> dict:
-    case = _case(store, assessment_id)
-    if case is None:
-        return {"error": "No such case."}
-    if not view(store, user, assessment_id)["can"]["review"]:
+def review(store, user: dict, case, note: str = "", family: str = "") -> dict:
+    """`family`: another programme's case's family (its household), whose history keeps the note;
+    a paediatric case's is found from its child."""
+    if not view(store, user, case)["can"]["review"]:
         return {"error": "Only the doctor looking after this case can mark it reviewed."}
     note = " ".join((note or "").split())[:300]
     store.set_assignment(
-        assessment_id,
+        _key(case),
         status="reviewed",
         reviewed_by=_label(user),
         reviewed_at=_now(),
@@ -92,9 +98,10 @@ def review(store, user: dict, assessment_id: str, note: str = "") -> dict:
     )
     store.audit(
         "case_reviewed",
-        child_id=case["child_id"],
-        detail=f"{assessment_id} by {user['name']}" + (" {words}" if note else ""),
+        family=family,
+        child_id=_child(store, case),
+        detail=f"{case.number} {case.programme} by {user['name']}" + (" {words}" if note else ""),
         words=note,
         actor=user["username"],
     )
-    return {"ok": True, **view(store, user, assessment_id)}
+    return {"ok": True, **view(store, user, case)}

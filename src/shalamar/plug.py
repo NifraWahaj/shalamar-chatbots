@@ -20,8 +20,10 @@ import importlib
 import inspect
 import logging
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from pathlib import Path
 from typing import Any, cast
 
@@ -30,6 +32,7 @@ from shalamar import items, urdu
 log = logging.getLogger("shalamar.plug")
 
 PATIENT_ARG = "923000000000"  # only to try each method's arguments
+OUTCOME_COLOURS = ("red", "yellow", "green")
 _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 _PREFIX = re.compile(r"^[A-Z]{1,3}$")
 
@@ -54,6 +57,14 @@ class Description:
     consent_thanks: str
     consent_declined: str
     time_limit: float = 20.0  # seconds it may take over one message
+    # For its cases on the staff pages (src/shalamar/cases.py), all optional: what each outcome
+    # colour ("red", "yellow", "green") is called in its case list; what a family is told when
+    # staff stop the chatbot for them, and when it answers them again; and the agreed messages
+    # staff may send ({"id", "label", "text"}). Without the lines, staff cannot stop it for a family.
+    outcome_labels: Mapping[str, str] = dataclass_field(default_factory=dict)
+    stopped_line: str = ""
+    resumed_line: str = ""
+    staff_messages: tuple[Mapping[str, str], ...] = ()
 
 
 def description_problem(d: object) -> str | None:
@@ -88,12 +99,24 @@ def description_problem(d: object) -> str | None:
         "unavailable_line": items.TEXT_MAX,
         "consent_thanks": items.TEXT_MAX,
         "consent_declined": items.TEXT_MAX,
+        "stopped_line": items.TEXT_MAX,
+        "resumed_line": items.TEXT_MAX,
     }
     for field, most in shown_as.items():
         words = str(getattr(d, field))
         for size in (len(words), len(urdu.right_to_left(urdu.say(words, "ur")))):
             if size > most:
                 return f"{field} {words[:40]!r}… is longer than WhatsApp's {most} characters ({size})"
+    for colour, label in dict(d.outcome_labels).items():
+        if colour not in OUTCOME_COLOURS:
+            return f"outcome_labels: {colour!r} is not one of {', '.join(OUTCOME_COLOURS)}"
+        if not str(label).strip() or len(str(label)) > 40:
+            return f"outcome_labels: the label for {colour} must be 1 to 40 characters"
+    for m in d.staff_messages:
+        if not all(str(m.get(k) or "").strip() for k in ("id", "label", "text")):
+            return "staff_messages: each needs an id, a label and a text"
+    if bool(d.stopped_line.strip()) != bool(d.resumed_line.strip()):
+        return "stopped_line and resumed_line go together"
     if not _PREFIX.match(d.case_prefix):
         return f"case_prefix {d.case_prefix!r} must be 1 to 3 capital letters"
     if not d.time_limit > 0:
@@ -143,7 +166,9 @@ class LeftOut:
     description: Description | None = None
 
 
-def _describe(module: str, taken: Iterable[str]) -> tuple[Any, Description]:
+def _describe(module: str, taken: Iterable[str], prefixes: Iterable[str] = ()) -> tuple[Any, Description]:
+    """`taken`: programmes already on the number; `prefixes`: their case prefixes (a case number
+    names one case, so no two chatbots share a prefix)."""
     found = importlib.import_module(module)
     d = getattr(found, "DESCRIPTION", None)
     if problem := description_problem(d):
@@ -151,6 +176,8 @@ def _describe(module: str, taken: Iterable[str]) -> tuple[Any, Description]:
     d = cast(Description, d)
     if d.programme in taken:
         raise ValueError(f"programme {d.programme!r} is already on the shared number")
+    if d.case_prefix in prefixes:
+        raise ValueError(f"case prefix {d.case_prefix!r} is already another chatbot's")
     return found, d
 
 
@@ -160,33 +187,38 @@ def _left(module: str, exc: Exception, d: Description | None = None) -> LeftOut:
     return out
 
 
-def descriptions(modules: list[str], taken: Iterable[str] = ()) -> tuple[list[Description], list[LeftOut]]:
+def descriptions(
+    modules: list[str], taken: Iterable[str] = (), taken_prefixes: Iterable[str] = ()
+) -> tuple[list[Description], list[LeftOut]]:
     """The listed chatbots' descriptions, each read on its own, without building the chatbots (the
     staff pages need only these); and each one that could not be read."""
     out: list[Description] = []
     left: list[LeftOut] = []
-    seen = set(taken)
+    seen, prefixes = set(taken), set(taken_prefixes)
     for module in modules:
         try:
-            _, d = _describe(module, seen)
+            _, d = _describe(module, seen, prefixes)
         except Exception as exc:  # an import can fail any way at all: one chatbot never stops the rest
             left.append(_left(module, exc))
             continue
         seen.add(d.programme)
+        prefixes.add(d.case_prefix)
         out.append(d)
     return out, left
 
 
-def load(modules: list[str], data_dir: Path, taken: Iterable[str] = ()) -> tuple[list[Loaded], list[LeftOut]]:
+def load(
+    modules: list[str], data_dir: Path, taken: Iterable[str] = (), taken_prefixes: Iterable[str] = ()
+) -> tuple[list[Loaded], list[LeftOut]]:
     """The listed chatbots, each imported, built and checked on its own; and each one that failed.
     `taken`: programmes already on the number."""
     out: list[Loaded] = []
     left: list[LeftOut] = []
-    seen = set(taken)
+    seen, prefixes = set(taken), set(taken_prefixes)
     for module in modules:
         d: Description | None = None
         try:
-            found, d = _describe(module, seen)
+            found, d = _describe(module, seen, prefixes)
             bot = found.make(data_dir)
             if problem := bot_problem(bot):
                 raise TypeError(problem)
@@ -194,5 +226,34 @@ def load(modules: list[str], data_dir: Path, taken: Iterable[str] = ()) -> tuple
             left.append(_left(module, exc, d))
             continue
         seen.add(d.programme)
+        prefixes.add(d.case_prefix)
         out.append(Loaded(module, d, bot))
     return out, left
+
+
+class Calls:
+    """A plugged-in chatbot's optional hooks (cases, case, alerts), each called on the chatbot's
+    own threads within its own time limit, so one that is slow or fails never holds up a staff
+    page or the others. What fails is logged and reported as such (`Calls.Failed`)."""
+
+    class Failed(Exception):
+        pass
+
+    def __init__(self, loaded: Iterable[Loaded], threads: int = 2) -> None:
+        self.bots = {one.description.programme: one for one in loaded}
+        self._pools = {p: ThreadPoolExecutor(max_workers=threads, thread_name_prefix=f"hooks-{p}") for p in self.bots}
+
+    def has(self, programme: str, hook: str) -> bool:
+        one = self.bots.get(programme)
+        return one is not None and callable(getattr(one.bot, hook, None))
+
+    def __call__(self, programme: str, hook: str, *args: Any) -> Any:
+        one = self.bots[programme]
+        call = getattr(one.bot, hook)
+        waiting = self._pools[programme].submit(call, *args)
+        try:
+            return waiting.result(timeout=one.description.time_limit)
+        except Exception as exc:
+            waiting.cancel()
+            log.error("a chatbot hook failed", extra={"bot": programme, "hook": hook, "problem": repr(exc)})
+            raise Calls.Failed(f"{one.description.name}: {hook} failed") from exc

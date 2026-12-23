@@ -322,11 +322,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Cases
+         * Case List
          * @description Every conversation of the programmes this staff member works in, newest first: initials
          *     and a case number only (src/shalamar/programmes.py).
          */
-        get: operations["cases_api_v2_cases_get"];
+        get: operations["case_list_api_v2_cases_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -344,10 +344,11 @@ export interface paths {
         };
         /**
          * Case
-         * @description The case's path, conversation, check-ins and the child's profile. Reading it is recorded
-         *     here, by the server, so a record fetched without the portal (straight from the API) is in
-         *     the Audit Log too; once per person per case every half hour, so a page refreshing it every
-         *     few seconds does not fill the log (store.audit_viewed).
+         * @description A paediatric case: its path, conversation, check-ins and the child's profile. Another
+         *     programme's: its chatbot's own account of it, in the shared shape (src/shalamar/cases.py).
+         *     Reading it is recorded here, by the server, so a record fetched without the portal (straight
+         *     from the API) is in the Audit Log too; once per person per case every half hour, so a page
+         *     refreshing it every few seconds does not fill the log (store.audit_viewed).
          */
         get: operations["case_api_v2_cases__case_id__get"];
         put?: never;
@@ -546,7 +547,7 @@ export interface paths {
         /**
          * Case Stop
          * @description Stop the chatbot for this family: their later messages are kept, not answered
-         *     (emergencies still are). Optionally send one of the agreed messages.
+         *     (the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.
          */
         post: operations["case_stop_api_v2_cases__case_id__stop_post"];
         delete?: never;
@@ -590,7 +591,7 @@ export interface paths {
         put?: never;
         /**
          * Case Viewed
-         * @description A staff member opened the case: access to a child's record, recorded with who it was.
+         * @description A staff member opened the case: access to a patient's record, recorded with who it was.
          *     (Reading the case records it too; this stays for pages that open a case without reading it.)
          */
         post: operations["case_viewed_api_v2_cases__case_id__views_post"];
@@ -954,7 +955,8 @@ export interface paths {
         };
         /**
          * Staff Messages
-         * @description The agreed messages staff may send a family when they stop the chatbot.
+         * @description The agreed messages staff may send a family of this programme when they stop the chatbot
+         *     (each chatbot's own, from its description).
          */
         get: operations["staff_messages_api_v2_staff_messages_get"];
         put?: never;
@@ -1220,6 +1222,11 @@ export interface components {
             assessment_id: string | null;
             /** At */
             at: string;
+            /**
+             * Case
+             * @description The case to open: its case number, or a paediatric check's id.
+             */
+            case: string | null;
             /** Child Id */
             child_id: string | null;
             /** Detail */
@@ -1667,6 +1674,13 @@ export interface components {
              */
             who: string;
         };
+        /** CaseSection */
+        CaseSection: {
+            /** Heading */
+            heading: string;
+            /** Lines */
+            lines: string[];
+        };
         /**
          * CaseSummary
          * @description One conversation in the list: initials and a case number, never a name or MR number (the
@@ -1729,6 +1743,11 @@ export interface components {
             not_covered: boolean;
             /** On Record */
             on_record: boolean;
+            /**
+             * Outcome Label
+             * @description Another programme's outcome, in the words its chatbot declared; null for paediatrics.
+             */
+            outcome_label: string | null;
             /** Programme */
             programme: string;
             /** Relation */
@@ -2845,6 +2864,60 @@ export interface components {
             ok: true;
             /** Sent */
             sent: string | null;
+        };
+        /**
+         * SharedCase
+         * @description Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
+         *     and why, and the conversation. Opening it is recorded in the Audit Log.
+         */
+        SharedCase: {
+            /** Can Stop */
+            can_stop: boolean;
+            /** Case Number */
+            case_number: string;
+            /** Colour */
+            colour: ("pink" | "yellow" | "green") | null;
+            /** Conversation */
+            conversation: components["schemas"]["SharedMessage"][];
+            /**
+             * Id
+             * @description Its case number, which links use.
+             */
+            id: string;
+            /** Last At */
+            last_at: string;
+            /** Outcome Label */
+            outcome_label: string | null;
+            patient: components["schemas"]["CasePatient"];
+            /** Programme */
+            programme: string;
+            /** Programme Name */
+            programme_name: string;
+            /** Sections */
+            sections: components["schemas"]["CaseSection"][];
+            /** Staff Messages */
+            staff_messages: components["schemas"]["StaffMessage"][];
+            /** Started At */
+            started_at: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "finished" | "stopped";
+            /** Stopped */
+            stopped: boolean;
+        };
+        /** SharedMessage */
+        SharedMessage: {
+            /** At */
+            at: string;
+            /** Text */
+            text: string;
+            /**
+             * Who
+             * @enum {string}
+             */
+            who: "family" | "chatbot" | "staff";
         };
         /**
          * Sibling
@@ -4078,7 +4151,7 @@ export interface operations {
             };
         };
     };
-    cases_api_v2_cases_get: {
+    case_list_api_v2_cases_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -4151,7 +4224,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CaseDetail"];
+                    "application/json": components["schemas"]["CaseDetail"] | components["schemas"]["SharedCase"];
                 };
             };
             /** @description Unauthorized */
@@ -6689,7 +6762,9 @@ export interface operations {
     };
     staff_messages_api_v2_staff_messages_get: {
         parameters: {
-            query?: never;
+            query?: {
+                programme?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

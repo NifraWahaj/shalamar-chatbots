@@ -4,6 +4,10 @@ import { api, call, type Schemas } from '@/api/client';
 
 export type CaseSummary = Schemas['CaseSummary'];
 export type CaseDetail = Schemas['CaseDetail'];
+export type SharedCase = Schemas['SharedCase'];
+
+/** Another programme's case comes in the shared shape (src/shalamar/cases.py). */
+export const isShared = (d: CaseDetail | SharedCase): d is SharedCase => 'sections' in d;
 export type ChatMessage = Schemas['ChatMessage'];
 export type Flowchart = Schemas['Flowchart'];
 export type GuidelineHelp = Schemas['GuidelineHelp'];
@@ -56,10 +60,11 @@ export function useGuidelineHelp() {
   });
 }
 
-export function useStaffMessages() {
+/** The agreed messages staff may send a family: each programme's chatbot has its own. */
+export function useStaffMessages(programme = 'paediatrics') {
   return useQuery({
-    queryKey: ['staff-messages'],
-    queryFn: () => call(api.GET('/api/v2/staff-messages')),
+    queryKey: ['staff-messages', programme],
+    queryFn: () => call(api.GET('/api/v2/staff-messages', { params: { query: { programme } } })),
     staleTime: Infinity,
   });
 }

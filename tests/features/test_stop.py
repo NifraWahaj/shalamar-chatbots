@@ -9,6 +9,8 @@ always answered, because silencing the assistant must not remove its safety net.
 They are told once that it is available again.
 """
 
+from helpers import paediatric_case
+
 from shalamar import admin
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
@@ -32,7 +34,7 @@ def test_stop(check, tmp_path):
     aid = store.get_conversation(CH, PHONE)["assessment_id"]
 
     rules = e.rules["availability"]
-    out = admin.stop(e, store, aid, "come_today")
+    out = admin.stop(store, *paediatric_case(store, aid), "come_today")
     check("stop with a message succeeds", out.get("ok"), True)
     queued = store.take_outbox(CH, PHONE)
     check(
@@ -58,7 +60,11 @@ def test_stop(check, tmp_path):
     check("an emergency is still answered", bool(reply) and reply[0].data.get("emergency"), True)
 
     check("the list counts messages since the stop", admin.conversations(store, engine=e)[0]["since_stop"] >= 2, True)
-    check("a message can be sent after stopping", admin.send(e, store, aid, "call_us").get("ok"), True)
+    check(
+        "a message can be sent after stopping",
+        admin.send(store, *paediatric_case(store, aid), "call_us").get("ok"),
+        True,
+    )
     check("sending resets the count", admin.conversations(store, engine=e)[0]["since_stop"], 0)
     conv.handle(CH, PHONE, "hello?")
     conv.handle(CH, PHONE, "anyone?")
@@ -75,7 +81,7 @@ def test_stop(check, tmp_path):
         ([rules["stopped"]], [rules["stopped"]]),
     )
 
-    admin.resume(store, aid, engine=e)
+    admin.resume(store, *paediatric_case(store, aid))
     back = [q["text"] for q in store.take_outbox(CH)]
     check("resuming tells each number that was told, once, that it is available again", back, [rules["resumed"]] * 2)
     reply = conv.handle(CH, PHONE, "no")
@@ -83,9 +89,9 @@ def test_stop(check, tmp_path):
 
     check(
         "stopping with no other message still tells the family it is not available",
-        (admin.stop(e, store, aid, None).get("sent"), [q["text"] for q in store.take_outbox(CH)]),
+        (admin.stop(store, *paediatric_case(store, aid), None).get("sent"), [q["text"] for q in store.take_outbox(CH)]),
         (None, [rules["stopped"]]),
     )
-    admin.resume(store, aid, engine=e)
+    admin.resume(store, *paediatric_case(store, aid))
     store.take_outbox(CH)
-    check("an unknown message is refused", "error" in admin.stop(e, store, aid, "made_up"), True)
+    check("an unknown message is refused", "error" in admin.stop(store, *paediatric_case(store, aid), "made_up"), True)

@@ -21,7 +21,8 @@ async function openCase(page: Page, family: Family) {
     .filter({ hasText: `•••${family.phone.slice(-4)}` })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/admin\?id=[0-9a-f]{32}/);
+  // A case is named by its case number in the address (src/shalamar/cases.py).
+  await expect(page).toHaveURL(/\/admin\?id=P-\d{4}/);
 }
 
 test('a family’s conversation appears in Triage Cases, with its path', async ({ page }) => {

@@ -31,7 +31,7 @@ def _alerts(store, kind):
 GOOD = """
 from shalamar.plug import Description
 DESCRIPTION = Description(programme="{programme}", name="{name}", menu_line="{name} chatbot", button="{name}",
-    pick_words=frozenset(), register_line="Register first.", case_prefix="X", unavailable_line="Not available.",
+    pick_words=frozenset(), register_line="Register first.", case_prefix="{prefix}", unavailable_line="Not available.",
     consent="Do you agree?", consent_agree="I agree", consent_decline="I don't agree", consent_thanks="Thanks.",
     consent_declined="No problem.")
 class Bot:
@@ -43,11 +43,13 @@ def make(data_dir): return Bot()
 BROKEN = {
     "fails_on_import": "raise RuntimeError('broken on import')",
     "no_description": "def make(data_dir): return None",
-    "long_button": GOOD.format(programme="long", name="A very long button name here"),
-    "make_raises": GOOD.format(programme="raises", name="Raises") + "\ndef make(data_dir): raise OSError('disk')",
-    "does_not_fit": GOOD.format(programme="unfit", name="Unfit") + "\nBot.finished = None",
-    "takes_paediatrics": GOOD.format(programme="paediatrics", name="Copy"),
-    "long_menu_line": GOOD.format(programme="wordy", name="Wordy").replace(
+    "long_button": GOOD.format(programme="long", name="A very long button name here", prefix="LO"),
+    "make_raises": GOOD.format(programme="raises", name="Raises", prefix="RA")
+    + "\ndef make(data_dir): raise OSError('disk')",
+    "does_not_fit": GOOD.format(programme="unfit", name="Unfit", prefix="UN") + "\nBot.finished = None",
+    "takes_paediatrics": GOOD.format(programme="paediatrics", name="Copy", prefix="PA"),
+    "same_prefix": GOOD.format(programme="twin", name="Twin", prefix="GO"),
+    "long_menu_line": GOOD.format(programme="wordy", name="Wordy", prefix="WO").replace(
         'menu_line="Wordy chatbot"',
         'menu_line="' + "A menu line far too long for the small line under a list row " * 2 + '"',
     ),
@@ -59,6 +61,7 @@ REASONS = {
     "make_raises": "OSError: disk",
     "does_not_fit": "it has no finished()",
     "takes_paediatrics": "already on the shared number",
+    "same_prefix": "case prefix 'GO' is already another chatbot's",
     "long_menu_line": "menu_line",
 }
 
@@ -68,7 +71,7 @@ def modules(tmp_path, monkeypatch):
     """Chatbot modules to list in CHATBOTS: one good, and one broken in each way."""
     folder = tmp_path / "bots"
     folder.mkdir()
-    (folder / "good_bot.py").write_text(GOOD.format(programme="good", name="Good"))
+    (folder / "good_bot.py").write_text(GOOD.format(programme="good", name="Good", prefix="GO"))
     for name, code in BROKEN.items():
         (folder / f"{name}.py").write_text(code)
     monkeypatch.syspath_prepend(str(folder))

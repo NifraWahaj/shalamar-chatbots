@@ -426,7 +426,10 @@ def make_router(conv: Conversation):
     from shalamar.router import Router
 
     loaded, left_out = plug.load(
-        plug.listed(settings.get().chatbots), Path(conv.store.path).parent, taken={PAEDIATRICS}
+        plug.listed(settings.get().chatbots),
+        Path(conv.store.path).parent,
+        taken={PAEDIATRICS},
+        taken_prefixes={PAEDIATRIC_DESCRIPTION.case_prefix},
     )
     return Router(
         conv,
