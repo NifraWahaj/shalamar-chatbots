@@ -3,7 +3,7 @@
 uv run pytest tests/features/test_unregistered_not_kept.py
 """
 
-from helpers import e
+from helpers import Chat, e
 
 from shalamar.chatlog import NOT_KEPT
 from shalamar_paediatrics import registration
@@ -65,9 +65,14 @@ def test_a_number_waiting_for_its_code_still_gets_the_emergency_reply(check, tmp
 
 def test_a_registered_familys_words_are_still_kept(check, tmp_path):
     store = SQLiteStore(tmp_path / "u.db")
-    conv = Conversation(e, store, require_enrolment=True)
+    conv = Chat(Conversation(e, store, require_enrolment=True))  # sign-up, then the chatbot
     code = registration.register(
         store, {"name": "N", "username": "n"}, FAMILY, "", [{"name": "Zara", "dob": "2024-01-01"}]
     )
     conv.handle(CH, FAMILY, code["codes"][0]["code"])
-    check("kept as written", texts(store, FAMILY)[0], ("in", code["codes"][0]["code"]))
+    # Before the consent, only that a code was sent and that it was right (chatlog.BEFORE_CONSENT).
+    check("the code: whether it was right, never the code", texts(store, FAMILY)[0], ("in", "(sent a code: accepted)"))
+    for said in ("English", "I agree"):
+        conv.handle(CH, FAMILY, said)
+    conv.handle(CH, FAMILY, "he has a cough")
+    check("after the consent, kept as written", ("in", "he has a cough") in texts(store, FAMILY), True)

@@ -462,6 +462,8 @@ class Conversation:
         return self.require_enrolment and acc.state_of(self.store.enrolment(sender_id)) == acc.UNKNOWN
 
     def _log(self, channel, sender_id, text, replies, pending=None) -> None:
+        if text is not None and self._before_consent(sender_id):
+            text = chatlog.BEFORE_CONSENT  # sign-up's rule (src/shalamar/chatlog.py)
         chatlog.record(
             self.store,
             channel,
@@ -472,6 +474,13 @@ class Conversation:
             unregistered=self._unregistered(sender_id),
             case=self.case_now(channel, sender_id),
         )
+
+    def _before_consent(self, sender_id: str) -> bool:
+        """A registered number that has not agreed to this chatbot's consent yet."""
+        if not self.require_enrolment:
+            return False
+        state = acc.state_of(self.store.enrolment(sender_id))
+        return state not in (acc.UNKNOWN, acc.DISABLED) and self.store.consent(sender_id, PAEDIATRIC) != "agreed"
 
     def case_now(self, channel: str, sender_id: str) -> str | None:
         """The check this family is on now, if any: their messages are kept under it."""
@@ -488,7 +497,9 @@ class Conversation:
         emergency = self._emergency(text, channel, sender_id)
         if not emergency:
             return None
-        self.store.audit("emergency_bypass", channel=channel, sender_id=sender_id, words=text[:120])
+        # The family's words, in their own history; not before they have agreed to the consent.
+        words = "" if self._before_consent(sender_id) else text[:120]
+        self.store.audit("emergency_bypass", channel=channel, sender_id=sender_id, words=words)
         # Staff are alerted as for any emergency ("not breathing" once got the emergency reply
         # and no alert). One alert per check under way, or per hour otherwise, so a parent
         # typing it three times raises it once.

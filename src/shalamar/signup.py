@@ -90,6 +90,8 @@ _DECLINE_WORDS = (
 
 # The programme the answer being made is about (Said.programme): set as it is made, per thread.
 _ABOUT: ContextVar[str | None] = ContextVar("signup_about", default=None)
+# Whether the codes in the message being answered were right (any of them), for the log.
+_CODES_RIGHT: ContextVar[bool] = ContextVar("signup_codes_right", default=False)
 
 
 class Said(NamedTuple):
@@ -188,8 +190,9 @@ class SignUp:
             return replies
         typed = codes_in(text or "")
         if state == acc.AWAITING_OTP:
+            _CODES_RIGHT.set(False)
             replies = self._before_access(channel, number, text or "", typed, record)
-            self._record(channel, number, said, replies)
+            self._record(channel, number, self._kept(text, what, typed), replies)
             return replies
         # In. A chatbot answers first what cannot wait, while the number is still signing up, or
         # before codes are taken (not while it is paused, say).
@@ -199,16 +202,28 @@ class SignUp:
         if (typed or in_sign_up) and (first := self._answer_first(channel, number, said)):
             return first
         if typed and (taken := self._codes(channel, number, typed, record)) is not None:
-            self._record(channel, number, text, taken)
+            self._record(channel, number, self._kept(text, what, typed) if in_sign_up else text, taken)
             return taken
         if (self.store.signup_asking(number) or "").startswith(LANGUAGE):
             if text is None:
                 return self._unreadable(channel, number, what)
+            chosen = _language_choice(text) is not None
             replies = self._language(channel, number, text)
-            self._record(channel, number, text, replies)
+            self._record(channel, number, text if chosen or not in_sign_up else chatlog.BEFORE_CONSENT, replies)
             return replies
         # A consent waiting is answered on the way to its chatbot (pending), which opens it after.
         return None
+
+    @staticmethod
+    def _kept(text: str | None, what: str, typed: list[str]) -> str:
+        """What the log keeps of a message sent before consent: that a code was sent and whether
+        it was right, or only that something was written; a message it cannot open as what it
+        was ("(sent a voice note)")."""
+        if text is None:
+            return f"({what})"
+        if typed or acc.looks_like_code(text):
+            return chatlog.CODE_ACCEPTED if _CODES_RIGHT.get() else chatlog.CODE_NOT_ACCEPTED
+        return chatlog.BEFORE_CONSENT
 
     def _answer_first(self, channel: str, number: str, text: str) -> list[Reply] | None:
         for programme in self._programmes(number):
@@ -287,6 +302,7 @@ class SignUp:
                     if replies := self._said_by(programme, "wrong_code", channel, number):
                         return replies
             return None
+        _CODES_RIGHT.set(bool(found))
         if found:
             self.store.set_family_signin(number, 0, None)  # a right code clears the count
         if wrong:
@@ -323,14 +339,19 @@ class SignUp:
             return self._unreadable(channel, number, what)
         text = text if text is not None else f"({what})"
         if self.store.family_language(number) is None:
+            kept = text if _language_choice(text) is not None else chatlog.BEFORE_CONSENT
             replies = self._language(channel, number, text, programme)
         else:
             asking = self.store.signup_asking(number) or ""
             if asking == CONSENT + programme:
+                d = self.described[programme]
+                answer = _wants_language(text) is not None or _consent_answer(text, d) is not None
+                kept = text if answer else chatlog.BEFORE_CONSENT
                 replies = self._consent(channel, number, text, programme)
             else:
+                kept = chatlog.BEFORE_CONSENT
                 replies = self._ask_next(channel, number, programme)
-        self._record(channel, number, text, replies)
+        self._record(channel, number, kept, replies)
         return replies
 
     def _unreadable(self, channel: str, number: str, what: str) -> list[Reply]:
@@ -392,11 +413,7 @@ class SignUp:
         if not asking.startswith(LANGUAGE):
             return [self._ask_language(number, programme)]
         block = WORDS["language"]
-        t = _tidy(text)
-        picked = next(
-            (o for o in block["options"] if t in (o["id"], _tidy(o["label"]), *[_tidy(w) for w in o["words"]])),
-            None,
-        )
+        picked = _language_choice(text)
         if picked is None:
             return [Reply("note", block["retry"]), self._ask_language(number, programme)]
         self.store.set_family_language(number, picked["id"])
@@ -432,16 +449,35 @@ class SignUp:
                 Reply("note", WORDS["language"]["switched"].format(language=picked["in_this"])),
                 *self._ask_next(channel, number, programme),
             ]
-        t = text.strip().lower().replace("’", "'")
-        if t in (*_AGREE_WORDS, d.consent_agree.lower()):
+        answer = _consent_answer(text, d)
+        if answer == "agreed":
             self.store.set_consent(number, programme, "agreed")
             self.store.set_signup_asking(number, None)
             self.store.audit("consent_given", channel=channel, sender_id=number, detail=programme)
             # The thanks says what the chatbot is, so its usual opening line is not repeated.
             return [Reply("note", d.consent_thanks), *(self._said_by(programme, "begin", channel, number) or [])]
-        if t in (*_DECLINE_WORDS, d.consent_decline.lower()):
+        if answer == "declined":
             self.store.set_consent(number, programme, "declined")
             self.store.set_signup_asking(number, None)
             self.store.audit("consent_declined", channel=channel, sender_id=number, detail=programme)
             return [Reply("note", d.consent_declined)]
         return self._ask_next(channel, number, programme)
+
+
+def _language_choice(text: str) -> dict | None:
+    """The language option this answer picks, if it picks one."""
+    t = _tidy(text)
+    return next(
+        (o for o in WORDS["language"]["options"] if t in (o["id"], _tidy(o["label"]), *[_tidy(w) for w in o["words"]])),
+        None,
+    )
+
+
+def _consent_answer(text: str, d: Any) -> str | None:
+    """'agreed' or 'declined', if this answers the consent."""
+    t = text.strip().lower().replace("’", "'")
+    if t in (*_AGREE_WORDS, d.consent_agree.lower()):
+        return "agreed"
+    if t in (*_DECLINE_WORDS, d.consent_decline.lower()):
+        return "declined"
+    return None

@@ -8,6 +8,12 @@ from typing import Any
 from shalamar import urdu
 
 NOT_KEPT = "(message not kept: this number is not registered)"
+# Before a number has agreed to a chatbot's consent, what it types is not kept: only that it wrote,
+# and the sign-up choices themselves (its language, its answer to the consent). A code is kept as
+# whether it was right, never the code.
+BEFORE_CONSENT = "(message not kept: before consent)"
+CODE_ACCEPTED = "(sent a code: accepted)"
+CODE_NOT_ACCEPTED = "(sent a code: not accepted)"
 # How each kind the chatbot cannot open shows in the conversation staff see.
 UNREAD = {
     "audio": "sent a voice note",
