@@ -117,13 +117,13 @@ def sign(sign_id: str, part: str, english: str, language: str | None) -> str:
     """A sign's `question`, `instruction` or `retry`."""
     if language != "ur":
         return english
-    return _agreed(_words()["signs"].get(sign_id, {}).get(part)) or english
+    return _agreed(_words().get("signs", {}).get(sign_id, {}).get(part)) or english
 
 
 def intro(module_id: str, english: str, language: str | None) -> str:
     if language != "ur":
         return english
-    return _agreed(_words()["modules"].get(module_id, {}).get("intro")) or english
+    return _agreed(_words().get("modules", {}).get(module_id, {}).get("intro")) or english
 
 
 def units(text: str, language: str | None) -> str:
@@ -139,7 +139,7 @@ def button(option: dict, language: str | None) -> dict:
     the same in either language."""
     if language != "ur":
         return option
-    return {**option, "label": _agreed(_words()["buttons"].get(option["id"])) or option["label"]}
+    return {**option, "label": _agreed(_words().get("buttons", {}).get(option["id"])) or option["label"]}
 
 
 # Placeholders filled with someone's own words (a doctor's name, the parent's words, a
