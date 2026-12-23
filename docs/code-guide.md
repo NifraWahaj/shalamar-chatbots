@@ -93,6 +93,7 @@ The platform (`src/shalamar/`):
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`); each chatbot adds its own routes (`staff_api`) |
 | `auth.py`, `accounts.py`, `permissions.py`, `roles.py`, `access_admin.py` | Staff sign-in, accounts, permissions |
 | `access.py`, `codes.py`, `chatlog.py`, `numbers.py`, `programmes.py` | Who may use the number, sign-in codes, the message log, a registered number, the programmes |
+| `registering.py`, `store/people.py` | The Patient Registry for every chatbot: its form, a number and its people, search, codes; the people of a chatbot that keeps none of its own |
 | `announcements.py`, `audit_log.py`, `store/audit.py` | Hospital notices; the tamper-evident audit trail |
 | `health.py`, `restore.py`, `logs.py`, `settings.py`, `migrate.py`, `clock.py` | Health, backups, logging, settings, migrations, time |
 
@@ -103,7 +104,7 @@ The paediatric chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 | `bot.py`, `description.py` | The chatbot as the platform sees it (`make`, its hooks on the shared number and the staff pages), and what the platform says about it |
 | `engine.py`, `questions.py`, `decision_trace.py` | The IMNCI rules: evaluation, next question, explanation |
 | `conversation.py`, `answers.py`, `ages.py`, `speaker.py`, `results.py`, `items.py`, `question_replies.py` | The conversation, reading answers, results, its layout |
-| `api.py`, `models.py`, `audit.py`, `admin.py` | Its own staff routes and shapes (case tools, Patient Registry, the IMNCI booklet, Shalamar's codes API), its Audit Log entries, its case list |
+| `api.py`, `models.py`, `audit.py`, `admin.py` | Its own staff routes and shapes (case tools, its children's records, the IMNCI booklet, Shalamar's codes API), its Audit Log entries, its case list |
 | `registration.py`, `child_codes.py`, `integration_api.py` | Registering families and children, the children's codes, the codes API |
 | `checkins.py`, `medicine.py`, `movecase.py`, `study.py`, `study_export.py` | Follow-up, moving a check, the doctor's triage, de-identified case data |
 
@@ -134,13 +135,13 @@ After changing an endpoint: `uv run python tools/export_openapi.py`, then
 
 ## 7. Frontend
 
-- Staff portal: `frontend/src/features/<page>/` (cases, audit, staff, access, announcements,
+- Staff portal: `frontend/src/features/<page>/` (cases, registry, audit, staff, access, announcements,
   availability, alerts, system, help, auth); each has `api.ts` (queries) and components. Built
   into `frontend/dist`, served by `web.py`.
 - Each chatbot's own panes and pages: `frontend/src/bots/<programme>/` (the paediatric chatbot's
-  case page and Patient Registry), listed by programme in `bots/cases.ts` (its case page) and
-  `bots/routes.ts` (its pages). Nothing in `features/` imports a chatbot's folder; a programme
-  with no case page of its own shows its cases in the shared view.
+  case page and its children on a number), listed by programme in `bots/cases.ts` (its case page)
+  and `bots/registry.ts` (its part of a number's page in the Patient Registry). Nothing in `features/` imports a chatbot's folder; a programme
+  with none of its own gets the shared view, drawn from what it declares.
 - `npm run build`, `npm test`, `npx tsc -b`, `npx eslint .`.
 
 ## 8. Tests

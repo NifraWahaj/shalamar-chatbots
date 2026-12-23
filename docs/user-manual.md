@@ -64,25 +64,26 @@ A job title sets the starting roles; administrators change them in **Roles and p
 
 ## 4. Front desk: registering a family
 
-1. **Patient Registry → Register a family** (button above the list). The form opens as a popup.
-   **First read the sentence at the top to the parent** (English and Urdu are both there) and
-   tick **The parent agreed**: nothing can be registered without it, and the audit log records
-   who ticked it. Closing a half-filled form asks first; after registering, **Register another
-   family** opens a blank form. Then the parent's mobile number (the one they use on WhatsApp), who they are,
-   and each child's name, date of birth and MR number.
-2. **Register and issue code.** Each child's 6-digit code is shown **once**, with a QR code.
-3. Give the code to the parent: read it out, let them scan the QR code, or **Print slip**.
-4. The parent sends the code on WhatsApp from that number. A code works once, within 24 hours.
-5. Click a family in the list to open it beside the list: its number, consent, language and each
-   child (youngest first) with their code. The list only flags what needs doing (a code waiting or
-   expired, a number switched off).
-6. Lost or expired code: the child's **⋮ → New code**. A wrong name or date of birth: the child's
-   **⋮ → Correct name or date of birth**. More children: **Add child**.
+1. **Patient Registry → Register a family.** Enter the mobile number the family uses on WhatsApp
+   and whose it is. If the number is already registered, press **Open it** instead.
+2. If you register for more than one chatbot, tick each one the family needs. **Read each one's
+   sentence to the family** and tick **The family agreed**: every chatbot needs its own tick, and
+   the Audit Log records who ticked it.
+3. Fill in the details each chatbot asks for: for the children's chatbot, each child's name, date
+   of birth and MR number.
+4. **Register and issue code.** Each code is shown **once**, with a QR code. Read it out, let the
+   family scan it, or **Print slip**. They send it on WhatsApp from that number; it works once,
+   within 24 hours.
+5. **Finding a family.** The page opens on families with a code waiting or expired and those
+   registered today. For anyone else, search by number, name or MR (at least three characters).
+   You see only the people of the chatbots you work in.
+6. **Click a family** to open it. Lost or expired code: **New code**. Wrong details: correct them
+   there. More children: **Add child**.
 7. Until the parent sends the code, the chatbot replies only "Please send your Shalamar code",
    whatever they send, an emergency included. When the parent sends the code, the chatbot first asks which language they want (English or Urdu). If a family is stuck in
    a language they cannot read, use the number's **⋮ → Change chatbot language**.
 
-Then, in that language only, it asks for their consent in one short message (a research study;
+In the children's chatbot, in that language only, it then asks for their consent in one short message (a research study;
 their answers saved for Shalamar doctors and used without names; their choice). After they agree,
 one more message says the chatbot does not diagnose or replace a doctor. A family that does not
 agree is asked nothing.
@@ -91,6 +92,20 @@ Messages staff send from a case reach the family as **"Shalamar Hospital"**, nev
 member's name (staff still see who sent what on the case and in the audit log). After messaging a
 family, press **End chat** so the chatbot answers them again; otherwise it stays quiet for 15
 minutes.
+
+### Special cases
+
+- **The number uses another Shalamar chatbot.** The page says only that, never which one or who is
+  on it. Check the number is right, then carry on.
+- **Adding a second chatbot to a family.** Open the family and press **Add**. If the same person is
+  already registered in another of your chatbots, **Copy details** fills in the form. The chatbot
+  they already use is not interrupted.
+- **Stopping one chatbot.** **Stop** beside its name. The family can no longer use it and any unused
+  code stops working at once; their records are kept. **Turn on with a new code** brings it back. A
+  number's only chatbot cannot be stopped: switch the number off instead.
+- **Switch off, the chatbot language and Correct this number** affect every chatbot on the number.
+- **Some codes were given and one failed.** What was saved stays saved. Press **Try the rest again**.
+- **Opening a family is recorded** in the Audit Log.
 
 ## 5. Doctors: working with cases
 
