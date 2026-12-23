@@ -75,7 +75,8 @@ def _answer(raw: str) -> str:
     return str(v)
 
 
-def rows(db, sign_names: list[str]) -> list[dict]:
+def rows(store, sign_names: list[str]) -> list[dict]:
+    db = store.db
     codes: dict[str, str] = {}
     for i, r in enumerate(db.execute("SELECT id FROM child ORDER BY created_at, id").fetchall(), 1):
         codes[r["id"]] = f"K{i:03d}"
@@ -83,18 +84,17 @@ def rows(db, sign_names: list[str]) -> list[dict]:
     counts: dict[str, int] = {}
     for a in db.execute(
         """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state, a.rules_version,
-                  h.sender_id
+                  c.household_id
            FROM assessment a JOIN child c ON c.id = a.child_id
-           LEFT JOIN household h ON h.id = c.household_id
            ORDER BY a.started_at, a.id"""
     ).fetchall():
         counts[a["child_id"]] = counts.get(a["child_id"], 0) + 1
         facts = {
             f["name"]: f["value"] for f in db.execute("SELECT name, value FROM fact WHERE assessment_id=?", (a["id"],))
         }
-        lang = db.execute(
-            "SELECT language, read_aloud FROM family_language WHERE phone=?", (a["sender_id"] or "",)
-        ).fetchone()
+        # The language the household's own number chose, and whether it asked for voice notes.
+        phone = (store.household_contact(a["household_id"]) or ("", ""))[1]
+        language, aloud = store.family_language(phone), store.family_read_aloud(phone)
         review = db.execute("SELECT * FROM doctor_review WHERE assessment_id=?", (a["id"],)).fetchone()
         checkin = db.execute(
             "SELECT status, outcome FROM checkin WHERE assessment_id=? ORDER BY created_at DESC LIMIT 1", (a["id"],)
@@ -102,17 +102,15 @@ def rows(db, sign_names: list[str]) -> list[dict]:
         findings = [f["name"] for f in db.execute("SELECT name FROM finding WHERE assessment_id=?", (a["id"],))]
         # How the family reached us for this check (whatsapp or the web app), from their own messages;
         # the household's own channel is only how it is identified (by phone).
-        channel = db.execute(
-            "SELECT channel FROM message WHERE case_ref=? AND direction='in' ORDER BY id LIMIT 1", (a["id"],)
-        ).fetchone()
+        channel = store.first_contact(a["id"], from_family=True)
         age = facts.get("age_months")
         row = {
             "study_code": codes.get(a["child_id"], ""),
             "check_number": counts[a["child_id"]],
             "age_months": _answer(age) if age is not None else "",
-            "channel": channel["channel"] if channel else "",
-            "language": lang["language"] if lang else "",
-            "read_aloud": "" if not lang or lang["read_aloud"] is None else ("yes" if lang["read_aloud"] else "no"),
+            "channel": channel[0] if channel else "",
+            "language": language or "",
+            "read_aloud": "" if aloud is None else ("yes" if aloud else "no"),
             "finished": "yes" if a["state"] == "complete" else "no",
             "minutes": _minutes(a["started_at"], a["completed_at"]),
             "chatbot_result": a["colour"] or "" if a["state"] == "complete" else "",
@@ -131,9 +129,9 @@ def rows(db, sign_names: list[str]) -> list[dict]:
     return out
 
 
-def to_csv(db, sign_names: list[str]) -> str:
+def to_csv(store, sign_names: list[str]) -> str:
     buf = io.StringIO()
-    data = rows(db, sign_names)
+    data = rows(store, sign_names)
     seen = {k for r in data for k in r} - set(_FIXED)
     # The questions in rulebook order, then anything else recorded (e.g. answers kept under
     # another name), so a column is never lost.

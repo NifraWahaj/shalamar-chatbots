@@ -274,7 +274,7 @@ def study_export_csv(user: AuditExporter, store: Store, engine: Engine):
     """Case data, de-identified: one row per check, study codes instead of names, no phone
     numbers or free text from families (bots/paediatrics/src/shalamar_paediatrics/study_export.py). Administrators only,
     and recorded."""
-    text = study_export.to_csv(store.db, list(engine.signs))
+    text = study_export.to_csv(store, list(engine.signs))
     store.audit(
         "study_exported", detail=f"{text.count(chr(10)) - 1} checks by {user['username']}", actor=user["username"]
     )

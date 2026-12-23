@@ -417,9 +417,7 @@ def path(engine, store, assessment_id: str) -> dict | None:
 
     # Answers the family took back with "go back", and what they were first.
     changed: dict = {}
-    for a_ in store.db.execute(
-        "SELECT detail FROM audit WHERE action='answer_undone' AND detail LIKE ?", (assessment_id + " %",)
-    ).fetchall():
+    for a_ in store.audit_about("answer_undone", assessment_id):
         name, _, was = a_["detail"].split(" ", 1)[1].partition("=")
         changed.setdefault(name, was)
 
@@ -596,9 +594,5 @@ def _where(store, assessment_id: str):
     ).fetchone()
     if row is None:
         return None
-    last = store.db.execute(
-        """SELECT channel, sender_id FROM message WHERE case_ref=?
-            ORDER BY id DESC LIMIT 1""",
-        (assessment_id,),
-    ).fetchone()
-    return row["household_id"], (last["channel"] if last else None), (last["sender_id"] if last else None)
+    last = store.last_contact(assessment_id)
+    return row["household_id"], (last[0] if last else None), (last[1] if last else None)

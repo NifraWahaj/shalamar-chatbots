@@ -479,11 +479,8 @@ def _typed_yes_no(conv, channel: str, sender_id: str, said: str, now: datetime):
     newest = next(iter(store.open_medicine_prompts(channel, sender_id, since)), None)
     if newest is None or newest["kind"] not in _YES_NO_KEYS:
         return None
-    last = store.db.execute(
-        "SELECT data FROM message WHERE channel=? AND sender_id=? AND direction='out' ORDER BY id DESC LIMIT 1",
-        (channel, sender_id),
-    ).fetchone()
-    options = (json.loads(last["data"] or "{}") if last else {}).get("options") or []
+    last = store.last_sent(channel, sender_id)
+    options = (last["data"] if last else {}).get("options") or []
     if not any(str(o.get("id", "")).endswith(f":{newest['id']}") for o in options):
         return None
     yes_key, no_key = _YES_NO_KEYS[newest["kind"]]

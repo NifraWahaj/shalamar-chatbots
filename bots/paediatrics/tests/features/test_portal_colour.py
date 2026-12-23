@@ -27,7 +27,7 @@ def test_a_new_outcome_is_stamped_with_the_rulebook(check, tmp_path):
     aid = store.get_conversation(CH, "a")["assessment_id"]
     check("the version looks like app+fingerprint", "+" in e.version and len(e.version.split("+")[1]) == 8, True)
     check("and on the case page", admin.path(e, store, aid)["rules_version"], e.version)
-    row = next(r for r in study_export.rows(store.db, list(e.signs)) if r["chatbot_result"] == "yellow")
+    row = next(r for r in study_export.rows(store, list(e.signs)) if r["chatbot_result"] == "yellow")
     check("and in the study export", row["rules_version"], e.version)
     check("nothing differs under the same rules", _listed(store, aid)["differs_today"], None)
 

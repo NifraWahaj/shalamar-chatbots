@@ -58,7 +58,7 @@ def test_study(check, tmp_path, monkeypatch):
     check("the outcome at the hospital is kept", out["doctor"]["outcome"], "sent_home")
     from shalamar_paediatrics import study_export
 
-    row = study_export.rows(store.db, [])[0]
+    row = study_export.rows(store, [])[0]
     check("and goes into the de-identified case data", row["hospital_outcome"], "sent_home")
     check("with the channel the family used, not how they are identified", row["channel"], CH)
     audit = [

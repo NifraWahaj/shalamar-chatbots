@@ -75,12 +75,30 @@ class Messages(Connection):
         self.db.execute("DELETE FROM hold WHERE household_id=?", (household_id,))
         self.db.commit()
 
-    def first_contact(self, case_ref: str) -> tuple[str, str] | None:
-        """The channel and number a case's first message was on (the family's own, for the list)."""
+    def first_contact(self, case_ref: str, *, from_family: bool = False) -> tuple[str, str] | None:
+        """The channel and number a case's first message was on (`from_family`: the first the
+        family wrote)."""
         r = self.db.execute(
-            "SELECT channel, sender_id FROM message WHERE case_ref=? ORDER BY id LIMIT 1", (case_ref,)
+            "SELECT channel, sender_id FROM message WHERE case_ref=? AND (? = 0 OR direction='in') ORDER BY id LIMIT 1",
+            (case_ref, int(from_family)),
         ).fetchone()
         return (r["channel"], r["sender_id"]) if r else None
+
+    def last_contact(self, case_ref: str) -> tuple[str, str] | None:
+        """The channel and number a case's latest message was on: where to reach the family now."""
+        r = self.db.execute(
+            "SELECT channel, sender_id FROM message WHERE case_ref=? ORDER BY id DESC LIMIT 1", (case_ref,)
+        ).fetchone()
+        return (r["channel"], r["sender_id"]) if r else None
+
+    def last_sent(self, channel: str, sender_id: str) -> dict | None:
+        """What this family was last sent: its kind, words and data."""
+        r = self.db.execute(
+            """SELECT kind, text, data FROM message WHERE channel=? AND sender_id=? AND direction='out'
+                ORDER BY id DESC LIMIT 1""",
+            (channel, sender_id),
+        ).fetchone()
+        return {"kind": r["kind"], "text": r["text"], "data": json.loads(r["data"] or "{}")} if r else None
 
     def last_message_at(self, case_ref: str) -> str | None:
         """When a case's latest message was."""

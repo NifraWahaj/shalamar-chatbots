@@ -56,10 +56,7 @@ def moves(store, assessment_id: str) -> list[dict]:
     entries from before that hold the names themselves.
     """
     out = []
-    rows = store.db.execute(
-        "SELECT at, detail, actor FROM audit WHERE action='case_moved' AND detail LIKE ? ORDER BY id",
-        (assessment_id + " %",),
-    ).fetchall()
+    rows = store.audit_about("case_moved", assessment_id)
     kept = store.history_words([int(m) for r in rows for m in re.findall(r"\bhistory:(\d+)", r["detail"])])
     for r in rows:
         # "<assessment> <old child id> -> <new child id> | <old name> -> <new name>", the names

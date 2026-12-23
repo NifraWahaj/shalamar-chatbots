@@ -100,6 +100,16 @@ class Audit(Connection):
         self.audit("case_viewed", channel=channel, sender_id=sender_id, subject=subject, detail=case_ref, actor=actor)
         return True
 
+    def audit_about(self, action: str, ref: str) -> list[dict]:
+        """This action's entries about one record (their detail starts with its id), oldest first:
+        `at`, `detail` and `actor`."""
+        prefix = f"{ref} "
+        rows = self.db.execute(
+            "SELECT at, detail, actor FROM audit WHERE action=? AND substr(detail, 1, ?) = ? ORDER BY id",
+            (action, len(prefix), prefix),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
     def audit_last(self, action: str, details: list[str]) -> dict[str, str]:
         """When each of these details was last recorded with this action ({detail: at})."""
         if not details:
