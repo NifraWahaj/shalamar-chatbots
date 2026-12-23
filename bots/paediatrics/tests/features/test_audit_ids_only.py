@@ -16,8 +16,8 @@ import pytest
 from helpers import paediatric_calls, router_for
 
 import maintenance
-from shalamar import accounts, assign, audit_log, cases, clock, numbers, whatsapp
-from shalamar_paediatrics import medicine, movecase, registration
+from shalamar import accounts, assign, audit_log, cases, clock, medicine, numbers, whatsapp
+from shalamar_paediatrics import movecase, registration
 from shalamar_paediatrics.conversation import Conversation
 from shalamar_paediatrics.engine import Engine
 
@@ -80,7 +80,7 @@ def played(tmp_path, monkeypatch):
     # As the staff pages do (src/shalamar/api_v2.py): filed under who the case is about.
     assign.take(store, staff, case, subject=cases.subject(calls, case))
     assign.review(store, staff, case, "Spoke to the mother; Zainab is better.", subject=cases.subject(calls, case))
-    medicine.start(store, engine, staff, aid, {
+    medicine.start(store, calls, staff, case, {
         "medicine": "Amoxicillin syrup", "strength": "250 mg / 5 ml", "dose": "5 ml", "per_day": 2,
         "times": ["08:00", "20:00"], "food": "after", "days": 2,
         "start_date": (datetime.now(UTC).date() + timedelta(days=1)).isoformat(), "reminder": "both",

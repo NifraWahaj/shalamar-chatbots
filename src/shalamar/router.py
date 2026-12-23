@@ -11,8 +11,9 @@ in parallel). The rules:
 - While staff hold a family (stopped, or a doctor talking with them), a message for a chatbot that
   does not answer held families itself (`Description.answers_while_held`) is kept for staff, and
   the family told in that chatbot's words.
-- A reply a chatbot is waiting for whatever the menu says (its optional `awaits_reply`: a check-in,
-  a medicine reminder) goes to it; the first that waits, in their order.
+- A reply a chatbot is waiting for whatever the menu says (its optional `awaits_reply`: a check-in)
+  goes to it; the first that waits, in their order. An answer to a medicine reminder is recorded
+  before any of this, whichever chatbot the family is talking to.
 - "menu" written on its own shows the menu at any time. Otherwise the menu shows when a number has
   no chatbot yet, when its last check has reached an outcome, or after 24 hours with no message.
 - The menu, its buttons and the words that pick a chatbot come from each chatbot's own description
@@ -55,11 +56,11 @@ from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
 from shalamar import access as acc
-from shalamar import chatlog, emergencies, oggjoin, settings, urdu, voice
+from shalamar import chatlog, emergencies, medicine, oggjoin, settings, urdu, voice
 from shalamar.items import Item, render, split_tap
 from shalamar.logs import masked
 from shalamar.media import find as find_media
-from shalamar.plug import Answer, Description, Exchange, LeftOut
+from shalamar.plug import Answer, Calls, Description, Exchange, LeftOut, Loaded
 from shalamar.replies import Reply
 from shalamar.reply_items import to_items
 from shalamar.signup import CONSENT, WORDS, Said, SignUp
@@ -100,7 +101,11 @@ class Bot(Protocol):
       alerted, if these words are an emergency; else None, with nothing said or recorded (no "paused"
       or "stopped" notice). Asked while a family waits on a replacement code;
     - `reply_items(replies) -> list`: sign-up's `Reply` objects about it, in its layout;
-    - `due(now, outbox) -> list[str]`: its scheduled round (check-ins, reminders), run by the
+    - `yes_or_no(text) -> bool | None`: these typed words as a yes or a no in its own reading, for one
+      typed to its latest medicine reminder rather than tapped; None for neither. Without it, only the
+      buttons and their words answer a reminder;
+    - `due(now, outbox) -> list[str]`: its scheduled round (check-ins; the platform sends its medicine
+      reminders, src/shalamar/medicine.py), run by the
       platform every ROUND seconds on a thread of its own, sending through `outbox` (`Outbox`);
       what it did, for the log;
     - `alerts(patient) -> list` (src/shalamar/cases.py) and sign-up's hooks (src/shalamar/signup.py);
@@ -209,6 +214,7 @@ class Router:
         }
         for gone in left_out:
             self._left_out(gone)
+        self._calls = Calls([Loaded(d.programme, d, bot) for d, bot in plugged])  # what a reminder asks of them
         self.signup = SignUp(self.store, self.described, self._hooks, require_enrolment=require_enrolment)
         self._heard_day = ""
         self._heard_today: set[str] = set()  # unknown numbers sent a voice note today (hashed)
@@ -262,6 +268,8 @@ class Router:
             # The answer to a chatbot's consent: on to that chatbot, which asks for it.
             self._to_bot(sender, waiting, message, text)
             return
+        if self._reminder_answered(sender, text):
+            return
         if len(loaded := self._available()) == 1:
             # One chatbot: no menu, everything goes to it.
             (only,) = loaded
@@ -288,12 +296,12 @@ class Router:
         if route and route["menu_open"]:
             pick = next((bot for bot, words in self._picks().items() if said in words), None)
             if pick is None:
-                self._menu(sender, came)
+                self._reminded_or_menu(sender, message, text)
             else:
                 self._pick(sender, pick, came)
             return
         if route is None:
-            self._menu(sender, came)
+            self._reminded_or_menu(sender, message, text)
             return
         bot = route["bot"] if route["bot"] in self._available() else None
         recent = self._now() - datetime.fromisoformat(route["last_at"]) < QUIET
@@ -302,7 +310,75 @@ class Router:
         ):
             self._to_bot(sender, bot, message, text)
         else:
-            self._menu(sender, came)
+            self._reminded_or_menu(sender, message, text)
+
+    def _reminded_or_menu(self, sender: str, message: dict, text: str | None) -> None:
+        """A message that is part of no check: to the chatbot whose medicine reminder this number was
+        sent and has not answered, for it may be about that ("she has a rash"); else the menu."""
+        reminded = medicine.waiting(self.store, self.channel, sender, self._now())
+        if bot := next((p for p in reminded if p in self.bots and self._open_to(sender, p)), None):
+            self._to_bot(sender, bot, message, text)
+        else:
+            self._menu(sender, _came(text, message))
+
+    def _reminder_answered(self, sender: str, text: str | None) -> bool:
+        """An answer to a medicine reminder (src/shalamar/medicine.py), whatever the family is in the
+        middle of: recorded and answered here, and True. Only for a programme open to this number and
+        agreed to. While staff have the family, only a tap that reports a reaction is taken, since that
+        is an emergency; anything else goes the way any message does then."""
+        words = {p: d.reminders for p, d in self.described.items() if d.reminders and self._open_to(sender, p)}
+
+        def yes_or_no(programme: str, said: str) -> bool | None:
+            if not self._calls.has(programme, "yes_or_no"):
+                return None
+            try:
+                return self._calls(programme, "yes_or_no", said)
+            except Calls.Failed:  # logged: its words are then an ordinary message
+                return None
+
+        got = medicine.answer(self.store, words, self.channel, sender, text, calls=self._calls, yes_or_no=yes_or_no,
+                              held=lambda p: self._held(sender, p), now=self._now())  # fmt: skip
+        if got is None:
+            return False
+        course, replies = got
+        self.answering[sender] = course["programme"]
+        self._items(sender, course["programme"], to_items(replies))
+        self._keep_reminder(course, text, replies)
+        return True
+
+    def _keep_reminder(self, course: dict, said: str | None, replies: list[Reply]) -> None:
+        chatlog.keep(self.store, self.channel, course["sender_id"], medicine.exchange(course, said, replies),
+                     programme=course["programme"], require_enrolment=self.require_enrolment)  # fmt: skip
+
+    def _open_to(self, sender: str, programme: str) -> bool:
+        """A code of this programme's accepted on the number, and its consent agreed."""
+        unlocked = not self.require_enrolment or self.store.programme_unlocked(sender, programme)
+        return unlocked and self.signup.signed_up(sender, programme)
+
+    def _held(self, sender: str, programme: str) -> bool:
+        """No reminder goes to this number now: this programme's chatbot is stopped for the family or
+        paused for every one, or a doctor is talking with them, unless the chatbot answers such
+        families itself (`Description.answers_while_held`)."""
+        if self.described[programme].answers_while_held:
+            return bool(self._stopped(sender) or self.store.paused_all())
+        return self.staff_have(sender)
+
+    def run_reminders(self, bot: str, now: datetime | None = None) -> list[str]:
+        """This chatbot's medicine reminders that have fallen due, if it has any. None while it is
+        paused for every family."""
+        words = self.described[bot].reminders
+        if words is None or self.store.paused_all():
+            return []
+
+        def deliver(course: dict, replies: list[Reply]) -> bool:
+            went = self._items(course["sender_id"], bot, to_items(replies))
+            if went:
+                self._keep_reminder(course, None, replies)
+            return went
+
+        return medicine.run_due(self.store, bot, words, self.channel, deliver, calls=self._calls,
+                                held=lambda number: self._held(number, bot), lock=self._lock,
+                                now=now or self._now())  # fmt: skip
 
     def _numbered_answer(self, sender: str, message: dict, text: str | None) -> tuple[dict, str | None]:
         """A number typed after a choice that went as numbered text, as a tap on that option. Only
@@ -940,15 +1016,16 @@ class Router:
         return list(due(now or self._now(), self.outbox(bot)))
 
     def run_rounds(self, every: float = ROUND) -> list[Any]:
-        """Each chatbot's scheduled round, every `every` seconds, each on a thread of its own: one
-        round at a time per chatbot, and one that is slow or fails never holds up another's. A
-        round that fails is logged and tried again at the next. They end when `stopping` is set."""
+        """Each chatbot's scheduled round, and its medicine reminders, every `every` seconds, each on a
+        thread of its own: one round at a time, and one that is slow or fails never holds up another
+        (a chatbot whose own round fails still has its reminders sent). A round that fails is logged
+        and tried again at the next. They end when `stopping` is set."""
 
-        def rounds(bot: str) -> None:
+        def rounds(bot: str, run: Callable[[str], list[str]]) -> None:
             while not self.stopping.is_set():
                 started = time.monotonic()
                 try:
-                    for line in self.run_round(bot):
+                    for line in run(bot):
                         log.info("scheduled", extra={"bot": bot, "detail": line})
                 except Exception:
                     log.exception("a chatbot's scheduled round failed", extra={"bot": bot})
@@ -957,8 +1034,10 @@ class Router:
 
         started = []
         for bot in self.bots:
-            if callable(getattr(self.bots[bot], "due", None)):
-                worker = threading.Thread(target=rounds, args=(bot,), name=f"due-{bot}", daemon=True)
+            jobs = [("due", self.run_round)] if callable(getattr(self.bots[bot], "due", None)) else []
+            jobs += [("reminders", self.run_reminders)] if self.described[bot].reminders else []
+            for what, run in jobs:
+                worker = threading.Thread(target=rounds, args=(bot, run), name=f"{what}-{bot}", daemon=True)
                 worker.start()
                 started.append(worker)
         return started

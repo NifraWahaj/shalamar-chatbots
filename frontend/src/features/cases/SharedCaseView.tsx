@@ -11,6 +11,7 @@ import { CaseHeader } from './CaseHeader';
 import { Checkins } from './Checkins';
 import { LOOK } from './colours';
 import { DoctorBox } from './DoctorBox';
+import { MedicineBar } from './MedicineBar';
 import type { CasePageProps } from './pages';
 import { QuestionHelpButton } from './QuestionHelp';
 import { Reason } from './Reason';
@@ -63,6 +64,7 @@ export function SharedCaseView({
         }
       />
       <AssignmentBar caseId={c.id} />
+      {detail.reminders && <MedicineBar caseId={c.id} />}
       {detail.sections.map((s) => (
         <section key={s.heading} aria-label={s.heading} className="bg-card rounded-xl border p-3 text-[13px]">
           <b className="block">{s.heading}</b>

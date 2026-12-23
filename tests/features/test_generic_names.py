@@ -51,6 +51,8 @@ COLUMNS = {
     "outbox": {"id", "channel", "sender_id", "text", "created_at", "sent_at"},
     "pause_all": {"id", "at", "by", "reason", "note"},
     "person": {"id", "programme", "phone", "details", "added_by", "added_at"},  # pf0004
+    "reminder_course": {"id", "programme", "case_ref", "case_number", "subject", "name", "channel", "sender_id", "medicine", "strength", "dose", "per_day", "times", "food", "days", "start_date", "reminder", "prescribed_by", "entered_by", "entered_by_id", "status", "stopped_by", "stopped_at", "created_at"},  # pf0006
+    "reminder_message": {"id", "course_id", "kind", "day", "dose_time", "due_at", "status", "answer", "note", "sent_at", "answered_at"},  # pf0006
     "route": {"phone", "bot", "menu_open", "finished", "last_at"},
     "seen_message": {"id", "at"},
     "session": {"token_hash", "staff_id", "created_at", "expires_at"},

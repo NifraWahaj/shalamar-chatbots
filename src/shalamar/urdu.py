@@ -230,12 +230,14 @@ def _line(text: str, drafts: bool) -> str | None:
 
 
 def say(text: str, language: str | None, *, drafts: bool = False) -> str:
-    """One message in Urdu for a family who chose it: as a whole, else line by line, else
-    sentence by sentence. What has no Urdu yet stays in English."""
+    """One message in Urdu for a family who chose it: as a whole, else paragraph by paragraph,
+    else line by line, else sentence by sentence. What has no Urdu yet stays in English."""
     if language != "ur" or not text or not text.strip():
         return text
     if (whole := _line(text, drafts)) is not None:
         return whole
+    if "\n\n" in text:  # each paragraph whole first: a line may be agreed over several of them
+        return "\n\n".join(say(part, language, drafts=drafts) for part in text.split("\n\n"))
     if "\n" in text:
         return "\n".join(say(part, language, drafts=drafts) for part in text.split("\n"))
     sentences = _SENTENCE.split(text)

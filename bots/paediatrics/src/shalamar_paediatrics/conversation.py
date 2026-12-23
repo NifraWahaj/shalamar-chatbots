@@ -37,7 +37,7 @@ from shalamar.replies import (
     Reply,
 )
 from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics import child_codes, medicine
+from shalamar_paediatrics import child_codes
 from shalamar_paediatrics import speaker as spk
 from shalamar_paediatrics.ages import MONTHS_PER_UNIT, describe, parse_age
 
@@ -200,18 +200,12 @@ class Conversation:
             _READ_ALOUD.reset(aloud)
 
     def awaits_reply(self, channel: str, sender_id: str) -> bool:
-        """Whether this chatbot is waiting on this family whatever the menu says: a check-in or a
-        medicine reminder it sent, or staff have stopped it for them (or paused it for everyone),
-        which it answers itself."""
+        """Whether this chatbot is waiting on this family whatever the menu says: a check-in it
+        sent, or staff have stopped it for them (or paused it for everyone), which it answers itself."""
         if self.paused_all() or self.stopped(channel, sender_id):
             return True
         state = self.store.get_conversation(channel, sender_id)
-        if state and state["stage"] in ("checkin", "checkin_wait"):
-            return True
-        if hasattr(self.store, "open_medicine_prompts"):
-            since = (datetime.now(UTC) - timedelta(hours=medicine.OPEN_HOURS)).isoformat(timespec="seconds")
-            return bool(self.store.open_medicine_prompts(channel, sender_id, since))
-        return False
+        return bool(state and state["stage"] in ("checkin", "checkin_wait"))
 
     def follows_outcome(self, channel: str, sender_id: str, text: str) -> bool:
         """Whether a message after this chatbot's outcome still belongs to it: "thanks", or "I
@@ -242,11 +236,6 @@ class Conversation:
         before = self.store.get_conversation(channel, sender_id)
         if (held := self._unavailable(channel, sender_id, text, before)) is not None:
             return held
-        # An answer to a medicine reminder (bots/paediatrics/src/shalamar_paediatrics/medicine.py) is kept on the medicine's case and
-        # answered there, whatever the family is in the middle of; it is not part of a check.
-        med = medicine.answer(self, channel, sender_id, text)
-        if med is not None:
-            return med
         replies = self._handle(channel, sender_id, text)
         self._log(channel, sender_id, text, replies, pending=before.get("pending") if before else None)
         return replies

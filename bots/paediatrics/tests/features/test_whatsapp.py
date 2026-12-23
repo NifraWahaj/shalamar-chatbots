@@ -13,6 +13,7 @@ import contextlib
 import io
 import json
 import logging
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -855,10 +856,10 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
 
 
 def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
-    """The paediatric chatbot's scheduled round (its check-ins, medicine reminders and quiet-family
-    alerts), run by the platform for WhatsApp, sending through the router."""
-    from shalamar import router
-    from shalamar_paediatrics import checkins, medicine
+    """The paediatric chatbot's scheduled round (its check-ins and quiet-family alerts) and its medicine
+    reminders, run by the platform for WhatsApp, sending through the router."""
+    from shalamar import medicine, router
+    from shalamar_paediatrics import checkins
 
     sent = []
     monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: sent.append((to, body["type"])))
@@ -882,7 +883,8 @@ def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
         monkeypatch.setattr(router.threading, "Thread", lambda **kw: threads.append(real(**kw)) or threads[-1])
         # A new router each round: it reads the template setting as it is made.
         built = whatsapp.make_router(conv.store.platform, [paediatric_loaded(conv)], require_enrolment=False)
-        built.stopping.wait = lambda seconds: built.stopping.set()  # one round each, then stop
+        ended = threading.Barrier(2, action=built.stopping.set)  # one round each, then stop
+        built.stopping.wait = lambda seconds: ended.wait(timeout=10)
         built.run_rounds()
         for t in threads:
             t.join(timeout=10)
@@ -895,7 +897,7 @@ def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
     check("a due check-in is sent to the family", sent, [(PHONE, "text")])
     check(
         "what was sent is logged",
-        [r.detail for r in caplog.records if r.getMessage() == "scheduled"],
+        sorted(r.detail for r in caplog.records if r.getMessage() == "scheduled"),
         ["check-in sent", "medicine reminder sent"],
     )
 
@@ -942,7 +944,7 @@ def test_main(check, tmp_path, monkeypatch):
     check(
         "the staff messages and each chatbot's round (check-ins) run in the background",
         started,
-        [("deliver_outbox", True), ("due-paediatrics", True)],
+        [("deliver_outbox", True), ("due-paediatrics", True), ("reminders-paediatrics", True)],
     )
     check(
         "the webhook is served on the configured address",

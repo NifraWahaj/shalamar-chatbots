@@ -41,6 +41,7 @@ Colour = Literal["red", "orange", "yellow", "green", "blue"]
 OUTCOME_COLOURS: tuple[str, ...] = get_args(Colour)
 _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 _PREFIX = re.compile(r"^[A-Z]{1,3}$")
+_HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _SOURCE_ID = re.compile(r"^[a-z][a-z0-9_-]{0,39}$")
 
 
@@ -157,6 +158,75 @@ class Area:
     gated: bool = False  # the first question decides whether the others are asked
 
 
+# The buttons under each of a reminder's questions, by what it asks; "stop" asks the stop question.
+_REMINDER_BUTTONS = {
+    "dose": ("given", "missed", "stop"),
+    "daily": ("all", "some", "stopped"),
+    "side": ("reacted", "not_reacted", "stop"),
+    "stop": ("confirm", "keep"),
+}
+
+
+@dataclass(frozen=True)
+class Reminders:
+    """A chatbot's medicine reminders (src/shalamar/medicine.py): with it, a doctor may add a medicine
+    on any of its cases, and the platform sends the reminders and records the answers. Every line is
+    the chatbot's own, agreed by its doctors, and every one is needed: the platform has no wording to
+    fall back on. What to do about a missed dose, above all, differs between medicines.
+
+    A line may have {name} (the patient), {medicine} (as the doctor wrote it), {days}, {start}, {end},
+    {times} and {doctor}; `dose` also {time}, and `daily` also {day}. The buttons are by what each
+    means: `dose_buttons` given, missed, stop; `daily_buttons` all, some, stopped; `side_buttons`
+    reacted, not_reacted, stop; `stop_buttons` confirm, keep. `replies` has what is said after each of
+    those but "stop", which asks `stop_question`."""
+
+    started: str  # what was prescribed, as the reminders start
+    how: Mapping[str, str]  # how they will be reminded: "dose", "daily", "both"
+    remember_heading: str
+    remember: tuple[str, ...]  # what to do about a missed dose among them
+    dose: str  # at each dose time: has it been given?
+    dose_buttons: Mapping[str, str]
+    daily: str  # once a day, after the last dose: were all of them given?
+    daily_buttons: Mapping[str, str]
+    side: str  # after the day's last answer: any reaction?
+    side_buttons: Mapping[str, str]
+    stop_question: str
+    stop_buttons: Mapping[str, str]
+    replies: Mapping[str, str]
+    already: str  # a button tapped again
+    stopped_by_doctor: str
+    # What staff read when a reaction is reported (an urgent alert, and on the case): what was asked
+    # about ("Rash, or difficulty breathing"), and what the family was "told to ..." do.
+    reaction_signs: str
+    reaction_told: str
+    food: Mapping[str, str]  # "before" and "after", as they follow the dose
+    # The dose times filled in for the doctor, by how many a day, from 1 to the most it allows.
+    times: Mapping[int, tuple[str, ...]]
+    max_days: int  # the longest course
+    late_hours: float = 2  # one that could not go out this long after its time is not sent
+    daily_after_minutes: int = 60  # after the day's last dose
+
+    @property
+    def max_per_day(self) -> int:
+        return max(self.times)
+
+    @property
+    def names_patient(self) -> bool:
+        said = (self.started, *self.how.values(), *self.remember, *self.replies.values(), self.stopped_by_doctor)
+        return any("{name}" in x for x in (*said, *(self.question(k) for k in _REMINDER_BUTTONS)))
+
+    def question(self, kind: str) -> str:
+        return {"dose": self.dose, "daily": self.daily, "side": self.side, "stop": self.stop_question}[kind]
+
+    def buttons(self, kind: str) -> Mapping[str, str]:
+        return {
+            "dose": self.dose_buttons,
+            "daily": self.daily_buttons,
+            "side": self.side_buttons,
+            "stop": self.stop_buttons,
+        }[kind]
+
+
 class Refused(Exception):
     """Raised by a chatbot's `staff_act`: not done, and why, in words for the staff member."""
 
@@ -217,6 +287,8 @@ class Description:
     path: tuple[Area, ...] = ()
     # What a check-in can come to, if not its `outcomes` in the same words ("Improving").
     checkin_results: tuple[Outcome, ...] = ()
+    # Its medicine reminders, for a doctor to add on its cases. None: it has none.
+    reminders: Reminders | None = None
 
 
 @dataclass(frozen=True)
@@ -323,6 +395,7 @@ def description_problem(d: object) -> str | None:
         or sources_problem(d)
         or path_problem(d)
         or registers_problem(d.registers)
+        or reminders_problem(d.reminders)
     )
 
 
@@ -341,6 +414,58 @@ def outcomes_problem(outcomes: Iterable[Outcome], field: str = "outcomes") -> st
         if seen and OUTCOME_COLOURS.index(o.colour) < OUTCOME_COLOURS.index(seen[-1].colour):
             return f"{field}: {o.id!r} is {o.colour}, after a {seen[-1].colour} one: the most urgent goes first"
         seen.append(o)
+    return None
+
+
+# What fills a reminder's line, as long as each can be (medicine.MAX_TEXT), to check it fits WhatsApp.
+_COURSE = {"name": "N" * 40, "medicine": "M" * 200, "days": 30, "start": "28 Dec", "end": "28 Dec",
+           "times": "12:00 pm, " * 6, "doctor": "D" * 80}  # fmt: skip
+
+
+def reminders_problem(r: Reminders | None) -> str | None:
+    """Why a chatbot's medicine reminders cannot be used, or None."""
+    if r is None:
+        return None
+    if not isinstance(cast(object, r), Reminders):
+        return "reminders must be a plug.Reminders"
+    keyed: dict[str, tuple[Mapping[str, str], Iterable[str]]] = {
+        "how": (r.how, ("dose", "daily", "both")),
+        "food": (r.food, ("before", "after")),
+        "replies": (r.replies, [k for keys in _REMINDER_BUTTONS.values() for k in keys if k != "stop"]),
+        **{f"{kind}_buttons": (r.buttons(kind), keys) for kind, keys in _REMINDER_BUTTONS.items()},
+    }
+    for field, (given, keys) in keyed.items():
+        if set(given) != set(keys):
+            return f"reminders: {field} needs exactly {', '.join(keys)}"
+    if not r.remember:
+        return "reminders: remember is empty"
+    plain = {
+        f: getattr(r, f)
+        for f in ("remember_heading", "already", "reaction_signs", "reaction_told", "started", "stopped_by_doctor")
+    }
+    lines = {**plain, **{f"remember {i}": x for i, x in enumerate(r.remember, 1)}}
+    lines |= {f"{f} {k}": given[k] for f, (given, keys) in keyed.items() for k in keys}
+    lines |= {kind: r.question(kind) for kind in _REMINDER_BUTTONS}
+    for field, words in lines.items():
+        if not str(words).strip():
+            return f"reminders: {field} is empty"
+        question = field in _REMINDER_BUTTONS
+        most = items.BUTTON_MAX if "buttons" in field else items.BUTTONS_BODY_MAX if question else items.TEXT_MAX
+        more: dict[str, Any] = {"time": "12:00 pm"} if field == "dose" else {"day": 30} if field == "daily" else {}
+        try:
+            filled = str(words) if "buttons" in field else str(words).format(**_COURSE, **more)
+        except (KeyError, IndexError, ValueError) as exc:
+            return f"reminders: {field} has a blank the platform cannot fill: {exc}"
+        for size in (len(filled), len(urdu.right_to_left(urdu.say(filled, "ur")))):
+            if size > most:
+                return f"reminders: {field} is longer than WhatsApp's {most} characters ({size})"
+    if sorted(r.times) != list(range(1, len(r.times) + 1)) or not r.times:
+        return "reminders: times needs the dose times for 1 a day, 2 a day and so on, to the most it allows"
+    for n, at in r.times.items():
+        if len(at) != n or list(at) != sorted(set(at)) or not all(_HHMM.match(t) for t in at):
+            return f"reminders: times for {n} a day must be {n}, like 08:00, in order"
+    if not (r.max_days >= 1 and r.late_hours > 0 and r.daily_after_minutes >= 0):
+        return "reminders: max_days, late_hours and daily_after_minutes must be more than 0"
     return None
 
 

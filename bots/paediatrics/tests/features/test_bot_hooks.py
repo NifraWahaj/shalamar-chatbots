@@ -215,7 +215,11 @@ def test_a_round_that_fails_holds_up_no_other(check, tmp_path, monkeypatch):
     phone.router.stopping.wait = lambda seconds: ticks.wait(5) and phone.router.stopping.set()
     started = phone.router.run_rounds()
     check("the other chatbot's round ran", ticks.wait(5), True)
-    check("one thread each", sorted(t.name for t in started), ["due-paediatrics", "due-sample", "due-third"])
+    check(
+        "one thread each, and one for its medicine reminders",
+        sorted(t.name for t in started),
+        ["due-paediatrics", "due-sample", "due-third", "reminders-paediatrics"],
+    )
     hangs.release.set()
     for t in started:
         t.join(timeout=5)

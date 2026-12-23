@@ -1,7 +1,7 @@
 """
 The paediatric chatbot's own staff routes, at the addresses the staff pages have always used
 (/api/v2, Nifra's choice for step 6): its children in the Patient Registry, its case tools (the IMNCI
-chart and help, bringing a check-in forward, moving a check, clinician triage, medicine) and its
+chart and help, bringing a check-in forward, moving a check, clinician triage) and its
 de-identified case data. The platform mounts them (`PaediatricBot.staff_api`) with its own
 sign-in, permissions and refusals (src/shalamar/api_v2.py).
 """
@@ -24,14 +24,13 @@ from shalamar.api_v2 import (
     Case,
     CaseMover,
     CaseReader,
-    Prescriber,
     Problem,
     Registrar,
     _done,
     staff_router,
 )
 from shalamar.plug import Question, Rule
-from shalamar_paediatrics import admin, integration_api, medicine, movecase, registration, study, study_export
+from shalamar_paediatrics import admin, integration_api, movecase, registration, study, study_export
 from shalamar_paediatrics import models as pm
 from shalamar_paediatrics.description import BOOKLET, DESCRIPTION, OUTCOME_OF, PROGRAMME
 from shalamar_paediatrics.engine import Engine as RulesEngine
@@ -250,34 +249,6 @@ def study_view(user: CaseReader, case_id: PaediatricCase, store: Store):
 def study_save(user: CaseReader, case_id: PaediatricCase, body: pm.DoctorFindingsIn, store: Store):
     """The doctor's own triage and what they found (doctors only: review_cases)."""
     return _done(study.save(store, user, case_id, body.colour, body.findings, body.outcome))
-
-
-@router.get(
-    "/cases/{case_id}/medicine", response_model=pm.MedicineView, tags=["cases"], responses={**SIGNED_IN, **NO_CASE}
-)
-def medicine_view(user: CaseReader, case_id: PaediatricCase, store: Store, engine: Engine):
-    return medicine.view(store, engine, user, case_id)
-
-
-@router.post(
-    "/cases/{case_id}/medicine",
-    response_model=pm.MedicineView,
-    status_code=status.HTTP_201_CREATED,
-    tags=["cases"],
-    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
-)
-def medicine_start(user: Prescriber, case_id: PaediatricCase, body: pm.MedicineIn, store: Store, engine: Engine):
-    """Reminders for a prescribed medicine (Medical Officer or PG Trainee and above). The family
-    is told the medicine and its precautions at once."""
-    return _done(medicine.start(store, engine, user, case_id, body.course.model_dump()))
-
-
-@router.post(
-    "/medicine/{course_id}/stop", response_model=pm.MedicineView, tags=["cases"], responses={**SIGNED_IN, **REFUSED}
-)
-def medicine_stop(course_id: str, user: Prescriber, store: Store, engine: Engine):
-    """The family is told the doctor has stopped the reminders."""
-    return _done(medicine.stop(store, engine, user, course_id))
 
 
 # ---- its de-identified case data ---------------------------------------------------------------

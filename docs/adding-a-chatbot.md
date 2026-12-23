@@ -760,7 +760,8 @@ Add one only when you need it.
 | `follows_outcome(patient, text)` | A message after the outcome that is still yours |
 | `unreadable(patient, what)` | A photo or voice note |
 | `tap_state`, `stale_tap` | Old buttons, which stay tappable for ever. Write both |
-| `due`, `awaits_reply`, `withdrawn` | Check-ins and reminders (below) |
+| `due`, `awaits_reply`, `withdrawn` | Check-ins (below) |
+| `medicine_started`, `yes_or_no` | Medicine reminders (below) |
 | `forget(phones)` | Staff removed the family. Only for a chatbot that keeps records **outside** the platform's database; the example uses `on_forget` instead |
 | `begin`, `after_language`, `code_accepted`, `codes_accepted`, `wrong_code`, `subject_label`, `case_now` | Taking part in sign-up (`signup.py`) |
 | `staff_part`, `staff_act` | Its own parts of the staff pages (below) |
@@ -821,7 +822,7 @@ export default pages;
 - **It fails alone.** An error, a slow answer or a crash while drawing shows a message in its place; the case and the other chatbots carry on. Code that does not compile still stops the build, so run `npm run check` before a pull request.
 - **Something two chatbots need** belongs in the platform, filled by each: raise it before writing a second copy.
 
-### Check-ins and reminders
+### Check-ins
 
 The example asks, 20 hours later, whether the desk replied. The rules it follows:
 
@@ -840,6 +841,61 @@ The example asks, 20 hours later, whether the desk replied. The rules it follows
 - **Its `outcome`** is an id from `checkin_results`, a list of `Outcome` like your `outcomes` ("Improving", "Worse"). Leave `checkin_results` out if a check-in comes to the same results as a case.
 - **For the "Check in now" button,** write `checkin_now(ref)`: make the waiting check-in due now, and let `due` send it. Raise `Refused("...")` to say why not. Without this method there is no button.
 - **WhatsApp lets you write freely only for 24 hours after the family's last message.** Later than that needs an approved template (`outbox.template`, which is `None` when there isn't one).
+
+### Medicine reminders
+
+A doctor adds a medicine on a case, and the family is asked at each dose time. The platform has the form, the sending, the answers and the records. **You supply every word.** Nothing is filled in for you, because the right advice differs between medicines: what a family should do about a missed antibiotic can be dangerous with insulin. **A doctor of your programme must agree every line and limit first.**
+
+```python
+REMINDERS = Reminders(
+    started="{doctor} has prescribed {medicine} for {days} days, {start} to {end}.",
+    how={
+        "dose": "We will write at {times}.",
+        "daily": "We will write once a day.",
+        "both": "We will write at {times}, and once a day.",
+    },
+    remember_heading="Remember:",
+    remember=("Phone the clinic if you miss a dose.",),
+    dose="{time}: {medicine}. Have you taken it?",
+    dose_buttons={"given": "Taken", "missed": "Not taken", "stop": "Stop reminders"},
+    daily="Day {day} of {days}: did you take every dose of {medicine}?",
+    daily_buttons={"all": "Every dose", "some": "Not every dose", "stopped": "I stopped it"},
+    side="Do you have a rash, or trouble breathing?",
+    side_buttons={"reacted": "Yes", "not_reacted": "No", "stop": "Stop reminders"},
+    stop_question="Stop the reminders for {medicine}?",
+    stop_buttons={"confirm": "Yes, stop", "keep": "No, carry on"},
+    replies={
+        "given": "Thank you.",
+        "missed": "Please phone the clinic.",
+        "all": "Thank you.",
+        "some": "Please phone the clinic.",
+        "stopped": "Please phone the clinic today.",
+        "reacted": "Please go to the emergency department now.",
+        "not_reacted": "Thank you.",
+        "confirm": "The reminders have stopped.",
+        "keep": "The reminders carry on.",
+    },
+    already="That is already recorded.",
+    stopped_by_doctor="The doctor has stopped the reminders for {medicine}.",
+    reaction_signs="Rash, or trouble breathing",  # what staff read
+    reaction_told="told to go to the emergency department",
+    food={"before": "before food", "after": "after food"},
+    times={1: ("09:00",), 2: ("09:00", "21:00")},  # filled in for the doctor; the last is the most a day
+    max_days=14,
+)
+
+DESCRIPTION = Description(..., reminders=REMINDERS)
+```
+
+- **That is all it takes.** Without `reminders`, your cases have no form.
+- **Lines may use** `{name}`, `{medicine}`, `{days}`, `{start}`, `{end}`, `{times}` and `{doctor}`; `dose` also `{time}`, and `daily` also `{day}`. With `{name}` in any line, a case needs its patient's name before a medicine can be added.
+- **The medicine goes out as the doctor wrote it,** in every language. The rest needs its agreed Urdu like any other line (section 7).
+- **A tap on a reminder never reaches you,** nor does a typed answer that is one of its buttons. Everything else does.
+- **An answer of "reacted"** stops the reminders and alerts staff as urgent. "I stopped it" ends them too.
+- **One that falls due while staff have stopped the chatbot for the family, or a doctor is talking to them, is not sent, then or later.** During a pause for everyone they wait, and one more than `late_hours` late (2 unless you change it) is not sent. A tap that reports a reaction is still taken, answered and alerted.
+- **After 24 hours of silence** WhatsApp lets a reminder through only with an approved template.
+- **`medicine_started(ref, until)`**, optional: move your own check-in to after the course, so that the family isn't asked twice. Return `True` if you moved one.
+- **`yes_or_no(text)`**, optional: `True`, `False` or `None`, to read a typed "yes" the way your conversation does.
 
 ## 6. Emergencies
 
@@ -1499,7 +1555,8 @@ None at the moment.
 | Items: words, buttons, lists, pictures, map pins | Stable. Say each one's language (`lang`); it will be required later | `Item`, `src/shalamar/items.py` |
 | Menu, consent, stopping, withdrawing | Stable | `Description`; `src/shalamar/signup.py` |
 | Case list, case page, alerts | Stable | `src/shalamar/cases.py` |
-| Check-ins and reminders | Stable | `due`, and `Outbox`, `src/shalamar/router.py`; `awaits_reply` |
+| Check-ins | Stable | `due`, and `Outbox`, `src/shalamar/router.py`; `awaits_reply` |
+| Medicine reminders | Stable | `Reminders`, `src/shalamar/plug.py`; `src/shalamar/medicine.py` |
 | Tables, removing a family, correcting a number | Stable | `on_forget`, `src/shalamar/store/households.py`; `forget`, `router.py` |
 | Packaging, `CHATBOTS`, checks | Stable | Section 9 |
 | Urdu, spoken versions, recordings | Stable | `Description.languages`; `src/shalamar/languages.py` |

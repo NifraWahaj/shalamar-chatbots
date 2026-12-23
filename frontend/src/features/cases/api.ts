@@ -4,6 +4,8 @@ import { api, call, type Schemas } from '@/api/client';
 import type { paths } from '@/api/schema';
 
 export type CaseSummary = Schemas['CaseSummary'];
+export type MedicineView = Schemas['MedicineView'];
+export type CourseIn = Schemas['CourseIn'];
 export type SharedCase = Schemas['SharedCase'];
 /** One case's page: its chatbot's own shape (src/bots/), or the shared one (src/shalamar/cases.py). */
 export type CasePage =
@@ -81,8 +83,28 @@ export function useCaseMutation<A, R>(id: string, fn: (args: A) => Promise<R>) {
 }
 
 /** Sends a waiting check-in now, in its chatbot's next round. */
+export function useMedicine(id: string) {
+  return useQuery({
+    queryKey: ['cases', id, 'medicine'],
+    queryFn: () => call(api.GET('/api/v2/cases/{case_id}/medicine', path(id))),
+    refetchInterval: 15_000,
+  });
+}
+
 export const useCheckinNow = (id: string) =>
   useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/checkin-now', path(id))));
+export const useStartMedicine = (id: string) =>
+  useCaseMutation(id, (course: CourseIn) =>
+    call(api.POST('/api/v2/cases/{case_id}/medicine', { ...path(id), body: { course } })),
+  );
+export const useStopMedicine = (id: string) =>
+  useCaseMutation(id, (courseId: string) =>
+    call(
+      api.POST('/api/v2/cases/{case_id}/medicine/{course_id}/stop', {
+        params: { path: { case_id: id, course_id: courseId } },
+      }),
+    ),
+  );
 export const useStop = (id: string) =>
   useCaseMutation(id, (message: string | null) =>
     call(api.POST('/api/v2/cases/{case_id}/stop', { ...path(id), body: { message } })),

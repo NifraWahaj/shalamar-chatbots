@@ -15,11 +15,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from shalamar import clock
+from shalamar import clock, medicine
 from shalamar.settings import Settings
-from shalamar_paediatrics import medicine, registration
+from shalamar_paediatrics import registration
 from shalamar_paediatrics.conversation import _day
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.description import REMINDERS
 
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
 NIGHT = datetime(2025, 10, 25, 20, 30, tzinfo=UTC)  # 26 Oct 2025, 01:30 in Pakistan
@@ -46,7 +46,7 @@ def test_dates_are_pakistan_dates_whatever_the_machine(check, machine_zone):
 
 
 def test_dose_times_are_pakistan_clock_times(check, machine_zone):
-    due = medicine._schedule(Engine(), "c1", date(2025, 10, 27), 1, ["08:00"], "dose", NIGHT)
+    due = medicine.schedule(REMINDERS, date(2025, 10, 27), 1, ["08:00"], "dose", NIGHT)
     check("a dose at 08:00 in Pakistan is stored as 03:00 UTC", due[0]["due_at"], "2025-10-27T03:00:00+00:00")
 
 

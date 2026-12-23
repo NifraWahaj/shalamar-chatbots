@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import yaml
 
-from shalamar.plug import Description, Field, Outcome, Registers, Source
+from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Source
 from shalamar_paediatrics.engine import RULES_PATH
 from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
 
@@ -18,6 +18,39 @@ BOOKLET = Source(
 
 _RULES = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
 _CONSENT = _RULES["consent"]
+_MEDICINE = _RULES["medicine"]
+
+# Its medicine reminders (src/shalamar/medicine.py), in the rulebook's words.
+REMINDERS = Reminders(
+    started=_MEDICINE["started"],
+    how=_MEDICINE["how"],
+    remember_heading=_MEDICINE["precautions_heading"],
+    remember=tuple(_MEDICINE["precautions"]),
+    dose=_MEDICINE["dose"],
+    dose_buttons=_MEDICINE["dose_options"],
+    daily=_MEDICINE["daily"],
+    daily_buttons=_MEDICINE["daily_options"],
+    side=_MEDICINE["side"],
+    side_buttons=_MEDICINE["side_options"],
+    stop_question=_MEDICINE["stop_ask"],
+    stop_buttons=_MEDICINE["stop_options"],
+    replies={
+        **{k: _MEDICINE[k] for k in ("given", "missed", "all", "some", "stopped")},
+        "reacted": _MEDICINE["reaction"],
+        "not_reacted": _MEDICINE["no_reaction"],
+        "confirm": _MEDICINE["stop_done"],
+        "keep": _MEDICINE["stop_kept"],
+    },
+    already=_MEDICINE["already"],
+    stopped_by_doctor=_MEDICINE["stopped_by_doctor"],
+    reaction_signs="Rash, swelling of the face or lips, or difficulty breathing",
+    reaction_told="told to stop it and come to emergency",
+    food=_MEDICINE["food"],
+    times={n: tuple(times) for n, times in _MEDICINE["default_times"].items()},
+    max_days=_MEDICINE["max_days"],
+    late_hours=_MEDICINE["late_hours"],
+    daily_after_minutes=_MEDICINE["daily_after_minutes"],
+)
 
 
 # The booklet's colours, which its rules and records keep, and the outcomes the platform shows.
@@ -55,6 +88,7 @@ DESCRIPTION = Description(
         "checkin_unanswered": "Check-in not answered",
         "checkin_worse": "Check-in: not improving",
     },
+    reminders=REMINDERS,
     checkin_results=(
         Outcome("emergency", "Emergency now", "red"),
         Outcome("seen_today", "Not improving: seen today", "yellow"),

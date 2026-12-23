@@ -1,6 +1,6 @@
 """
 The paediatric chatbot's storage: children, assessments, where each family's conversation is,
-check-ins, medicine and the children's codes, in the platform's database file on the platform's
+check-ins and the children's codes, in the platform's database file on the platform's
 connection (src/shalamar/store/), so a message's changes save together.
 
 Everything the assistant learns is written here. Two things drove the shape:

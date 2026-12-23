@@ -17,7 +17,9 @@ const medicine: Schemas['MedicineView'] = {
   default_times: { '1': ['09:00'] },
   today: '2025-10-25',
   max_days: 14,
+  max_per_day: 1,
   prescriber: 'Dr',
+  reaction_told: 'told to stop it',
 };
 
 const study: Schemas['StudyView'] = {

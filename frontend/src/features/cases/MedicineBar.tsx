@@ -29,7 +29,17 @@ function courseStatus(c: Course): string {
   return `Stopped by ${c.stopped_by}${c.stopped_at ? ` · ${when(c.stopped_at)}` : ''}`;
 }
 
-function CourseRow({ c, canStop, onStop }: { c: Course; canStop: boolean; onStop: () => void }) {
+function CourseRow({
+  c,
+  told,
+  canStop,
+  onStop,
+}: {
+  c: Course;
+  told: string;
+  canStop: boolean;
+  onStop: () => void;
+}) {
   const doses = c.reminder !== 'daily' ? `Doses: ${String(c.given)} given, ${String(c.missed)} missed` : '';
   const daily =
     c.reminder !== 'dose'
@@ -46,7 +56,7 @@ function CourseRow({ c, canStop, onStop }: { c: Course; canStop: boolean; onStop
       <p className="text-muted-foreground text-xs">{[doses, daily].filter(Boolean).join(' · ')}</p>
       {c.reaction > 0 && (
         <p className="bg-danger-bg text-destructive mt-1 rounded px-2 py-1 text-xs font-semibold">
-          Reaction reported by the family: told to stop it and come to emergency. Reminders stopped.
+          Reaction reported by the family: {told}. Reminders stopped.
         </p>
       )}
       {canStop && c.status === 'active' && (
@@ -61,14 +71,15 @@ function CourseRow({ c, canStop, onStop }: { c: Course; canStop: boolean; onStop
 function CourseForm({ v, caseId, onDone }: { v: MedicineView; caseId: string; onDone: () => void }) {
   const start = useStartMedicine(caseId);
   const confirm = useConfirm();
+  const usual = Math.min(3, v.max_per_day);
   const [f, setF] = useState<CourseIn>({
     medicine: '',
     strength: '',
     dose: '',
-    per_day: 3,
-    times: v.default_times['3'] ?? [],
+    per_day: usual,
+    times: v.default_times[String(usual)] ?? [],
     food: '',
-    days: 5,
+    days: Math.min(5, v.max_days),
     start_date: v.today,
     reminder: 'both',
     prescribed_by: v.prescriber,
@@ -127,12 +138,12 @@ function CourseForm({ v, caseId, onDone }: { v: MedicineView; caseId: string; on
         <Input
           type="number"
           min={1}
-          max={6}
+          max={v.max_per_day}
           value={f.per_day}
           aria-label="Times a day"
           className="w-20"
           onChange={(e) => {
-            const n = Math.min(6, Math.max(1, Number(e.target.value) || 1));
+            const n = Math.min(v.max_per_day, Math.max(1, Number(e.target.value) || 1));
             setF((x) => ({ ...x, per_day: n, times: v.default_times[String(n)] ?? [] }));
           }}
         />
@@ -229,8 +240,8 @@ function CourseForm({ v, caseId, onDone }: { v: MedicineView; caseId: string; on
 }
 
 /**
- * Medicine follow-up (bots/paediatrics/src/shalamar_paediatrics/medicine.py): a doctor (Medical Officer or PG Trainee and above)
- * adds the medicine they prescribed; the family is reminded at each dose, once a day, or
+ * Medicine follow-up, for any chatbot that declares its reminders (src/shalamar/medicine.py): a doctor
+ * (Medical Officer or PG Trainee and above) adds the medicine they prescribed; the family is reminded at each dose, once a day, or
  * both. Everyone sees what the family answered.
  */
 export function MedicineBar({ caseId }: { caseId: string }) {
@@ -252,6 +263,7 @@ export function MedicineBar({ caseId }: { caseId: string }) {
         <CourseRow
           key={c.id}
           c={c}
+          told={v.reaction_told}
           canStop={v.can_prescribe}
           onStop={() =>
             void confirm({

@@ -27,8 +27,6 @@ PAEDIATRIC_TABLES = {
     "fact",
     "family_session",
     "finding",
-    "medicine_course",
-    "medicine_prompt",
     "push_subscription",
 }
 # The children's modules (they move to bots/paediatrics in step 6f), and the composition points that
@@ -43,7 +41,6 @@ PAEDIATRIC_MODULES = {
     "decision_trace",
     "engine",
     "integration_api",
-    "medicine",
     "movecase",
     "paediatric_api",
     "paediatric_audit",
