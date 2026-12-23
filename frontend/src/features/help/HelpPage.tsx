@@ -1,25 +1,42 @@
+import { useQueries } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useProgrammes } from '@/features/staff/programmes';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { ownPages } from '@/features/parts/own';
 
-import { STAGES, type Lesson } from './content';
+import { STAGES, type Lesson, type Stage } from './content';
+
+/** Each chatbot's own lessons under its name, for the staff who work in it. One that fails is left out. */
+function useBotHelp(): Stage[] {
+  const me = useCurrentUser();
+  const mine = useProgrammes().filter((p) => me.capabilities.manage_staff || me.programmes.includes(p.id));
+  const loaded = useQueries({
+    queries: mine.map((p) => ({
+      queryKey: ['bot-help', p.id],
+      queryFn: async () => (await ownPages(p.id)).help ?? [],
+      staleTime: Infinity,
+    })),
+  });
+  return mine.map((p, i) => ({ id: p.id, title: p.name, summary: '', lessons: loaded[i]?.data ?? [] }));
+}
 
 /** Help: the lessons for what this account can do, on one page, each with its own link (#id). */
 export function HelpPage() {
   const me = useCurrentUser();
   const hash = useLocation().hash;
   const mine = (l: Lesson) => l.needs.length === 0 || l.needs.some((c) => me.capabilities[c]);
-  const stages = STAGES.map((s) => ({ ...s, lessons: s.lessons.filter(mine) })).filter(
-    (s) => s.lessons.length,
-  );
+  const stages = [...STAGES, ...useBotHelp()]
+    .map((s) => ({ ...s, lessons: s.lessons.filter(mine) }))
+    .filter((s) => s.lessons.length);
 
   // Opened from a page's "?": go straight to its lesson.
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
-  }, [hash]);
+  }, [hash, stages.length]);
 
   return (
     <>
@@ -48,7 +65,7 @@ export function HelpPage() {
             <Card key={s.id} className="gap-3">
               <CardHeader>
                 <CardTitle className="text-[15px]">{s.title}</CardTitle>
-                <CardDescription className="text-[13px]">{s.summary}</CardDescription>
+                {s.summary && <CardDescription className="text-[13px]">{s.summary}</CardDescription>}
               </CardHeader>
               <CardContent className="grid gap-4 text-[13.5px]">
                 {s.lessons.map((l) => (

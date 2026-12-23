@@ -13,7 +13,7 @@ import threading
 from dataclasses import replace
 
 from shalamar.items import Item
-from shalamar.plug import Description
+from shalamar.plug import Description, Part, Refused
 
 
 def describe(programme: str, prefix: str, name: str) -> Description:
@@ -35,6 +35,11 @@ def describe(programme: str, prefix: str, name: str) -> Description:
         stopped_line=f"{name} is not available to you just now.",
         resumed_line=f"{name} is available again.",
         staff_messages=({"id": "call", "label": "We will call", "text": "Shalamar staff will call you."},),
+        parts=(
+            Part("readings", "Readings", acts="review_cases"),
+            Part("clinic", "Clinic list", where="menu"),
+            Part("admin_only", "Settings", where="menu", needs="manage_staff"),
+        ),
     )
 
 
@@ -48,6 +53,7 @@ class StandIn:
         self.crash = False
         self.slow: float | None = None
         self.release = threading.Event()
+        self.notes: list[str] = []
 
     # ---- router.Bot -----------------------------------------------------------------------------
     def handle(self, patient, text=None, *, message_id=None):
@@ -97,6 +103,18 @@ class StandIn:
                 {"who": "family", "text": s, "at": "2026-12-22T09:00:00+00:00"} for s in self.seen[patient]
             ],
         }
+
+    # ---- its own parts of the staff pages (plug.Part) --------------------------------------------
+    def staff_part(self, part, ref):
+        if self.crash:
+            raise RuntimeError(f"{self.description.name} broke")
+        return {"part": part, "ref": ref, "notes": list(self.notes)}
+
+    def staff_act(self, part, ref, sent, by):
+        if not sent.get("note"):
+            raise Refused("Write a note first.")
+        self.notes.append(f"{sent['note']} ({by['name']})")
+        return {"notes": list(self.notes)}
 
     def alerts(self, patient):
         if any("chest pain" in s for s in self.seen.get(patient, [])):

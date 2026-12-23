@@ -86,18 +86,26 @@ class Audit(Connection):
         db.commit()
 
     def audit_viewed(
-        self, actor: str, case_ref: str, *, channel="", sender_id="", subject="", minutes: int = 30
+        self,
+        actor: str,
+        case_ref: str,
+        *,
+        channel="",
+        sender_id="",
+        subject="",
+        minutes: int = 30,
+        action: str = "case_viewed",
     ) -> bool:
-        """A staff member opened a case. Recorded once per person per case every
-        half hour: the case page refreshes itself every few seconds."""
+        """A staff member opened a case (or, with another `action`, a page). Recorded once per person per
+        case every half hour: the case page refreshes itself every few seconds."""
         since = (datetime.now(UTC) - timedelta(minutes=minutes)).isoformat(timespec="seconds")
         seen = self.db.execute(
-            "SELECT 1 FROM audit WHERE action='case_viewed' AND actor=? AND detail=? AND at>=? LIMIT 1",
-            (actor, case_ref, since),
+            "SELECT 1 FROM audit WHERE action=? AND actor=? AND detail=? AND at>=? LIMIT 1",
+            (action, actor, case_ref, since),
         ).fetchone()
         if seen:
             return False
-        self.audit("case_viewed", channel=channel, sender_id=sender_id, subject=subject, detail=case_ref, actor=actor)
+        self.audit(action, channel=channel, sender_id=sender_id, subject=subject, detail=case_ref, actor=actor)
         return True
 
     def audit_about(self, action: str, ref: str) -> list[dict]:

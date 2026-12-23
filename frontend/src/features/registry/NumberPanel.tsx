@@ -1,7 +1,7 @@
 import { MoreVerticalIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { registrySections } from '@/bots/registry';
+import { ownOr } from '@/features/parts/own';
 import { useConfirm } from '@/components/confirm-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -147,6 +147,9 @@ export function NumberPanel({
   );
 }
 
+/** The chatbot's own part of a number's page, or the shared one. */
+const View = ownOr((pages) => pages.registrySection, PeopleSection);
+
 /** One chatbot on this number: its people, or, when the number does not use it yet, adding it. */
 function ChatbotSection({
   phone,
@@ -165,7 +168,6 @@ function ChatbotSection({
 }) {
   const [adding, setAdding] = useState(false);
   const id = `number-${s.programme}`;
-  const View = registrySections[s.programme] ?? PeopleSection;
   const props = { phone, section: s, onCodes, checked };
   return (
     <section aria-labelledby={id} className="grid gap-1.5 border-t pt-3">
@@ -193,7 +195,7 @@ function ChatbotSection({
           This chatbot&apos;s records cannot be reached just now.
         </p>
       ) : s.on ? (
-        <View {...props} />
+        <View programme={s.programme} {...props} />
       ) : s.people.length > 0 ? (
         <>
           <p className="text-muted-foreground text-xs">Stopped for this number.</p>

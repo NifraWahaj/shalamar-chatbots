@@ -1,7 +1,6 @@
 """The platform depends on no chatbot (platform step 6g): nothing in src/shalamar imports a chatbot's
 package (bots/<programme>/src), no chatbot imports another's, and in the staff pages nothing shared
-imports a chatbot's own folder (frontend/src/bots/<programme>) but the two lists of them
-(bots/cases.ts, bots/registry.ts). The app lists its chatbots (CHATBOTS); the platform names none.
+imports a chatbot's own folder (frontend/src/bots/<programme>): they are found by name. The app lists its chatbots (CHATBOTS); the platform names none.
 
     uv run pytest tests/features/test_platform_imports.py
 """
@@ -17,7 +16,6 @@ PLATFORM = ROOT / "src" / "shalamar"
 BOTS = ROOT / "bots"
 PAGES = ROOT / "frontend" / "src"
 # What may import a chatbot's own staff-page folder: the lists of the app's chatbots.
-PAGE_LISTS = {PAGES / "bots" / "cases.ts", PAGES / "bots" / "routes.ts"}
 _TS_IMPORT = re.compile(r"""(?:from|import)\s*\(?\s*['"](@/bots/[^'"]+|\.\.?/[^'"]*bots/[^'"]+)['"]""")
 
 
@@ -68,12 +66,11 @@ def test_no_chatbot_imports_another(check):
 def test_the_shared_staff_pages_import_no_chatbots_folder(check):
     found = []
     for path in sorted(PAGES.rglob("*.ts*")):
-        if path in PAGE_LISTS or (PAGES / "bots") in path.parents or "node_modules" in path.parts:
+        if (PAGES / "bots") in path.parents or "node_modules" in path.parts:
             continue
         for target in _TS_IMPORT.findall(path.read_text(encoding="utf-8")):
-            if target not in ("@/bots/cases", "@/bots/registry"):
-                found.append(f"{path.relative_to(ROOT)}: {target}")
-    check("only the lists of chatbots are imported", found, [])
+            found.append(f"{path.relative_to(ROOT)}: {target}")
+    check("no chatbot's folder is imported", found, [])
 
 
 def test_the_check_catches_a_platform_file_importing_a_chatbot(check, tmp_path):

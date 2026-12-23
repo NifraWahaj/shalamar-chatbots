@@ -484,7 +484,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
             res.text.lstrip("\ufeff").splitlines()[0],
             ada.get(V2 + "/audit", params={"q": "Audit Log exported"}).json()["counts"]["all"] >= 1,
         ),
-        ("text/csv; charset=utf-8", '"When","Who","What","Child","Family","Details","Entry"', True),
+        ("text/csv; charset=utf-8", '"When","Who","What","Patient","Family","Details","Entry"', True),
     )
 
     check("viewers cannot export the de-identified case data", hod.get(V2 + "/study/export.csv").status_code, 403)

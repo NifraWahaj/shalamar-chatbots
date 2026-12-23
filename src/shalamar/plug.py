@@ -29,7 +29,7 @@ from dataclasses import field as dataclass_field
 from pathlib import Path
 from typing import Any, cast
 
-from shalamar import items, urdu
+from shalamar import items, permissions, urdu
 
 log = logging.getLogger("shalamar.plug")
 
@@ -42,6 +42,8 @@ _PREFIX = re.compile(r"^[A-Z]{1,3}$")
 # The hooks of a chatbot that keeps the people registered for it itself (src/shalamar/registering.py).
 PEOPLE_HOOKS = ("register_subject", "subjects", "edit_subject", "find_subjects")
 FIELD_KINDS = ("text", "date", "mr", "choice")
+# Where a chatbot's own part of the staff pages goes: a tab on its cases, or a page in the menu.
+PART_PLACES = ("case", "menu")
 
 
 @dataclass(frozen=True)
@@ -70,6 +72,25 @@ class Registers:
     # alone, and the chatbot's name.
     ask_first: tuple[str, str] = ("", "")
     slip_line: tuple[str, str] = ("", "")
+
+
+@dataclass(frozen=True)
+class Part:
+    """A chatbot's own part of the staff pages: a tab on its cases (`where="case"`: a graph of
+    someone's readings) or a page of its own in the account menu (`where="menu"`). What it looks like
+    is the chatbot's own, in frontend/src/bots/<programme>/; what it shows comes from its `staff_part`
+    hook, and what staff do on it goes to its `staff_act` hook, both only through the platform, which
+    first checks who is asking (src/shalamar/api_v2.py). A chatbot never adds an address of its own for it."""
+
+    id: str  # lower-case letters, digits and _ ("readings")
+    title: str  # its tab's or its page's name, as staff read it (at most 40 characters)
+    where: str = "case"
+    needs: str = "view_cases"  # what an account must be allowed to do to see it (permissions.PERMISSIONS)
+    acts: str = ""  # ...and to do something on it; "": nothing can be done on it, only read
+
+
+class Refused(Exception):
+    """Raised by a chatbot's `staff_act`: not done, and why, in words for the staff member."""
 
 
 @dataclass(frozen=True)
@@ -117,6 +138,8 @@ class Description:
     # to fill in, as with no `fields`. A chatbot that keeps its own people gives four optional hooks
     # (src/shalamar/registering.py); otherwise the platform keeps them (store/people.py).
     registers: Registers | None = None
+    # Its own parts of the staff pages, drawn from its own folder (`Part`).
+    parts: tuple[Part, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -221,7 +244,28 @@ def description_problem(d: object) -> str | None:
             return f"attention_reasons: {key!r} must be lower-case letters, digits and _"
         if not 1 <= len(str(words)) <= REASON_MAX or not _PLAIN.match(str(words)):
             return f"attention_reasons: {key!r} must be 1 to {REASON_MAX} characters of plain words, no digits"
-    return registers_problem(d.registers)
+    return parts_problem(d.parts) or registers_problem(d.registers)
+
+
+def parts_problem(parts: Iterable[Part]) -> str | None:
+    """Why a chatbot's own parts of the staff pages cannot be used, or None."""
+    seen = set()
+    for part in parts:
+        if not isinstance(part, Part) or not _REASON_ID.match(part.id):
+            return f"parts: {getattr(part, 'id', part)!r} must be a plug.Part, its id lower-case letters, digits and _"
+        if part.id in seen:
+            return f"parts: {part.id!r} is there twice"
+        seen.add(part.id)
+        if not 1 <= len(part.title.strip()) <= 40:
+            return f"parts: the title of {part.id!r} must be 1 to 40 characters"
+        if part.where not in PART_PLACES:
+            return f"parts: {part.id!r} goes on one of {', '.join(PART_PLACES)}, not {part.where!r}"
+        for permission in filter(None, (part.needs, part.acts)):
+            if permission not in permissions.PERMISSIONS:
+                return f"parts: {part.id!r} names a permission that does not exist: {permission!r}"
+        if not part.needs:
+            return f"parts: {part.id!r} must say what an account needs to see it"
+    return None
 
 
 def registers_problem(r: Registers | None) -> str | None:
@@ -251,7 +295,7 @@ def registers_problem(r: Registers | None) -> str | None:
     return None
 
 
-def bot_problem(bot: object) -> str | None:
+def bot_problem(bot: object, description: Description | None = None) -> str | None:
     """Why this chatbot does not fit `router.Bot`, or None: handle, open and finished, taking the
     router's arguments."""
     calls = {
@@ -269,11 +313,23 @@ def bot_problem(bot: object) -> str | None:
             return f"its {method}() does not take the router's arguments: {exc}"
         except ValueError:
             continue  # no signature to read (a builtin): left to the contract test
+    if problem := _parts_unanswered(bot, description):
+        return problem
     own = [h for h in PEOPLE_HOOKS if callable(getattr(bot, h, None))]
     if own and len(own) < len(PEOPLE_HOOKS):
         return (
             f"a chatbot that keeps its own people needs all of {', '.join(PEOPLE_HOOKS)}: it has only {', '.join(own)}"
         )
+    return None
+
+
+def _parts_unanswered(bot: object, description: Description | None) -> str | None:
+    """Its own parts of the staff pages with no hook to answer for them, or None."""
+    parts = description.parts if description else ()
+    if parts and not callable(getattr(bot, "staff_part", None)):
+        return "it declares parts of the staff pages, and has no staff_part() to fill them"
+    if any(p.acts for p in parts) and not callable(getattr(bot, "staff_act", None)):
+        return "it declares a part staff can do something on, and has no staff_act()"
     return None
 
 
@@ -380,7 +436,7 @@ def load(
         try:
             found, d = _describe(module, seen, prefixes)
             bot = found.make(data_dir, platform=platform) if _takes_platform(found.make) else found.make(data_dir)
-            if problem := bot_problem(bot):
+            if problem := bot_problem(bot, d):
                 raise TypeError(problem)
         except Exception as exc:  # one chatbot never stops the rest
             left.append(_left(module, exc, d))
@@ -420,6 +476,8 @@ class Calls:
         waiting = self._pools[programme].submit(call, *args)
         try:
             return waiting.result(timeout=one.description.time_limit)
+        except Refused:
+            raise  # its answer, not a failure
         except Exception as exc:
             waiting.cancel()
             log.error("a chatbot hook failed", extra={"bot": programme, "hook": hook, "problem": repr(exc)})

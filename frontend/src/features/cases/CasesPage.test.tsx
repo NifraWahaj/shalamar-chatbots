@@ -51,6 +51,27 @@ function serve(cases: Schemas['CaseSummary'][] = [summary('k1', { colour: 'yello
 }
 
 describe('Triage Cases', () => {
+  it('adds a tab for each part the case’s own chatbot declares', async () => {
+    serve();
+    const readings = { programme_name: 'x', title: 'Readings', where: 'case', can_act: false } as const;
+    server.use(
+      http.get('/api/v2/parts', () =>
+        HttpResponse.json([
+          { ...readings, programme: 'paediatrics', id: 'readings' },
+          { ...readings, programme: 'other', id: 'theirs', title: 'Theirs' },
+        ]),
+      ),
+      http.get('/api/v2/cases/:id/parts/readings', () => HttpResponse.json({})),
+    );
+    const { user, router } = renderApp('/admin?id=k1');
+    await user.click(await screen.findByRole('tab', { name: 'Readings' }));
+    expect(await screen.findByText(/not in this version of the staff pages/)).toBeInTheDocument();
+    expect(router.state.location.search).toContain('part=readings');
+    expect(screen.queryByRole('tab', { name: 'Theirs' })).toBeNull();
+    await user.click(screen.getByRole('tab', { name: 'Case' }));
+    expect(await screen.findByRole('tab', { name: 'Path' })).toBeInTheDocument();
+  });
+
   it('opens on what needs looking at, greeting by first name', async () => {
     serve();
     renderApp('/admin');

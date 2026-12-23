@@ -30,6 +30,8 @@ from shalamar import plug, staff_actions
 # assess / problems), and how it is marked ("warn" amber, "bad" red, or none).
 EVENTS: dict[str, tuple] = {
     "case_viewed": ("Opened a case", "staff"),
+    "part_viewed": ("Opened a chatbot's own page", "staff"),
+    "part_used": ("Used a chatbot's own page", "staff"),
     "staff_stopped": ("Chatbot stopped by staff", "staff"),
     "staff_message": ("Staff message sent", "staff"),
     "staff_resumed": ("Chatbot resumed by staff", "staff"),
@@ -128,12 +130,13 @@ _HISTORY = re.compile(r"\bhistory:(\d+)")
 _CHILD = re.compile(r"\b(child|born|childmr):([0-9a-f-]{32,36})")
 REMOVED_FAMILY = "Removed family"
 REMOVED_WORDS = "(removed with the family)"
-REMOVED_CHILD = "a removed child"
+REMOVED_CHILD = "a removed patient"
 CASE_REMOVED = "Case removed"
 # An entry about a case, by its case number and programme (IDs only, step 5).
 _BY_NUMBER = re.compile(r"^([A-Z]{1,3}-\d{4,}) ([a-z][a-z0-9_]*)\b ?")
 CASE_WORDS = {
     "case_viewed": "Opened case {case} ({programme})",
+    "part_used": "Used a chatbot's own page on case {case} ({programme})",
     "case_taken": "Took case {case} ({programme})",
     "case_reviewed": "Marked case {case} reviewed ({programme})",
     "bot_alert": "Chatbot raised an alert on case {case} ({programme})",
@@ -185,7 +188,7 @@ def _readable(action: str, text: str, child: str, staff_messages: Mapping[str, s
     Never empty: an entry with nothing more of its own says what it means."""
     out = _plain(action, text, child, staff_messages)
     if not out and action in DEFAULT_DETAIL:
-        out = DEFAULT_DETAIL[action].format(child=child or "the child")
+        out = DEFAULT_DETAIL[action].format(child=child or "the patient")
     return out[:1].upper() + out[1:] if out else out
 
 
@@ -421,7 +424,7 @@ def to_csv(entries: list[dict]) -> str:
     """The entries as a spreadsheet; the byte-order mark lets Excel read the Urdu names right."""
     buf = io.StringIO()
     w = csv.writer(buf, quoting=csv.QUOTE_ALL, lineterminator="\n")
-    w.writerow(["When", "Who", "What", "Child", "Family", "Details", "Entry"])
+    w.writerow(["When", "Who", "What", "Patient", "Family", "Details", "Entry"])
     for e in entries:
         row = (e["at"], e["who"], e["label"], e["child"], e["family"], e["detail"], e["id"])
         w.writerow([_plain_text(v) for v in row])

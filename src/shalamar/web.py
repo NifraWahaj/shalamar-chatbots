@@ -35,6 +35,7 @@ from shalamar import (
     logs,
     permissions,
     plug,
+    programmes,
     settings,
 )
 from shalamar.media import find as find_media
@@ -188,6 +189,15 @@ def media_file(name: str):
     return _send(200, path.read_bytes(), kind)
 
 
+def _part_needs(route: str) -> str | None:
+    """What an account needs for a chatbot's own page (/pages/<programme>/<part>), or None: no such page."""
+    where, _, part = route.removeprefix("/pages/").partition("/") if route.startswith("/pages/") else ("", "", "")
+    for d in programmes.described():
+        if d.programme == where:
+            return next((p.needs for p in d.parts if p.id == part and p.where == "menu"), None)
+    return None
+
+
 @router.get("/{route:path}")
 def page(route: str, request: Request):
     route = "/" + route.strip("/")
@@ -196,13 +206,14 @@ def page(route: str, request: Request):
     if route.startswith("/cases/") and cases.CASE_NUMBER.match(route.removeprefix("/cases/")):
         # A case's own address (/cases/P-0001): opened on Triage Cases, which checks who may see it.
         return _send(302, b"", headers={"Location": "/admin?id=" + quote(route.removeprefix("/cases/"))})
-    if route not in PAGES:
+    needs = PAGES.get(route) or _part_needs(route)
+    if needs is None:
         return error_pages.respond(request, "staff", 404)
     user = _user(request)
     if user is None:
         target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
         return _send(302, b"", headers={"Location": "/login?next=" + quote(target)})
-    if not accounts.allowed(user, PAGES[route]):
+    if not accounts.allowed(user, needs):
         # The portal opens on Triage Cases: an account that may not read cases goes to its own first page.
         home = next((p for p in HOMES if accounts.allowed(user, PAGES[p])), None) if route == "/admin" else None
         if home:

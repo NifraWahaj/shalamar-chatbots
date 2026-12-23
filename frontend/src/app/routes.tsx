@@ -31,6 +31,7 @@ export const routes: RouteObject[] = [
       { path: '/families', lazy: () => import('@/features/registry/route') },
       { path: '/announcements', lazy: () => import('@/features/announcements/route') },
       { path: '/help', lazy: () => import('@/features/help/route') },
+      { path: '/pages/:programme/:part', lazy: () => import('@/features/parts/route') },
       { path: '/training', element: <Navigate to="/help" replace /> },
     ],
   },
