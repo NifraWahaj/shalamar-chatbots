@@ -279,7 +279,7 @@ def register(
     home = store.household_for("phone", first)
     for n in numbers:
         # No family code: each child has their own (bots/paediatrics/src/shalamar_paediatrics/child_codes.py).
-        store.enrol(n["phone"], mr, "", acc.otp_expiry(), by=by["name"])
+        store.enrol(n["phone"], mr, "", acc.otp_expiry(), by=by["name"], programmes={PAEDIATRIC})
         store.link_phone(n["phone"], home, n["relation"])
     codes = []
     for c in clean:

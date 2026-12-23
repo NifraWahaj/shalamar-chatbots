@@ -80,7 +80,7 @@ def audit_hash(prev: str, row: dict) -> str:
             row["channel"],
             row["sender_id"],
             row["action"],
-            row["child_id"],
+            row["subject"],
             row["detail"],
             row["actor"],
             # The family an entry is about (0006). Entries from before it have none, and their

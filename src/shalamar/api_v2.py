@@ -567,7 +567,7 @@ def _record_view(store, calls: plug.Calls, user, case: cases.Case) -> None:
         f"{case.number} {case.programme}",
         channel=(where.channel or "") if where else "",
         sender_id=(where.sender or "") if where else "",
-        child_id=cases.subject(calls, case),
+        subject=cases.subject(calls, case),
     )
 
 

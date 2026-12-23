@@ -89,8 +89,8 @@ class Households(Connection):
         for programme, subject in codes:
             db.execute("DELETE FROM access_code WHERE programme=? AND subject=?", (programme, subject))
         for sql, args in [
-            (f"DELETE FROM case_assignment WHERE assessment_id IN ({a})", cases),
-            (f"DELETE FROM alert WHERE sender_id IN ({ph}) OR child_id IN ({k})", phones + subjects),
+            (f"DELETE FROM case_assignment WHERE case_ref IN ({a})", cases),
+            (f"DELETE FROM alert WHERE sender_id IN ({ph}) OR subject IN ({k})", phones + subjects),
             (f"DELETE FROM unavailable_notice WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM access_code WHERE phone IN ({ph})", phones),
             # Which hospital announcements reached them (0009_announcements).

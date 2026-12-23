@@ -86,14 +86,14 @@ def test_no_platform_module_reads_a_childrens_table(check):
 
 
 def _family(store):
-    store.enrol("923000008801", "", "", "2099-01-01T00:00:00+00:00", by="test")
+    store.enrol("923000008801", "", "", "2099-01-01T00:00:00+00:00", by="test", programmes={"paediatrics"})
     home = store.household_for("phone", "923000008801")
     store.link_phone("923000008801", home, "Mother")
     kid = store.register_child(home, "Sara", dob="2024-01-01")
     aid = store.start_assessment(kid.id).id
     store.save_conversation("whatsapp", "923000008801", child_id=kid.id, assessment_id=aid, stage="asking")
     store.set_child_code(kid.id, "h", "2099-01-01T00:00:00+00:00", phone="923000008801")
-    store.add_alert("quiet", "Quiet", child_id=kid.id, programme="paediatrics")
+    store.add_alert("quiet", "Quiet", subject=kid.id, programme="paediatrics")
     return home, kid, aid
 
 
@@ -125,5 +125,5 @@ def test_correcting_a_number_moves_the_chatbots_records(check, tmp_path):
 
 def test_the_platform_store_works_without_a_chatbots(check, tmp_path):
     store = PlatformStore(tmp_path / "alone.db")
-    store.enrol("923000008803", "", "", "2099-01-01T00:00:00+00:00", by="test")
+    store.enrol("923000008803", "", "", "2099-01-01T00:00:00+00:00", by="test", programmes={"paediatrics"})
     check("a number is removed with no chatbot store joined in", store.forget_phone("923000008803")["numbers"], 1)

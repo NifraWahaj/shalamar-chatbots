@@ -58,6 +58,33 @@ def _schema(path) -> dict:
     return out
 
 
+def _renamed(columns: list, old: str, new: str) -> list:
+    return [[new, *c[1:]] if c[0] == old else c for c in columns]
+
+
+def _today() -> dict:
+    """The tables before the fresh start, in the platform's own names (pf0001): what an entry is
+    about is its subject, messages and case assignments are under their case_ref, an alert has its
+    case only once, and no programme is a default."""
+    t = json.loads(BEFORE_STEP_6.read_text(encoding="utf-8"))
+    for table in ("audit", "family_history"):
+        t[table]["columns"] = _renamed(t[table]["columns"], "child_id", "subject")
+    t["message"]["columns"] = _renamed(t["message"]["columns"], "assessment_id", "case_ref")
+    del t["message"]["indexes"]["message_assessment"]
+    t["message"]["indexes"]["message_case"] = [0, ["case_ref"]]
+    t["case_assignment"]["columns"] = _renamed(t["case_assignment"]["columns"], "assessment_id", "case_ref")
+    auto = t["case_assignment"]["indexes"].pop("auto:assessment_id")
+    t["case_assignment"]["indexes"]["auto:case_ref"] = [auto[0], ["case_ref"]]
+    alert = [c for c in t["alert"]["columns"] if c[0] != "child_id"]
+    alert = [["subject", "TEXT", 0, None, 0] if c[0] == "assessment_id" else c for c in alert]
+    t["alert"]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programme" else c for c in alert]
+    for table in ("staff", "enrolment"):
+        t[table]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programmes" else c for c in t[table]["columns"]]
+    for table in t.values():
+        table["indexes"] = dict(sorted(table["indexes"].items()))
+    return t
+
+
 def test_a_new_database(check, tmp_path):
     path = tmp_path / "new.db"
     check("is created at the newest migration", (migrate.upgrade(path), migrate.current(path)), (None, migrate.head()))
@@ -72,8 +99,8 @@ def test_a_new_database_has_todays_tables_exactly(check, tmp_path):
     SQLiteStore(path)
     check("each chain recorded in its own table", (migrate.current(path), migrate.current(path, PAEDIATRIC)),
           (migrate.head(), migrate.head(PAEDIATRIC)))  # fmt: skip
-    check("the tables, columns, keys and indexes as before the fresh start", _schema(path),
-          json.loads(BEFORE_STEP_6.read_text(encoding="utf-8")))  # fmt: skip
+    check("the tables, columns, keys and indexes as before the fresh start, in the platform's own names",
+          _schema(path), _today())  # fmt: skip
 
 
 def _tables(path):
@@ -106,7 +133,7 @@ def test_a_database_with_rows_is_copied_before_it_changes(check, tmp_path):
 
     path = tmp_path / "rows.db"
     store = PlatformStore(path)
-    store.enrol("923000009901", "", "", "2099-01-01T00:00:00+00:00", by="test")
+    store.enrol("923000009901", "", "", "2099-01-01T00:00:00+00:00", by="test", programmes={"paediatrics"})
     store.close()
     SQLiteStore(path)
     copies = [p.name for p in (tmp_path / "backups").glob("before-migration-*.db")]
@@ -124,7 +151,7 @@ def test_each_chain_goes_down_and_up_again(check, tmp_path):
     command.downgrade(migrate._config(path), "base")
     check("then the platform's", _tables(path) & {"household", "audit", "staff"}, set())
     SQLiteStore(path)
-    check("and both come back as before", _schema(path), json.loads(BEFORE_STEP_6.read_text(encoding="utf-8")))
+    check("and both come back as before", _schema(path), _today())
 
 
 @pytest.mark.parametrize("chain", [None, PAEDIATRIC], ids=["platform", "paediatrics"])

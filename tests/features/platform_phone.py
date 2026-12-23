@@ -34,9 +34,8 @@ class Phone:
     # ---- set-up -------------------------------------------------------------------------------
     def register(self, programmes_: set[str], phone: str = PHONE) -> None:
         """Registered at the desk for these programmes: waiting for its code."""
-        self.store.enrol(phone, "", "", acc.otp_expiry(), by="desk")
+        self.store.enrol(phone, "", "", acc.otp_expiry(), by="desk", programmes=programmes_)
         self.store.link_phone(phone, self.store.household_for("phone", phone), "Mother")  # its family
-        self.store.set_programmes(phone, programmes_)
 
     def code(self, programme: str, subject: str = "s1", phone: str = PHONE) -> str:
         return codes.issue(self.store, programme, subject, phone, by="desk")

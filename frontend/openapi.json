@@ -283,17 +283,6 @@
       },
       "Alert": {
         "properties": {
-          "assessment_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Assessment Id"
-          },
           "at": {
             "title": "At",
             "type": "string"
@@ -307,19 +296,8 @@
                 "type": "null"
               }
             ],
-            "description": "The case to open: its case number, or a paediatric check's id.",
+            "description": "The case to open, as its chatbot names it.",
             "title": "Case"
-          },
-          "child_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Child Id"
           },
           "detail": {
             "title": "Detail",
@@ -343,7 +321,6 @@
             "type": "string"
           },
           "programme": {
-            "default": "paediatrics",
             "title": "Programme",
             "type": "string"
           },
@@ -362,6 +339,18 @@
             "title": "Seen By",
             "type": "string"
           },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who it is about, as its chatbot names them (its own id).",
+            "title": "Subject"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -374,8 +363,7 @@
           "level",
           "title",
           "detail",
-          "assessment_id",
-          "child_id",
+          "subject",
           "family",
           "seen_at",
           "seen_by",
@@ -1345,7 +1333,7 @@
             "title": "Cannot Go At"
           },
           "case_number": {
-            "description": "The programme's prefix and number: P-0001 for paediatrics.",
+            "description": "The programme's prefix and number: P-0001.",
             "title": "Case Number",
             "type": "string"
           },
@@ -1480,7 +1468,7 @@
                 "type": "null"
               }
             ],
-            "description": "Another programme's outcome, in the words its chatbot declared; null for paediatrics.",
+            "description": "The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
             "title": "Outcome Label"
           },
           "programme": {

@@ -61,7 +61,7 @@ def test_staff_adds_children(check, tmp_path):
 
     # A registered number with no child on its list is told the same.
     empty = "923000008009"
-    store.enrol(empty, "", "", acc.otp_expiry())
+    store.enrol(empty, "", "", acc.otp_expiry(), programmes={"paediatrics"})
     store.grant_access(empty)
     store.set_consent(empty, "paediatrics", "agreed")
     check(

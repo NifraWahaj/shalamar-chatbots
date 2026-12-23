@@ -28,7 +28,7 @@ DANGER = ["unable_to_drink", "vomits_everything", "convulsions", "lethargic_or_u
 
 def _family(store, phone, *, code=False, consent="agreed", child=True):
     """A family in a given state."""
-    store.enrol(phone, "MR-" + phone[-4:], "", acc.otp_expiry())
+    store.enrol(phone, "MR-" + phone[-4:], "", acc.otp_expiry(), programmes={"paediatrics"})
     if not code:
         store.grant_access(phone)
     if consent:

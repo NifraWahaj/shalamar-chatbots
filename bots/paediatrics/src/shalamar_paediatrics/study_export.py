@@ -103,7 +103,7 @@ def rows(db, sign_names: list[str]) -> list[dict]:
         # How the family reached us for this check (whatsapp or the web app), from their own messages;
         # the household's own channel is only how it is identified (by phone).
         channel = db.execute(
-            "SELECT channel FROM message WHERE assessment_id=? AND direction='in' ORDER BY id LIMIT 1", (a["id"],)
+            "SELECT channel FROM message WHERE case_ref=? AND direction='in' ORDER BY id LIMIT 1", (a["id"],)
         ).fetchone()
         age = facts.get("age_months")
         row = {

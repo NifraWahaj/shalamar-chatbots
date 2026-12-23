@@ -42,10 +42,10 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
         to_doctor = next((r for r in replies if r.kind == "to_doctor"), None)
         if to_doctor:
             data["to_doctor"] = to_doctor.data.get("by", "")
-        log(channel, sender_id, "in", kind="text", text=(text or "").strip(), data=data or None, assessment_id=aid)
+        log(channel, sender_id, "in", kind="text", text=(text or "").strip(), data=data or None, case_ref=aid)
     for r in replies:
         if r.kind in ("understood", "to_doctor"):
             continue
-        log(channel, sender_id, "out", kind=r.kind, text=r.text, data=r.data, assessment_id=aid)
+        log(channel, sender_id, "out", kind=r.kind, text=r.text, data=r.data, case_ref=aid)
     if aid:
         store.attach_messages(channel, sender_id, aid)

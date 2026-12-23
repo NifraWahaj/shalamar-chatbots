@@ -32,7 +32,7 @@ class Audit(Connection):
         *,
         channel="",
         sender_id="",
-        child_id="",
+        subject="",
         detail="",
         actor="",
         family="",
@@ -61,7 +61,7 @@ class Audit(Connection):
             db.execute("BEGIN IMMEDIATE")
         # Whose history the words go in: the family the entry is about, else its subject's family.
         home = family or home
-        kept = self.keep_words(home, action, words, child_id=child_id or "", commit=False) if words and home else ""
+        kept = self.keep_words(home, action, words, subject=subject or "", commit=False) if words and home else ""
         if "{words}" in detail:
             detail = detail.replace("{words}", kept).strip()
         elif kept:
@@ -73,33 +73,31 @@ class Audit(Connection):
             "channel": channel,
             "sender_id": "",
             "action": action,
-            "child_id": child_id or "",
+            "subject": subject or "",
             "detail": detail,
             "actor": actor,
             "family": family,
         }
         db.execute(
-            """INSERT INTO audit (at, channel, sender_id, action, child_id, detail, actor, family, prev_hash, hash)
-               VALUES (:at,:channel,:sender_id,:action,:child_id,:detail,:actor,:family,:prev,:hash)""",
+            """INSERT INTO audit (at, channel, sender_id, action, subject, detail, actor, family, prev_hash, hash)
+               VALUES (:at,:channel,:sender_id,:action,:subject,:detail,:actor,:family,:prev,:hash)""",
             dict(row, prev=prev, hash=audit_hash(prev, row)),
         )
         db.commit()
 
     def audit_viewed(
-        self, actor: str, assessment_id: str, *, channel="", sender_id="", child_id="", minutes: int = 30
+        self, actor: str, case_ref: str, *, channel="", sender_id="", subject="", minutes: int = 30
     ) -> bool:
         """A staff member opened a case. Recorded once per person per case every
         half hour: the case page refreshes itself every few seconds."""
         since = (datetime.now(UTC) - timedelta(minutes=minutes)).isoformat(timespec="seconds")
         seen = self.db.execute(
             "SELECT 1 FROM audit WHERE action='case_viewed' AND actor=? AND detail=? AND at>=? LIMIT 1",
-            (actor, assessment_id, since),
+            (actor, case_ref, since),
         ).fetchone()
         if seen:
             return False
-        self.audit(
-            "case_viewed", channel=channel, sender_id=sender_id, child_id=child_id, detail=assessment_id, actor=actor
-        )
+        self.audit("case_viewed", channel=channel, sender_id=sender_id, subject=subject, detail=case_ref, actor=actor)
         return True
 
     def family_of(self, channel: str, sender_id: str) -> str:
@@ -116,12 +114,12 @@ class Audit(Connection):
             ).fetchone()
         return r[0] if r else ""
 
-    def keep_words(self, household: str, action: str, words: str, *, child_id: str = "", commit: bool = True) -> str:
+    def keep_words(self, household: str, action: str, words: str, *, subject: str = "", commit: bool = True) -> str:
         """Words about a family, kept in its own history (deleted with it): "history:<id>", to
         keep in their place."""
         cur = self.db.execute(
-            "INSERT INTO family_history (household_id, child_id, action, words, at) VALUES (?,?,?,?,?)",
-            (household, child_id, action, words, _now()),
+            "INSERT INTO family_history (household_id, subject, action, words, at) VALUES (?,?,?,?,?)",
+            (household, subject, action, words, _now()),
         )
         if commit:
             self.db.commit()
@@ -139,7 +137,7 @@ class Audit(Connection):
         checked and, if the chain breaks, the first entry that does not match."""
         prev, n = "", 0
         for r in self.db.execute("SELECT * FROM audit ORDER BY id"):
-            row = {k: r[k] for k in ("at", "channel", "sender_id", "action", "child_id", "detail", "actor", "family")}
+            row = {k: r[k] for k in ("at", "channel", "sender_id", "action", "subject", "detail", "actor", "family")}
             if r["prev_hash"] != prev or r["hash"] != audit_hash(prev, row):
                 return {"ok": False, "checked": n, "broken_at": r["id"], "at": r["at"]}
             prev, n = r["hash"], n + 1
@@ -150,7 +148,7 @@ class Audit(Connection):
         existing database. Never part of normal running."""
         prev = ""
         for r in self.db.execute("SELECT * FROM audit ORDER BY id").fetchall():
-            row = {k: r[k] for k in ("at", "channel", "sender_id", "action", "child_id", "detail", "actor", "family")}
+            row = {k: r[k] for k in ("at", "channel", "sender_id", "action", "subject", "detail", "actor", "family")}
             h = audit_hash(prev, row)
             self.db.execute("UPDATE audit SET prev_hash=?, hash=? WHERE id=?", (prev, h, r["id"]))
             prev = h

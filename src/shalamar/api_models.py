@@ -201,13 +201,12 @@ class Alert(Model):
     level: str
     title: str
     detail: str
-    assessment_id: str | None
-    child_id: str | None
+    subject: str | None = Field(description="Who it is about, as its chatbot names them (its own id).")
     family: str = Field(description="The family's number by its last four digits only.")
     seen_at: str | None
     seen_by: str
-    programme: Programme = "paediatrics"
-    case: str | None = Field(default=None, description="The case to open: its case number, or a paediatric check's id.")
+    programme: Programme
+    case: str | None = Field(default=None, description="The case to open, as its chatbot names it.")
 
 
 class AlertList(Model):
@@ -471,7 +470,7 @@ class CaseSummary(Model):
 
     id: str
     programme: Programme
-    case_number: str = Field(description="The programme's prefix and number: P-0001 for paediatrics.")
+    case_number: str = Field(description="The programme's prefix and number: P-0001.")
     family: str = Field(description="Groups a family's conversations; not a phone number.")
     who: str = Field(description="The family's number by its last four digits only.")
     relation: str
@@ -504,7 +503,7 @@ class CaseSummary(Model):
     doctor: DoctorChat | None
     outcome_label: str | None = Field(
         default=None,
-        description="Another programme's outcome, in the words its chatbot declared; null for paediatrics.",
+        description="The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
     )
 
 

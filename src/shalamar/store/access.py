@@ -10,17 +10,25 @@ from shalamar.store.base import (
 
 
 class Access(Connection):
-    def enrol(self, phone: str, mr_number: str, otp_hash: str, otp_expires_at: str, by: str = "") -> None:
+    def enrol(
+        self, phone: str, mr_number: str, otp_hash: str, otp_expires_at: str, by: str = "", *, programmes: set[str]
+    ) -> None:
+        """Registered at the desk for these programmes (a number registered again keeps the ones it
+        had, and gets these too): waiting for its code."""
+        phone = normalise_phone(phone)
+        had = self.db.execute("SELECT programmes FROM enrolment WHERE phone=?", (phone,)).fetchone()
+        allowed = {p for p in (had[0] if had else "").split(",") if p} | set(programmes)
         self.db.execute(
             """INSERT INTO enrolment (phone, mr_number, otp_hash, otp_expires_at,
-                                      enabled, enrolled_by, created_at, verified_at)
-               VALUES (?,?,?,?,1,?,?,NULL)
+                                      enabled, enrolled_by, created_at, verified_at, programmes)
+               VALUES (?,?,?,?,1,?,?,NULL,?)
                ON CONFLICT(phone) DO UPDATE SET
                  mr_number=excluded.mr_number, otp_hash=excluded.otp_hash,
                  otp_expires_at=excluded.otp_expires_at,
                  enabled=1, enrolled_by=excluded.enrolled_by,
-                 created_at=excluded.created_at, verified_at=NULL""",
-            (normalise_phone(phone), mr_number, otp_hash, otp_expires_at, by, _now()),
+                 created_at=excluded.created_at, verified_at=NULL,
+                 programmes=excluded.programmes""",
+            (phone, mr_number, otp_hash, otp_expires_at, by, _now(), ",".join(sorted(allowed))),
         )
         self.db.commit()
 

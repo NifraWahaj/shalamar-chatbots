@@ -26,7 +26,7 @@ def ensure(store) -> None:
     """Register every test family and its children, with access open."""
     for phone, mr, kids in FAMILIES:
         if store.enrolment(phone) is None:
-            store.enrol(phone, mr, "", acc.otp_expiry(), by="test")
+            store.enrol(phone, mr, "", acc.otp_expiry(), by="test", programmes={"paediatrics"})
         store.grant_access(phone)
         if store.consent(phone, "paediatrics") != "agreed":
             store.set_consent(phone, "paediatrics", "agreed")  # test families: consent taken as given

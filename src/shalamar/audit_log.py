@@ -260,7 +260,7 @@ def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = N
         if not numbered:
             ref = (_AID.search(detail) or [None])[0]
         staged.append((r, detail, numbered, case, ref))
-    subjects = [r["child_id"] for r, *_ in staged if r["child_id"]]
+    subjects = [r["subject"] for r, *_ in staged if r["subject"]]
     subjects += [m[2] for _, detail, *_ in staged for m in _CHILD.finditer(detail)]
     refs = [ref for *_, ref in staged if ref]
     kids, checks = _names(calls, subjects, refs)
@@ -285,7 +285,7 @@ def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = N
             # "<case number> <programme> ...": the case by its number, and who it is about.
             link = numbered[1] if case else ""
             detail = detail[numbered.end() :]
-        child = child_name(r["child_id"]) or (child_name(checks.get(ref)) if ref else "")
+        child = child_name(r["subject"]) or (child_name(checks.get(ref)) if ref else "")
         if not child and ((ref and ref not in checks) or (numbered and not link)):
             child = CASE_REMOVED  # its case went with a removed family
         text = _AID.sub("", detail)

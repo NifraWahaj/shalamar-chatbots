@@ -91,8 +91,7 @@ class Staff(Connection):
         *,
         level: str = "warn",
         detail: str = "",
-        assessment_id: str | None = None,
-        child_id: str | None = None,
+        subject: str | None = None,
         sender_id: str = "",
         key: str | None = None,
         for_role: str = "",
@@ -102,25 +101,26 @@ class Staff(Connection):
     ) -> bool:
         """Raise an alert, for the staff of `programme` (every alert names one; "" with for_role
         'admin' for administrators only). `key` stops the same thing being raised twice. `for_role`
-        ('admin') shows it to administrators only; `for_staff` (a staff id) to that person only."""
+        ('admin') shows it to administrators only; `for_staff` (a staff id) to that person only.
+        `case_ref`: the case it is about, as its chatbot names it; `subject`: who (a chatbot's own:
+        the paediatric chatbot's child)."""
         cur = self.db.execute(
-            """INSERT OR IGNORE INTO alert (at, kind, level, title, detail, assessment_id, child_id,
+            """INSERT OR IGNORE INTO alert (at, kind, level, title, detail, subject,
                                             sender_id, key, for_role, for_staff, programme, case_ref)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 _now(),
                 kind,
                 level,
                 title,
                 detail,
-                assessment_id,
-                child_id,
+                subject,
                 sender_id,
                 key,
                 for_role,
                 for_staff,
                 programme,
-                case_ref if case_ref is not None else assessment_id,
+                case_ref,
             ),
         )
         self.db.commit()

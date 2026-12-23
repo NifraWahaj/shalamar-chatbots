@@ -43,7 +43,7 @@ def asked(kids, language="en"):
     """What a signed-up family with these children (name, age in months) is asked first."""
     store = SQLiteStore(Path(tempfile.mkdtemp()) / "t.db")
     conv = Conversation(Engine(), store, require_enrolment=True)
-    store.enrol(PHONE, "MR-1", "", acc.otp_expiry(), by="test")
+    store.enrol(PHONE, "MR-1", "", acc.otp_expiry(), by="test", programmes={"paediatrics"})
     store.grant_access(PHONE)
     store.set_consent(PHONE, "paediatrics", "agreed")
     store.set_family_language(PHONE, language)

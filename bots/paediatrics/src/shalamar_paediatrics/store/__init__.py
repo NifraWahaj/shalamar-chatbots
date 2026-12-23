@@ -63,12 +63,16 @@ class PaediatricStore(
             raise AttributeError(name)
         return getattr(self.platform, name)
 
-    def audit(self, action: str, *, child_id: str = "", words: str = "", home: str = "", **fields: Any) -> None:
-        """The platform's Audit Log; words about a child are kept in the child's family's history."""
+    def audit(
+        self, action: str, *, child_id: str = "", subject: str = "", words: str = "", home: str = "", **fields: Any
+    ) -> None:
+        """The platform's Audit Log, the entry about a child (`child_id`, or the platform's
+        `subject`); words about a child are kept in the child's family's history."""
+        child_id = child_id or subject
         if words and child_id and not home:
             child = self.get_child(child_id)
             home = child.household_id if child else ""
-        self.platform.audit(action, child_id=child_id, words=words, home=home, **fields)
+        self.platform.audit(action, subject=child_id, words=words, home=home, **fields)
 
     def close(self) -> None:
         self.platform.close()

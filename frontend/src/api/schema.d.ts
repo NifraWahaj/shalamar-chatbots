@@ -1219,17 +1219,13 @@ export interface components {
         };
         /** Alert */
         Alert: {
-            /** Assessment Id */
-            assessment_id: string | null;
             /** At */
             at: string;
             /**
              * Case
-             * @description The case to open: its case number, or a paediatric check's id.
+             * @description The case to open, as its chatbot names it.
              */
             case: string | null;
-            /** Child Id */
-            child_id: string | null;
             /** Detail */
             detail: string;
             /**
@@ -1243,15 +1239,17 @@ export interface components {
             kind: string;
             /** Level */
             level: string;
-            /**
-             * Programme
-             * @default paediatrics
-             */
+            /** Programme */
             programme: string;
             /** Seen At */
             seen_at: string | null;
             /** Seen By */
             seen_by: string;
+            /**
+             * Subject
+             * @description Who it is about, as its chatbot names them (its own id).
+             */
+            subject: string | null;
             /** Title */
             title: string;
         };
@@ -1698,7 +1696,7 @@ export interface components {
             cannot_go_at: string | null;
             /**
              * Case Number
-             * @description The programme's prefix and number: P-0001 for paediatrics.
+             * @description The programme's prefix and number: P-0001.
              */
             case_number: string;
             checkin: components["schemas"]["CaseCheckin"] | null;
@@ -1746,7 +1744,7 @@ export interface components {
             on_record: boolean;
             /**
              * Outcome Label
-             * @description Another programme's outcome, in the words its chatbot declared; null for paediatrics.
+             * @description The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.
              */
             outcome_label: string | null;
             /** Programme */

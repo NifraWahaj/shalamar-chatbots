@@ -67,8 +67,8 @@ class Settings(BaseSettings):
     chatbots: str = Field(
         "",
         description="The chatbots on the shared number, in their menu order: their modules, comma-separated, "
-        "each with a DESCRIPTION and a make(data_dir) (src/shalamar/plug.py). The app lists them: "
-        "shalamar_paediatrics.bot for the paediatric chatbot. Blank: none.",
+        "each with a DESCRIPTION and a make(data_dir) (src/shalamar/plug.py). The app's image and "
+        ".env.example list the chatbots it runs. Blank: none.",
     )
 
     # ---- behaviour --------------------------------------------------------------------------

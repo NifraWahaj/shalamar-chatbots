@@ -69,7 +69,7 @@ def take(store, user: dict, case, family: str = "", subject: str = "") -> dict:
     store.audit(
         "case_taken",
         family=family,
-        child_id=subject,
+        subject=subject,
         detail=f"{case.number} {case.programme} by {user['name']}",
         actor=user["username"],
     )
@@ -92,7 +92,7 @@ def review(store, user: dict, case, note: str = "", family: str = "", subject: s
     store.audit(
         "case_reviewed",
         family=family,
-        child_id=subject,
+        subject=subject,
         detail=f"{case.number} {case.programme} by {user['name']}" + (" {words}" if note else ""),
         words=note,
         actor=user["username"],

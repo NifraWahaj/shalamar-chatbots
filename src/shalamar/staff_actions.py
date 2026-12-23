@@ -66,9 +66,7 @@ def stop(store, case, reach, described, message_id: str | None, by: str = "admin
         _tell(store, channel, sender, notice, _log_ref(case))
     if text:
         store.queue_out(channel, sender, text)
-        store.log_message(
-            channel, sender, "out", kind="staff", text=text, data={"by": by}, assessment_id=_log_ref(case)
-        )
+        store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, case_ref=_log_ref(case))
         store.mark_seen(household)
     store.audit(
         "staff_stopped",
@@ -80,13 +78,11 @@ def stop(store, case, reach, described, message_id: str | None, by: str = "admin
     return {"ok": True, "sent": text, "notice": notice}
 
 
-def _tell(store, channel: str, sender: str, text: str, assessment_id: str | None) -> None:
+def _tell(store, channel: str, sender: str, text: str, case_ref: str | None) -> None:
     """A chatbot notice (not available / available again), sent the way staff messages
     are and shown in the chat as the chatbot's."""
     store.queue_out(channel, sender, text)
-    store.log_message(
-        channel, sender, "out", kind="note", text=text, data={"notice": True}, assessment_id=assessment_id
-    )
+    store.log_message(channel, sender, "out", kind="note", text=text, data={"notice": True}, case_ref=case_ref)
 
 
 def send(store, case, reach, described, message_id: str, by: str = "admin") -> dict:
@@ -102,7 +98,7 @@ def send(store, case, reach, described, message_id: str, by: str = "admin") -> d
     if not store.held(household):
         store.hold(household, by=by, note=message_id)
     store.queue_out(channel, sender, text)
-    store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, assessment_id=_log_ref(case))
+    store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, case_ref=_log_ref(case))
     store.mark_seen(household)
     store.audit(
         "staff_message", channel=channel, sender_id=sender, detail=f"{_named(case)} {message_id} by {by}", actor=by
@@ -228,7 +224,7 @@ def doctor_message(store, case, reach, text: str, by: str) -> dict:
     urdu_family = getattr(store, "family_language", lambda *_: None)(sender) == "ur"
     shown = f"{'شالامار ہسپتال' if urdu_family else 'Shalamar Hospital'}: {text}"
     store.queue_out(channel, sender, shown)
-    store.log_message(channel, sender, "out", kind="doctor", text=shown, data={"by": by}, assessment_id=_log_ref(case))
+    store.log_message(channel, sender, "out", kind="doctor", text=shown, data={"by": by}, case_ref=_log_ref(case))
     until = (datetime.now(UTC) + timedelta(minutes=DOCTOR_MINUTES)).isoformat(timespec="seconds")
     store.set_doctor(channel, sender, by, until)
     store.audit("doctor_message", channel=channel, sender_id=sender, detail=f"{_named(case)} by {by}", actor=by)
@@ -245,7 +241,7 @@ def doctor_end(store, case, reach, by: str, note: str | None = None) -> dict:
         store.finish_doctor(channel, sender)
         if note:
             store.queue_out(channel, sender, note)
-            store.log_message(channel, sender, "out", kind="note", text=note, assessment_id=_log_ref(case))
+            store.log_message(channel, sender, "out", kind="note", text=note, case_ref=_log_ref(case))
     store.audit(
         "doctor_ended", channel=channel or "", sender_id=sender or "", detail=f"{_named(case)} by {by}", actor=by
     )
@@ -258,5 +254,5 @@ def alert_list(store, admin: bool = True, staff_id: str | None = None, programme
     rows = store.alerts(60, admin=admin, staff_id=staff_id, programmes=programmes)
     for r in rows:
         r["family"] = who("phone", r.get("sender_id") or "")
-        r["case"] = r.get("case_ref") or r.get("assessment_id")
+        r["case"] = r.get("case_ref")
     return {"unseen": store.unseen_alerts(admin=admin, staff_id=staff_id, programmes=programmes), "alerts": rows}

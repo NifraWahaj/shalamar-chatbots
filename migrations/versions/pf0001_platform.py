@@ -1,5 +1,7 @@
 """The platform's tables, as they were at the end of the first chain (0001 to 0008), which ended at
-platform step 6 when the database started afresh (Nifra, 23 Dec 2026). Each chatbot's tables are
+platform step 6 when the database started afresh (Nifra, 23 Dec 2026), in the platform's own words:
+what an entry or alert is about is its `subject`, messages and case assignments are kept under
+their `case_ref`, and no programme is a default. Each chatbot's tables are
 its own chain's (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/store/migrations/).
 
 Revision: pf0001
@@ -30,7 +32,7 @@ TABLES = [
       channel TEXT NOT NULL DEFAULT '',
       sender_id TEXT NOT NULL DEFAULT '',
       action TEXT NOT NULL,
-      child_id TEXT NOT NULL DEFAULT '',
+      subject TEXT NOT NULL DEFAULT '',
       detail TEXT NOT NULL DEFAULT '',
       actor TEXT NOT NULL DEFAULT '',
       prev_hash TEXT NOT NULL DEFAULT '',
@@ -43,7 +45,7 @@ TABLES = [
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       channel TEXT NOT NULL,
       sender_id TEXT NOT NULL,
-      assessment_id TEXT,
+      case_ref TEXT,
       direction TEXT NOT NULL,
       kind TEXT NOT NULL DEFAULT '',
       text TEXT NOT NULL DEFAULT '',
@@ -52,7 +54,7 @@ TABLES = [
     )
     """,
     """
-    CREATE INDEX message_assessment ON message(assessment_id)
+    CREATE INDEX message_case ON message(case_ref)
     """,
     """
     CREATE TABLE hold (
@@ -87,7 +89,7 @@ TABLES = [
       created_by TEXT NOT NULL DEFAULT '',
       last_login TEXT,
       job_title TEXT NOT NULL DEFAULT '',
-      programmes TEXT NOT NULL DEFAULT 'paediatrics'
+      programmes TEXT NOT NULL
     )
     """,
     """
@@ -108,7 +110,7 @@ TABLES = [
       enrolled_by TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       verified_at TEXT,
-      programmes TEXT NOT NULL DEFAULT 'paediatrics'
+      programmes TEXT NOT NULL
     )
     """,
     """
@@ -133,15 +135,14 @@ TABLES = [
       level TEXT NOT NULL DEFAULT 'warn',
       title TEXT NOT NULL,
       detail TEXT NOT NULL DEFAULT '',
-      assessment_id TEXT,
-      child_id TEXT,
+      subject TEXT,
       sender_id TEXT NOT NULL DEFAULT '',
       key TEXT UNIQUE,
       seen_at TEXT,
       seen_by TEXT NOT NULL DEFAULT '',
       for_role TEXT NOT NULL DEFAULT '',
       for_staff TEXT NOT NULL DEFAULT '',
-      programme TEXT NOT NULL DEFAULT 'paediatrics',
+      programme TEXT NOT NULL,
       case_ref TEXT
     )
     """,
@@ -175,7 +176,7 @@ TABLES = [
     """,
     """
     CREATE TABLE case_assignment (
-      assessment_id TEXT PRIMARY KEY,
+      case_ref TEXT PRIMARY KEY,
       assignee_id TEXT NOT NULL,
       assignee_name TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'assigned',
@@ -300,7 +301,7 @@ TABLES = [
     CREATE TABLE family_history (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       household_id TEXT NOT NULL,
-      child_id TEXT NOT NULL DEFAULT '',
+      subject TEXT NOT NULL DEFAULT '',
       action TEXT NOT NULL,
       words TEXT NOT NULL,
       at TEXT NOT NULL

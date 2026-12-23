@@ -210,16 +210,16 @@ def conversations(store, limit: int = 200, engine=None) -> list[dict]:
                   c.label, c.source AS child_source, c.emr_id,
                   h.id AS household_id,
                   h.channel, h.sender_id,
-                  COALESCE((SELECT MAX(at) FROM message m3 WHERE m3.assessment_id = a.id),
+                  COALESCE((SELECT MAX(at) FROM message m3 WHERE m3.case_ref = a.id),
                            a.completed_at, a.started_at) AS last_at,
                   (SELECT COUNT(*) FROM fact f WHERE f.assessment_id = a.id) AS answers,
-                  (SELECT m.channel FROM message m WHERE m.assessment_id = a.id
+                  (SELECT m.channel FROM message m WHERE m.case_ref = a.id
                     ORDER BY m.id LIMIT 1) AS via,
-                  (SELECT m.sender_id FROM message m WHERE m.assessment_id = a.id
+                  (SELECT m.sender_id FROM message m WHERE m.case_ref = a.id
                     ORDER BY m.id LIMIT 1) AS from_id,
                   (SELECT at FROM hold WHERE hold.household_id = h.id) AS stopped_at,
                   (SELECT COUNT(*) FROM message m2, hold hd
-                    WHERE hd.household_id = h.id AND m2.assessment_id = a.id
+                    WHERE hd.household_id = h.id AND m2.case_ref = a.id
                       AND m2.direction = 'in' AND m2.id > hd.after_id) AS since_stop,
                   (SELECT MAX(au.at) FROM audit au WHERE au.action = 'cannot_attend'
                       AND au.detail = a.id || ' pink') AS cannot_go_at
@@ -615,7 +615,7 @@ def _where(store, assessment_id: str):
     if row is None:
         return None
     last = store.db.execute(
-        """SELECT channel, sender_id FROM message WHERE assessment_id=?
+        """SELECT channel, sender_id FROM message WHERE case_ref=?
             ORDER BY id DESC LIMIT 1""",
         (assessment_id,),
     ).fetchone()

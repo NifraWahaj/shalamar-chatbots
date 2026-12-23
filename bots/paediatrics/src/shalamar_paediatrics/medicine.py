@@ -262,7 +262,7 @@ def start(store, engine, user: dict, assessment_id: str, form: dict, *, now: dat
     )
     store.queue_out(channel, sender, text)
     store.log_message(
-        channel, sender, "out", kind="note", text=text, data={"medicine": course_id}, assessment_id=assessment_id
+        channel, sender, "out", kind="note", text=text, data={"medicine": course_id}, case_ref=assessment_id
     )
     # A check-in for this case that falls before the course ends waits for its end.
     last_due = max(p["due_at"] for p in prompts)
@@ -303,7 +303,7 @@ def stop(store, engine, user: dict, course_id: str) -> dict:
         kind="note",
         text=text,
         data={"medicine": course_id},
-        assessment_id=course["assessment_id"],
+        case_ref=course["assessment_id"],
     )
     store.audit(
         "medicine_stopped",
@@ -425,7 +425,7 @@ def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None) 
             kind="question",
             text=reply.text,
             data={"medicine": course["id"], "options": reply.data["options"]},
-            assessment_id=course["assessment_id"],
+            case_ref=course["assessment_id"],
         )
         done.append(f"{p['id']} medicine {p['kind']} sent")
     # A course whose every message has gone out (or been withdrawn) has finished.
@@ -576,8 +576,8 @@ def answer(conv, channel: str, sender_id: str, text: str, *, now: datetime | Non
             level="bad",
             detail=f"{describe(engine, course)}. Rash, swelling of the face or lips, or difficulty breathing. "
             f"Family told to stop it and come to emergency; reminders stopped.",
-            assessment_id=course["assessment_id"],
-            child_id=course["child_id"],
+            case_ref=course["assessment_id"],
+            subject=course["child_id"],
             sender_id=sender_id,
             key=f"medicine_reaction:{prompt['id']}",
             programme=PAEDIATRIC,
@@ -650,7 +650,7 @@ def _log(store, course: dict, said: str, replies) -> None:
         kind="text",
         text=said,
         data={"medicine": course["id"]},
-        assessment_id=course["assessment_id"],
+        case_ref=course["assessment_id"],
     )
     for r in replies:
         store.log_message(
@@ -660,5 +660,5 @@ def _log(store, course: dict, said: str, replies) -> None:
             kind=r.kind,
             text=r.text,
             data={**r.data, "medicine": course["id"]},
-            assessment_id=course["assessment_id"],
+            case_ref=course["assessment_id"],
         )

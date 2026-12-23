@@ -74,7 +74,7 @@ def played(tmp_path, monkeypatch):
     say(A, "my child is not breathing")
     store.resume_all()
     aid = store.db.execute("SELECT id FROM assessment ORDER BY started_at").fetchone()[0]
-    store.audit_viewed("dr.hina", aid, channel="whatsapp", sender_id=A, child_id=z.id)
+    store.audit_viewed("dr.hina", aid, channel="whatsapp", sender_id=A, subject=z.id)
     calls = paediatric_calls(store)
     case = cases.resolve(store, calls, aid)
     # As the staff pages do (src/shalamar/api_v2.py): filed under who the case is about.
@@ -94,7 +94,7 @@ def test_nothing_personal_is_stored(check, played):
     store, *_ = played
     rows = [dict(r) for r in store.db.execute("SELECT * FROM audit")]
     check("no phone number is kept", [r["action"] for r in rows if r["sender_id"]], [])
-    stored = " ".join(f"{r['detail']} {r['child_id']} {r['family']}" for r in rows)
+    stored = " ".join(f"{r['detail']} {r['subject']} {r['family']}" for r in rows)
     check("no name, MR number, medicine, note or parent's words", [s for s in SECRETS if s in stored], [])
     ids = re.compile(r"[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}|\b[0-9a-f]{32}\b")
     check("no number of seven digits or more, outside ids", re.findall(r"\d{7,}", ids.sub("", stored)), [])
@@ -151,7 +151,7 @@ def test_a_removed_family(check, played):
     )
     check("its words went with it", {r["detail"].endswith(audit_log.REMOVED_WORDS) for r in mine}, {True})
     check("its case is gone", {r["child"] for r in rows if r["action"] == "case_viewed"}, {audit_log.CASE_REMOVED})
-    check("its history deleted", store.db.execute("SELECT COUNT(*) FROM family_history WHERE child_id<>''").fetchone()[0]
+    check("its history deleted", store.db.execute("SELECT COUNT(*) FROM family_history WHERE subject<>''").fetchone()[0]
           >= 0, True)  # fmt: skip
     home_rows = store.db.execute(
         "SELECT COUNT(*) FROM family_history WHERE action IN ('child_edited','case_reviewed','emergency_bypass')"
@@ -189,10 +189,10 @@ def test_entries_from_before_still_verify(check, tmp_path):
 
     store = SQLiteStore(tmp_path / "old.db")
     row = {"at": "2026-12-01T00:00:00+00:00", "channel": "whatsapp", "sender_id": "923000004599",
-           "action": "consent_given", "child_id": "", "detail": "", "actor": ""}  # fmt: skip
+           "action": "consent_given", "subject": "", "detail": "", "actor": ""}  # fmt: skip
     store.db.execute(
-        "INSERT INTO audit (at, channel, sender_id, action, child_id, detail, actor, prev_hash, hash) "
-        "VALUES (:at,:channel,:sender_id,:action,:child_id,:detail,:actor,'',:hash)",
+        "INSERT INTO audit (at, channel, sender_id, action, subject, detail, actor, prev_hash, hash) "
+        "VALUES (:at,:channel,:sender_id,:action,:subject,:detail,:actor,'',:hash)",
         dict(row, hash=audit_hash("", row)),
     )
     store.db.commit()

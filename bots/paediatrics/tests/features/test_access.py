@@ -84,7 +84,7 @@ def test_access(check, tmp_path):
         False,
     )
 
-    store.enrol(PHONE, "MR-1", "", acc.otp_expiry())
+    store.enrol(PHONE, "MR-1", "", acc.otp_expiry(), programmes={"paediatrics"})
     ayesha = store.register_child(store.household_for("whatsapp", PHONE), "Ayesha", dob="2024-01-01")
     code = child_codes.issue(store, PHONE, ayesha.id, "test")
     asked = texts(conv.handle("whatsapp", PHONE, "hello"))
@@ -118,7 +118,7 @@ def test_access(check, tmp_path):
 
     # Not agreeing: no questions are asked, and they can change their mind.
     phone2 = "923004349999"
-    store.enrol(phone2, "MR-2", "", acc.otp_expiry())
+    store.enrol(phone2, "MR-2", "", acc.otp_expiry(), programmes={"paediatrics"})
     ali = store.register_child(store.household_for("whatsapp", phone2), "Ali", dob="2024-01-01")
     code2 = child_codes.issue(store, phone2, ali.id, "test")
     conv.handle("whatsapp", phone2, code2)

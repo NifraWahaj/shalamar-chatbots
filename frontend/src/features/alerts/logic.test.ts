@@ -8,8 +8,7 @@ const alert = (id: number, seen = false): Alert => ({
   level: 'warn',
   title: `Alert ${id}`,
   detail: '',
-  assessment_id: null,
-  child_id: null,
+  subject: null,
   family: '',
   seen_at: seen ? '2025-10-25T09:05:00+00:00' : null,
   seen_by: '',
@@ -33,11 +32,10 @@ describe('freshAlerts', () => {
 
 describe('alertLink', () => {
   it('opens the case', () => {
-    expect(alertLink({ kind: 'quiet', assessment_id: 'a b' })).toBe('/admin?id=a%20b');
-    expect(alertLink({ kind: 'quiet', assessment_id: null })).toBe('/admin');
+    expect(alertLink({ kind: 'quiet', case: 'a b' })).toBe('/admin?id=a%20b');
+    expect(alertLink({ kind: 'quiet', case: null })).toBe('/admin');
     // Any programme's case, by its case number (src/shalamar/cases.py).
-    expect(alertLink({ kind: 'bot_alert', assessment_id: null, case: 'S-0001' })).toBe('/admin?id=S-0001');
-    expect(alertLink({ kind: 'quiet', assessment_id: 'k9', case: 'P-0002' })).toBe('/admin?id=P-0002');
+    expect(alertLink({ kind: 'bot_alert', case: 'S-0001' })).toBe('/admin?id=S-0001');
   });
 });
 

@@ -81,7 +81,7 @@ def test_an_emergency_typed_in_the_chat_alerts_staff(check):
     conv.handle(CH, PHONE, "he is having a fit")
     alerts = emergency_alerts(store)
     check("mid-check: alerted too", len(alerts), 1)
-    check("on that check", alerts[0]["assessment_id"], aid)
+    check("on that check", alerts[0]["case_ref"], aid)
 
 
 def test_a_checkin_waits_for_a_check_under_way(check):

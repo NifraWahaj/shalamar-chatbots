@@ -24,15 +24,15 @@ class Messages(Connection):
         kind: str = "",
         text: str = "",
         data: dict | None = None,
-        assessment_id: str | None = None,
+        case_ref: str | None = None,
     ) -> None:
         self.db.execute(
-            """INSERT INTO message (channel, sender_id, assessment_id, direction, kind, text, data, at)
+            """INSERT INTO message (channel, sender_id, case_ref, direction, kind, text, data, at)
                VALUES (?,?,?,?,?,?,?,?)""",
             (
                 channel,
                 sender_id,
-                assessment_id,
+                case_ref,
                 direction,
                 kind,
                 text or "",
@@ -42,13 +42,13 @@ class Messages(Connection):
         )
         self.db.commit()
 
-    def attach_messages(self, channel: str, sender_id: str, assessment_id: str) -> None:
+    def attach_messages(self, channel: str, sender_id: str, case_ref: str) -> None:
         """Messages exchanged before an assessment existed (what is wrong,
         the name, the age) belong to it once it starts."""
         self.db.execute(
-            """UPDATE message SET assessment_id=? WHERE channel=? AND sender_id=?
-                 AND assessment_id IS NULL""",
-            (assessment_id, channel, sender_id),
+            """UPDATE message SET case_ref=? WHERE channel=? AND sender_id=?
+                 AND case_ref IS NULL""",
+            (case_ref, channel, sender_id),
         )
         self.db.commit()
 
@@ -157,14 +157,14 @@ class Messages(Connection):
         """Close off messages from a start that never reached a child, so the
         next assessment does not inherit them. Kept, but under no assessment."""
         self.db.execute(
-            """UPDATE message SET assessment_id='' WHERE channel=? AND sender_id=?
-                 AND assessment_id IS NULL""",
+            """UPDATE message SET case_ref='' WHERE channel=? AND sender_id=?
+                 AND case_ref IS NULL""",
             (channel, sender_id),
         )
         self.db.commit()
 
-    def messages(self, assessment_id: str) -> list[dict]:
-        rows = self.db.execute("SELECT * FROM message WHERE assessment_id=? ORDER BY id", (assessment_id,)).fetchall()
+    def messages(self, case_ref: str) -> list[dict]:
+        rows = self.db.execute("SELECT * FROM message WHERE case_ref=? ORDER BY id", (case_ref,)).fetchall()
         return [
             {
                 "direction": r["direction"],

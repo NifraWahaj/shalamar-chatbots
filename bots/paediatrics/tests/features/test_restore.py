@@ -31,7 +31,7 @@ def a_week_of_use(path):
     conv = Conversation(Engine(), store, require_enrolment=False)
     conv.greeting("whatsapp", PHONE)
     conv.handle("whatsapp", PHONE, "my child has a cough")
-    store.enrol("923009990000", "MR-1", "hash", "2099-01-01T00:00:00+00:00", by="Dr. Ahmed")
+    store.enrol("923009990000", "MR-1", "hash", "2099-01-01T00:00:00+00:00", by="Dr. Ahmed", programmes={"paediatrics"})
     store.audit("registered", sender_id="923009990000", detail="by Dr. Ahmed")
     return store
 
