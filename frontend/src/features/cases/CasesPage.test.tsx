@@ -23,9 +23,14 @@ const medicine: Schemas['MedicineView'] = {
 };
 
 const study: Schemas['StudyView'] = {
-  parent_words: 'he is coughing since yesterday',
-  chatbot: 'yellow',
+  opening: 'he is coughing since yesterday',
+  chatbot: SEEN_TODAY,
   doctor: null,
+  outcomes: [EMERGENCY, SEEN_TODAY, HOME_CARE],
+  hospital: [
+    { id: 'admitted', label: 'Admitted' },
+    { id: 'sent_home', label: 'Treated and sent home' },
+  ],
   can_enter: true,
 };
 
@@ -198,7 +203,13 @@ describe('Triage Cases', () => {
         sent = (await request.json()) as Schemas['DoctorFindingsIn'];
         return HttpResponse.json({
           ...study,
-          doctor: { colour: 'green', findings: 'Chest clear', by: 'Dr. A', at: '2025-10-31T10:00:00Z' },
+          doctor: {
+            outcome: HOME_CARE,
+            findings: 'Chest clear',
+            hospital: null,
+            by: 'Dr. A',
+            at: '2025-10-31T10:00:00Z',
+          },
         });
       }),
     );
@@ -211,16 +222,7 @@ describe('Triage Cases', () => {
     await user.click(within(box).getByRole('radio', { name: 'Treated and sent home' }));
     await user.type(within(box).getByLabelText('Clinical findings'), 'Chest clear');
     await user.click(within(box).getByRole('button', { name: 'Save' }));
-    expect(sent).toEqual({ colour: 'green', findings: 'Chest clear', outcome: 'sent_home' });
-  });
-
-  it('hides the AI signs row when no AI reading exists (V1)', async () => {
-    serve();
-    server.use(http.get('/api/v2/cases/:id/study', () => HttpResponse.json({ ...study, ai: null })));
-    renderApp('/admin?id=k1');
-    const box = await screen.findByRole('region', { name: 'Clinical assessment' });
-    expect(within(box).getByText('he is coughing since yesterday')).toBeInTheDocument();
-    expect(within(box).queryByText(/Extracted signs/)).not.toBeInTheDocument();
+    expect(sent).toEqual({ outcome: 'home_care', findings: 'Chest clear', hospital: 'sent_home' });
   });
 
   it('while a doctor is talking, End chat hands the family back to the chatbot', async () => {

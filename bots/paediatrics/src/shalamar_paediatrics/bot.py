@@ -16,7 +16,7 @@ from shalamar import staff_actions
 from shalamar.items import Item
 from shalamar.plug import Answer, Refused
 from shalamar.replies import Reply
-from shalamar_paediatrics import admin, checkins, description, registration
+from shalamar_paediatrics import admin, checkins, description, registration, study_export
 from shalamar_paediatrics import audit as paediatric_audit
 from shalamar_paediatrics import items as paediatric_items
 from shalamar_paediatrics import models as paediatric_models
@@ -154,6 +154,16 @@ class PaediatricBot:
         """A yes or no typed to a medicine reminder, read as one typed to any of its questions."""
         value, understood = parse_answer({"type": "bool", "polarity": "yes"}, text)
         return bool(value) if understood and value is not None else None
+
+    def study_case(self, ref: str) -> dict:
+        """The parent's opening words and the check's result, beside the doctor's own (src/shalamar/study.py)."""
+        row = self.conv.store.db.execute("SELECT colour, state FROM assessment WHERE id=?", (ref,)).fetchone()
+        told = description.OUTCOME_OF.get(row["colour"]) if row and row["state"] == "complete" else None
+        return {"opening": self.conv.store.parent_words(ref), "outcome": told}
+
+    def study_rows(self) -> list[dict]:
+        """Every check, for its de-identified case data."""
+        return study_export.rows(self.conv.store)
 
     def case_reach(self, ref: str) -> tuple[str, str | None, str | None] | None:
         """Where the check's family is: their household, and the channel and number it was on."""

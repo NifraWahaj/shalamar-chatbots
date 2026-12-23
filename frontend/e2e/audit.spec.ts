@@ -16,7 +16,9 @@ test('the Audit Log is intact, lists sign-ins, and an administrator exports it',
   download = page.waitForEvent('download');
   await page.getByRole('button', { name: /^Export/ }).click();
   await page.getByRole('menuitem', { name: 'Case data, de-identified (CSV)' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^case-data-deidentified-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect((await download).suggestedFilename()).toMatch(
+    /^case-data-deidentified-paediatrics-\d{4}-\d{2}-\d{2}\.csv$/,
+  );
 });
 
 test('a Viewer is refused the Audit Log', async ({ page }) => {

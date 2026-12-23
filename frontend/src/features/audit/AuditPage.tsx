@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useProgrammes } from '@/features/staff/programmes';
 import { useCurrentUser } from '@/features/auth/current-user';
 import { whenFull } from '@/lib/format';
 import { useDebounced } from '@/lib/use-debounced';
@@ -76,6 +77,7 @@ function Seal() {
 /** The Audit Log: administrators, and read-only for the MS, Heads of Department and Director of Nursing. */
 export function AuditPage() {
   const me = useCurrentUser();
+  const programmes = useProgrammes();
   const [tab, setTab] = useState<AuditFilters['tab']>('staff');
   const [search, setSearch] = useState('');
   const [who, setWho] = useState('');
@@ -190,13 +192,20 @@ export function AuditPage() {
                           >
                             Audit log (CSV)
                           </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() =>
-                              downloadCaseDataCsv().catch((e: unknown) => toast.error((e as Error).message))
-                            }
-                          >
-                            Case data, de-identified (CSV)
-                          </DropdownMenuItem>
+                          {programmes
+                            .filter((p) => p.study)
+                            .map((p) => (
+                              <DropdownMenuItem
+                                key={p.id}
+                                onSelect={() =>
+                                  downloadCaseDataCsv(p.id).catch((e: unknown) =>
+                                    toast.error((e as Error).message),
+                                  )
+                                }
+                              >
+                                Case data, de-identified{programmes.length > 1 && `: ${p.name}`} (CSV)
+                              </DropdownMenuItem>
+                            ))}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}

@@ -15,6 +15,7 @@ export const paediatrics: Schemas['ProgrammeInfo'] = {
   name: "Child's illness",
   case_prefix: 'P',
   outcomes: [EMERGENCY, SEEN_TODAY, HOME_CARE],
+  study: true,
 };
 /** A made-up programme with more outcomes, two of them in one colour. */
 export const clinic: Schemas['ProgrammeInfo'] = {
@@ -29,6 +30,7 @@ export const clinic: Schemas['ProgrammeInfo'] = {
     { id: 'at_home', label: 'Manage at home', colour: 'green' },
     { id: 'advice', label: 'Advice only', colour: 'blue' },
   ],
+  study: false,
 };
 
 export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {}): Schemas['CaseSummary'] => ({

@@ -57,24 +57,6 @@ class Assessments(Part):
         row = self.db.execute("SELECT parent_words FROM assessment WHERE id=?", (assessment_id,)).fetchone()
         return row["parent_words"] if row else ""
 
-    def doctor_review(self, assessment_id: str) -> dict | None:
-        """The doctor's own triage and findings for the case, or None."""
-        row = self.db.execute("SELECT * FROM doctor_review WHERE assessment_id=?", (assessment_id,)).fetchone()
-        return dict(row) if row else None
-
-    def set_doctor_review(
-        self, assessment_id: str, colour: str | None, findings: str, by: str, outcome: str | None = None
-    ) -> None:
-        self.db.execute(
-            """INSERT INTO doctor_review (assessment_id, colour, findings, by_name, at, outcome)
-               VALUES (?,?,?,?,?,?)
-               ON CONFLICT(assessment_id) DO UPDATE SET colour=excluded.colour, findings=excluded.findings,
-                                                      by_name=excluded.by_name, at=excluded.at,
-                                                      outcome=excluded.outcome""",
-            (assessment_id, colour, findings, by, _now(), outcome),
-        )
-        self.db.commit()
-
     def sources(self, assessment_id: str) -> dict:
         """How each fact in this assessment was obtained."""
         return {

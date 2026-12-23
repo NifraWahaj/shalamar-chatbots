@@ -55,9 +55,12 @@ export async function downloadCsv(filters: AuditFilters): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
-/** Case data, de-identified: one row per check (administrators; recorded). */
-export async function downloadCaseDataCsv(): Promise<void> {
-  const res = await api.GET('/api/v2/study/export.csv', { parseAs: 'blob' });
+/** One chatbot's case data, de-identified: one row per case (administrators; recorded). */
+export async function downloadCaseDataCsv(programme: string): Promise<void> {
+  const res = await api.GET('/api/v2/programmes/{programme}/study.csv', {
+    params: { path: { programme } },
+    parseAs: 'blob',
+  });
   if (!res.response.ok || !(res.data instanceof Blob)) throw new ApiError(res.response.status, res.error);
   const name =
     /filename="([^"]+)"/.exec(res.response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'case-data.csv';

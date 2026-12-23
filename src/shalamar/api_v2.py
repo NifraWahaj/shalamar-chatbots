@@ -54,6 +54,7 @@ from shalamar import (
     roles,
     sources,
     staff_actions,
+    study,
 )
 from shalamar import api_models as m
 from shalamar.store import PlatformStore
@@ -214,6 +215,7 @@ def programme_list(user: SignedIn):
             "name": d.name,
             "case_prefix": d.case_prefix,
             "outcomes": [sources.outcome(d, o.id) for o in d.outcomes],
+            "study": d.study is not None,
         }
         for d in programmes.described()
     ]
@@ -888,6 +890,72 @@ def medicine_stop(user: Prescriber, case: Case, course_id: str, store: Store, ca
 def _has_reminders(case: cases.Case) -> None:
     if _described(case.programme).reminders is None:
         raise Problem(404, "No such page.")
+
+
+@router.get("/cases/{case_id}/study", response_model=m.StudyView, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})
+def study_view(user: CaseReader, case: Case, store: Store, calls: Calls):
+    """The family's opening words, the chatbot's result and the doctor's own triage and findings, for
+    a chatbot with a study (src/shalamar/study.py)."""
+    described = _with_study(case.programme)
+    return _answering(lambda: study.view(store, calls, described, user, case))
+
+
+@router.post(
+    "/cases/{case_id}/study",
+    response_model=m.StudyView,
+    tags=["cases"],
+    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
+)
+def study_save(user: CaseReader, case: Case, body: m.DoctorFindingsIn, store: Store, calls: Calls):
+    """The doctor's own triage and what they found (doctors only: review_cases)."""
+    described = _with_study(case.programme)
+    return _done(_answering(lambda: study.save(store, calls, described, user, case, **body.model_dump())))
+
+
+@router.get(
+    "/programmes/{programme}/study.csv",
+    tags=["audit"],
+    response_class=RawResponse,
+    responses={
+        **SIGNED_IN,
+        **NO_CASE,
+        **REFUSED,
+        200: {"content": {"text/csv": {}}, "description": "One row per case, de-identified."},
+    },
+)
+def study_export(programme: str, user: AuditExporter, store: Store, calls: Calls):
+    """One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or
+    families' own words, without the families who left the study. Administrators only, and recorded."""
+    if programme not in programmes.of_staff(user):
+        raise Problem(404, "No such page.")
+    described = _with_study(programme)
+    out = _done(_answering(lambda: study.export(store, calls, described)))
+    store.audit(
+        "study_exported",
+        detail=f"{described.name}: {out['cases']} case{'' if out['cases'] == 1 else 's'} by {user['username']}",
+        actor=user["username"],
+    )
+    return RawResponse(
+        out["csv"],
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="case-data-deidentified-{programme}-{auth.stamp()[:10]}.csv"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+def _with_study(programme: str) -> plug.Description:
+    if (described := _described(programme)).study is None:
+        raise Problem(404, "No such page.")
+    return described
+
+
+def _answering(ask: Callable[[], dict]) -> dict:
+    try:
+        return ask()
+    except plug.Calls.Failed as exc:
+        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
 
 
 @router.get("/staff-messages", response_model=list[m.StaffMessage], tags=["cases"], responses=SIGNED_IN)

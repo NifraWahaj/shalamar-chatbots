@@ -158,7 +158,7 @@ listed as not sent.
 | Staff Accounts | Create, change and disable accounts; tick the programmes each person works in |
 | Roles and permissions | Who can do what |
 | Chatbot availability | Pause the chatbot for everyone (e.g. maintenance); families who have sent their code are told, and their emergencies still answered |
-| Audit Log | Who did what and when; **Export** → Audit log (CSV), or Case data, de-identified (CSV) |
+| Audit Log | Who did what and when; **Export** → Audit log (CSV), or Case data, de-identified (CSV), one for each chatbot with a study |
 | Patient Registry → a family → Remove family | Delete a family's records on request (a safety copy is taken first and deleted after 14 days) |
 
 **Case data, de-identified** downloads one row per check: a study code instead of the child,
@@ -224,7 +224,7 @@ send it before they leave the desk.
 - **Withdrawing does not delete anything.** The chatbot's messages, check-ins and reminders stop, and the family is left out of
   the study export, but what they said before is kept. To delete it, use Remove family.
 - **Staff cannot undo a withdrawal.** If the family writes again, the chatbot asks for their consent
-  again. If they agree, their earlier checks go back into the study export too.
+  again. If they agree, their earlier checks go back into the study export too; if they say no, they stay out.
 - **A family that says no is asked nothing**, and is told to call Shalamar if the child is unwell.
 
 ### Talking to a family yourself

@@ -216,28 +216,3 @@ class CaseDetail(Model):
     patient: CasePatient = Field(description="The child's full name and MR number: on the case page only.")
     on_record: bool = Field(description="The child was registered by staff (else added in the chat).")
     siblings: list[Sibling] = Field(default_factory=list, description="The other children this check could belong to.")
-
-
-class DoctorFindings(Model):
-    colour: Literal["pink", "yellow", "green"] | None = Field(description="The doctor's own triage.")
-    findings: str
-    outcome: Literal["admitted", "sent_home", "referred"] | None = Field(
-        default=None, description="What happened at the hospital: admitted, treated and sent home, or referred."
-    )
-    by: str
-    at: str
-
-
-class StudyView(Model):
-    """Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (bots/paediatrics/src/shalamar_paediatrics/study.py)."""
-
-    parent_words: str = Field(description="The parent's answer to the opening question; never part of the result.")
-    chatbot: Literal["pink", "yellow", "green"] | None = Field(description="The chatbot's result, once finished.")
-    doctor: DoctorFindings | None
-    can_enter: bool
-
-
-class DoctorFindingsIn(Input):
-    colour: Literal["pink", "yellow", "green"] | None = None
-    findings: str = Field(default="", max_length=4000)
-    outcome: Literal["admitted", "sent_home", "referred"] | None = None

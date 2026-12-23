@@ -126,6 +126,35 @@ def _today() -> dict:
     message["foreign_keys"] = [["reminder_course", "course_id", "id"]]
     message["indexes"] = {k.replace("medicine_prompt", "reminder_message"): v for k, v in message["indexes"].items()}
     t["reminder_course"], t["reminder_message"] = course, message
+    # pf0007 and pd0003: the doctor's findings, in the platform's table, and the study's codes.
+    del t["doctor_review"]
+    t["doctor_finding"] = {
+        "columns": [
+            ["programme", "TEXT", 1, None, 1],
+            ["case_ref", "TEXT", 1, None, 2],
+            ["household_id", "TEXT", 1, None, 0],
+            ["outcome", "TEXT", 0, None, 0],
+            ["findings", "TEXT", 1, "''", 0],
+            ["hospital", "TEXT", 0, None, 0],
+            ["by_name", "TEXT", 1, None, 0],
+            ["at", "TEXT", 1, None, 0],
+        ],
+        "foreign_keys": [],
+        "indexes": {"auto:programme,case_ref": [1, ["programme", "case_ref"]]},
+    }
+    t["study_code"] = {
+        "columns": [
+            ["programme", "TEXT", 1, None, 1],
+            ["number", "INTEGER", 1, None, 2],
+            ["subject", "TEXT", 0, None, 0],
+            ["household_id", "TEXT", 0, None, 0],
+        ],
+        "foreign_keys": [],
+        "indexes": {
+            "auto:programme,number": [1, ["programme", "number"]],
+            "auto:programme,subject": [1, ["programme", "subject"]],
+        },
+    }
     for table in t.values():
         table["indexes"] = dict(sorted(table["indexes"].items()))
     return t
@@ -184,7 +213,7 @@ def test_a_database_with_rows_is_copied_before_it_changes(check, tmp_path):
     SQLiteStore(path)
     copies = [p.name for p in (tmp_path / "backups").glob("before-migration-*.db")]
     check("one copy, named for the chain and the step", [c.split("-2")[0] for c in copies],
-          ["before-migration-paediatrics-none-to-pd0002"])  # fmt: skip
+          ["before-migration-paediatrics-none-to-pd0003"])  # fmt: skip
 
 
 def test_each_chain_goes_down_and_up_again(check, tmp_path):

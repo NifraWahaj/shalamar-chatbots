@@ -2282,49 +2282,37 @@
             "title": "By",
             "type": "string"
           },
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The doctor's own triage.",
-            "title": "Colour"
-          },
           "findings": {
             "title": "Findings",
             "type": "string"
           },
-          "outcome": {
+          "hospital": {
             "anyOf": [
               {
-                "enum": [
-                  "admitted",
-                  "sent_home",
-                  "referred"
-                ],
-                "type": "string"
+                "$ref": "#/components/schemas/HospitalOutcome"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "What happened at the hospital: admitted, treated and sent home, or referred.",
-            "title": "Outcome"
+            "description": "What happened at the hospital."
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The doctor's own triage."
           }
         },
         "required": [
-          "colour",
-          "findings",
           "outcome",
+          "findings",
+          "hospital",
           "by",
           "at"
         ],
@@ -2334,36 +2322,28 @@
       "DoctorFindingsIn": {
         "additionalProperties": false,
         "properties": {
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Colour"
-          },
           "findings": {
             "default": "",
             "maxLength": 4000,
             "title": "Findings",
             "type": "string"
           },
+          "hospital": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital"
+          },
           "outcome": {
             "anyOf": [
               {
-                "enum": [
-                  "admitted",
-                  "sent_home",
-                  "referred"
-                ],
+                "maxLength": 40,
                 "type": "string"
               },
               {
@@ -3043,6 +3023,24 @@
           "link"
         ],
         "title": "HelpRule",
+        "type": "object"
+      },
+      "HospitalOutcome": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "HospitalOutcome",
         "type": "object"
       },
       "IssuedCode": {
@@ -4262,13 +4260,19 @@
             },
             "title": "Outcomes",
             "type": "array"
+          },
+          "study": {
+            "description": "It has a research study: its case data may be downloaded.",
+            "title": "Study",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "name",
           "case_prefix",
-          "outcomes"
+          "outcomes",
+          "study"
         ],
         "title": "ProgrammeInfo",
         "type": "object"
@@ -5166,6 +5170,11 @@
           "stopped": {
             "title": "Stopped",
             "type": "boolean"
+          },
+          "study": {
+            "description": "A doctor may enter their own triage and findings on it, for its study.",
+            "title": "Study",
+            "type": "boolean"
           }
         },
         "required": [
@@ -5189,6 +5198,7 @@
           "staff_messages",
           "can_stop",
           "reminders",
+          "study",
           "stopped"
         ],
         "title": "SharedCase",
@@ -5559,7 +5569,7 @@
         "type": "object"
       },
       "StudyView": {
-        "description": "Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (bots/paediatrics/src/shalamar_paediatrics/study.py).",
+        "description": "Clinical assessment: the family's opening words, the chatbot's result and the doctor's own, for\nthe chatbot's study (src/shalamar/study.py).",
         "properties": {
           "can_enter": {
             "title": "Can Enter",
@@ -5568,19 +5578,13 @@
           "chatbot": {
             "anyOf": [
               {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The chatbot's result, once finished.",
-            "title": "Chatbot"
+            "description": "The chatbot's result, once finished."
           },
           "doctor": {
             "anyOf": [
@@ -5592,16 +5596,41 @@
               }
             ]
           },
-          "parent_words": {
-            "description": "The parent's answer to the opening question; never part of the result.",
-            "title": "Parent Words",
-            "type": "string"
+          "hospital": {
+            "description": "What may have happened at the hospital; none: not asked.",
+            "items": {
+              "$ref": "#/components/schemas/HospitalOutcome"
+            },
+            "title": "Hospital",
+            "type": "array"
+          },
+          "opening": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family's opening words, if its chatbot gives them.",
+            "title": "Opening"
+          },
+          "outcomes": {
+            "description": "What the doctor may choose from: the chatbot's own results.",
+            "items": {
+              "$ref": "#/components/schemas/Outcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
           }
         },
         "required": [
-          "parent_words",
+          "opening",
           "chatbot",
           "doctor",
+          "outcomes",
+          "hospital",
           "can_enter"
         ],
         "title": "StudyView",
@@ -8662,7 +8691,7 @@
     },
     "/api/v2/cases/{case_id}/study": {
       "get": {
-        "description": "The parent's own words, the chatbot's result and the doctor's own triage and findings.",
+        "description": "The family's opening words, the chatbot's result and the doctor's own triage and findings, for\na chatbot with a study (src/shalamar/study.py).",
         "operationId": "study_view_api_v2_cases__case_id__study_get",
         "parameters": [
           {
@@ -9557,6 +9586,95 @@
         "summary": "Menu Part Act",
         "tags": [
           "parts"
+        ]
+      }
+    },
+    "/api/v2/programmes/{programme}/study.csv": {
+      "get": {
+        "description": "One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or\nfamilies' own words, without the families who left the study. Administrators only, and recorded.",
+        "operationId": "study_export_api_v2_programmes__programme__study_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme",
+            "required": true,
+            "schema": {
+              "title": "Programme",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "One row per case, de-identified."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Study Export",
+        "tags": [
+          "audit"
         ]
       }
     },
@@ -11699,64 +11817,6 @@
         "summary": "Staff Change",
         "tags": [
           "staff"
-        ]
-      }
-    },
-    "/api/v2/study/export.csv": {
-      "get": {
-        "description": "Case data, de-identified: one row per check, study codes instead of names, no phone\nnumbers or free text from families (bots/paediatrics/src/shalamar_paediatrics/study_export.py). Administrators only,\nand recorded.",
-        "operationId": "study_export_csv_api_v2_study_export_csv_get",
-        "responses": {
-          "200": {
-            "content": {
-              "text/csv": {}
-            },
-            "description": "One row per check, de-identified."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Study Export Csv",
-        "tags": [
-          "audit"
         ]
       }
     },

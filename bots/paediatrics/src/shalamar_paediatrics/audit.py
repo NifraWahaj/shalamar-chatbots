@@ -13,7 +13,6 @@ from shalamar.audit_log import Words, tidy
 # Each event: its plain name, the filter it belongs to (audit_log.CATEGORIES), and how it is marked
 # ("warn" amber, "bad" red, or none). Some are no longer written but are kept for older entries.
 EVENTS: dict[str, tuple] = {
-    "doctor_findings": ("Clinician triage and findings recorded", "staff"),
     "cannot_attend": ("Family said they cannot come", "assess"),
     "profile": ("Child profile given by the family", "assess"),
     "profile_started": ("Family opened the child profile", "assess"),
@@ -55,7 +54,6 @@ EVENTS: dict[str, tuple] = {
     "resumed": ("Parent carried on", "assess"),
     "resume_declined": ("Parent chose to start again", "assess"),
     "out_of_scope_adult": ("Adult asking about themselves", "assess", "warn"),
-    "study_exported": ("Case data exported (de-identified)", "accounts"),
     "app_signin_locked": ("Web app sign-in locked after wrong codes", "families", "bad"),
     "app_signed_out": ("Family signed out of the web app", "families"),
     "app_notifications_on": ("Family turned on the web app's notifications", "families"),
@@ -117,7 +115,6 @@ DETAILS = {
     "resume_declined": "chose to start a new check",
     "profile_started": "began the child's profile for the doctor",
     "profile": "child's profile saved for the doctor",
-    "doctor_findings": "recorded the clinician triage and findings for {child}'s check",
     "registered_child": "{child} added to the family's record",
     "immunisation": "vaccine question answered",
     "picture_shown": "picture sent on WhatsApp",
@@ -147,14 +144,6 @@ def _plain(action: str, text: str, child: str, signs: dict[str, str]) -> str:
         return OUTCOME.get(text, text)
     if action == "checkin_answered":
         return CHECKIN_RESULT.get(text, text)
-    if action == "doctor_findings":
-        # Stored as "<old>-><new>", "-" for none: show the doctor's triage in words.
-        m = re.search(r"(\S*)->(\S+)\s*$", text)
-        if m:
-            old, new = (OUTCOME.get(v, "") if v != "-" else "" for v in m.groups())
-            if not new:
-                return "clinician triage cleared" if old else "findings recorded"
-            return f"clinician triage: {new}" + (f" (was {old})" if old and old != new else "")
     if action == "restarted":
         return "started a new check " + STAGE_NAMES.get(text, "part-way")
     if action == "answer_undone":

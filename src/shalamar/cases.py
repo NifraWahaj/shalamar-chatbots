@@ -28,6 +28,7 @@ its own time limit (plug.Calls). The plain ones:
   its next scheduled round (`due`) to send. Raises plug.Refused to say why not.
 - `medicine_started(ref, until) -> bool`: a doctor added medicine reminders to this case, which end at
   `until` (src/shalamar/medicine.py): it may move a check-in of its own past that; True if it did.
+- `study_case(ref)` and `study_rows()`: for a chatbot with a study (src/shalamar/study.py).
 - `alerts(patient) -> list[dict]`: after each message it answers: `ref`, `level` ("bad" or
   "warn"), `title` and `detail`, in its own words.
 
@@ -388,6 +389,7 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         "staff_messages": [dict(m) for m in described.staff_messages],
         "can_stop": bool(described.stopped_line),
         "reminders": described.reminders is not None,
+        "study": described.study is not None,
         "stopped": stopped,
     }
 

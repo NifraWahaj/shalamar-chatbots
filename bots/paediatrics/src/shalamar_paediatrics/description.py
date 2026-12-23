@@ -5,7 +5,8 @@ from __future__ import annotations
 
 import yaml
 
-from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Source
+from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Source, Study
+from shalamar_paediatrics import study_export
 from shalamar_paediatrics.engine import RULES_PATH
 from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
 
@@ -89,6 +90,12 @@ DESCRIPTION = Description(
         "checkin_worse": "Check-in: not improving",
     },
     reminders=REMINDERS,
+    # Its case data (study_export.py); the file keeps the booklet's colours.
+    study=Study(
+        columns=study_export.columns(list(_RULES["signs"])),
+        hospital={"admitted": "Admitted", "sent_home": "Treated and sent home", "referred": "Referred elsewhere"},
+        written={outcome: colour for colour, outcome in OUTCOME_OF.items()},
+    ),
     checkin_results=(
         Outcome("emergency", "Emergency now", "red"),
         Outcome("seen_today", "Not improving: seen today", "yellow"),

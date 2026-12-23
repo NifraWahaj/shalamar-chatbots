@@ -106,7 +106,6 @@ class Children(Part):
         for sql, args in [
             (f"DELETE FROM fact WHERE assessment_id IN ({a})", visits),
             (f"DELETE FROM finding WHERE assessment_id IN ({a})", visits),
-            (f"DELETE FROM doctor_review WHERE assessment_id IN ({a})", visits),
             (f"DELETE FROM assessment WHERE id IN ({a})", visits),
             (f"DELETE FROM child WHERE id IN ({k})", kids),
             # Each child's further MR numbers and links (their own codes are the platform's).

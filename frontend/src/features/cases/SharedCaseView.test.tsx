@@ -63,6 +63,7 @@ const shared: Schemas['SharedCase'] = {
   staff_messages: [],
   can_stop: false,
   reminders: false,
+  study: false,
   stopped: false,
 };
 
@@ -204,6 +205,34 @@ describe('A case of any chatbot', () => {
     });
   });
 
+  it('lets a doctor choose from its chatbot’s own results, for its study', async () => {
+    const saved = vi.fn();
+    const soon = { id: 'soon', label: 'Within two days', colour: 'orange' } as const;
+    const view: Schemas['StudyView'] = {
+      opening: null,
+      chatbot: soon,
+      doctor: null,
+      outcomes: [{ id: 'now', label: 'Go to emergency', colour: 'red' }, soon],
+      hospital: [],
+      can_enter: true,
+    };
+    server.use(
+      http.get('/api/v2/cases/:id/study', () => HttpResponse.json(view)),
+      http.post('/api/v2/cases/:id/study', async ({ request }) => {
+        saved(await request.json());
+        return HttpResponse.json(view);
+      }),
+    );
+    const { user } = open({ study: true });
+    const box = await screen.findByRole('region', { name: 'Clinical assessment' });
+    expect(within(box).queryByText('Presenting complaint')).toBeNull();
+    await user.click(within(box).getByRole('button', { name: 'Record clinician triage' }));
+    expect(within(box).queryByRole('radiogroup', { name: 'Outcome at the hospital' })).toBeNull();
+    await user.click(within(box).getByRole('radio', { name: 'Within two days' }));
+    await user.click(within(box).getByRole('button', { name: 'Save' }));
+    expect(saved).toHaveBeenCalledExactlyOnceWith({ outcome: 'soon', findings: '', hospital: null });
+  });
+
   it('leaves out what its chatbot does not give', async () => {
     open({ reasons: [], rules_version: '', conversation: [] });
     expect(await screen.findByText('No messages recorded for this conversation.')).toBeInTheDocument();
@@ -211,6 +240,7 @@ describe('A case of any chatbot', () => {
     expect(screen.queryByText(/Rules/)).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Path' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Medicine follow-up' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Clinical assessment' })).toBeNull();
   });
 
   it('withdraws the family from its menu, only once confirmed', async () => {
