@@ -199,3 +199,36 @@ def test_0006_ids_only_audit_up_and_down(check, tmp_path):
     check("and back", ("family" in _cols(path, "audit"), "family_history" in _tables(path)), (False, False))
     migrate.upgrade(path)
     check("and up again", "family_history" in _tables(path), True)
+
+
+def test_0007_notices_move_to_the_family(check, tmp_path):
+    """A notice already sent to one family: its words move to that family's history; one to every
+    family keeps its words; and back."""
+    from alembic import command
+
+    path = tmp_path / "at0006n.db"
+    command.upgrade(migrate._config(path), "0006")
+    _sql(
+        path,
+        "INSERT INTO household (id, channel, sender_id, created_at) VALUES ('h1', 'phone', '923001', '2026-01-01')",
+        "INSERT INTO household_phone (phone, household_id, created_at) VALUES ('923001', 'h1', '2026-01-01')",
+        "INSERT INTO announcement (id, kind, text, audience, audience_label, sent_by, sent_at) "
+        "VALUES (1, 'notice', 'Results ready for Sara.', 'child', 'About Sara (MR-1)', 'Dr', '2026-01-02')",
+        "INSERT INTO announcement (id, kind, text, audience, audience_label, sent_by, sent_at) "
+        "VALUES (2, 'notice', 'Closed Friday.', 'all', 'All registered families', 'Dr', '2026-01-02')",
+        "INSERT INTO announcement_delivery (announcement_id, phone, channel, status) VALUES (1, '923001', 'whatsapp', 'sent')",
+    )
+    command.upgrade(migrate._config(path), "0007")
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        rows = db.execute("SELECT text, audience_label FROM announcement ORDER BY id").fetchall()
+        kept = db.execute("SELECT household_id, words FROM family_history ORDER BY id").fetchall()
+    check("the one-family notice holds references", [r[0].startswith("history:") for r in rows], [True, False])
+    check("its words are the family's", kept, [("h1", "Results ready for Sara."), ("h1", "About Sara (MR-1)")])
+    command.downgrade(migrate._config(path), "0006")
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        back = db.execute("SELECT text, audience_label FROM announcement ORDER BY id").fetchall()
+    check(
+        "and back",
+        back,
+        [("Results ready for Sara.", "About Sara (MR-1)"), ("Closed Friday.", "All registered families")],
+    )

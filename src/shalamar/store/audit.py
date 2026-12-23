@@ -49,14 +49,7 @@ class Audit(Connection):
             db.execute("BEGIN IMMEDIATE")
         # Whose history the words go in: the family the entry is about, else the child's family.
         home = family or self._home_of_child(child_id)
-        if words and home:
-            cur = db.execute(
-                "INSERT INTO family_history (household_id, child_id, action, words, at) VALUES (?,?,?,?,?)",
-                (home, child_id or "", action, words, _now()),
-            )
-            kept = f"history:{cur.lastrowid}"
-        else:
-            kept = ""
+        kept = self.keep_words(home, action, words, child_id=child_id or "", commit=False) if words and home else ""
         if "{words}" in detail:
             detail = detail.replace("{words}", kept).strip()
         elif kept:
@@ -110,6 +103,17 @@ class Audit(Connection):
                 "SELECT id FROM household WHERE channel=? AND sender_id=?", (identity(channel, sender_id))
             ).fetchone()
         return r[0] if r else ""
+
+    def keep_words(self, household: str, action: str, words: str, *, child_id: str = "", commit: bool = True) -> str:
+        """Words about a family, kept in its own history (deleted with it): "history:<id>", to
+        keep in their place."""
+        cur = self.db.execute(
+            "INSERT INTO family_history (household_id, child_id, action, words, at) VALUES (?,?,?,?,?)",
+            (household, child_id, action, words, _now()),
+        )
+        if commit:
+            self.db.commit()
+        return f"history:{cur.lastrowid}"
 
     def _home_of_child(self, child_id: str) -> str:
         r = self.db.execute("SELECT household_id FROM child WHERE id=?", (child_id,)).fetchone() if child_id else None

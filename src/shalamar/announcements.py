@@ -139,7 +139,15 @@ def send(store: Any, by: dict, kind: str, text: str, audience: str, family: str 
         return {"error": str(exc)}
     now = datetime.now(UTC)
     body = message(kind, text, child)
-    aid = store.add_announcement(kind, text.strip(), audience, label, by["name"])
+    # To one family or about one child: what was sent, and to whom, are about that family, so they
+    # are kept in its history (deleted with it), and the notice holds only where (IDs only).
+    home = store.family_of("phone", phones[0]) if audience != "all" and phones else ""
+    if home:
+        kept_text = store.keep_words(home, "announcement_sent", text.strip())
+        kept_label = store.keep_words(home, "announcement_sent", label)
+    else:
+        kept_text, kept_label = text.strip(), label
+    aid = store.add_announcement(kind, kept_text, audience, kept_label, by["name"])
     routes = []
     for phone in phones:
         channel, status = _route(store, phone, now)
@@ -167,13 +175,22 @@ def send(store: Any, by: dict, kind: str, text: str, audience: str, family: str 
 
 
 def history(store: Any) -> list[dict]:
+    """The notices sent, newest first. A notice to one family shows its words from that family's
+    history; once the family is removed, that it went to a removed family."""
+    rows = store.announcements()
+    refs = [int(v.split(":", 1)[1]) for r in rows for v in (r["text"], r["audience_label"]) if v.startswith("history:")]
+    kept = store.history_words(refs)
+
+    def shown(value: str, gone: str) -> str:
+        return kept.get(int(value.split(":", 1)[1]), gone) if value.startswith("history:") else value
+
     return [
         {
             "id": r["id"],
             "kind": r["kind"],
             "kind_text": KINDS.get(r["kind"], r["kind"]) or "Hospital notice",
-            "text": r["text"],
-            "audience_label": r["audience_label"],
+            "text": shown(r["text"], REMOVED_WORDS),
+            "audience_label": shown(r["audience_label"], REMOVED_FAMILY),
             "sent_by": r["sent_by"],
             "sent_at": r["sent_at"],
             "sent": int(r["sent"] or 0),
@@ -181,6 +198,10 @@ def history(store: Any) -> list[dict]:
         }
         for r in store.announcements()
     ]
+
+
+REMOVED_FAMILY = "Removed family"
+REMOVED_WORDS = "(removed with the family)"
 
 
 def recipients(store: Any) -> dict:
