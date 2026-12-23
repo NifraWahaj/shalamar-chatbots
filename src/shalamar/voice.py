@@ -56,3 +56,13 @@ def recording(key: str, language: str | None) -> str | None:
     if not spoken(language) or key not in _have(folder(language)):
         return None
     return f"audio/{folder(language)}/{key}.ogg"
+
+
+def reads_aloud(store, phone: str) -> bool:
+    """Whether this number gets the questions as voice notes: on unless it wrote "voice off" (no
+    choice recorded means on), and only in a language we have recordings for."""
+    asked = getattr(store, "family_read_aloud", None)
+    chosen = getattr(store, "family_language", None)
+    if asked is None or chosen is None:
+        return False
+    return asked(phone) is not False and spoken(chosen(phone))

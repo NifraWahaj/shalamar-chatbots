@@ -328,7 +328,12 @@ class Router:
         # Read aloud for a family that has the Urdu voice notes on, before the words (as the
         # questions are).
         note = voice.recording("voice.menu", "ur")
-        if language == "ur" and note and self.conv._reads_aloud(sender) and (media := self._upload(MEDIA / note)):
+        if (
+            language == "ur"
+            and note
+            and voice.reads_aloud(self.store, sender)
+            and (media := self._upload(MEDIA / note))
+        ):
             self._send(sender, {"type": "audio", "audio": {"id": media}})
         shown = list(self.described.values())
         lines = [_say(MENU, language), *(f"{i}. {_say(d.menu_line, language)}" for i, d in enumerate(shown, 1))]

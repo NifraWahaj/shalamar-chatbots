@@ -49,6 +49,7 @@ from shalamar import (
     programmes,
     registration,
     roles,
+    staff_actions,
     study,
     study_export,
 )
@@ -210,7 +211,7 @@ def system_status(user: SignedIn, store: Store, engine: Engine, refresh: bool = 
     Everyone sees whether the chatbot is working; only administrators see each check, since
     the rest can do nothing about a token or a backup and a warning would only worry them.
     """
-    checks, pause = health.status(force=refresh), admin.pause_state(engine, store)
+    checks, pause = health.status(force=refresh), staff_actions.pause_state(store)
     details = accounts.allowed(user, "see_system_details")
     states = {i["state"] for i in checks["items"]} | ({"fail"} if pause["paused"] else set())
     state = "fail" if "fail" in states else "warn" if "warn" in states and details else "ok"
@@ -237,12 +238,12 @@ def delivery_handled(user: SystemAdmin, store: Store):
 
 @router.post("/system/pause", response_model=m.PauseState, tags=["system"], responses={**SIGNED_IN, **REFUSED})
 def pause(body: m.PauseIn, user: Pauser, store: Store, engine: Engine):
-    return _done(admin.pause_everyone(engine, store, body.reason, by=user["name"], note=body.note))["paused"]
+    return _done(staff_actions.pause_everyone(store, body.reason, by=user["name"], note=body.note))["paused"]
 
 
 @router.delete("/system/pause", response_model=m.Resumed, tags=["system"], responses={**SIGNED_IN, **REFUSED})
 def resume(user: Pauser, store: Store, engine: Engine):
-    return _done(admin.resume_everyone(engine, store, by=user["name"]))
+    return _done(staff_actions.resume_everyone(store, by=user["name"]))
 
 
 # ---- alerts ---------------------------------------------------------------------------------
@@ -251,7 +252,7 @@ def resume(user: Pauser, store: Store, engine: Engine):
 @router.get("/alerts", response_model=m.AlertList, tags=["alerts"], responses=SIGNED_IN)
 def alerts(user: AlertReader, store: Store):
     """The alerts of the programmes this staff member works in."""
-    return admin.alert_list(
+    return staff_actions.alert_list(
         store,
         admin=accounts.allowed(user, "see_admin_alerts"),
         staff_id=user["id"],
@@ -654,7 +655,7 @@ def case(user: CaseReader, case: Case, store: Store, engine: Engine, calls: Call
     out["patient"] = {
         "name": child["label"] if child else "",
         "mr": child["emr_id"] if child else None,
-        "who": admin._who("phone", (where[2] or "") if where else ""),
+        "who": staff_actions.who("phone", (where[2] or "") if where else ""),
     }
     return out
 
@@ -707,7 +708,7 @@ def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: 
     """Stop the chatbot for this family: their later messages are kept, not answered
     (the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages."""
     reach = _reach(store, calls, case)
-    return _done(admin.stop(store, case, reach, _described(case.programme), body.message, by=user["name"]))
+    return _done(staff_actions.stop(store, case, reach, _described(case.programme), body.message, by=user["name"]))
 
 
 @router.post(
@@ -715,7 +716,7 @@ def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: 
 )
 def case_send(user: CaseActor, case: Case, body: m.SendIn, store: Store, calls: Calls):
     reach = _reach(store, calls, case)
-    return _done(admin.send(store, case, reach, _described(case.programme), body.message, by=user["name"]))
+    return _done(staff_actions.send(store, case, reach, _described(case.programme), body.message, by=user["name"]))
 
 
 @router.post(
@@ -723,7 +724,7 @@ def case_send(user: CaseActor, case: Case, body: m.SendIn, store: Store, calls: 
 )
 def case_resume(user: CaseActor, case: Case, store: Store, calls: Calls):
     reach = _reach(store, calls, case)
-    return _done(admin.resume(store, case, reach, _described(case.programme), by=user["name"]))
+    return _done(staff_actions.resume(store, case, reach, _described(case.programme), by=user["name"]))
 
 
 @router.post(
@@ -735,7 +736,7 @@ def case_resume(user: CaseActor, case: Case, store: Store, calls: Calls):
 def doctor_message(user: CaseActor, case: Case, body: m.DoctorMessageIn, store: Store, calls: Calls):
     """A message to the family under the doctor's name. The chatbot keeps running; for 15
     minutes, replies that are not answers to its questions go to the doctor."""
-    return _done(admin.doctor_message(store, case, _reach(store, calls, case), body.text, by=user["name"]))
+    return _done(staff_actions.doctor_message(store, case, _reach(store, calls, case), body.text, by=user["name"]))
 
 
 @router.delete(
@@ -744,7 +745,7 @@ def doctor_message(user: CaseActor, case: Case, body: m.DoctorMessageIn, store: 
 def doctor_end(user: CaseActor, case: Case, store: Store, engine: Engine, calls: Calls):
     """The family's replies go back to the chatbot."""
     reach = _reach(store, calls, case)
-    return _done(admin.doctor_end(store, case, reach, by=user["name"], rules=engine.rules))
+    return _done(staff_actions.doctor_end(store, case, reach, by=user["name"], rules=engine.rules))
 
 
 @router.post(

@@ -36,3 +36,18 @@ language:
   # a parent who cannot read the question. Only the Urdu is spoken.
   spoken: "Tap English or Urdu to choose the language."
 
+# Pausing the chatbot for every family (System status): the platform's, moved word for word from
+# the paediatric rulebook (step 6a). Families who wrote while it was paused are told once, when it
+# is back on.
+availability:
+  resumed_all: "Dear parent, the Shalamar Hospital chatbot is available again. You may send a message at any time about your child's health."
+  # Why it was paused for everyone: shown to staff only, never to families. The ids are
+  # stored with each pause, so keep them when a label is reworded; `needs_note` means the
+  # administrator must say why in their own words.
+  pause_reasons:
+    - {id: clinical_review, label: "Clinical review"}
+    - {id: clinical_rules, label: "Problem found in a rule or message"}
+    - {id: connection, label: "WhatsApp or connection problem"}
+    - {id: maintenance, label: "Planned update or maintenance"}
+    - {id: pilot_paused, label: "Pilot paused by Shalamar"}
+    - {id: other, label: "Other", needs_note: true}

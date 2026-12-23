@@ -69,6 +69,7 @@ from shalamar.answers import (
 )
 from shalamar.engine import Engine
 from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
+from shalamar.question_replies import BOOL_OPTIONS, _aloud, _bool_options, _picture
 from shalamar.questions import (
     collect_signs,
     needed_questions,
@@ -78,11 +79,7 @@ from shalamar.questions import (
 from shalamar.replies import (
     _LANGUAGE,
     _READ_ALOUD,
-    BOOL_OPTIONS,
     Reply,
-    _aloud,
-    _bool_options,
-    _picture,
 )
 from shalamar.results import (  # noqa: F401
     _day,
@@ -231,12 +228,8 @@ class Conversation:
         return chosen(sender_id) if chosen else None
 
     def _reads_aloud(self, sender_id: str) -> bool:
-        """Whether this family gets the questions as voice notes: on unless they wrote "voice
-        off" (no choice recorded means on), and only in a language we have recordings for."""
-        asked = getattr(self.store, "family_read_aloud", None)
-        if asked is None:
-            return False
-        return asked(sender_id) is not False and voice.spoken(self._language_of(sender_id))
+        """Whether this family gets the questions as voice notes (voice.reads_aloud)."""
+        return voice.reads_aloud(self.store, sender_id)
 
     def _handle_message(self, channel: str, sender_id: str, text: str) -> list[Reply]:
         """Answer one message, and keep both sides of the exchange.

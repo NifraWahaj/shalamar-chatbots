@@ -1,0 +1,263 @@
+"""What staff do to any programme's case, and the chatbot as a whole (platform, step 6a): stop the
+chatbot for a family and send one of its agreed messages, resume it, talk to the family as a doctor,
+pause it for every family, and the alerts list. Each acts on where the family is (`reach`:
+household, channel, number) with the case's chatbot's own words (its description).
+"""
+
+from __future__ import annotations
+
+from datetime import UTC
+
+from shalamar.signup import WORDS
+
+_AVAILABILITY = WORDS["availability"]  # knowledge/platform.yaml
+
+
+def who(channel: str, sender: str) -> str:
+    """The family's number by its last four digits only - enough to tell
+    them apart, not to identify anyone. The channel is not shown: families
+    use WhatsApp."""
+    digits = "".join(ch for ch in sender if ch.isdigit())
+    return "•••" + digits[-4:] if len(digits) >= 9 else ""
+
+
+# The actions staff take on any programme's case (src/shalamar/cases.py): stop the chatbot for a
+# family and send one of its agreed messages, resume it, and the doctor's chat below. Each acts on
+# where the family is (`reach`: household, channel, number) with the case's chatbot's own words
+# (its description). `case` is the case; a paediatric case's messages are shown in its chat.
+
+
+def _log_ref(case) -> str | None:
+    """The paediatric check a message belongs to, for its chat; none for another programme."""
+    from shalamar import programmes
+
+    return case.ref if case.programme == programmes.PAEDIATRICS else None
+
+
+def _named(case) -> str:
+    """How a case is named in the Audit Log's own entries: a paediatric check by its id, as
+    before; another programme's by its case number."""
+    return _log_ref(case) or case.number
+
+
+def stop(store, case, reach, described, message_id: str | None, by: str = "admin") -> dict:
+    """Stop the assistant for this family, optionally sending one of the
+    agreed staff messages. The family's later messages are kept, not answered."""
+    if reach is None:
+        return {"error": "no such assessment"}
+    if not described.stopped_line:
+        return {"error": "This chatbot cannot be stopped for one family."}
+    household, channel, sender = reach
+    text = None
+    if message_id:
+        text = next((m["text"] for m in described.staff_messages if m["id"] == message_id), None)
+        if text is None:
+            return {"error": "unknown message"}
+        if not channel:
+            return {"error": "no channel to reach this family on"}
+    store.hold(household, by=by, note=message_id or "")
+    # The family is told at once, politely, that the chatbot is not available to them,
+    # never left with silence. Once per stop.
+    notice = None
+    if channel and store.record_notice("family", store.held(household)["at"], channel, sender):
+        notice = described.stopped_line
+        _tell(store, channel, sender, notice, _log_ref(case))
+    if text:
+        store.queue_out(channel, sender, text)
+        store.log_message(
+            channel, sender, "out", kind="staff", text=text, data={"by": by}, assessment_id=_log_ref(case)
+        )
+        store.mark_seen(household)
+    store.audit(
+        "staff_stopped",
+        channel=channel or "",
+        sender_id=sender or "",
+        detail=f"{_named(case)} by {by}" + (f" sent {message_id}" if text else " silently"),
+        actor=by,
+    )
+    return {"ok": True, "sent": text, "notice": notice}
+
+
+def _tell(store, channel: str, sender: str, text: str, assessment_id: str | None) -> None:
+    """A chatbot notice (not available / available again), sent the way staff messages
+    are and shown in the chat as the chatbot's."""
+    store.queue_out(channel, sender, text)
+    store.log_message(
+        channel, sender, "out", kind="note", text=text, data={"notice": True}, assessment_id=assessment_id
+    )
+
+
+def send(store, case, reach, described, message_id: str, by: str = "admin") -> dict:
+    """One of the agreed staff messages, to a family already stopped."""
+    if reach is None:
+        return {"error": "no such assessment"}
+    household, channel, sender = reach
+    text = next((m["text"] for m in described.staff_messages if m["id"] == message_id), None)
+    if text is None:
+        return {"error": "unknown message"}
+    if not channel:
+        return {"error": "no channel to reach this family on"}
+    if not store.held(household):
+        store.hold(household, by=by, note=message_id)
+    store.queue_out(channel, sender, text)
+    store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, assessment_id=_log_ref(case))
+    store.mark_seen(household)
+    store.audit(
+        "staff_message", channel=channel, sender_id=sender, detail=f"{_named(case)} {message_id} by {by}", actor=by
+    )
+    return {"ok": True, "sent": text}
+
+
+def resume(store, case, reach, described, by: str = "admin") -> dict:
+    if reach is None:
+        return {"error": "no such assessment"}
+    household, channel, sender = reach
+    hold = store.held(household)
+    store.release(household)
+    # Every number that was told it is not available is told, once, that it is again.
+    if hold and described.resumed_line:
+        for n in store.notices("family", hold["at"]):
+            _tell(
+                store,
+                n["channel"],
+                n["sender_id"],
+                described.resumed_line,
+                _current_assessment(store, n["channel"], n["sender_id"]) or _log_ref(case),
+            )
+            store.clear_notices("family", hold["at"], n["channel"], [n["sender_id"]])
+    store.audit(
+        "staff_resumed", channel=channel or "", sender_id=sender or "", detail=f"{_named(case)} by {by}", actor=by
+    )
+    return {"ok": True}
+
+
+def _current_assessment(store, channel: str, sender: str) -> str | None:
+    state = store.get_conversation(channel, sender)
+    return state.get("assessment_id") if state else None
+
+
+# ----------------------------------------------------------------------
+# The chatbot paused for every family at once (System status), e.g. for server
+# maintenance, a problem found in the clinical rules, or the pilot paused. Families
+# who write are told once it is not available; emergencies are still answered.
+# ----------------------------------------------------------------------
+
+
+MAX_PAUSE_NOTE = 300
+
+
+def pause_everyone(store, reason: str, by: str, note: str = "") -> dict:
+    reasons = {r["id"]: r for r in _AVAILABILITY["pause_reasons"]}
+    note = " ".join((note or "").split())
+    if reason not in reasons:
+        return {"error": "Choose a reason."}
+    if reasons[reason].get("needs_note") and not note:
+        return {"error": "Say why the chatbot is being paused."}
+    if len(note) > MAX_PAUSE_NOTE:
+        return {"error": f"Keep the note under {MAX_PAUSE_NOTE} characters."}
+    if store.paused_all():
+        return {"error": "The chatbot is already paused for everyone."}
+    store.pause_all(by=by, reason=reason, note=note)
+    why = reasons[reason]["label"] + (f" ({note})" if note else "")
+    store.audit("paused_all", detail=f"{why} by {by}", actor=by)
+    return {"ok": True, "paused": pause_state(store)}
+
+
+def resume_everyone(store, by: str) -> dict:
+    was = store.resume_all()
+    if was is None:
+        return {"error": "The chatbot is not paused."}
+    told = store.notices("all", was["at"])
+    for n in told:
+        _tell(
+            store,
+            n["channel"],
+            n["sender_id"],
+            _AVAILABILITY["resumed_all"],
+            _current_assessment(store, n["channel"], n["sender_id"]),
+        )
+        store.clear_notices("all", was["at"], n["channel"], [n["sender_id"]])
+    store.audit("resumed_all", detail=f"by {by}, {len(told)} famil{'y' if len(told) == 1 else 'ies'} told", actor=by)
+    return {"ok": True, "told": len(told)}
+
+
+def pause_state(store) -> dict:
+    """For System status: whether it is paused, since when, by whom and why."""
+    reasons = [{"needs_note": False, **r} for r in _AVAILABILITY["pause_reasons"]]
+    p = store.paused_all()
+    if p:
+        label = next((r["label"] for r in reasons if r["id"] == p["reason"]), p["reason"])
+        p = {**p, "reason_label": label, "wrote": len(store.notices("all", p["at"]))}
+    return {"paused": p, "reasons": reasons}
+
+
+# ----------------------------------------------------------------------
+# A doctor talking to a family directly (free text). Unlike Stop, the chatbot
+# keeps running: the family's replies to the doctor go to the doctor, and
+# answers to the chatbot's own questions still go to the chatbot.
+# ----------------------------------------------------------------------
+
+DOCTOR_MINUTES = 15
+MAX_DOCTOR_TEXT = 1000
+
+
+def doctor_message(store, case, reach, text: str, by: str) -> dict:
+    from datetime import datetime, timedelta
+
+    text = (text or "").strip()
+    if not text:
+        return {"error": "Type a message first."}
+    if len(text) > MAX_DOCTOR_TEXT:
+        return {"error": f"Please keep it under {MAX_DOCTOR_TEXT} characters."}
+    if reach is None:
+        return {"error": "no such assessment"}
+    _household, channel, sender = reach
+    if not channel:
+        return {"error": "no channel to reach this family on"}
+    if channel == "whatsapp":
+        last = store.last_inbound(channel, sender)
+        now = datetime.now(UTC)
+        if not last or now - datetime.fromisoformat(last) > timedelta(hours=24):
+            return {
+                "error": "The family last wrote more than 24 hours ago. WhatsApp only allows an "
+                "approved template then, so please phone them."
+            }
+    # Never the staff member's name (families would otherwise ask for that doctor).
+    # Staff still see who sent it, on the case and in the audit log.
+    urdu_family = getattr(store, "family_language", lambda *_: None)(sender) == "ur"
+    shown = f"{'شالامار ہسپتال' if urdu_family else 'Shalamar Hospital'}: {text}"
+    store.queue_out(channel, sender, shown)
+    store.log_message(channel, sender, "out", kind="doctor", text=shown, data={"by": by}, assessment_id=_log_ref(case))
+    until = (datetime.now(UTC) + timedelta(minutes=DOCTOR_MINUTES)).isoformat(timespec="seconds")
+    store.set_doctor(channel, sender, by, until)
+    store.audit("doctor_message", channel=channel, sender_id=sender, detail=f"{_named(case)} by {by}", actor=by)
+    return {"ok": True, "until": until}
+
+
+def doctor_end(store, case, reach, by: str, rules: dict | None = None) -> dict:
+    """`rules`: the paediatric chatbot's, for its "the questions come back" note mid-check."""
+    if reach is None:
+        return {"error": "no such assessment"}
+    _, channel, sender = reach
+    if channel:
+        store.finish_doctor(channel, sender)
+        state = store.get_conversation(channel, sender) if _log_ref(case) else None
+        if state and state.get("stage") not in (None, "done") and rules is not None:
+            # Mid-check: say so, and that their next message brings the questions back.
+            note = rules["doctor_chat"]["ended"].format(by=by)
+            store.queue_out(channel, sender, note)
+            store.log_message(channel, sender, "out", kind="note", text=note, assessment_id=_log_ref(case))
+    store.audit(
+        "doctor_ended", channel=channel or "", sender_id=sender or "", detail=f"{_named(case)} by {by}", actor=by
+    )
+    return {"ok": True}
+
+
+def alert_list(store, admin: bool = True, staff_id: str | None = None, programmes: set[str] | None = None) -> dict:
+    """Alerts; those meant for administrators only (for_role 'admin') when `admin`, and
+    those addressed to one person (for_staff) only to `staff_id`; only those of `programmes`."""
+    rows = store.alerts(60, admin=admin, staff_id=staff_id, programmes=programmes)
+    for r in rows:
+        r["family"] = who("phone", r.get("sender_id") or "")
+        r["case"] = r.get("case_ref") or r.get("assessment_id")
+    return {"unseen": store.unseen_alerts(admin=admin, staff_id=staff_id, programmes=programmes), "alerts": rows}

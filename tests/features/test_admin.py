@@ -7,7 +7,7 @@ from collections import Counter
 
 from helpers import CH, e, run_to_outcome
 
-from shalamar import admin
+from shalamar import admin, staff_actions
 from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
 
@@ -76,7 +76,9 @@ def test_admin(check, tmp_path):
     check("each reply is marked with what it answered", len(answered) >= 5, True)
     check("the outcome is in the chat", any(m["kind"] == "result" for m in chat), True)
     check("an unknown id is refused", admin.path(e, conv.store, "nope"), None)
-    check("a phone number is shown by its last four digits only", admin._who("whatsapp", "923001234567"), "•••4567")
+    check(
+        "a phone number is shown by its last four digits only", staff_actions.who("whatsapp", "923001234567"), "•••4567"
+    )
 
     # A message Meta did not accept shows under System status.
     from shalamar import health

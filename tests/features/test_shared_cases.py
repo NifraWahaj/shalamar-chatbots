@@ -16,7 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
-from shalamar import accounts, audit_log, paediatric_description, plug, programmes, registration
+from shalamar import accounts, audit_log, paediatric_description, plug, programmes, registration, staff_actions
 from shalamar.engine import Engine
 
 V2 = "/api/v2"
@@ -216,11 +216,11 @@ def test_its_alerts(check, phone):
 def test_a_stopped_family_is_not_handed_to_it(check, phone):
     """Stopped from its case (as staff do): told once in its chatbot's words, then kept, not
     answered, and the chatbot is not given the messages."""
-    from shalamar import admin, cases
+    from shalamar import cases
 
     case = cases.Case(SAMPLE, "c1", cases.number_of(phone.store, SAMPLE, "c1"))
     reach = cases.Reach(phone.store.family_of("whatsapp", PHONE), "whatsapp", PHONE)
-    admin.stop(phone.store, case, reach, DESCRIBED, None, by="Dr")
+    staff_actions.stop(phone.store, case, reach, DESCRIBED, None, by="Dr")
     check("told in its own words", [q["text"] for q in phone.store.take_outbox("whatsapp")], [DESCRIBED.stopped_line])
     before = list(phone.bot.seen)
     check("told again, in its own words", phone.say("are you there"), [DESCRIBED.stopped_line])
@@ -229,6 +229,6 @@ def test_a_stopped_family_is_not_handed_to_it(check, phone):
         0
     ]
     check("it is kept for staff", kept, "are you there")
-    admin.resume(phone.store, case, reach, DESCRIBED, by="Dr")
+    staff_actions.resume(phone.store, case, reach, DESCRIBED, by="Dr")
     check("told it is back", [q["text"] for q in phone.store.take_outbox("whatsapp")], [DESCRIBED.resumed_line])
     check("answered again", phone.say("hello again") != [], True)

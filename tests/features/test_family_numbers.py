@@ -6,7 +6,7 @@ first messages that are not about the child.
 
 from helpers import Chat, paediatric_case
 
-from shalamar import admin, registration
+from shalamar import registration, staff_actions
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
 from shalamar.store import SQLiteStore
@@ -176,7 +176,9 @@ def test_family_numbers(check, tmp_path):
 
     # 3. A doctor talks to the family; the chatbot keeps running
     aid = store.get_conversation(CH, m)["assessment_id"]
-    res = admin.doctor_message(store, *paediatric_case(store, aid)[:2], "How is her breathing now?", by="Dr. Test")
+    res = staff_actions.doctor_message(
+        store, *paediatric_case(store, aid)[:2], "How is her breathing now?", by="Dr. Test"
+    )
     check("the doctor's message is sent", res.get("ok"), True)
     check(
         "it goes out as Shalamar Hospital, never the staff member's name",
@@ -193,7 +195,7 @@ def test_family_numbers(check, tmp_path):
     check("it is marked as a reply to the doctor", last_in["data"].get("to_doctor"), "Dr. Test")
     check("the doctor gets an alert", any(a["kind"] == "doctor_reply" for a in store.alerts()), True)
     check("an emergency is still answered", conv.handle(CH, m, "she is not breathing")[0].data.get("emergency"), True)
-    admin.doctor_end(store, *paediatric_case(store, aid)[:2], by="Dr. Test")
+    staff_actions.doctor_end(store, *paediatric_case(store, aid)[:2], by="Dr. Test")
 
     # Mid-check, the parent's "yes" to the doctor must not answer the chatbot.
     conv.handle(CH, m, "hi")
@@ -202,7 +204,7 @@ def test_family_numbers(check, tmp_path):
     aid2 = store.get_conversation(CH, m)["assessment_id"]
     asked = store.get_conversation(CH, m)["pending"]
     shown = store.last_question(CH, m)["text"]
-    admin.doctor_message(store, *paediatric_case(store, aid2)[:2], "Is she feeding today?", by="Dr. Test")
+    staff_actions.doctor_message(store, *paediatric_case(store, aid2)[:2], "Is she feeding today?", by="Dr. Test")
     out = conv.handle(CH, m, "yes")
     check("a yes to the doctor goes to the doctor (said to be sent)", [x.kind for x in out], ["note", "to_doctor"])
     check("and does not answer the chatbot's question", store.get_conversation(CH, m)["pending"], asked)
@@ -218,7 +220,7 @@ def test_family_numbers(check, tmp_path):
         True,
     )
     store.take_outbox(CH, m)
-    admin.doctor_end(store, *paediatric_case(store, aid2)[:2], by="Dr. Test", rules=conv.engine.rules)
+    staff_actions.doctor_end(store, *paediatric_case(store, aid2)[:2], by="Dr. Test", rules=conv.engine.rules)
     check("ending the chat closes it", store.doctor_active(CH, m), None)
     check(
         "a family mid-check is told the doctor has finished, and how to carry on",
@@ -238,7 +240,7 @@ def test_family_numbers(check, tmp_path):
 
     # A chat the doctor never ended runs out after 15 minutes: same as ending it.
     asked = store.get_conversation(CH, m)["pending"]
-    admin.doctor_message(store, *paediatric_case(store, aid2)[:2], "Thanks.", by="Dr. Test")
+    staff_actions.doctor_message(store, *paediatric_case(store, aid2)[:2], "Thanks.", by="Dr. Test")
     store.db.execute("UPDATE doctor_chat SET until='2000-01-01T00:00:00+00:00'")
     store.db.commit()
     out = conv.handle(CH, m, "ok thanks doctor")
@@ -250,7 +252,7 @@ def test_family_numbers(check, tmp_path):
     check("ending the chat hands everything back", (store.doctor_active(CH, m), store.doctor_chat(CH, m)), (None, None))
     check(
         "an empty message is refused",
-        "error" in admin.doctor_message(store, *paediatric_case(store, aid)[:2], "  ", by="Dr. Test"),
+        "error" in staff_actions.doctor_message(store, *paediatric_case(store, aid)[:2], "  ", by="Dr. Test"),
         True,
     )
 

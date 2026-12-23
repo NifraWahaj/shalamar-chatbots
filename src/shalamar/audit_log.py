@@ -17,7 +17,7 @@ import io
 import re
 from dataclasses import dataclass
 
-from shalamar import admin
+from shalamar import staff_actions
 
 # Each event: its plain name, the filter it belongs to (staff / signin / accounts / families /
 # assess / problems), and how it is marked ("warn" amber, "bad" red, or none).
@@ -370,7 +370,7 @@ def rows(store, engine, start: str | None = None, end: str | None = None, limit:
     def family_number(home: str) -> str:
         if home not in homes:
             phones = store.family_phones(home)
-            homes[home] = admin._who("phone", phones[0]["phone"]) if phones else REMOVED_FAMILY
+            homes[home] = staff_actions.who("phone", phones[0]["phone"]) if phones else REMOVED_FAMILY
         return homes[home]
 
     def case_child(aid):
@@ -449,7 +449,7 @@ def _who_was(r, removed: set[str]) -> str:
     only; or a number that belongs to no family (it wrote on WhatsApp but is not registered)."""
     if not r["sender_id"]:
         return NOT_REGISTERED if r["channel"] else ""
-    return REMOVED_FAMILY if r["sender_id"] in removed else admin._who(r["channel"], r["sender_id"])
+    return REMOVED_FAMILY if r["sender_id"] in removed else staff_actions.who(r["channel"], r["sender_id"])
 
 
 def matching(entries: list[dict], *, tab: str = "", category: str = "", who: str = "", q: str = "") -> list[dict]:

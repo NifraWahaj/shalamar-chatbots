@@ -27,7 +27,7 @@ from __future__ import annotations
 import re
 from typing import Any, NamedTuple
 
-from shalamar import admin, plug, programmes
+from shalamar import admin, plug, programmes, staff_actions
 
 CASE_NUMBER = re.compile(r"^([A-Z]{1,3})-(\d{4,})$")
 STATES = ("open", "finished", "stopped")
@@ -120,7 +120,7 @@ def plugged_rows(store: Any, calls: plug.Calls, user: dict) -> list[dict]:
                     "programme": programme,
                     "case_number": number,
                     "family": home,
-                    "who": admin._who("phone", phone),
+                    "who": staff_actions.who("phone", phone),
                     "relation": "",
                     "child": initials(r.get("patient")),
                     "child_id": "",
@@ -183,7 +183,7 @@ def plugged_case(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         "state": row["state"],
         "colour": {"red": "pink"}.get(str(colour), colour) if colour else None,
         "outcome_label": dict(described.outcome_labels).get(str(colour)) if colour else None,
-        "patient": {"name": str(row.get("patient") or ""), "mr": None, "who": admin._who("phone", phone)},
+        "patient": {"name": str(row.get("patient") or ""), "mr": None, "who": staff_actions.who("phone", phone)},
         "started_at": str(row.get("started_at") or ""),
         "last_at": str(row.get("last_at") or ""),
         "sections": sections,

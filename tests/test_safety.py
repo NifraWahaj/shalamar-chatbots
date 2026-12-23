@@ -15,7 +15,7 @@ import yaml
 from helpers import Chat, paediatric_case
 
 from shalamar import access as acc
-from shalamar import admin
+from shalamar import staff_actions
 from shalamar.conversation import Conversation, needed_questions
 from shalamar.engine import SEVERITY, Engine
 from shalamar.store import SQLiteStore
@@ -71,7 +71,7 @@ def _states():
     conv.handle(CH, p, "yes")
     conv.handle(CH, p, "cough")
     aid = store.get_conversation(CH, p)["assessment_id"]
-    assert admin.stop(store, *paediatric_case(store, aid), None, by="test").get("ok"), "could not stop"
+    assert staff_actions.stop(store, *paediatric_case(store, aid), None, by="test").get("ok"), "could not stop"
     states["stopped by staff"] = p
     p = phone()
     _family(store, p)

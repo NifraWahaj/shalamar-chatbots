@@ -28,11 +28,11 @@ import yaml
 
 from shalamar import access as acc
 from shalamar import auth, chatlog, codes, urdu, voice
-from shalamar.answers import _tidy, _wants_language
 from shalamar.codes import codes_in
 from shalamar.paths import ROOT
 from shalamar.plug import Description
 from shalamar.replies import _LANGUAGE, _READ_ALOUD, Reply
+from shalamar.typed import _tidy, _wants_language
 
 WORDS = yaml.safe_load((ROOT / "knowledge" / "platform.yaml").read_text(encoding="utf-8"))
 LANGUAGE = "language"

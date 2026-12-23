@@ -11,7 +11,7 @@ They are told once that it is available again.
 
 from helpers import paediatric_case
 
-from shalamar import admin
+from shalamar import admin, staff_actions
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
 from shalamar.store import SQLiteStore
@@ -34,7 +34,7 @@ def test_stop(check, tmp_path):
     aid = store.get_conversation(CH, PHONE)["assessment_id"]
 
     rules = e.rules["availability"]
-    out = admin.stop(store, *paediatric_case(store, aid), "come_today")
+    out = staff_actions.stop(store, *paediatric_case(store, aid), "come_today")
     check("stop with a message succeeds", out.get("ok"), True)
     queued = store.take_outbox(CH, PHONE)
     check(
@@ -62,7 +62,7 @@ def test_stop(check, tmp_path):
     check("the list counts messages since the stop", admin.conversations(store, engine=e)[0]["since_stop"] >= 2, True)
     check(
         "a message can be sent after stopping",
-        admin.send(store, *paediatric_case(store, aid), "call_us").get("ok"),
+        staff_actions.send(store, *paediatric_case(store, aid), "call_us").get("ok"),
         True,
     )
     check("sending resets the count", admin.conversations(store, engine=e)[0]["since_stop"], 0)
@@ -81,7 +81,7 @@ def test_stop(check, tmp_path):
         ([rules["stopped"]], [rules["stopped"]]),
     )
 
-    admin.resume(store, *paediatric_case(store, aid))
+    staff_actions.resume(store, *paediatric_case(store, aid))
     back = [q["text"] for q in store.take_outbox(CH)]
     check("resuming tells each number that was told, once, that it is available again", back, [rules["resumed"]] * 2)
     reply = conv.handle(CH, PHONE, "no")
@@ -89,9 +89,16 @@ def test_stop(check, tmp_path):
 
     check(
         "stopping with no other message still tells the family it is not available",
-        (admin.stop(store, *paediatric_case(store, aid), None).get("sent"), [q["text"] for q in store.take_outbox(CH)]),
+        (
+            staff_actions.stop(store, *paediatric_case(store, aid), None).get("sent"),
+            [q["text"] for q in store.take_outbox(CH)],
+        ),
         (None, [rules["stopped"]]),
     )
-    admin.resume(store, *paediatric_case(store, aid))
+    staff_actions.resume(store, *paediatric_case(store, aid))
     store.take_outbox(CH)
-    check("an unknown message is refused", "error" in admin.stop(store, *paediatric_case(store, aid), "made_up"), True)
+    check(
+        "an unknown message is refused",
+        "error" in staff_actions.stop(store, *paediatric_case(store, aid), "made_up"),
+        True,
+    )

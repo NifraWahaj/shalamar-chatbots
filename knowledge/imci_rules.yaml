@@ -456,17 +456,6 @@ availability:
   stopped: "Dear parent, the Shalamar Hospital chatbot is not available to you at the moment. A member of our staff may contact you. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
   resumed: "Dear parent, the Shalamar Hospital chatbot is available to you again. You may send a message at any time about your child's health."
   paused_all: "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
-  resumed_all: "Dear parent, the Shalamar Hospital chatbot is available again. You may send a message at any time about your child's health."
-  # Why it was paused for everyone: shown to staff only, never to families. The ids are
-  # stored with each pause, so keep them when a label is reworded; `needs_note` means the
-  # administrator must say why in their own words.
-  pause_reasons:
-    - {id: clinical_review, label: "Clinical review"}
-    - {id: clinical_rules, label: "Problem found in a rule or message"}
-    - {id: connection, label: "WhatsApp or connection problem"}
-    - {id: maintenance, label: "Planned update or maintenance"}
-    - {id: pilot_paused, label: "Pilot paused by Shalamar"}
-    - {id: other, label: "Other", needs_note: true}
 
 # Medicine follow-up: after the child is seen, a doctor
 # (Medical Officer or PG Trainee and above) adds the medicine they prescribed on the case.
