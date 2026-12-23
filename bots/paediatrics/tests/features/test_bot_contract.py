@@ -6,15 +6,16 @@
 The bots are taken from the router the WhatsApp service builds (whatsapp.make_router), so a bot
 added there is checked here without changing this file. Each is taken through a short sample chat:
 opened from the menu, a greeting, a few answers, a new check. Every message it returns must be one
-the router can send: a text with words, or a voice note or video with a file that exists.
+the router can send as it is meant (src/shalamar/items.py): of a known kind, with its words, file or
+options, and within WhatsApp's limits.
 """
 
 from pathlib import Path
 
+from shalamar import items as shapes
 from shalamar import router, whatsapp
 from shalamar.store import PlatformStore
 
-KINDS = {"text", "voice", "video"}
 PATIENT = "923009990077"
 # A short chat any bot can be given: it need not understand it, only answer within the contract.
 SAMPLE = ["hi", "1", "1", "2", "not sure", "1", "new check", "1"]
@@ -29,17 +30,11 @@ def _problems(items) -> list[str]:
     if not isinstance(items, list):
         return [f"returned {type(items).__name__}, not a list"]
     for i, item in enumerate(items):
-        kind, text, file = getattr(item, "kind", None), getattr(item, "text", None), getattr(item, "file", "missing")
-        if kind not in KINDS:
-            out.append(f"item {i}: kind {kind!r} is not one of {sorted(KINDS)}")
-        if not isinstance(text, str):
-            out.append(f"item {i}: text is {type(text).__name__}, not str")
-        if file != "missing" and file is not None and not isinstance(file, Path):
-            out.append(f"item {i}: file is {type(file).__name__}, not a Path or None")
-        if kind == "text" and not (text or "").strip():
-            out.append(f"item {i}: a text with no words")
-        if kind in ("voice", "video") and not (isinstance(file, Path) and file.is_file()):
-            out.append(f"item {i}: a {kind} with no file to send ({file})")
+        made = shapes.render(item, upload=lambda file: "media-id")
+        if isinstance(made, str):
+            out.append(f"item {i}: {made}")
+        elif made.numbered is not None:
+            out.append(f"item {i}: a choice that fits neither WhatsApp's buttons nor its list")
     return out
 
 
@@ -70,7 +65,6 @@ def _contract_problems(name: str, bot) -> list[str]:
 
 
 def test_every_plugged_in_bot_keeps_the_contract(check, tmp_path):
-    """None is plugged in beside the paediatric chatbot today; each one plugged in is checked."""
     for name, bot in _bots(tmp_path).items():
         check(f"{name} answers the sample chat within the contract", _contract_problems(name, bot), [])
 
@@ -80,12 +74,20 @@ def test_the_check_tells_a_bot_that_keeps_the_contract_from_one_that_does_not(ch
 
     class Breaks(FakeBot):
         def handle(self, patient, text=None, *, message_id=None):
-            return [Item("sticker", "hi"), Item("text", " "), Item("voice", "", Path("/no/such.ogg"))]
+            return [
+                Item("sticker", "hi"),
+                Item("text", " "),
+                Item("voice", "", Path("/no/such.ogg")),
+                shapes.Item("choice", "Which?"),
+                shapes.Item("choice", "Which?", options=[{"id": "a", "label": "far too long for a list " * 2}]),
+            ]
+
+    class Asks(FakeBot):
+        def handle(self, patient, text=None, *, message_id=None):
+            return [shapes.Item("choice", "Which?", options=[{"id": "a", "label": "First"}])]
 
     check("a well-behaved bot passes", _contract_problems("good", FakeBot()), [])
+    check("so does one that asks with buttons", _contract_problems("asks", Asks()), [])
     found = _contract_problems("bad", Breaks())
-    check(
-        "a bad one is caught: unknown kind, no words, no file",
-        [any(word in p for p in found) for word in ("kind 'sticker'", "a text with no words", "a voice with no file")],
-        [True, True, True],
-    )
+    wrong = ("kind 'sticker'", "a text with no words", "no file to send", "no options", "fits neither")
+    check("a bad one is caught, each problem named", [w for w in wrong if not any(w in p for p in found)], [])

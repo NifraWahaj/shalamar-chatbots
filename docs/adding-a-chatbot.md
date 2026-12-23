@@ -811,11 +811,10 @@ These files are shared, so change them in the same commit as the chatbot.
 | | `[tool.ruff] src`: add `"bots/appointments/src"`, `"bots/appointments/tests"` |
 | | `[tool.mypy] mypy_path` and `files`: add `"bots/appointments/src"` |
 | `.env.example` | `CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot` |
-| `Makefile` | `APP_CHATBOTS`: the same list. In `test-py`, add the first two commands of section 10. In `test-py` and `coverage`, give the children's tests `CHATBOTS=shalamar_paediatrics.bot`: two of them fail with a second chatbot listed |
+| `Makefile` | `APP_CHATBOTS`: the same list. In `test-py`, add the first two commands of section 10. |
 | `Dockerfile` | Section 11 |
 | `.github/workflows/check.yml` | `CHATBOTS` in `python-checks`: the same list. A `matrix.bot` entry named `appointments` that runs the first two commands of section 10, each with `uv run --frozen`, joined with `&&` |
 | `.github/workflows/weekly-update.yml` | The same `matrix.bot` entry, with `--locked` for `--frozen` |
-| `tests/features/test_dependencies.py` | Its list of project files names each chatbot: add `"bots/appointments/pyproject.toml"` |
 
 Leave `[tool.coverage.run]` alone: the coverage floor is measured with the children's tests only, so your code would count as untested.
 
@@ -1300,6 +1299,7 @@ Run one file at a time:
 CHATBOTS=shalamar_appointments.bot uv run pytest bots/appointments/tests/test_appointments.py
 CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run pytest bots/appointments/tests/test_beside_another.py
 CHATBOTS= uv run pytest tests/features/test_dependencies.py          # then each other file in tests/
+CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run pytest bots/paediatrics/tests/features/test_bot_contract.py
 CHATBOTS=shalamar_paediatrics.bot uv run pytest bots/paediatrics/tests/features/test_ci_bots.py
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run tools/export_openapi.py --check
@@ -1337,7 +1337,7 @@ docker rm -f try-web && docker rmi shalamar-triage:try
 
 ## 12. Known problems
 
-- **`test_bot_contract.py` refuses buttons.** This children's test checks every listed chatbot, but does not know the kind `choice`. Run it with the children's chatbot alone.
+None at the moment.
 
 ## 13. Before families use it
 

@@ -1,46 +1,88 @@
-"""The shared code names no chatbot that is not plugged in: nothing of the diabetes chatbot is left
-after it was taken out (22 Dec 2026), so its authors can plug it in through the shared interface.
+"""The shared code names no other chatbot: the platform knows a chatbot only by what it declares
+(src/shalamar/plug.py), so one can be added, changed or taken out without touching it.
 
     uv run pytest tests/features/test_no_bot_in_shared_code.py
 
+Checked for every folder in bots/ but the paediatric chatbot's, and for the diabetes chatbot, taken
+out on 22 Dec 2026 until its authors plug it in. The files that list the chatbots to install, build
+and test (LISTS) may name one, but only as a package, module, folder or list entry. The guides
+(docs/, README.md) and each chatbot's own staff pages (frontend/src/bots/) may name one freely.
+
 Migrations are left out: they are the history of the database, and 0002-0004 describe what was
-there. The paediatric chatbot is still part of the shared code until it is moved to a plug-in of
-its own (handoff plan, steps 2-6), so this checks the bot that was removed.
+there. The paediatric chatbot is still named in the shared code.
 """
 
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
-SHARED = ["src", "frontend/src", "frontend/e2e", "frontend/index.html", "config", "knowledge", "languages", "tools", "docs",
-          "Dockerfile", ".dockerignore", "compose.yaml", "compose.proxy.yaml", ".github", "pyproject.toml",
-          "README.md", "Makefile", ".pre-commit-config.yaml", "media"]  # fmt: skip
-NAMES = re.compile(r"diabet|triage_bot|diabetes_bot|diacare|ذیابیطس", re.IGNORECASE)
+SHARED = ["src", "frontend/src", "frontend/e2e", "frontend/index.html", "config", "knowledge", "languages", "tools",
+          ".dockerignore", "compose.yaml", "compose.proxy.yaml", ".pre-commit-config.yaml", "media"]  # fmt: skip
+LISTS = ["pyproject.toml", "Dockerfile", "Makefile", ".github"]
+OWN_PAGES = ROOT / "frontend/src/bots"
 TEXT = {".py", ".ts", ".tsx", ".json", ".yaml", ".yml", ".md", ".html", ".toml", ".css", ".sh", ".txt", ""}
+TAKEN_OUT = ["diabet", "triage_bot", "diacare", "ذیابیطس"]
 
 
-def _files():
-    for name in SHARED:
+def _others() -> list[str]:
+    """The other chatbots' folders, which are named after their programmes."""
+    return sorted(p.parent.name for p in (ROOT / "bots").glob("*/pyproject.toml") if p.parent.name != "paediatrics")
+
+
+def _files(tops: list[str]):
+    for name in tops:
         top = ROOT / name
         found = [top] if top.is_file() else sorted(p for p in top.rglob("*") if p.is_file())
         for path in found:
-            if path.suffix in TEXT and "node_modules" not in path.parts:
+            if path.suffix in TEXT and "node_modules" not in path.parts and not path.is_relative_to(OWN_PAGES):
                 yield path
 
 
-def test_no_shared_file_names_the_removed_bot(check):
-    named = []
-    for path in _files():
+def _without_entries(text: str, bots: list[str]) -> str:
+    """The text without the ways a list names a chatbot: shalamar-x, shalamar_x.bot, bots/x, name: x."""
+    for bot in bots:
+        b = re.escape(bot)
+        text = re.sub(rf"shalamar-{b}\b|shalamar_{b}\b|bots/{b}\b|(?<=name: ){b}(?=\s*$)", "", text, flags=re.MULTILINE)
+    return text
+
+
+def _naming(text: str, names: list[str]) -> list[int]:
+    """The lines with one of these names in them."""
+    pattern = re.compile("|".join(map(re.escape, names)), re.IGNORECASE)
+    return [n for n, line in enumerate(text.splitlines(), 1) if pattern.search(line)]
+
+
+def _named(tops: list[str], bots: list[str], names: list[str]) -> list[str]:
+    found = []
+    for path in _files(tops):
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        named += [f"{path.relative_to(ROOT)}:{n}" for n, line in enumerate(text.splitlines(), 1) if NAMES.search(line)]
-    check("no file names it", named, [])
+        found += [f"{path.relative_to(ROOT)}:{n}" for n in _naming(_without_entries(text, bots), names)]
+    return found
+
+
+def test_no_shared_file_names_another_chatbot(check):
+    names = [*_others(), *TAKEN_OUT]
+    check("no shared file names one", _named(SHARED, [], names), [])
+    check("the lists name one only as an entry", _named(LISTS, _others(), names), [])
+
+
+def test_an_entry_in_a_list_is_told_from_a_special_case(check):
+    entries = (
+        'chatbots = ["shalamar-paediatrics", "shalamar-example"]\n'
+        "CHATBOTS=shalamar_paediatrics.bot,shalamar_example.bot\n"
+        "          - name: example\n"
+        "            run: uv run pytest bots/example/tests\n"
+    )
+    check("entries are allowed", _naming(_without_entries(entries, ["example"]), ["example"]), [])
+    special = "RUN if example; then pip install extra; fi\nEXAMPLE_KEY=1\n"
+    check("anything else is caught", _naming(_without_entries(special, ["example"]), ["example"]), [1, 2])
 
 
 def test_there_are_files_to_check(check):
-    check("the shared code is found", sum(1 for _ in _files()) > 100, True)
+    check("the shared code is found", sum(1 for _ in _files([*SHARED, *LISTS])) > 100, True)
 
 
 def test_the_platform_keeps_no_chatbots_wording(check):
