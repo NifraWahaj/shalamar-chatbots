@@ -10,6 +10,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Self
 
+from shalamar import migrate
 from shalamar.paediatric_store.assessments import Assessments
 from shalamar.paediatric_store.base import Assessment, Child, Part, Store
 from shalamar.paediatric_store.checkins import Checkins
@@ -20,7 +21,12 @@ from shalamar.paediatric_store.family_app import FamilyApp
 from shalamar.paediatric_store.medicine import Medicine
 from shalamar.store import DB_PATH, PlatformStore
 
-__all__ = ["Assessment", "Child", "PaediatricStore", "SQLiteStore", "Store"]
+__all__ = ["CHAIN", "Assessment", "Child", "PaediatricStore", "SQLiteStore", "Store"]
+
+# Its own tables' migrations (migrations/), recorded in their own table, run after the platform's.
+CHAIN = migrate.register(
+    migrate.Chain("paediatrics", Path(__file__).parent / "migrations", "alembic_version_paediatrics")
+)
 
 
 class PaediatricStore(
@@ -39,6 +45,7 @@ class PaediatricStore(
 
     def __init__(self, platform: PlatformStore) -> None:
         self.platform = platform
+        migrate.upgrade(platform.path, CHAIN)  # its tables, created or brought up to date
         platform.on_forget(self.forget_family)
         platform.on_renumber(self.renumber_family)
 

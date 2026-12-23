@@ -22,7 +22,7 @@ For developers maintaining the paediatric triage chatbot.
 | `knowledge/urdu.yaml` | Agreed Urdu for every line families see; `agreed: false` lines are sent in English |
 | `media/` | Pictures, clips and voice notes (`media/audio/<lang>-<voice>/`) |
 | `config/access.yaml` | Roles, the permissions each grants, job titles |
-| `migrations/versions/` | Database schema history (Alembic) |
+| `migrations/versions/` | The platform's database schema history (Alembic); the paediatric chatbot's is its own (`src/shalamar/paediatric_store/migrations/`) |
 | `frontend/src/` | Staff portal (`features/<page>/`), each chatbot's own panes and pages (`bots/<programme>/`), shared UI (`components/`) |
 | `frontend/openapi.json` | The API contract the frontend types are generated from |
 | `tests/` | Clinical, safety, snapshot and feature tests (`tests/features/`) |

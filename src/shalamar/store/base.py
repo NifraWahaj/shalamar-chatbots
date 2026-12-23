@@ -67,7 +67,7 @@ def _written[T](row: T | None) -> T:
     return row
 
 
-# The tables are created and changed by the migrations (migrations/versions/, src/shalamar/migrate.py),
+# The tables are created and changed by the migrations (migrations/, src/shalamar/migrate.py),
 # never here: every database, new or old, is brought to the same schema the same way.
 
 
