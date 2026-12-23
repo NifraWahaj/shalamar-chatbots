@@ -17,7 +17,7 @@ went. Anything that lets the wrong phone back in is deleted, not moved.
 
 from helpers import Chat, e
 
-from shalamar import registration
+from shalamar import audit_log, registration
 from shalamar.conversation import Conversation
 from shalamar.store import SQLiteStore
 
@@ -53,13 +53,13 @@ def test_a_wrong_digit_can_be_corrected(check, tmp_path):
     entries = store.audit_between(None, None)
     check(
         "the change is on the record, with the number it was",
-        [a["detail"] for a in entries if a["action"] == "family_number_changed"],
-        [f"was {WRONG} by nurse"],
+        [r["detail"] for r in audit_log.rows(store, e) if r["action"] == "family_number_changed"],
+        [f"Was {WRONG}"],
     )
     check(
-        "and the history under the old number is left alone, so the chain still holds",
-        any(a["sender_id"] == WRONG for a in entries),
-        True,
+        "the log keeps the family by its id, so its earlier entries stay with it, and the chain holds",
+        (all(not a["sender_id"] for a in entries), store.verify_audit()["ok"]),
+        (True, True),
     )
 
 

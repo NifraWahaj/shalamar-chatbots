@@ -100,10 +100,11 @@ def child_code(mr: str, request: Request, caller: Caller):
     child_id = store.child_with_mr(mr)
     kid = store.get_child(child_id) if child_id else None
     if kid is None:
-        store.audit("integration_code_missed", detail=f"{mr} for {caller['name']}")
+        # An MR number no child has: not kept (it is no family's to keep).
+        store.audit("integration_code_missed", detail=f"for {caller['name']}")
         raise Problem(404, "No child with that MR number.")
     if store.child_usable(kid.id):
-        store.audit("integration_code_not_needed", child_id=kid.id, detail=f"{mr} for {caller['name']}")
+        store.audit("integration_code_not_needed", child_id=kid.id, detail=f"{{words}} for {caller['name']}", words=mr)
         raise Problem(409, "That child is already using the chatbot. No code is needed.")
     phones = store.family_phones(kid.household_id)
     if not phones:
@@ -113,7 +114,7 @@ def child_code(mr: str, request: Request, caller: Caller):
     )
     if made.get("error"):
         raise Problem(404, made["error"])
-    store.audit("integration_code_fetched", child_id=kid.id, detail=f"{mr} for {caller['name']}")
+    store.audit("integration_code_fetched", child_id=kid.id, detail=f"{{words}} for {caller['name']}", words=mr)
     return {
         "mr": mr,
         "child": kid.label,

@@ -193,6 +193,9 @@ def audit_hash(prev: str, row: dict) -> str:
             row["child_id"],
             row["detail"],
             row["actor"],
+            # The family an entry is about (0006). Entries from before it have none, and their
+            # fingerprints stay as they were.
+            *([row["family"]] if row.get("family") else []),
         ],
         ensure_ascii=False,
     )

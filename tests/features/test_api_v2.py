@@ -210,7 +210,8 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "the agreement is in the audit log, with who ticked it",
         store.db.execute(
-            "SELECT detail FROM audit WHERE action='parent_agreed_at_registration' AND sender_id='923001112223'"
+            "SELECT detail FROM audit WHERE action='parent_agreed_at_registration' AND family=?",
+            (store.family_of("phone", "923001112223"),),
         ).fetchone()[0],
         "by sam",
     )

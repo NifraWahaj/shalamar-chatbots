@@ -144,6 +144,10 @@ class Families(Connection):
             (f"DELETE FROM announcement_delivery WHERE phone IN ({ph})", phones),
             (f"DELETE FROM family_language WHERE phone IN ({ph})", phones),
             (f"DELETE FROM hold WHERE household_id IN ({q})", homes),
+            # What the family's Audit Log entries said in words (0006): the entries keep only IDs.
+            (f"DELETE FROM family_history WHERE household_id IN ({q})", homes),
+            # Which chatbot the number was talking to (src/shalamar/router.py).
+            (f"DELETE FROM route WHERE phone IN ({ph})", phones),
             (f"DELETE FROM household WHERE id IN ({q})", homes),
             (f"DELETE FROM message WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM conversation WHERE sender_id IN ({ph})", phones),

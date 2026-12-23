@@ -83,12 +83,19 @@ def test_admin(check, tmp_path):
 
     health.DB_PATH = tmp
     check("no failed messages: delivery is fine", health.check_delivery()[0], "ok")
+    conv.store.link_phone("923001230101", conv.store.household_for("whatsapp", "923001230101"), "")
     conv.store.audit("send_failed", channel="whatsapp", sender_id="923001230101", detail="Meta error 401")
     state, detail = health.check_delivery()
     check(
-        "a failed message shows as a problem, with the family's number",
+        "a failed message shows as a problem, with the family's number (read from the family: the log keeps IDs)",
         (state, "...0101" in detail),
         ("fail", True),
+    )
+    conv.store.audit("send_failed", channel="whatsapp", sender_id="923009990000", detail="Meta error 401")
+    check(
+        "a number on no family's record, without a number",
+        "number no longer on record" in health.check_delivery()[1],
+        True,
     )
     # The "?" guideline help (Dr. Ahmed): every question says where it comes from.
     help_ = admin.guideline_help(e)

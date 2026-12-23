@@ -93,7 +93,8 @@ def review(store, user: dict, assessment_id: str, note: str = "") -> dict:
     store.audit(
         "case_reviewed",
         child_id=case["child_id"],
-        detail=f"{assessment_id} by {user['name']}" + (f": {note}" if note else ""),
+        detail=f"{assessment_id} by {user['name']}" + (" {words}" if note else ""),
+        words=note,
         actor=user["username"],
     )
     return {"ok": True, **view(store, user, assessment_id)}

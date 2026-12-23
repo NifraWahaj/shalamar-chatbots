@@ -275,7 +275,8 @@ def start(store, engine, user: dict, assessment_id: str, form: dict, *, now: dat
     store.audit(
         "medicine_started",
         child_id=case["child_id"],
-        detail=f"{assessment_id} {describe(engine, course)}, {days} days, reminders {reminder}, "
+        detail=f"{assessment_id} {{words}}",
+        words=f"{describe(engine, course)}, {days} days, reminders {reminder}, "
         f"prescribed by {course['prescribed_by']}, entered by {user['name']}"
         + ("; check-in moved to the end of the course" if moved else ""),
         actor=user["username"],
@@ -307,7 +308,8 @@ def stop(store, engine, user: dict, course_id: str) -> dict:
     store.audit(
         "medicine_stopped",
         child_id=course["child_id"],
-        detail=f"{course['assessment_id']} {describe(engine, course)} by {user['name']}",
+        detail=f"{course['assessment_id']} {{words}} by {user['name']}",
+        words=describe(engine, course),
         actor=user["username"],
     )
     return {"ok": True, **view(store, engine, user, course["assessment_id"])}
@@ -537,7 +539,8 @@ def answer(conv, channel: str, sender_id: str, text: str, *, now: datetime | Non
         channel=channel,
         sender_id=sender_id,
         child_id=course["child_id"],
-        detail=f"{course['assessment_id']} {course['medicine']} day {prompt['day']} {prompt['kind']}: {allowed[key]}",
+        detail=f"{course['assessment_id']} {{words}} day {prompt['day']} {prompt['kind']}: {allowed[key]}",
+        words=course["medicine"],
     )
     if key == "stop":
         # Asked once more, so a stray tap does not end the reminders.
@@ -584,7 +587,8 @@ def answer(conv, channel: str, sender_id: str, text: str, *, now: datetime | Non
             channel=channel,
             sender_id=sender_id,
             child_id=course["child_id"],
-            detail=f"{course['assessment_id']} {course['medicine']}: reminders stopped",
+            detail=f"{course['assessment_id']} {{words}}: reminders stopped",
+            words=course["medicine"],
         )
     else:
         replies = [Reply("note", rules["no_reaction"])]
@@ -617,7 +621,8 @@ def _family_stops(store, engine, course: dict, now: datetime) -> None:
         channel=course["channel"],
         sender_id=course["sender_id"],
         child_id=course["child_id"],
-        detail=f"{course['assessment_id']} {describe(engine, course)}",
+        detail=f"{course['assessment_id']} {{words}}",
+        words=describe(engine, course),
     )
 
 

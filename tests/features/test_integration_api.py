@@ -17,7 +17,7 @@ import pytest
 from fastapi.testclient import TestClient
 from helpers import Chat
 
-from shalamar import api_key, child_codes, registration
+from shalamar import api_key, audit_log, child_codes, registration
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
 
@@ -176,6 +176,7 @@ def test_every_call_is_in_the_audit_log(check, shalamar):
     check("the key being made is recorded", "api_key_made" in actions, True)
     check("a code fetched is recorded", "integration_code_fetched" in actions, True)
     check("so is an MR number we did not have", "integration_code_missed" in actions, True)
-    fetched = next(r for r in rows if r["action"] == "integration_code_fetched")
+    # As the Audit Log page shows it: the MR number is in the family's history, not the log.
+    fetched = next(r for r in audit_log.rows(store, Engine()) if r["action"] == "integration_code_fetched")
     check("named for whoever holds the key", "Shalamar IT" in fetched["detail"], True)
     check("with the MR number asked for", MR in fetched["detail"], True)

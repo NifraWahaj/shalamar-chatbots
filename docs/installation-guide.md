@@ -182,7 +182,9 @@ whether it offers FTPS or SFTP, and how long they keep files.
 To use a copy: fetch it, decrypt it with
 `gpg --batch --pinentry-mode loopback --passphrase-file ~/.backup-pass -d -o triage-YYYY-MM-DD.db triage-YYYY-MM-DD.db.gpg`,
 copy it into `/data/backups` and follow the restore steps below. The server keeps its last 14
-backups, and the FTP server the same 14 days.
+backups, and the FTP server the same 14 days. The safety copies taken before a family is removed,
+a number is changed or the database is upgraded (`before-*.db`) are deleted after 14 days, here
+and so on the FTP server too.
 
 **To restore** (live database lost or damaged):
 

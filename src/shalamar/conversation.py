@@ -482,7 +482,7 @@ class Conversation:
         emergency = self._emergency(text, channel, sender_id)
         if not emergency:
             return None
-        self.store.audit("emergency_bypass", channel=channel, sender_id=sender_id, detail=text[:120])
+        self.store.audit("emergency_bypass", channel=channel, sender_id=sender_id, words=text[:120])
         # Staff are alerted as for any emergency ("not breathing" once got the emergency reply
         # and no alert). One alert per check under way, or per hour otherwise, so a parent
         # typing it three times raises it once.
@@ -860,7 +860,7 @@ class Conversation:
         quote = _out_of_scope_quote(text, block["words"], 80) if block else None
         if not quote:
             return None
-        self.store.audit("injury_emergency", channel=channel, sender_id=sender_id, detail=quote)
+        self.store.audit("injury_emergency", channel=channel, sender_id=sender_id, words=quote)
         self._alert(
             "emergency",
             "Emergency: an injury in the first message",
@@ -899,13 +899,11 @@ class Conversation:
         return child.label if child else child_id
 
     def code_accepted(self, channel: str, sender_id: str, child_id: str) -> None:
-        child = self.store.get_child(child_id)
         self.store.audit(
             "child_code_accepted",
             channel=channel,
             sender_id=sender_id,
             child_id=child_id,
-            detail=child.label if child else "",
         )
 
     def after_language(self, channel: str, sender_id: str, language: str) -> list[Reply]:
@@ -1331,7 +1329,7 @@ class Conversation:
             ]
         household = self.store.household_for(channel, sender_id)
         child = self.store.add_child(household, label)
-        self.store.audit("registered_child", channel=channel, sender_id=sender_id, child_id=child.id, detail=label)
+        self.store.audit("registered_child", channel=channel, sender_id=sender_id, child_id=child.id)
         self.store.save_conversation(channel, sender_id, child_id=child.id, stage="aging")
         return [Reply("question", f"How old is {label}? You can say it in months or years.")]
 
@@ -1691,7 +1689,11 @@ class Conversation:
             if word:
                 self.store.save_conversation(channel, sender_id, retried=state["retried"] | {key})
                 self.store.audit(
-                    "rechecked_mention", channel=channel, sender_id=sender_id, detail=f"{aid} {pending} '{word}'"
+                    "rechecked_mention",
+                    channel=channel,
+                    sender_id=sender_id,
+                    detail=f"{aid} {pending} {{words}}",
+                    words=f"'{word}'",
                 )
                 return [Reply("note", f'Earlier you mentioned "{word}". Just to confirm:'), *self._ask(pending, None)]
 

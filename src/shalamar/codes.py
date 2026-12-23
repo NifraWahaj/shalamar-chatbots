@@ -77,7 +77,7 @@ def accept(store: Any, phone: str, row: dict, channel: str) -> None:
     record = store.enrolment(phone)
     if acc.state_of(record) == acc.AWAITING_OTP:
         store.grant_access(phone)
-        store.audit("access_granted", channel=channel, sender_id=phone, detail=(record or {}).get("mr_number", ""))
+        store.audit("access_granted", channel=channel, sender_id=phone, words=(record or {}).get("mr_number", ""))
 
 
 def codes_in(text: str) -> list[str]:

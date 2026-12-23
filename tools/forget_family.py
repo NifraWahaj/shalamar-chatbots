@@ -54,10 +54,10 @@ def main(argv: list[str]) -> int:
 
     store.backup_to(DB_PATH.parent / "backups" / f"before-forget-{phone[-4:]}-{clock.file_stamp()}.db")
     print("  Backed up to data/backups/")
+    family = store.family_of("phone", phone)
     store.forget_phone(phone)
-    store.audit(
-        "family_forgotten", detail=f"number ending {phone[-4:]}: {len(kids)} children, {len(visits)} assessments"
-    )
+    # IDs only in the Audit Log: the family by its id, not its number.
+    store.audit("family_forgotten", family=family, detail=f"{len(kids)} children, {len(visits)} assessments")
     print("  Removed. Register the family again on the Registration page to give a new code.")
     return 0
 

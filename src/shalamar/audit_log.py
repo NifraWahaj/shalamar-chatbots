@@ -2,6 +2,12 @@
 The Audit Log as staff read it: each entry of the tamper-evident audit trail (store.audit) in
 plain words, with who did it, the family and child, a link to the case, and what kind of event
 it is, so the page and the CSV export show the same thing.
+
+The log keeps IDs only (Nifra, 22 Dec 2026). What staff read is looked up as the page is shown:
+the family's number (its last four digits) from its id, the child's name, and what an entry said
+in words from the family's history ("history:<id>"); "child:<id>", "born:<id>" and
+"childmr:<id>" in an entry are a child's name, name and date of birth, and MR number. A family
+that has been removed shows as such, never as a blank.
 """
 
 from __future__ import annotations
@@ -176,6 +182,13 @@ FAMILY_EVENTS = {
 }
 OUTCOME = {"pink": "Emergency now", "yellow": "Seen at Shalamar OPD today", "green": "Care at home"}
 _AID = re.compile(r"\b[0-9a-f]{32}\b")
+_HISTORY = re.compile(r"\bhistory:(\d+)")
+_CHILD = re.compile(r"\b(child|born|childmr):([0-9a-f-]{32,36})")
+REMOVED_FAMILY = "Removed family"
+REMOVED_WORDS = "(removed with the family)"
+REMOVED_CHILD = "a removed child"
+CASE_REMOVED = "Case removed"
+NOT_REGISTERED = "Not registered"
 
 
 CHECKIN_RESULT = {"green": "getting better", "yellow": "should be seen today", "pink": "emergency"}
@@ -327,7 +340,7 @@ def rows(store, engine, start: str | None = None, end: str | None = None, limit:
         signs=engine.rules.get("display", {}).get("signs", {}),
         staff_messages={m["id"]: m["label"] for m in engine.rules.get("staff_messages", [])},
     )
-    kids, cases = {}, {}
+    kids, cases, homes = {}, {}, {}
 
     def child_name(cid):
         if cid and cid not in kids:
@@ -335,17 +348,46 @@ def rows(store, engine, start: str | None = None, end: str | None = None, limit:
             kids[cid] = k.label if k else ""
         return kids.get(cid, "")
 
+    def child_token(m) -> str:
+        k = store.get_child(m[2])
+        if k is None:
+            return "removed" if m[1] == "childmr" else REMOVED_CHILD
+        if m[1] == "born":
+            return f"{k.label} {k.dob or ''}".strip()
+        if m[1] == "childmr":
+            return k.emr_id or k.id
+        return k.label
+
+    def family_number(home: str) -> str:
+        if home not in homes:
+            phones = store.family_phones(home)
+            homes[home] = admin._who("phone", phones[0]["phone"]) if phones else REMOVED_FAMILY
+        return homes[home]
+
     def case_child(aid):
         if aid not in cases:
             r = store.db.execute("SELECT child_id FROM assessment WHERE id=?", (aid,)).fetchone()
             cases[aid] = r["child_id"] if r else ""
         return cases[aid]
 
+    entries = store.audit_between(start, end, min(limit, 10000))
+    kept = store.history_words([int(m) for r in entries for m in _HISTORY.findall(r["detail"] or "")])
+    # Numbers removed before the log kept IDs only: their entries still name the number.
+    removed = {
+        r[0]
+        for r in store.db.execute(
+            "SELECT DISTINCT sender_id FROM audit WHERE action='family_forgotten' AND sender_id<>''"
+        )
+        if store.enrolment(r[0]) is None
+    }
     out = []
-    for r in store.audit_between(start, end, min(limit, 10000)):
-        detail = r["detail"] or ""
+    for r in entries:
+        detail = _HISTORY.sub(lambda m: kept.get(int(m[1]), REMOVED_WORDS), r["detail"] or "")
+        detail = _CHILD.sub(child_token, detail)
         aid = (_AID.search(detail) or [None])[0]
         child = child_name(r["child_id"]) or (child_name(case_child(aid)) if aid else "")
+        if not child and aid and not case_child(aid):
+            child = CASE_REMOVED  # its check went with a removed family
         text = _AID.sub("", detail)
         text = re.sub(r"\s*\bby [A-Za-z0-9._]+$", "", text)  # shown in the Who column
         actor = r["actor"] or ""
@@ -367,13 +409,21 @@ def rows(store, engine, start: str | None = None, end: str | None = None, limit:
                 **describe(r["action"]),
                 "who": who,
                 "by": by,
-                "family": admin._who(r["channel"], r["sender_id"]) if r["sender_id"] else "",
+                "family": family_number(r["family"]) if r["family"] else _who_was(r, removed),
                 "child": child,
                 "case": aid if aid and case_child(aid) else "",
                 "detail": text,
             }
         )
     return out
+
+
+def _who_was(r, removed: set[str]) -> str:
+    """The family of an entry with no family id: by its number, from before the log kept IDs
+    only; or a number that belongs to no family (it wrote on WhatsApp but is not registered)."""
+    if not r["sender_id"]:
+        return NOT_REGISTERED if r["channel"] else ""
+    return REMOVED_FAMILY if r["sender_id"] in removed else admin._who(r["channel"], r["sender_id"])
 
 
 def matching(entries: list[dict], *, tab: str = "", category: str = "", who: str = "", q: str = "") -> list[dict]:

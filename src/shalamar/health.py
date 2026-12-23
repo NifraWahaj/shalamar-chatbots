@@ -133,7 +133,13 @@ def check_delivery():
     since = datetime.now(UTC).timestamp() - 24 * 3600
     # closing(): a sqlite3 connection used as a context manager commits, but stays open.
     with contextlib.closing(sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)) as db:
-        rows = db.execute("SELECT at, sender_id FROM audit WHERE action = 'send_failed'").fetchall()
+        # The family's number by its id (the Audit Log keeps IDs only); before that, the number.
+        rows = db.execute(
+            """SELECT au.at, COALESCE(
+                 (SELECT hp.phone FROM household_phone hp WHERE hp.household_id = au.family
+                   ORDER BY hp.created_at, hp.phone LIMIT 1), au.sender_id, '')
+               FROM audit au WHERE au.action = 'send_failed'"""
+        ).fetchall()
         # A staff member marked earlier failures as handled: only later ones count.
         handled = db.execute("SELECT MAX(at) FROM audit WHERE action = 'delivery_handled'").fetchone()[0]
     if handled:
@@ -141,7 +147,7 @@ def check_delivery():
     recent = [r for r in rows if datetime.fromisoformat(r[0]).timestamp() > since]
     if not recent:
         return "ok", "Every message in the last 24 hours was delivered to WhatsApp."
-    families = sorted({"..." + r[1][-4:] for r in recent})
+    families = sorted({"..." + r[1][-4:] if r[1] else "a number no longer on record" for r in recent})
     return "fail", (
         f"{len(recent)} message{'s' if len(recent) != 1 else ''} could not be sent in the last 24 hours, "
         f"to {', '.join(families)}. Check WhatsApp access above, then phone "

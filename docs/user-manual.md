@@ -127,7 +127,7 @@ listed as not sent.
 | Roles and permissions | Who can do what |
 | Chatbot availability | Pause the chatbot for everyone (e.g. maintenance); families who have sent their code are told, and their emergencies still answered |
 | Audit Log | Who did what and when; **Export** → Audit log (CSV), or Case data, de-identified (CSV) |
-| Patient Registry → a family → Remove family | Delete a family's records on request (a backup is taken first) |
+| Patient Registry → a family → Remove family | Delete a family's records on request (a safety copy is taken first and deleted after 14 days) |
 
 **Case data, de-identified** downloads one row per check: a study code instead of the child,
 age, language, whether finished and how long, the chatbot's result, the doctor's triage and
@@ -142,3 +142,6 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
 - Leaves the server only as: WhatsApp messages (through Meta), the codes API to Shalamar's own
   systems, and the de-identified case data.
 - Every case opened and every action is in the Audit Log.
+- The Audit Log keeps IDs only: no phone numbers, names, MR numbers, parents' words, medicines or
+  notes. The page shows them by looking them up; what an entry said about a family is kept with
+  that family and deleted with it, and a removed family shows as "Removed family".

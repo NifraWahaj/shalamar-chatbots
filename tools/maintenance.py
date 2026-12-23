@@ -8,7 +8,10 @@ and logs kept from growing forever.
 Backups are daily: the service runs every day and takes a backup when the last one is 20 hours
 old or more (not a full 24, so a run a little early does not skip a day). They go to data/backups/triage-YYYY-MM-DD.db,
 made with SQLite's own backup, so a copy taken while the bot is writing is still consistent.
-The last 14 are kept (two weeks); older ones are deleted. data/ is never committed:
+The last 14 are kept (two weeks); older ones are deleted. The safety copies taken before a family
+is removed, a number is changed or the database is upgraded (data/backups/before-*.db) are
+deleted once they are 14 days old (Nifra, 22 Dec 2026), every day whether or not a backup is due,
+so a removed family is gone from every copy within two weeks. data/ is never committed:
 it holds patient data. Each new backup is then restored into a scratch folder and checked
 (src/shalamar/restore.py), so System status can say it would really come back.
 
@@ -29,6 +32,7 @@ import os
 import shutil
 import sqlite3
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -42,6 +46,7 @@ DB = Path(os.environ.get("TRIAGE_DB") or ROOT / "data" / "triage.db")
 BACKUPS = DB.parent / "backups"
 LOGS = ROOT / "deploy" / "logs"
 KEEP_BACKUPS = 14  # daily backups: two weeks
+KEEP_SAFETY_DAYS = 14  # the copies before a removal, a number change or an upgrade
 BACKUP_EVERY_HOURS = 20
 LOG_LIMIT = 5 * 1024 * 1024
 KEEP_LOGS = 3
@@ -61,6 +66,21 @@ def backup_bots() -> list[Path]:
             old.unlink()
         made.append(out)
     return made
+
+
+def clear_safety_copies(now: float | None = None) -> list[str]:
+    """Delete the safety copies (before-*.db) older than KEEP_SAFETY_DAYS; their names."""
+    now = time.time() if now is None else now
+    gone = []
+    for old in sorted(BACKUPS.glob("before-*.db")):
+        if now - old.stat().st_mtime > KEEP_SAFETY_DAYS * 86400:
+            old.unlink()
+            gone.append(old.name)
+    return gone
+
+
+def _count(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
 
 
 def backup() -> Path:
@@ -141,6 +161,9 @@ def main(argv: list[str] | None = None) -> int:
         tried = restore.check(made)
         restore.record(tried, BACKUPS)
         done = f"backup {made.name}, " + ("test-restored" if tried["ok"] else f"RESTORE FAILED: {tried['detail']}")
+    cleared = clear_safety_copies()
+    if cleared:
+        done += f"; deleted {_count(len(cleared), 'safety copy', 'safety copies')} over {KEEP_SAFETY_DAYS} days old"
     sealed = seal_audit()
     rotated = rotate_logs()
     print(

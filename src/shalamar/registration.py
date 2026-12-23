@@ -159,6 +159,7 @@ def possible_duplicates(store, children: list[dict], except_child: str | None = 
             nums = store.family_phones(row["household_id"])
             out.append(
                 {
+                    "id": row["id"],
                     "name": row["label"],
                     "dob": row["dob"],
                     "entered": c["name"],
@@ -299,16 +300,18 @@ def register(
             }
         )
     if dups:
+        # The child already on record by its id: the Audit Log keeps IDs only (audit_log.py).
         store.audit(
             "duplicate_overridden",
             sender_id=first,
-            detail=f"{', '.join(d['entered'] + ' / ' + d['name'] + ' ' + d['dob'] for d in dups)} by {by['username']}",
+            detail=f"{{words}} by {by['username']}",
+            words=", ".join(f"{d['entered']} / born:{d['id']}" for d in dups),
         )
     store.audit(
         "enrolled",
         sender_id=first,
-        detail=f"{_count(len(clean), 'child', 'children')} ({', '.join(c['name'] for c in clean)}), "
-        f"{_count(len(numbers), 'number')} by {by['username']}",
+        detail=f"{_count(len(clean), 'child', 'children')} {{words}}, {_count(len(numbers), 'number')} by {by['username']}",
+        words=f"({', '.join(c['name'] for c in clean)})",
     )
     return {
         "ok": True,
@@ -371,11 +374,7 @@ def change_number(store, by: dict, phone: str, new_phone: str) -> dict:
     store.backup_to(root / "backups" / f"before-number-{old[-4:]}-{clock.file_stamp()}.db")
     if not store.change_phone(old, digits):
         return {"error": "The number could not be changed."}
-    store.audit(
-        "family_number_changed",
-        sender_id=digits,
-        detail=f"was {old} by {by['username']}",
-    )
+    store.audit("family_number_changed", sender_id=digits, detail=f"{{words}} by {by['username']}", words=f"was {old}")
     # Whatever code was sent went to the wrong phone.
     return {"ok": True, "phone": digits, "was": old, "reissue_codes": True}
 
@@ -398,10 +397,11 @@ def add_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool 
         store.audit(
             "duplicate_overridden",
             sender_id=e["phone"],
-            detail=f"{c['name']} / {dups[0]['name']} {dups[0]['dob']} by {by['username']}",
+            detail=f"{{words}} by {by['username']}",
+            words=f"{c['name']} / born:{dups[0]['id']}",
         )
     kid = store.register_child(store.household_for("phone", e["phone"]), c["name"], dob=c["dob"], emr_id=c["mr"])
-    store.audit("registered_child", sender_id=e["phone"], child_id=kid.id, detail=f"{c['name']} by {by['username']}")
+    store.audit("registered_child", sender_id=e["phone"], child_id=kid.id, detail=f"by {by['username']}")
     code = child_codes.issue(store, e["phone"], kid.id, by["name"])
     out: dict[str, Any] = {
         "ok": True,
@@ -449,7 +449,8 @@ def edit_child(store, by: dict, phone: str, child_id: str, child: dict, confirm_
         store.audit(
             "duplicate_overridden",
             sender_id=e["phone"],
-            detail=f"{c['name']} / {dups[0]['name']} {dups[0]['dob']} by {by['username']}",
+            detail=f"{{words}} by {by['username']}",
+            words=f"{c['name']} / born:{dups[0]['id']}",
         )
     store.edit_child(kid.id, c["name"], c["dob"], c["mr"])
     # Before and after, field by field, so a correction can always be traced.
@@ -466,7 +467,8 @@ def edit_child(store, by: dict, phone: str, child_id: str, child: dict, confirm_
         "child_edited",
         sender_id=e["phone"],
         child_id=kid.id,
-        detail=f"{kid.label}: {'; '.join(changes) or 'no change'} by {by['username']}",
+        detail=f"{{words}} by {by['username']}",
+        words=f"{kid.label}: {'; '.join(changes) or 'no change'}",
     )
     return {"ok": True}
 
@@ -492,7 +494,7 @@ def new_child_code(store, by: dict, phone: str, child_id: str) -> dict:
     if problem or e is None:
         return {"error": problem or "This number is not registered."}
     code = child_codes.issue(store, e["phone"], kid.id, by["name"])
-    store.audit("child_code_issued", sender_id=e["phone"], child_id=kid.id, detail=f"{kid.label} by {by['username']}")
+    store.audit("child_code_issued", sender_id=e["phone"], child_id=kid.id, detail=f"by {by['username']}")
     return {
         "ok": True,
         "phone": e["phone"],
@@ -530,7 +532,11 @@ def add_child_mr(store, by: dict, phone: str, child_id: str, mr: str) -> dict:
         }
     store.add_child_mr(kid.id, mr, by=by["name"])
     store.audit(
-        "child_mr_added", sender_id=e["phone"], child_id=kid.id, detail=f"{kid.label}: {mr} by {by['username']}"
+        "child_mr_added",
+        sender_id=e["phone"],
+        child_id=kid.id,
+        detail=f"{{words}} by {by['username']}",
+        words=f"{kid.label}: {mr}",
     )
     return {"ok": True}
 
@@ -542,7 +548,11 @@ def remove_child_mr(store, by: dict, phone: str, child_id: str, mr: str) -> dict
     if not store.remove_child_mr(kid.id, (mr or "").strip()):
         return {"error": "That MR number is not one of this child's further MR numbers."}
     store.audit(
-        "child_mr_removed", sender_id=e["phone"], child_id=kid.id, detail=f"{kid.label}: {mr} by {by['username']}"
+        "child_mr_removed",
+        sender_id=e["phone"],
+        child_id=kid.id,
+        detail=f"{{words}} by {by['username']}",
+        words=f"{kid.label}: {mr}",
     )
     return {"ok": True}
 
@@ -567,7 +577,7 @@ def link_child(store, by: dict, phone: str, child_id: str, same_as: str) -> dict
         "child_linked",
         sender_id=e["phone"],
         child_id=kid.id,
-        detail=f"{kid.label} same child as {other.label} ({other.emr_id or other.id}) by {by['username']}",
+        detail=f"child:{kid.id} same child as child:{other.id} (childmr:{other.id}) by {by['username']}",
     )
     return {"ok": True}
 
@@ -578,7 +588,7 @@ def unlink_child(store, by: dict, phone: str, child_id: str) -> dict:
         return {"error": problem or "This number is not registered."}
     if not store.unlink_child(kid.id):
         return {"error": "This child is not linked to another record."}
-    store.audit("child_unlinked", sender_id=e["phone"], child_id=kid.id, detail=f"{kid.label} by {by['username']}")
+    store.audit("child_unlinked", sender_id=e["phone"], child_id=kid.id, detail=f"by {by['username']}")
     return {"ok": True}
 
 
@@ -590,10 +600,11 @@ def remove_family(store, by: dict, phone: str) -> dict:
     digits = e["phone"]
     root = Path(getattr(store, "path", "data/triage.db")).parent
     store.backup_to(root / "backups" / f"before-remove-{digits[-4:]}-{clock.file_stamp()}.db")
+    family = store.family_of("phone", digits)
     gone = store.forget_phone(digits)
     store.audit(
         "family_forgotten",
-        sender_id=digits,
+        family=family,
         detail=f"{_count(gone['numbers'], 'number')}, {_count(gone['children'], 'child', 'children')}, "
         f"{_count(gone['assessments'], 'assessment')} by {by['username']}",
     )

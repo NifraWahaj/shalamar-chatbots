@@ -8,7 +8,7 @@ from datetime import date, timedelta
 
 from helpers import e
 
-from shalamar import accounts, registration
+from shalamar import accounts, audit_log, registration
 from shalamar.store import SQLiteStore
 
 STAFF = {"name": "Dr. Test", "username": "drtest"}
@@ -34,7 +34,8 @@ def test_audit(check, tmp_path):
     kid = store.db.execute("SELECT id FROM child WHERE label='Amna'").fetchone()["id"]
     new_dob = (date.today() - timedelta(days=430)).isoformat()
     registration.edit_child(store, STAFF, "923001110001", kid, {"name": "Amna", "dob": new_dob, "mr": "MR-9"})
-    d = last(store, "child_edited")["detail"]
+    # As the Audit Log page shows it: the values are in the family's history, not the log.
+    d = next(r["detail"] for r in audit_log.rows(store, e) if r["action"] == "child_edited")
     check("a correction records the old and new date of birth", f"date of birth {dob} to {new_dob}" in d, True)
     check("and the MR added", "MR (none) to MR-9" in d, True)
     check("an unchanged name is not listed", "name " in d, False)

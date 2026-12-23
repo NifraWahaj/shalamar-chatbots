@@ -151,9 +151,16 @@ def send(store: Any, by: dict, kind: str, text: str, audience: str, family: str 
         store.add_announcement_delivery(aid, phone, channel, status)
         routes.append((phone, channel, status))
     out = _counts(routes)
+    # To one family or about one child, the label says who (a child's name, an MR number): it goes
+    # in that family's history, not the Audit Log.
+    one = (phones[0] if phones else "") if audience != "all" else ""
     store.audit(
         "announcement_sent",
-        detail=f"{KINDS.get(kind, kind) or 'Notice'} to {label}: {out['sent']} of {out['total']} sent by {by['username']}",
+        sender_id=one,
+        detail=f"{KINDS.get(kind, kind) or 'Notice'} to {{words}}: {out['sent']} of {out['total']} sent by {by['username']}"
+        if one
+        else f"{KINDS.get(kind, kind) or 'Notice'} to {label}: {out['sent']} of {out['total']} sent by {by['username']}",
+        words=label if one else "",
         actor=by["username"],
     )
     return {"ok": True, "id": aid, "audience_label": label, **out}

@@ -181,3 +181,21 @@ def test_0005_moves_the_childrens_codes_and_the_consent(check, tmp_path):
         said = db.execute("SELECT consent FROM enrolment").fetchall()
     check("back down: the codes", back, [("k1", None), ("k2", "abc")])
     check("and the consent", said, [("agreed",)])
+
+
+def test_0006_ids_only_audit_up_and_down(check, tmp_path):
+    """The family column and the family history, and back: entries before it keep their seal."""
+    from alembic import command
+
+    path = tmp_path / "at0005.db"
+    command.upgrade(migrate._config(path), "0005")
+    migrate.upgrade(path)
+    check(
+        "the family column and the history table",
+        ("family" in _cols(path, "audit"), "family_history" in _tables(path)),
+        (True, True),
+    )
+    command.downgrade(migrate._config(path), "0005")
+    check("and back", ("family" in _cols(path, "audit"), "family_history" in _tables(path)), (False, False))
+    migrate.upgrade(path)
+    check("and up again", "family_history" in _tables(path), True)
