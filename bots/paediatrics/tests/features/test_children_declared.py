@@ -35,6 +35,11 @@ def test_a_child_through_the_declaration(check, made):
     check("no household", made.conv.store.db.execute("SELECT COUNT(*) FROM household").fetchone()[0], 0)
     out = made.register_subject(PHONE, AISHA, BY, False)
     check("recorded, with no code", (set(out), out["warnings"]), ({"id", "warnings"}, []))
+    found = (made.find_subjects("isha t"), made.find_subjects("mr-61"), made.find_subjects("nobody"))
+    check("not found before the number is registered", found, ([], [], []))
+    made.conv.store.link_phone(PHONE, made.conv.store.household_for("phone", PHONE), "Mother")
+    found = (made.find_subjects("isha t"), made.find_subjects("mr-61"), made.find_subjects("nobody"))
+    check("then by part of a name or MR number", found, ([PHONE], [PHONE], []))
     check("listed", made.subjects(PHONE), [{"id": out["id"], "values": AISHA}])
     check("named", made.subject_label(out["id"]), "Aisha Testname")
 
@@ -89,7 +94,7 @@ def test_a_child_from_the_shared_registry(check, tmp_path):
     check("registered", (out.status_code, len(out.json()["code"])), (201, 6))
     check(
         "in its own list too",
-        [f["children"][0]["name"] for f in registration.families(made.conv.store)],
+        [c["name"] for c in registration.family(made.conv.store, PHONE)["children"]],
         ["Aisha Testname"],
     )
     check("the same child's code", store.code("paediatrics", made.subjects(PHONE)[0]["id"])["phone"], PHONE)

@@ -1,7 +1,7 @@
 """The platform depends on no chatbot (platform step 6g): nothing in src/shalamar imports a chatbot's
 package (bots/<programme>/src), no chatbot imports another's, and in the staff pages nothing shared
 imports a chatbot's own folder (frontend/src/bots/<programme>) but the two lists of them
-(bots/cases.ts, bots/routes.ts). The app lists its chatbots (CHATBOTS); the platform names none.
+(bots/cases.ts, bots/registry.ts). The app lists its chatbots (CHATBOTS); the platform names none.
 
     uv run pytest tests/features/test_platform_imports.py
 """
@@ -71,7 +71,7 @@ def test_the_shared_staff_pages_import_no_chatbots_folder(check):
         if path in PAGE_LISTS or (PAGES / "bots") in path.parents or "node_modules" in path.parts:
             continue
         for target in _TS_IMPORT.findall(path.read_text(encoding="utf-8")):
-            if target not in ("@/bots/cases", "@/bots/routes"):
+            if target not in ("@/bots/cases", "@/bots/registry"):
                 found.append(f"{path.relative_to(ROOT)}: {target}")
     check("only the lists of chatbots are imported", found, [])
 

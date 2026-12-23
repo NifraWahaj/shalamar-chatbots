@@ -2339,14 +2339,6 @@
             "title": "Phone",
             "type": "string"
           },
-          "programmes": {
-            "description": "The programmes this number may use.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Programmes",
-            "type": "array"
-          },
           "registered_at": {
             "anyOf": [
               {
@@ -2380,8 +2372,7 @@
           "language",
           "registered_by",
           "registered_at",
-          "children",
-          "programmes"
+          "children"
         ],
         "title": "Family",
         "type": "object"
@@ -2450,6 +2441,20 @@
           "numbers"
         ],
         "title": "FamilyRemoved",
+        "type": "object"
+      },
+      "FindIn": {
+        "additionalProperties": false,
+        "properties": {
+          "words": {
+            "default": "",
+            "description": "Part of a number, a name or an MR number.",
+            "maxLength": 100,
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "title": "FindIn",
         "type": "object"
       },
       "Finding": {
@@ -2597,6 +2602,85 @@
           "edges"
         ],
         "title": "Flowchart",
+        "type": "object"
+      },
+      "FoundNumber": {
+        "properties": {
+          "names": {
+            "description": "Its people in this staff member's chatbots.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "enum": [
+                  "off",
+                  "expired",
+                  "waiting"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What needs doing, if anything.",
+            "title": "Needs"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "registered_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered At"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "relation",
+          "registered_at",
+          "names",
+          "needs"
+        ],
+        "title": "FoundNumber",
+        "type": "object"
+      },
+      "FoundNumbers": {
+        "properties": {
+          "more": {
+            "description": "There are more than are given: search more closely.",
+            "title": "More",
+            "type": "boolean"
+          },
+          "numbers": {
+            "items": {
+              "$ref": "#/components/schemas/FoundNumber"
+            },
+            "title": "Numbers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "numbers",
+          "more"
+        ],
+        "title": "FoundNumbers",
         "type": "object"
       },
       "GuidelineHelp": {
@@ -3350,6 +3434,14 @@
       },
       "NumberProgramme": {
         "properties": {
+          "ask_first": {
+            "description": "What staff read to the family first: English, Urdu; or blank.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Ask First",
+            "type": "array"
+          },
           "consent": {
             "anyOf": [
               {
@@ -3413,6 +3505,14 @@
             "description": "More than one on a number.",
             "title": "Several",
             "type": "boolean"
+          },
+          "slip_line": {
+            "description": "The slip's line for this chatbot: English, Urdu; or blank.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Slip Line",
+            "type": "array"
           }
         },
         "required": [
@@ -3421,6 +3521,8 @@
           "one",
           "many",
           "several",
+          "ask_first",
+          "slip_line",
           "fields",
           "on",
           "consent",
@@ -3941,30 +4043,6 @@
         "title": "ProgrammeInfo",
         "type": "object"
       },
-      "ProgrammesIn": {
-        "additionalProperties": false,
-        "properties": {
-          "phone": {
-            "maxLength": 30,
-            "title": "Phone",
-            "type": "string"
-          },
-          "programmes": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 20,
-            "title": "Programmes",
-            "type": "array"
-          }
-        },
-        "required": [
-          "phone",
-          "programmes"
-        ],
-        "title": "ProgrammesIn",
-        "type": "object"
-      },
       "Reason": {
         "properties": {
           "certain": {
@@ -4132,6 +4210,14 @@
       "RegisterForm": {
         "description": "What staff fill in to register someone for a chatbot, as it declares it. No fields: one code\nfor the number.",
         "properties": {
+          "ask_first": {
+            "description": "What staff read to the family first: English, Urdu; or blank.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Ask First",
+            "type": "array"
+          },
           "fields": {
             "items": {
               "$ref": "#/components/schemas/RegisterField"
@@ -4160,6 +4246,14 @@
             "description": "More than one on a number.",
             "title": "Several",
             "type": "boolean"
+          },
+          "slip_line": {
+            "description": "The slip's line for this chatbot: English, Urdu; or blank.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Slip Line",
+            "type": "array"
           }
         },
         "required": [
@@ -4168,6 +4262,8 @@
           "one",
           "many",
           "several",
+          "ask_first",
+          "slip_line",
           "fields"
         ],
         "title": "RegisterForm",
@@ -4222,7 +4318,8 @@
         "additionalProperties": false,
         "properties": {
           "agreed": {
-            "description": "The family agreed to be registered for this chatbot.",
+            "default": false,
+            "description": "The family agreed to this chatbot; needed the first time for each.",
             "title": "Agreed",
             "type": "boolean"
           },
@@ -4251,6 +4348,12 @@
             "title": "Relation",
             "type": "string"
           },
+          "to_existing": {
+            "default": false,
+            "description": "Add to a number already registered.",
+            "title": "To Existing",
+            "type": "boolean"
+          },
           "values": {
             "additionalProperties": {
               "maxLength": 1000,
@@ -4267,8 +4370,7 @@
         "required": [
           "phone",
           "programme",
-          "values",
-          "agreed"
+          "values"
         ],
         "title": "RegisterPersonIn",
         "type": "object"
@@ -4415,6 +4517,21 @@
             "title": "Registered",
             "type": "boolean"
           },
+          "registered_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered At"
+          },
+          "registered_by": {
+            "title": "Registered By",
+            "type": "string"
+          },
           "relation": {
             "title": "Relation",
             "type": "string"
@@ -4430,6 +4547,8 @@
           "state",
           "relation",
           "language",
+          "registered_by",
+          "registered_at",
           "elsewhere",
           "programmes"
         ],
@@ -8670,6 +8789,88 @@
         ]
       }
     },
+    "/api/v2/registry/children/family": {
+      "post": {
+        "description": "The family on this number, with its children. The page has opened the number first, which the\nAudit Log records (src/shalamar/api_v2.py, open_number).",
+        "operationId": "family_api_v2_registry_children_family_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Family"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Family",
+        "tags": [
+          "registry"
+        ]
+      }
+    },
     "/api/v2/registry/children/{child_id}": {
       "patch": {
         "description": "Correct a child's name, date of birth or MR number.",
@@ -9237,69 +9438,6 @@
       }
     },
     "/api/v2/registry/families": {
-      "get": {
-        "operationId": "families_api_v2_registry_families_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/Family"
-                  },
-                  "title": "Response Families Api V2 Registry Families Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Families",
-        "tags": [
-          "registry"
-        ]
-      },
       "post": {
         "operationId": "register_api_v2_registry_families_post",
         "requestBody": {
@@ -9467,6 +9605,88 @@
           }
         },
         "summary": "Remove Family",
+        "tags": [
+          "registry"
+        ]
+      }
+    },
+    "/api/v2/registry/find": {
+      "post": {
+        "description": "The numbers matching a search, or, with none, those that need something done and today's.",
+        "operationId": "find_numbers_api_v2_registry_find_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundNumbers"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Find Numbers",
         "tags": [
           "registry"
         ]
@@ -9799,15 +10019,15 @@
         ]
       }
     },
-    "/api/v2/registry/numbers/programmes": {
+    "/api/v2/registry/numbers/stop": {
       "post": {
-        "description": "The programmes a registered number may use: what the shared menu lets it pick.",
-        "operationId": "set_number_programmes_api_v2_registry_numbers_programmes_post",
+        "description": "The number no longer uses this chatbot; its codes not yet used stop working at once.",
+        "operationId": "stop_programme_api_v2_registry_numbers_stop_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProgrammesIn"
+                "$ref": "#/components/schemas/PersonCodeIn"
               }
             }
           },
@@ -9875,7 +10095,7 @@
             "description": "Unprocessable Content"
           }
         },
-        "summary": "Set Number Programmes",
+        "summary": "Stop Programme",
         "tags": [
           "registry"
         ]

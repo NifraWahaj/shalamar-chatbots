@@ -377,6 +377,11 @@ def staff_change(staff_id: str, body: m.StaffChange, user: StaffManager, store: 
     )["staff"]
 
 
+def _of_theirs(store: PlatformStore, user: dict, phone: str) -> None:
+    if stop := registering.of_theirs(store, user, phone):
+        raise Problem(403, stop["error"])
+
+
 # ---- the patient registry -------------------------------------------------------------------
 
 
@@ -384,6 +389,12 @@ def staff_change(staff_id: str, body: m.StaffChange, user: StaffManager, store: 
 def registry_forms(user: Registrar):
     """What to fill in for each chatbot this staff member registers for (src/shalamar/registering.py)."""
     return registering.forms(user)
+
+
+@router.post("/registry/find", response_model=m.FoundNumbers, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
+def find_numbers(body: m.FindIn, user: Registrar, store: Store, calls: Calls):
+    """The numbers matching a search, or, with none, those that need something done and today's."""
+    return _done(registering.find(store, calls, user, body.words))
 
 
 @router.post(
@@ -417,6 +428,7 @@ def register_person(body: m.RegisterPersonIn, user: Registrar, store: Store, cal
             relation=body.relation,
             agreed=body.agreed,
             confirmed=body.confirm_duplicate,
+            to_existing=body.to_existing,
         )
     )
 
@@ -454,10 +466,10 @@ def new_person_code(person_id: str, body: m.PersonCodeIn, user: Registrar, store
     return _done(registering.new_code(store, calls, user, body.programme, body.phone, person_id))
 
 
-@router.post("/registry/numbers/programmes", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
-def set_number_programmes(body: m.ProgrammesIn, user: Registrar, store: Store):
-    """The programmes a registered number may use: what the shared menu lets it pick."""
-    return _done(programmes.set_programmes(store, user, body.phone, list(body.programmes)))
+@router.post("/registry/numbers/stop", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
+def stop_programme(body: m.PersonCodeIn, user: Registrar, store: Store):
+    """The number no longer uses this chatbot; its codes not yet used stop working at once."""
+    return _done(registering.stop(store, user, body.programme, body.phone))
 
 
 @router.post(
@@ -466,6 +478,7 @@ def set_number_programmes(body: m.ProgrammesIn, user: Registrar, store: Store):
 def remove_family(body: m.PhoneIn, user: FamilyRemover, store: Store, calls: Calls):
     """The family and all their records, after a backup of the database; each chatbot that keeps
     records of its own is told to remove theirs (its `forget` hook)."""
+    _of_theirs(store, user, body.phone)
 
     def forget(phones: list[str]) -> list[str]:
         left = []
@@ -482,6 +495,7 @@ def remove_family(body: m.PhoneIn, user: FamilyRemover, store: Store, calls: Cal
 
 @router.post("/registry/numbers/access", response_model=m.Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED})
 def set_access(body: m.AccessIn, user: Registrar, store: Store):
+    _of_theirs(store, user, body.phone)
     return _done(numbers.set_access(store, user, body.phone, body.on))
 
 
@@ -497,6 +511,7 @@ def change_number(body: m.NewNumberIn, user: FamilyRemover, store: Store):
     Needs the same permission as removing a family: it moves every record the number holds,
     and getting it wrong a second time hands the family's codes to another stranger.
     """
+    _of_theirs(store, user, body.phone)
     return _done(numbers.change_number(store, user, body.phone, body.new_phone))
 
 
@@ -504,6 +519,7 @@ def change_number(body: m.NewNumberIn, user: FamilyRemover, store: Store):
 def set_language(body: m.LanguageIn, user: Registrar, store: Store):
     """The language the chatbot writes to this family in. A family who cannot read the language
     they are stuck in cannot be told the words that change it, so staff have the switch too."""
+    _of_theirs(store, user, body.phone)
     return _done(numbers.set_language(store, user, body.phone, body.language))
 
 

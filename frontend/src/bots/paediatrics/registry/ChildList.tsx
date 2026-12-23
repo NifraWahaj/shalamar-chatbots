@@ -13,10 +13,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import type { NumberProgramme } from '@/features/registry/api';
+import type { IssuedCodes } from '@/features/registry/codes';
 import { day } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import {
+  childCodes,
   useAddChildMr,
   useLinkChild,
   useNewChildCode,
@@ -25,7 +28,6 @@ import {
   type Family,
   type RegisteredChild,
 } from './api';
-import type { IssuedCodes } from './CodesDialog';
 import { age } from './logic';
 
 const CODE_CLASS: Record<RegisteredChild['code_state'], string> = {
@@ -43,11 +45,13 @@ type Form = { child: string; kind: 'mr' | 'link' } | null;
  */
 export function ChildList({
   f,
+  section,
   onCodes,
   onEdit,
   editing,
 }: {
   f: Family;
+  section: NumberProgramme;
   onCodes: (codes: IssuedCodes) => void;
   onEdit: (id: string) => void;
   editing: string | null;
@@ -68,7 +72,7 @@ export function ChildList({
     if (ok)
       newCode.mutate(
         { id: c.id, family: f.phone },
-        { onSuccess: (out) => onCodes({ title: `New code for ${c.name}`, out }), onError: failed },
+        { onSuccess: (out) => onCodes(childCodes(`New code for ${c.name}`, section, out)), onError: failed },
       );
   };
 

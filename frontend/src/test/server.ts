@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node';
 
 import type { Schemas } from '@/api/client';
 
-import { adminMe, families, healthy, staffList, staffOptions } from './fixtures';
+import { adminMe, childForm, families, found, healthy, opened, staffList, staffOptions } from './fixtures';
 
 const V2 = '/api/v2';
 
@@ -14,7 +14,19 @@ export const handlers = [
   http.get(`${V2}/alerts`, () => HttpResponse.json<Schemas['AlertList']>({ unseen: 0, alerts: [] })),
   http.get(`${V2}/staff`, () => HttpResponse.json(staffList)),
   http.get(`${V2}/staff/options`, () => HttpResponse.json(staffOptions)),
-  http.get(`${V2}/registry/families`, () => HttpResponse.json(families)),
+  http.get(`${V2}/registry/programmes`, () => HttpResponse.json([childForm])),
+  http.post(`${V2}/registry/find`, () => HttpResponse.json(found)),
+  http.post(`${V2}/registry/numbers/open`, async ({ request }) => {
+    const { phone } = (await request.json()) as Schemas['PhoneIn'];
+    const here = families.some((f) => f.phone === phone);
+    return HttpResponse.json(
+      here ? opened({ phone }) : { ...opened({ phone }), registered: false, programmes: [] },
+    );
+  }),
+  http.post(`${V2}/registry/children/family`, async ({ request }) => {
+    const { phone } = (await request.json()) as Schemas['PhoneIn'];
+    return HttpResponse.json(families.find((f) => f.phone === phone));
+  }),
   http.get(`${V2}/programmes`, () =>
     HttpResponse.json<Schemas['ProgrammeInfo'][]>([
       { id: 'paediatrics', name: "Child's illness", case_prefix: 'P' },

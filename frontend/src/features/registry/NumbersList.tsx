@@ -1,23 +1,22 @@
 import { cn } from '@/lib/utils';
 
-import type { Family } from './api';
-import { fmtPhone, needsAction, registeredOn } from './logic';
+import type { FoundNumber } from './api';
+import { fmtPhone, NEEDS, registeredOn } from './logic';
 
 /** The slim list: one line per family. Choosing one shows it in the panel beside the list. */
-export function FamiliesList({
-  families,
+export function NumbersList({
+  numbers,
   selected,
   onSelect,
 }: {
-  families: Family[];
+  numbers: FoundNumber[];
   selected: string | null;
   onSelect: (phone: string) => void;
 }) {
-  if (!families.length) return <p className="text-muted-foreground py-3 text-xs">No families match.</p>;
   return (
     <ul aria-label="Registered families" className="divide-y">
-      {families.map((f) => {
-        const flag = needsAction(f);
+      {numbers.map((f) => {
+        const flag = f.needs && NEEDS[f.needs];
         const on = selected === f.phone;
         return (
           <li key={f.phone}>
@@ -32,14 +31,12 @@ export function FamiliesList({
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <b className="whitespace-nowrap">{fmtPhone(f.phone)}</b>
-                {f.numbers[0]?.relation && (
-                  <span className="text-muted-foreground text-xs">{f.numbers[0].relation}</span>
-                )}
+                {f.relation && <span className="text-muted-foreground text-xs">{f.relation}</span>}
               </span>
-              <span className="text-muted-foreground text-xs whitespace-nowrap">{registeredOn(f)}</span>
-              <span className="text-muted-foreground min-w-0 truncate text-[13px]">
-                {f.children.map((c) => c.name).join(', ')}
+              <span className="text-muted-foreground text-xs whitespace-nowrap">
+                {registeredOn(f.registered_at)}
               </span>
+              <span className="text-muted-foreground min-w-0 truncate text-[13px]">{f.names.join(', ')}</span>
               <span>
                 {flag && (
                   <span

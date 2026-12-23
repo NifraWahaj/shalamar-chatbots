@@ -40,6 +40,16 @@ class Codes(Connection):
             )
         ]
 
+    def unused_codes(self, programmes: set[str]) -> set[tuple[str, str]]:
+        """Each number with a code of one of these programmes given and not used, in time still or
+        not: (the number, the programme)."""
+        marks = ",".join("?" * len(programmes))
+        rows = self.db.execute(
+            f"SELECT DISTINCT phone, programme FROM access_code WHERE verified_at IS NULL AND phone!='' AND programme IN ({marks})",
+            sorted(programmes),
+        )
+        return {(r[0], r[1]) for r in rows}
+
     def accept_code(self, programme: str, subject: str) -> None:
         """The code was right: the subject can be used for the whole pilot."""
         at = _now()

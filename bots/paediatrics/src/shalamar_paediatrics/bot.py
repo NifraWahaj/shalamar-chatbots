@@ -188,6 +188,9 @@ class PaediatricBot:
     def subjects(self, phone: str) -> list[dict]:
         return registration.subjects(self.conv.store, phone)
 
+    def find_subjects(self, words: str) -> list[str]:
+        return registration.find_subjects(self.conv.store, words)
+
     def register_subject(self, phone: str, values: dict, by: dict, confirmed: bool) -> dict:
         return registration.register_subject(self.conv.store, by, phone, values, confirmed)
 

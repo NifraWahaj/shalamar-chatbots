@@ -95,4 +95,4 @@ def test_staff_can_change_a_family_s_language(check, tmp_path):
     check("set", numbers.set_language(store, STAFF, WRONG, "en").get("ok"), True)
     check("changed", store.family_language(WRONG), "en")
     check("only the two we have", "English or Urdu" in numbers.set_language(store, STAFF, WRONG, "fr")["error"], True)
-    check("it shows on the family's row", [f["language"] for f in registration.families(store)], ["en"])
+    check("it shows on the family's row", registration.family(store, WRONG)["language"], "en")

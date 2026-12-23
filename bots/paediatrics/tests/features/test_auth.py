@@ -124,7 +124,7 @@ def test_auth(check, staff_conv, live_server):
     )
     check("a viewer can read conversations", vic.call("GET", V2 + "/cases")[0], 200)
     check("a viewer cannot stop the assistant", vic.call("POST", V2 + "/cases/x/stop", {})[0], 403)
-    check("a viewer cannot register families", vic.call("GET", V2 + "/registry/families")[0], 403)
+    check("a viewer cannot register families", vic.call("POST", V2 + "/registry/find", {})[0], 403)
     check("a viewer cannot open the Families page", vic.call("GET", "/families")[0], 403)
 
     sam = Client(base)
@@ -141,10 +141,10 @@ def test_auth(check, staff_conv, live_server):
     check("staff can register a family", st, 201)
     check("and get a six-digit code once", len(out.get("code", "")), 6)
 
-    def families(c):
-        return c.call("GET", V2 + "/registry/families")[1]
+    def family(c):
+        return c.call("POST", V2 + "/registry/children/family", {"phone": "923001112223"})[1]
 
-    fam = next(f for f in families(sam) if f["phone"] == "923001112223")
+    fam = family(sam)
     check("the family is listed, waiting for its code", fam["state"], "awaiting_otp")
     check("with the child on record", [c["name"] for c in fam["children"]], ["Hina"])
     check("the code is not stored as itself", out["code"] in json.dumps(store.enrolment("923001112223")), False)
@@ -180,7 +180,7 @@ def test_auth(check, staff_conv, live_server):
         sam.call("POST", V2 + "/registry/numbers/access", {"phone": "923001112223", "on": False})[0],
         200,
     )
-    hina = next(f for f in sam.call("GET", V2 + "/registry/families")[1] if f["phone"] == "923001112223")
+    hina = family(sam)
     check(
         "staff can issue a child a new code",
         len(
@@ -193,7 +193,7 @@ def test_auth(check, staff_conv, live_server):
     check("staff cannot manage staff", sam.call("GET", V2 + "/staff")[0], 403)
     check("staff cannot open the Staff page", sam.call("GET", "/staff")[0], 403)
     check("staff cannot open the Audit Log", sam.call("GET", "/audit")[0], 403)
-    kid = next(f for f in families(sam) if f["phone"] == "923001112223")["children"][0]
+    kid = family(sam)["children"][0]
     check(
         "staff can correct a child's name",
         sam.call(
@@ -203,7 +203,7 @@ def test_auth(check, staff_conv, live_server):
         )[0],
         200,
     )
-    fam = next(f for f in families(sam) if f["phone"] == "923001112223")
+    fam = family(sam)
     check("the corrected name is kept", fam["children"][0]["name"], "Aliya")
     check(
         "a child from another family cannot be edited",
@@ -236,7 +236,7 @@ def test_auth(check, staff_conv, live_server):
         ada.call("POST", V2 + "/registry/families/remove", {"phone": "923001112223"})[0],
         200,
     )
-    check("the removed family is gone", any(f["phone"] == "923001112223" for f in families(ada)), False)
+    check("the removed family is gone", family(ada), {"error": "This number is not registered."})
     check("a backup was taken first", any((Path(store.path).parent / "backups").glob("before-remove-2223-*.db")), True)
     trail = ada.call("GET", V2 + "/audit?tab=staff")[1]["entries"]
     check("the audit trail lists sign-ins", any(x["action"] == "login" for x in trail), True)
@@ -251,7 +251,7 @@ def test_auth(check, staff_conv, live_server):
     )
 
     sam.call("POST", V2 + "/auth/logout", {})
-    check("signing out ends the session", sam.call("GET", V2 + "/registry/families")[0], 401)
+    check("signing out ends the session", sam.call("POST", V2 + "/registry/find", {})[0], 401)
 
     # ---- lockout ----------------------------------------------------------
     for _ in range(auth.MAX_FAILURES):

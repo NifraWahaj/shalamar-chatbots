@@ -299,11 +299,6 @@ class ProgrammeInfo(Model):
 # ---- the patient registry -------------------------------------------------------------------
 
 
-class ProgrammesIn(Input):
-    phone: str = Field(max_length=30)
-    programmes: list[Programme] = Field(max_length=20)
-
-
 class RegisterField(Model):
     id: str
     label: str
@@ -321,6 +316,8 @@ class RegisterForm(Model):
     one: str = Field(description="What staff call a person registered for it.")
     many: str
     several: bool = Field(description="More than one on a number.")
+    ask_first: list[str] = Field(description="What staff read to the family first: English, Urdu; or blank.")
+    slip_line: list[str] = Field(description="The slip's line for this chatbot: English, Urdu; or blank.")
     fields: list[RegisterField]
 
 
@@ -352,8 +349,27 @@ class RegisteredNumber(Model):
     state: str
     relation: str
     language: str | None
+    registered_by: str
+    registered_at: str | None
     elsewhere: bool = Field(description="It also uses a chatbot this staff member does not work in.")
     programmes: list[NumberProgramme]
+
+
+class FindIn(Input):
+    words: str = Field(default="", max_length=100, description="Part of a number, a name or an MR number.")
+
+
+class FoundNumber(Model):
+    phone: str
+    relation: str
+    registered_at: str | None
+    names: list[str] = Field(description="Its people in this staff member's chatbots.")
+    needs: Literal["off", "expired", "waiting"] | None = Field(description="What needs doing, if anything.")
+
+
+class FoundNumbers(Model):
+    numbers: list[FoundNumber]
+    more: bool = Field(description="There are more than are given: search more closely.")
 
 
 class PersonIn(Input):
@@ -365,7 +381,10 @@ class PersonIn(Input):
 
 class RegisterPersonIn(PersonIn):
     relation: Literal["", "Mother", "Father", "Guardian"] = ""
-    agreed: bool = Field(description="The family agreed to be registered for this chatbot.")
+    agreed: bool = Field(
+        default=False, description="The family agreed to this chatbot; needed the first time for each."
+    )
+    to_existing: bool = Field(default=False, description="Add to a number already registered.")
 
 
 class PersonCodeIn(Input):

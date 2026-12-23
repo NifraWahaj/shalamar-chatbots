@@ -95,9 +95,5 @@ def test_the_staff_api(check, client, staff_conv):
     check("nobody changes their own", res.status_code in (400, 403), True)
     res = ada.patch(f"{V2}/staff/{me['id']}", json={"programmes": ["paediatrics"]})
     check("an administrator can", (res.status_code, res.json()["programmes"]), (200, ["paediatrics"]))
-    res = pam.post(V2 + "/registry/numbers/programmes", json={"phone": FAMILY, "programmes": []})
-    check("a number keeps at least one programme", res.status_code, 400)
-    res = pam.post(V2 + "/registry/numbers/programmes", json={"phone": FAMILY, "programmes": ["paediatrics"]})
-    check("and can be given its programmes", res.status_code, 200)
-    families = {f["phone"]: f for f in registration.families(store)}
-    check("the registry shows a number's programmes", families[FAMILY]["programmes"], ["paediatrics"])
+    only = {"phone": FAMILY, "programme": "paediatrics"}
+    check("a number keeps at least one programme", pam.post(V2 + "/registry/numbers/stop", json=only).status_code, 400)

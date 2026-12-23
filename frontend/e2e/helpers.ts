@@ -17,8 +17,8 @@ export function uniquePhone(): string {
   return `0345 ${n}`;
 }
 
-/** The Register a family popup, with the parent's agreement ticked (read out to them first). */
+/** The Register a family popup, with the family's agreement ticked (read out to them first). */
 export async function openRegister(page: Page, agreed = true) {
   await page.getByRole('button', { name: 'Register a family' }).click();
-  if (agreed) await page.getByLabel('The parent agreed').check();
+  if (agreed) await page.getByRole('checkbox', { name: /^The family agreed/ }).check();
 }

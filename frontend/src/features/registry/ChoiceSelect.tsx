@@ -1,21 +1,23 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
-export function RelationSelect({
+export function ChoiceSelect({
   value,
   options,
   onChange,
   label,
   className,
+  disabled,
 }: {
   value: string;
   options: readonly string[];
   onChange: (relation: string) => void;
   label: string;
   className?: string;
+  disabled?: boolean;
 }) {
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Select value={value} onValueChange={onChange} disabled={disabled}>
       <SelectTrigger className={cn('w-full', className)} aria-label={label}>
         <SelectValue />
       </SelectTrigger>

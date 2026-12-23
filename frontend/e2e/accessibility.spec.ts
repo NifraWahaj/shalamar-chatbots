@@ -100,7 +100,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await openRegister(page, false);
       await expect(page.getByRole('button', { name: 'Register and issue code' })).toBeDisabled();
       await expectAccessible(page, 'Register a family, before the parent agrees');
-      await page.getByLabel('The parent agreed').check();
+      await page.getByRole('checkbox', { name: /^The family agreed/ }).check();
       await page.getByRole('button', { name: 'Register and issue code' }).click();
       await expectAccessible(page, 'Register a family, nothing filled in');
       const phone = uniquePhone();

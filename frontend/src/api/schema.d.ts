@@ -717,6 +717,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/registry/children/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Family
+         * @description The family on this number, with its children. The page has opened the number first, which the
+         *     Audit Log records (src/shalamar/api_v2.py, open_number).
+         */
+        post: operations["family_api_v2_registry_children_family_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/registry/children/{child_id}": {
         parameters: {
             query?: never;
@@ -838,8 +859,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Families */
-        get: operations["families_api_v2_registry_families_get"];
+        get?: never;
         put?: never;
         /** Register */
         post: operations["register_api_v2_registry_families_post"];
@@ -864,6 +884,26 @@ export interface paths {
          *     records of its own is told to remove theirs (its `forget` hook).
          */
         post: operations["remove_family_api_v2_registry_families_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/registry/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Numbers
+         * @description The numbers matching a search, or, with none, those that need something done and today's.
+         */
+        post: operations["find_numbers_api_v2_registry_find_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -951,7 +991,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/registry/numbers/programmes": {
+    "/api/v2/registry/numbers/stop": {
         parameters: {
             query?: never;
             header?: never;
@@ -961,10 +1001,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Set Number Programmes
-         * @description The programmes a registered number may use: what the shared menu lets it pick.
+         * Stop Programme
+         * @description The number no longer uses this chatbot; its codes not yet used stop working at once.
          */
-        post: operations["set_number_programmes_api_v2_registry_numbers_programmes_post"];
+        post: operations["stop_programme_api_v2_registry_numbers_stop_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2226,11 +2266,6 @@ export interface components {
             numbers: components["schemas"]["FamilyNumber"][];
             /** Phone */
             phone: string;
-            /**
-             * Programmes
-             * @description The programmes this number may use.
-             */
-            programmes: string[];
             /** Registered At */
             registered_at: string | null;
             /** Registered By */
@@ -2269,6 +2304,15 @@ export interface components {
              * @constant
              */
             ok: true;
+        };
+        /** FindIn */
+        FindIn: {
+            /**
+             * Words
+             * @description Part of a number, a name or an MR number.
+             * @default
+             */
+            words?: string;
         };
         /** Finding */
         Finding: {
@@ -2348,6 +2392,35 @@ export interface components {
             edges: components["schemas"]["FlowEdge"][];
             /** Nodes */
             nodes: components["schemas"]["FlowNode"][];
+        };
+        /** FoundNumber */
+        FoundNumber: {
+            /**
+             * Names
+             * @description Its people in this staff member's chatbots.
+             */
+            names: string[];
+            /**
+             * Needs
+             * @description What needs doing, if anything.
+             */
+            needs: ("off" | "expired" | "waiting") | null;
+            /** Phone */
+            phone: string;
+            /** Registered At */
+            registered_at: string | null;
+            /** Relation */
+            relation: string;
+        };
+        /** FoundNumbers */
+        FoundNumbers: {
+            /**
+             * More
+             * @description There are more than are given: search more closely.
+             */
+            more: boolean;
+            /** Numbers */
+            numbers: components["schemas"]["FoundNumber"][];
         };
         /**
          * GuidelineHelp
@@ -2666,6 +2739,11 @@ export interface components {
         };
         /** NumberProgramme */
         NumberProgramme: {
+            /**
+             * Ask First
+             * @description What staff read to the family first: English, Urdu; or blank.
+             */
+            ask_first: string[];
             /** Consent */
             consent: string | null;
             /**
@@ -2700,6 +2778,11 @@ export interface components {
              * @description More than one on a number.
              */
             several: boolean;
+            /**
+             * Slip Line
+             * @description The slip's line for this chatbot: English, Urdu; or blank.
+             */
+            slip_line: string[];
         };
         /** Ok */
         Ok: {
@@ -2904,13 +2987,6 @@ export interface components {
              */
             name: string;
         };
-        /** ProgrammesIn */
-        ProgrammesIn: {
-            /** Phone */
-            phone: string;
-            /** Programmes */
-            programmes: string[];
-        };
         /** Reason */
         Reason: {
             /** Certain */
@@ -2973,6 +3049,11 @@ export interface components {
          *     for the number.
          */
         RegisterForm: {
+            /**
+             * Ask First
+             * @description What staff read to the family first: English, Urdu; or blank.
+             */
+            ask_first: string[];
             /** Fields */
             fields: components["schemas"]["RegisterField"][];
             /** Many */
@@ -2991,6 +3072,11 @@ export interface components {
              * @description More than one on a number.
              */
             several: boolean;
+            /**
+             * Slip Line
+             * @description The slip's line for this chatbot: English, Urdu; or blank.
+             */
+            slip_line: string[];
         };
         /** RegisterIn */
         RegisterIn: {
@@ -3019,9 +3105,10 @@ export interface components {
         RegisterPersonIn: {
             /**
              * Agreed
-             * @description The family agreed to be registered for this chatbot.
+             * @description The family agreed to this chatbot; needed the first time for each.
+             * @default false
              */
-            agreed: boolean;
+            agreed?: boolean;
             /**
              * Confirm Duplicate
              * @default false
@@ -3037,6 +3124,12 @@ export interface components {
              * @enum {string}
              */
             relation?: "" | "Mother" | "Father" | "Guardian";
+            /**
+             * To Existing
+             * @description Add to a number already registered.
+             * @default false
+             */
+            to_existing?: boolean;
             /** Values */
             values: {
                 [key: string]: string;
@@ -3092,6 +3185,10 @@ export interface components {
             programmes: components["schemas"]["NumberProgramme"][];
             /** Registered */
             registered: boolean;
+            /** Registered At */
+            registered_at: string | null;
+            /** Registered By */
+            registered_by: string;
             /** Relation */
             relation: string;
             /** State */
@@ -6130,6 +6227,75 @@ export interface operations {
             };
         };
     };
+    family_api_v2_registry_children_family_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Family"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     edit_child_api_v2_registry_children__child_id__patch: {
         parameters: {
             query?: never;
@@ -6565,62 +6731,6 @@ export interface operations {
             };
         };
     };
-    families_api_v2_registry_families_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Family"][];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
     register_api_v2_registry_families_post: {
         parameters: {
             query?: never;
@@ -6719,6 +6829,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyRemoved"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    find_numbers_api_v2_registry_find_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundNumbers"];
                 };
             };
             /** @description Bad Request */
@@ -7044,7 +7223,7 @@ export interface operations {
             };
         };
     };
-    set_number_programmes_api_v2_registry_numbers_programmes_post: {
+    stop_programme_api_v2_registry_numbers_stop_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -7053,7 +7232,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProgrammesIn"];
+                "application/json": components["schemas"]["PersonCodeIn"];
             };
         };
         responses: {

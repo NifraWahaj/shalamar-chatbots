@@ -53,6 +53,13 @@ DESCRIPTION = Description(
             Field("dob", "Date of birth", "date"),
             Field("mr", "MR number", "mr", required=False),
         ),
+        ask_first=(
+            "Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your "
+            "child's name, date of birth and your phone number so the chatbot can be used. Do you agree?",
+            "شالامار بچوں کے لیے ایک واٹس ایپ چیٹ بوٹ جانچ رہا ہے۔ آپ کی اجازت سے ہم آپ کے بچے کا نام، تاریخِ "
+            "پیدائش اور آپ کا فون نمبر محفوظ کریں گے تاکہ چیٹ بوٹ استعمال ہو سکے۔ کیا آپ متفق ہیں؟",
+        ),
+        slip_line=("Children's chatbot on WhatsApp", "بچوں کا واٹس ایپ چیٹ بوٹ"),
     ),
     # Its own agreed Urdu, and its pictures, clips and voice notes.
     urdu=KNOWLEDGE / "urdu.yaml",

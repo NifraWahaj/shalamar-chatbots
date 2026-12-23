@@ -121,6 +121,17 @@ class Audit(Connection):
         )
         return {r[0]: r[1] for r in rows}
 
+    def audit_family_opened(self, actor: str, phone: str, minutes: int = 30) -> None:
+        """A staff member opened a family in the Patient Registry. Recorded once per person per
+        family every half hour, as opening a case is: the page refreshes itself."""
+        since = (datetime.now(UTC) - timedelta(minutes=minutes)).isoformat(timespec="seconds")
+        seen = self.db.execute(
+            "SELECT 1 FROM audit WHERE action='family_opened' AND actor=? AND family=? AND at>=? LIMIT 1",
+            (actor, self.family_of("phone", phone), since),
+        ).fetchone()
+        if seen is None:
+            self.audit("family_opened", sender_id=phone, actor=actor)
+
     def family_of(self, channel: str, sender_id: str) -> str:
         """The family (household id) a number or web sender belongs to, or "" (none, never made
         here: an unregistered number is not given one)."""

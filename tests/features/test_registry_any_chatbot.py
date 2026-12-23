@@ -53,6 +53,7 @@ def desk(tmp_path, monkeypatch):
         return {"ok": True}
 
     own.register_subject, own.subjects, own.edit_subject = register_subject, subjects, edit_subject
+    own.find_subjects = lambda words: [n for n, v in kept.values() if words.lower() in v["name"].lower()]
     dist = tmp_path / "dist"
     (dist / "assets").mkdir(parents=True)
     (dist / "index.html").write_text("<!doctype html>")
@@ -71,6 +72,15 @@ def desk(tmp_path, monkeypatch):
 def _add(c, programme: str, values: dict, phone: str = PHONE, **more):
     body = {"phone": phone, "programme": programme, "values": values, "agreed": True, **more}
     return c.post(V2 + "/people", json=body)
+
+
+def _more(c, programme: str, values: dict, phone: str = PHONE, **more):
+    """Someone more, on a number staff have opened."""
+    return _add(c, programme, values, phone, to_existing=True, **more)
+
+
+def _find(c, words: str = "") -> list[str]:
+    return [n["phone"] for n in c.post(V2 + "/find", json={"words": words}).json()["numbers"]]
 
 
 def _open(c, phone: str = PHONE) -> dict:
@@ -126,10 +136,10 @@ def test_one_person_or_several_and_an_mr_number_once(check, desk):
     _phone, _app, signed_in = desk
     c = signed_in("desk", ["sample", "other"])
     _add(c, "sample", ZARA)
-    check("one on a number", "already has a patient" in _add(c, "sample", {"name": "B"}).json()["error"], True)
+    check("one on a number", "already has a patient" in _more(c, "sample", {"name": "B"}).json()["error"], True)
     taken = _add(c, "sample", {"name": "B", "mr": "mr-1"}, "923000007902")
     check("an MR number once", "already registered" in taken.json()["error"], True)
-    check("several", [_add(c, "other", {"name": n, "hn": n}).status_code for n in "ab"], [201, 201])
+    check("several", [_more(c, "other", {"name": n, "hn": n}).status_code for n in "ab"], [201, 201])
     check("both listed", len(_on(_open(c), "other")["people"]), 2)
 
 
@@ -143,7 +153,10 @@ def test_a_second_chatbot_never_closes_the_first(check, desk):
     check("told only that there is another", (page["elsewhere"], [p["programme"] for p in page["programmes"]]),
           (True, ["other"]))  # fmt: skip
     check("not which", "Sample" in str(page) or "sample" in str(page), False)
-    out = _add(c, "other", {"name": "Zara", "hn": "5"})
+    refused = _add(c, "other", {"name": "Zara", "hn": "5"})
+    check("not until staff say it is the right number", refused.json()["error"],
+          "This number already uses another Shalamar chatbot.")  # fmt: skip
+    out = _more(c, "other", {"name": "Zara", "hn": "5"})
     check("added", (out.status_code, out.json()["warnings"]), (201, ["kept by desk"]))
     check("the first still answers", phone.say("hello"), before)
 
@@ -201,7 +214,7 @@ def test_a_chatbot_that_fails_stops_no_other(check, desk):
     phone.bots["other"].crash = True
     page = _open(c)
     check("its section says so", (_on(page, "other")["failed"], _on(page, "sample")["failed"]), (True, False))
-    check("the other saves", _add(c, "sample", ZARA).status_code, 201)
+    check("the other saves", _more(c, "sample", ZARA).status_code, 201)
 
 
 def test_nothing_to_fill_in_is_one_code_for_the_number(check, desk):
@@ -209,7 +222,7 @@ def test_nothing_to_fill_in_is_one_code_for_the_number(check, desk):
     c = signed_in("desk", ["bare"])
     check("no fields", c.get(V2 + "/programmes").json()[0]["fields"], [])
     out = _add(c, "bare", {}).json()
-    check("one only", _add(c, "bare", {}).status_code, 400)
+    check("one only", _more(c, "bare", {}).status_code, 400)
     phone.store.set_family_language(PHONE, "en")
     phone.say(out["code"])
     check("its code works", phone.store.programme_unlocked(PHONE, "bare"), True)
@@ -226,7 +239,10 @@ def test_the_audit_log_keeps_ids_and_shows_names(check, desk):
     check("registered, by name and who did it",
           (rows["person_registered"]["child"], rows["person_registered"]["who"], rows["person_registered"]["detail"]),
           ("Zara Testname", "desk", "Sample, agreed at registration"))  # fmt: skip
-    check("looking is recorded", "family_opened" in rows, True)
+    check("looking is recorded, with who looked", rows["family_opened"]["who"], "desk")
+    _open(c)
+    looks = [r for r in audit_log.rows(phone.store, app.state.calls) if r["action"] == "family_opened"]
+    check("once in half an hour: the page refreshes itself", len(looks), 1)
 
 
 def test_who_may(check, desk):
@@ -241,3 +257,78 @@ def test_a_chatbot_keeps_its_own_people_wholly_or_not(check, desk):
     check("whole", plug.bot_problem(bot), None)
     del bot.edit_subject
     check("part", "edit_subject" in (plug.bot_problem(bot) or ""), True)
+
+
+def test_a_number_typed_wrong_joins_no_one_elses_family(check, desk):
+    _phone, _app, signed_in = desk
+    c = signed_in("desk", ["other"])
+    _add(c, "other", {"name": "Zara", "hn": "5"})
+    out = _add(c, "other", {"name": "Someone", "hn": "6"})
+    check("refused, and said why", (out.status_code, "already registered" in out.json()["error"]), (400, True))
+    check("agreed once for each chatbot", _more(c, "other", {"name": "B", "hn": "7"}, agreed=False).status_code, 201)
+
+
+def test_searching_shows_only_what_was_asked_for(check, desk):
+    _phone, _app, signed_in = desk
+    c = signed_in("desk", ["sample", "other"])
+    second, third = "923000007902", "923000007903"
+    _add(c, "sample", ZARA)
+    _add(c, "other", {"name": "Bilal Testname", "hn": "5"}, second)
+    _add(c, "sample", {"name": "زارا"}, third)
+    check("by name, in either's records", (_find(c, "zara"), _find(c, "bilal")), ([PHONE], [second]))
+    check("in Urdu", _find(c, "زارا"), [third])
+    check("by MR number", _find(c, "mr-1"), [PHONE])
+    check("by the number, as staff write it", (_find(c, "0300 0007902"), _find(c, "7903")), ([second], [third]))
+    check("not by a date of birth", _find(c, "1980-02"), [])
+    check("nothing like it", _find(c, "nobody"), [])
+    for words in ("7", "za", "%", "___"):
+        got = c.post(V2 + "/find", json={"words": words})
+        check(f"never everyone: {words}", got.json().get("numbers", []), [])
+
+
+def test_the_opening_list_is_what_needs_doing(check, desk):
+    phone, _app, signed_in = desk
+    c = signed_in("desk", ["sample"])
+    code = _add(c, "sample", ZARA).json()["code"]
+    phone.store.db.execute("UPDATE enrolment SET created_at='2026-01-05T08:00:00+00:00'")
+    phone.store.db.commit()
+    rows = c.post(V2 + "/find", json={}).json()["numbers"]
+    check("a code waiting", [(r["names"], r["needs"]) for r in rows], [(["Zara Testname"], "waiting")])
+    phone.store.set_family_language(PHONE, "en")
+    phone.say(code)
+    check("used, and not registered today: off the list", _find(c), [])
+    check("still found", _find(c, "zara"), [PHONE])
+
+
+def test_the_search_keeps_the_chatbots_apart(check, desk):
+    _phone, _app, signed_in = desk
+    _add(signed_in("desk", ["sample"]), "sample", ZARA)
+    c = signed_in("elsewhere", ["other"])
+    check("not by name, number or in the opening list", (_find(c, "zara"), _find(c, "7901"), _find(c)), ([], [], []))
+    n = {"phone": PHONE}
+    check("nor switched off by them", c.post(V2 + "/numbers/access", json={**n, "on": False}).status_code, 403)
+    check("nor its language changed", c.post(V2 + "/numbers/language", json={**n, "language": "ur"}).status_code, 403)
+
+
+def test_stopping_one_chatbot_and_turning_it_on_again(check, desk):
+    phone, _app, signed_in = desk
+    c = signed_in("desk", ["sample", "other"])
+    one = _add(c, "sample", ZARA).json()
+    body = {"phone": PHONE, "programme": "sample"}
+    check("not the only one", c.post(V2 + "/numbers/stop", json=body).status_code, 400)
+    _more(c, "other", {"name": "Zara", "hn": "5"})
+    check("stopped", c.post(V2 + "/numbers/stop", json=body).status_code, 200)
+    phone.store.set_family_language(PHONE, "en")
+    phone.say(one["code"])
+    check("its unused code no longer works", phone.store.programme_unlocked(PHONE, "sample"), False)
+    section = _on(_open(c), "sample")
+    phone.store.db.execute("UPDATE enrolment SET created_at='2026-01-05T08:00:00+00:00'")
+    phone.store.db.execute("UPDATE access_code SET verified_at='2026-01-05T08:00:00+00:00' WHERE programme='other'")
+    phone.store.db.commit()
+    check("nor is it something to do", _find(c), [])
+    check("its person is kept", (section["on"], len(section["people"])), (False, 1))
+    again = c.post(f"{V2}/people/{one['id']}/code", json=body).json()["code"]
+    check("on again with a new code", _on(_open(c), "sample")["on"], True)
+    phone.say(again)
+    check("which works", phone.store.programme_unlocked(PHONE, "sample"), True)
+    check("and the other was never touched", phone.store.programmes(PHONE), {"sample", "other"})

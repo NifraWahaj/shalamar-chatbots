@@ -83,15 +83,3 @@ def add_programmes(store: Any, phone: str, chosen: set[str], by: str = "") -> No
         store.enrol(phone, "", "", acc.otp_expiry(), by=by, programmes=chosen)
     else:
         store.set_programmes(phone, store.programmes(phone) | chosen)
-
-
-def set_programmes(store: Any, by: dict, phone: str, chosen: list[str]) -> dict:
-    """The programmes a registered number may use (the Patient Registry)."""
-    want = set(parse(",".join(chosen)))
-    if not store.enrolment(phone):
-        return {"error": "This number is not registered."}
-    if not want:
-        return {"error": "Choose at least one programme."}
-    store.set_programmes(phone, want)
-    store.audit("programmes_changed", sender_id=phone, detail=f"{', '.join(sorted(want))} by {by['username']}")
-    return {"ok": True}

@@ -17,7 +17,6 @@ from shalamar import access as acc
 from shalamar import codes, plug, programmes
 from shalamar.plug import Field, Registers
 
-BY = {"username": "desk", "name": "Desk"}
 NAME = Field("name", "Name")
 
 
@@ -95,7 +94,7 @@ def test_taking_a_programme_away_stops_its_unused_codes_at_once(check, phone):
     store = phone.store
     spare = codes.issue(store, "other", "s-spare", PHONE, by="Desk")
     kept = codes.issue(store, "sample", "s-more", PHONE, by="Desk")
-    programmes.set_programmes(store, BY, PHONE, ["sample"])
+    store.set_programmes(PHONE, {"sample"})
     check("its unused code no longer works", codes.matching(store, PHONE, spare), [])
     check("and shows as expired", codes.state(store, "other", "s-spare"), codes.EXPIRED)
     check("nor is it remembered as once open", store.code_once_accepted(PHONE, "other"), False)

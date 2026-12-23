@@ -40,7 +40,7 @@ _PREFIX = re.compile(r"^[A-Z]{1,3}$")
 
 
 # The hooks of a chatbot that keeps the people registered for it itself (src/shalamar/registering.py).
-PEOPLE_HOOKS = ("register_subject", "subjects", "edit_subject")
+PEOPLE_HOOKS = ("register_subject", "subjects", "edit_subject", "find_subjects")
 FIELD_KINDS = ("text", "date", "mr", "choice")
 
 
@@ -65,6 +65,11 @@ class Registers:
     many: str = "patients"
     several: bool = False  # more than one on a number
     fields: tuple[Field, ...] = (Field("name", "Name"),)
+    # What staff read to the family before ticking that they agree, and the line under the hospital's
+    # name on the slip they are given with the code: in English and, agreed, in Urdu. None: the tick
+    # alone, and the chatbot's name.
+    ask_first: tuple[str, str] = ("", "")
+    slip_line: tuple[str, str] = ("", "")
 
 
 @dataclass(frozen=True)
@@ -226,6 +231,8 @@ def registers_problem(r: Registers | None) -> str | None:
         return "registers: one and many, each 1 to 20 letters"
     if r.several and not r.fields:
         return "registers: several on a number needs fields to tell them apart"
+    if any(len(w) > 600 for w in r.ask_first) or any(len(w) > 60 for w in r.slip_line):
+        return "registers: ask_first is at most 600 characters, slip_line 60"
     ids = [f.id for f in r.fields]
     if len(set(ids)) < len(ids):
         return "registers: a field is there twice"

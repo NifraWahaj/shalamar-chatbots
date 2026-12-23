@@ -1,6 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router';
 
-import { chatbotRoutes } from '@/bots/routes';
 import { FullPageMessage } from '@/components/FullPageMessage';
 import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -29,7 +28,7 @@ export const routes: RouteObject[] = [
       { path: '/availability', lazy: () => import('@/features/availability/route') },
       { path: '/staff', lazy: () => import('@/features/staff/route') },
       { path: '/access', lazy: () => import('@/features/access/route') },
-      ...chatbotRoutes,
+      { path: '/families', lazy: () => import('@/features/registry/route') },
       { path: '/announcements', lazy: () => import('@/features/announcements/route') },
       { path: '/help', lazy: () => import('@/features/help/route') },
       { path: '/training', element: <Navigate to="/help" replace /> },

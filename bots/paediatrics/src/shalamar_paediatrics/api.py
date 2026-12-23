@@ -13,8 +13,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, status
 from fastapi.responses import Response as RawResponse
 
-from shalamar import accounts, auth
-from shalamar.api_models import Ok
+from shalamar import accounts, auth, programmes, registering
+from shalamar.api_models import Ok, PhoneIn
 from shalamar.api_v2 import (
     COOKIE,
     DUPLICATE,
@@ -70,9 +70,23 @@ PaediatricCase = Annotated[str, Depends(_paediatric)]
 # ---- its children in the patient registry -------------------------------------------------------
 
 
-@router.get("/registry/families", response_model=list[pm.Family], tags=["registry"], responses=SIGNED_IN)
-def families(user: Registrar, store: Store):
-    return registration.families(store)
+def _childrens(user: Registrar) -> dict:
+    """Staff who use the registry and work in this programme: another's never sees its children."""
+    if PROGRAMME not in programmes.of_staff(user):
+        raise Problem(403, registering.NOT_YOURS["error"])
+    return user
+
+
+ChildRegistrar = Annotated[dict, Depends(_childrens)]
+
+
+@router.post(
+    "/registry/children/family", response_model=pm.Family, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
+)
+def family(body: PhoneIn, user: ChildRegistrar, store: Store):
+    """The family on this number, with its children. The page has opened the number first, which the
+    Audit Log records (src/shalamar/api_v2.py, open_number)."""
+    return _done(registration.family(store, body.phone))
 
 
 @router.post(
@@ -82,7 +96,7 @@ def families(user: Registrar, store: Store):
     tags=["registry"],
     responses={**SIGNED_IN, **REFUSED, **DUPLICATE},
 )
-def register(body: pm.RegisterIn, user: Registrar, store: Store):
+def register(body: pm.RegisterIn, user: ChildRegistrar, store: Store):
     if not body.parent_agreed:
         # Consent comes before anything is stored.
         raise Problem(400, "Tick that the parent has agreed before registering the family.")
@@ -109,7 +123,7 @@ def register(body: pm.RegisterIn, user: Registrar, store: Store):
     tags=["registry"],
     responses={**SIGNED_IN, **REFUSED, **DUPLICATE},
 )
-def add_child(body: pm.AddChildIn, user: Registrar, store: Store):
+def add_child(body: pm.AddChildIn, user: ChildRegistrar, store: Store):
     return _done(registration.add_child(store, user, body.family, body.child.model_dump(), body.confirm_duplicate))
 
 
@@ -119,7 +133,7 @@ def add_child(body: pm.AddChildIn, user: Registrar, store: Store):
     tags=["registry"],
     responses={**SIGNED_IN, **REFUSED, **DUPLICATE},
 )
-def edit_child(child_id: str, body: pm.EditChildIn, user: Registrar, store: Store):
+def edit_child(child_id: str, body: pm.EditChildIn, user: ChildRegistrar, store: Store):
     """Correct a child's name, date of birth or MR number."""
     return _done(
         registration.edit_child(store, user, body.family, child_id, body.child.model_dump(), body.confirm_duplicate)
@@ -132,7 +146,7 @@ def edit_child(child_id: str, body: pm.EditChildIn, user: Registrar, store: Stor
     tags=["registry"],
     responses={**SIGNED_IN, **REFUSED},
 )
-def new_child_code(child_id: str, body: pm.ChildIdIn, user: Registrar, store: Store):
+def new_child_code(child_id: str, body: pm.ChildIdIn, user: ChildRegistrar, store: Store):
     """A fresh 24-hour code for this child: lost, not used in time, or a new phone."""
     return _done(registration.new_child_code(store, user, body.family, child_id))
 
@@ -140,7 +154,7 @@ def new_child_code(child_id: str, body: pm.ChildIdIn, user: Registrar, store: St
 @router.post(
     "/registry/children/{child_id}/mrs", response_model=Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
 )
-def add_child_mr(child_id: str, body: pm.ChildMrIn, user: Registrar, store: Store):
+def add_child_mr(child_id: str, body: pm.ChildMrIn, user: ChildRegistrar, store: Store):
     """Another MR number for this child."""
     return _done(registration.add_child_mr(store, user, body.family, child_id, body.mr))
 
@@ -151,14 +165,14 @@ def add_child_mr(child_id: str, body: pm.ChildMrIn, user: Registrar, store: Stor
     tags=["registry"],
     responses={**SIGNED_IN, **REFUSED},
 )
-def remove_child_mr(child_id: str, body: pm.ChildMrIn, user: Registrar, store: Store):
+def remove_child_mr(child_id: str, body: pm.ChildMrIn, user: ChildRegistrar, store: Store):
     return _done(registration.remove_child_mr(store, user, body.family, child_id, body.mr))
 
 
 @router.post(
     "/registry/children/{child_id}/link", response_model=Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
 )
-def link_child(child_id: str, body: pm.ChildLinkIn, user: Registrar, store: Store):
+def link_child(child_id: str, body: pm.ChildLinkIn, user: ChildRegistrar, store: Store):
     """Mark this child as the same child as another record (a link only: nothing is merged)."""
     return _done(registration.link_child(store, user, body.family, child_id, body.same_as))
 
@@ -166,7 +180,7 @@ def link_child(child_id: str, body: pm.ChildLinkIn, user: Registrar, store: Stor
 @router.post(
     "/registry/children/{child_id}/unlink", response_model=Ok, tags=["registry"], responses={**SIGNED_IN, **REFUSED}
 )
-def unlink_child(child_id: str, body: pm.ChildIdIn, user: Registrar, store: Store):
+def unlink_child(child_id: str, body: pm.ChildIdIn, user: ChildRegistrar, store: Store):
     return _done(registration.unlink_child(store, user, body.family, child_id))
 
 

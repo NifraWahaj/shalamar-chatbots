@@ -160,7 +160,7 @@ def test_family_numbers(check, tmp_path):
         ),
         True,
     )
-    fam = next(x for x in registration.families(store) if x["mr"] == "MR-1")
+    fam = registration.family(store, m)
     check("the registry shows the family with its one number", [n["relation"] for n in fam["numbers"]], ["Mother"])
     conv.handle(CH, m, out["codes"][0]["code"])
     conv.handle(CH, m, "English")

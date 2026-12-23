@@ -48,6 +48,18 @@ class People(Connection):
             )
         ]
 
+    def phones_of_people(self, programme: str, details: list[str], words: str) -> set[str]:
+        """The numbers of this programme's people with these words in one of these details."""
+        if not details:
+            return set()
+        marks = ",".join("?" * len(details))
+        rows = self.db.execute(
+            f"""SELECT DISTINCT phone FROM person, json_each(person.details) d
+                 WHERE programme=? AND d.key IN ({marks}) AND instr(lower(d.value), lower(?)) > 0""",
+            (programme, *details, words),
+        )
+        return {r[0] for r in rows}
+
     def people_with(self, programme: str, detail: str, value: str) -> list[dict]:
         """This programme's people with this detail (an MR number), upper or lower case."""
         return [

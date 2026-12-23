@@ -1,50 +1,32 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { api, call, type Schemas } from '@/api/client';
+import { registryKey, useRegistryMutation } from '@/features/registry/api';
+import { issuedCode, type IssuedCodes } from '@/features/registry/codes';
 
 export type Family = Schemas['Family'];
-export type FamilyNumber = Schemas['FamilyNumber'];
 export type RegisteredChild = Schemas['RegisteredChild'];
 export type CodesIssued = Schemas['CodesIssued'];
-export type ChildIn = Schemas['ChildIn'];
 
-const registryKey = ['registry'] as const;
-export const familiesKey = [...registryKey, 'families'] as const;
-
-export function useFamilies() {
-  // Polled, so a code a family sends shows as Active without a reload.
-  return useQuery({
-    queryKey: familiesKey,
-    queryFn: () => call(api.GET('/api/v2/registry/families')),
+/** The family on this number, with its children. Polled, so a code a family sends shows without a reload. */
+export const useFamily = (phone: string) =>
+  useQuery({
+    queryKey: [...registryKey, 'family', phone],
+    queryFn: () => call(api.POST('/api/v2/registry/children/family', { body: { phone } })),
     refetchInterval: 10_000,
   });
-}
 
-/** Every registry change refreshes the families. */
-function useRegistryMutation<A, R>(fn: (args: A) => Promise<R>) {
-  const qc = useQueryClient();
-  return useMutation({ mutationFn: fn, onSettled: () => qc.invalidateQueries({ queryKey: registryKey }) });
-}
-
-export const useRegister = () =>
-  useRegistryMutation((body: Schemas['RegisterIn']) => call(api.POST('/api/v2/registry/families', { body })));
-
-export const useSetAccess = () =>
-  useRegistryMutation((body: Schemas['AccessIn']) =>
-    call(api.POST('/api/v2/registry/numbers/access', { body })),
-  );
-
-/** Correct a wrong digit in a family's number, keeping their children and their history. */
-export const useChangeNumber = () =>
-  useRegistryMutation((body: Schemas['NewNumberIn']) =>
-    call(api.POST('/api/v2/registry/numbers/change', { body })),
-  );
-
-/** The language the chatbot writes to this family in, for a family who cannot change it themselves. */
-export const useSetLanguage = () =>
-  useRegistryMutation((body: Schemas['LanguageIn']) =>
-    call(api.POST('/api/v2/registry/numbers/language', { body })),
-  );
+/** A child's code, for the popup and the slip. */
+export const childCodes = (
+  title: string,
+  form: { name: string; slip_line: string[] },
+  out: Pick<CodesIssued, 'codes' | 'code_hours'>,
+): IssuedCodes => ({
+  title,
+  codes: out.codes.map((c) => issuedCode(form, c, c.child, c.relation)),
+  hours: out.code_hours,
+  warnings: [],
+});
 
 export const useAddChild = () =>
   useRegistryMutation((body: Schemas['AddChildIn']) => call(api.POST('/api/v2/registry/children', { body })));
@@ -84,16 +66,4 @@ export const useLinkChild = () =>
 export const useUnlinkChild = () =>
   useRegistryMutation(({ id, family }: { id: string; family: string }) =>
     call(api.POST('/api/v2/registry/children/{child_id}/unlink', { ...childPath(id), body: { family } })),
-  );
-
-export const useRemoveFamily = () =>
-  useRegistryMutation((phone: string) =>
-    call(api.POST('/api/v2/registry/families/remove', { body: { phone } })),
-  );
-
-// Which chatbots a number may use (src/shalamar/programmes.py).
-
-export const useSetProgrammes = () =>
-  useRegistryMutation((body: Schemas['ProgrammesIn']) =>
-    call(api.POST('/api/v2/registry/numbers/programmes', { body })),
   );

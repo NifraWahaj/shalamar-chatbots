@@ -182,45 +182,44 @@ def _duplicate_reply(dups: list[dict]) -> dict:
     }
 
 
-def families(store) -> list[dict]:
-    """One row per family, with each of its numbers and its children."""
-    out, seen = [], set()
-    for e in store.enrolments():
-        home = store.household_for("phone", e["phone"])
-        if home in seen:
-            continue
-        seen.add(home)
-        phones = [p["phone"] for p in store.family_phones(home)] or [e["phone"]]
-        numbers = [_number_row(store, p) for p in phones]
-        first = numbers[0]
-        # Youngest first: the youngest are the most at risk. Unknown birth dates last.
-        kids = sorted(store.children(home), key=lambda k: k.dob or "", reverse=True)
-        out.append(
+def _family(store, e: dict) -> dict:
+    """A family: each of its numbers and its children, youngest first (the most at risk); unknown
+    birth dates last."""
+    home = store.household_for("phone", e["phone"])
+    phones = [p["phone"] for p in store.family_phones(home)] or [e["phone"]]
+    numbers = [_number_row(store, p) for p in phones]
+    first = numbers[0]
+    kids = sorted(store.children(home), key=lambda k: k.dob or "", reverse=True)
+    return {
+        "phone": first["phone"],
+        "mr": e["mr_number"],
+        "state": first["state"],
+        "state_text": first["state_text"],
+        "numbers": numbers,
+        "language": store.family_language(first["phone"]),
+        "registered_by": e.get("enrolled_by", ""),
+        "registered_at": e.get("created_at"),
+        "children": [
             {
-                "phone": first["phone"],
-                "mr": e["mr_number"],
-                "state": first["state"],
-                "state_text": first["state_text"],
-                "numbers": numbers,
-                "language": store.family_language(first["phone"]),
-                "registered_by": e.get("enrolled_by", ""),
-                "registered_at": e.get("created_at"),
-                "children": [
-                    {
-                        "id": k.id,
-                        "name": k.label,
-                        "dob": k.dob,
-                        "mr": k.emr_id,
-                        "months": round(k.age_months()) if k.age_months() is not None else None,
-                        "on_record": k.source == "registered",
-                        **child_codes.row(store, k),
-                    }
-                    for k in kids
-                ],
-                "programmes": sorted(store.programmes(first["phone"])),
+                "id": k.id,
+                "name": k.label,
+                "dob": k.dob,
+                "mr": k.emr_id,
+                "months": round(k.age_months()) if k.age_months() is not None else None,
+                "on_record": k.source == "registered",
+                **child_codes.row(store, k),
             }
-        )
-    return out
+            for k in kids
+        ],
+    }
+
+
+def family(store, phone: str) -> dict:
+    """The family on this number, or why there is none to show."""
+    e = store.enrolment(phone)
+    if e is None or PAEDIATRIC not in store.programmes(phone):
+        return {"error": "This number is not registered."}
+    return _family(store, e)
 
 
 def _clean_numbers(store, numbers: list[dict]) -> tuple[list[dict], str | None]:
@@ -397,6 +396,17 @@ def subjects(store, phone: str) -> list[dict]:
     """The children on this number, as the platform's registry shows anyone registered."""
     home = store.family_of("phone", phone)
     return [{"id": k.id, "values": _values(k)} for k in store.children(home)] if home else []
+
+
+def find_subjects(store, words: str) -> list[str]:
+    """The numbers of families with a child whose name or MR number has these words."""
+    homes = store.db.execute(
+        """SELECT DISTINCT c.household_id FROM child c LEFT JOIN child_mr m ON m.child_id = c.id
+            WHERE instr(lower(c.label), lower(:w)) OR instr(lower(coalesce(c.emr_id, '')), lower(:w))
+               OR instr(lower(coalesce(m.mr, '')), lower(:w))""",
+        {"w": words},
+    ).fetchall()
+    return [p["phone"] for home in homes for p in store.family_phones(home[0])]
 
 
 def register_subject(store, by: dict, phone: str, values: dict, confirmed: bool) -> dict:

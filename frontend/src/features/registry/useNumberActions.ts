@@ -2,22 +2,23 @@ import { toast } from 'sonner';
 
 import { useConfirm } from '@/components/confirm-context';
 
-import { useRemoveFamily, useSetAccess, useSetLanguage } from './api';
+import { useRemoveFamily, useSetAccess, useSetLanguage, useStopProgramme } from './api';
 import { fmtPhone } from './logic';
 
 /** The actions on a number or a family that need a confirmation. */
-export function useFamilyActions() {
+export function useNumberActions() {
   const confirm = useConfirm();
   const access = useSetAccess();
   const remove = useRemoveFamily();
   const language = useSetLanguage();
+  const stop = useStopProgramme();
   const failed = (e: Error) => toast.error(e.message);
 
   return {
     async switchOff(phone: string) {
       const ok = await confirm({
         title: `Switch off access for ${fmtPhone(phone)}?`,
-        description: 'The chatbot will stop answering this number straight away.',
+        description: 'No chatbot will answer this number, straight away.',
         confirmLabel: 'Switch off',
         destructive: true,
       });
@@ -39,15 +40,26 @@ export function useFamilyActions() {
         },
       );
     },
-    async removeFamily(phone: string) {
+    /** This number no longer uses this chatbot; the others on it carry on. */
+    async stopChatbot(phone: string, programme: string, name: string) {
+      const ok = await confirm({
+        title: `Stop ${name} for ${fmtPhone(phone)}?`,
+        description:
+          'The family can no longer use it, and any code they have not used stops working at once. Their records are kept. A new code turns it on again.',
+        confirmLabel: 'Stop it',
+        destructive: true,
+      });
+      if (ok) stop.mutate({ phone, programme }, { onError: failed });
+    },
+    async removeFamily(phone: string, onRemoved: () => void) {
       const ok = await confirm({
         title: 'Remove this family completely?',
         description:
-          "This deletes every number's registration, the children, and all their conversations and answers. A backup is kept, and the removal is recorded in the Audit Log.",
+          "This deletes every number's registration, the people on it, and all their conversations and answers. A backup is kept, and the removal is recorded in the Audit Log.",
         confirmLabel: 'Remove family',
         destructive: true,
       });
-      if (ok) remove.mutate(phone, { onError: failed });
+      if (ok) remove.mutate(phone, { onSuccess: onRemoved, onError: failed });
     },
   };
 }

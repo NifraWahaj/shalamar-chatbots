@@ -126,7 +126,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     )
 
     ada, sam, vic, nur = client("ada"), client("sam"), client("vic"), client("nur")
-    check("a viewer cannot open the registry", vic.get(V2 + "/registry/families").status_code, 403)
+    check("a viewer cannot open the registry", vic.post(V2 + "/registry/find", json={}).status_code, 403)
     check("the front desk cannot open cases", nur.get(V2 + "/cases").status_code, 403)
     check("staff cannot list staff accounts", sam.get(V2 + "/staff").status_code, 403)
     check("a viewer gets no alerts", vic.get(V2 + "/alerts").status_code, 403)
@@ -242,8 +242,8 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     res = sam.post(V2 + "/registry/families", json={"numbers": [], "children": []})
     check("at least one number is required", res.status_code, 422)
 
-    fams = sam.get(V2 + "/registry/families").json()
-    hina = next(f for f in fams if f["phone"] == "923001112223")
+    one = {"phone": "923001112223"}
+    hina = sam.post(V2 + "/registry/children/family", json=one).json()
     check(
         "with the number waiting for its code",
         [(n["relation"], n["state"]) for n in hina["numbers"]],
@@ -271,7 +271,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         V2 + "/registry/children", json={"family": "923001112223", "child": {"name": "Ali Khan", "dob": "2025-01-10"}}
     )
     check("a child is added (201)", res.status_code, 201)
-    ali = next(k for k in sam.get(V2 + "/registry/families").json() if k["phone"] == "923001112223")["children"]
+    ali = sam.post(V2 + "/registry/children/family", json=one).json()["children"]
     ali = next(k for k in ali if k["name"] == "Ali Khan")
     res = sam.patch(
         V2 + f"/registry/children/{ali['id']}",

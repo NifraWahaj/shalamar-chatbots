@@ -3,16 +3,12 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { NumberProgramme } from '@/features/registry/api';
+import type { IssuedCodes } from '@/features/registry/codes';
+import type { Checked } from '@/features/registry/sections';
 import { today } from '@/lib/format';
 
-import { fmtPhone } from './logic';
-
-import { useConfirm } from '@/components/confirm-context';
-
-import { useAddChild, useChangeNumber, useEditChild, type Family, type RegisteredChild } from './api';
-import type { IssuedCodes } from './CodesDialog';
-
-type Checked = <T>(run: (confirmDuplicate: boolean) => Promise<T>) => Promise<T>;
+import { childCodes, useAddChild, useEditChild, type Family, type RegisteredChild } from './api';
 
 function ErrorLine({ error }: { error: string | null }) {
   return (
@@ -26,12 +22,14 @@ function ErrorLine({ error }: { error: string | null }) {
 export function ChildForm({
   family,
   child,
+  section,
   onDone,
   checked,
   onCodes,
 }: {
   family: Family;
   child?: RegisteredChild;
+  section: NumberProgramme;
   onDone: () => void;
   checked: Checked;
   /** A new child's own sign-in code, to show once. */
@@ -54,17 +52,9 @@ export function ChildForm({
         const out = await checked((confirm_duplicate) => add.mutateAsync({ ...body, confirm_duplicate }));
         if (out.warnings.length) toast.warning(out.warnings.join(' '));
         if (onCodes && out.code && out.phone && out.code_hours)
-          onCodes({
-            title: `Code for ${name.trim()}`,
-            out: {
-              ok: true,
-              phone: out.phone,
-              code: out.code,
-              codes: out.codes,
-              code_hours: out.code_hours,
-              warnings: [],
-            },
-          });
+          onCodes(
+            childCodes(`Code for ${name.trim()}`, section, { codes: out.codes, code_hours: out.code_hours }),
+          );
       }
       onDone();
     } catch (err) {
@@ -111,71 +101,6 @@ export function ChildForm({
           {child ? 'Save' : 'Add'}
         </Button>
         <Button type="button" size="sm" variant="outline" className="h-8" onClick={onDone}>
-          Cancel
-        </Button>
-      </div>
-      <ErrorLine error={error} />
-    </form>
-  );
-}
-
-/**
- * Correct a wrong digit in a family's number.
- *
- * A family has one number, so a wrong digit is not an inconvenience: every code goes to a
- * stranger and the real family cannot be reached at all. Until this went in the only remedy
- * was to remove the family and register them again, losing the children and their history.
- */
-export function NumberForm({ family, phone, onDone }: { family: Family; phone: string; onDone: () => void }) {
-  const change = useChangeNumber();
-  const confirm = useConfirm();
-  const [next, setNext] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  // Named only when there is no doubt which child is meant.
-  const only = family.children.length === 1 ? family.children[0] : undefined;
-
-  const save = async () => {
-    setError(null);
-    const ok = await confirm({
-      title: `Change ${fmtPhone(phone)} to ${next.trim()}?`,
-      description:
-        'The children, their records and the conversation move to the new number. Whoever has the old number is signed out, and every code already sent to it has to be issued again. A backup is kept, and the change is recorded in the Audit Log.',
-      confirmLabel: 'Change the number',
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      const out = await change.mutateAsync({ phone, new_phone: next });
-      toast.success(`Now ${fmtPhone(out.phone)}. Issue each child's code again: the old one went elsewhere.`);
-      onDone();
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  };
-
-  const submit: SubmitEventHandler = (e) => {
-    e.preventDefault();
-    void save();
-  };
-
-  return (
-    <form onSubmit={submit}>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-muted-foreground text-sm">
-          On the record for {only?.name ?? 'this family'}:{' '}
-          <b className="text-foreground">{fmtPhone(phone)}</b>. The right number:
-        </span>
-        <Input
-          value={next}
-          onChange={(e) => setNext(e.target.value)}
-          placeholder="0300 1234567"
-          aria-label="The corrected mobile number"
-          className="w-44"
-        />
-        <Button type="submit" size="sm" className="h-9" disabled={change.isPending || !next.trim()}>
-          Save
-        </Button>
-        <Button type="button" size="sm" variant="outline" className="h-9" onClick={onDone}>
           Cancel
         </Button>
       </div>

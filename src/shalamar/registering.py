@@ -12,9 +12,10 @@ member's `{"username", "name"}`:
   shown with `duplicate`, and staff may go ahead (`confirmed`).
 - `subjects(phone)`: who is on this number: `[{"id", "values"}]`.
 - `edit_subject(id, values, by, confirmed)`: correct a person; `{"ok": True}` or `{"error"}`.
+- `find_subjects(words)`: the numbers whose people have these words in a name or an MR number.
 - `subject_label(id)`: what to call a person in a message to the family.
 
-The first three go together: a chatbot has all of them or none (plug.bot_problem).
+The first four go together: a chatbot has all of them or none (plug.bot_problem).
 
 Staff register only for the programmes their account works in. Of any other on the number they are
 told that there is one, never which or who.
@@ -35,8 +36,14 @@ NOTHING_TO_FILL = Registers(fields=())  # a chatbot that declares no one: one co
 VALUE_MAX = 200
 STATE_TEXT = {codes.WAITING: "Waiting for code", codes.ACTIVE: "Active", codes.EXPIRED: "Code expired"}
 
-NOT_YOURS = {"error": "Your account does not work in this chatbot.", "refused": True}
+FOUND_MAX = 50  # as many numbers as a search or the opening list gives
+SHORTEST = 3  # characters (or digits) to search by: never the whole registry in one go
+
+NOT_YOURS: dict[str, Any] = {"error": "Your account does not work in this chatbot.", "refused": True}
 NOT_REGISTERED = {"error": "This number is not registered."}
+ALREADY = {"error": "This number is already registered. Open it to add someone."}
+ELSEWHERE = {"error": "This number already uses another Shalamar chatbot."}
+ONLY_ONE = {"error": "This is the only chatbot this number uses. To stop it, switch the number off."}
 NO_ONE = {"error": "That person is not registered on this number."}
 CANNOT_NOW = {"error": "This chatbot's records cannot be reached just now. Nothing was saved. Try again."}
 
@@ -60,6 +67,8 @@ def _form(programme: str) -> dict:
         "one": r.one,
         "many": r.many,
         "several": r.several,
+        "ask_first": list(r.ask_first),
+        "slip_line": list(r.slip_line),
         "fields": [
             {"id": f.id, "label": f.label, "kind": f.kind, "required": f.required, "options": list(f.options)}
             for f in r.fields
@@ -111,6 +120,84 @@ def _shared_mr(store: Any, programme: str, values: dict[str, str], but: str | No
     return None
 
 
+# ---- finding a number ------------------------------------------------------------------------
+
+
+def find(store: Any, calls: plug.Calls, user: dict, words: str) -> dict:
+    """The numbers in this staff member's programmes that match, newest first: by part of the number
+    (written either way), a name or an MR number. No words: those with a code waiting or expired, and
+    those registered today. Never more than FOUND_MAX: `more` says there are."""
+    mine = programmes.of_staff(user)
+    words = " ".join((words or "").split())
+    if words and len(words) < SHORTEST:
+        return {"error": f"Type at least {SHORTEST} letters or digits."}
+    rows = [e for e in store.enrolments() if set((e["programmes"] or "").split(",")) & mine]
+    wanted = _matching(store, calls, mine, words, rows) if words else _to_do(store, mine, rows)
+    hits = [e for e in rows if e["phone"] in wanted]
+    return {
+        "numbers": [_found_row(store, calls, mine, e) for e in hits[:FOUND_MAX]],
+        "more": len(hits) > FOUND_MAX,
+    }
+
+
+def _to_do(store: Any, mine: set[str], rows: list[dict]) -> set[str]:
+    today = clock.today()
+    unused = store.unused_codes(mine)
+    return {
+        e["phone"]
+        for e in rows
+        if clock.local(e["created_at"]).date() == today
+        or any((e["phone"], p) in unused for p in (e["programmes"] or "").split(","))
+    }
+
+
+def _matching(store: Any, calls: plug.Calls, mine: set[str], words: str, rows: list[dict]) -> set[str]:
+    out: set[str] = set()
+    digits = "".join(c for c in words if c.isdigit())
+    if len(digits) >= SHORTEST:
+        # Kept as 92XXXXXXXXXX; staff type 03XX XXXXXXX, or the last digits, which may start with 0.
+        local = "92" + digits[1:] if digits.startswith("0") else digits
+        out |= {e["phone"] for e in rows if digits in e["phone"] or e["phone"].startswith(local)}
+    for p in mine:
+        try:
+            out |= set(
+                calls(p, "find_subjects", words)
+                if calls.has(p, "find_subjects")
+                else store.phones_of_people(
+                    p, [f.id for f in declared(p).fields if f.id == "name" or f.kind == "mr"], words
+                )
+            )
+        except plug.Calls.Failed:
+            continue  # found by number still, and by the other chatbots
+    return out
+
+
+def _found_row(store: Any, calls: plug.Calls, mine: set[str], e: dict) -> dict:
+    """One line of the list: who, and what needs doing, if anything."""
+    phone, names, states = e["phone"], [], set()
+    for p in programmes.known():
+        if p in mine and p in e["programmes"].split(","):
+            for one in _people_or_none(store, calls, p, phone) or []:
+                names.append(one["values"].get("name") or programmes.name(p))
+                states.add(codes.state(store, p, one["id"]))
+    state = acc.state_of(e)
+    needs = "off" if state == acc.DISABLED else next((s for s in (codes.EXPIRED, codes.WAITING) if s in states), None)
+    return {
+        "phone": phone,
+        "relation": store.relation_of(phone),
+        "registered_at": e["created_at"],
+        "names": names,
+        "needs": needs,
+    }
+
+
+def of_theirs(store: Any, user: dict, phone: str) -> dict | None:
+    """What stops this staff member changing this number (None: nothing): it uses none of the
+    chatbots they work in. One not registered at all is left to what is being done to say."""
+    has = store.programmes(phone)
+    return NOT_YOURS if has and not has & programmes.of_staff(user) else None
+
+
 # ---- who is on a number ----------------------------------------------------------------------
 
 
@@ -135,13 +222,15 @@ def number(store: Any, calls: plug.Calls, user: dict, phone: str) -> dict:
     mine = programmes.of_staff(user)
     on = {p: _people_or_none(store, calls, p, phone) for p in programmes.known() if p in mine}
     if e is not None:
-        store.audit("family_opened", sender_id=phone, detail=f"by {user['username']}")
+        store.audit_family_opened(user["username"], phone)
     return {
         "phone": phone,
         "registered": e is not None,
         "state": acc.state_of(e),
         "relation": store.relation_of(phone),
         "language": store.family_language(phone),
+        "registered_by": e["enrolled_by"] if e else "",
+        "registered_at": e["created_at"] if e else None,
         "elsewhere": bool(has - mine),
         "programmes": [
             {
@@ -209,15 +298,21 @@ def register(
     relation: str = "",
     agreed: bool = False,
     confirmed: bool = False,
+    to_existing: bool = False,
 ) -> dict:
     """One person for one programme, on a new number or one already registered (which stays open for
-    its other programmes: programmes.add_programmes), and their code, to show once."""
+    its other programmes: programmes.add_programmes), and their code, to show once. Someone joins a
+    number already registered only when staff say so (`to_existing`): a number typed wrong is never
+    added to a stranger's family. The family agrees once for each programme."""
     if programme not in programmes.of_staff(user):
         return NOT_YOURS
     r = declared(programme)
-    if not agreed:
-        return {"error": f"Tick that the family has agreed to {programmes.name(programme)} before registering."}
     phone = normalise_phone(phone)
+    has = store.programmes(phone)
+    if has and not to_existing:
+        return ALREADY if has & programmes.of_staff(user) else ELSEWHERE
+    if not agreed and programme not in has:
+        return {"error": f"Tick that the family has agreed to {programmes.name(programme)} before registering."}
     if len(phone) < 10:
         return {"error": "Enter the mobile number in full, for example 0300 1234567."}
     if relation and relation not in RELATIONS:
@@ -287,7 +382,7 @@ def _found(store: Any, calls: plug.Calls, user: dict, programme: str, phone: str
     """What stops this staff member changing this person on this number, or None."""
     if programme not in programmes.of_staff(user):
         return NOT_YOURS
-    if programme not in store.programmes(phone):
+    if not store.programmes(phone):
         return NOT_REGISTERED
     if not any(p["id"] == person for p in people(store, calls, programme, phone)):
         return NO_ONE
@@ -340,6 +435,8 @@ def new_code(store: Any, calls: plug.Calls, user: dict, programme: str, phone: s
             return stop
     except plug.Calls.Failed:
         return CANNOT_NOW
+    # One turned off for this number (`stop`) is on again with the new code.
+    programmes.add_programmes(store, phone, {programme}, by=user["name"])
     store.audit(
         "person_code_issued",
         sender_id=phone,
@@ -347,3 +444,21 @@ def new_code(store: Any, calls: plug.Calls, user: dict, programme: str, phone: s
         detail=f"{programmes.name(programme)} by {user['username']}",
     )
     return _issue(store, programme, person, phone, user)
+
+
+def stop(store: Any, user: dict, programme: str, phone: str) -> dict:
+    """This number no longer uses this chatbot: its codes not yet used stop working at once
+    (store.set_programmes). Its people and their records stay; a new code turns it on again."""
+    phone = normalise_phone(phone)
+    if programme not in programmes.of_staff(user):
+        return NOT_YOURS
+    has = store.programmes(phone)
+    if programme not in has:
+        return NOT_REGISTERED
+    if len(has) == 1:
+        return ONLY_ONE
+    store.set_programmes(phone, has - {programme})
+    store.audit(
+        "programmes_changed", sender_id=phone, detail=f"{programmes.name(programme)} stopped by {user['username']}"
+    )
+    return {"ok": True}

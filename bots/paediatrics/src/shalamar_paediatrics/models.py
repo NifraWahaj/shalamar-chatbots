@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from shalamar.api_models import CasePatient, Colour, Input, Model, Ok, Programme
+from shalamar.api_models import CasePatient, Colour, Input, Model, Ok
 
 
 class FamilyNumber(Model):
@@ -50,7 +50,6 @@ class Family(Model):
     registered_by: str
     registered_at: str | None
     children: list[RegisteredChild]
-    programmes: list[Programme] = Field(description="The programmes this number may use.")
 
 
 class NumberIn(Input):

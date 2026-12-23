@@ -27,5 +27,5 @@ def test_children_youngest_first(check, tmp_path):
             {"name": "Baby", "dob": "2026-06-19"},
         ],
     )
-    fam = next(f for f in registration.families(store) if f["phone"] == PHONE)
+    fam = registration.family(store, PHONE)
     check("youngest first", [c["name"] for c in fam["children"]], ["Baby", "Middle", "Oldest"])

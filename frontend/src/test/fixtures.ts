@@ -217,7 +217,6 @@ export const families: Schemas['Family'][] = [
     language: 'ur',
     registered_by: 'Saad Consultant',
     registered_at: '2025-10-20T10:00:00+00:00',
-    programmes: ['paediatrics'],
     children: [
       {
         id: 'c1',
@@ -243,7 +242,6 @@ export const families: Schemas['Family'][] = [
     language: null,
     registered_by: 'test',
     registered_at: '2025-10-01T10:00:00+00:00',
-    programmes: ['paediatrics'],
     children: [
       {
         id: 'c3',
@@ -261,6 +259,94 @@ export const families: Schemas['Family'][] = [
     ],
   },
 ];
+
+/** What the chatbots declare for the registry: the children's own, and a small one of another kind. */
+export const childForm: Schemas['RegisterForm'] = {
+  programme: 'paediatrics',
+  name: "Child's illness",
+  one: 'child',
+  many: 'children',
+  several: true,
+  fields: [
+    { id: 'name', label: 'Name', kind: 'text', required: true, options: [] },
+    { id: 'dob', label: 'Date of birth', kind: 'date', required: true, options: [] },
+    { id: 'mr', label: 'MR number', kind: 'mr', required: false, options: [] },
+  ],
+  ask_first: ['Do you agree, for your child?', 'کیا آپ متفق ہیں؟'],
+  slip_line: ["Children's chatbot on WhatsApp", 'بچوں کا واٹس ایپ چیٹ بوٹ'],
+};
+
+export const clinicForm: Schemas['RegisterForm'] = {
+  programme: 'clinic',
+  name: 'Clinic visits',
+  one: 'patient',
+  many: 'patients',
+  several: false,
+  fields: [
+    { id: 'name', label: 'Name', kind: 'text', required: true, options: [] },
+    { id: 'hospital_no', label: 'MR number', kind: 'mr', required: false, options: [] },
+  ],
+  ask_first: ['', ''],
+  slip_line: ['', ''],
+};
+
+export const onNumber = (
+  form: Schemas['RegisterForm'],
+  extra: Partial<Schemas['NumberProgramme']> = {},
+): Schemas['NumberProgramme'] => ({
+  ...form,
+  on: true,
+  consent: 'agreed',
+  failed: false,
+  people: [],
+  same_person: [],
+  ...extra,
+});
+
+/** A number as the registry opens it: here the Khan family, with the children's chatbot. */
+export const opened = (extra: Partial<Schemas['RegisteredNumber']> = {}): Schemas['RegisteredNumber'] => ({
+  phone: '923001112223',
+  registered: true,
+  state: 'active',
+  relation: 'Mother',
+  language: 'ur',
+  registered_by: 'Saad Consultant',
+  registered_at: '2025-10-20T10:00:00+00:00',
+  elsewhere: false,
+  programmes: [onNumber(childForm)],
+  ...extra,
+});
+
+export const found: Schemas['FoundNumbers'] = {
+  numbers: [
+    {
+      phone: '923001112223',
+      relation: 'Mother',
+      registered_at: '2025-10-20T10:00:00+00:00',
+      names: ['Hina Khan'],
+      needs: 'waiting',
+    },
+    {
+      phone: '923000000101',
+      relation: '',
+      registered_at: '2025-10-01T10:00:00+00:00',
+      names: ['Sara'],
+      needs: null,
+    },
+  ],
+  more: false,
+};
+
+export const personCode: Schemas['PersonCode'] = {
+  ok: true,
+  programme: 'paediatrics',
+  id: 'c9',
+  phone: '923007778889',
+  code: '123456',
+  qr_url: '',
+  code_hours: 24,
+  warnings: [],
+};
 
 export const issued: Schemas['CodesIssued'] = {
   ok: true,
