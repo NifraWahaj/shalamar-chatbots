@@ -86,6 +86,8 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:phone,programme": [1, ["phone", "programme"]]},
     }
+    # pf0003: which chatbot each message was for.
+    t["message"]["columns"].append(["programme", "TEXT", 1, "''", 0])
     for table in t.values():
         table["indexes"] = dict(sorted(table["indexes"].items()))
     return t

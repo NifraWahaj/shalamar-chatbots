@@ -165,7 +165,14 @@ class SignUp:
         programme = _ABOUT.get() or self._first(number)
         case_now = getattr(self._hooks(programme), "case_now", None) if programme else None
         chatlog.record(
-            self.store, channel, number, text, replies, case=case_now(channel, number) if case_now else None, **kw
+            self.store,
+            channel,
+            number,
+            text,
+            replies,
+            programme=programme or "",
+            case=case_now(channel, number) if case_now else None,
+            **kw,
         )
 
     def _said_by(self, programme: str, hook: str, *args: Any) -> Any:

@@ -24,10 +24,12 @@ class Messages(Connection):
         text: str = "",
         data: dict | None = None,
         case_ref: str | None = None,
+        programme: str = "",
     ) -> None:
+        """`programme`: the chatbot it was for, or "" for the platform's own."""
         self.db.execute(
-            """INSERT INTO message (channel, sender_id, case_ref, direction, kind, text, data, at)
-               VALUES (?,?,?,?,?,?,?,?)""",
+            """INSERT INTO message (channel, sender_id, case_ref, direction, kind, text, data, at, programme)
+               VALUES (?,?,?,?,?,?,?,?,?)""",
             (
                 channel,
                 sender_id,
@@ -37,17 +39,19 @@ class Messages(Connection):
                 text or "",
                 json.dumps(data or {}, default=str),
                 _now(),
+                programme,
             ),
         )
         self.db.commit()
 
-    def attach_messages(self, channel: str, sender_id: str, case_ref: str) -> None:
+    def attach_messages(self, channel: str, sender_id: str, case_ref: str, programme: str) -> None:
         """Messages exchanged before an assessment existed (what is wrong,
-        the name, the age) belong to it once it starts."""
+        the name, the age) belong to it once it starts: this chatbot's and
+        the platform's own, never another chatbot's."""
         self.db.execute(
             """UPDATE message SET case_ref=? WHERE channel=? AND sender_id=?
-                 AND case_ref IS NULL""",
-            (case_ref, channel, sender_id),
+                 AND case_ref IS NULL AND programme IN (?, '')""",
+            (case_ref, channel, sender_id, programme),
         )
         self.db.commit()
 

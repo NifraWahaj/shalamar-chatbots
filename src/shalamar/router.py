@@ -498,7 +498,7 @@ class Router:
         said = text if text is not None else f"({chatlog.unread(message)})"
         if self.require_enrolment:  # by the log's own rule: no words before its consent
             said = chatlog.may_keep(self.store, sender, said, typed=text is not None, programme=bot)
-        self.store.log_message(self.channel, sender, "in", kind="reply", text=said, data={"programme": bot})
+        self.store.log_message(self.channel, sender, "in", kind="reply", text=said, programme=bot)
         log.info("a message kept for staff", extra={"family": masked(sender), "bot": bot})
         line = self.described[bot].stopped_line
         if held and line:

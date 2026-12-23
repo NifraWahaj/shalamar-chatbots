@@ -39,8 +39,8 @@ def keep(store: Any, channel: str, sender_id: str, said: Any, *, programme: str 
     text = said.text
     if text is not None and require_enrolment:
         text = may_keep(store, sender_id, text, typed=said.typed, programme=programme)
-    record(store, channel, sender_id, text, list(said.replies), case=said.case, fields=said.fields,
-           sent_fields=said.sent_fields, as_seen=said.as_seen, attach=said.attach)  # fmt: skip
+    record(store, channel, sender_id, text, list(said.replies), programme=programme or "", case=said.case,
+           fields=said.fields, sent_fields=said.sent_fields, as_seen=said.as_seen, attach=said.attach)  # fmt: skip
 
 
 def may_keep(store: Any, sender_id: str, text: str, *, typed: bool, programme: str | None) -> str:
@@ -57,12 +57,13 @@ def _agreed(store: Any, number: str, programme: str | None) -> bool:
     return any(store.consent(number, p) == "agreed" for p in mine)
 
 
-def record(store: Any, channel: str, sender_id: str, text: str | None, replies: list, *, pending=None,
-           unregistered: bool = False, case: str | None = None, fields: Any = None, sent_fields: Any = None,
+def record(store: Any, channel: str, sender_id: str, text: str | None, replies: list, *, programme: str,
+           pending=None, unregistered: bool = False, case: str | None = None, fields: Any = None, sent_fields: Any = None,
            as_seen: bool = True, attach: bool = True) -> None:  # fmt: skip
     """`text` None: nothing came in (a greeting). A number nobody registered: that it wrote is
     kept, not what (it has agreed to nothing). `case`: the case the family is on now, as its
-    chatbot says, which the messages are kept under (with any kept before it started)."""
+    chatbot says, which the messages are kept under (with any kept before it started). `programme`:
+    the chatbot they were for, "" for the platform's own."""
     if as_seen:
         urdu.for_family(store, sender_id, [r for r in replies if hasattr(r, "data")])  # as the family saw it
     log = getattr(store, "log_message", None)
@@ -78,16 +79,17 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
         to_doctor = next((r for r in replies if r.kind == "to_doctor"), None)
         if to_doctor:
             data["to_doctor"] = to_doctor.data.get("by", "")
-        log(channel, sender_id, "in", kind="text", text=(text or "").strip(), data=data or None, case_ref=aid)
+        log(channel, sender_id, "in", kind="text", text=(text or "").strip(), data=data or None, case_ref=aid,
+            programme=programme)  # fmt: skip
     for r in replies:
         if r.kind in ("understood", "to_doctor"):
             continue
         data = _data(r)
         if sent_fields:
             data = {**data, **sent_fields}
-        log(channel, sender_id, "out", kind=r.kind, text=r.text, data=data, case_ref=aid)
+        log(channel, sender_id, "out", kind=r.kind, text=r.text, data=data, case_ref=aid, programme=programme)
     if aid and attach:
-        store.attach_messages(channel, sender_id, aid)
+        store.attach_messages(channel, sender_id, aid, programme)
 
 
 def _data(sent: Any) -> dict:

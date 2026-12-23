@@ -46,7 +46,7 @@ COLUMNS = {
     "hold": {"household_id", "at", "by", "note", "after_id"},
     "household": {"id", "channel", "sender_id", "created_at"},
     "household_phone": {"phone", "household_id", "relation", "created_at"},
-    "message": {"id", "channel", "sender_id", "case_ref", "direction", "kind", "text", "data", "at"},
+    "message": {"id", "channel", "sender_id", "case_ref", "direction", "kind", "text", "data", "at", "programme"},  # pf0003
     "outbox": {"id", "channel", "sender_id", "text", "created_at", "sent_at"},
     "pause_all": {"id", "at", "by", "reason", "note"},
     "route": {"phone", "bot", "menu_open", "finished", "last_at"},

@@ -13,8 +13,9 @@ from typing import Any
 from shalamar.signup import WORDS
 
 _AVAILABILITY = WORDS["availability"]  # knowledge/platform.yaml
-# The case a number's family is on now (cases.case_of), for the messages it is sent.
-CaseOf = Callable[[str], str | None] | None
+# The chatbot and the case a number's family is on now (cases.case_of: the number, and the chatbot
+# to ask or None for the one it is talking to), for the messages it is sent.
+CaseOf = Callable[[str, str | None], tuple[str, str | None]] | None
 
 
 def who(channel: str, sender: str) -> str:
@@ -64,10 +65,19 @@ def stop(store, case, reach, described, message_id: str | None, by: str = "admin
     notice = None
     if channel and store.record_notice("family", store.held(household)["at"], channel, sender):
         notice = described.stopped_line
-        _tell(store, channel, sender, notice, _log_ref(case))
+        _tell(store, channel, sender, notice, case.programme, _log_ref(case))
     if text:
         store.queue_out(channel, sender, text)
-        store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, case_ref=_log_ref(case))
+        store.log_message(
+            channel,
+            sender,
+            "out",
+            kind="staff",
+            text=text,
+            data={"by": by},
+            case_ref=_log_ref(case),
+            programme=case.programme,
+        )
         store.mark_seen(household)
     store.audit(
         "staff_stopped",
@@ -79,11 +89,12 @@ def stop(store, case, reach, described, message_id: str | None, by: str = "admin
     return {"ok": True, "sent": text, "notice": notice}
 
 
-def _tell(store, channel: str, sender: str, text: str, case_ref: str | None) -> None:
+def _tell(store, channel: str, sender: str, text: str, programme: str, case_ref: str | None) -> None:
     """A chatbot notice (not available / available again), sent the way staff messages
     are and shown in the chat as the chatbot's."""
     store.queue_out(channel, sender, text)
-    store.log_message(channel, sender, "out", kind="note", text=text, data={"notice": True}, case_ref=case_ref)
+    store.log_message(channel, sender, "out", kind="note", text=text, data={"notice": True}, case_ref=case_ref,
+                      programme=programme)  # fmt: skip
 
 
 def send(store, case, reach, described, message_id: str, by: str = "admin") -> dict:
@@ -99,7 +110,16 @@ def send(store, case, reach, described, message_id: str, by: str = "admin") -> d
     if not store.held(household):
         store.hold(household, by=by, note=message_id)
     store.queue_out(channel, sender, text)
-    store.log_message(channel, sender, "out", kind="staff", text=text, data={"by": by}, case_ref=_log_ref(case))
+    store.log_message(
+        channel,
+        sender,
+        "out",
+        kind="staff",
+        text=text,
+        data={"by": by},
+        case_ref=_log_ref(case),
+        programme=case.programme,
+    )
     store.mark_seen(household)
     store.audit(
         "staff_message", channel=channel, sender_id=sender, detail=f"{_named(case)} {message_id} by {by}", actor=by
@@ -141,7 +161,7 @@ def withdraw(store, case, reach, by: str, withdrawn: Callable[[list[str]], Any] 
 
 def resume(store, case, reach, described, by: str = "admin", case_of: CaseOf = None) -> dict:
     """The chatbot answers the family again. Every number that was told it was not available is
-    told it is again, the message kept under the case it is on now (`case_of(number)`)."""
+    told it is again, the message kept under the case it is on now with that chatbot (`case_of`)."""
     if reach is None:
         return {"error": "no such assessment"}
     household, channel, sender = reach
@@ -155,7 +175,8 @@ def resume(store, case, reach, described, by: str = "admin", case_of: CaseOf = N
                 n["channel"],
                 n["sender_id"],
                 described.resumed_line,
-                (case_of(n["sender_id"]) if case_of else None) or _log_ref(case),
+                case.programme,
+                (case_of(n["sender_id"], case.programme)[1] if case_of else None) or _log_ref(case),
             )
             store.clear_notices("family", hold["at"], n["channel"], [n["sender_id"]])
     store.audit(
@@ -193,7 +214,7 @@ def pause_everyone(store, reason: str, by: str, note: str = "") -> dict:
 
 def resume_everyone(store, by: str, case_of: CaseOf = None) -> dict:
     """Back on for every family: each one told while it was paused is told it is again, the message
-    kept under the case it is on now (`case_of(number)`)."""
+    kept under the case it is on now with the chatbot it is talking to (`case_of`)."""
     was = store.resume_all()
     if was is None:
         return {"error": "The chatbot is not paused."}
@@ -204,7 +225,7 @@ def resume_everyone(store, by: str, case_of: CaseOf = None) -> dict:
             n["channel"],
             n["sender_id"],
             _AVAILABILITY["resumed_all"],
-            case_of(n["sender_id"]) if case_of else None,
+            *(case_of(n["sender_id"], None) if case_of else ("", None)),
         )
         store.clear_notices("all", was["at"], n["channel"], [n["sender_id"]])
     store.audit("resumed_all", detail=f"by {by}, {len(told)} famil{'y' if len(told) == 1 else 'ies'} told", actor=by)
@@ -257,7 +278,16 @@ def doctor_message(store, case, reach, text: str, by: str) -> dict:
     urdu_family = getattr(store, "family_language", lambda *_: None)(sender) == "ur"
     shown = f"{'شالامار ہسپتال' if urdu_family else 'Shalamar Hospital'}: {text}"
     store.queue_out(channel, sender, shown)
-    store.log_message(channel, sender, "out", kind="doctor", text=shown, data={"by": by}, case_ref=_log_ref(case))
+    store.log_message(
+        channel,
+        sender,
+        "out",
+        kind="doctor",
+        text=shown,
+        data={"by": by},
+        case_ref=_log_ref(case),
+        programme=case.programme,
+    )
     until = (datetime.now(UTC) + timedelta(minutes=DOCTOR_MINUTES)).isoformat(timespec="seconds")
     store.set_doctor(channel, sender, by, until)
     store.audit("doctor_message", channel=channel, sender_id=sender, detail=f"{_named(case)} by {by}", actor=by)
@@ -274,7 +304,9 @@ def doctor_end(store, case, reach, by: str, note: str | None = None) -> dict:
         store.finish_doctor(channel, sender)
         if note:
             store.queue_out(channel, sender, note)
-            store.log_message(channel, sender, "out", kind="note", text=note, case_ref=_log_ref(case))
+            store.log_message(
+                channel, sender, "out", kind="note", text=note, case_ref=_log_ref(case), programme=case.programme
+            )
     store.audit(
         "doctor_ended", channel=channel or "", sender_id=sender or "", detail=f"{_named(case)} by {by}", actor=by
     )

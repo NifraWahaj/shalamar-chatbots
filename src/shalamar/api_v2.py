@@ -245,7 +245,7 @@ def pause(body: m.PauseIn, user: Pauser, store: Store):
 def resume(user: Pauser, store: Store, calls: Calls):
     return _done(
         staff_actions.resume_everyone(
-            store, by=user["name"], case_of=lambda number: cases.case_of(store, calls, number)
+            store, by=user["name"], case_of=lambda number, programme: cases.case_of(store, calls, number, programme)
         )
     )
 
@@ -645,7 +645,7 @@ def case_resume(user: CaseActor, case: Case, store: Store, calls: Calls):
             reach,
             _described(case.programme),
             by=user["name"],
-            case_of=lambda number: cases.case_of(store, calls, number),
+            case_of=lambda number, programme: cases.case_of(store, calls, number, programme),
         )
     )
 

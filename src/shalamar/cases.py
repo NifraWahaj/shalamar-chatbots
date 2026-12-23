@@ -100,17 +100,17 @@ def resolve(store: Any, calls: plug.Calls, case_id: str) -> Case | None:
     return None
 
 
-def case_of(store: Any, calls: plug.Calls, number: str) -> str | None:
-    """The case a number's family is on now, as the chatbot it is talking to says (`case_of`), for
-    the messages staff send it; None if it says none or fails."""
-    route = store.route(number) or {}
-    bot = route.get("bot") or ""
+def case_of(store: Any, calls: plug.Calls, number: str, programme: str | None = None) -> tuple[str, str | None]:
+    """A chatbot (`programme`, else the one this number is talking to; "" for none) and the case the
+    family is on with it now, as it says (`case_of`), for the messages staff send it. The case is
+    None if it says none or fails."""
+    bot = programme or (store.route(number) or {}).get("bot") or ""
     if not bot or not calls.has(bot, "case_of"):
-        return None
+        return bot, None
     try:
-        return calls(bot, "case_of", number)
+        return bot, calls(bot, "case_of", number)
     except plug.Calls.Failed:
-        return None
+        return bot, None
 
 
 def _asks(calls: plug.Calls, programme: str, hook: str, *args: Any) -> bool:
