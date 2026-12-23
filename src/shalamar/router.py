@@ -587,6 +587,9 @@ class Router:
         for exchange in kept:
             chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
                          require_enrolment=self.require_enrolment)  # fmt: skip
+        if bot not in self.untagged and any(not getattr(item, "lang", "") for item in items):
+            self.untagged.add(bot)  # said once for each chatbot, not for every message
+            log.info("a chatbot's messages do not say their language", extra={"bot": bot})
         sent: list[int] = []
         self._items(sender, bot, items, token, sent)
         if not sum(sent):
@@ -864,9 +867,6 @@ class Router:
         def shown(words: str) -> str:
             return urdu.right_to_left(urdu.say(words, language)) if language == "ur" else words
 
-        if bot not in self.untagged and any(not getattr(item, "lang", "") for item in items):
-            self.untagged.add(bot)  # said once for each chatbot, not for every message
-            log.info("a chatbot's messages do not say their language", extra={"bot": bot})
         went = True
         voiced = False  # the chatbot sent its own voice note since the last words
         for item in items:
