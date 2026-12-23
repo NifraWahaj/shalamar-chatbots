@@ -546,10 +546,15 @@ staff_messages:
 emergency:
   phrases:
     - "not breathing"
+    - "isn't breathing"
+    - "isnt breathing"
     - "stopped breathing"
     - "cant breathe"
     - "can't breathe"
     - "cannot breathe"
+    - "cant breath"
+    - "can't breath"
+    - "cannot breath"
     - "difficulty breathing badly"
     - "unconscious"
     - "unresponsive"

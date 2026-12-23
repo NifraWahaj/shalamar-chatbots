@@ -29,6 +29,12 @@ def emergency(replies) -> bool:
     "said",
     [
         "she is not breathing",
+        "she isn't breathing",
+        "she isn’t breathing",
+        "he isnt breathing",
+        "she cant breath",
+        "my son can't breath!",
+        "Baby CANNOT breath",
         "bacha saans nahi le raha",
         "woh behosh ho gaya hai",
         "jhatke lag rahe hain abhi",
@@ -44,7 +50,17 @@ def test_emergency_words_in_any_language(check, conv, said):
 
 @pytest.mark.parametrize(
     "said",
-    ["is this an emergency?", "she is breathing fine", "hosh mein hai, theek hai", "saans theek hai"],
+    [
+        "is this an emergency?",
+        "she is breathing fine",
+        "hosh mein hai, theek hai",
+        "saans theek hai",
+        "no breathing problem",
+        "she has a cough but no breathing difficulty",
+        "she isn't breathless",
+        "he holds his breath when he cries",
+        "take a deep breath",
+    ],
 )
 def test_not_an_emergency(check, conv, said):
     check(f"{said!r}: not an emergency", emergency(conv.handle(CH, "923000007002", said)), False)
