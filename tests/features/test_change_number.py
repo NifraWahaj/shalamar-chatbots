@@ -19,7 +19,7 @@ from helpers import Chat, e, paediatric_calls
 
 from shalamar import audit_log, numbers, registration
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 WRONG = "923000007777"  # the digit staff typed
 RIGHT = "923000007778"  # the family's real number

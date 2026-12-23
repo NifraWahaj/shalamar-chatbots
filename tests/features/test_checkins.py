@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from shalamar import checkins as chk
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def reply(sign, spec, given):

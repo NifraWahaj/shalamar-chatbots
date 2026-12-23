@@ -10,7 +10,7 @@ quietly talks a family out of emergency care.
 
 from shalamar.conversation import Conversation, _wants_back
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH, PHONE = "whatsapp", "923000006666"
 

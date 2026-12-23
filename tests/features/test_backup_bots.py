@@ -6,7 +6,7 @@ uv run pytest tests/features/test_backup_bots.py
 import sqlite3
 
 import maintenance
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def test_bot_databases_are_backed_up_and_14_kept(check, tmp_path, monkeypatch):

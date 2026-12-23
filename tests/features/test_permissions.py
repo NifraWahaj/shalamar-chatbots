@@ -143,7 +143,7 @@ def test_a_saved_set_with_a_removed_permission_still_loads(check, tmp_path):
     loads, without it, rather than stopping the staff pages."""
     import json
 
-    from shalamar.store import SQLiteStore
+    from shalamar.paediatric_store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "p.db")
     saved = permissions.load().model_dump()

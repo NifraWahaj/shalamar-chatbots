@@ -16,7 +16,8 @@ For developers maintaining the paediatric triage chatbot.
 | Path | Contents |
 |---|---|
 | `src/shalamar/` | Backend (one module per area, described below) |
-| `src/shalamar/store/` | Database access, one file per area (families, assessments, conversations, staff, audit…) |
+| `src/shalamar/store/` | The platform's database access, one file per area (households, sign-up, messages, staff, audit…) |
+| `src/shalamar/paediatric_store/` | The paediatric chatbot's database access (children, assessments, conversation state, check-ins, medicine), on the platform's connection |
 | `knowledge/imci_rules.yaml` | The rulebook: signs (questions), modules, classifications, results, check-ins, every text families see |
 | `knowledge/urdu.yaml` | Agreed Urdu for every line families see; `agreed: false` lines are sent in English |
 | `media/` | Pictures, clips and voice notes (`media/audio/<lang>-<voice>/`) |
@@ -92,9 +93,15 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 
 ## 5. Data
 
-- One SQLite file (`TRIAGE_DB`, `/data/triage.db` in Docker). Main tables: `household`,
-  `household_phone`, `child`, `assessment`, `fact` (each answer), `finding` (each
-  classification), `conversation`, `message`, `checkin`, `doctor_review`, `staff`, `audit`.
+- One SQLite file (`TRIAGE_DB`, `/data/triage.db` in Docker), two owners. The platform's tables
+  (`store.PlatformStore`): `household`, `household_phone`, `enrolment`, `consent`, `access_code`,
+  `route`, `message`, `alert`, `staff`, `audit` and the rest of sign-up and staff. The paediatric
+  chatbot's (`paediatric_store.PaediatricStore`): `child`, `assessment`, `fact` (each answer),
+  `finding` (each classification), `conversation`, `checkin`, `doctor_review`, `medicine_*`. Both
+  use one connection per thread, so a message's changes save together; the chatbot reads the
+  platform's data only through the platform's methods, and removing a family or correcting its
+  number takes its records too (`on_forget`, `on_renumber`). `tests/features/test_store_split.py`
+  checks neither touches the other's tables.
 - Schema changes: `make migration m="what changes"`, fill in the file, run `make check`. The
   services back up the database and migrate it on start; older code refuses a newer database.
 

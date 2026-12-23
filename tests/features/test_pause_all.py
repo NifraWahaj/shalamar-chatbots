@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 from shalamar import checkins, signup, staff_actions
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH, SANA_MUM, ALI_MUM = "whatsapp", "923000006001", "923000006002"
 

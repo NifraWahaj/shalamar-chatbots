@@ -14,7 +14,7 @@ import threading
 import pytest
 
 from shalamar import migrate
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def _cols(path, table):

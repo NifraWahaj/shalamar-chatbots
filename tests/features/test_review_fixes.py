@@ -20,8 +20,8 @@ from shalamar import checkins as chk
 from shalamar import whatsapp
 from shalamar.ages import parse_duration_days
 from shalamar.conversation import Conversation
+from shalamar.paediatric_store import SQLiteStore
 from shalamar.questions import state_token
-from shalamar.store import SQLiteStore
 
 PHONE = "923000006006"
 

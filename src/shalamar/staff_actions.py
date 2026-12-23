@@ -6,11 +6,14 @@ household, channel, number) with the case's chatbot's own words (its description
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC
 
 from shalamar.signup import WORDS
 
 _AVAILABILITY = WORDS["availability"]  # knowledge/platform.yaml
+# The case a number's family is on now (cases.case_of), for the messages it is sent.
+CaseOf = Callable[[str], str | None] | None
 
 
 def who(channel: str, sender: str) -> str:
@@ -28,15 +31,14 @@ def who(channel: str, sender: str) -> str:
 
 
 def _log_ref(case) -> str | None:
-    """The paediatric check a message belongs to, for its chat; none for another programme."""
-    from shalamar import programmes
-
-    return case.ref if case.programme == programmes.PAEDIATRICS else None
+    """The case a message to the family is kept under in the message log, for a chatbot whose case
+    page is made from it (`Case.logged`: the paediatric chatbot's); none for another."""
+    return case.ref if case.logged else None
 
 
 def _named(case) -> str:
-    """How a case is named in the Audit Log's own entries: a paediatric check by its id, as
-    before; another programme's by its case number."""
+    """How a case is named in the Audit Log's own entries: a logged case by its own id, as
+    before; another by its case number."""
     return _log_ref(case) or case.number
 
 
@@ -108,7 +110,9 @@ def send(store, case, reach, described, message_id: str, by: str = "admin") -> d
     return {"ok": True, "sent": text}
 
 
-def resume(store, case, reach, described, by: str = "admin") -> dict:
+def resume(store, case, reach, described, by: str = "admin", case_of: CaseOf = None) -> dict:
+    """The chatbot answers the family again. Every number that was told it was not available is
+    told it is again, the message kept under the case it is on now (`case_of(number)`)."""
     if reach is None:
         return {"error": "no such assessment"}
     household, channel, sender = reach
@@ -122,18 +126,13 @@ def resume(store, case, reach, described, by: str = "admin") -> dict:
                 n["channel"],
                 n["sender_id"],
                 described.resumed_line,
-                _current_assessment(store, n["channel"], n["sender_id"]) or _log_ref(case),
+                (case_of(n["sender_id"]) if case_of else None) or _log_ref(case),
             )
             store.clear_notices("family", hold["at"], n["channel"], [n["sender_id"]])
     store.audit(
         "staff_resumed", channel=channel or "", sender_id=sender or "", detail=f"{_named(case)} by {by}", actor=by
     )
     return {"ok": True}
-
-
-def _current_assessment(store, channel: str, sender: str) -> str | None:
-    state = store.get_conversation(channel, sender)
-    return state.get("assessment_id") if state else None
 
 
 # ----------------------------------------------------------------------
@@ -163,7 +162,9 @@ def pause_everyone(store, reason: str, by: str, note: str = "") -> dict:
     return {"ok": True, "paused": pause_state(store)}
 
 
-def resume_everyone(store, by: str) -> dict:
+def resume_everyone(store, by: str, case_of: CaseOf = None) -> dict:
+    """Back on for every family: each one told while it was paused is told it is again, the message
+    kept under the case it is on now (`case_of(number)`)."""
     was = store.resume_all()
     if was is None:
         return {"error": "The chatbot is not paused."}
@@ -174,7 +175,7 @@ def resume_everyone(store, by: str) -> dict:
             n["channel"],
             n["sender_id"],
             _AVAILABILITY["resumed_all"],
-            _current_assessment(store, n["channel"], n["sender_id"]),
+            case_of(n["sender_id"]) if case_of else None,
         )
         store.clear_notices("all", was["at"], n["channel"], [n["sender_id"]])
     store.audit("resumed_all", detail=f"by {by}, {len(told)} famil{'y' if len(told) == 1 else 'ies'} told", actor=by)

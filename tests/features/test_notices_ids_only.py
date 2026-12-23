@@ -5,6 +5,7 @@ family; a notice to every family keeps its words, which are about no one.
     uv run pytest tests/features/test_notices_ids_only.py
 """
 
+from helpers import notice_subjects
 from test_audit_ids_only import A, played  # noqa: F401 - the same day's work on two families
 
 from shalamar import numbers
@@ -16,7 +17,15 @@ def test_a_notice_to_one_family_keeps_its_words_with_the_family(check, played): 
     from shalamar import announcements
 
     store, _engine, staff, _aid, z, _b = played
-    out = announcements.send(store, staff, "notice", "Zainab Testname's results are ready.", "child", child_id=z.id)
+    out = announcements.send(
+        store,
+        staff,
+        "notice",
+        "Zainab Testname's results are ready.",
+        "child",
+        child_id=z.id,
+        subjects=notice_subjects(store),
+    )
     row = dict(store.db.execute("SELECT text, audience_label FROM announcement WHERE id=?", (out["id"],)).fetchone())
     check(
         "stored as references only",

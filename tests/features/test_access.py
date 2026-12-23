@@ -23,7 +23,7 @@ from shalamar import access as acc
 from shalamar import child_codes
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 PHONE = "923000004333"
 

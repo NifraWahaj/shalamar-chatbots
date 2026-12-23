@@ -17,7 +17,7 @@ from shalamar import access as acc
 from shalamar import clock, whatsapp
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 PHONE = "923000009301"
 got: list = []

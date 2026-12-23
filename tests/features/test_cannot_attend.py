@@ -12,7 +12,7 @@ from helpers import CH, e, run_to_outcome
 from shalamar import admin
 from shalamar.answers import _cannot_attend
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 PINK = {"unable_to_drink": True}
 YELLOW = {"cough_or_difficult_breathing": True, "cough_duration_days": 3, "chest_indrawing": True}

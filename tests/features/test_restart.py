@@ -10,7 +10,7 @@ from datetime import UTC
 
 from shalamar.conversation import Conversation, _wants_restart
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "web"
 

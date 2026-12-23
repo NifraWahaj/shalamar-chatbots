@@ -14,7 +14,7 @@ from test_checkins import finish
 from shalamar import checkins as chk
 from shalamar import paediatric_items, registration
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "whatsapp"
 FULL = "Shalamar Hospital is not responsible for decisions made on its advice alone"

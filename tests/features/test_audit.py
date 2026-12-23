@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from helpers import paediatric_calls
 
 from shalamar import accounts, audit_log, registration
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 STAFF = {"name": "Dr. Test", "username": "drtest"}
 

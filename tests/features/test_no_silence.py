@@ -21,7 +21,7 @@ from helpers import handed_back as _handed_back
 from shalamar import checkins as chk
 from shalamar import registration, staff_actions
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "whatsapp"
 STAFF = {"name": "Dr. Test", "username": "drtest"}

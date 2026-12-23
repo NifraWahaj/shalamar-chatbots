@@ -8,7 +8,7 @@ from helpers import paediatric_calls
 from shalamar import accounts, admin, assign, cases
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 PW = "a-long-test-password"
 BOSS = {"id": "x", "username": "boss", "name": "Boss"}

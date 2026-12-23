@@ -128,9 +128,9 @@ def rotate_logs() -> list[str]:
 
 def seal_audit() -> str:
     """Check the audit chain and record today's head outside the database."""
-    from shalamar.store import SQLiteStore
+    from shalamar.store import PlatformStore
 
-    v = SQLiteStore(DB).verify_audit()
+    v = PlatformStore(DB).verify_audit()
     line = f"{datetime.now(UTC).isoformat(timespec='seconds')}  " + (
         f"intact  {v['checked']} entries  head {v['head']}"
         if v["ok"]

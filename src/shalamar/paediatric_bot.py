@@ -61,9 +61,8 @@ class PaediatricBot:
         return self.conv.follows_outcome(self.channel, patient, text)
 
     def case_of(self, patient: str) -> str | None:
-        """The check the family is on, for an alert about them."""
-        state = self.conv.store.get_conversation(self.channel, patient) or {}
-        return state.get("assessment_id")
+        """The check the family is on, for an alert about them and the messages staff send them."""
+        return self.conv.case_now(self.channel, patient)
 
     def due(self, now: datetime, outbox) -> list[str]:
         """Its scheduled round (src/shalamar/router.py, `Outbox`): check-ins and medicine reminders
@@ -158,6 +157,20 @@ class PaediatricBot:
         """Its entries' details in plain words (each: action, its words, the child)."""
         return paediatric_audit.details(self.conv.engine.rules.get("display", {}).get("signs", {}), items)
 
+    def notice_subjects(self) -> list[dict]:
+        """Every child, for a hospital notice about one (src/shalamar/announcements.py)."""
+        rows = self.conv.store.db.execute("SELECT * FROM child ORDER BY created_at").fetchall()
+        return [
+            {
+                "id": k.id,
+                "name": k.label,
+                "mr": k.emr_id,
+                "household": k.household_id,
+                "registered": k.source == "registered",
+            }
+            for k in (self.conv.store._child(r) for r in rows)
+        ]
+
     def staff_api(self, app: Any) -> None:
         """Its own routes on the staff pages' server (src/shalamar/paediatric_api.py)."""
         from shalamar import paediatric_api
@@ -187,6 +200,9 @@ class PaediatricBot:
 
     def wrong_code(self, channel: str, number: str) -> list[Reply] | None:
         return self.conv.wrong_code(channel, number)
+
+    def case_now(self, channel: str, number: str) -> str | None:
+        return self.conv.case_now(channel, number)
 
 
 def alert_quiet(conv: Conversation, now: datetime) -> list[str]:

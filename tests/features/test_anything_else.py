@@ -9,7 +9,7 @@ emergency, recorded as outside the guideline (OTHER_WORRY); no leaves the result
 from helpers import e
 
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "whatsapp"
 QUESTION = "Is anything else worrying you about your child?"

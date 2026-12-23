@@ -27,7 +27,17 @@ class Audit(Connection):
         return [dict(r) for r in rows]
 
     def audit(
-        self, action: str, *, channel="", sender_id="", child_id="", detail="", actor="", family="", words=""
+        self,
+        action: str,
+        *,
+        channel="",
+        sender_id="",
+        child_id="",
+        detail="",
+        actor="",
+        family="",
+        words="",
+        home="",
     ) -> None:
         """Who touched which record, when. Standard for a clinical system,
         and the thing that makes any access claim checkable after the fact.
@@ -41,14 +51,16 @@ class Audit(Connection):
         `sender_id` (a phone number) is turned into the family it belongs to, and is not kept; a
         number that belongs to no family is not kept either. `words` (what this entry says about
         the family in words) go in the family's history, and `detail` holds "{words}" where they
-        belong ("history:<id>" once written); with no family to keep them, they are left out."""
+        belong ("history:<id>" once written); with no family to keep them, they are left out.
+        `home`: the household whose history keeps the words when the entry names no family (a
+        chatbot's store gives the household of who the entry is about: a child's)."""
         actor = actor or _actor_from(detail)
         family = family or self.family_of(channel, sender_id)
         db = self.db
         if not db.in_transaction:
             db.execute("BEGIN IMMEDIATE")
-        # Whose history the words go in: the family the entry is about, else the child's family.
-        home = family or self._home_of_child(child_id)
+        # Whose history the words go in: the family the entry is about, else its subject's family.
+        home = family or home
         kept = self.keep_words(home, action, words, child_id=child_id or "", commit=False) if words and home else ""
         if "{words}" in detail:
             detail = detail.replace("{words}", kept).strip()
@@ -114,10 +126,6 @@ class Audit(Connection):
         if commit:
             self.db.commit()
         return f"history:{cur.lastrowid}"
-
-    def _home_of_child(self, child_id: str) -> str:
-        r = self.db.execute("SELECT household_id FROM child WHERE id=?", (child_id,)).fetchone() if child_id else None
-        return r[0] if r else ""
 
     def history_words(self, ids: list[int]) -> dict[int, str]:
         """What these family-history rows say; a row deleted with its family is not there."""

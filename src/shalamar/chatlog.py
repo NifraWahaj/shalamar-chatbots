@@ -26,17 +26,17 @@ def unread(message: dict) -> str:
 
 
 def record(store: Any, channel: str, sender_id: str, text: str | None, replies: list, *, pending=None,
-           unregistered: bool = False) -> None:  # fmt: skip
+           unregistered: bool = False, case: str | None = None) -> None:  # fmt: skip
     """`text` None: nothing came in (a greeting). A number nobody registered: that it wrote is
-    kept, not what (it has agreed to nothing)."""
+    kept, not what (it has agreed to nothing). `case`: the case the family is on now, as its
+    chatbot says, which the messages are kept under (with any kept before it started)."""
     urdu.for_family(store, sender_id, replies)  # recorded as the family saw it
     log = getattr(store, "log_message", None)
     if log is None:
         return
     if text is not None and unregistered:
         text = NOT_KEPT
-    state = store.get_conversation(channel, sender_id)
-    aid = state.get("assessment_id") if state else None
+    aid = case or None
     if text is not None:
         data = {"pending": pending} if pending else {}
         to_doctor = next((r for r in replies if r.kind == "to_doctor"), None)

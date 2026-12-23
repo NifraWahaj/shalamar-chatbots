@@ -16,7 +16,8 @@ Signing a number up, for every chatbot on the shared number: the platform's, not
 A chatbot takes part through optional hooks, each answered by its own words:
 `answer_first(channel, number, text)`, `subject_label(subject)`, `after_language(channel, number,
 language)`, `begin(channel, number)` after its consent, `codes_accepted(channel, number, subjects)`
-once signed up, and `wrong_code(channel, number)` for a wrong code sent while signed up.
+once signed up, `wrong_code(channel, number)` for a wrong code sent while signed up, and
+`case_now(channel, number)`: the case the number is on now, which sign-up's messages are kept under.
 
 Each answer says which programme it is about (`Said.programme`): the one whose hook spoke, or whose
 language or consent is asked; else the number's first. The router lays it out and tags its buttons
@@ -156,6 +157,15 @@ class SignUp:
             _READ_ALOUD.reset(aloud)
             _ABOUT.reset(about_token)
 
+    def _record(self, channel: str, number: str, text: str | None, replies: list[Reply], **kw: Any) -> None:
+        """Sign-up's exchange in the message log, under the case the number is on now with the
+        chatbot the answer is about (its `case_now`)."""
+        programme = _ABOUT.get() or self._first(number)
+        case_now = getattr(self._hooks(programme), "case_now", None) if programme else None
+        chatlog.record(
+            self.store, channel, number, text, replies, case=case_now(channel, number) if case_now else None, **kw
+        )
+
     def _said_by(self, programme: str, hook: str, *args: Any) -> Any:
         """A chatbot's sign-up hook, if it has it (None if not); words it gives make the answer
         about its programme."""
@@ -174,12 +184,12 @@ class SignUp:
         if state in (acc.UNKNOWN, acc.DISABLED):
             replies = [Reply("note", line) for line in WORDS["not_registered"]]
             self.store.audit("access_denied", channel=channel, sender_id=number, detail=state)
-            chatlog.record(self.store, channel, number, said, replies, unregistered=state == acc.UNKNOWN)
+            self._record(channel, number, said, replies, unregistered=state == acc.UNKNOWN)
             return replies
         typed = codes_in(text or "")
         if state == acc.AWAITING_OTP:
             replies = self._before_access(channel, number, text or "", typed, record)
-            chatlog.record(self.store, channel, number, said, replies)
+            self._record(channel, number, said, replies)
             return replies
         # In. A chatbot answers first what cannot wait, while the number is still signing up, or
         # before codes are taken (not while it is paused, say).
@@ -189,13 +199,13 @@ class SignUp:
         if (typed or in_sign_up) and (first := self._answer_first(channel, number, said)):
             return first
         if typed and (taken := self._codes(channel, number, typed, record)) is not None:
-            chatlog.record(self.store, channel, number, text, taken)
+            self._record(channel, number, text, taken)
             return taken
         if (self.store.signup_asking(number) or "").startswith(LANGUAGE):
             if text is None:
                 return self._unreadable(channel, number, what)
             replies = self._language(channel, number, text)
-            chatlog.record(self.store, channel, number, text, replies)
+            self._record(channel, number, text, replies)
             return replies
         # A consent waiting is answered on the way to its chatbot (pending), which opens it after.
         return None
@@ -320,7 +330,7 @@ class SignUp:
                 replies = self._consent(channel, number, text, programme)
             else:
                 replies = self._ask_next(channel, number, programme)
-        chatlog.record(self.store, channel, number, text, replies)
+        self._record(channel, number, text, replies)
         return replies
 
     def _unreadable(self, channel: str, number: str, what: str) -> list[Reply]:
@@ -339,7 +349,7 @@ class SignUp:
             note = f"{urgent}\n\n{UNREADABLE_MID_CHECK}"
             self.store.set_signup_told(number)
         replies = [Reply("note", note), *question]
-        chatlog.record(self.store, channel, number, f"({what})", replies)
+        self._record(channel, number, f"({what})", replies)
         return replies
 
     def _ask_next(self, channel: str, number: str, programme: str) -> list[Reply]:

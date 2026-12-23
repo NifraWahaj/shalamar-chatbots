@@ -17,8 +17,8 @@ from shalamar import registration, router, whatsapp
 from shalamar.conversation import Conversation
 from shalamar.paediatric_bot import PaediatricBot
 from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC
+from shalamar.paediatric_store import SQLiteStore
 from shalamar.plug import Description
-from shalamar.store import SQLiteStore
 
 PHONE = "923000007801"
 STAFF = {"name": "Nurse Test", "username": "nurse"}

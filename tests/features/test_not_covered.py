@@ -11,7 +11,7 @@ established. Now the outcome says what was and was not checked.
 from helpers import e, run_to_outcome
 
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def test_not_covered(check, tmp_path):

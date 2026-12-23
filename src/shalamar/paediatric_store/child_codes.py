@@ -3,28 +3,29 @@
 from __future__ import annotations
 
 from shalamar.paediatric_description import PROGRAMME
-from shalamar.store.base import Connection, _now
-from shalamar.store.codes import Codes
+from shalamar.paediatric_store.base import Part
+from shalamar.store.base import _now
 
 
-class ChildCodes(Codes, Connection):
-    # A child's own code is kept by the platform with every programme's (store/codes.py).
+class ChildCodes(Part):
+    # A child's own code is kept by the platform with every programme's (store/codes.py): its
+    # set_code, code, accept_code and code_accepted, reached through the paediatric store.
 
     def set_child_code(self, child_id: str, otp_hash: str, otp_expires_at: str, by: str = "", *, phone: str) -> None:
         """A new code for the child; an earlier one stops working, and the child is offered
         again only once the new one is sent (a lost or new phone)."""
-        self.set_code(PROGRAMME, child_id, otp_hash, otp_expires_at, phone=phone, by=by)
+        self.platform.set_code(PROGRAMME, child_id, otp_hash, otp_expires_at, phone=phone, by=by)
 
     def child_access(self, child_id: str) -> dict | None:
-        return self.code(PROGRAMME, child_id)
+        return self.platform.code(PROGRAMME, child_id)
 
     def accept_child_code(self, child_id: str) -> None:
         """The child's code was right: the family can check this child for the whole pilot."""
-        self.accept_code(PROGRAMME, child_id)
+        self.platform.accept_code(PROGRAMME, child_id)
 
     def child_usable(self, child_id: str) -> bool:
         """A child the family may check: their own code was accepted. There is no family code."""
-        return self.code_accepted(PROGRAMME, child_id)
+        return self.platform.code_accepted(PROGRAMME, child_id)
 
     def child_mrs(self, child_id: str) -> list[str]:
         """The further MR numbers for a child, in the order they were added."""

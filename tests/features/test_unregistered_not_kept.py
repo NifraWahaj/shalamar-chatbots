@@ -8,7 +8,7 @@ from helpers import e
 from shalamar import registration
 from shalamar.chatlog import NOT_KEPT
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "whatsapp"
 STRANGER = "923009990001"

@@ -1,4 +1,5 @@
-"""Where each family's conversation is, every message, what waits to be sent, and the chatbot stopped or paused."""
+"""Every message with a family, what waits to be sent, the chatbot stopped for a family or paused for
+everyone, and a doctor talking with a family."""
 
 from __future__ import annotations
 
@@ -13,74 +14,7 @@ from shalamar.store.base import (
 )
 
 
-class Conversations(Connection):
-    def get_conversation(self, channel: str, sender_id: str) -> dict | None:
-        r = self.db.execute(
-            "SELECT * FROM conversation WHERE channel=? AND sender_id=?",
-            (channel, sender_id),
-        ).fetchone()
-        if not r:
-            return None
-        return {
-            "child_id": r["child_id"],
-            "assessment_id": r["assessment_id"],
-            "stage": r["stage"],
-            "pending": r["pending"],
-            "retried": set(json.loads(r["retried"])),
-            "intros": set(json.loads(r["intros"])),
-            "opening_text": r["opening_text"],
-            "pending_age": r["pending_age"],
-            "speaker": r["speaker"],
-            "paused_stage": r["paused_stage"],
-            "pending_change": json.loads(r["pending_change"]) if r["pending_change"] else None,
-            "updated_at": r["updated_at"],
-        }
-
-    def save_conversation(self, channel: str, sender_id: str, **fields) -> None:
-        current = self.get_conversation(channel, sender_id) or {
-            "child_id": None,
-            "assessment_id": None,
-            "stage": "identify",
-            "pending": None,
-            "retried": set(),
-            "intros": set(),
-            "opening_text": "",
-            "pending_age": None,
-            "speaker": None,
-            "paused_stage": None,
-            "pending_change": None,
-        }
-        current.update(fields)
-        self.db.execute(
-            """INSERT INTO conversation
-                 (channel, sender_id, child_id, assessment_id, stage, pending, retried, intros, opening_text, pending_age, speaker, paused_stage, pending_change, updated_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-               ON CONFLICT(channel, sender_id) DO UPDATE SET
-                 child_id=excluded.child_id, assessment_id=excluded.assessment_id,
-                 stage=excluded.stage, pending=excluded.pending,
-                 retried=excluded.retried, intros=excluded.intros,
-                 opening_text=excluded.opening_text, pending_age=excluded.pending_age,
-                 speaker=excluded.speaker, paused_stage=excluded.paused_stage,
-                 pending_change=excluded.pending_change, updated_at=excluded.updated_at""",
-            (
-                channel,
-                sender_id,
-                current["child_id"],
-                current["assessment_id"],
-                current["stage"],
-                current["pending"],
-                json.dumps(sorted(current["retried"])),
-                json.dumps(sorted(current["intros"])),
-                current["opening_text"],
-                current["pending_age"],
-                current["speaker"],
-                current["paused_stage"],
-                json.dumps(current["pending_change"]) if current.get("pending_change") else None,
-                _now(),
-            ),
-        )
-        self.db.commit()
-
+class Messages(Connection):
     def log_message(
         self,
         channel: str,
@@ -241,10 +175,6 @@ class Conversations(Connection):
             }
             for r in rows
         ]
-
-    def clear_conversation(self, channel: str, sender_id: str) -> None:
-        self.db.execute("DELETE FROM conversation WHERE channel=? AND sender_id=?", (channel, sender_id))
-        self.db.commit()
 
     def seen_message(self, message_id: str) -> bool:
         """True if this message has already been handled.

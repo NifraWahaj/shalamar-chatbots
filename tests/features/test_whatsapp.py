@@ -23,7 +23,7 @@ from shalamar import conversation, paediatric_items, whatsapp
 from shalamar.conversation import Conversation, Reply
 from shalamar.engine import Engine
 from shalamar.media import media_path
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def envelope(message: dict) -> dict:
@@ -828,7 +828,9 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
     check("a staff message is sent to the family, once", sent, [(PHONE, "Dr. Ali will call you at 4 pm.")])
 
     conv.store.queue_out(whatsapp.CHANNEL, PHONE, "Again")
-    monkeypatch.setattr(conv.store, "take_outbox", lambda channel: (_ for _ in ()).throw(RuntimeError("locked")))
+    monkeypatch.setattr(
+        conv.store.platform, "take_outbox", lambda channel: (_ for _ in ()).throw(RuntimeError("locked"))
+    )
     stop_after(monkeypatch, rounds=1)
     with caplog.at_level(logging.ERROR, logger="shalamar.whatsapp"), contextlib.suppress(Stop):
         whatsapp.deliver_outbox(conv)

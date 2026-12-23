@@ -10,8 +10,10 @@ or switched off is not sent to, and the reason is recorded. Nothing goes while t
 paused for everyone.
 """
 
+from helpers import notice_subjects
+
 from shalamar import announcements, permissions, registration
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 STAFF = {"name": "Comms Test", "username": "comms"}
 ACTIVE, OLD, NEW, STOPPED = "923000009001", "923000009002", "923000009003", "923000009004"
@@ -61,7 +63,9 @@ def test_announcements(check, tmp_path):
     check("recorded in the Audit Log", store.recent_audit()[0]["action"], "announcement_sent")
 
     kid = store.children(store.household_for("phone", ACTIVE))[0]
-    one = announcements.send(store, STAFF, "advice", "Keep giving fluids.", "child", child_id=kid.id)
+    one = announcements.send(
+        store, STAFF, "advice", "Keep giving fluids.", "child", child_id=kid.id, subjects=notice_subjects(store)
+    )
     check(
         "about one child: names them",
         store.take_outbox("whatsapp", ACTIVE)[0]["text"].startswith("Shalamar Hospital notice about Ali"),

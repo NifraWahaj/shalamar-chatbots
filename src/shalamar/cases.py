@@ -44,6 +44,9 @@ class Case(NamedTuple):
     programme: str
     ref: str
     number: str
+    # Its chatbot shows its own case page, made from the platform's message log by `ref` (the
+    # paediatric chatbot's): staff messages to the family are kept under the case there.
+    logged: bool = False
 
 
 class Reach(NamedTuple):
@@ -77,11 +80,24 @@ def resolve(store: Any, calls: plug.Calls, case_id: str) -> Case | None:
         ).fetchone()
         if row is None or _gone(calls, programme, row[0]):
             return None
-        return Case(programme, row[0], case_id)
+        return Case(programme, row[0], case_id, calls.has(programme, "case_page"))
     for programme in programmes.known():
         if case_id and calls.has(programme, "has_case") and _asks(calls, programme, "has_case", case_id):
-            return Case(programme, case_id, number_of(store, programme, case_id))
+            return Case(programme, case_id, number_of(store, programme, case_id), calls.has(programme, "case_page"))
     return None
+
+
+def case_of(store: Any, calls: plug.Calls, number: str) -> str | None:
+    """The case a number's family is on now, as the chatbot it is talking to says (`case_of`), for
+    the messages staff send it; None if it says none or fails."""
+    route = store.route(number) or {}
+    bot = route.get("bot") or ""
+    if not bot or not calls.has(bot, "case_of"):
+        return None
+    try:
+        return calls(bot, "case_of", number)
+    except plug.Calls.Failed:
+        return None
 
 
 def _asks(calls: plug.Calls, programme: str, hook: str, *args: Any) -> bool:

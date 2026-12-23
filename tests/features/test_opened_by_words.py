@@ -9,7 +9,7 @@ is green, as in the booklet. No travel question: Lahore is high malaria risk.
 from helpers import CH, e
 
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 MEASLES = {"measles_within_3_months", "measles_rash"}
 

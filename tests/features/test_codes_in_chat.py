@@ -13,7 +13,7 @@ from helpers import Chat, e
 from shalamar import registration, signup
 from shalamar.codes import codes_in
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "whatsapp"
 STAFF = {"name": "Nurse Test", "username": "nurse"}

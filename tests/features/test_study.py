@@ -9,7 +9,7 @@ from helpers import CH, e, run_to_outcome
 
 from shalamar import study
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 DOCTOR = {"username": "dr.a", "name": "Dr. A", "role": "doctor", "job_title": "medical_officer"}
 NURSE = {"username": "n.b", "name": "Nurse B", "role": "viewer", "job_title": "hod"}

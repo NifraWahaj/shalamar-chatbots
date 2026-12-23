@@ -17,7 +17,7 @@ from helpers import Chat, e
 
 from shalamar import registration
 from shalamar.conversation import Conversation, _wants_language, _wants_restart
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 MOTHER = "923000009101"
 STAFF = {"name": "Nurse Test", "username": "nurse"}

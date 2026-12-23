@@ -301,7 +301,7 @@ def test_a_hanging_chatbot_holds_up_only_itself(check, tmp_path, monkeypatch):
 
 
 def test_a_failure_with_no_programme_known_goes_to_administrators(check, tmp_path):
-    from shalamar.store import SQLiteStore
+    from shalamar.paediatric_store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "a.db")
     router.alert_programmes(store, [], "error", router.COULD_NOT_ANSWER, level="bad", sender_id="923001", key="k")

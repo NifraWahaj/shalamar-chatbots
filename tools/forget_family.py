@@ -22,7 +22,8 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 from shalamar import clock
-from shalamar.store import DB_PATH, SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
+from shalamar.store import DB_PATH
 
 
 def main(argv: list[str]) -> int:

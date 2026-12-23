@@ -31,7 +31,7 @@ from helpers import CH, e
 
 from shalamar import registration
 from shalamar.conversation import Conversation, collect_signs
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 RUNS = int(os.environ.get("FUZZ_RUNS", "150"))
 STEPS = 45

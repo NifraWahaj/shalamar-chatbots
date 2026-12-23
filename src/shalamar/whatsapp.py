@@ -64,9 +64,10 @@ from shalamar.engine import Engine
 from shalamar.items import split_tap
 from shalamar.logs import masked
 from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC_DESCRIPTION
+from shalamar.paediatric_store import SQLiteStore
 from shalamar.paths import ROOT
 from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes, tap_of
-from shalamar.store import SQLiteStore
+from shalamar.store import PlatformStore
 
 if TYPE_CHECKING:
     from shalamar.router import Router
@@ -257,7 +258,7 @@ def _open(request: urllib.request.Request, timeout: float) -> bytes:
     raise AssertionError("unreachable")  # pragma: no cover - the loop returns or raises
 
 
-def send(to: str, body: dict, store: SQLiteStore | None = None) -> bool:
+def send(to: str, body: dict, store: PlatformStore | None = None) -> bool:
     """POST one message to Meta. Prints instead when unconfigured. A message Meta does not
     accept is recorded in `store`, for System status and an alert. Its words are in Urdu for a
     family who chose Urdu. True if it went (or was only printed), False if it did not."""
@@ -302,7 +303,7 @@ def send(to: str, body: dict, store: SQLiteStore | None = None) -> bool:
     return False
 
 
-def _record_failure(store: SQLiteStore | None, to: str, why: str) -> None:
+def _record_failure(store: PlatformStore | None, to: str, why: str) -> None:
     """A message the family never got. Shown under System status (health.py),
     so an administrator sees it and the family can be phoned."""
     if store is None:
@@ -391,7 +392,7 @@ ROUTER: Router | None = None
 
 
 def _handle_message(conv: Conversation, message: dict) -> None:
-    store = conv.store
+    store = conv.store.platform
     sender = message.get("from", "")
     wamid = message.get("id", "")
 
@@ -427,15 +428,17 @@ def make_router(conv: Conversation):
         taken_prefixes={PAEDIATRIC_DESCRIPTION.case_prefix},
     )
     return Router(
-        conv.store,
+        conv.store.platform,
         [(PAEDIATRIC_DESCRIPTION, PaediatricBot(conv, CHANNEL)), *((one.description, one.bot) for one in loaded)],
         left_out=left_out,
         channel=CHANNEL,
-        send=lambda to, body: send(to, body, conv.store),
+        send=lambda to, body: send(to, body, conv.store.platform),
         upload=upload_file,
         require_enrolment=conv.require_enrolment,
         lock=_family_lock,
-        template=(lambda to, words: _send_checkin_template(conv.store, to, words)) if CHECKIN_TEMPLATE else None,
+        template=(lambda to, words: _send_checkin_template(conv.store.platform, to, words))
+        if CHECKIN_TEMPLATE
+        else None,
     )
 
 
@@ -443,7 +446,7 @@ CHECKIN_TEMPLATE = settings.get().whatsapp_checkin_template
 CHECKIN_TEMPLATE_LANG = settings.get().whatsapp_checkin_template_lang
 
 
-def _send_checkin_template(store: SQLiteStore, to: str, child_name: str) -> None:
+def _send_checkin_template(store: PlatformStore, to: str, child_name: str) -> None:
     """A Meta-approved template, for a chatbot's message more than 24 hours after the family last
     wrote (the only kind of message WhatsApp then allows): the check-in template, with one line of
     the chatbot's words (the child's name). Raises if Meta did not take it, so the chatbot can ask
@@ -469,8 +472,8 @@ def deliver_outbox(conv: Conversation, every: float = 2.0) -> None:
     a different process, so it leaves them in the outbox for this one."""
     while True:
         try:
-            for row in conv.store.take_outbox(CHANNEL):
-                send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, conv.store)
+            for row in conv.store.platform.take_outbox(CHANNEL):
+                send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, conv.store.platform)
         except Exception:
             log.exception("staff messages could not be sent")
         time.sleep(every)
@@ -486,7 +489,7 @@ router = APIRouter()
 def create_app(conv: Conversation) -> FastAPI:
     """The webhook for this conversation: Meta's verification handshake, its messages, and /health."""
     app = FastAPI(title="Shalamar Triage - WhatsApp webhook", docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.conv, app.state.store = conv, conv.store
+    app.state.conv, app.state.store = conv, conv.store.platform
     health.install(app, "whatsapp")  # before the webhook, whose routes answer every address
     app.include_router(router)
     return app
@@ -575,8 +578,8 @@ def _could_not_answer(conv: Conversation, message: dict) -> None:
     try:
         bot = ROUTER.working_on(sender) if ROUTER is not None else None
         alert_programmes(
-            conv.store,
-            [bot] if bot else sorted(conv.store.programmes(sender)),
+            conv.store.platform,
+            [bot] if bot else sorted(conv.store.platform.programmes(sender)),
             "error",
             COULD_NOT_ANSWER,
             level="bad",
@@ -586,7 +589,7 @@ def _could_not_answer(conv: Conversation, message: dict) -> None:
     except Exception:
         log.exception("staff could not be alerted", extra={"family": masked(sender)})
     try:
-        send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}}, conv.store)
+        send(sender, {"type": "text", "text": {"body": NOT_AVAILABLE}}, conv.store.platform)
     except Exception:
         log.exception("the could-not-answer reply failed too", extra={"family": masked(sender)})
 

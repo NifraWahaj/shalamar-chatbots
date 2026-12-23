@@ -14,7 +14,7 @@ from helpers import e, run_to_outcome
 
 from shalamar import decision_trace as dt
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "web"
 RAW = re.compile(r"[a-z]+_[a-z_]+|[A-Z]{3,}_[A-Z_]+")  # chest_indrawing, SOME_DEHYDRATION

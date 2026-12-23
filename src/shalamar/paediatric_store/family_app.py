@@ -3,10 +3,11 @@
 
 from __future__ import annotations
 
-from shalamar.store.base import Connection, _now, normalise_phone
+from shalamar.paediatric_store.base import Part
+from shalamar.store.base import _now, normalise_phone
 
 
-class FamilyApp(Connection):
+class FamilyApp(Part):
     # ---- sessions: the token itself is never stored, only its hash ----------------------------
     def add_family_session(self, token_hash: str, phone: str, expires_at: str) -> None:
         self.db.execute(

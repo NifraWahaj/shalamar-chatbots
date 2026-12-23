@@ -16,7 +16,7 @@ from helpers import handed_back as _handed_back
 from shalamar import access as acc
 from shalamar import staff_actions
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def family(*children):

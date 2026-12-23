@@ -23,7 +23,7 @@ import pytest
 # Before anything opens the store: a database of the suite's own, never data/triage.db.
 os.environ.setdefault("TRIAGE_DB", str(Path(tempfile.mkdtemp()) / "suite.db"))
 
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 @pytest.fixture(autouse=True)

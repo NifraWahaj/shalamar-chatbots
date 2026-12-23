@@ -19,7 +19,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 from shalamar import accounts, auth, permissions, programmes, roles
-from shalamar.store import SQLiteStore
+from shalamar.store import PlatformStore
 
 TERMINAL = {"id": "", "username": "terminal", "name": "terminal"}
 
@@ -39,7 +39,7 @@ def ask_password() -> str:
 
 def _live():
     """The set in use: as saved on Roles and permissions, or the agreed file."""
-    with SQLiteStore() as store:
+    with PlatformStore() as store:
         permissions.bind(store)
         try:
             return permissions.policy()
@@ -68,7 +68,7 @@ def main() -> None:
         p = sub.add_parser(name)
         p.add_argument("username")
     args = ap.parse_args()
-    store = SQLiteStore()
+    store = PlatformStore()
 
     if args.cmd == "list":
         rows = store.staff_list()

@@ -30,12 +30,12 @@ from shalamar.api_v2 import (
     Prescriber,
     Problem,
     Registrar,
-    Store,
     _done,
     staff_router,
 )
 from shalamar.engine import Engine as RulesEngine
 from shalamar.paediatric_description import PROGRAMME
+from shalamar.paediatric_store import PaediatricStore
 from shalamar.paths import ROOT
 
 router = staff_router()
@@ -46,7 +46,13 @@ def _engine(request: Request) -> RulesEngine:
     return request.app.state.calls.bots[PROGRAMME].bot.conv.engine
 
 
+def _store(request: Request) -> PaediatricStore:
+    """The chatbot's own store, over the platform's (src/shalamar/paediatric_store/)."""
+    return request.app.state.calls.bots[PROGRAMME].bot.conv.store
+
+
 Engine = Annotated[RulesEngine, Depends(_engine)]
+Store = Annotated[PaediatricStore, Depends(_store)]
 
 
 def _paediatric(case: Case) -> str:

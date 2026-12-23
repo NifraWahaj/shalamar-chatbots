@@ -4,13 +4,11 @@ from __future__ import annotations
 
 import json
 
-from shalamar.store.base import (
-    Connection,
-    _written,
-)
+from shalamar.paediatric_store.base import Part
+from shalamar.store.base import _written
 
 
-class Medicine(Connection):
+class Medicine(Part):
     def add_medicine_course(self, course: dict, prompts: list[dict]) -> dict:
         cols = list(course)
         self.db.execute(

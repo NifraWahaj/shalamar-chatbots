@@ -1,20 +1,7 @@
 """
-Persistent storage for households, children and assessments.
-
-Everything the assistant learns is written here. Two things drove the shape:
-
-  1. Every assessment is kept in full, permanently. It is a clinical record.
-     A fever three weeks ago is not "stale data" - repeated presentations are
-     themselves a signal, and you can only see them if you kept them.
-
-  2. Kept is not the same as still true. A stored fact may only be carried
-     into a new assessment if the rules file marks it `carry_forward`. Age
-     carries (recomputed from date of birth); today's fever does not.
-
-Store is the interface; SQLiteStore is the implementation. SQLite is
-comfortable into the millions of rows - its real limit is concurrent
-writers, not volume - so the swap to PostgreSQL is a second implementation
-of this interface rather than a rewrite of everything above it.
+The platform's storage: one database file, one connection per thread (Connection), and the
+helpers every part of a store shares. Each chatbot keeps its own tables in the same file with its
+own store, on the same connection (the paediatric chatbot's: src/shalamar/paediatric_store/).
 
 NOTE ON PATIENT DATA: rows here are written in the clear. Before this holds
 real patient data it needs encryption at rest (SQLCipher, or full-disk on a
@@ -31,8 +18,6 @@ import re
 import sqlite3
 import threading
 import uuid
-from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Self
@@ -75,106 +60,11 @@ def identity(channel: str, sender_id: str) -> tuple[str, str]:
     return "phone", digits
 
 
-@dataclass
-class Child:
-    id: str
-    household_id: str
-    label: str
-    dob: str | None = None
-    age_months_recorded: float | None = None
-    age_recorded_at: str | None = None
-    emr_id: str | None = None
-    # "registered": entered by Shalamar staff (or, later, read from the EMR).
-    # "parent": added during a conversation, so not on Shalamar's record.
-    source: str = "parent"
-
-    def age_months(self, at: datetime | None = None) -> float | None:
-        """Current age, recomputed rather than remembered.
-
-        A stored number would silently rot - a child recorded as 11 months
-        crosses the 12-month breathing threshold without anyone editing the
-        record. Date of birth is preferred; where only an age was given we
-        add the months elapsed since it was recorded.
-        """
-        at = at or datetime.now(UTC)
-        if self.dob:
-            born = datetime.fromisoformat(self.dob).replace(tzinfo=UTC)
-            return (at - born).days / 30.4375
-        if self.age_months_recorded is not None and self.age_recorded_at:
-            rec = datetime.fromisoformat(self.age_recorded_at)
-            if rec.tzinfo is None:
-                rec = rec.replace(tzinfo=UTC)
-            return self.age_months_recorded + (at - rec).days / 30.4375
-        return None
-
-
-@dataclass
-class Assessment:
-    id: str
-    child_id: str
-    started_at: str
-    completed_at: str | None = None
-    colour: str | None = None
-    action: str | None = None
-    escalated: bool = False
-    state: str = "active"
-    facts: dict = field(default_factory=dict)
-
-
 def _written[T](row: T | None) -> T:
     """What was just written, read back: always there."""
     if row is None:
         raise LookupError("a row just written could not be read back")
     return row
-
-
-class Store(ABC):
-    """What the conversation layer needs. Implement again for PostgreSQL."""
-
-    @abstractmethod
-    def household_for(self, channel: str, sender_id: str) -> str: ...
-    @abstractmethod
-    def children(self, household_id: str) -> list[Child]: ...
-    @abstractmethod
-    def add_child(self, household_id: str, label: str, *, dob=None, age_months=None) -> Child: ...
-    @abstractmethod
-    def get_child(self, child_id: str) -> Child | None: ...
-    @abstractmethod
-    def start_assessment(self, child_id: str) -> Assessment: ...
-    @abstractmethod
-    def record_fact(self, assessment_id: str, name: str, value, source: str, evidence: str = "") -> None: ...
-    @abstractmethod
-    def add_parent_words(self, assessment_id: str, text: str) -> None: ...
-    @abstractmethod
-    def sources(self, assessment_id: str) -> dict:
-        """How each fact in this assessment was obtained."""
-
-    @abstractmethod
-    def complete_assessment(self, assessment_id: str, result, rules_version: str | None = None) -> None: ...
-    @abstractmethod
-    def history(self, child_id: str, limit: int = 10) -> list[Assessment]: ...
-    @abstractmethod
-    def get_conversation(self, channel: str, sender_id: str) -> dict | None: ...
-    @abstractmethod
-    def save_conversation(self, channel: str, sender_id: str, **fields) -> None: ...
-    @abstractmethod
-    def clear_conversation(self, channel: str, sender_id: str) -> None: ...
-    @abstractmethod
-    def abandon_assessment(self, assessment_id: str) -> None: ...
-    @abstractmethod
-    def seen_message(self, message_id: str) -> bool: ...
-    @abstractmethod
-    def enrol(self, phone: str, mr_number: str, otp_hash: str, otp_expires_at: str, by: str = "") -> None: ...
-    @abstractmethod
-    def enrolment(self, phone: str) -> dict | None: ...
-    @abstractmethod
-    def grant_access(self, phone: str) -> None: ...
-    @abstractmethod
-    def set_enabled(self, phone: str, enabled: bool) -> bool: ...
-    @abstractmethod
-    def enrolments(self) -> list[dict]: ...
-    @abstractmethod
-    def audit(self, action: str, *, channel="", sender_id="", child_id="", detail="", actor="") -> None: ...
 
 
 # The tables are created and changed by the migrations (migrations/versions/, src/shalamar/migrate.py),

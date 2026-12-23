@@ -9,7 +9,7 @@ the check starts straight away and the profile is never offered or reminded.
 from helpers import CH, e, run_to_outcome
 
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def texts(replies):

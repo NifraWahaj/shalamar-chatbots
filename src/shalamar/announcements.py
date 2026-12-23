@@ -1,7 +1,9 @@
 """
 Hospital announcements: a notice Shalamar staff send to families from the
 staff pages, such as a vaccination campaign, a new service or clinic, a hospital notice or health
-advice. It goes to every registered family, to one family, or to one child's family.
+advice. It goes to every registered family, to one family, or to one child's family: a subject one
+of the chatbots names (its `notice_subjects`: the paediatric chatbot's children), given here as
+`subjects` (each `{"id", "name", "mr", "household", "registered"}`).
 
 A notice goes out the way staff messages do (the outbox), on the channel the family last wrote
 on, and is kept in their conversation as from Shalamar, not the chatbot. Some families cannot be
@@ -17,6 +19,7 @@ Nothing is sent while the chatbot is paused for every family.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -49,7 +52,9 @@ def _parse(stamp: str) -> datetime:
     return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
 
 
-def _phones(store: Any, audience: str, family: str, child_id: str) -> tuple[list[str], str, str | None]:
+def _phones(
+    store: Any, audience: str, family: str, child_id: str, subjects: Sequence[dict] = ()
+) -> tuple[list[str], str, str | None]:
     """The numbers a notice is for, a label for the history, and the child it is about."""
     if audience == "all":
         return [e["phone"] for e in store.enrolments()], "All registered families", None
@@ -58,13 +63,13 @@ def _phones(store: Any, audience: str, family: str, child_id: str) -> tuple[list
         if e is None:
             raise ValueError("This number is not registered.")
         return [e["phone"]], f"One family (...{e['phone'][-4:]})", None
-    kid = store.get_child(child_id) if child_id else None
+    kid = next((s for s in subjects if s["id"] == child_id), None) if child_id else None
     if kid is None:
         raise ValueError("Choose the child.")
-    phones = [p["phone"] for p in store.family_phones(kid.household_id)]
+    phones = [p["phone"] for p in store.family_phones(kid["household"])]
     if not phones:
         raise ValueError("This child's family has no registered number.")
-    return phones, f"About {kid.label} ({kid.emr_id or 'no MR'})", kid.label
+    return phones, f"About {kid['name']} ({kid['mr'] or 'no MR'})", kid["name"]
 
 
 def _route(store: Any, phone: str, now: datetime) -> tuple[str, str]:
@@ -108,10 +113,10 @@ def _counts(routes: list[tuple[str, str, str]]) -> dict:
     }
 
 
-def preview(store: Any, audience: str, family: str = "", child_id: str = "") -> dict:
+def preview(store: Any, audience: str, family: str = "", child_id: str = "", subjects: Sequence[dict] = ()) -> dict:
     """Who a notice would reach now, before it is sent."""
     try:
-        phones, label, _ = _phones(store, audience, family, child_id)
+        phones, label, _ = _phones(store, audience, family, child_id, subjects)
     except ValueError as exc:
         return {"error": str(exc)}
     now = datetime.now(UTC)
@@ -126,7 +131,16 @@ def message(kind: str, text: str, child: str | None) -> str:
     return f"{head} ({heading}):\n{text.strip()}" if heading else f"{head}:\n{text.strip()}"
 
 
-def send(store: Any, by: dict, kind: str, text: str, audience: str, family: str = "", child_id: str = "") -> dict:
+def send(
+    store: Any,
+    by: dict,
+    kind: str,
+    text: str,
+    audience: str,
+    family: str = "",
+    child_id: str = "",
+    subjects: Sequence[dict] = (),
+) -> dict:
     """Send a notice now; every family it was meant for is recorded, reached or not."""
     problem = _check(kind, text, audience)
     if problem:
@@ -134,7 +148,7 @@ def send(store: Any, by: dict, kind: str, text: str, audience: str, family: str 
     if store.paused_all():
         return {"error": "The chatbot is paused for every family. Nothing can be sent until it is back on."}
     try:
-        phones, label, child = _phones(store, audience, family, child_id)
+        phones, label, child = _phones(store, audience, family, child_id, subjects)
     except ValueError as exc:
         return {"error": str(exc)}
     now = datetime.now(UTC)
@@ -204,18 +218,18 @@ REMOVED_FAMILY = "Removed family"
 REMOVED_WORDS = "(removed with the family)"
 
 
-def recipients(store: Any) -> dict:
+def recipients(store: Any, subjects: Sequence[dict] = ()) -> dict:
     """The families and children staff can choose from (no clinical detail)."""
     families: list[dict] = []
     children: list[dict] = []
     for e in store.enrolments():
         home = store.household_for("phone", e["phone"])
-        kids = [k for k in store.children(home) if k.source == "registered"]
+        kids = [s for s in subjects if s["household"] == home and s["registered"]]
         families.append(
             {
                 "phone": e["phone"],
-                "label": ", ".join(k.label for k in kids) or "No children",
+                "label": ", ".join(k["name"] for k in kids) or "No children",
             }
         )
-        children.extend({"id": k.id, "name": k.label, "mr": k.emr_id, "phone": e["phone"]} for k in kids)
+        children.extend({"id": k["id"], "name": k["name"], "mr": k["mr"], "phone": e["phone"]} for k in kids)
     return {"families": families, "children": children}

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from helpers import CH, as_messages, e
 
 from shalamar.conversation import BOOL_OPTIONS, Conversation, collect_signs
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 DANGER = set(collect_signs(e.derived["any_danger_sign"], e))
 

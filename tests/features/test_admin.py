@@ -9,7 +9,7 @@ from helpers import CH, e, run_to_outcome
 
 from shalamar import admin, staff_actions
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def test_admin(check, tmp_path):

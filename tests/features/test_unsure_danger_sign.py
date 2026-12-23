@@ -6,7 +6,7 @@ not after every remaining question (about three minutes later in a live test); "
 
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH, MUM = "whatsapp", "923000007001"
 

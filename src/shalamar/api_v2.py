@@ -23,6 +23,7 @@ password hashing at sign-in and the database never hold up other requests.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable
 from typing import Annotated, Any, Union
 
@@ -49,7 +50,7 @@ from shalamar import (
     staff_actions,
 )
 from shalamar import api_models as m
-from shalamar.store import SQLiteStore
+from shalamar.store import PlatformStore
 
 COOKIE = "sid"
 PREFIX = "/api/v2"
@@ -113,7 +114,7 @@ def needs(permission: str) -> Callable[..., dict]:
     return check
 
 
-Store = Annotated[SQLiteStore, Depends(_store)]
+Store = Annotated[PlatformStore, Depends(_store)]
 
 
 def _calls(request: Request) -> plug.Calls:
@@ -241,8 +242,12 @@ def pause(body: m.PauseIn, user: Pauser, store: Store):
 
 
 @router.delete("/system/pause", response_model=m.Resumed, tags=["system"], responses={**SIGNED_IN, **REFUSED})
-def resume(user: Pauser, store: Store):
-    return _done(staff_actions.resume_everyone(store, by=user["name"]))
+def resume(user: Pauser, store: Store, calls: Calls):
+    return _done(
+        staff_actions.resume_everyone(
+            store, by=user["name"], case_of=lambda number: cases.case_of(store, calls, number)
+        )
+    )
 
 
 # ---- alerts ---------------------------------------------------------------------------------
@@ -419,6 +424,17 @@ def set_language(body: m.LanguageIn, user: Registrar, store: Store):
 # ---- hospital announcements (src/shalamar/announcements.py) ---------------------------------
 
 
+def _subjects(calls: plug.Calls) -> list[dict]:
+    """Who a notice can be about: each chatbot's subjects (`notice_subjects`), the paediatric
+    chatbot's children. A chatbot that fails or is slow names none this time."""
+    out: list[dict] = []
+    for programme in programmes.known():
+        if calls.has(programme, "notice_subjects"):
+            with contextlib.suppress(plug.Calls.Failed):
+                out += list(calls(programme, "notice_subjects") or [])
+    return out
+
+
 @router.get("/announcements", response_model=list[m.AnnouncementRow], tags=["announcements"], responses=SIGNED_IN)
 def announcement_history(user: Announcer, store: Store):
     """The notices sent, newest first, with how many families each reached."""
@@ -426,9 +442,9 @@ def announcement_history(user: Announcer, store: Store):
 
 
 @router.get("/announcements/recipients", response_model=m.Recipients, tags=["announcements"], responses=SIGNED_IN)
-def announcement_recipients(user: Announcer, store: Store):
+def announcement_recipients(user: Announcer, store: Store, calls: Calls):
     """The families and children a notice can be sent to."""
-    return announcements.recipients(store)
+    return announcements.recipients(store, _subjects(calls))
 
 
 @router.post(
@@ -437,9 +453,9 @@ def announcement_recipients(user: Announcer, store: Store):
     tags=["announcements"],
     responses={**SIGNED_IN, **REFUSED},
 )
-def announcement_preview(body: m.AudienceIn, user: Announcer, store: Store):
+def announcement_preview(body: m.AudienceIn, user: Announcer, store: Store, calls: Calls):
     """How many families a notice would reach now, and why any would not."""
-    return _done(announcements.preview(store, body.audience, body.family, body.child_id))
+    return _done(announcements.preview(store, body.audience, body.family, body.child_id, _subjects(calls)))
 
 
 @router.post(
@@ -449,9 +465,13 @@ def announcement_preview(body: m.AudienceIn, user: Announcer, store: Store):
     tags=["announcements"],
     responses={**SIGNED_IN, **REFUSED},
 )
-def send_announcement(body: m.AnnouncementIn, user: Announcer, store: Store):
+def send_announcement(body: m.AnnouncementIn, user: Announcer, store: Store, calls: Calls):
     """Send a notice now."""
-    return _done(announcements.send(store, user, body.kind, body.text, body.audience, body.family, body.child_id))
+    return _done(
+        announcements.send(
+            store, user, body.kind, body.text, body.audience, body.family, body.child_id, _subjects(calls)
+        )
+    )
 
 
 # ---- triage cases ---------------------------------------------------------------------------
@@ -591,7 +611,16 @@ def case_send(user: CaseActor, case: Case, body: m.SendIn, store: Store, calls: 
 )
 def case_resume(user: CaseActor, case: Case, store: Store, calls: Calls):
     reach = _reach(store, calls, case)
-    return _done(staff_actions.resume(store, case, reach, _described(case.programme), by=user["name"]))
+    return _done(
+        staff_actions.resume(
+            store,
+            case,
+            reach,
+            _described(case.programme),
+            by=user["name"],
+            case_of=lambda number: cases.case_of(store, calls, number),
+        )
+    )
 
 
 @router.post(

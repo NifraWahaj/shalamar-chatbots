@@ -31,7 +31,7 @@ def test_temperature_is_asked_after_fever(check, tmp_path):
     from helpers import CH, run_to_outcome
 
     from shalamar.conversation import Conversation
-    from shalamar.store import SQLiteStore
+    from shalamar.paediatric_store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "t.db")
     conv = Conversation(e, store, require_enrolment=False)

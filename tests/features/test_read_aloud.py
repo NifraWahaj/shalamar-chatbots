@@ -16,7 +16,7 @@ from helpers import Chat, as_messages, e
 
 from shalamar import registration, signup, voice, whatsapp
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 FOLDERS = ("ur-female", "en-female")
 STAFF = {"name": "Nurse Test", "username": "nurse"}

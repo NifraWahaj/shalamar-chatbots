@@ -18,7 +18,7 @@ from shalamar import access as acc
 from shalamar import staff_actions
 from shalamar.conversation import Conversation, needed_questions
 from shalamar.engine import SEVERITY, Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 ENGINE = Engine()
 CASES = yaml.safe_load((Path(__file__).parent / "data" / "vignettes.yaml").read_text(encoding="utf-8"))

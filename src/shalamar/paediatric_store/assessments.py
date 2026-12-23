@@ -4,15 +4,11 @@ from __future__ import annotations
 
 import json
 
-from shalamar.store.base import (
-    Assessment,
-    Connection,
-    _new_id,
-    _now,
-)
+from shalamar.paediatric_store.base import Assessment, Part
+from shalamar.store.base import _new_id, _now
 
 
-class Assessments(Connection):
+class Assessments(Part):
     def start_assessment(self, child_id: str) -> Assessment:
         aid = _new_id()
         started = _now()

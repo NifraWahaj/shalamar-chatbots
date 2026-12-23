@@ -12,7 +12,7 @@ from helpers import Chat, e
 
 from shalamar import registration
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 STAFF = {"name": "Nurse Test", "username": "nurse"}
 PHONE = "923000006001"

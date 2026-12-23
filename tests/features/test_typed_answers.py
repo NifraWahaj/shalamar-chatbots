@@ -10,7 +10,7 @@ import pytest
 from helpers import e
 
 from shalamar.conversation import Conversation, parse_answer
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "whatsapp"
 YES_NO = {"type": "bool", "polarity": "yes"}

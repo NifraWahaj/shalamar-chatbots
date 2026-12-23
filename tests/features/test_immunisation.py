@@ -12,7 +12,7 @@ holds the result back, and a family sent to emergency is not asked about vaccine
 from helpers import e, run_to_outcome
 
 from shalamar.conversation import Conversation, _vaccines_due
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CH = "web"
 

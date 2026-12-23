@@ -116,3 +116,8 @@ def handed_back(store, assessment_id: str, by: str):
     calls = paediatric_calls(store)
     reach = cases.reach(store, calls, cases.resolve(store, calls, assessment_id))
     return calls("paediatrics", "doctor_ended", reach.sender, by) if reach and reach.sender else None
+
+
+def notice_subjects(store):
+    """Who a hospital notice can be about, as the staff pages ask the paediatric chatbot."""
+    return paediatric_calls(store)("paediatrics", "notice_subjects")

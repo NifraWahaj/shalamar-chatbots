@@ -42,8 +42,8 @@ from shalamar.media import media_path
 from shalamar.paediatric_bot import PaediatricBot
 from shalamar.paediatric_description import DESCRIPTION as PAEDIATRIC_DESCRIPTION
 from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
+from shalamar.paediatric_store import SQLiteStore
 from shalamar.paths import ROOT
-from shalamar.store import SQLiteStore
 
 log = logging.getLogger("shalamar.web")  # not __name__: run as -m it is "__main__"
 
@@ -125,7 +125,7 @@ def create_app(
     # Who can do what: the agreed file checked now, so a mistake in it stops the server starting;
     # then the live set, from this database (the Roles and permissions page saves new versions).
     permissions.agreed()
-    permissions.bind(conv.store)
+    permissions.bind(conv.store.platform)
     permissions.policy()
     app = FastAPI(title="Shalamar Triage - staff pages", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.conv = conv
@@ -141,7 +141,7 @@ def create_app(
         taken_prefixes={PAEDIATRIC_DESCRIPTION.case_prefix},
     )
     paediatric = plug.Loaded("shalamar.paediatric_bot", PAEDIATRIC_DESCRIPTION, PaediatricBot(conv, "whatsapp"))
-    api_v2.install(app, conv.store, plug.Calls([paediatric, *loaded]), cookie_secure)
+    api_v2.install(app, conv.store.platform, plug.Calls([paediatric, *loaded]), cookie_secure)
     app.state.frontend_dist = frontend_dist
     app.include_router(router)  # after the API: its last route answers every other address
     return app
@@ -234,7 +234,7 @@ def main() -> None:
     logs.setup("web")
     conv = make_conversation()
     app = create_app(conv)
-    if not conv.store.staff_list():
+    if not conv.store.platform.staff_list():
         log.warning(
             'no staff accounts yet: create the first with tools/staff.py add <username> "<Full name>" system_admin'
         )

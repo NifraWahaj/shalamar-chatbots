@@ -40,6 +40,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from shalamar import api_key, child_codes, registration
+from shalamar.paediatric_description import PROGRAMME
 
 PREFIX = "/api/integration/v1"
 
@@ -66,7 +67,8 @@ class CodeOut(BaseModel):
 
 
 def _store(request: Request) -> Any:
-    return request.app.state.store
+    """The paediatric chatbot's store, over the platform's (its children and their codes)."""
+    return request.app.state.calls.bots[PROGRAMME].bot.conv.store
 
 
 def _caller(request: Request, key: Annotated[str | None, Header(alias=api_key.HEADER)] = None) -> dict:

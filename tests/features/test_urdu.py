@@ -13,8 +13,8 @@ from helpers import Chat, as_messages, e
 
 from shalamar import registration
 from shalamar.conversation import Conversation
+from shalamar.paediatric_store import SQLiteStore
 from shalamar.paths import ROOT
-from shalamar.store import SQLiteStore
 
 URDU = yaml.safe_load((ROOT / "knowledge" / "urdu.yaml").read_text(encoding="utf-8"))
 PARTS = ("question", "instruction", "retry")
@@ -265,7 +265,7 @@ def test_switching_language_carries_on(check, tmp_path):
     """Found in a web app test: after "urdu" / "english" the chatbot said "We will carry on in
     ..." and then nothing, so the parent was left waiting. It now asks again, in the new
     language, the question that was on screen, or starts a check if none is under way."""
-    from shalamar.store import SQLiteStore
+    from shalamar.paediatric_store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "switch.db")
     conv = Conversation(e, store, require_enrolment=False)

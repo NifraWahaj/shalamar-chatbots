@@ -1,66 +1,62 @@
 """
-Persistent storage: households, children, assessments, conversations, staff and the Audit Log.
+The platform's storage: households and their numbers, sign-up (registration, codes, consent,
+language), routing, every message, staff, alerts, case numbers and assignments, announcements, API
+keys and the Audit Log.
 
-Store (base.py) is the interface the conversation needs; SQLiteStore is the implementation, put
-together from one part per area, each in its own module. The tables themselves are created and
-changed only by the migrations (migrations/, src/shalamar/migrate.py).
+PlatformStore is put together from one part per area, each in its own module, on one connection per
+thread (base.Connection). Each chatbot keeps its own tables in the same file with its own store, on
+the same connection, so one message's changes save together; it reads the platform's data only
+through the platform's methods, and joins in when a family is removed or its number corrected
+(`on_forget`, `on_renumber`). The tables are created and changed only by the migrations
+(migrations/, src/shalamar/migrate.py).
+
+SQLite is comfortable into the millions of rows; its real limit is concurrent writers, so moving to
+PostgreSQL is another implementation of these parts, not a rewrite of what uses them.
 """
 
 from shalamar.store.access import Access
 from shalamar.store.announcements import Announcements
 from shalamar.store.api_keys import ApiKeys
-from shalamar.store.assessments import Assessments
 from shalamar.store.audit import Audit
-from shalamar.store.base import DB_PATH, Assessment, Child, Store, audit_hash, identity, normalise_phone
+from shalamar.store.base import DB_PATH, Connection, audit_hash, identity, normalise_phone
 from shalamar.store.case_numbers import CaseNumbers
 from shalamar.store.cases import Cases
-from shalamar.store.checkins import Checkins
-from shalamar.store.child_codes import ChildCodes
 from shalamar.store.codes import Codes
-from shalamar.store.conversations import Conversations
-from shalamar.store.families import Families
-from shalamar.store.family_app import FamilyApp
+from shalamar.store.households import Households
 from shalamar.store.language import Language
-from shalamar.store.medicine import Medicine
+from shalamar.store.messages import Messages
 from shalamar.store.routing import Routing
 from shalamar.store.signin import SignIn
 from shalamar.store.staff import Staff
 
 __all__ = [
     "DB_PATH",
-    "Assessment",
-    "Child",
-    "SQLiteStore",
-    "Store",
+    "PlatformStore",
     "audit_hash",
     "identity",
     "normalise_phone",
 ]
 
 
-class SQLiteStore(
-    Families,
-    FamilyApp,
+class PlatformStore(
+    Households,
     SignIn,
     Access,
     Routing,
     CaseNumbers,
-    ChildCodes,
     Codes,
     Announcements,
     ApiKeys,
     Language,
-    Assessments,
-    Conversations,
+    Messages,
     Cases,
-    Medicine,
-    Checkins,
     Staff,
     Audit,
-    Store,
+    Connection,
 ):
-    """The store on SQLite: every area's methods, on one connection per thread (base.Connection).
+    """The platform's tables on SQLite: every area's methods, on one connection per thread."""
 
-    SQLite is comfortable into the millions of rows; its real limit is concurrent writers, so
-    moving to PostgreSQL is another implementation of Store, not a rewrite of what uses it.
-    """
+    def __init__(self, path=DB_PATH) -> None:
+        super().__init__(path)
+        self._forget_hooks = []
+        self._renumber_hooks = []

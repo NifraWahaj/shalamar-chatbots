@@ -30,7 +30,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 from shalamar import migrate, settings
-from shalamar.store import SQLiteStore
+from shalamar.store import PlatformStore
 
 # What a restored copy is expected to hold, counted so the result shows it is not empty.
 TABLES = ("message", "assessment", "enrolment", "staff", "audit")
@@ -65,7 +65,7 @@ def check(backup: Path) -> dict:
             if whole != "ok":
                 result["detail"] = f"The file is damaged ({whole})."
                 return result
-            store = SQLiteStore(copy)  # brings it to this version's migrations, as a service would
+            store = PlatformStore(copy)  # brings it to this version's migrations, as a service would
             try:
                 audit = store.verify_audit()
                 result["counts"] = {t: store.db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in TABLES}  # noqa: S608 - fixed names

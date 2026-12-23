@@ -13,7 +13,7 @@ from shalamar import clock
 from shalamar.ages import parse_age
 from shalamar.conversation import Conversation
 from shalamar.engine import Engine
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 CASES = yaml.safe_load((Path(__file__).parent / "data" / "clinical_cases.yaml").read_text(encoding="utf-8"))["cases"]
 RESULTS: dict = {}

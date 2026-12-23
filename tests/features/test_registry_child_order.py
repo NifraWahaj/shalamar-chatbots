@@ -8,7 +8,7 @@ last. Only the staff list is ordered this way; the chatbot's own child list is u
 """
 
 from shalamar import registration
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 PHONE = "923000005555"
 STAFF = {"name": "Nurse Test", "username": "nurse"}

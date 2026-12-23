@@ -35,7 +35,7 @@ def played(tmp_path, monkeypatch):
     """A day's work on two families: registration and corrections by staff, a check and an
     emergency on WhatsApp, a doctor's review, medicine, a moved check; then the second family's
     number changed and the family removed."""
-    from shalamar.store import SQLiteStore
+    from shalamar.paediatric_store import SQLiteStore
 
     monkeypatch.setattr(whatsapp, "_show", lambda *a: None)
     monkeypatch.setattr(whatsapp, "show_typing", lambda w: None)
@@ -170,7 +170,7 @@ def test_the_other_family_keeps_its_history(check, played):
 
 
 def test_an_unregistered_number(check, tmp_path, monkeypatch):
-    from shalamar.store import SQLiteStore
+    from shalamar.paediatric_store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "u.db")
     store.audit("access_denied", channel="whatsapp", sender_id="923009999999", detail="unknown")
@@ -181,7 +181,8 @@ def test_an_unregistered_number(check, tmp_path, monkeypatch):
 
 def test_entries_from_before_still_verify(check, tmp_path):
     """An entry written before 0006 (a number, no family) keeps its fingerprint."""
-    from shalamar.store import SQLiteStore, audit_hash
+    from shalamar.paediatric_store import SQLiteStore
+    from shalamar.store import audit_hash
 
     store = SQLiteStore(tmp_path / "old.db")
     row = {"at": "2026-12-01T00:00:00+00:00", "channel": "whatsapp", "sender_id": "923000004599",

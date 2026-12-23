@@ -201,7 +201,7 @@ def test_consent_fits_whatsapp():
 def _family(require=True):
     import tempfile
 
-    from shalamar.store import SQLiteStore
+    from shalamar.paediatric_store import SQLiteStore
 
     store = SQLiteStore(Path(tempfile.mkdtemp()) / "f.db")
     store.register_child(store.household_for("phone", "923000009001"), "Sana", dob="2025-01-01")
@@ -241,7 +241,7 @@ def test_same_outcome_after_go_back_says_nothing_extra():
 def test_someone_else_is_one_short_message():
     import tempfile
 
-    from shalamar.store import SQLiteStore
+    from shalamar.paediatric_store import SQLiteStore
 
     store = SQLiteStore(Path(tempfile.mkdtemp()) / "s.db")
     conv = Conversation(ENGINE, store, require_enrolment=True)

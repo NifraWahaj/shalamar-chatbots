@@ -69,6 +69,7 @@ from shalamar.answers import (
 )
 from shalamar.engine import Engine
 from shalamar.paediatric_description import PROGRAMME as PAEDIATRIC
+from shalamar.paediatric_store import Child, SQLiteStore
 from shalamar.question_replies import BOOL_OPTIONS, _aloud, _bool_options, _picture
 from shalamar.questions import (
     collect_signs,
@@ -93,7 +94,6 @@ from shalamar.results import (  # noqa: F401
     personal_result,
     return_advice,
 )
-from shalamar.store import Child, SQLiteStore
 
 # What a returning parent picks from, and what registering a new child needs.
 CHOICE_OTHER = "__other__"
@@ -462,8 +462,20 @@ class Conversation:
 
     def _log(self, channel, sender_id, text, replies, pending=None) -> None:
         chatlog.record(
-            self.store, channel, sender_id, text, replies, pending=pending, unregistered=self._unregistered(sender_id)
+            self.store,
+            channel,
+            sender_id,
+            text,
+            replies,
+            pending=pending,
+            unregistered=self._unregistered(sender_id),
+            case=self.case_now(channel, sender_id),
         )
+
+    def case_now(self, channel: str, sender_id: str) -> str | None:
+        """The check this family is on now, if any: their messages are kept under it."""
+        state = self.store.get_conversation(channel, sender_id)
+        return state.get("assessment_id") if state else None
 
     def _emergency_typed(self, channel: str, sender_id: str, text: str, *, close: bool = True) -> list[Reply] | None:
         """An emergency typed in the chat ("not breathing"): the emergency reply, and staff are

@@ -12,7 +12,7 @@ from helpers import CH, Engine, as_messages
 ROOT = Path(__file__).resolve().parents[2]
 from shalamar import whatsapp
 from shalamar.conversation import BOOL_OPTIONS, Conversation, Reply
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 
 def test_video_clips(check, tmp_path, monkeypatch):

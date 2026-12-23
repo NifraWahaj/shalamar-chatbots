@@ -5,13 +5,11 @@ from __future__ import annotations
 import json
 import uuid
 
-from shalamar.store.base import (
-    Connection,
-    _now,
-)
+from shalamar.paediatric_store.base import Part
+from shalamar.store.base import _now
 
 
-class Checkins(Connection):
+class Checkins(Part):
     def add_checkin(self, assessment_id, channel, sender_id, child_id, due_at, questions) -> str:
         cid = uuid.uuid4().hex
         # A newer outcome for the same child replaces any check-in still waiting.

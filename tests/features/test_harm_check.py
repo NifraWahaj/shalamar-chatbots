@@ -13,7 +13,7 @@
 from helpers import CH, e
 
 from shalamar.conversation import Conversation
-from shalamar.store import SQLiteStore
+from shalamar.paediatric_store import SQLiteStore
 
 HARM = e.rules["harm_check"]["question"]
 
