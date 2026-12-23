@@ -126,6 +126,8 @@ class Children(Part):
             db.execute(sql, args)
         return {
             "counts": {"children": len(kids), "assessments": len(visits)},
+            # For the Audit Log's entry: how many of what were removed, in the platform's wording.
+            "counted": [(len(kids), "child", "children"), (len(visits), "assessment", "")],
             "subjects": kids,
             "codes": [(PROGRAMME, kid) for kid in kids],
             "cases": visits,

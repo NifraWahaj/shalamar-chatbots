@@ -42,8 +42,10 @@ class Households(Connection):
     def on_forget(self, hook: Callable[[list[str], list[str]], dict]) -> None:
         """A chatbot's store removing its own records of a family (`forget_phone`):
         `hook(households, numbers)` deletes them without committing, and says what went:
-        `{"counts": {"children": 2, ...}, "subjects": [...], "codes": [(programme, subject), ...],
-        "cases": [...]}` (the subjects, codes and cases whose rows the platform holds)."""
+        `{"counts": {"children": 2, ...}, "counted": [(2, "child", "children"), ...],
+        "subjects": [...], "codes": [(programme, subject), ...], "cases": [...]}`: its own counts,
+        those counts as the Audit Log words them, and the subjects, codes and cases whose rows the
+        platform holds."""
         self._forget_hooks.append(hook)
 
     def on_renumber(self, hook: Callable[[str, str], None]) -> None:
@@ -70,6 +72,7 @@ class Households(Connection):
         q = ",".join("?" * len(homes)) or "''"
         msgs = db.execute(f"SELECT COUNT(*) FROM message WHERE sender_id IN ({ph})", phones).fetchone()[0]
         gone: dict = {}
+        counted: list[tuple[int, str, str]] = []
         subjects: list[str] = []
         codes: list[tuple[str, str]] = []
         cases: list[str] = []
@@ -77,6 +80,7 @@ class Households(Connection):
         for hook in self._forget_hooks:
             got = hook(homes, phones)
             gone.update(got.get("counts", {}))
+            counted += [tuple(c) for c in got.get("counted", [])]
             subjects += got.get("subjects", [])
             codes += got.get("codes", [])
             cases += got.get("cases", [])
@@ -110,7 +114,7 @@ class Households(Connection):
         ]:
             db.execute(sql, args)
         db.commit()
-        return {**gone, "messages": msgs, "numbers": len(phones)}
+        return {**gone, "counted": counted, "messages": msgs, "numbers": len(phones)}
 
     def change_phone(self, old: str, new: str) -> bool:
         """Correct one wrong digit in a family's number, keeping everything else.

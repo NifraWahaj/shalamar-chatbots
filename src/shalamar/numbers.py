@@ -80,7 +80,8 @@ def remove_family(store, by: dict, phone: str) -> dict:
     store.audit(
         "family_forgotten",
         family=family,
-        detail=f"{count(gone['numbers'], 'number')}, {count(gone['children'], 'child', 'children')}, "
-        f"{count(gone['assessments'], 'assessment')} by {by['username']}",
+        # How many numbers, then each chatbot's own count of what it removed ("2 children").
+        detail=", ".join([count(gone["numbers"], "number"), *(count(*c) for c in gone["counted"])])
+        + f" by {by['username']}",
     )
-    return {"ok": True, **gone}
+    return {"ok": True, **{k: v for k, v in gone.items() if k != "counted"}}
