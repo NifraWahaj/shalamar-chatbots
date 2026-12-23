@@ -44,10 +44,3 @@ export const step = (
   changed_from: null,
   ...extra,
 });
-
-export const checkin = (status: string, outcome: string | null = null): Schemas['CaseCheckin'] => ({
-  status,
-  outcome,
-  due_at: null,
-  note: '',
-});

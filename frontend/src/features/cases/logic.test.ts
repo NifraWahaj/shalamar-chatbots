@@ -1,5 +1,4 @@
 import { NOW, summary } from '@/test/cases-fixtures';
-import { checkin } from '@/test/factories';
 
 import {
   attentionReason,
@@ -24,16 +23,13 @@ describe('would differ today', () => {
 });
 
 describe('needs attention', () => {
-  it('a family who cannot get to the emergency comes first of all', () => {
-    const c = summary('a', { colour: 'pink', cannot_go_at: ago(1) });
+  it('what its chatbot says needs a person comes first of all', () => {
+    const c = summary('a', { colour: 'pink', attention: "Emergency: family can't get there, phone them" });
     expect(needsAttention(c, NOW)).toBe(true);
-    expect(attentionReason(c, NOW)).toBe("Emergency: family can't get there, phone them");
+    expect(attentionReason(c)).toBe("Emergency: family can't get there, phone them");
   });
-  it('a check-in in trouble, a stopped family still writing, a recent emergency', () => {
-    expect(attentionReason(summary('a', { checkin: checkin('staff_call') }), NOW)).toBe(
-      'Check-in: phone the family',
-    );
-    expect(attentionReason(summary('a', { stopped_at: ago(1), since_stop: 2 }), NOW)).toBe(
+  it('a stopped family still writing, a recent emergency', () => {
+    expect(attentionReason(summary('a', { stopped_at: ago(1), since_stop: 2 }))).toBe(
       'Stopped, 2 unanswered',
     );
     expect(needsAttention(summary('a', { colour: 'pink', completed_at: ago(3) }), NOW)).toBe(true);
@@ -44,7 +40,7 @@ describe('needs attention', () => {
   it('a check that went quiet part-way, between half an hour and a day', () => {
     const quiet = (h: number) => summary('a', { state: 'active', colour: null, last_at: ago(h) });
     expect(needsAttention(quiet(0.2), NOW)).toBe(false);
-    expect(attentionReason(quiet(2), NOW)).toBe('No reply mid-assessment');
+    expect(attentionReason(quiet(2))).toBe('No reply mid-assessment');
     expect(needsAttention(quiet(30), NOW)).toBe(false);
   });
 });

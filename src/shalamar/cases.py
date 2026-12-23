@@ -7,33 +7,46 @@ the case (a paediatric check's id, as its alerts give) still opens it.
 Every chatbot shows its cases through optional hooks (router.Bot), called on its own threads within
 its own time limit (plug.Calls). The plain ones:
 
-- `cases() -> list[dict]`: each case: `ref` (its own id), `patient` (the name), `phone` (the
-  family's number), `started_at`, `last_at`, `state` ("open", "finished" or "stopped") and
-  `urgency` ("red", "yellow", "green" or None).
+- `cases() -> list[dict]`: each case: `ref` (its own id), `patient` (the name, which the list
+  shows as initials only), `started_at`, `state` ("open", "finished" or "stopped": left
+  unfinished) and `urgency` ("red", "yellow", "green" or None), with the family as `phone` (their
+  number) or `household` (theirs, the platform's id). Optional: `last_at` (else its latest
+  message), `completed_at`, `subject_ref` (its id for who the case is about, so a family's cases
+  about one person go together; never shown), `age_months` (shown beside them: "7 mo", "3 yr"),
+  `steps` (how many: "8 answers", in its declared `steps_word`), `attention` (why a person should
+  look now: one of its declared `attention_reasons`, by id), `not_covered` (it could give no
+  outcome for what the family has) and `differs_today` (the urgency its rules would give today,
+  only where it differs). Nothing else: a case with any other key, or a value of the wrong kind,
+  is left out of the list and logged.
 - `case(ref) -> dict`: one case: the same, plus `sections` (each `{"heading", "lines"}`: what it
   decided and why, in its own words) and `conversation` (each `{"who": "family" | "chatbot" |
   "staff", "text", "at"}`).
 - `alerts(patient) -> list[dict]`: after each message it answers: `ref`, `level` ("bad" or
   "warn"), `title` and `detail`, in its own words.
 
-The case list shows only what the platform makes from these: the case number, the initials, the
-number's last four digits, the colour and the outcome label the chatbot declared
-(Description.outcome_labels). No words of a chatbot's reach the list; they are on the case page.
+The case list shows only what the platform writes from these: the case number, the initials,
+the number's last four digits and who they are to the patient, the age, the colour and the
+outcome label, the steps and the reason to look now in the words the chatbot declared once
+(Description: outcome_labels, steps_word, attention_reasons, checked when it is loaded), whether
+staff have stopped it and who has the case. No words of a case's own reach the list; they are on
+the case page.
 
-A chatbot with its own case page in the staff API's contract gives instead (the paediatric chatbot):
-`case_rows()` (its cases already in the list's shape, numbered with `numbers`), `case_page(ref)` (its
-page, in its `case_model`), `case_reach(ref)` (household, channel, number), `case_subject(ref)` (who
-the case is about, for the Audit Log) and `has_case(ref)` (whether it is still on record).
+A chatbot with its own case page in the staff API's contract gives besides (the paediatric
+chatbot): `case_page(ref)` (its page, in its `case_model`), `case_reach(ref)` (household, channel,
+number), `case_subject(ref)` (who the case is about, for the Audit Log) and `has_case(ref)`
+(whether it is still on record). Its messages are kept under the case's `ref`.
 """
 
 from __future__ import annotations
 
-import contextlib
+import logging
 import re
+from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
 from shalamar import plug, programmes, staff_actions
 
+log = logging.getLogger(__name__)
 CASE_NUMBER = re.compile(r"^([A-Z]{1,3})-(\d{4,})$")
 STATES = ("open", "finished", "stopped")
 COLOURS = plug.OUTCOME_COLOURS
@@ -115,13 +128,79 @@ def initials(name: str | None) -> str:
     return programmes.initials(name)
 
 
-def _checked_row(row: Any) -> dict | None:
-    """A chatbot's case, if it is in the shape; None (and left out) if not."""
+# What a chatbot may give for a case in its list, and of what kind.
+_TIMES = ("started_at", "last_at", "completed_at")
+_KEYS = {"ref", "patient", "phone", "household", "state", "urgency", "subject_ref", "age_months", "steps",
+         "attention", "not_covered", "differs_today", *_TIMES}  # fmt: skip
+_REF = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_PHONE = re.compile(r"^\+?\d{6,15}$")
+AGE_MAX = 240  # months
+# A chatbot's case state, in the list's words.
+_STATE = {"open": "active", "finished": "complete", "stopped": "abandoned"}
+
+
+def _colour(urgency: Any) -> str | None:
+    return {"red": "pink"}.get(str(urgency), str(urgency)) if urgency else None
+
+
+def _time(value: Any) -> bool:
+    try:
+        datetime.fromisoformat(str(value))
+    except ValueError:
+        return False
+    return True
+
+
+def _whole(value: Any, most: int | None = None) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0 and (most is None or value <= most)
+
+
+def row_problem(row: Any, described: plug.Description) -> str | None:
+    """Why a chatbot's case cannot go on the list, or None: only the keys above, each of its kind,
+    so no words of the case's own can reach the list."""
+    if not isinstance(row, dict):
+        return "not a dict"
+    if extra := set(row) - _KEYS:
+        return f"unknown keys: {', '.join(sorted(extra))}"
+    if not _REF.match(str(row.get("ref") or "")):
+        return "ref must be an id"
+    if row.get("state") not in STATES or row.get("urgency") not in (*COLOURS, None):
+        return "state or urgency is not one of the agreed"
+    if row.get("differs_today") not in (*COLOURS, None) or not isinstance(row.get("not_covered", False), bool):
+        return "differs_today or not_covered is not of its kind"
+    if not isinstance(row.get("patient"), str):
+        return "patient must be the name"
+    if not _time(row.get("started_at")) or any(row.get(k) is not None and not _time(row[k]) for k in _TIMES):
+        return "a time is not an ISO time"
+    if row.get("phone") is not None and not _PHONE.match(str(row["phone"])):
+        return "phone must be a number"
+    for key in ("household", "subject_ref"):
+        if row.get(key) is not None and not _REF.match(str(row[key])):
+            return f"{key} must be an id"
+    if row.get("age_months") is not None and not _whole(row["age_months"], AGE_MAX):
+        return f"age_months must be a whole number of months, 0 to {AGE_MAX}"
+    if row.get("steps") is not None and not (_whole(row["steps"]) and described.steps_word[0]):
+        return "steps must be a whole number, with a declared steps_word"
+    if row.get("attention") is not None and row["attention"] not in dict(described.attention_reasons):
+        return "attention must be one of its declared attention_reasons"
+    return None
+
+
+def _checked_case(row: Any) -> dict | None:
+    """A chatbot's case for its own page (`case`), if it is in the shape; None if not. The page
+    shows the chatbot's own words; the list never does."""
     if not isinstance(row, dict) or not str(row.get("ref") or "").strip():
         return None
     if row.get("state") not in STATES or row.get("urgency") not in (*COLOURS, None):
         return None
     return row
+
+
+def age_text(months: int | None) -> str | None:
+    """Beside the patient in the list: "7 mo" under two years, "3 yr" from then."""
+    if months is None:
+        return None
+    return f"{months} mo" if months < 24 else f"{months // 12} yr"
 
 
 def case_rows(store: Any, calls: plug.Calls, user: dict) -> list[dict]:
@@ -130,68 +209,123 @@ def case_rows(store: Any, calls: plug.Calls, user: dict) -> list[dict]:
     out: list[dict] = []
     seen = programmes.of_staff(user)
     for programme in programmes.known():
-        if programme not in seen:
-            continue
-        if calls.has(programme, "case_rows"):
-            with contextlib.suppress(plug.Calls.Failed):
-                out += list(calls(programme, "case_rows") or [])
-            continue
-        out += _plain_rows(store, calls, programme)
+        if programme in seen:
+            out += _rows(store, calls, programme)
     return out
 
 
-def _plain_rows(store: Any, calls: plug.Calls, programme: str) -> list[dict]:
-    """A chatbot's plain cases (`cases`), in the list's shape."""
-    out: list[dict] = []
-    if calls.has(programme, "cases"):
-        try:
-            got = calls(programme, "cases")
-        except plug.Calls.Failed:
-            return out
-        rows = [r for r in (_checked_row(x) for x in (got or [])) if r]
-        numbers = store.case_numbers(
-            programme, [str(r["ref"]) for r in sorted(rows, key=lambda r: r.get("started_at") or "")]
-        )
-        described = next(d for d in programmes.described() if d.programme == programme)
-        for r in rows:
-            ref = str(r["ref"])
-            phone = str(r.get("phone") or "")
-            home = store.family_of("whatsapp", phone) if phone else ""
-            held = store.held(home) if home else None
-            number = programmes.case_number(programme, numbers[ref])
-            colour = r.get("urgency")
-            out.append(
-                {
-                    "id": number,
-                    "programme": programme,
-                    "case_number": number,
-                    "family": home,
-                    "who": staff_actions.who("phone", phone),
-                    "relation": "",
-                    "child": initials(r.get("patient")),
-                    "child_id": "",
-                    "child_months": None,
-                    "on_record": True,
-                    "mr": None,
-                    "state": r["state"],
-                    "colour": {"red": "pink"}.get(str(colour), colour) if colour else None,
-                    "outcome_label": dict(described.outcome_labels).get(str(colour)) if colour else None,
-                    "not_covered": False,
-                    "escalated": False,
-                    "whatsapp": True,
-                    "started_at": str(r.get("started_at") or ""),
-                    "last_at": str(r.get("last_at") or r.get("started_at") or ""),
-                    "completed_at": None,
-                    "stopped_at": held["at"] if held else None,
-                    "since_stop": 0,
-                    "cannot_go_at": None,
-                    "answers": 0,
-                    "assignment": _assignee(store, number),
-                    "checkin": None,
-                    "doctor": store.doctor_active("whatsapp", phone) if phone else None,
-                }
-            )
-    return out
+def _rows(store: Any, calls: plug.Calls, programme: str) -> list[dict]:
+    """A chatbot's cases (`cases`), in the list's shape."""
+    if not calls.has(programme, "cases"):
+        return []
+    try:
+        got = calls(programme, "cases")
+    except plug.Calls.Failed:
+        return []
+    described = next(d for d in programmes.described() if d.programme == programme)
+    rows, withheld = [], []
+    for row in got or []:
+        if (problem := row_problem(row, described)) is None:
+            rows.append(row)
+            continue
+        log.warning("a case not in the list's shape", extra={"bot": programme, "detail": problem})
+        if isinstance(row, dict) and _REF.match(str(row.get("ref") or "")):
+            withheld.append(_kept_of(row))
+    if withheld or len(rows) < len(got or []):
+        _wrong_shape(store, described)
+    every = rows + withheld
+    order = sorted(every, key=lambda r: (r.get("started_at") or "", str(r["ref"])))
+    numbers = store.case_numbers(programme, [str(r["ref"]) for r in order])
+    logged = calls.has(programme, "case_page")
+    number = {str(r["ref"]): programmes.case_number(programme, numbers[str(r["ref"])]) for r in every}
+    return [_row(store, described, r, number[str(r["ref"])], logged) for r in rows] + [
+        {**_row(store, described, r, number[str(r["ref"])], logged), "attention": WITHHELD} for r in withheld
+    ]
+
+
+WITHHELD = "Details withheld: chatbot sent them in the wrong shape"
+
+
+def _kept_of(row: dict) -> dict:
+    """What the platform keeps of a case its chatbot sent in the wrong shape: its id, and only those
+    of its values that are each of their kind (the colour, the family's number, the times). Never
+    the name or anything else of the chatbot's."""
+    kept: dict = {"ref": str(row["ref"]), "patient": "", "state": "open", "urgency": None, "started_at": ""}
+    if row.get("state") in STATES:
+        kept["state"] = row["state"]
+    if row.get("urgency") in COLOURS:
+        kept["urgency"] = row["urgency"]
+    if row.get("phone") is not None and _PHONE.match(str(row["phone"])):
+        kept["phone"] = str(row["phone"])
+    if row.get("household") is not None and _REF.match(str(row["household"])):
+        kept["household"] = str(row["household"])
+    for key in _TIMES:
+        if row.get(key) is not None and _time(row[key]):
+            kept[key] = str(row[key])
+    return kept
+
+
+def _wrong_shape(store: Any, described: plug.Description) -> None:
+    """That chatbot's staff told, once a day, that some of its cases are listed without details."""
+    store.add_alert(
+        "cases_wrong_shape",
+        f"The {described.name} chatbot sent cases in the wrong shape: their details are withheld",
+        level="warn",
+        key=f"cases_wrong_shape:{described.programme}:{datetime.now(UTC):%Y-%m-%d}",
+        programme=described.programme,
+    )
+
+
+def _row(store: Any, described: plug.Description, r: dict, number: str, logged: bool) -> dict:
+    """One case in the list: the chatbot's few words, the rest the platform's own."""
+    ref = str(r["ref"])
+    # Where the family is: the number the case's first message came from, else the one the chatbot
+    # gives, else the one their household was made for.
+    first = store.first_contact(ref)
+    home = str(r.get("household") or "")
+    if first:
+        channel, phone = first
+    elif r.get("phone"):
+        channel, phone = "whatsapp", str(r["phone"])
+    else:
+        channel, phone = store.household_contact(home) or ("", "")
+    home = home or (store.family_of(channel, phone) if phone else "")
+    held = store.held(home) if home else None
+    doctor = store.doctor_active(channel, phone) if phone and (first or r.get("phone")) else None
+    colour = _colour(r.get("urgency"))
+    return {
+        "id": number,
+        "programme": described.programme,
+        "case_number": number,
+        "family": home,
+        "who": staff_actions.who(channel, phone),
+        "relation": store.relation_of(phone) if phone else "",
+        "patient": initials(r.get("patient")),
+        "subject": str(r.get("subject_ref") or ""),
+        "subject_note": age_text(r.get("age_months")),
+        "progress": _steps(described, r.get("steps")),
+        "attention": dict(described.attention_reasons).get(r["attention"]) if r.get("attention") else None,
+        "state": _STATE[r["state"]],
+        "colour": colour,
+        "outcome_label": dict(described.outcome_labels).get(str(r.get("urgency"))) if colour else None,
+        "differs_today": _colour(r.get("differs_today")),
+        "not_covered": bool(r.get("not_covered")),
+        "started_at": str(r.get("started_at") or ""),
+        "last_at": store.last_message_at(ref)
+        or r.get("last_at")
+        or r.get("completed_at")
+        or str(r.get("started_at") or ""),
+        "completed_at": r.get("completed_at") or None,
+        "stopped_at": held["at"] if held else None,
+        "since_stop": store.written_since_hold(home, ref) if held else 0,
+        "assignment": _assignee(store, ref if logged else number),
+        "doctor": {"by": doctor["by"], "until": doctor["until"]} if doctor else None,
+    }
+
+
+def _steps(described: plug.Description, n: int | None) -> str | None:
+    one, many = described.steps_word
+    return f"{n} {one if n == 1 else many}" if n is not None and one else None
 
 
 def _assignee(store: Any, number: str) -> dict | None:
@@ -208,7 +342,7 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         return dict(calls(case.programme, "case_page", case.ref))
     if not calls.has(case.programme, "case"):
         return None
-    row = _checked_row(calls(case.programme, "case", case.ref))
+    row = _checked_case(calls(case.programme, "case", case.ref))
     if row is None:
         return None
     described = next(d for d in programmes.described() if d.programme == case.programme)
@@ -251,7 +385,7 @@ def reach(store: Any, calls: plug.Calls, case: Case) -> Reach | None:
         return Reach(*where) if where else None
     if not calls.has(case.programme, "case"):
         return None
-    row = _checked_row(calls(case.programme, "case", case.ref))
+    row = _checked_case(calls(case.programme, "case", case.ref))
     phone = str((row or {}).get("phone") or "")
     home = store.family_of("whatsapp", phone) if phone else ""
     return Reach(home, "whatsapp", phone) if home else None

@@ -101,6 +101,16 @@ def paediatric_calls(store):
     return plug.Calls([plug.Loaded("paediatric", PAEDIATRIC, PaediatricBot(Conversation(Engine(), store), "whatsapp"))])
 
 
+def listed(store):
+    """The case list as staff get it (src/shalamar/cases.py), each row with the check's own id
+    (`ref`) beside its case number, for the tests."""
+    from shalamar import cases
+
+    calls = paediatric_calls(store)
+    rows = cases.case_rows(store, calls, {"roles": ["system_admin"], "programmes": ["paediatrics"]})
+    return [{**r, "ref": cases.resolve(store, calls, r["id"]).ref} for r in rows]
+
+
 def paediatric_case(store, assessment_id):
     """A paediatric check as the shared case actions take it (src/shalamar/cases.py): the case,
     where its family is, and the paediatric chatbot's own words."""

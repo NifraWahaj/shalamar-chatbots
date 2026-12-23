@@ -9,10 +9,9 @@ always answered, because silencing the assistant must not remove its safety net.
 They are told once that it is available again.
 """
 
-from helpers import paediatric_case
+from helpers import listed, paediatric_case
 
 from shalamar import staff_actions
-from shalamar_paediatrics import admin
 from shalamar_paediatrics.conversation import Conversation
 from shalamar_paediatrics.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
@@ -50,7 +49,7 @@ def test_stop(check, tmp_path):
         [m["kind"] for m in chat[-2:]],
         ["note", "staff"],
     )
-    check("the list shows it stopped", bool(admin.conversations(store, engine=e)[0]["stopped_at"]), True)
+    check("the list shows it stopped", bool(listed(store)[0]["stopped_at"]), True)
 
     reply = conv.handle(CH, PHONE, "no")
     check("while stopped, each message gets the notice again", [x.text for x in reply], [rules["stopped"]])
@@ -60,16 +59,16 @@ def test_stop(check, tmp_path):
     reply = conv.handle(CH, PHONE, "she is not breathing")
     check("an emergency is still answered", bool(reply) and reply[0].data.get("emergency"), True)
 
-    check("the list counts messages since the stop", admin.conversations(store, engine=e)[0]["since_stop"] >= 2, True)
+    check("the list counts messages since the stop", listed(store)[0]["since_stop"] >= 2, True)
     check(
         "a message can be sent after stopping",
         staff_actions.send(store, *paediatric_case(store, aid), "call_us").get("ok"),
         True,
     )
-    check("sending resets the count", admin.conversations(store, engine=e)[0]["since_stop"], 0)
+    check("sending resets the count", listed(store)[0]["since_stop"], 0)
     conv.handle(CH, PHONE, "hello?")
     conv.handle(CH, PHONE, "anyone?")
-    check("then counts only what came after it", admin.conversations(store, engine=e)[0]["since_stop"], 2)
+    check("then counts only what came after it", listed(store)[0]["since_stop"], 2)
     check("and it is queued once", len(store.take_outbox(CH, PHONE)), 1)
 
     # Another number of the same family, writing while stopped: told too, each time.

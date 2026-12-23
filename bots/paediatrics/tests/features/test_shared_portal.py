@@ -43,8 +43,8 @@ def test_case_numbers_initials_and_who_sees_what(check, staff_conv):
     check("the family's case is listed", len(ours), 1)
     check("with its programme", ours[0]["programme"], "paediatrics")
     check("a paediatric case number", ours[0]["case_number"].startswith("P-"), True)
-    check("initials, not the name", ours[0]["child"], "Z.K.")
-    check("no MR number in the list", {r["mr"] for r in rows}, {None})
+    check("initials, not the name", ours[0]["patient"], "Z.K.")
+    check("no MR number in the list", any("MR-" in str(v) for r in rows for v in r.values()), False)
     again = cases.case_rows(store, paediatric_calls(store), admin)
     check("numbers never change", [r["case_number"] for r in again], [r["case_number"] for r in rows])
     numbers = [int(r["case_number"][2:]) for r in sorted(rows, key=lambda r: r["started_at"] or "")]
@@ -81,7 +81,7 @@ def test_the_staff_api(check, client, staff_conv):
     pam, ada = client("pam"), client("ada")
 
     cases = [c for c in pam.get(V2 + "/cases").json() if c["who"].endswith(FAMILY[-4:])]
-    check("the case, by case number and initials", (cases[0]["case_number"][:2], cases[0]["child"]), ("P-", "Z.K."))
+    check("the case, by case number and initials", (cases[0]["case_number"][:2], cases[0]["patient"]), ("P-", "Z.K."))
     page = pam.get(f"{V2}/cases/{cases[0]['id']}").json()
     check(
         "the case page has the full name and MR",

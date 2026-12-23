@@ -97,26 +97,15 @@ class PaediatricBot:
     # ---- its cases on the staff pages (src/shalamar/cases.py) ---------------------------------
     case_model = paediatric_models.CaseDetail  # its case page's shape, in the staff API's contract
 
-    def case_rows(self) -> list[dict]:
-        """Every check, newest first, in the case list's shape: initials and a case number, never a
-        name or MR number."""
-        from shalamar import cases, programmes
+    def cases(self) -> list[dict]:
+        """Every check, newest first, for the case list (src/shalamar/cases.py): its own records only.
+        Every check is numbered in the order they started, older ones beyond the list's length too."""
+        from shalamar import cases
 
         store = self.conv.store
         order = [r[0] for r in store.db.execute("SELECT id FROM assessment ORDER BY started_at, id")]
-        numbers = cases.numbers(store, PROGRAMME, order)
-        rows = [
-            {
-                **r,
-                "id": numbers.get(r["id"], r["id"]),  # links name a case by its number (cases.py)
-                "programme": PROGRAMME,
-                "case_number": numbers.get(r["id"], ""),
-                "child": programmes.initials(r["child"]),
-                "mr": None,
-            }
-            for r in admin.conversations(store, engine=self.conv.engine)
-        ]
-        return sorted(rows, key=lambda r: r["started_at"] or "", reverse=True)
+        cases.numbers(store, PROGRAMME, order)
+        return admin.case_list(store, engine=self.conv.engine)
 
     def has_case(self, ref: str) -> bool:
         """Whether this check is still on record (it goes with a removed family)."""
@@ -127,7 +116,8 @@ class PaediatricBot:
         store = self.conv.store
         out = admin.path(self.conv.engine, store, ref) or {}
         child = store.db.execute(
-            """SELECT c.label, c.emr_id FROM assessment a JOIN child c ON c.id = a.child_id WHERE a.id=?""", (ref,)
+            """SELECT c.label, c.emr_id, c.source FROM assessment a JOIN child c ON c.id = a.child_id WHERE a.id=?""",
+            (ref,),
         ).fetchone()
         where = admin._where(store, ref)
         out["patient"] = {
@@ -135,6 +125,7 @@ class PaediatricBot:
             "mr": child["emr_id"] if child else None,
             "who": staff_actions.who("phone", (where[2] or "") if where else ""),
         }
+        out["on_record"] = bool(child) and child["source"] == "registered"
         return out
 
     def case_reach(self, ref: str) -> tuple[str, str | None, str | None] | None:

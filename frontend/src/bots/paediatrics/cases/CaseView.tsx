@@ -13,10 +13,14 @@ import { AssignmentBar } from '@/features/cases/AssignmentBar';
 import { ConversationPane } from './ConversationPane';
 import { MedicineBar } from './MedicineBar';
 import { MoveCase } from './MoveCase';
-import { OUTCOME_NAME, monthsText, plural } from '@/features/cases/logic';
+import { OUTCOME_NAME, plural } from '@/features/cases/logic';
 import { PathPane } from './PathPane';
 import { StopControls } from '@/features/cases/StopControls';
 import { StudyBar } from './StudyBar';
+
+/** A child's age: "7 mo" under two years, "3 yr" from then (as the case list shows it). */
+const monthsText = (m: number | null | undefined) =>
+  m == null ? '' : m < 24 ? `${String(m)} mo` : `${String(Math.floor(m / 12))} yr`;
 
 const PILL: Record<string, string> = {
   pink: 'bg-[#c62828] text-white',
@@ -68,7 +72,7 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
             {s.age != null && `, ${monthsText(Math.round(s.age))}`}
             <span className="text-muted-foreground">
               {' · '}
-              {c.on_record ? (path.patient.mr ?? 'On record') : 'Not on record'}
+              {path.on_record ? (path.patient.mr ?? 'On record') : 'Not on record'}
               {` · ${c.relation ? `${c.relation} ` : ''}${c.who} · ${when(c.started_at, '')}${vaccines(path.immunisation)}`}
               {path.finished && (
                 <span title="The rulebook this outcome was decided under">
@@ -86,7 +90,7 @@ export function CaseView({ c, path, family, tab, onTab, onOpen }: Props) {
               <SelectContent>
                 {others.map((x) => (
                   <SelectItem key={x.id} value={x.id}>
-                    {x.case_number} · {x.child} · {when(x.last_at)} ·{' '}
+                    {x.case_number} · {x.patient} · {when(x.last_at)} ·{' '}
                     {(x.state === 'abandoned'
                       ? 'left unfinished'
                       : x.state !== 'complete'

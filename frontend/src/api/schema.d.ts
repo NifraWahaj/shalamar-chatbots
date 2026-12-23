@@ -1575,20 +1575,6 @@ export interface components {
              */
             status: string;
         };
-        /** CaseCheckin */
-        CaseCheckin: {
-            /** Due At */
-            due_at: string | null;
-            /**
-             * Note
-             * @default
-             */
-            note: string;
-            /** Outcome */
-            outcome: string | null;
-            /** Status */
-            status: string;
-        };
         /**
          * CaseDetail
          * @description One conversation: its path through the chart, the conversation, and what came after.
@@ -1611,6 +1597,11 @@ export interface components {
              * @description Shown on the case, so a move is never silent.
              */
             moves: components["schemas"]["CaseMove"][];
+            /**
+             * On Record
+             * @description The child was registered by staff (else added in the chat).
+             */
+            on_record: boolean;
             /**
              * Outcome
              * @description What the family was told (finished), or the outcome so far.
@@ -1682,33 +1673,22 @@ export interface components {
         };
         /**
          * CaseSummary
-         * @description One conversation in the list: initials and a case number, never a name or MR number (the
-         *     case page has those). Every programme's cases alike (src/shalamar/programmes.py).
+         * @description One case in the list: initials and a case number, never a name or MR number (the case page
+         *     has those). Every programme's cases alike (src/shalamar/cases.py): the platform's own fields,
+         *     the chatbot's few words, and `extra` for its own case page.
          */
         CaseSummary: {
-            /** Answers */
-            answers: number;
             assignment: components["schemas"]["CaseAssignee"] | null;
             /**
-             * Cannot Go At
-             * @description When the family said they cannot get to the emergency.
+             * Attention
+             * @description Why a person should look now: one of the reasons its chatbot declared.
              */
-            cannot_go_at: string | null;
+            attention: string | null;
             /**
              * Case Number
              * @description The programme's prefix and number: P-0001.
              */
             case_number: string;
-            checkin: components["schemas"]["CaseCheckin"] | null;
-            /**
-             * Child
-             * @description Initials only.
-             */
-            child: string;
-            /** Child Id */
-            child_id: string;
-            /** Child Months */
-            child_months: number | null;
             /**
              * Colour
              * @description What the family was told. Never changed afterwards.
@@ -1718,12 +1698,10 @@ export interface components {
             completed_at: string | null;
             /**
              * Differs Today
-             * @description What today's rules would give the same answers, only where it differs from `colour`.
+             * @description What the chatbot's rules today would give the same answers, only where it differs from `colour`.
              */
             differs_today: ("pink" | "yellow" | "green") | null;
             doctor: components["schemas"]["DoctorChat"] | null;
-            /** Escalated */
-            escalated: boolean;
             /**
              * Family
              * @description Groups a family's conversations; not a phone number.
@@ -1734,28 +1712,32 @@ export interface components {
             /** Last At */
             last_at: string;
             /**
-             * Mr
-             * @description Never sent in the list (null); the case page has it.
+             * Not Covered
+             * @description The chatbot could give no outcome for what the family has.
              */
-            mr: string | null;
-            /** Not Covered */
             not_covered: boolean;
-            /** On Record */
-            on_record: boolean;
             /**
              * Outcome Label
              * @description The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.
              */
             outcome_label: string | null;
+            /**
+             * Patient
+             * @description Initials only.
+             */
+            patient: string;
             /** Programme */
             programme: string;
-            /** Relation */
-            relation: string;
             /**
-             * Rules Version
-             * @description The rulebook the outcome was decided under; null if before versions were kept.
+             * Progress
+             * @description How many steps, in the words its chatbot declared ("8 answers").
              */
-            rules_version: string | null;
+            progress: string | null;
+            /**
+             * Relation
+             * @description Who the number is to the patient, as registered ("Mother").
+             */
+            relation: string;
             /**
              * Since Stop
              * @description Family messages since staff stopped the chatbot.
@@ -1763,12 +1745,23 @@ export interface components {
             since_stop: number;
             /** Started At */
             started_at: string;
-            /** State */
+            /**
+             * State
+             * @description active, complete or abandoned (left unfinished).
+             */
             state: string;
             /** Stopped At */
             stopped_at: string | null;
-            /** Whatsapp */
-            whatsapp: boolean;
+            /**
+             * Subject
+             * @description Its chatbot's id for who the case is about, never shown: a family's cases about one person go together.
+             */
+            subject: string;
+            /**
+             * Subject Note
+             * @description Their age beside them, as the platform writes it ("7 mo", "3 yr").
+             */
+            subject_note: string | null;
             /**
              * Who
              * @description The family's number by its last four digits only.

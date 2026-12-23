@@ -450,13 +450,6 @@ class CaseAssignee(Model):
     status: str = Field(description="taken, assigned, escalated or reviewed.")
 
 
-class CaseCheckin(Model):
-    status: str
-    outcome: str | None
-    due_at: str | None = None
-    note: str = ""
-
-
 class DoctorChat(Model):
     """A doctor talking to the family directly, until `until`."""
 
@@ -465,46 +458,41 @@ class DoctorChat(Model):
 
 
 class CaseSummary(Model):
-    """One conversation in the list: initials and a case number, never a name or MR number (the
-    case page has those). Every programme's cases alike (src/shalamar/programmes.py)."""
+    """One case in the list: initials and a case number, never a name or MR number (the case page
+    has those). Every programme's cases alike (src/shalamar/cases.py): the platform's own fields,
+    the chatbot's few words, and `extra` for its own case page."""
 
     id: str
     programme: Programme
     case_number: str = Field(description="The programme's prefix and number: P-0001.")
     family: str = Field(description="Groups a family's conversations; not a phone number.")
     who: str = Field(description="The family's number by its last four digits only.")
-    relation: str
-    child: str = Field(description="Initials only.")
-    child_id: str
-    child_months: int | None
-    on_record: bool
-    mr: str | None = Field(description="Never sent in the list (null); the case page has it.")
-    state: str
+    relation: str = Field(description='Who the number is to the patient, as registered ("Mother").')
+    patient: str = Field(description="Initials only.")
+    subject: str = Field(
+        description="Its chatbot's id for who the case is about, never shown: a family's cases about one person go together."
+    )
+    subject_note: str | None = Field(description='Their age beside them, as the platform writes it ("7 mo", "3 yr").')
+    progress: str | None = Field(description='How many steps, in the words its chatbot declared ("8 answers").')
+    attention: str | None = Field(description="Why a person should look now: one of the reasons its chatbot declared.")
+    state: str = Field(description="active, complete or abandoned (left unfinished).")
     colour: Colour | None = Field(description="What the family was told. Never changed afterwards.")
-    rules_version: str | None = Field(
-        default=None, description="The rulebook the outcome was decided under; null if before versions were kept."
+    outcome_label: str | None = Field(
+        default=None,
+        description="The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
     )
     differs_today: Colour | None = Field(
         default=None,
-        description="What today's rules would give the same answers, only where it differs from `colour`.",
+        description="What the chatbot's rules today would give the same answers, only where it differs from `colour`.",
     )
-    not_covered: bool
-    escalated: bool
-    whatsapp: bool
+    not_covered: bool = Field(description="The chatbot could give no outcome for what the family has.")
     started_at: str
     last_at: str
     completed_at: str | None
     stopped_at: str | None
     since_stop: int = Field(description="Family messages since staff stopped the chatbot.")
-    cannot_go_at: str | None = Field(description="When the family said they cannot get to the emergency.")
-    answers: int
     assignment: CaseAssignee | None
-    checkin: CaseCheckin | None
     doctor: DoctorChat | None
-    outcome_label: str | None = Field(
-        default=None,
-        description="The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
-    )
 
 
 class CasePatient(Model):

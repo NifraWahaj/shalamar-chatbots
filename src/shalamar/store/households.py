@@ -176,6 +176,11 @@ class Households(Connection):
             )
         ]
 
+    def household_contact(self, household_id: str) -> tuple[str, str] | None:
+        """The channel and number a household was first made for."""
+        r = self.db.execute("SELECT channel, sender_id FROM household WHERE id=?", (household_id,)).fetchone()
+        return (r["channel"], r["sender_id"]) if r else None
+
     def relation_of(self, phone: str) -> str:
         r = self.db.execute("SELECT relation FROM household_phone WHERE phone=?", (normalise_phone(phone),)).fetchone()
         return r["relation"] if r else ""

@@ -75,6 +75,25 @@ class Messages(Connection):
         self.db.execute("DELETE FROM hold WHERE household_id=?", (household_id,))
         self.db.commit()
 
+    def first_contact(self, case_ref: str) -> tuple[str, str] | None:
+        """The channel and number a case's first message was on (the family's own, for the list)."""
+        r = self.db.execute(
+            "SELECT channel, sender_id FROM message WHERE case_ref=? ORDER BY id LIMIT 1", (case_ref,)
+        ).fetchone()
+        return (r["channel"], r["sender_id"]) if r else None
+
+    def last_message_at(self, case_ref: str) -> str | None:
+        """When a case's latest message was."""
+        return self.db.execute("SELECT MAX(at) FROM message WHERE case_ref=?", (case_ref,)).fetchone()[0]
+
+    def written_since_hold(self, household_id: str, case_ref: str) -> int:
+        """How many messages the family wrote on this case since staff stopped the chatbot for them."""
+        return self.db.execute(
+            """SELECT COUNT(*) FROM message m, hold h WHERE h.household_id=? AND m.case_ref=?
+                AND m.direction='in' AND m.id > h.after_id""",
+            (household_id, case_ref),
+        ).fetchone()[0]
+
     def held(self, household_id: str) -> dict | None:
         r = self.db.execute("SELECT * FROM hold WHERE household_id=?", (household_id,)).fetchone()
         return dict(r) if r else None

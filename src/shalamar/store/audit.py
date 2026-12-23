@@ -100,6 +100,17 @@ class Audit(Connection):
         self.audit("case_viewed", channel=channel, sender_id=sender_id, subject=subject, detail=case_ref, actor=actor)
         return True
 
+    def audit_last(self, action: str, details: list[str]) -> dict[str, str]:
+        """When each of these details was last recorded with this action ({detail: at})."""
+        if not details:
+            return {}
+        marks = ",".join("?" * len(details))
+        rows = self.db.execute(
+            f"SELECT detail, MAX(at) FROM audit WHERE action=? AND detail IN ({marks}) GROUP BY detail",
+            (action, *details),
+        )
+        return {r[0]: r[1] for r in rows}
+
     def family_of(self, channel: str, sender_id: str) -> str:
         """The family (household id) a number or web sender belongs to, or "" (none, never made
         here: an unregistered number is not given one)."""

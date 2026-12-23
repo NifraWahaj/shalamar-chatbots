@@ -7,7 +7,7 @@ the family was told (with the rulebook it was decided under), and a difference w
 rules is listed for a doctor to review ("Would differ today"), never shown as a new colour.
 """
 
-from helpers import CH, e, run_to_outcome
+from helpers import CH, e, listed, run_to_outcome
 
 from shalamar_paediatrics import admin, study_export
 from shalamar_paediatrics.conversation import Conversation
@@ -17,7 +17,7 @@ PNEUMONIA = {"cough_or_difficult_breathing": True, "cough_duration_days": 3, "ch
 
 
 def _listed(store, aid):
-    return next(c for c in admin.conversations(store, engine=e) if c["id"] == aid)
+    return next(c for c in listed(store) if c["ref"] == aid)
 
 
 def test_a_new_outcome_is_stamped_with_the_rulebook(check, tmp_path):
@@ -26,7 +26,6 @@ def test_a_new_outcome_is_stamped_with_the_rulebook(check, tmp_path):
     run_to_outcome(conv, "a", PNEUMONIA)
     aid = store.get_conversation(CH, "a")["assessment_id"]
     check("the version looks like app+fingerprint", "+" in e.version and len(e.version.split("+")[1]) == 8, True)
-    check("stamped on the outcome", _listed(store, aid)["rules_version"], e.version)
     check("and on the case page", admin.path(e, store, aid)["rules_version"], e.version)
     row = next(r for r in study_export.rows(store.db, list(e.signs)) if r["chatbot_result"] == "yellow")
     check("and in the study export", row["rules_version"], e.version)
@@ -43,7 +42,7 @@ def test_a_rule_change_never_changes_what_was_told(check, tmp_path):
     store.db.commit()
     listed = _listed(store, aid)
     check("the list shows what the family was told", listed["colour"], "green")
-    check("an outcome from before versions is marked so", listed["rules_version"], None)
+    check("an outcome from before versions is marked so", admin.path(e, store, aid)["rules_version"], None)
     check("and flags what today's rules would say", listed["differs_today"], "yellow")
     path = admin.path(e, store, aid)
     check("the case page shows what the family was told", path["outcome"], "green")

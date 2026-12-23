@@ -19,9 +19,9 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 
-from shalamar.staff_actions import who as _who
 from shalamar_paediatrics import decision_trace as dt
 from shalamar_paediatrics import movecase
 
@@ -203,91 +203,73 @@ def todays_colour(engine, store, assessment_id: str, stored: str | None) -> str 
     return engine.classify(facts, sources).colour
 
 
-def conversations(store, limit: int = 200, engine=None) -> list[dict]:
+# What the case list is given of a check (src/shalamar/cases.py, `cases`): values only; the
+# platform writes the words, from this chatbot's description (steps_word, attention_reasons).
+_STATE = {"active": "open", "complete": "finished", "abandoned": "stopped"}
+CANNOT_GO_FOR = timedelta(hours=24)
+
+
+def checkin_trouble(c: dict | None) -> str | None:
+    """A check-in that needs a person: its reason's id (description.attention_reasons), or None."""
+    if not c:
+        return None
+    if c["status"] == "staff_call":
+        return "checkin_call"
+    if c["status"] == "unanswered":
+        return "checkin_unanswered"
+    if c["status"] == "answered" and c.get("outcome") and c["outcome"] != "green":
+        return "checkin_worse"
+    return None
+
+
+def case_list(store, engine=None, limit: int = 200, now: datetime | None = None) -> list[dict]:
+    """Every check, newest first, as the platform's case list takes them: its own records only;
+    where the family is, whether staff stopped it and when its messages were, the platform knows."""
     rows = store.db.execute(
-        """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state, a.escalated,
-                  a.rules_version,
-                  c.label, c.source AS child_source, c.emr_id,
-                  h.id AS household_id,
-                  h.channel, h.sender_id,
-                  COALESCE((SELECT MAX(at) FROM message m3 WHERE m3.case_ref = a.id),
-                           a.completed_at, a.started_at) AS last_at,
-                  (SELECT COUNT(*) FROM fact f WHERE f.assessment_id = a.id) AS answers,
-                  (SELECT m.channel FROM message m WHERE m.case_ref = a.id
-                    ORDER BY m.id LIMIT 1) AS via,
-                  (SELECT m.sender_id FROM message m WHERE m.case_ref = a.id
-                    ORDER BY m.id LIMIT 1) AS from_id,
-                  (SELECT at FROM hold WHERE hold.household_id = h.id) AS stopped_at,
-                  (SELECT COUNT(*) FROM message m2, hold hd
-                    WHERE hd.household_id = h.id AND m2.case_ref = a.id
-                      AND m2.direction = 'in' AND m2.id > hd.after_id) AS since_stop,
-                  (SELECT MAX(au.at) FROM audit au WHERE au.action = 'cannot_attend'
-                      AND au.detail = a.id || ' pink') AS cannot_go_at
+        """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state,
+                  c.label, c.household_id,
+                  (SELECT COUNT(*) FROM fact f WHERE f.assessment_id = a.id) AS answers
              FROM assessment a
              JOIN child c ON c.id = a.child_id
-             JOIN household h ON h.id = c.household_id
             ORDER BY a.started_at DESC LIMIT ?""",
         (limit,),
     ).fetchall()
-    ages = {}
+    now = now or datetime.now(UTC)
+    ages: dict[str, int | None] = {}
     for r in rows:
         if r["child_id"] not in ages:
             child = store.get_child(r["child_id"])
             age = child.age_months() if child else None
             ages[r["child_id"]] = round(age) if age is not None else None
-    # Who is looking after each case (src/shalamar/assign.py), if anyone.
-    assigned = {
-        k: {"assignee_id": a["assignee_id"], "assignee_name": a["assignee_name"], "status": a["status"]}
-        for k, a in (store.assignments().items() if hasattr(store, "assignments") else [])
-    }
-    # What today's rules would say, only where it differs from what the family was told.
-    today = {
-        r["id"]: todays_colour(engine, store, r["id"], r["colour"]) if r["state"] == "complete" else r["colour"]
-        for r in rows
-    }
-    return [
-        {
-            "id": r["id"],
-            "started_at": r["started_at"],
-            "completed_at": r["completed_at"],
-            "child_id": r["child_id"],
-            "child_months": ages.get(r["child_id"]),
-            "colour": r["colour"],
-            "rules_version": r["rules_version"],
-            "differs_today": today[r["id"]] if today[r["id"]] != r["colour"] else None,
-            "state": r["state"],
-            "escalated": bool(r["escalated"]),
-            "child": r["label"],
-            "who": _who(r["via"] or r["channel"], r["from_id"] or r["sender_id"]),
-            "relation": _relation(store, r["from_id"] or r["sender_id"]),
-            "doctor": _doctor(store, r["via"], r["from_id"]),
-            "whatsapp": (r["via"] or "") == "whatsapp",
-            "answers": r["answers"],
-            "on_record": r["child_source"] == "registered",
-            "mr": r["emr_id"],
-            "stopped_at": r["stopped_at"],
-            "family": r["household_id"],
-            "last_at": r["last_at"],
-            "since_stop": r["since_stop"] or 0,
-            "cannot_go_at": r["cannot_go_at"],
+    # When a family said they cannot get to the emergency (recorded in the Audit Log).
+    cannot_go = store.audit_last("cannot_attend", [f"{r['id']} pink" for r in rows])
+    out = []
+    for r in rows:
+        today = todays_colour(engine, store, r["id"], r["colour"]) if r["state"] == "complete" else r["colour"]
+        said = cannot_go.get(f"{r['id']} pink")
+        recent = bool(said) and now - datetime.fromisoformat(said) < CANNOT_GO_FOR
+        age = ages.get(r["child_id"])
+        row = {
+            "ref": r["id"],
+            "patient": r["label"],
+            "household": r["household_id"],
+            "subject_ref": r["child_id"],
+            "age_months": max(0, min(age, 240)) if age is not None else None,
+            "steps": r["answers"],
+            "attention": "cannot_go" if recent else checkin_trouble(_latest_checkin(store, r["id"])),
+            "state": _STATE.get(r["state"], "open"),
+            "urgency": _URGENCY.get(r["colour"]) if r["colour"] else None,
+            "differs_today": _URGENCY.get(today) if today and today != r["colour"] else None,
             "not_covered": _not_covered(store, engine, r),
-            "checkin": _latest_checkin(store, r["id"]),
-            "assignment": assigned.get(r["id"]),
+            "started_at": r["started_at"],
         }
-        for r in rows
-    ]
+        if r["completed_at"]:
+            row["completed_at"] = r["completed_at"]
+        out.append(row)
+    return out
 
 
-def _relation(store, sender) -> str:
-    return getattr(store, "relation_of", lambda p: "")(sender or "")
-
-
-def _doctor(store, channel, sender) -> dict | None:
-    """A doctor currently talking to this family, if any."""
-    if not channel or not sender or not hasattr(store, "doctor_active"):
-        return None
-    d = store.doctor_active(channel, sender)
-    return {"by": d["by"], "until": d["until"]} if d else None
+_URGENCY = {"pink": "red", "yellow": "yellow", "green": "green"}
 
 
 def _latest_checkin(store, assessment_id) -> dict | None:

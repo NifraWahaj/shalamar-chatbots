@@ -9,16 +9,7 @@ import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import type { CaseSummary } from './api';
-import {
-  groupByFamily,
-  matches,
-  monthsText,
-  plural,
-  recentEmergency,
-  sortCases,
-  tagOf,
-  type Filters,
-} from './logic';
+import { groupByFamily, matches, recentEmergency, sortCases, tagOf, type Filters } from './logic';
 
 const ANY = '__any__';
 const DOT: Record<string, string> = { pink: 'bg-[#d92d20]', yellow: 'bg-[#f79009]', green: 'bg-[#12b76a]' };
@@ -151,19 +142,20 @@ export function CaseList({
           when(c.last_at)
         ) : (
           <>
-            {c.case_number} · {c.child}
+            {c.case_number} · {c.patient}
           </>
         )}
       </b>
       <Tag c={c} />
       <small className="text-muted-foreground col-start-2 col-end-4 truncate">
         {nested ? (
-          `${c.case_number} · ${c.child} · ${plural(c.answers, 'answer')}`
+          `${c.case_number} · ${c.patient}${c.progress ? ` · ${c.progress}` : ''}`
         ) : (
           <>
             {c.relation && `${c.relation} `}
             {many && `${programmeName(all, c.programme)} · `}
-            {c.who} · {when(c.last_at)} · {plural(c.answers, 'answer')}
+            {c.who} · {when(c.last_at)}
+            {c.progress && ` · ${c.progress}`}
             <Assignee c={c} />
             {o.status === 'differs' && c.differs_today && (
               <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
@@ -261,7 +253,8 @@ export function CaseList({
       ) : (
         groupByFamily(shown, cases, o.urgent).map((g) => {
           const c = g.latest;
-          const kids = [...new Map(g.all.map((x) => [x.child_id, x])).values()];
+          // Each person the family's cases are about, once (their chatbot's `subject`).
+          const people = [...new Map(g.all.map((x) => [`${x.programme}:${x.subject}`, x])).values()];
           const open = expanded.has(g.family);
           const many = g.all.length > 1;
           const current = c.id === selected || (open && g.shown.some((x) => x.id === selected));
@@ -284,12 +277,12 @@ export function CaseList({
                 <i aria-hidden="true" className={cn('size-2 rounded-full', dot(c))} />
                 <span className="truncate">
                   <span className="text-muted-foreground">{c.case_number} · </span>
-                  {kids.map((k, i) => (
-                    <span key={k.child_id}>
+                  {people.map((k, i) => (
+                    <span key={`${k.programme}:${k.subject}`}>
                       {i > 0 && ', '}
-                      <b>{k.child}</b>
-                      {k.child_months != null && (
-                        <i className="text-muted-foreground not-italic"> {monthsText(k.child_months)}</i>
+                      <b>{k.patient}</b>
+                      {k.subject_note && (
+                        <i className="text-muted-foreground not-italic"> {k.subject_note}</i>
                       )}
                     </span>
                   ))}

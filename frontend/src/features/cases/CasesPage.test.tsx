@@ -3,7 +3,6 @@ import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
 import { chart, detail, summary } from '@/test/cases-fixtures';
-import { checkin } from '@/test/factories';
 import { doctorMe, viewerMe } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -74,7 +73,7 @@ describe('Triage Cases', () => {
     // One family, two children: the newest conversation is Zain's (home care); a search for
     // Hina's initials shows the family by Hina's emergency, and the click must open that one.
     serve([
-      summary('k2', { child: 'Zain', child_id: 'c2', colour: 'green', last_at: '2025-10-25T11:00:00Z' }),
+      summary('k2', { patient: 'Zain', subject: 'c2', colour: 'green', last_at: '2025-10-25T11:00:00Z' }),
       summary('k1', { colour: 'pink', last_at: '2025-10-25T09:00:00Z' }),
     ]);
     const { user, router } = renderApp('/admin');
@@ -159,7 +158,7 @@ describe('Triage Cases', () => {
   it('filters to cases that need attention from the home screen', async () => {
     serve([
       summary('k1', { colour: 'green' }),
-      summary('k2', { family: 'fam-2', child: 'Zain', checkin: checkin('staff_call') }),
+      summary('k2', { family: 'fam-2', patient: 'Zain', attention: 'Check-in: phone the family' }),
     ]);
     const { user } = renderApp('/admin');
     await user.click(await screen.findByRole('button', { name: /Need attention/ }));

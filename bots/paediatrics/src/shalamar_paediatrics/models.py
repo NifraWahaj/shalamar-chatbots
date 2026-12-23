@@ -274,6 +274,7 @@ class CaseDetail(Model):
     checkins: list[Checkin]
     moves: list[CaseMove] = Field(default_factory=list, description="Shown on the case, so a move is never silent.")
     patient: CasePatient = Field(description="The child's full name and MR number: on the case page only.")
+    on_record: bool = Field(description="The child was registered by staff (else added in the chat).")
     siblings: list[Sibling] = Field(default_factory=list, description="The other children this check could belong to.")
 
 

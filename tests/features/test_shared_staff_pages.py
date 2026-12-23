@@ -49,7 +49,7 @@ def test_the_case_list_shows_only_what_the_platform_makes(check, portal):
     rows = signed_in("dr.sample").get(V2 + "/cases").json()
     check("its case, by its own prefix", [r["id"] for r in rows], ["S-0001"])
     row = rows[0]
-    check("initials, last four digits, colour and its label", (row["child"], row["who"], row["colour"], row["outcome_label"]),
+    check("initials, last four digits, colour and its label", (row["patient"], row["who"], row["colour"], row["outcome_label"]),
           ("Z.T.", "•••" + PHONE[-4:], "pink", "Go to emergency"))  # fmt: skip
     check("no words of the chatbot's in the list", "chest pain" in " ".join(str(v) for v in row.values()), False)
     check("staff of another programme see none", signed_in("dr.other").get(V2 + "/cases").json(), [])
@@ -117,3 +117,58 @@ def test_removing_a_family(check, portal):
     forgotten = next(r for r in rows if r["action"] == "family_forgotten")
     check("the Audit Log keeps the removal, by a removed family", forgotten["family"], audit_log.REMOVED_FAMILY)
     check("and stays sealed", phone.store.verify_audit()["ok"], True)
+
+
+# ---- no words of a case's own on the list ---------------------------------------------------------
+def test_the_list_takes_values_only_and_writes_the_words_itself(check):
+    from dataclasses import replace
+
+    from standin import SAMPLE
+
+    from shalamar import cases, plug
+
+    d = replace(SAMPLE, steps_word=("step", "steps"), attention_reasons={"call": "Phone the family"})
+    good = {"ref": "c-1", "patient": "Zara Testname", "phone": "923000007901", "state": "open",
+            "urgency": None, "started_at": "2026-12-22T09:00:00+00:00", "age_months": 30, "steps": 1,
+            "attention": "call", "subject_ref": "z1"}  # fmt: skip
+    check("a case in values is taken", cases.row_problem(good, d), None)
+    refused = {
+        "a word of its own": {**good, "progress": "Zara has fever 39C"},
+        "a name for who": {**good, "subject_ref": "Zara Testname"},
+        "an age in words": {**good, "age_months": "two years"},
+        "an age past the range": {**good, "age_months": 999},
+        "a reason it did not declare": {**good, "attention": "phone Zara now"},
+        "a count in words": {**good, "steps": "eight"},
+        "a number that is not one": {**good, "phone": "Zara"},
+        "a time that is not one": {**good, "started_at": "yesterday"},
+        "anything for its own page": {**good, "extra": {"note": "x"}},
+    }
+    check("each refused", {k: cases.row_problem(v, d) is not None for k, v in refused.items()},
+          dict.fromkeys(refused, True))  # fmt: skip
+    check("the words are the platform's", (cases.age_text(30), cases.age_text(7), cases._steps(d, 1),
+          cases._steps(d, 8)), ("2 yr", "7 mo", "1 step", "8 steps"))  # fmt: skip
+    bad = replace(d, attention_reasons={"call": "Phone Zara on 0300 1234567"})
+    check("declared words with digits are refused when it loads", plug.description_problem(bad) is not None, True)
+    check("steps words must be letters", plug.description_problem(replace(d, steps_word=("st3p", "st3ps"))) is not None,
+          True)  # fmt: skip
+
+
+def test_a_case_in_the_wrong_shape_still_lists_without_its_details(check, portal):
+    phone, _app, signed_in = portal
+    bot = phone.bots["sample"]
+    good = bot.cases
+
+    def wrong():
+        return [{**row, "summary": "Zara Testname has chest pain"} for row in good()]
+
+    bot.cases = wrong
+    (row,) = signed_in("dr.sample").get(V2 + "/cases").json()
+    check("by its case number and colour", (row["case_number"], row["colour"]), ("S-0001", "pink"))
+    check("its last four digits", row["who"], "•••" + PHONE[-4:])
+    check("its details withheld", (row["patient"], row["attention"]),
+          ("?", "Details withheld: chatbot sent them in the wrong shape"))  # fmt: skip
+    check("none of its words", "Zara" in " ".join(str(v) for v in row.values()), False)
+    signed_in("dr.sample").get(V2 + "/cases")
+    alerts = [a for a in phone.store.alerts() if a["kind"] == "cases_wrong_shape"]
+    check("its staff alerted, once a day", [(a["programme"], a["title"]) for a in alerts],
+          [("sample", "The Sample chatbot sent cases in the wrong shape: their details are withheld")])  # fmt: skip

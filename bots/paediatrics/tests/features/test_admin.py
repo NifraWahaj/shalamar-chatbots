@@ -5,7 +5,7 @@ uv run pytest tests/features/test_admin.py
 
 from collections import Counter
 
-from helpers import CH, e, run_to_outcome
+from helpers import CH, e, listed, run_to_outcome
 
 from shalamar import staff_actions
 from shalamar_paediatrics import admin
@@ -47,10 +47,10 @@ def test_admin(check, tmp_path):
     tmp = tmp_path / "admin.db"
     conv = Conversation(e, SQLiteStore(tmp), require_enrolment=False)
     run_to_outcome(conv, "a", {"cough_or_difficult_breathing": True, "cough_duration_days": 3, "chest_indrawing": True})
-    cs = admin.conversations(conv.store)
+    cs = listed(conv.store)
     check("the conversation is listed", len(cs), 1)
     check("the channel is not shown", "Web" in cs[0]["who"] or "WhatsApp" in cs[0]["who"], False)
-    p = admin.path(e, conv.store, cs[0]["id"])
+    p = admin.path(e, conv.store, cs[0]["ref"])
     signs = [s["sign"] for s in p["steps"]]
     check("path starts with age", signs[0], "age_months")
     check(

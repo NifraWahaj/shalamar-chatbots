@@ -7,9 +7,8 @@ for example "keep feeding" for a breathing problem). After an emergency result, 
 words get one line, call 1122, and staff are alerted to phone them. Never a fresh assessment.
 """
 
-from helpers import CH, e, run_to_outcome
+from helpers import CH, e, listed, run_to_outcome
 
-from shalamar_paediatrics import admin
 from shalamar_paediatrics.answers import _cannot_attend
 from shalamar_paediatrics.conversation import Conversation
 from shalamar_paediatrics.store import SQLiteStore
@@ -61,7 +60,7 @@ def test_after_an_emergency_one_line_and_staff_alerted(check, tmp_path):
             (_assessments(store), store.get_conversation(CH, "a")["stage"]),
             (before, "done"),
         )
-        flagged = [c for c in admin.conversations(store, engine=e) if c["cannot_go_at"]]
+        flagged = [c for c in listed(store) if c["attention"]]
         check(f"{phrase!r}: first in the portal's Needs attention", len(flagged), 1)
 
 
@@ -73,4 +72,4 @@ def test_not_after_seen_today_or_home_care(check, tmp_path):
         out = conv.handle(CH, "a", "I can't get there")
         check(f"{colour}: not the emergency line", LINE in _texts(out), False)
         check(f"{colour}: no alert", "cannot_attend" in [a["kind"] for a in store.alerts()], False)
-        check(f"{colour}: not flagged", [c["cannot_go_at"] for c in admin.conversations(store, engine=e)], [None])
+        check(f"{colour}: not flagged", [c["attention"] for c in listed(store)], [None])

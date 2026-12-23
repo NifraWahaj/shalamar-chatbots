@@ -3,10 +3,9 @@
 uv run pytest tests/features/test_assign.py
 """
 
-from helpers import paediatric_calls
+from helpers import listed, paediatric_calls
 
 from shalamar import accounts, assign, cases
-from shalamar_paediatrics import admin
 from shalamar_paediatrics.conversation import Conversation
 from shalamar_paediatrics.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
@@ -60,7 +59,7 @@ def test_assign(check, tmp_path):
     )
     check(
         "the case list shows who has it",
-        admin.conversations(store, engine=e)[0]["assignment"]["assignee_name"],
+        listed(store)[0]["assignment"]["assignee_name"],
         "Dr Hina (MO)",
     )
     check("another doctor can take it over", assign.view(store, ho, aid)["can"]["take"], True)

@@ -1057,49 +1057,6 @@
         "title": "CaseAssignee",
         "type": "object"
       },
-      "CaseCheckin": {
-        "properties": {
-          "due_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Due At"
-          },
-          "note": {
-            "default": "",
-            "title": "Note",
-            "type": "string"
-          },
-          "outcome": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Outcome"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "status",
-          "outcome",
-          "due_at",
-          "note"
-        ],
-        "title": "CaseCheckin",
-        "type": "object"
-      },
       "CaseDetail": {
         "description": "One conversation: its path through the chart, the conversation, and what came after.",
         "properties": {
@@ -1153,6 +1110,11 @@
             },
             "title": "Moves",
             "type": "array"
+          },
+          "on_record": {
+            "description": "The child was registered by staff (else added in the chat).",
+            "title": "On Record",
+            "type": "boolean"
           },
           "outcome": {
             "description": "What the family was told (finished), or the outcome so far.",
@@ -1212,6 +1174,7 @@
           "checkins",
           "moves",
           "patient",
+          "on_record",
           "siblings"
         ],
         "title": "CaseDetail",
@@ -1304,12 +1267,8 @@
         "type": "object"
       },
       "CaseSummary": {
-        "description": "One conversation in the list: initials and a case number, never a name or MR number (the\ncase page has those). Every programme's cases alike (src/shalamar/programmes.py).",
+        "description": "One case in the list: initials and a case number, never a name or MR number (the case page\nhas those). Every programme's cases alike (src/shalamar/cases.py): the platform's own fields,\nthe chatbot's few words, and `extra` for its own case page.",
         "properties": {
-          "answers": {
-            "title": "Answers",
-            "type": "integer"
-          },
           "assignment": {
             "anyOf": [
               {
@@ -1320,7 +1279,7 @@
               }
             ]
           },
-          "cannot_go_at": {
+          "attention": {
             "anyOf": [
               {
                 "type": "string"
@@ -1329,43 +1288,13 @@
                 "type": "null"
               }
             ],
-            "description": "When the family said they cannot get to the emergency.",
-            "title": "Cannot Go At"
+            "description": "Why a person should look now: one of the reasons its chatbot declared.",
+            "title": "Attention"
           },
           "case_number": {
             "description": "The programme's prefix and number: P-0001.",
             "title": "Case Number",
             "type": "string"
-          },
-          "checkin": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CaseCheckin"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "child": {
-            "description": "Initials only.",
-            "title": "Child",
-            "type": "string"
-          },
-          "child_id": {
-            "title": "Child Id",
-            "type": "string"
-          },
-          "child_months": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Child Months"
           },
           "colour": {
             "anyOf": [
@@ -1409,7 +1338,7 @@
                 "type": "null"
               }
             ],
-            "description": "What today's rules would give the same answers, only where it differs from `colour`.",
+            "description": "What the chatbot's rules today would give the same answers, only where it differs from `colour`.",
             "title": "Differs Today"
           },
           "doctor": {
@@ -1421,10 +1350,6 @@
                 "type": "null"
               }
             ]
-          },
-          "escalated": {
-            "title": "Escalated",
-            "type": "boolean"
           },
           "family": {
             "description": "Groups a family's conversations; not a phone number.",
@@ -1439,24 +1364,9 @@
             "title": "Last At",
             "type": "string"
           },
-          "mr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Never sent in the list (null); the case page has it.",
-            "title": "Mr"
-          },
           "not_covered": {
+            "description": "The chatbot could give no outcome for what the family has.",
             "title": "Not Covered",
-            "type": "boolean"
-          },
-          "on_record": {
-            "title": "On Record",
             "type": "boolean"
           },
           "outcome_label": {
@@ -1471,15 +1381,16 @@
             "description": "The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
             "title": "Outcome Label"
           },
+          "patient": {
+            "description": "Initials only.",
+            "title": "Patient",
+            "type": "string"
+          },
           "programme": {
             "title": "Programme",
             "type": "string"
           },
-          "relation": {
-            "title": "Relation",
-            "type": "string"
-          },
-          "rules_version": {
+          "progress": {
             "anyOf": [
               {
                 "type": "string"
@@ -1488,8 +1399,13 @@
                 "type": "null"
               }
             ],
-            "description": "The rulebook the outcome was decided under; null if before versions were kept.",
-            "title": "Rules Version"
+            "description": "How many steps, in the words its chatbot declared (\"8 answers\").",
+            "title": "Progress"
+          },
+          "relation": {
+            "description": "Who the number is to the patient, as registered (\"Mother\").",
+            "title": "Relation",
+            "type": "string"
           },
           "since_stop": {
             "description": "Family messages since staff stopped the chatbot.",
@@ -1501,6 +1417,7 @@
             "type": "string"
           },
           "state": {
+            "description": "active, complete or abandoned (left unfinished).",
             "title": "State",
             "type": "string"
           },
@@ -1515,9 +1432,22 @@
             ],
             "title": "Stopped At"
           },
-          "whatsapp": {
-            "title": "Whatsapp",
-            "type": "boolean"
+          "subject": {
+            "description": "Its chatbot's id for who the case is about, never shown: a family's cases about one person go together.",
+            "title": "Subject",
+            "type": "string"
+          },
+          "subject_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their age beside them, as the platform writes it (\"7 mo\", \"3 yr\").",
+            "title": "Subject Note"
           },
           "who": {
             "description": "The family's number by its last four digits only.",
@@ -1532,29 +1462,23 @@
           "family",
           "who",
           "relation",
-          "child",
-          "child_id",
-          "child_months",
-          "on_record",
-          "mr",
+          "patient",
+          "subject",
+          "subject_note",
+          "progress",
+          "attention",
           "state",
           "colour",
-          "rules_version",
+          "outcome_label",
           "differs_today",
           "not_covered",
-          "escalated",
-          "whatsapp",
           "started_at",
           "last_at",
           "completed_at",
           "stopped_at",
           "since_stop",
-          "cannot_go_at",
-          "answers",
           "assignment",
-          "checkin",
-          "doctor",
-          "outcome_label"
+          "doctor"
         ],
         "title": "CaseSummary",
         "type": "object"

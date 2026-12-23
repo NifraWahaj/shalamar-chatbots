@@ -75,6 +75,19 @@ class Description:
     # itself, to still answer an emergency; otherwise the platform keeps their messages for staff
     # and does not give it them (src/shalamar/router.py).
     answers_while_held: bool = False
+    # Its case list's own words, declared once and checked when it is loaded; the platform writes
+    # every word of the list from these and the values a case gives (src/shalamar/cases.py): what
+    # a case's steps are called, one and many ("answer", "answers"), and why a person should look
+    # at a case now, by id ({"cannot_go": "Emergency: family can't get there, phone them"}).
+    steps_word: tuple[str, str] = ("", "")
+    attention_reasons: Mapping[str, str] = dataclass_field(default_factory=dict)
+
+
+# A case list's own words: plain words and a little punctuation, no digits (a number, a name in
+# full or a reading cannot be written in them unnoticed).
+_PLAIN = re.compile(r"^[A-Za-z][A-Za-z ,:'’-]*$")
+_REASON_ID = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+REASON_MAX = 60
 
 
 def description_problem(d: object) -> str | None:
@@ -129,6 +142,14 @@ def description_problem(d: object) -> str | None:
         return f"case_prefix {d.case_prefix!r} must be 1 to 3 capital letters"
     if not d.time_limit > 0:
         return "time_limit must be more than 0 seconds"
+    one, many = d.steps_word
+    if bool(one) != bool(many) or any(w and (len(w) > 20 or not _PLAIN.match(w)) for w in (one, many)):
+        return "steps_word: one and many, each 1 to 20 letters, or neither"
+    for key, words in dict(d.attention_reasons).items():
+        if not _REASON_ID.match(str(key)):
+            return f"attention_reasons: {key!r} must be lower-case letters, digits and _"
+        if not 1 <= len(str(words)) <= REASON_MAX or not _PLAIN.match(str(words)):
+            return f"attention_reasons: {key!r} must be 1 to {REASON_MAX} characters of plain words, no digits"
     return None
 
 

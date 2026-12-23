@@ -11,13 +11,14 @@ No other chatbot is plugged in today, so a stand-in ("sample", from test_router)
 
 import time
 from dataclasses import replace
+from typing import ClassVar
 
 import pytest
 from fastapi.testclient import TestClient
 from helpers import paediatric_calls
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
-from shalamar import accounts, audit_log, plug, programmes, staff_actions
+from shalamar import accounts, audit_log, cases, plug, programmes, staff_actions
 from shalamar_paediatrics import description as paediatric_description
 from shalamar_paediatrics import registration
 
@@ -50,13 +51,14 @@ class WithCases(FakeBot):
             "last_at": "2026-12-22T09:05:00+00:00",
             "state": "finished",
             "urgency": "red",
-            "summary": "Zara Testname has chest pain",  # free text: never shown in the list
         }
+
+    rows_extra: ClassVar[dict] = {}
 
     def cases(self):
         if self.slow:
             time.sleep(self.slow)
-        return [self._row()]
+        return [{**self._row(), **self.rows_extra}]
 
     def case(self, ref):
         if ref != "c1":
@@ -109,17 +111,24 @@ def portal(staff_app, staff_conv, sample):
 
 
 def test_the_list_shows_only_what_the_platform_makes(check, portal):
-    _store, _bot, signed_in = portal
+    _store, bot, signed_in = portal
     rows = [r for r in signed_in("dr.both").get(V2 + "/cases").json() if r["programme"] == SAMPLE]
     check("its case, by its own prefix", [r["id"] for r in rows], ["S-0001"])
     row = rows[0]
     check(
         "initials, last four digits, colour and its declared outcome label",
-        (row["child"], row["who"], row["colour"], row["outcome_label"]),
+        (row["patient"], row["who"], row["colour"], row["outcome_label"]),
         ("Z.T.", "•••" + PHONE[-4:], "pink", "Go to emergency"),
     )
     shown = " ".join(str(v) for v in row.values())
     check("no words of the chatbot's in the list", ("chest pain" in shown, "Zara" in shown), (False, False))
+    # A case with words of its own for the list still lists, with its details withheld.
+    bot.rows_extra = {"summary": "Zara Testname has chest pain"}
+    (listed,) = [r for r in signed_in("dr.both").get(V2 + "/cases").json() if r["programme"] == SAMPLE]
+    check("still listed, by case number", listed["case_number"], "S-0001")
+    check("its details withheld", (listed["patient"], listed["attention"]), ("?", cases.WITHHELD))
+    check("none of its words", "Zara" in " ".join(str(v) for v in listed.values()), False)
+    bot.rows_extra = {}
     peds = signed_in("dr.peds").get(V2 + "/cases").json()
     check("staff of paediatrics only do not see it", [r for r in peds if r["programme"] == SAMPLE], [])
 

@@ -10,8 +10,10 @@ alert, and stops the reminders. Nothing goes out while the chatbot is stopped or
 
 from datetime import UTC, date, datetime, timedelta, timezone
 
+from helpers import listed
+
 from shalamar import accounts
-from shalamar_paediatrics import admin, medicine
+from shalamar_paediatrics import medicine
 from shalamar_paediatrics.conversation import Conversation
 from shalamar_paediatrics.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
@@ -325,7 +327,7 @@ def test_medicine(check, tmp_path):
         any("Medicine time for Ali" in m["text"] for m in store.messages(aid)),
         True,
     )
-    check("staff still see the chatbot's result unchanged", admin.conversations(store, engine=e)[0]["id"], aid)
+    check("staff still see the chatbot's result unchanged", listed(store)[0]["ref"], aid)
 
 
 def test_a_reminder_that_could_not_be_sent_is_not_recorded_as_sent(check, tmp_path):

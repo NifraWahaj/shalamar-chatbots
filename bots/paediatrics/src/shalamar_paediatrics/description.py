@@ -35,6 +35,14 @@ DESCRIPTION = Description(
     staff_messages=tuple(dict(m) for m in _RULES.get("staff_messages", [])),
     # It still answers an emergency from a family staff have stopped, and keeps the rest itself.
     answers_while_held=True,
+    # Its case list's words (src/shalamar/cases.py): the answers a check has, and why to look now.
+    steps_word=("answer", "answers"),
+    attention_reasons={
+        "cannot_go": "Emergency: family can't get there, phone them",
+        "checkin_call": "Check-in: phone the family",
+        "checkin_unanswered": "Check-in not answered",
+        "checkin_worse": "Check-in: not improving",
+    },
     # Its own agreed Urdu, and its pictures, clips and voice notes.
     urdu=KNOWLEDGE / "urdu.yaml",
     media=MEDIA,
