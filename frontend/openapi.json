@@ -1163,13 +1163,37 @@
         "type": "object"
       },
       "CaseDetail": {
-        "description": "One conversation: its path through the chart, the conversation, and what came after.",
+        "description": "One case, as its chatbot gives it (src/shalamar/cases.py): what it decided\nand why, and the conversation. Opening it is recorded in the Audit Log.",
         "properties": {
-          "chat": {
+          "about": {
+            "default": [],
+            "description": "What else its chatbot says beside the patient.",
             "items": {
-              "$ref": "#/components/schemas/ChatMessage"
+              "type": "string"
             },
-            "title": "Chat",
+            "title": "About",
+            "type": "array"
+          },
+          "can_check_in": {
+            "description": "A check-in is waiting, and staff can have it sent now.",
+            "title": "Can Check In",
+            "type": "boolean"
+          },
+          "can_stop": {
+            "title": "Can Stop",
+            "type": "boolean"
+          },
+          "case_number": {
+            "title": "Case Number",
+            "type": "string"
+          },
+          "cautious": {
+            "default": [],
+            "description": "What it only treated as possible, to be safe.",
+            "items": {
+              "$ref": "#/components/schemas/CaseReason"
+            },
+            "title": "Cautious",
             "type": "array"
           },
           "checkins": {
@@ -1179,119 +1203,155 @@
             "title": "Checkins",
             "type": "array"
           },
-          "findings": {
+          "conversation": {
             "items": {
-              "$ref": "#/components/schemas/Finding"
+              "$ref": "#/components/schemas/ChatMessage"
             },
-            "title": "Findings",
+            "title": "Conversation",
             "type": "array"
           },
-          "finished": {
-            "title": "Finished",
-            "type": "boolean"
-          },
           "id": {
+            "description": "Its case number, which links use.",
             "title": "Id",
             "type": "string"
           },
-          "immunisation": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Immunisation"
-          },
-          "moves": {
-            "description": "Shown on the case, so a move is never silent.",
-            "items": {
-              "$ref": "#/components/schemas/CaseMove"
-            },
-            "title": "Moves",
-            "type": "array"
-          },
-          "on_record": {
-            "description": "The child was registered by staff (else added in the chat).",
-            "title": "On Record",
-            "type": "boolean"
-          },
-          "outcome": {
-            "description": "What the family was told (finished), or the outcome so far.",
-            "enum": [
-              "pink",
-              "yellow",
-              "green"
-            ],
-            "title": "Outcome",
+          "last_at": {
+            "title": "Last At",
             "type": "string"
           },
-          "patient": {
-            "$ref": "#/components/schemas/CasePatient",
-            "description": "The child's full name and MR number: on the case page only."
-          },
-          "rules_version": {
+          "outcome": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patient": {
+            "$ref": "#/components/schemas/CasePatient"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "programme_name": {
+            "title": "Programme Name",
+            "type": "string"
+          },
+          "questions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuestionHelp"
+            },
+            "description": "Where each question it was asked comes from.",
+            "title": "Questions",
+            "type": "object"
+          },
+          "reasons": {
+            "description": "Why it came to its outcome.",
+            "items": {
+              "$ref": "#/components/schemas/CaseReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reminders": {
+            "description": "A doctor may add medicine reminders to it.",
+            "title": "Reminders",
+            "type": "boolean"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseRoute"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The rulebook the outcome was decided under.",
-            "title": "Rules Version"
+            "description": "Null for a chatbot that declares no path."
           },
-          "siblings": {
-            "description": "The other children this check could belong to.",
+          "rules_version": {
+            "description": "The rules it was answered with, as its chatbot names them.",
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "sections": {
             "items": {
-              "$ref": "#/components/schemas/Sibling"
+              "$ref": "#/components/schemas/CaseSection"
             },
-            "title": "Siblings",
+            "title": "Sections",
             "type": "array"
           },
+          "staff_messages": {
+            "items": {
+              "$ref": "#/components/schemas/StaffMessage"
+            },
+            "title": "Staff Messages",
+            "type": "array"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
           "state": {
+            "enum": [
+              "open",
+              "finished",
+              "stopped"
+            ],
             "title": "State",
             "type": "string"
           },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/PathStep"
-            },
-            "title": "Steps",
-            "type": "array"
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
           },
-          "story": {
-            "$ref": "#/components/schemas/Story"
+          "study": {
+            "description": "A doctor may enter their own triage and findings on it, for its study.",
+            "title": "Study",
+            "type": "boolean"
+          },
+          "told": {
+            "default": "",
+            "description": "The outcome in fuller words than its label, if its chatbot has any.",
+            "title": "Told",
+            "type": "string"
           }
         },
         "required": [
           "id",
+          "programme",
+          "programme_name",
+          "case_number",
           "state",
-          "finished",
           "outcome",
-          "rules_version",
-          "immunisation",
-          "steps",
-          "findings",
-          "story",
-          "chat",
-          "checkins",
-          "moves",
+          "told",
           "patient",
-          "on_record",
-          "siblings"
+          "about",
+          "started_at",
+          "last_at",
+          "sections",
+          "rules_version",
+          "reasons",
+          "cautious",
+          "conversation",
+          "route",
+          "questions",
+          "checkins",
+          "can_check_in",
+          "staff_messages",
+          "can_stop",
+          "reminders",
+          "study",
+          "stopped"
         ],
         "title": "CaseDetail",
         "type": "object"
       },
       "CaseMove": {
-        "description": "A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py).",
+        "description": "A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/staff/movecase.py).",
         "properties": {
           "at": {
             "title": "At",
@@ -1752,6 +1812,18 @@
               }
             ],
             "title": "Options"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a message never reached the family.",
+            "title": "Why"
           }
         },
         "required": [
@@ -1760,7 +1832,8 @@
           "by",
           "colour",
           "header",
-          "action"
+          "action",
+          "why"
         ],
         "title": "ChatData",
         "type": "object"
@@ -1799,7 +1872,7 @@
           },
           "kind": {
             "default": "",
-            "description": "staff and doctor: a person at Shalamar wrote it.",
+            "description": "staff and doctor: a person at Shalamar wrote it; not_sent: words that never reached the family.",
             "title": "Kind",
             "type": "string"
           },
@@ -2737,34 +2810,6 @@
         "title": "FindIn",
         "type": "object"
       },
-      "Finding": {
-        "properties": {
-          "certain": {
-            "title": "Certain",
-            "type": "boolean"
-          },
-          "colour": {
-            "enum": [
-              "pink",
-              "yellow",
-              "green"
-            ],
-            "title": "Colour",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "colour",
-          "certain"
-        ],
-        "title": "Finding",
-        "type": "object"
-      },
       "FlowEdge": {
         "properties": {
           "id": {
@@ -2979,34 +3024,6 @@
           "more"
         ],
         "title": "FoundNumbers",
-        "type": "object"
-      },
-      "Headline": {
-        "properties": {
-          "colour": {
-            "title": "Colour",
-            "type": "string"
-          },
-          "finished": {
-            "title": "Finished",
-            "type": "boolean"
-          },
-          "settled": {
-            "title": "Settled",
-            "type": "boolean"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "text",
-          "colour",
-          "finished",
-          "settled"
-        ],
-        "title": "Headline",
         "type": "object"
       },
       "Health": {
@@ -4510,56 +4527,6 @@
         "title": "QuestionHelp",
         "type": "object"
       },
-      "Reason": {
-        "properties": {
-          "certain": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Certain"
-          },
-          "clinical": {
-            "title": "Clinical",
-            "type": "string"
-          },
-          "colour": {
-            "enum": [
-              "pink",
-              "yellow",
-              "green"
-            ],
-            "title": "Colour",
-            "type": "string"
-          },
-          "page": {
-            "title": "Page",
-            "type": "string"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "title",
-          "text",
-          "page",
-          "clinical",
-          "colour",
-          "certain"
-        ],
-        "title": "Reason",
-        "type": "object"
-      },
       "RecipientProgramme": {
         "properties": {
           "id": {
@@ -5210,167 +5177,6 @@
         "title": "Sent",
         "type": "object"
       },
-      "SharedCase": {
-        "description": "Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided\nand why, and the conversation. Opening it is recorded in the Audit Log.",
-        "properties": {
-          "can_check_in": {
-            "description": "A check-in is waiting, and staff can have it sent now.",
-            "title": "Can Check In",
-            "type": "boolean"
-          },
-          "can_stop": {
-            "title": "Can Stop",
-            "type": "boolean"
-          },
-          "case_number": {
-            "title": "Case Number",
-            "type": "string"
-          },
-          "checkins": {
-            "items": {
-              "$ref": "#/components/schemas/Checkin"
-            },
-            "title": "Checkins",
-            "type": "array"
-          },
-          "conversation": {
-            "items": {
-              "$ref": "#/components/schemas/ChatMessage"
-            },
-            "title": "Conversation",
-            "type": "array"
-          },
-          "id": {
-            "description": "Its case number, which links use.",
-            "title": "Id",
-            "type": "string"
-          },
-          "last_at": {
-            "title": "Last At",
-            "type": "string"
-          },
-          "outcome": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Outcome"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "patient": {
-            "$ref": "#/components/schemas/CasePatient"
-          },
-          "programme": {
-            "title": "Programme",
-            "type": "string"
-          },
-          "programme_name": {
-            "title": "Programme Name",
-            "type": "string"
-          },
-          "questions": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/QuestionHelp"
-            },
-            "description": "Where each question it was asked comes from.",
-            "title": "Questions",
-            "type": "object"
-          },
-          "reasons": {
-            "description": "Why it came to its outcome.",
-            "items": {
-              "$ref": "#/components/schemas/CaseReason"
-            },
-            "title": "Reasons",
-            "type": "array"
-          },
-          "reminders": {
-            "description": "A doctor may add medicine reminders to it.",
-            "title": "Reminders",
-            "type": "boolean"
-          },
-          "route": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CaseRoute"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Null for a chatbot that declares no path."
-          },
-          "rules_version": {
-            "description": "The rules it was answered with, as its chatbot names them.",
-            "title": "Rules Version",
-            "type": "string"
-          },
-          "sections": {
-            "items": {
-              "$ref": "#/components/schemas/CaseSection"
-            },
-            "title": "Sections",
-            "type": "array"
-          },
-          "staff_messages": {
-            "items": {
-              "$ref": "#/components/schemas/StaffMessage"
-            },
-            "title": "Staff Messages",
-            "type": "array"
-          },
-          "started_at": {
-            "title": "Started At",
-            "type": "string"
-          },
-          "state": {
-            "enum": [
-              "open",
-              "finished",
-              "stopped"
-            ],
-            "title": "State",
-            "type": "string"
-          },
-          "stopped": {
-            "title": "Stopped",
-            "type": "boolean"
-          },
-          "study": {
-            "description": "A doctor may enter their own triage and findings on it, for its study.",
-            "title": "Study",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "programme",
-          "programme_name",
-          "case_number",
-          "state",
-          "outcome",
-          "patient",
-          "started_at",
-          "last_at",
-          "sections",
-          "rules_version",
-          "reasons",
-          "conversation",
-          "route",
-          "questions",
-          "checkins",
-          "can_check_in",
-          "staff_messages",
-          "can_stop",
-          "reminders",
-          "study",
-          "stopped"
-        ],
-        "title": "SharedCase",
-        "type": "object"
-      },
       "Sibling": {
         "description": "Another child in the same family, that a check may be moved to.",
         "properties": {
@@ -5705,46 +5511,6 @@
           }
         },
         "title": "StopIn",
-        "type": "object"
-      },
-      "Story": {
-        "properties": {
-          "age": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Age"
-          },
-          "cautious": {
-            "items": {
-              "$ref": "#/components/schemas/Reason"
-            },
-            "title": "Cautious",
-            "type": "array"
-          },
-          "headline": {
-            "$ref": "#/components/schemas/Headline"
-          },
-          "reasons": {
-            "items": {
-              "$ref": "#/components/schemas/Reason"
-            },
-            "title": "Reasons",
-            "type": "array"
-          }
-        },
-        "required": [
-          "headline",
-          "reasons",
-          "cautious",
-          "age"
-        ],
-        "title": "Story",
         "type": "object"
       },
       "StudyView": {
@@ -7322,7 +7088,7 @@
     },
     "/api/v2/cases/{case_id}": {
       "get": {
-        "description": "One case: its chatbot's own page (the paediatric chatbot's: its path, conversation,\ncheck-ins and the child's profile), or its account of it in the shared shape\n(src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without\nthe portal (straight from the API) is in the Audit Log too; once per person per case every half\nhour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).\nPut on the server with the chatbots' own page shapes (`_case_route`).",
+        "description": "One case: its chatbot's account of it, in the shape every chatbot's cases have\n(src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without\nthe portal (straight from the API) is in the Audit Log too; once per person per case every half\nhour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).",
         "operationId": "case_api_v2_cases__case_id__get",
         "parameters": [
           {
@@ -7340,15 +7106,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/CaseDetail"
-                    },
-                    {
-                      "$ref": "#/components/schemas/SharedCase"
-                    }
-                  ],
-                  "title": "Response Case Api V2 Cases  Case Id  Get"
+                  "$ref": "#/components/schemas/CaseDetail"
                 }
               }
             },
@@ -8450,6 +8208,87 @@
       }
     },
     "/api/v2/cases/{case_id}/move": {
+      "get": {
+        "description": "Each time this check was moved to another child, so that a move is never silent, and the children of\nthe family it could be moved to.",
+        "operationId": "case_moves_api_v2_cases__case_id__move_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Case Moves",
+        "tags": [
+          "cases"
+        ]
+      },
       "post": {
         "description": "Put a finished check on the right child, when the wrong one was picked.\n\nOnly within the same family, and never onto the child it is already on. The move goes\ninto the Audit Log and the case shows where it came from, so a clinical record is\ncorrected in the open rather than quietly rewritten.",
         "operationId": "move_case_api_v2_cases__case_id__move_post",
@@ -9320,133 +9159,6 @@
           }
         },
         "summary": "Case Withdraw",
-        "tags": [
-          "cases"
-        ]
-      }
-    },
-    "/api/v2/flowchart": {
-      "get": {
-        "operationId": "flowchart_api_v2_flowchart_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Flowchart"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Flowchart",
-        "tags": [
-          "cases"
-        ]
-      }
-    },
-    "/api/v2/guideline-help": {
-      "get": {
-        "description": "For each question, where it comes from in the IMNCI booklet (the \"?\" beside it).",
-        "operationId": "guideline_help_api_v2_guideline_help_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/QuestionHelp"
-                  },
-                  "title": "Response Guideline Help Api V2 Guideline Help Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Guideline Help",
         "tags": [
           "cases"
         ]

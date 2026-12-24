@@ -1,48 +1,40 @@
 import type { Schemas } from '@/api/client';
+import { SEEN_TODAY, shared } from '@/test/cases-fixtures';
 import { chatData, chatMessage, option, step } from '@/test/factories';
 import { childForm } from '@/test/fixtures';
 
 /** Test data for the Paediatrics pages, in the shapes only its own API gives. */
+export const moves: Schemas['MoveView'] = { moves: [], siblings: [] };
+
+/** One of its cases. */
 export const detail: Schemas['CaseDetail'] = {
+  ...shared,
   id: 'k1',
+  programme: 'paediatrics',
+  programme_name: 'Paediatrics',
+  case_number: 'P-0001',
   patient: { name: 'Hina', mr: 'MR-901', who: '•••2223' },
-  on_record: true,
-  state: 'complete',
-  finished: true,
-  outcome: 'yellow',
+  about: ['vaccines up to date'],
+  outcome: SEEN_TODAY,
+  told: 'Should be seen at Shalamar today',
   rules_version: '2.0.0+abcd1234',
-  immunisation: true,
-  steps: [
-    step({ sign: 'cough', question: 'Cough?', answer: 'Yes', present: true, how: 'Tapped' }),
-    step({
-      sign: 'fast_breathing',
-      question: 'Breaths a minute?',
-      answer: '55',
-      present: true,
-      how: 'Typed',
-      quote: '55',
-    }),
+  reasons: [
+    {
+      title: 'Breathing fast',
+      text: '55 breaths a minute.',
+      colour: 'yellow',
+      source: 'IMNCI p.4 · Pneumonia',
+      page: 4,
+      link: '/sources/paediatrics/imnci-2019#page=4',
+    },
   ],
-  findings: [{ name: 'PNEUMONIA', colour: 'yellow', certain: true }],
-  story: {
-    headline: { text: 'Seen at Shalamar OPD today', colour: 'yellow', finished: true, settled: true },
-    reasons: [
-      {
-        title: 'Breathing fast',
-        text: '55 breaths a minute.',
-        page: 'IMNCI p.4',
-        clinical: 'Pneumonia',
-        colour: 'yellow',
-        certain: true,
-      },
-    ],
-    cautious: [],
-    age: 30,
+  route: {
+    steps: [step({ sign: 'cough', question: 'Cough?', answer: 'Yes', present: true, how: 'Tapped' })],
+    findings: [{ name: 'PNEUMONIA', outcome: 'seen_today', certain: true }],
   },
-  chat: [
+  conversation: [
     chatMessage({
       direction: 'out',
-      kind: 'question',
       text: 'Does your child have a cough?',
       question: 'cough',
       data: chatData({ options: [option('Yes', 'yes')] }),
@@ -52,15 +44,10 @@ export const detail: Schemas['CaseDetail'] = {
       text: 'yes he coughs',
       notes: [{ kind: 'answer', label: 'Cough', value: 'Yes', quote: '' }],
     }),
-    chatMessage({
-      direction: 'out',
-      kind: 'result',
-      data: chatData({ colour: 'yellow', header: 'Seen at Shalamar OPD today', action: 'Come to the OPD.' }),
-    }),
   ],
-  checkins: [],
-  moves: [],
-  siblings: [],
+  can_stop: true,
+  reminders: true,
+  study: true,
 };
 
 const number = (phone: string, extra: Partial<Schemas['FamilyNumber']> = {}): Schemas['FamilyNumber'] => ({

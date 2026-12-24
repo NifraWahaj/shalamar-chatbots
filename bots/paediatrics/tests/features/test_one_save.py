@@ -8,6 +8,7 @@ import pytest
 
 import record_conversations as recorded
 from shalamar.store.one_save import OneSave
+from shalamar_paediatrics.conversation.turn import Turn
 
 
 class Stopped(BaseException):
@@ -70,8 +71,8 @@ def test_an_emergency_answered_too_late_still_alerts_staff(check, monkeypatch, t
     family.opened("cough")
     router, store, hold = family.router, family.store, threading.Event()
     router.described["paediatrics"] = replace(router.described["paediatrics"], time_limit=0.5)
-    real = family.conv.keep
-    monkeypatch.setattr(family.conv, "keep", lambda *a, **k: (hold.wait(5), real(*a, **k))[1])
+    real = Turn.log
+    monkeypatch.setattr(Turn, "log", lambda *a, **k: (hold.wait(5), real(*a, **k))[1])
     asked = family.state()
     family.say("no")  # not able to drink: an emergency
     hold.set()

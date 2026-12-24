@@ -11,9 +11,10 @@ from datetime import UTC
 from helpers import begin_check
 
 from shalamar import urdu
-from shalamar_paediatrics.answers import RESUME_OPTIONS, _resume_choice
-from shalamar_paediatrics.conversation import Conversation, _wants_restart
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.conversation.steps import resume
+from shalamar_paediatrics.reading.commands import RESUME_OPTIONS, _resume_choice, _wants_restart
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "web"
@@ -143,7 +144,7 @@ def test_resume_after_a_long_gap(check, tmp_path):
     # --- a finished assessment is never queried ---
     check(
         "a finished conversation is not stale",
-        conv._long_gap({"stage": "done", "updated_at": "2020-01-01T00:00:00+00:00"}),
+        resume.long_gap(conv.turn(CH, "r3"), {"stage": "done", "updated_at": "2020-01-01T00:00:00+00:00"}),
         False,
     )
 

@@ -91,8 +91,8 @@ def areas(
 
 def route(d: Description, row: Mapping[str, Any]) -> dict:
     """A case's own route over the chart, as its chatbot gives it (`answered` and `found`, from `case`):
-    each question answered, in order, and the results it reached. One the chart does not have is left
-    out."""
+    each question answered, in order, and the results it reached (`{"result", "certain"}` for one it only
+    treated as possible). One the chart does not have is left out."""
     results = {key: r for area in d.path for key, r in area.results.items()}
     drawn = {q for area in d.path for q in area.questions}
     steps = [
@@ -111,8 +111,13 @@ def route(d: Description, row: Mapping[str, Any]) -> dict:
         if isinstance(s, dict) and str(s.get("question")) in drawn
     ]
     found = [
-        {"name": key, "outcome": results[key].outcome, "certain": True}
-        for key in map(str, row.get("found") or [])
+        {"name": key, "outcome": results[key].outcome, "certain": certain}
+        for key, certain in map(_found, row.get("found") or [])
         if key in results
     ]
     return {"steps": steps, "findings": found}
+
+
+def _found(f: Any) -> tuple[str, bool]:
+    """A result a case reached, by its id, and whether it is certain."""
+    return (str(f.get("result") or ""), bool(f.get("certain", True))) if isinstance(f, Mapping) else (str(f), True)

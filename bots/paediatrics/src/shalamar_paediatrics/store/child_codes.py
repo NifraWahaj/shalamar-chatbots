@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from shalamar.store.base import _now
 from shalamar_paediatrics.description import PROGRAMME
 from shalamar_paediatrics.store.base import Part
@@ -16,7 +18,7 @@ class ChildCodes(Part):
         again only once the new one is sent (a lost or new phone)."""
         self.platform.set_code(PROGRAMME, child_id, otp_hash, otp_expires_at, phone=phone, by=by)
 
-    def child_access(self, child_id: str) -> dict | None:
+    def child_access(self, child_id: str) -> dict[str, Any] | None:
         return self.platform.code(PROGRAMME, child_id)
 
     def accept_child_code(self, child_id: str) -> None:
@@ -51,6 +53,12 @@ class ChildCodes(Part):
         if r is None:
             r = self.db.execute("SELECT child_id FROM child_mr WHERE lower(mr)=lower(?)", (mr,)).fetchone()
         return r[0] if r else None
+
+    def mr_as_kept(self, child_id: str, mr: str) -> str:
+        """The MR number as it is on this child's record, whatever capitals it was typed with."""
+        child = self.db.execute("SELECT emr_id FROM child WHERE id=?", (child_id,)).fetchone()
+        kept = [child["emr_id"] or "" if child else "", *self.child_mrs(child_id)]
+        return next((k for k in kept if k.lower() == mr.lower()), mr)
 
     def link_child(self, child_id: str, same_as: str, by: str = "") -> None:
         self.db.execute(

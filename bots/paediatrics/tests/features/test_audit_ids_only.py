@@ -17,9 +17,9 @@ from helpers import paediatric_calls, router_for
 
 import maintenance
 from shalamar import accounts, assign, audit_log, cases, clock, medicine, numbers, whatsapp
-from shalamar_paediatrics import movecase, registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import child_records, movecase, registration
 
 A, B = "923000004501", "923000004502"
 BOSS = {"id": "x", "username": "boss", "name": "Boss"}
@@ -62,12 +62,12 @@ def played(tmp_path, monkeypatch):
     registration.register(store, staff, B, "", [{"name": "Zaynab Testname", "dob": dob(14)}], confirm_duplicate=True)
     z, b = store.children(store.household_for("phone", A))
     registration.add_child(store, staff, A, {"name": "Noor Testname", "dob": dob(8)})
-    registration.edit_child(store, staff, A, b.id, {"name": "Bilal Testname Khan", "dob": dob(41), "mr": "MR-B1"})
-    registration.add_child_mr(store, staff, A, z.id, "MR-Z2")
-    registration.remove_child_mr(store, staff, A, z.id, "MR-Z2")
+    child_records.edit_child(store, staff, A, b.id, {"name": "Bilal Testname Khan", "dob": dob(41), "mr": "MR-B1"})
+    child_records.add_child_mr(store, staff, A, z.id, "MR-Z2")
+    child_records.remove_child_mr(store, staff, A, z.id, "MR-Z2")
     other = store.children(store.household_for("phone", B))[0]
-    registration.link_child(store, staff, A, z.id, other.id)
-    registration.unlink_child(store, staff, A, z.id)
+    child_records.link_child(store, staff, A, z.id, other.id)
+    child_records.unlink_child(store, staff, A, z.id)
     for text in (out["codes"][0]["code"], "English", "I agree", "yes", "cough and fever", "no", "no"):
         say(A, text)
     aid = store.db.execute("SELECT id FROM assessment ORDER BY started_at").fetchone()[0]

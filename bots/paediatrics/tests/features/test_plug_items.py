@@ -198,7 +198,7 @@ def test_a_chatbot_without_states_gets_ids_as_they_are(check, tmp_path, monkeypa
 
 def test_the_whatsapp_code_holds_no_chatbots_layout_or_wording(check):
     """The Paediatrics layout, result wording and media moved to the chatbot's side
-    (paediatric_items.py, conversation.py)."""
+    (wording/items.py, conversation/flow.py)."""
     text = (ROOT / "src" / "shalamar" / "whatsapp.py").read_text(encoding="utf-8")
     for gone in ("as_messages", "result_text", '"Children"', "I can only read written messages", "state_token"):
         check(f"no {gone}", gone in text, False)

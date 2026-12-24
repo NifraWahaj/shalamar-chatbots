@@ -15,10 +15,10 @@ from helpers import Chat, e, registered_for, router_for
 
 from shalamar import router, whatsapp
 from shalamar.plug import Description
-from shalamar_paediatrics import registration
 from shalamar_paediatrics.bot import PaediatricBot
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.description import DESCRIPTION as PAEDIATRIC
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 PHONE = "923000007801"

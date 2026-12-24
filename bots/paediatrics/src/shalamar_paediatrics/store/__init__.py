@@ -13,13 +13,13 @@ from typing import Any, Self
 from shalamar import migrate
 from shalamar.store import DB_PATH, PlatformStore
 from shalamar_paediatrics.store.assessments import Assessments
-from shalamar_paediatrics.store.base import Assessment, Child, Part, Store
+from shalamar_paediatrics.store.base import Assessment, Child, Part, Place, Stage, Store, in_check
 from shalamar_paediatrics.store.checkins import Checkins
 from shalamar_paediatrics.store.child_codes import ChildCodes
 from shalamar_paediatrics.store.children import Children
 from shalamar_paediatrics.store.conversation_state import ConversationState
 
-__all__ = ["CHAIN", "Assessment", "Child", "PaediatricStore", "SQLiteStore", "Store"]
+__all__ = ["CHAIN", "Assessment", "Child", "PaediatricStore", "Place", "SQLiteStore", "Stage", "Store", "in_check"]
 
 # Its own tables' migrations (migrations/), recorded in their own table, run after the platform's.
 CHAIN = migrate.register(
@@ -69,6 +69,15 @@ class PaediatricStore(
             child = self.get_child(child_id)
             home = child.household_id if child else ""
         self.platform.audit(action, subject=child_id, words=words, home=home, **fields)
+
+    def case_reach(self, assessment_id: str) -> tuple[str, str | None, str | None] | None:
+        """The household of a check's child, and the channel and number to reach it on, taken from the
+        conversation itself."""
+        child = self.child_of(assessment_id)
+        if child is None:
+            return None
+        last = self.platform.last_contact(assessment_id)
+        return child.household_id, (last[0] if last else None), (last[1] if last else None)
 
     def close(self) -> None:
         self.platform.close()

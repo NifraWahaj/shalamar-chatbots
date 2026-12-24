@@ -25,9 +25,9 @@ import pytest
 from helpers import router_for
 
 from shalamar import whatsapp
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 RECORDED = json.loads((Path(__file__).resolve().parents[1] / "data" / "sign_up_messages.json").read_text())

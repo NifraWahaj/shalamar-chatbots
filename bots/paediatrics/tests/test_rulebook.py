@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from shalamar_paediatrics.engine import Engine
 from shalamar_paediatrics.paths import KNOWLEDGE, MEDIA
+from shalamar_paediatrics.rules.engine import Engine
 
 ROOT = Path(__file__).resolve().parents[3]  # the project folder
 RULES = yaml.safe_load((KNOWLEDGE / "imci_rules.yaml").read_text(encoding="utf-8"))

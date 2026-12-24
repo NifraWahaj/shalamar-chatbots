@@ -11,8 +11,8 @@ import yaml
 from helpers import OnWhatsApp
 
 from shalamar import signup, staff_actions
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import RULES_PATH, Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import RULES_PATH, Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, MUM = "whatsapp", "923000006001"

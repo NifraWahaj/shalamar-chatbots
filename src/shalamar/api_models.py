@@ -311,13 +311,18 @@ class StaffChange(Input):
     programmes: list[Programme] | None = Field(default=None, max_length=20)
 
 
-class ProgrammeOutcome(Model):
-    """A result, with what the Help page says of it."""
+class Outcome(Model):
+    """A result, as its chatbot declares it (src/shalamar/plug.py)."""
 
-    model_config = ConfigDict(json_schema_serialization_defaults_required=False)
     id: str
     label: str
     colour: Colour = Field(description="Red is an emergency, and only that.")
+
+
+class ProgrammeOutcome(Outcome):
+    """A result, with what the Help page says of it."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=False)
     told: str = Field(default="", description="What the family is told, for the Help page.")
 
 
@@ -575,14 +580,6 @@ class AuditSeal(Model):
 # ---- triage cases ---------------------------------------------------------------------------
 
 
-class Outcome(Model):
-    """A result, as its chatbot declares it (src/shalamar/plug.py)."""
-
-    id: str
-    label: str
-    colour: Colour = Field(description="Red is an emergency, and only that.")
-
-
 class CaseAssignee(Model):
     assignee_id: str
     assignee_name: str
@@ -674,13 +671,17 @@ class ChatData(Model):
     colour: Colour | None = None
     header: str | None = None
     action: str | None = None
+    why: str | None = Field(default=None, description="Why a message never reached the family.")
 
 
 class ChatMessage(Model):
     """One message as the family sent or saw it (src/shalamar/chatlog.py)."""
 
     direction: Literal["in", "out"]
-    kind: str = Field(default="", description="staff and doctor: a person at Shalamar wrote it.")
+    kind: str = Field(
+        default="",
+        description="staff and doctor: a person at Shalamar wrote it; not_sent: words that never reached the family.",
+    )
     text: str = ""
     at: str | None = None
     question: str | None = Field(default=None, description="The question it asked, by its chatbot's id.")
@@ -798,8 +799,8 @@ class Checkin(Model):
     answers: list[CheckinAnswer]
 
 
-class SharedCase(Model):
-    """Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
+class CaseDetail(Model):
+    """One case, as its chatbot gives it (src/shalamar/cases.py): what it decided
     and why, and the conversation. Opening it is recorded in the Audit Log."""
 
     id: str = Field(description="Its case number, which links use.")
@@ -808,12 +809,15 @@ class SharedCase(Model):
     case_number: str
     state: Literal["open", "finished", "stopped"]
     outcome: Outcome | None
+    told: str = Field(default="", description="The outcome in fuller words than its label, if its chatbot has any.")
     patient: CasePatient
+    about: list[str] = Field(default=[], description="What else its chatbot says beside the patient.")
     started_at: str
     last_at: str
     sections: list[CaseSection]
     rules_version: str = Field(description="The rules it was answered with, as its chatbot names them.")
     reasons: list[CaseReason] = Field(description="Why it came to its outcome.")
+    cautious: list[CaseReason] = Field(default=[], description="What it only treated as possible, to be safe.")
     conversation: list[ChatMessage]
     route: CaseRoute | None = Field(description="Null for a chatbot that declares no path.")
     questions: dict[str, QuestionHelp] = Field(description="Where each question it was asked comes from.")

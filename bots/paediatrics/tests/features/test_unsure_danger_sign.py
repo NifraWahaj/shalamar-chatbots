@@ -4,8 +4,8 @@ not after every remaining question (about three minutes later in a live test); "
     uv run pytest tests/features/test_unsure_danger_sign.py
 """
 
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, MUM = "whatsapp", "923000007001"

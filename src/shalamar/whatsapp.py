@@ -62,7 +62,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 # isort: split
 
 from shalamar import health, logs, medicine, plug, settings, urdu, voice
-from shalamar.items import split_tap
+from shalamar.items import REPLY, from_json, split_tap, words_of
 from shalamar.logs import masked
 from shalamar.paths import ROOT
 from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes, tap_of
@@ -319,7 +319,8 @@ OVER_24_HOURS = 131047
 
 def failed_later(store: PlatformStore, status: dict) -> None:
     """Meta accepted a message and reports now that it did not arrive: recorded and alerted as one it
-    refused. A medicine reminder (its id was sent with it, Router._items) is no longer shown as sent."""
+    refused, and shown on its case. Which one it was goes with every message of a reply (items.REPLY); a
+    medicine reminder, which has an id of its own, is no longer shown as sent."""
     to = status["recipient_id"]
     code = next((e.get("code") for e in status.get("errors", [])), "unknown")
     about = status.get("biz_opaque_callback_data", "")
@@ -328,10 +329,26 @@ def failed_later(store: PlatformStore, status: dict) -> None:
         if store.seen_message(f"failed:{status['id']}"):
             return  # Meta sends a report again when unsure it was received
         log.error("a message did not arrive", extra={"family": masked(to), "error": code})
-        course = medicine.not_delivered(store, about) if about else None
+        reply = about.startswith(REPLY)
+        course = medicine.not_delivered(store, about) if about and not reply else None
         what = "medicine reminder not delivered" if course else "not delivered"
         why = "over 24 hours since their last message" if code == OVER_24_HOURS else f"WhatsApp error {code}"
+        if reply:
+            _show_on_case(store, about, why)
+        elif course:
+            words = f"Medicine reminder: {course['medicine']}"
+            store.log_not_sent(CHANNEL, to, words, why, case_ref=course["case_ref"], programme=course["programme"])
         _record_failure(store, to, f"{what} ({why})", [course["programme"]] if course else None)
+
+
+def _show_on_case(store: PlatformStore, about: str, why: str) -> None:
+    """The message of a kept reply that never arrived, on the case it was about."""
+    kept, _, place = about.removeprefix(REPLY).partition(":")
+    row = store.reply(int(kept)) if kept.isdigit() and place.isdigit() else None
+    items = from_json(row["items"]) if row and row["case_ref"] else []
+    if row and int(place) < len(items):
+        words = words_of(items[int(place)])
+        store.log_not_sent(CHANNEL, row["sender_id"], words, why, case_ref=row["case_ref"], programme=row["programme"])
 
 
 def _record_failure(store: PlatformStore | None, to: str, why: str, programmes: list[str] | None = None) -> None:

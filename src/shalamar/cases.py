@@ -23,7 +23,13 @@ its own time limit (plug.Calls). The plain ones:
   case, for a chatbot that says which case a family is on (`case_of`); for one that does not, its
   `conversation` (each `{"who": "family" | "chatbot" | "staff", "text", "at"}`).
   Optional: `answered` and `found`, its route over its chart (src/shalamar/chart.py); `checkins`, each time it checks back on the family (`status`: one of CHECKIN_STATES,
-  `due_at`, `sent_at`, `answered_at`, `outcome`, `note` and `answers`: `{"question", "answer"}`).
+  `due_at`, `sent_at`, `answered_at`, `outcome`, `note` and `answers`: `{"question", "answer"}`);
+  `reasons`, why it came to its outcome, and `cautious`, what it only treated as possible (each
+  `{"title", "text", "outcome", "source", "page", "where"}`); `about`, a few words each beside the patient
+  ("vaccines up to date"); `mr`; `told`, the outcome in fuller words than its label; and `marks`, what it
+  made of each message, by the message's `id` in the platform's log: `question` (the one it asked),
+  `notes` (what it took from it: `{"kind", "label", "value", "quote"}`), `text` (the words of a button
+  tapped), and `result` (the outcome a result message gave, shown in its colour).
 - `checkin_now(ref)`: staff pressed "Check in now": bring this case's waiting check-in forward, for
   its next scheduled round (`due`) to send. Raises plug.Refused to say why not.
 - `medicine_started(ref, until) -> bool`: a doctor added medicine reminders to this case, which end at
@@ -39,16 +45,16 @@ outcome label, the steps and the reason to look now in the words the chatbot dec
 staff have stopped it and who has the case. No words of a case's own reach the list; they are on
 the case page.
 
-A chatbot with its own case page in the staff API's contract gives besides (the paediatric
-chatbot): `case_page(ref)` (its page, in its `case_model`), `case_reach(ref)` (household, channel,
-number), `case_subject(ref)` (who the case is about, for the Audit Log) and `has_case(ref)`
-(whether it is still on record). Its messages are kept under the case's `ref`.
+A chatbot may give besides: `case_reach(ref)` (household, channel, number), where its cases do not
+carry the number; `case_subject(ref)` (who the case is about, for the Audit Log); and `has_case(ref)`
+(whether it is still on record), so that a link may name its cases by `ref`.
 """
 
 from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
@@ -66,8 +72,8 @@ class Case(NamedTuple):
     programme: str
     ref: str
     number: str
-    # Its chatbot shows its own case page (`case_page`: the paediatric chatbot's), and is named by
-    # `ref` in the Audit Log and the case's assignment.
+    # Its chatbot names its own cases in the Audit Log (`audit_names`): there, and in its assignment, the
+    # case goes by its `ref`.
     logged: bool = False
 
 
@@ -102,10 +108,10 @@ def resolve(store: Any, calls: plug.Calls, case_id: str) -> Case | None:
         ).fetchone()
         if row is None or _gone(calls, programme, row[0]):
             return None
-        return Case(programme, row[0], case_id, calls.has(programme, "case_page"))
+        return Case(programme, row[0], case_id, calls.has(programme, "audit_names"))
     for programme in programmes.known():
         if case_id and calls.has(programme, "has_case") and _asks(calls, programme, "has_case", case_id):
-            return Case(programme, case_id, number_of(store, programme, case_id), calls.has(programme, "case_page"))
+            return Case(programme, case_id, number_of(store, programme, case_id), calls.has(programme, "audit_names"))
     return None
 
 
@@ -248,7 +254,7 @@ def _rows(store: Any, calls: plug.Calls, programme: str) -> list[dict]:
     every = rows + withheld
     order = sorted(every, key=lambda r: (r.get("started_at") or "", str(r["ref"])))
     numbers = store.case_numbers(programme, [str(r["ref"]) for r in order])
-    logged = calls.has(programme, "case_page")
+    logged = calls.has(programme, "audit_names")
     number = {str(r["ref"]): programmes.case_number(programme, numbers[str(r["ref"])]) for r in every}
     return [_row(store, described, r, number[str(r["ref"])], logged) for r in rows] + [
         {**_row(store, described, r, number[str(r["ref"])], logged), "attention": WITHHELD} for r in withheld
@@ -347,11 +353,8 @@ def _assignee(store: Any, number: str) -> dict | None:
 
 
 def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
-    """One case's page: its chatbot's own (`case_page`), or the shared shape made from its plain
-    `case`; None if it does not have it. Raises plug.Calls.Failed if the chatbot fails, or gives a
-    case that is not in the shape."""
-    if calls.has(case.programme, "case_page"):
-        return dict(calls(case.programme, "case_page", case.ref))
+    """One case's page, made from what its chatbot gives of it (`case`); None if it does not have it.
+    Raises plug.Calls.Failed if the chatbot fails, or gives a case that is not in the shape."""
     if not calls.has(case.programme, "case"):
         return None
     row = calls(case.programme, "case", case.ref)
@@ -372,12 +375,15 @@ def _shared_page(store: Any, calls: plug.Calls, case: Case, given: Any) -> dict 
         for s in (row.get("sections") or [])
         if isinstance(s, dict)
     ]
-    chat = _kept_conversation(store, case) or [_as_message(m) for m in (row.get("conversation") or []) if _said(m)]
+    marks = row.get("marks") or {}
+    chat = _kept_conversation(store, case, described, marks) or [
+        _as_message(m) for m in (row.get("conversation") or []) if _said(m)
+    ]
     route = chart.route(described, row) if described.path else None
     checkins = _checkins(described, row)
     asked = {m["question"] for m in chat if m["question"]} | {s["sign"] for s in (route or {}).get("steps", [])}
-    phone = str(row.get("phone") or "")
-    stopped = bool(store.held(store.family_of("whatsapp", phone), case.programme)) if phone else False
+    where = reach_of(store, calls, case, row)
+    stopped = bool(store.held(where.household, case.programme)) if where else False
     return {
         "id": case.number,
         "programme": case.programme,
@@ -385,12 +391,19 @@ def _shared_page(store: Any, calls: plug.Calls, case: Case, given: Any) -> dict 
         "case_number": case.number,
         "state": row["state"],
         "outcome": sources.outcome(described, row.get("outcome")),
-        "patient": {"name": str(row.get("patient") or ""), "mr": None, "who": staff_actions.who("phone", phone)},
+        "told": str(row.get("told") or ""),
+        "patient": {
+            "name": str(row.get("patient") or ""),
+            "mr": str(row["mr"]) if row.get("mr") else None,
+            "who": staff_actions.who("phone", (where.sender or "") if where else ""),
+        },
+        "about": [str(x) for x in (row.get("about") or [])],
         "started_at": str(row.get("started_at") or ""),
         "last_at": str(row.get("last_at") or ""),
         "sections": sections,
         "rules_version": str(row.get("rules_version") or ""),
         "reasons": [_reason(described, r) for r in (row.get("reasons") or []) if isinstance(r, dict)],
+        "cautious": [_reason(described, r) for r in (row.get("cautious") or []) if isinstance(r, dict)],
         "conversation": chat,
         "route": route,
         "questions": {k: sources.about(described, q) for k, q in dict(described.questions).items() if k in asked},
@@ -467,35 +480,51 @@ def _as_message(m: dict) -> dict:
     }
 
 
-def _kept_conversation(store: Any, case: Case) -> list[dict]:
+def _kept_conversation(store: Any, case: Case, described: plug.Description, marks: Mapping[str, Any]) -> list[dict]:
     """A case's conversation from the platform's log, as the family had it: what the chatbot and the
     family said, with its pictures and buttons, what the family wrote while staff had them, and what
     staff sent. A tap shows the words on the button. A voice note, which reads out the message it goes
-    with, is not shown."""
+    with, is not shown. With each, what its chatbot made of it (`marks`); after one that never reached
+    the family, a line that says so (kind "not_sent")."""
     out: list[dict] = []
     offered: dict[str, str] = {}  # the last buttons sent, by id
     for m in store.messages(case.ref, case.programme):
         data = m["data"] or {}
-        text = m["text"] or ""
+        mark = marks.get(str(m["id"])) or {}
+        text = str(mark.get("text") or m["text"] or "")
         if m["direction"] == "in":
             text = offered.get(text, text)
         elif options := data.get("options"):
             offered = {str(o.get("id")): str(o.get("label") or "") for o in options}
         if data.get("place"):
             text = text or f"(map pin: {data['place']})"
-        if not text and not data.get("image"):
+        shown = {k: data[k] for k in ("options", "image", "by", "why") if data.get(k)}
+        kind = m["kind"] if m["kind"] in _KINDS else "text"
+        if result := sources.outcome(described, mark.get("result")):
+            kind = "result"
+            shown |= {"colour": result["colour"], **{k: str(data[k]) for k in ("header", "action") if data.get(k)}}
+        if not text and not data.get("image") and kind != "result":
             continue
         out.append(
             {
-                "direction": m["direction"],
-                "kind": m["kind"] if m["kind"] in ("staff", "doctor") else "text",
+                "direction": "in" if m["direction"] == "in" else "out",
+                "kind": kind,
                 "text": text,
                 "at": m["at"],
-                "question": data.get("question"),
-                "data": {k: data[k] for k in ("options", "image", "by") if data.get(k)} or None,
+                "question": mark.get("question") or data.get("question"),
+                "notes": [
+                    {k: str(n.get(k) or "") for k in ("kind", "label", "value", "quote")}
+                    for n in (mark.get("notes") or [])
+                    if isinstance(n, dict)
+                ],
+                "data": shown or None,
             }
         )
     return out
+
+
+# The kinds of message the page shows in a way of their own; any other is plain words.
+_KINDS = ("staff", "doctor", "note", "section", "not_sent")
 
 
 def reach(store: Any, calls: plug.Calls, case: Case) -> Reach | None:
@@ -506,8 +535,15 @@ def reach(store: Any, calls: plug.Calls, case: Case) -> Reach | None:
         return Reach(*where) if where else None
     if not calls.has(case.programme, "case"):
         return None
-    row = _checked_case(calls(case.programme, "case", case.ref))
-    phone = str((row or {}).get("phone") or "")
+    return reach_of(store, calls, case, _checked_case(calls(case.programme, "case", case.ref)) or {})
+
+
+def reach_of(store: Any, calls: plug.Calls, case: Case, row: Mapping[str, Any]) -> Reach | None:
+    """Where the family of a case is, given what its chatbot gave of it (`case`)."""
+    if calls.has(case.programme, "case_reach"):
+        where = calls(case.programme, "case_reach", case.ref)
+        return Reach(*where) if where else None
+    phone = str(row.get("phone") or "")
     home = store.family_of("whatsapp", phone) if phone else ""
     return Reach(home, "whatsapp", phone) if home else None
 
@@ -515,8 +551,6 @@ def reach(store: Any, calls: plug.Calls, case: Case) -> Reach | None:
 def patient(calls: plug.Calls, programme: str, ref: str) -> str:
     """Who a case is about, by name, as its page shows them; "" if its chatbot does not say or fails."""
     try:
-        if calls.has(programme, "case_page"):
-            return str(((calls(programme, "case_page", ref) or {}).get("patient") or {}).get("name") or "")
         row = _checked_case(calls(programme, "case", ref)) if calls.has(programme, "case") else None
         return str((row or {}).get("patient") or "")
     except plug.Calls.Failed:

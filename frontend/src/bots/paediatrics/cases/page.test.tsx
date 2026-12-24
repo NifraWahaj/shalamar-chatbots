@@ -7,7 +7,7 @@ import { doctorMe, viewerMe } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
-import { detail } from '../test/fixtures';
+import { detail, moves } from '../test/fixtures';
 
 const assignment: Schemas['AssignmentView'] = {
   assignment: null,
@@ -54,8 +54,8 @@ function serve(cases: Schemas['CaseSummary'][] = [mine('k1', { outcome: SEEN_TOD
     http.get('/api/v2/cases/:id/assignment', () => HttpResponse.json(assignment)),
     http.get('/api/v2/cases/:id/medicine', () => HttpResponse.json(medicine)),
     http.get('/api/v2/cases/:id/study', () => HttpResponse.json(study)),
-    http.get('/api/v2/flowchart', () => HttpResponse.json(chart)),
-    http.get('/api/v2/guideline-help', () => HttpResponse.json({})),
+    http.get('/api/v2/programmes/:programme/chart', () => HttpResponse.json(chart)),
+    http.get('/api/v2/cases/:id/move', () => HttpResponse.json(moves)),
     http.get('/api/v2/staff-messages', () =>
       HttpResponse.json([{ id: 'call', label: 'Ask them to call', text: 'Please call Shalamar.' }]),
     ),
@@ -199,5 +199,29 @@ describe('A Paediatrics case', () => {
     renderApp('/admin?id=k1');
     await screen.findByText('Message the family');
     expect(screen.queryByRole('button', { name: 'End chat' })).not.toBeInTheDocument();
+  });
+
+  it('a check on the wrong child is moved, and says where it was before', async () => {
+    serve();
+    let to = '';
+    server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)),
+      http.get('/api/v2/cases/:id/move', () =>
+        HttpResponse.json({
+          moves: to ? [{ at: '2025-10-31T10:00:00Z', by: 'dr.a', was: 'Hina', now: 'Sara' }] : [],
+          siblings: [{ id: 'c2', name: 'Sara', dob: '' }],
+        }),
+      ),
+      http.post('/api/v2/cases/:id/move', async ({ request }) => {
+        to = ((await request.json()) as Schemas['MoveIn']).child_id;
+        return HttpResponse.json(moves);
+      }),
+    );
+    const { user } = renderApp('/admin?id=k1');
+    await user.click(await screen.findByRole('button', { name: 'This check is not about Hina?' }));
+    await user.click(screen.getByRole('combobox', { name: 'Which child this check belongs to' }));
+    await user.click(await screen.findByRole('option', { name: 'Sara' }));
+    expect(await screen.findByText(/by dr\.a/)).toHaveTextContent(/Moved from Hina to Sara/);
+    expect(to).toBe('c2');
   });
 });

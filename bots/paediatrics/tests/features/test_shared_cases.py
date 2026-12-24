@@ -20,7 +20,7 @@ from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
 from shalamar import accounts, audit_log, cases, plug, programmes, staff_actions
 from shalamar_paediatrics import description as paediatric_description
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import registration
 
 V2 = "/api/v2"
 PW = "a-long-test-password"
@@ -193,7 +193,8 @@ def test_one_admin_with_every_role_works_in_both(check, portal, staff_conv, staf
     mine = by_programme()
     check("one list, both chatbots", sorted(mine), ["paediatrics", SAMPLE])
     pages = {p: c.get(V2 + f"/cases/{number}").json() for p, number in mine.items()}
-    check("each on its own page", ("chat" in pages["paediatrics"], "sections" in pages[SAMPLE]), (True, True))
+    check("each in the shape every case has", set(pages["paediatrics"]), set(pages[SAMPLE]))
+    check("and its own", {p: page["programme"] for p, page in pages.items()}, {p: p for p in mine})
 
     def broken(*_args):
         raise RuntimeError("broken")

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.rules.engine import Engine
 
 ENGINE = Engine()
 CASES = yaml.safe_load((Path(__file__).parent / "data" / "vignettes.yaml").read_text(encoding="utf-8"))
@@ -56,7 +56,7 @@ def test_rule_stays_quiet_when_its_signs_are_no(module, rule):
 def test_no_question_about_a_ruled_out_branch():
     """A parent who says the ear is not draining is not then asked for how many days it has
     drained: the next question is ear pain."""
-    from shalamar_paediatrics.conversation import needed_questions
+    from shalamar_paediatrics.rules.questions import needed_questions
 
     facts = {
         "age_months": 40,

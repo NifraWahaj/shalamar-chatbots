@@ -53,6 +53,14 @@ class Messages(Connection):
         )
         self.db.commit()
 
+    def log_not_sent(
+        self, channel: str, sender_id: str, text: str, why: str, *, case_ref: str | None = None, programme: str = ""
+    ) -> None:
+        """Words that never reached the family, for the case page. In no direction of its own ("none"), so
+        nothing that reads what the family was sent, or wrote, takes it for either."""
+        self.log_message(channel, sender_id, "none", kind="not_sent", text=text, data={"why": why},
+                         case_ref=case_ref, programme=programme)  # fmt: skip
+
     def attach_messages(self, channel: str, sender_id: str, case_ref: str, programme: str) -> None:
         """Messages exchanged before an assessment existed (what is wrong,
         the name, the age) belong to it once it starts: this chatbot's and
@@ -123,7 +131,8 @@ class Messages(Connection):
     def last_message_at(self, case_ref: str, programme: str | None = None) -> str | None:
         """When a case's latest message was."""
         return self.db.execute(
-            f"SELECT MAX(at) FROM message WHERE {_OF_CASE}", {"ref": case_ref, "programme": programme}
+            f"SELECT MAX(at) FROM message WHERE {_OF_CASE} AND direction != 'none'",
+            {"ref": case_ref, "programme": programme},
         ).fetchone()[0]
 
     def written_since_hold(self, household_id: str, case_ref: str, programme: str) -> int:
@@ -271,6 +280,7 @@ class Messages(Connection):
         ).fetchall()
         return [
             {
+                "id": r["id"],
                 "direction": r["direction"],
                 "kind": r["kind"],
                 "text": r["text"],

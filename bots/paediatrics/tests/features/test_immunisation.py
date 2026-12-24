@@ -11,8 +11,9 @@ holds the result back, and a family sent to emergency is not asked about vaccine
 
 from helpers import begin_check, e, run_to_outcome
 
-from shalamar_paediatrics.conversation import Conversation, _vaccines_due
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording.results import _vaccines_due
 
 CH = "web"
 
@@ -110,6 +111,6 @@ def test_immunisation(check, tmp_path):
     check("the result is not held back", any(x.kind == "result" for x in reply), True)
     check(
         "and nothing is recorded",
-        "immunisation_up_to_date" in conv._facts(conv.store.get_conversation(CH, "d")["assessment_id"]),
+        "immunisation_up_to_date" in conv.store.facts(conv.store.get_conversation(CH, "d")["assessment_id"]),
         False,
     )

@@ -18,9 +18,10 @@ from fastapi.testclient import TestClient
 from helpers import Chat, paediatric_calls
 
 from shalamar import api_key, audit_log
-from shalamar_paediatrics import child_codes, registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics import child_codes
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import registration
 
 API = "/api/integration/v1"
 STAFF = {"name": "Nurse Test", "username": "nurse"}

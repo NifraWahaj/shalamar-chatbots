@@ -3,21 +3,20 @@ words, kept with it rather than in the platform. Its Urdu is in its own language
 
 from __future__ import annotations
 
-import yaml
-
 from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Source, Study
-from shalamar_paediatrics import study_export
-from shalamar_paediatrics.engine import RULES_PATH
 from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
+from shalamar_paediatrics.rules import guideline
+from shalamar_paediatrics.rules.engine import Engine
 
 PROGRAMME = "paediatrics"
 # The booklet the rules come from, opened at a page from the "?" beside a question.
 BOOKLET = Source(
-    "imnci-2019", "Pakistan IMNCI chart booklet (2019)", KNOWLEDGE / "guideline" / "pak_imnci_chartbook_2019.pdf"
+    guideline.BOOKLET, "Pakistan IMNCI chart booklet (2019)", KNOWLEDGE / "guideline" / "pak_imnci_chartbook_2019.pdf"
 )
 
 
-_RULES = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+_ENGINE = Engine()
+_RULES = _ENGINE.rules
 _CONSENT = _RULES["consent"]
 _MEDICINE = _RULES["medicine"]
 
@@ -54,9 +53,28 @@ REMINDERS = Reminders(
 )
 
 
-# The booklet's colours, which its rules and records keep, and the outcomes the platform shows.
-OUTCOME_OF = {"pink": "emergency", "yellow": "seen_today", "green": "home_care"}
-SHOWN_IN = {"pink": "red", "yellow": "yellow", "green": "green"}
+def _study_columns(sign_names: list[str]) -> tuple[str, ...]:
+    """The file's columns, the doctor's (the platform's) among them, then the questions in rulebook order."""
+    return (
+        "age_months",
+        "channel",
+        "language",
+        "read_aloud",
+        "finished",
+        "minutes",
+        "chatbot_result",
+        "rules_version",
+        "findings",
+        "doctor_result",
+        "doctor_findings",
+        "hospital_outcome",
+        "checkin_status",
+        "checkin_outcome",
+        *(s for s in sign_names if s != "age_months"),
+        "immunisation_through",
+        "immunisation_up_to_date",
+    )
+
 
 DESCRIPTION = Description(
     programme=PROGRAMME,
@@ -104,11 +122,14 @@ DESCRIPTION = Description(
         "checkin_worse": "Check-in: not improving",
     },
     reminders=REMINDERS,
-    # Its case data (study_export.py); the file keeps the booklet's colours.
+    # Its case page's Path tab, and the "?" beside each question.
+    path=guideline.path(_ENGINE),
+    questions=guideline.questions(_ENGINE),
+    # Its case data (staff/study_export.py); the file keeps the booklet's colours.
     study=Study(
-        columns=study_export.columns(list(_RULES["signs"])),
+        columns=_study_columns(list(_RULES["signs"])),
         hospital={"admitted": "Admitted", "sent_home": "Treated and sent home", "referred": "Referred elsewhere"},
-        written={outcome: colour for colour, outcome in OUTCOME_OF.items()},
+        written={outcome: colour for colour, outcome in guideline.OUTCOME_OF.items()},
     ),
     checkin_results=(
         Outcome("emergency", "Emergency now", "red"),

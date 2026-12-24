@@ -8,9 +8,9 @@ from helpers import Chat, OnWhatsApp, paediatric_case
 from helpers import handed_back as _handed_back
 
 from shalamar import staff_actions
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"

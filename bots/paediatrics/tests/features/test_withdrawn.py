@@ -9,7 +9,7 @@ from helpers import CH, case_data, e, paediatric_case, run_to_outcome
 
 from shalamar import staff_actions
 from shalamar_paediatrics.bot import PaediatricBot
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 PNEUMONIA = {"cough_or_difficult_breathing": True, "cough_duration_days": 3, "chest_indrawing": True}

@@ -7,23 +7,13 @@ import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
-import { ownOr } from '@/features/parts/own';
-
-import { isShared, recordView, useCase, useCases } from './api';
+import { recordView, useCase, useCases } from './api';
 import { CaseList, type ListOptions } from './CaseList';
 import { CaseTabs } from './CaseTabs';
 import { HomeView } from './HomeView';
 import { familyOf } from './logic';
-import type { CasePageProps } from './pages';
-import { SharedCaseView } from './SharedCaseView';
+import { CaseView } from './CaseView';
 import { StudyDownload } from './StudyDownload';
-
-/** The shared view of a case, for a chatbot with none of its own. */
-function SharedPage({ detail, ...page }: CasePageProps) {
-  if (!isShared(detail)) return <FullPageMessage title="Could not open this case" />;
-  return <SharedCaseView detail={detail} {...page} />;
-}
-const OwnCasePage = ownOr((pages) => pages.casePage, SharedPage);
 
 const FOLD_KEY = 'fold-left';
 
@@ -202,8 +192,7 @@ export function CasesPage() {
             part={params.get('part') ?? ''}
             onPart={(id) => setParam('part', id)}
           >
-            <OwnCasePage
-              programme={picked.programme}
+            <CaseView
               c={picked}
               detail={detail.data}
               family={(list ?? []).filter((x) => familyOf(x) === familyOf(picked))}

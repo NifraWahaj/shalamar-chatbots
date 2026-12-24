@@ -8,8 +8,8 @@ for any emergency, but the family's words are not kept in the log until they hav
 from helpers import Chat, e
 
 from shalamar import chatlog
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"

@@ -5,9 +5,10 @@ uv run pytest tests/features/test_checkins.py
 
 from datetime import UTC, datetime, timedelta
 
-from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.follow_up import checkins as chk
+from shalamar_paediatrics.rules import checkin_plan
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 
@@ -115,7 +116,7 @@ def test_checkins(check, tmp_path):
     check("a danger sign now: emergency straight away", out[0].data.get("colour"), "pink")
     check(
         "not sure on a danger sign is an emergency, as in the check",
-        chk.score(
+        checkin_plan.score(
             [q for q in conv.engine.rules["checkins"]["general"] if q["key"] == "sleepy_now"], {"sleepy_now": None}
         ),
         "pink",
@@ -124,7 +125,7 @@ def test_checkins(check, tmp_path):
     # Not sure counts as not improved, at most seen today.
     check(
         "not sure is at most seen today",
-        chk.score([{"key": "a", "improved_if": "yes", "if_not": "pink"}], {"a": None}),
+        checkin_plan.score([{"key": "a", "improved_if": "yes", "if_not": "pink"}], {"a": None}),
         "yellow",
     )
 

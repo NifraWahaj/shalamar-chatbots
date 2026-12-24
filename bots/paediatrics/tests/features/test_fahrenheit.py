@@ -7,8 +7,8 @@ The temperature is asked, kept and shown in degrees Fahrenheit. A reading typed 
 
 from helpers import e
 
-from shalamar_paediatrics import decision_trace
-from shalamar_paediatrics.conversation import _OutOfRange, parse_answer
+from shalamar_paediatrics.reading.answers import _OutOfRange, parse_answer
+from shalamar_paediatrics.rules.story import answer_word
 
 SPEC = e.signs["temperature_f"]
 
@@ -24,17 +24,17 @@ def test_fahrenheit(check):
     # (tests/features/test_out_of_range.py).
     check("an impossible reading is refused", parse_answer(SPEC, "120"), (_OutOfRange(120.0), False))
     check("no thermometer is not measured", parse_answer(SPEC, "no"), (None, True))
-    check("staff see the unit", decision_trace._answer_word(SPEC, 100.8), "100.8 °F")
+    check("staff see the unit", answer_word(SPEC, 100.8), "100.8 °F")
 
 
 def test_temperature_is_asked_after_fever(check, tmp_path):
     from helpers import CH, run_to_outcome
 
-    from shalamar_paediatrics.conversation import Conversation
+    from shalamar_paediatrics.conversation.flow import Conversation
     from shalamar_paediatrics.store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "t.db")
     conv = Conversation(e, store, require_enrolment=False)
     run_to_outcome(conv, "a", {"fever": True, "temperature_f": 101.2})
     aid = store.get_conversation(CH, "a")["assessment_id"]
-    check("fever yes: the temperature is asked and kept in °F", conv._facts(aid).get("temperature_f"), 101.2)
+    check("fever yes: the temperature is asked and kept in °F", conv.store.facts(aid).get("temperature_f"), 101.2)

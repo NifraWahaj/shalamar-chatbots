@@ -27,7 +27,7 @@ import contextlib
 import json
 import logging
 from collections.abc import Callable
-from typing import Annotated, Any, Union
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response, status
 from fastapi.exceptions import RequestValidationError
@@ -133,26 +133,26 @@ def _calls(request: Request) -> plug.Calls:
 
 Calls = Annotated[plug.Calls, Depends(_calls)]
 # The signed-in staff member, for each permission an endpoint needs (who has it: config/access.yaml).
-SignedIn = Annotated[dict, Depends(_signed_in)]
-CaseReader = Annotated[dict, Depends(needs("view_cases"))]
-CaseActor = Annotated[dict, Depends(needs("act_on_cases"))]
-CaseMover = Annotated[dict, Depends(needs("move_case"))]
-Registrar = Annotated[dict, Depends(needs("use_registry"))]
-AlertReader = Annotated[dict, Depends(needs("see_alerts", "see_admin_alerts", "use_registry"))]
-CaseTaker = Annotated[dict, Depends(needs("take_cases"))]
-Withdrawer = Annotated[dict, Depends(needs("withdraw_family"))]
-CaseReviewer = Annotated[dict, Depends(needs("review_cases"))]
-Prescriber = Annotated[dict, Depends(needs("prescribe_medicine"))]
-StaffManager = Annotated[dict, Depends(needs("manage_staff"))]
-Pauser = Annotated[dict, Depends(needs("pause_chatbot"))]
-NumberCorrector = Annotated[dict, Depends(needs("correct_number"))]
-FamilyRemover = Annotated[dict, Depends(needs("remove_family"))]
-AuditReader = Annotated[dict, Depends(needs("read_audit"))]
-AuditExporter = Annotated[dict, Depends(needs("export_audit"))]
-StudyExporter = Annotated[dict, Depends(needs("export_study"))]
-AccessManager = Annotated[dict, Depends(needs("manage_access"))]
-Announcer = Annotated[dict, Depends(needs("send_announcements"))]
-SystemAdmin = Annotated[dict, Depends(needs("see_system_details"))]
+SignedIn = Annotated[dict[str, Any], Depends(_signed_in)]
+CaseReader = Annotated[dict[str, Any], Depends(needs("view_cases"))]
+CaseActor = Annotated[dict[str, Any], Depends(needs("act_on_cases"))]
+CaseMover = Annotated[dict[str, Any], Depends(needs("move_case"))]
+Registrar = Annotated[dict[str, Any], Depends(needs("use_registry"))]
+AlertReader = Annotated[dict[str, Any], Depends(needs("see_alerts", "see_admin_alerts", "use_registry"))]
+CaseTaker = Annotated[dict[str, Any], Depends(needs("take_cases"))]
+Withdrawer = Annotated[dict[str, Any], Depends(needs("withdraw_family"))]
+CaseReviewer = Annotated[dict[str, Any], Depends(needs("review_cases"))]
+Prescriber = Annotated[dict[str, Any], Depends(needs("prescribe_medicine"))]
+StaffManager = Annotated[dict[str, Any], Depends(needs("manage_staff"))]
+Pauser = Annotated[dict[str, Any], Depends(needs("pause_chatbot"))]
+NumberCorrector = Annotated[dict[str, Any], Depends(needs("correct_number"))]
+FamilyRemover = Annotated[dict[str, Any], Depends(needs("remove_family"))]
+AuditReader = Annotated[dict[str, Any], Depends(needs("read_audit"))]
+AuditExporter = Annotated[dict[str, Any], Depends(needs("export_audit"))]
+StudyExporter = Annotated[dict[str, Any], Depends(needs("export_study"))]
+AccessManager = Annotated[dict[str, Any], Depends(needs("manage_access"))]
+Announcer = Annotated[dict[str, Any], Depends(needs("send_announcements"))]
+SystemAdmin = Annotated[dict[str, Any], Depends(needs("see_system_details"))]
 
 # The refusals an endpoint may send, for the OpenAPI contract.
 Responses = dict[int | str, dict[str, Any]]
@@ -668,13 +668,12 @@ def case_list(user: CaseReader, store: Store, calls: Calls):
     return cases.case_rows(store, calls, user)
 
 
+@router.get("/cases/{case_id}", response_model=m.CaseDetail, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})
 def case(user: CaseReader, case: Case, store: Store, calls: Calls):
-    """One case: its chatbot's own page (the paediatric chatbot's: its path, conversation,
-    check-ins and the child's profile), or its account of it in the shared shape
+    """One case: its chatbot's account of it, in the shape every chatbot's cases have
     (src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without
     the portal (straight from the API) is in the Audit Log too; once per person per case every half
-    hour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).
-    Put on the server with the chatbots' own page shapes (`_case_route`)."""
+    hour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed)."""
     try:
         page = cases.case_page(store, calls, case)
     except plug.Calls.Failed as exc:
@@ -683,23 +682,6 @@ def case(user: CaseReader, case: Case, store: Store, calls: Calls):
         raise Problem(404, "Case not found.")
     _record_view(store, calls, user, case)
     return page
-
-
-def _case_route(calls: plug.Calls) -> APIRouter:
-    """GET /cases/{case_id}, its answer in the shape of any of the chatbots' own case pages
-    (`case_model`) or the shared one."""
-    own = [shape for p in programmes.known() if (shape := calls.attribute(p, "case_model")) is not None]
-    shapes: Any = own[0] if len(own) == 1 else Union[tuple(own)] if own else None  # noqa: UP007
-    out = staff_router()
-    out.add_api_route(
-        "/cases/{case_id}",
-        case,
-        methods=["GET"],
-        response_model=(shapes | m.SharedCase) if shapes is not None else m.SharedCase,
-        tags=["cases"],
-        responses={**SIGNED_IN, **NO_CASE},
-    )
-    return out
 
 
 def _record_view(store, calls: plug.Calls, user, case: cases.Case) -> None:
@@ -1223,7 +1205,6 @@ def install(app: FastAPI, store, calls: plug.Calls, cookie_secure: bool) -> None
     catch-all route, which would otherwise answer first."""
     app.state.store, app.state.calls, app.state.cookie_secure = store, calls, cookie_secure
     app.include_router(router)
-    app.include_router(_case_route(calls))
     for programme in programmes.known():
         if calls.has(programme, "staff_api"):
             try:

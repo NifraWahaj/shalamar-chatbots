@@ -14,8 +14,8 @@ shows where it came from, who moved it and when, the way a paper chart is correc
 import pytest
 from helpers import Chat, e
 
-from shalamar_paediatrics import admin, movecase, registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import movecase, registration
 from shalamar_paediatrics.store import SQLiteStore
 
 MOTHER = "923000009601"
@@ -67,12 +67,12 @@ def test_a_check_moves_to_the_other_child(check, tmp_path):
 
 def test_the_case_page_shows_the_move(check, tmp_path):
     store, kids, aid = family(tmp_path, "shown.db")
-    seen = admin.path(e, store, aid)
+    seen = {"moves": movecase.moves(store, aid), "siblings": movecase.siblings(store, aid)}
     check("nothing to show before", seen["moves"], [])
     check("and the other child is offered", [s["name"] for s in seen["siblings"]], ["Sara"])
 
     movecase.move(store, STAFF, aid, kids[1].id)
-    seen = admin.path(e, store, aid)
+    seen = {"moves": movecase.moves(store, aid), "siblings": movecase.siblings(store, aid)}
     check("the move is on the case", len(seen["moves"]), 1)
     check("it says where from", seen["moves"][0]["was"], "Hina")
     check("and the child it is now on is no longer offered", [s["name"] for s in seen["siblings"]], ["Hina"])
@@ -133,8 +133,8 @@ def test_the_answers_travel_with_it(check, tmp_path):
 
     movecase.move(store, STAFF, aid, kids[1].id)
 
-    check("the answers are still there", conv._facts(aid).get("fever"), True)
-    check("every one of them", conv._facts(aid).get("breaths_per_minute"), 44.0)
+    check("the answers are still there", conv.store.facts(aid).get("fever"), True)
+    check("every one of them", conv.store.facts(aid).get("breaths_per_minute"), 44.0)
     check(
         "and the check is the same check",
         store.db.execute("SELECT id FROM assessment WHERE id=?", (aid,)).fetchone()["id"],

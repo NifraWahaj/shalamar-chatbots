@@ -21,8 +21,8 @@ from helpers import Chat
 
 from shalamar import access as acc
 from shalamar_paediatrics import child_codes
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 PHONE = "923000004333"

@@ -18,12 +18,12 @@ export const lessons: Lesson[] = [
     needs: ['view_cases'],
     steps: [
       'Every check ends in exactly one of the three results, decided by the Pakistan IMNCI chart booklet (2019) and nothing else.',
-      'Path shows the route through the IMNCI questions; “Why this result” names the rule and opens the exact booklet page.',
+      'Path shows the route through the IMNCI questions; “Why” names the rule and opens the exact booklet page.',
       'The parent’s own first message is kept beside the result, and never changes it.',
       'A “not sure” answer to a danger sign is treated as an emergency, in a check and in a check-in. In a check, so is “not sure” about any other sign where a “yes” would be an emergency.',
       'Record your own triage and findings in the clinical assessment box, so the study can compare them.',
     ],
-    tip: 'A check where some questions could not be answered is marked cautious, and errs towards being seen.',
+    tip: 'A check where some questions could not be answered lists what was treated as possible, and errs towards being seen.',
   },
   {
     id: 'paediatrics-emergency-words',

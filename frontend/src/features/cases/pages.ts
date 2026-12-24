@@ -1,14 +1,15 @@
-import type { CasePage, CaseSummary } from './api';
+import type { CaseDetail, CaseSummary } from './api';
 
-/**
- * What the case page gives a chatbot's own view of one of its cases (`casePage`, features/parts/pages.ts): the case in the list, its page as the server sends it, the family's other
- * cases, and the tab named in the address (?tab=…), which the view reads as it likes.
- */
+/** What the case page is given: the case in the list, its page as the server sends it, the family's other
+ * cases, and the tab named in the address (?tab=…). */
 export type CasePageProps = {
   c: CaseSummary;
-  detail: CasePage;
+  detail: CaseDetail;
   family: CaseSummary[];
   tab: string;
   onTab: (tab: string) => void;
   onOpen: (id: string) => void;
 };
+
+/** What a chatbot's own addition to its cases is given (`caseExtra`, features/parts/pages.ts). */
+export type CaseExtraProps = Pick<CasePageProps, 'c' | 'detail'>;

@@ -12,7 +12,7 @@
 
 from helpers import CH, begin_check, e
 
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 HARM = e.rules["harm_check"]["question"]

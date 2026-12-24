@@ -61,7 +61,7 @@ from zoneinfo import ZoneInfo
 
 from shalamar import access as acc
 from shalamar import chatlog, emergencies, medicine, oggjoin, settings, staff_actions, urdu, voice
-from shalamar.items import Item, from_json, render, split_tap, to_json
+from shalamar.items import REPLY, Item, from_json, render, split_tap, to_json, words_of
 from shalamar.logs import masked
 from shalamar.media import find as find_media
 from shalamar.plug import Answer, Calls, Description, Exchange, LeftOut, Loaded
@@ -195,13 +195,15 @@ _PKT = ZoneInfo("Asia/Karachi")  # the day, for counting, as Shalamar and its fa
 
 class Waiting(NamedTuple):
     """A reply that is kept (store/replies.py) and not sent yet: its place there, the chatbot it is
-    from ("" for the platform's own), its items, the state on their buttons and how many have gone."""
+    from ("" for the platform's own), its items, the state on their buttons, how many have gone and the case
+    it is about."""
 
     kept: int
     bot: str
     items: list
     token: str = ""
     sent: int = 0
+    case: str | None = None
 
 
 class Router:
@@ -420,7 +422,8 @@ class Router:
             return []
 
         def deliver(course: dict, replies: list[Reply]) -> bool:
-            went = self._items(course["sender_id"], bot, to_items(replies), about=course["message_id"])
+            went = self._items(course["sender_id"], bot, to_items(replies), about=course["message_id"],
+                               case=course["case_ref"])  # fmt: skip
             if went:
                 self._keep_reminder(course, None, replies)
             return went
@@ -472,7 +475,7 @@ class Router:
         """These items written down, in the save under way, until they have gone (`_deliver`)."""
         kept = self.store.keep_reply(self.channel, sender, bot, to_json(items), token=token,
                                      message_id=self._message_id.get(sender, ""), case_ref=case)  # fmt: skip
-        return Waiting(kept, bot, items, token)
+        return Waiting(kept, bot, items, token, case=case)
 
     def _deliver(self, sender: str, reply: Waiting, sent: list[int] | None = None) -> bool:
         """A kept reply sent, from where it had got to, and crossed off. False if any did not go. Stopped
@@ -491,13 +494,15 @@ class Router:
         from, nor after a day, when WhatsApp no longer takes them: staff are asked to phone."""
         for row in self.store.replies_waiting(self.channel, sender):
             bot, case = row["programme"], row["case_ref"]
-            reply = Waiting(row["id"], bot, from_json(row["items"]), row["token"], row["sent"])
+            reply = Waiting(row["id"], bot, from_json(row["items"]), row["token"], row["sent"], case)
             old = self._now() - datetime.fromisoformat(row["at"]) >= QUIET
             gone = bool(bot) and (
                 bot not in self.bots or self._off(sender, bot) or self.store.consent(sender, bot) == "withdrawn"
             )
             went = False
             if old or gone:
+                for item in reply.items[reply.sent :]:
+                    self._not_sent(sender, bot, item, "the service stopped before it was sent", case)
                 self.store.reply_done(reply.kept)
             else:
                 log.warning("a reply kept from before a stop is sent now", extra={"family": masked(sender), "bot": bot})
@@ -1186,7 +1191,7 @@ class Router:
 
     def _items(
         self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None, about: str = "",
-        reply: Waiting | None = None,
+        reply: Waiting | None = None, case: str | None = None,
     ) -> bool:  # fmt: skip
         """A chatbot's messages in its order (items.render); False if any did not go. A picture,
         clip or voice note that cannot be uploaded is left out, never the words. A message that
@@ -1195,7 +1200,9 @@ class Router:
         unnoticed; the rest still go. A choice sent as numbered text is remembered for the
         family's next message, and staff are alerted. `about`: the medicine reminder these are, which
         WhatsApp gives back if it later reports that one did not arrive (whatsapp.failed_later).
-        `reply`: the kept reply they are, whose place is noted as each goes."""
+        `reply`: the kept reply they are, whose place is noted as each goes. One that does not go is shown
+        as such on its case (`case`, or the reply's)."""
+        case = case or (reply.case if reply else None)
         language = self.store.family_language(sender)
 
         def shown(words: str) -> str:
@@ -1235,6 +1242,7 @@ class Router:
                     sender_id=sender,
                     programme=bot,
                 )
+                self._not_sent(sender, bot, item, "it could not be sent as it was written", case)
                 went = False
                 continue
             if out.numbered is not None:
@@ -1250,14 +1258,24 @@ class Router:
                 self.numbered[sender] = out.numbered
             elif getattr(item, "kind", None) == "choice":
                 self.numbered.pop(sender, None)  # a newer question: its buttons answer it
+            arrived = True
             for body in out.bodies:
-                if about:
-                    body = {**body, "biz_opaque_callback_data": about}
+                aloud = body.get("type") == "audio"  # a voice note never decides it
+                if known := about or (f"{REPLY}{reply.kept}:{n}" if reply and not aloud else ""):
+                    body = {**body, "biz_opaque_callback_data": known}
                 ok = self._send(sender, body) is not False
-                went = (ok or body.get("type") == "audio") and went  # a voice note never decides it
+                arrived = (ok or aloud) and arrived
                 if sent is not None and ok:
                     sent.append(1)  # one of the chatbot's own messages went
+            if not arrived:
+                self._not_sent(sender, bot, item, "WhatsApp did not accept it", case)
+            went = arrived and went
         return went
+
+    def _not_sent(self, sender: str, bot: str, item: Any, why: str, case: str | None) -> None:
+        """An item that never reached the family, for its case page."""
+        if case:
+            self.store.log_not_sent(self.channel, sender, words_of(item), why, case_ref=case, programme=bot)
 
     # ------------------------------------------------------------------
     def outbox(self, bot: str) -> Outbox:

@@ -16,8 +16,9 @@ from helpers import Chat, OnWhatsApp, paediatric_case
 
 from shalamar import access as acc
 from shalamar import staff_actions
-from shalamar_paediatrics.conversation import Conversation, needed_questions
-from shalamar_paediatrics.engine import SEVERITY, Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import SEVERITY, Engine
+from shalamar_paediatrics.rules.questions import needed_questions
 from shalamar_paediatrics.store import SQLiteStore
 
 ENGINE = Engine()
@@ -205,7 +206,7 @@ NAMED = {
 
 @pytest.mark.parametrize("message", list(NAMED))
 def test_named_symptom_is_not_asked_again(message):
-    from shalamar_paediatrics.conversation import said_symptoms
-    from shalamar_paediatrics.engine import Engine
+    from shalamar_paediatrics.reading.symptoms import said_symptoms
+    from shalamar_paediatrics.rules.engine import Engine
 
     assert set(said_symptoms(Engine(), message)) == NAMED[message]

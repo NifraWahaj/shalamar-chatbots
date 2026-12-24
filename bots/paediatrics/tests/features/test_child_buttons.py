@@ -16,8 +16,8 @@ from helpers import router_for
 
 from shalamar import access as acc
 from shalamar import clock, whatsapp
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 PHONE = "923000009301"

@@ -28,31 +28,6 @@ PAEDIATRIC_TABLES = {
     "finding",
     "push_subscription",
 }
-# The Paediatrics modules, and the composition points that
-# still name it until then (the services and their store).
-PAEDIATRIC_MODULES = {
-    "admin",
-    "ages",
-    "answers",
-    "checkins",
-    "child_codes",
-    "conversation",
-    "decision_trace",
-    "engine",
-    "integration_api",
-    "movecase",
-    "paediatric_api",
-    "paediatric_audit",
-    "paediatric_bot",
-    "paediatric_description",
-    "paediatric_items",
-    "paediatric_models",
-    "question_replies",
-    "questions",
-    "registration",
-    "results",
-    "study_export",
-}
 _TABLE = re.compile(r"\b(?:FROM|JOIN|INTO|UPDATE|TABLE)\s+([a-z_]+)\b")
 
 
@@ -73,9 +48,7 @@ def test_each_store_touches_only_its_own_tables(check):
 
 
 def test_no_platform_module_reads_a_childrens_table(check):
-    touched = {
-        p.stem: sorted(_tables(p) & PAEDIATRIC_TABLES) for p in SRC.glob("*.py") if p.stem not in PAEDIATRIC_MODULES
-    }
+    touched = {p.stem: sorted(_tables(p) & PAEDIATRIC_TABLES) for p in SRC.glob("*.py")}
     check("platform modules touch no children's table", {k: v for k, v in touched.items() if v}, {})
 
 

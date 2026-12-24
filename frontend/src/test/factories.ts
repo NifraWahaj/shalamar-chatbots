@@ -17,6 +17,7 @@ export const chatData = (extra: Partial<Schemas['ChatData']> = {}): Schemas['Cha
   colour: null,
   header: null,
   action: null,
+  why: null,
   ...extra,
 });
 

@@ -112,9 +112,9 @@ flowchart LR
 | 3 to 7 | **The Paediatrics chatbot's own**; another chatbot decides in its own way | `bots/paediatrics/src/shalamar_paediatrics/` |
 
 ```
-WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ engine.py ─▶ results.py ─▶ reply
-                                        │        │                 ▲
-                                        │        └─ answers.py     └─ knowledge/imci_rules.yaml
+WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rules/ ─▶ wording/ ─▶ reply
+                                        │        │             ▲
+                                        │        └─ reading/   └─ knowledge/imci_rules.yaml
                                         └─▶ store/ (one save for each message)
 ```
 
@@ -136,26 +136,28 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    nobody registered, no typed words before consent). A chatbot that keeps its exchanges in its
    own words hands each to the platform (`plug.Exchange`); the Paediatrics chatbot does, as it
    happens, since it reads the log back while it answers.
-3. **Conversation** (Paediatrics; `conversation.py`): the state machine: language, voice notes, which child,
-   the opening words, then question by question. Emergency words and injuries are checked on
-   every message first.
-4. **Reading the answer** (Paediatrics; `answers.py`, `ages.py`): yes / no / not sure / a number, in English,
+3. **Conversation** (Paediatrics; `conversation/`): `dispatch.py` decides which step answers. Emergency
+   words are checked on every message first; then what must be settled (an update, a doctor's chat that has
+   ended, a check left hours ago) and what a family may ask for at any point (the other language, to start
+   again, to go back); then the step the family is at (`steps/`), one file each. Injuries are checked in the
+   opening words.
+4. **Reading the answer** (Paediatrics; `reading/`): yes / no / not sure / a number, in English,
    Roman Urdu or Urdu.
-5. **Next question** (Paediatrics; `questions.py`): only what the rules still need; a danger sign ends it.
-6. **Decision** (Paediatrics; `engine.py`): evaluates every classification's `when` against the facts; the
-   most urgent wins. `decision_trace.py` records why, for the staff "Path" view.
-7. **Result** (Paediatrics; `results.py`, `replies.py`): the family's message, in the agreed order, in their
+5. **Next question** (Paediatrics; `rules/questions.py`): only what the rules still need; a danger sign ends it.
+6. **Decision** (Paediatrics; `rules/engine.py`): evaluates every classification's `when` against the facts; the
+   most urgent wins. `rules/story.py` tells why, for the staff "Path" view.
+7. **Result** (Paediatrics; `wording/results.py`): the family's message, in the agreed order, in their
    language (`urdu.py`), with voice (`voice.py`) and pictures (`media.py`).
 8. **Channel out** (`items.py`): every chatbot answers with plug items (text, voice note, clip,
    picture, buttons or list, map pin); the router sends them, keeping WhatsApp's limits without
    cutting words (a choice that fits no buttons or list goes as numbered text). Any message whose
    words are recorded gets one voice note first (below). The Paediatrics
-   chatbot makes its replies into items itself (its `items.py`, with `reply_items.py`).
+   chatbot makes its replies into items itself (`wording/items.py`, with `reply_items.py`).
    What a message changes, its entry in the log and the reply are saved together before anything is
    sent (`Router._saved`, `store/one_save.py`). The reply stays in the table `reply` until it has gone,
    so one that a stop held back goes at the next start and staff get an alert.
 9. **After:** each chatbot's scheduled round (`Bot.due`, run by the router every 30 seconds): for
-   the Paediatrics chatbot, check-ins (`checkins.py`) and the quiet-family alert. The platform sends
+   the Paediatrics chatbot, check-ins (`follow_up/checkins.py`) and the quiet-family alert. The platform sends
    every chatbot's medicine reminders itself (`medicine.py`), in a round of their own.
 
 #### Voice notes and languages
@@ -205,17 +207,31 @@ The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 | Module | Purpose |
 |---|---|
 | `bot.py`, `description.py` | The chatbot as the platform sees it (`make`, its hooks on the shared number and the staff pages), and what the platform says about it |
-| `engine.py`, `questions.py`, `decision_trace.py` | The IMNCI rules: evaluation, next question, explanation |
-| `conversation.py`, `answers.py`, `ages.py`, `results.py`, `items.py`, `question_replies.py` | The conversation, reading answers, results, its layout |
-| `api.py`, `models.py`, `audit.py`, `admin.py` | Its own staff routes and shapes (case tools, its children's records, the IMNCI booklet, Shalamar's codes API), its Audit Log entries, its case list |
-| `registration.py`, `child_codes.py`, `integration_api.py` | Registering families and children, the children's codes, the codes API |
-| `checkins.py`, `movecase.py`, `study_export.py` | Follow-up, moving a check, what each check gives its case data |
+| `conversation/` | The conversation with a family: the way in for the platform (`flow.py`), which step answers a message (`dispatch.py`), the steps (`steps/`), the questions as families see them (`prompts.py`), and what every step is given: the family, its place, the rules and the store (`turn.py`) |
+| `reading/` | Reading what a family writes: one reply to one question (`answers.py`), an age or a number of days (`ages.py`), what may be written at any point (`commands.py`), the symptoms named in their own words (`symptoms.py`) |
+| `rules/` | The IMNCI rules: evaluation (`engine.py`), how far the answers can be relied on (`confidence.py`), the next question (`questions.py`), the explanation for staff (`story.py`), the guideline as a chart and what each question is for (`guideline.py`), when to check back and what to ask (`checkin_plan.py`) |
+| `wording/` | What families read: the results (`results.py`), the question buttons (`question_replies.py`), the layout of a reply (`items.py`) |
+| `follow_up/` | Sending the check-ins that are due |
+| `staff/` | The staff routes and their shapes (`api.py`, `models.py`), the cases (`cases.py`, `case_chat.py`), moving a check (`movecase.py`), the Patient Registry (`registration.py`, `child_records.py`, `duplicates.py`), Shalamar's codes API (`integration_api.py`), the Audit Log entries (`audit.py`), the case data (`study_export.py`) |
+| `child_codes.py` | The children's sign-in codes, used by the conversation and the staff pages |
+| `store/` | Its tables and their queries |
+
+A folder uses only those below it in this order: `bot.py`; `conversation/` and `staff/`, which do not use
+each other; `follow_up/` and `child_codes.py`; `wording/`; `store/`; `description.py`; `reading/`;
+`rules/`. Only `store/` queries the database; `rules/`, `reading/` and `wording/` do not use the store at
+all. `bots/paediatrics/tests/test_folders.py` enforces this, with import-linter for the order, which is
+set in `bots/paediatrics/pyproject.toml`. A family's place in the conversation has a fixed structure,
+`Place` in `store/base.py`, which mypy checks.
+
+Every function in the package states the types it takes and returns (mypy, set in the root
+`pyproject.toml`). A function with more than 15 branches fails Ruff, and a file over 400 lines fails
+`test_folders.py`.
 
 ### Data
 
 - One SQLite file (`TRIAGE_DB`, `/data/triage.db` in Docker), two owners. The platform's tables
   (`store.PlatformStore`): `household`, `household_phone`, `enrolment`, `consent`, `access_code`,
-  `route`, `message`, `reply` (each reply until it is sent), `reminder_course`, `reminder_message`, `doctor_finding`, `study_code`, `hold` (a
+  `route`, `message`, `reply` (each reply until it is sent, and for 30 days after), `reminder_course`, `reminder_message`, `doctor_finding`, `study_code`, `hold` (a
   chatbot stopped for a family), `pause` (one chatbot, or all, paused for everyone), `alert`, `staff`, `audit` and the rest of sign-up and staff. The Paediatrics
   chatbot's (`shalamar_paediatrics.store.PaediatricStore`): `child`, `assessment`, `fact` (each answer),
   `finding` (each classification), `conversation`, `checkin`. Both
@@ -244,7 +260,7 @@ After changing an endpoint: `uv run python tools/export_openapi.py`, then
   availability, alerts, system, help, auth); each has `api.ts` (queries) and components. Built
   into `frontend/dist`, served by `web.py`.
 - Each chatbot's own panes and pages: `frontend/src/bots/<programme>/` (the Paediatrics chatbot's
-  case page and its children on a number), each folder named after its programme, its `index.ts`
+  addition to its cases and its children on a number), each folder named after its programme, its `index.ts`
   saying what it adds (`BotPages`, `features/parts/pages.ts`). The folders are found, not listed (`features/parts/own.tsx`), and each one's code
   loads and fails on its own. Nothing in `features/` imports a chatbot's folder; a programme
   with none of its own gets the shared view, drawn from what it declares.
@@ -1056,6 +1072,9 @@ def make(data_dir: Path, platform: PlatformStore) -> AppointmentsBot:
 
 - **`cases()`** gives every case. Only the keys listed at the top of `cases.py` are accepted. A case with any other key is listed as "Details withheld", and staff get one alert a day.
 - **`case(ref)`** gives one case for its page: `sections`, and, where you have them, `reasons`, `rules_version`, `answered` and `found` (below). One that is not in the shape does not open ("Could not open this case"), and the log says why. The page shows the conversation from the platform's own log, with the pictures and buttons the family saw. The `conversation` you give is used only when the log has none.
+- **Also shown, where `case(ref)` gives them:** `told` (the result in fuller words than its label), `mr`, `about` (short remarks beside the patient, such as "vaccines up to date"), `cautious` (what was only treated as possible, in the same form as `reasons`) and `marks` (what the chatbot made of each message). The top of `cases.py` lists the keys.
+- **Every chatbot's cases use the same page.** To add an action of its own under the top of a case, export `caseExtra` from the chatbot's `index.ts`; the Paediatrics chatbot uses it to move a check to another child.
+- **A message that never reached the family** appears in the conversation as "Not delivered", with its words and the reason. The platform records it; `case_of` decides the case.
 - **`case_of(patient)`** puts messages and alerts under the right case. Always write it.
 - **`ref`** must be unique across all chatbots: letters, digits, `_`, `-`, at most 64. Start it with the programme.
 - **`alerts(patient)`** is asked after every answer. The same case and title are raised once.
@@ -1107,7 +1126,7 @@ DESCRIPTION = Description(
 `case(ref)` then gives the route:
 
 - **`answered`**: `{"question", "answer"}` for each question answered, in order. (`steps`, in `cases()`, is only how many.) Optional: `concern` (`True` if the answer is a worrying one), `unsure`, `how` ("tapped a button"), `quote` (their own words), `at`, `changed_from`.
-- **`found`**: the ids of the results it reached. The box of the case's own `outcome` is filled in.
+- **`found`**: the ids of the results it reached, or `{"result", "certain": False}` for one only treated as possible. The box of the case's own `outcome` is filled in.
 
 Draw both from the rules themselves, so that the chart can never disagree with what the chatbot does. A question or result that the chart does not have is left out.
 
@@ -1129,7 +1148,7 @@ Add one only when you need it.
 | `forget(phones)` | Staff removed the family. Only for a chatbot that keeps records **outside** the platform's database; the example uses `on_forget` instead |
 | `begin`, `after_language`, `code_accepted`, `codes_accepted`, `wrong_code`, `subject_label`, `case_now` | Taking part in sign-up (`signup.py`) |
 | `staff_part`, `staff_act` | Its own parts of the staff pages (below) |
-| `case_page`, `case_model`, `case_reach`, `case_subject`, `staff_api` | Its own whole case page, and routes that check who is asking themselves. For a chatbot that keeps its cases its own way; use parts instead |
+| `case_reach`, `case_subject`, `audit_names`, `staff_api` | Where a case's family is and who it is about, for a chatbot that keeps its own patients; its own names in the Audit Log; and routes that check who is asking themselves. The Paediatrics chatbot has them. Use parts instead where possible |
 
 #### Its own parts of the staff pages
 
@@ -2089,6 +2108,9 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **Five colours: red, orange, yellow, green, blue.** Orange and yellow look close, so the words are always beside them. To add one, see [Its results](#its-results).
 - **The page a source or question names is not checked.** That stays with the chatbot's author.
 - **Voice notes are not shown in the conversation**, only the words they read.
+- **"Not delivered" depends on WhatsApp's report.** A message WhatsApp never reports on is shown as sent. A report more than 30 days after the message raises the alert but does not show which message it was.
+- **A voice note that does not arrive is not marked** on the case; only the words it reads are.
+- **A message with no case is not marked anywhere**, such as one sent during sign-up. Staff still receive the alert.
 - **Path tab:** the chart is only as right as what the chatbot declares. A question or result missing from it is left out without a warning, old cases are drawn on today's chart, and it cannot draw jumps back and forth between areas.
 
 ### Check-ins and medicine reminders

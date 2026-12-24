@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import sqlite3
+from typing import Any
 
 from shalamar.store.base import _new_id, _now
 from shalamar_paediatrics.store.base import Assessment, Part
@@ -25,7 +27,7 @@ class Assessments(Part):
         return r["questions_version"] if r else None
 
     def move_assessment(self, assessment_id: str, child_id: str) -> None:
-        """Put a finished check on a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py).
+        """Put a finished check on a different child (bots/paediatrics/src/shalamar_paediatrics/staff/movecase.py).
 
         Only the one column moves. The answers, the result, the conversation and the
         check-ins all hang off the assessment, so they travel with it and nothing has to be
@@ -35,7 +37,7 @@ class Assessments(Part):
         self.db.execute("UPDATE assessment SET child_id=? WHERE id=?", (child_id, assessment_id))
         self.db.commit()
 
-    def record_fact(self, assessment_id: str, name: str, value, source: str, evidence: str = "") -> None:
+    def record_fact(self, assessment_id: str, name: str, value: Any, source: str, evidence: str = "") -> None:
         self.db.execute(
             """INSERT INTO fact (assessment_id, name, value, source, evidence, recorded_at)
                VALUES (?,?,?,?,?,?)
@@ -58,18 +60,67 @@ class Assessments(Part):
         )
         self.db.commit()
 
+    # ---- one check, or every check, as the staff pages and the study read them ----------------
+    def assessment(self, assessment_id: str) -> sqlite3.Row | None:
+        """One check as it is kept, or None once its family is removed."""
+        row: sqlite3.Row | None = self.db.execute("SELECT * FROM assessment WHERE id=?", (assessment_id,)).fetchone()
+        return row
+
+    def assessment_ids(self) -> list[str]:
+        """Every check, in the order they started."""
+        return [r[0] for r in self.db.execute("SELECT id FROM assessment ORDER BY started_at, id")]
+
+    def latest_assessments(self, limit: int) -> list[sqlite3.Row]:
+        """The newest checks for the case list, each with its child's name and how many answers it has."""
+        return self.db.execute(
+            """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state,
+                      c.label, c.household_id,
+                      (SELECT COUNT(*) FROM fact f WHERE f.assessment_id = a.id) AS answers
+                 FROM assessment a
+                 JOIN child c ON c.id = a.child_id
+                ORDER BY a.started_at DESC LIMIT ?""",
+            (limit,),
+        ).fetchall()
+
+    def study_assessments(self) -> list[sqlite3.Row]:
+        """Every check for the study's file, oldest first, with its child's household."""
+        return self.db.execute(
+            """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state, a.rules_version,
+                      c.household_id
+                 FROM assessment a JOIN child c ON c.id = a.child_id
+                ORDER BY a.started_at, a.id"""
+        ).fetchall()
+
+    def answers(self, assessment_id: str) -> list[sqlite3.Row]:
+        """The check's answers in the order they were given: name, value (as JSON), source, evidence, recorded_at."""
+        return self.db.execute(
+            """SELECT name, value, source, evidence, recorded_at FROM fact
+                WHERE assessment_id=? ORDER BY recorded_at, rowid""",
+            (assessment_id,),
+        ).fetchall()
+
+    def facts(self, assessment_id: str) -> dict[str, Any]:
+        """What is known in this check so far, by the sign's name."""
+        rows = self.db.execute("SELECT name, value FROM fact WHERE assessment_id=?", (assessment_id,))
+        return {r["name"]: json.loads(r["value"]) for r in rows}
+
+    def findings(self, assessment_id: str) -> list[str]:
+        """The names of what the rules found."""
+        rows = self.db.execute("SELECT name FROM finding WHERE assessment_id=?", (assessment_id,))
+        return [r["name"] for r in rows]
+
     def parent_words(self, assessment_id: str) -> str:
         row = self.db.execute("SELECT parent_words FROM assessment WHERE id=?", (assessment_id,)).fetchone()
         return row["parent_words"] if row else ""
 
-    def sources(self, assessment_id: str) -> dict:
+    def sources(self, assessment_id: str) -> dict[str, Any]:
         """How each fact in this assessment was obtained."""
         return {
             r["name"]: r["source"]
             for r in self.db.execute("SELECT name, source FROM fact WHERE assessment_id=?", (assessment_id,))
         }
 
-    def complete_assessment(self, assessment_id: str, result, rules_version: str | None = None) -> None:
+    def complete_assessment(self, assessment_id: str, result: Any, rules_version: str | None = None) -> None:
         # An assessment can be completed again after a parent corrects an
         # answer; replace its findings rather than adding a second set.
         self.db.execute("DELETE FROM finding WHERE assessment_id=?", (assessment_id,))
@@ -97,7 +148,7 @@ class Assessments(Part):
         )
         self.db.commit()
 
-    def last_answer(self, assessment_id: str) -> dict | None:
+    def last_answer(self, assessment_id: str) -> dict[str, Any] | None:
         """The most recent answer the family gave in this assessment - not
         the age carried from the record, and not the vaccine question."""
         r = self.db.execute(
@@ -148,10 +199,6 @@ class Assessments(Part):
         ).fetchall()
         out = []
         for r in rows:
-            facts = {
-                f["name"]: json.loads(f["value"])
-                for f in self.db.execute("SELECT name, value FROM fact WHERE assessment_id=?", (r["id"],))
-            }
             out.append(
                 Assessment(
                     id=r["id"],
@@ -162,7 +209,7 @@ class Assessments(Part):
                     action=r["action"],
                     escalated=bool(r["escalated"]),
                     state=r["state"],
-                    facts=facts,
+                    facts=self.facts(r["id"]),
                 )
             )
         return out

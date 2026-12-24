@@ -6,8 +6,8 @@ uv run pytest tests/features/test_unregistered_not_kept.py
 from helpers import Chat, e
 
 from shalamar.chatlog import NOT_KEPT
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"

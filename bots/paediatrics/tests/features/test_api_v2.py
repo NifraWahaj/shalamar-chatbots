@@ -383,9 +383,9 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     before = viewed()
     detail = vic.get(V2 + f"/cases/{case_id}").json()
     check(
-        "a case has its path, conversation and story",
-        (len(detail["steps"]) > 0, len(detail["chat"]) > 0, "headline" in detail["story"]),
-        (True, True, True),
+        "a case has its path and conversation",
+        (len(detail["route"]["steps"]) > 0, len(detail["conversation"]) > 0),
+        (True, True),
     )
     check("reading a case is recorded by the server, with who read it", viewed(), before + 1)
     vic.get(V2 + f"/cases/{case_id}")
@@ -447,12 +447,8 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     res = sam.post(V2 + f"/cases/{case_id}/medicine", json={"course": course})
     check("a medicine given 4 times a day", (res.status_code, [c["times"] for c in res.json()["courses"]]),
           (201, [["08:00", "12:00", "16:00", "20:00"]]))  # fmt: skip
-    chart = vic.get(V2 + "/flowchart").json()
-    check(
-        "the IMNCI chart and the guideline help are there",
-        (len(chart["nodes"]) > 20, len(vic.get(V2 + "/guideline-help").json()) > 20),
-        (True, True),
-    )
+    chart = vic.get(V2 + "/programmes/paediatrics/chart").json()
+    check("the IMNCI chart is there", len(chart["nodes"]) > 20, True)
 
     # ---- the audit log ---------------------------------------------------------------------------
     hod = client("hod")
