@@ -9,8 +9,7 @@ Turn the chatbot's Urdu lines into voice notes, for a parent who cannot read.
 
 Reads the agreed Urdu from languages/ur/lines.yaml, or the English from knowledge/imci_rules.yaml,
 and writes languages/<language>/audio/<key>.ogg: mono OGG with the Opus codec, which is the only format WhatsApp shows as a voice note with a waveform. Anything
-else arrives as a file attachment. See docs/text-to-speech.md for the plan and the decisions still
-open.
+else arrives as a file attachment.
 
 Two ways to get the sound itself:
 
@@ -190,7 +189,7 @@ def lines(questions_only: bool, language: str = "ur") -> dict[str, str]:
 
     Questions, their instructions and retries, and the buttons, are fixed strings: they can be
     recorded once and played unchanged. The results and reminders are not, because 99 of them
-    carry the child's name or another value that changes (docs/text-to-speech.md), so they are
+    carry the child's name or another value that changes, so they are
     left out unless asked for and are a later phase.
     """
     if language == "en":
