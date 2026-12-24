@@ -225,6 +225,17 @@ def resume(
 MAX_PAUSE_NOTE = 300
 
 
+def not_theirs_to_pause(user: dict, programme: str) -> dict | None:
+    """What stops this staff member pausing or resuming this chatbot, or every chatbot (""). One there
+    is no chatbot for is refused by what follows."""
+    others = set(programmes.known()) - programmes.of_staff(user)
+    if programme in others:
+        return {"error": "You do not work in this chatbot."}
+    if not programme and others:
+        return {"error": "Only staff who work in every chatbot can pause or resume all of them."}
+    return None
+
+
 def pause_everyone(store, reason: str, by: str, note: str = "", programme: str = "") -> dict:
     """Pause this programme's chatbot for every family, or every chatbot ("")."""
     reasons = {r["id"]: r for r in _AVAILABILITY["pause_reasons"]}
@@ -372,14 +383,17 @@ def alert_list(
     store,
     clinical: bool = True,
     admin: bool = True,
+    registry: bool = True,
     staff_id: str | None = None,
     programmes: set[str] | None = None,
 ) -> dict:
     """Alerts: the clinical ones of `programmes` when `clinical` (those addressed to one person,
-    for_staff, only to `staff_id`), and the system's when `admin`."""
-    mine = {"clinical": clinical, "admin": admin, "staff_id": staff_id, "programmes": programmes}
+    for_staff, only to `staff_id`), the system's when `admin`, and when `registry` those about a number no
+    chatbot is known for, with the number in full: it is on no case and in no registry."""
+    mine = {"clinical": clinical, "admin": admin, "registry": registry, "staff_id": staff_id, "programmes": programmes}
     rows = store.alerts(60, **mine)
     for r in rows:
         r["family"] = who("phone", r.get("sender_id") or "")
+        r["phone"] = (r.get("sender_id") or "") if r["for_role"] == "registry" else ""
         r["case"] = r.get("case_ref")
     return {"unseen": store.unseen_alerts(**mine), "alerts": rows}

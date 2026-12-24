@@ -1,8 +1,8 @@
 # Who can do what on the staff pages: the AGREED set.
 #
 # Administrators change the live set on the Roles and permissions page;
-# each save is a new version in the database. This file is where it starts, and what "Go back
-# to the agreed set" restores. The server checks it when it starts and refuses to start if it
+# each save is a new version in the database. This file is where it starts, and what "Restore
+# default" restores. The server checks it when it starts and refuses to start if it
 # names a permission or role that does not exist. Every permission, and what it allows, is
 # listed in src/shalamar/permissions.py.
 #
@@ -13,34 +13,11 @@
 #                A job title gives nothing; it names the roles a new account starts with.
 
 roles:
-  doctor:
-    title: Doctor
-    description: Clinical staff who assess and manage triage cases.
-    grants:
-      - view_cases
-      - act_on_cases
-      - move_case
-      - see_alerts
-      - take_cases
-      - review_cases
-      - prescribe_medicine
-      - view_training
-  viewer:
-    title: Viewer
-    description: Read-only access to triage cases and daily figures.
-    grants: [view_cases, view_training]
-  front_desk:
-    title: Front desk
-    description: Patient registration. No access to clinical records.
-    grants: [use_registry, view_training]
-  communications:
-    title: Communications
-    description: Sends hospital announcements to families (campaigns, services, notices). No access to clinical records.
-    grants: [send_announcements, view_training]
   system_admin:
-    title: System administrator
-    description: System configuration and user accounts. No access to clinical records.
+    title: System Administrator
+    description: Staff accounts, roles, the chatbot service and deleting families, in every programme. No access to cases.
     grants:
+      - all_programmes
       - manage_staff
       - manage_access
       - pause_chatbot
@@ -48,8 +25,47 @@ roles:
       - see_admin_alerts
       - read_audit
       - export_audit
+      - use_registry
       - remove_family
       - view_training
+  programme_lead:
+    title: Programme Lead
+    description: Heads a programme. Everything a Doctor can do, and runs its chatbot, study and announcements.
+    grants:
+      - view_cases
+      - act_on_cases
+      - take_cases
+      - review_cases
+      - record_findings
+      - move_case
+      - prescribe_medicine
+      - see_alerts
+      - pause_chatbot
+      - send_announcements
+      - withdraw_family
+      - export_study
+      - view_training
+  doctor:
+    title: Doctor
+    description: Assesses and manages triage cases.
+    grants:
+      - view_cases
+      - act_on_cases
+      - take_cases
+      - review_cases
+      - record_findings
+      - move_case
+      - prescribe_medicine
+      - see_alerts
+      - view_training
+  registration_officer:
+    title: Registration Officer
+    description: Registers families and issues access codes. No access to cases.
+    grants: [use_registry, correct_number, view_training]
+  viewer:
+    title: Viewer
+    description: Reads triage cases. Changes nothing.
+    grants: [view_cases, view_training]
 
 departments:
   paediatrics: Paediatrics
@@ -58,10 +74,10 @@ departments:
 
 job_titles:
   - {id: ms, title: Medical Superintendent, short: MS, department: paediatrics, rank: 1, roles: [viewer]}
-  - {id: hod, title: Head of Department, short: HOD, department: paediatrics, rank: 2, roles: [viewer]}
+  - {id: hod, title: Head of Department, short: HOD, department: paediatrics, rank: 2, roles: [programme_lead]}
   - {id: consultant, title: Consultant, short: Consultant, department: paediatrics, rank: 3, roles: [doctor]}
   - {id: senior_registrar, title: Senior Registrar, short: SR, department: paediatrics, rank: 4, roles: [doctor]}
   - {id: medical_officer, title: Medical Officer / PG Trainee, short: MO, department: paediatrics, rank: 5, roles: [doctor]}
   - {id: house_officer, title: House Officer, short: HO, department: paediatrics, rank: 6, roles: [doctor]}
-  - {id: registration_officer, title: Registration Officer, short: Registration, department: front_desk, rank: 1, roles: [front_desk]}
+  - {id: registration_officer, title: Registration Officer, short: Registration, department: front_desk, rank: 1, roles: [registration_officer]}
   - {id: it_officer, title: IT Officer, short: IT, department: it, rank: 1, roles: [system_admin]}

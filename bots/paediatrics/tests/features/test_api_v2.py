@@ -44,10 +44,11 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     store = staff_conv.store
     terminal = {"id": "", "username": "terminal", "name": "terminal"}
     for u, n, roles, job in [
-        ("ada", "Ada Admin", ["doctor", "front_desk", "system_admin"], "it_officer"),
-        ("sam", "Sam Staff", ["doctor", "front_desk"], "consultant"),
+        ("ada", "Ada Admin", ["doctor", "registration_officer", "system_admin"], "it_officer"),
+        ("sam", "Sam Staff", ["doctor", "registration_officer"], "consultant"),
+        ("lea", "Lea Lead", ["programme_lead"], "consultant"),
         ("vic", "Vic Viewer", ["viewer"], ""),
-        ("nur", "Fay Front Desk", ["front_desk"], "registration_officer"),
+        ("nur", "Fay Front Desk", ["registration_officer"], "registration_officer"),
         ("hod", "Hamid Head", ["viewer"], "hod"),
     ]:
         assert accounts.create(store, terminal, u, n, roles, PASSWORD, job_title=job, works_in=["paediatrics"]).get(
@@ -95,7 +96,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check("and never shows a password hash", "pbkdf2" in res.text, False)
     caps = {u: client(u).get(V2 + "/auth/me").json() for u in ("ada", "sam", "vic", "nur", "hod")}
     check(
-        "a viewer reads cases and does nothing else (but the staff training)",
+        "a viewer reads cases and does nothing else (but Help)",
         {k for k, v in caps["vic"]["capabilities"].items() if v},
         {"view_cases", "view_training"},
     )
@@ -110,9 +111,9 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         {"act_on_cases": True, "use_registry": True, "manage_staff": False},
     )
     check(
-        "the front desk has the registry and nothing else (but the staff training)",
+        "the front desk has the registry and nothing else (but Help)",
         {k for k, v in caps["nur"]["capabilities"].items() if v},
-        {"use_registry", "view_training"},
+        {"use_registry", "correct_number", "view_training"},
     )
     check("a Head of Department (Viewer) does not read the Audit Log", caps["hod"]["capabilities"]["read_audit"], False)
     check(
@@ -123,7 +124,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "the roles and job title are described",
         (caps["sam"]["roles"], caps["sam"]["role_titles"], caps["sam"]["job_title_short"], caps["sam"]["department"]),
-        (["doctor", "front_desk"], ["Doctor", "Front desk"], "Consultant", "Paediatrics"),
+        (["doctor", "registration_officer"], ["Doctor", "Registration Officer"], "Consultant", "Paediatrics"),
     )
 
     ada, sam, vic, nur = client("ada"), client("sam"), client("vic"), client("nur")
@@ -177,7 +178,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "Staff Accounts offers the roles and the job titles",
         ([r["id"] for r in options["roles"]], len(options["job_titles"])),
-        (["doctor", "viewer", "front_desk", "communications", "system_admin"], 8),
+        (["system_admin", "programme_lead", "doctor", "registration_officer", "viewer"], 8),
     )
     listed = ada.get(V2 + "/staff").json()
     check("the list never shows a password hash", "pbkdf2" in json.dumps(listed), False)
@@ -499,7 +500,8 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         hod.get(V2 + "/programmes/paediatrics/study.csv").status_code,
         403,
     )
-    res = ada.get(V2 + "/programmes/paediatrics/study.csv")
+    check("nor administrators", ada.get(V2 + "/programmes/paediatrics/study.csv").status_code, 403)
+    res = client("lea").get(V2 + "/programmes/paediatrics/study.csv")
     head = res.text.lstrip("\ufeff").splitlines()[0].split(",")
     check(
         "the de-identified case data: one row per check, study codes, no names or numbers, and recorded",

@@ -138,15 +138,18 @@ CaseReader = Annotated[dict, Depends(needs("view_cases"))]
 CaseActor = Annotated[dict, Depends(needs("act_on_cases"))]
 CaseMover = Annotated[dict, Depends(needs("move_case"))]
 Registrar = Annotated[dict, Depends(needs("use_registry"))]
-AlertReader = Annotated[dict, Depends(needs("see_alerts", "see_admin_alerts"))]
+AlertReader = Annotated[dict, Depends(needs("see_alerts", "see_admin_alerts", "use_registry"))]
 CaseTaker = Annotated[dict, Depends(needs("take_cases"))]
+Withdrawer = Annotated[dict, Depends(needs("withdraw_family"))]
 CaseReviewer = Annotated[dict, Depends(needs("review_cases"))]
 Prescriber = Annotated[dict, Depends(needs("prescribe_medicine"))]
 StaffManager = Annotated[dict, Depends(needs("manage_staff"))]
 Pauser = Annotated[dict, Depends(needs("pause_chatbot"))]
+NumberCorrector = Annotated[dict, Depends(needs("correct_number"))]
 FamilyRemover = Annotated[dict, Depends(needs("remove_family"))]
 AuditReader = Annotated[dict, Depends(needs("read_audit"))]
 AuditExporter = Annotated[dict, Depends(needs("export_audit"))]
+StudyExporter = Annotated[dict, Depends(needs("export_study"))]
 AccessManager = Annotated[dict, Depends(needs("manage_access"))]
 Announcer = Annotated[dict, Depends(needs("send_announcements"))]
 SystemAdmin = Annotated[dict, Depends(needs("see_system_details"))]
@@ -256,8 +259,14 @@ def delivery_handled(user: SystemAdmin, store: Store):
     return health.status(force=True)
 
 
+def _may_pause(user: dict, programme: str) -> None:
+    if stop := staff_actions.not_theirs_to_pause(user, programme):
+        raise Problem(403, stop["error"])
+
+
 @router.post("/system/pause", response_model=m.PauseState, tags=["system"], responses={**SIGNED_IN, **REFUSED})
 def pause(body: m.PauseIn, user: Pauser, store: Store):
+    _may_pause(user, body.programme)
     return _done(
         staff_actions.pause_everyone(store, body.reason, by=user["name"], note=body.note, programme=body.programme)
     )["paused"]
@@ -265,6 +274,7 @@ def pause(body: m.PauseIn, user: Pauser, store: Store):
 
 @router.delete("/system/pause", response_model=m.Resumed, tags=["system"], responses={**SIGNED_IN, **REFUSED})
 def resume(user: Pauser, store: Store, calls: Calls, programme: Annotated[str, Query(max_length=50)] = ""):
+    _may_pause(user, programme)
     return _done(
         staff_actions.resume_everyone(
             store,
@@ -286,6 +296,7 @@ def alerts(user: AlertReader, store: Store):
         store,
         clinical=accounts.allowed(user, "see_alerts"),
         admin=accounts.allowed(user, "see_admin_alerts"),
+        registry=accounts.allowed(user, "use_registry"),
         staff_id=user["id"],
         programmes=programmes.of_staff(user),
     )
@@ -298,6 +309,7 @@ def alerts_seen(body: m.AlertsSeenIn, user: AlertReader, store: Store):
         body.id,
         clinical=accounts.allowed(user, "see_alerts"),
         admin=accounts.allowed(user, "see_admin_alerts"),
+        registry=accounts.allowed(user, "use_registry"),
         staff_id=user["id"],
         programmes=programmes.of_staff(user),
     )
@@ -502,8 +514,10 @@ def stop_programme(body: m.PersonCodeIn, user: Registrar, store: Store):
 )
 def remove_family(body: m.PhoneIn, user: FamilyRemover, store: Store, calls: Calls):
     """The family and all their records, after a backup of the database; each chatbot that keeps
-    records of its own is told to remove theirs (its `forget` hook)."""
-    _of_theirs(store, user, body.phone)
+    records of its own is told to remove theirs (its `forget` hook). Only by someone who works in
+    every chatbot the family uses, since all of their records go."""
+    if store.programmes(body.phone) - programmes.of_staff(user):
+        raise Problem(403, "This family uses a chatbot you do not work in.")
     return _done(numbers.remove_family(store, user, body.phone, calls.forget))
 
 
@@ -519,10 +533,10 @@ def set_access(body: m.AccessIn, user: Registrar, store: Store):
     tags=["registry"],
     responses={**SIGNED_IN, **REFUSED},
 )
-def change_number(body: m.NewNumberIn, user: FamilyRemover, store: Store):
+def change_number(body: m.NewNumberIn, user: NumberCorrector, store: Store):
     """Correct a wrong digit in a family's number, keeping their children and their history.
 
-    Needs the same permission as removing a family: it moves every record the number holds,
+    Has a permission of its own (correct_number): it moves every record the number holds,
     and getting it wrong a second time hands the family's codes to another stranger.
     """
     _of_theirs(store, user, body.phone)
@@ -931,7 +945,7 @@ def study_view(user: CaseReader, case: Case, store: Store, calls: Calls):
     responses={**SIGNED_IN, **NO_CASE, **REFUSED},
 )
 def study_save(user: CaseReader, case: Case, body: m.DoctorFindingsIn, store: Store, calls: Calls):
-    """The doctor's own triage and what they found (doctors only: review_cases)."""
+    """The doctor's own triage and what they found (the record_findings permission)."""
     described = _with_study(case.programme)
     return _done(_answering(lambda: study.save(store, calls, described, user, case, **body.model_dump())))
 
@@ -947,9 +961,9 @@ def study_save(user: CaseReader, case: Case, body: m.DoctorFindingsIn, store: St
         200: {"content": {"text/csv": {}}, "description": "One row per case, de-identified."},
     },
 )
-def study_export(programme: str, user: AuditExporter, store: Store, calls: Calls):
+def study_export(programme: str, user: StudyExporter, store: Store, calls: Calls):
     """One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or
-    families' own words, without the families who left the study. Administrators only, and recorded."""
+    families' own words, without the families who left the study. Recorded in the Audit Log."""
     if programme not in programmes.of_staff(user):
         raise Problem(404, "No such page.")
     described = _with_study(programme)
@@ -1030,7 +1044,7 @@ def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: 
 @router.post(
     "/cases/{case_id}/withdraw", response_model=m.Ok, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
 )
-def case_withdraw(user: CaseActor, case: Case, store: Store, calls: Calls):
+def case_withdraw(user: Withdrawer, case: Case, store: Store, calls: Calls):
     """The family asked Shalamar to stop taking part in this programme's study: no more messages
     for it, and left out of its study export from now on. What they said before is kept."""
     reach = _reach(store, calls, case)

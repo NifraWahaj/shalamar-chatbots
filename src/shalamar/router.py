@@ -139,12 +139,14 @@ EMERGENCY_WAIT = 3.0
 
 
 def alert_programmes(store: Any, programmes: Iterable[str], kind: str, title: str, *, key: str, **fields) -> None:
-    """One alert for each programme's staff; for administrators alone when no programme is known."""
+    """One alert for each programme's staff. With no programme known: about a number, for registry staff,
+    who can phone it; otherwise for administrators."""
     named = list(dict.fromkeys(p for p in programmes if p))
     for programme in named:
         store.add_alert(kind, title, key=f"{key}:{programme}", programme=programme, **fields)
     if not named:
-        store.add_alert(kind, title, key=f"{key}:", programme="", for_role="admin", **fields)
+        for_role = "registry" if fields.get("sender_id") else "admin"
+        store.add_alert(kind, title, key=f"{key}:", programme="", for_role=for_role, **fields)
 
 
 def _number(i: int, language: str | None) -> str:

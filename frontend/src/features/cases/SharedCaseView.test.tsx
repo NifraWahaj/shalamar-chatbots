@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
 import { chart, summary } from '@/test/cases-fixtures';
+import { leadMe } from '@/test/fixtures';
 import { chatData, chatMessage, option, step } from '@/test/factories';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -246,6 +247,7 @@ describe('A case of any chatbot', () => {
   it('withdraws the family from its menu, only once confirmed', async () => {
     const withdrawn = vi.fn();
     server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json(leadMe)),
       http.post('/api/v2/cases/:id/withdraw', ({ params }) => {
         withdrawn(params.id);
         return HttpResponse.json({ ok: true });

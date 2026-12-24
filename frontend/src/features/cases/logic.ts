@@ -1,4 +1,3 @@
-import type { Me } from '@/features/auth/api';
 import type { ProgrammeInfo } from '@/features/staff/programmes';
 
 import type { CaseSummary } from './api';
@@ -11,10 +10,6 @@ export const plural = (n: number, word: string) => `${String(n)} ${word}${n === 
 
 /** A finished case that was an emergency, whatever its chatbot calls that. */
 export const isEmergency = (c: CaseSummary) => c.state === 'complete' && c.outcome?.colour === 'red';
-
-/** The programmes whose cases a staff member sees; an administrator, every one. */
-export const programmesOf = (me: Me, all: readonly ProgrammeInfo[]) =>
-  me.roles.includes('system_admin') ? all : all.filter((p) => me.programmes.includes(p.id));
 
 /**
  * Worth a person's attention now: what its chatbot says needs one (the paediatric chatbot: the

@@ -57,7 +57,7 @@ export function RolesDialog({
             <span className="text-sm font-medium">Programmes</span>
             <ProgrammeChecks value={areas} onChange={setProgrammes} />
             <p className="text-muted-foreground text-xs">
-              They see only these programmes' cases and alerts. Administrators see every programme.
+              They see only these programmes' cases and alerts, unless a role gives them every programme.
             </p>
           </div>
           {change.isError && (

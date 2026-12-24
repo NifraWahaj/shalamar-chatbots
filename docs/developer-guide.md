@@ -36,6 +36,7 @@ Shalamar Triage shares one WhatsApp number and staff portal across chatbots. The
   - [Emergencies](#emergencies)
   - [Messages and voice](#messages-and-voice)
   - [Chatbots side by side](#chatbots-side-by-side)
+  - [Roles](#roles)
   - [Registering](#registering)
   - [Cases](#cases)
   - [Check-ins and medicine reminders](#check-ins-and-medicine-reminders)
@@ -289,7 +290,7 @@ step by step, with a small working example.
   research team and is approved by a Shalamar doctor first. The tests guard it: a changed result
   shows in the snapshot test (`bots/paediatrics/tests/test_snapshot.py`), and a changed message in
   `bots/paediatrics/tests/test_family_messages.py`.
-- **Permission:** add it in `permissions.py`, grant it in `config/access.yaml`.
+- **Permission:** add it in `permissions.py`, grant it in `config/access.yaml`. The code asks for a permission, never for a role.
 
 ## Adding a chatbot
 
@@ -1262,7 +1263,7 @@ DESCRIPTION = Description(..., reminders=REMINDERS)
 
 #### Its study
 
-To compare the chatbot with doctors, a doctor enters on each case the triage they would have given and what they found, and an administrator downloads the case data without names. **Declare a study only once it has its own ethics approval.** Until then, leave `study` out: there is no box on the case page and no file.
+To compare the chatbot with doctors, a doctor enters on each case the triage they would have given and what they found, and a programme lead downloads the case data without names. **Declare a study only once it has its own ethics approval.** Until then, leave `study` out: there is no box on the case page and no file.
 
 ```python
 DESCRIPTION = Description(
@@ -1545,11 +1546,17 @@ def _alerts(family, kind):
 
 
 def _staff(family, tmp_path):
-    """The staff pages, signed in as a doctor and administrator."""
+    """The staff pages, signed in as a programme lead and administrator."""
     calls = [plug.Loaded("x", family.router.described[p], b) for p, b in family.router.bots.items()]
     app = web.create_app(family.store, chatbots=calls, frontend_dist=tmp_path)
     made = accounts.create(
-        family.store, ADMIN, "boss", "Boss", ["doctor", "front_desk", "system_admin"], PW, works_in=["appointments"]
+        family.store,
+        ADMIN,
+        "boss",
+        "Boss",
+        ["programme_lead", "registration_officer", "system_admin"],
+        PW,
+        works_in=["appointments"],
     )
     assert made.get("ok"), made
     client = TestClient(app)
@@ -2009,13 +2016,24 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **Notices go as written, in one language,** with no voice note.
 - **The check that no chatbot is named in shared code** knows only the chatbots in `bots/`.
 
+### Roles
+
+- **An account has the same roles in every programme it works in.** Nobody can be a Programme Lead in one and a Doctor in another.
+- **A consultant and a House Officer can do the same things**, because both start as Doctors. A hospital that wants a difference adds a role.
+- **System Administrators can register families as well as delete them:** one permission opens the Patient Registry.
+- **The Audit Log shows System Administrators patients' names, and what an entry says about a family** (a doctor's note, for example), though they cannot open the case.
+- **Roles saved before the starting roles changed keep what they allowed.** "Restore default" on Roles and permissions brings in the new ones. An account with a role that no longer exists must be given another first.
+
 ### Registering
 
 - **The phone number is stored once; a person's details are kept by each chatbot.** Correcting a name in one does not change the other. "Same person?" copies them once.
 - **Registering for two chatbots is two saves.** If the second fails, the first stays, and the page says which.
 - **A code works only from the number it was given to.** A second phone in the family needs its own.
 - **Anyone who types a registered number** sees that it uses another Shalamar chatbot, but not which one or whose it is.
-- **Administrators, and staff with every programme, see every family.**
+- **Staff who work in every programme see every family.**
+- **Deleting a family deletes it from every chatbot**, so only someone who works in all of its chatbots can.
+- **Correcting a phone number moves it for every chatbot**, even one the person correcting it does not work in.
+- **A failed message to a number no chatbot is known for** goes to everyone with the Register Families permission, with the full number. All other alerts show its last four digits.
 - **Shalamar's own system can ask for codes only for children** (`/api/integration/v1`).
 - **If a chatbot fails while a family is removed**, its own records stay until someone clears them. The Audit Log and `tools/forget_family.py` name it.
 - **On purpose:** nothing is deleted because of its age. A family's records stay until staff remove them. Copies made before a removal go after 14 days.

@@ -65,8 +65,8 @@ def test_auth(check, staff_conv, live_server):
         True,
     )
     for u, n, roles in [
-        ("ada", "Ada Admin", ["doctor", "front_desk", "system_admin"]),
-        ("sam", "Sam Staff", ["doctor", "front_desk"]),
+        ("ada", "Ada Admin", ["doctor", "registration_officer", "system_admin"]),
+        ("sam", "Sam Staff", ["doctor", "registration_officer"]),
         ("vic", "Vic Viewer", ["viewer"]),
     ]:
         accounts.create(store, terminal, u, n, roles, "a long password 1", works_in=["paediatrics"])

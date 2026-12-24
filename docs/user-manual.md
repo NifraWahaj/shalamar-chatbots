@@ -55,18 +55,20 @@ a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
 
 | Role | Can |
 |---|---|
+| System Administrator | Staff accounts, roles, chatbot availability, system alerts, Audit Log, deleting a family's records; no cases |
+| Programme Lead | Everything a Doctor can, and: pause their own chatbots, send announcements, withdraw a family from the study, download the study's case data |
 | Doctor | View and act on cases, enter their own triage, medicine follow-up, receive alerts |
-| Viewer | View cases and daily figures (read only) |
-| Front desk | Register families, issue codes; no clinical records |
-| Communications | Send hospital announcements; no clinical records |
-| System administrator | Staff accounts, roles, chatbot availability, system alerts, Audit Log, exports; no clinical records |
+| Registration Officer | Register families, issue codes, correct phone numbers; no cases |
+| Viewer | View cases (read only) |
 
-A job title sets the starting roles; administrators change them in **Roles and permissions**.
+A job title sets the starting roles: a Head of Department starts as a Programme Lead, a House Officer as a
+Doctor. Administrators can change them, or add a role, in **Roles and permissions**.
 
 **Programmes.** Each chatbot is a programme, and every account is given at least one. You see only the
-cases, alerts and patients of your programmes. Administrators see every programme.
+cases, alerts and patients of your programmes. System Administrators work in every programme. Your roles are the
+same in all your programmes.
 
-## 4. Front desk: registering a family
+## 4. Registering a family
 
 1. **Patient Registry → Register a family.** Enter the mobile number the family uses on WhatsApp
    and whose it is. If the number is already registered, press **Open it** instead.
@@ -146,7 +148,7 @@ never used again. Use it when talking to colleagues about a case.
 **More than one programme.** If you work in several, each case shows its programme, and the list's
 filters can show just one.
 
-## 6. Communications: announcements
+## 6. Programme Leads: announcements, pausing and the study
 
 **Hospital announcements**: add a heading if you want one and write the message. With more than one
 chatbot, choose who receives it: all families, or the families of a chatbot you work in. Only staff
@@ -154,19 +156,23 @@ who work in every chatbot can send to all families.
 WhatsApp only allows a free message within 24 hours of a family's last message; the others are
 listed as not sent.
 
-## 7. System administrators
+**Chatbot availability** (account menu): pause a chatbot you work in for every family, and turn it back on.
+
+**Withdraw from study**: in a case's ⋮ menu, when a family asks to stop taking part.
+
+**Study data** (Triage Cases, above the conversations) downloads one row per check: a study code instead of the child,
+age, language, whether finished and how long, the chatbot's result, the doctor's triage and
+outcome, the check-in, and every answer. No names, phone numbers, MR numbers or dates.
+
+## 7. System Administrators
 
 | Page | Use |
 |---|---|
 | Staff Accounts | Create, change and disable accounts; tick the programmes each person works in |
 | Roles and permissions | Who can do what |
 | Chatbot availability | Pause the chatbot for everyone (e.g. maintenance), or one of them if there are several; families who have sent their code are told, and their emergencies still answered |
-| Audit Log | Who did what and when; **Export** → Audit log (CSV), or Case data, de-identified (CSV), one for each chatbot with a study |
+| Audit Log | Who did what and when; **Export (CSV)** downloads it |
 | Patient Registry → a family → Remove family | Delete a family's records on request (a safety copy is taken first and deleted after 14 days) |
-
-**Case data, de-identified** downloads one row per check: a study code instead of the child,
-age, language, whether finished and how long, the chatbot's result, the doctor's triage and
-outcome, the check-in, and every answer. No names, phone numbers, MR numbers or dates.
 
 ## 8. Data and privacy
 
@@ -256,7 +262,7 @@ send it before they leave the desk.
 
 - **Some things reach Urdu families in English:** the medicine as the doctor wrote it, and any line
   whose Urdu is not agreed yet.
-- **Families cannot add a child themselves.** Only the front desk can.
+- **Families cannot add a child themselves.** Only Shalamar staff can.
 
 ### If the server stops suddenly
 

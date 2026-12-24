@@ -20,6 +20,12 @@ export function useProgrammes(): ProgrammeInfo[] {
 export const programmeName = (all: readonly ProgrammeInfo[], id: string) =>
   all.find((p) => p.id === id)?.name ?? id;
 
+/** The programmes a staff member works in: those ticked for them, or every one if a role gives it. */
+export const programmesOf = (
+  staff: Pick<Schemas['StaffMember'], 'programmes' | 'every_programme'>,
+  all: readonly ProgrammeInfo[],
+) => (staff.every_programme ? [...all] : all.filter((p) => staff.programmes.includes(p.id)));
+
 /** The programmes a staff member works in, in words. */
 export const programmeNames = (all: readonly ProgrammeInfo[], v: readonly Programme[]) =>
   v.map((p) => programmeName(all, p)).join(', ') || 'None';

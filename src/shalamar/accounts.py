@@ -32,8 +32,9 @@ def _public(staff: dict | None) -> dict | None:
         "last_login": staff.get("last_login"),
         "created_at": staff.get("created_at"),
         "locked": bool(staff.get("locked_until")) and auth.is_locked(staff),
-        # The programmes they work in (src/shalamar/programmes.py); administrators see every one.
+        # The programmes ticked for them, and whether a role gives them every one (programmes.of_staff).
         "programmes": programmes.parse(staff.get("programmes") or ""),
+        "every_programme": permissions.has(staff, "all_programmes"),
         **roles.describe(staff.get("job_title", "")),
     }
 

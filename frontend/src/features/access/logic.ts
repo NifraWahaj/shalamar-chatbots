@@ -1,4 +1,13 @@
-import type { AccessPolicy } from './api';
+import type { AccessPolicy, AccessView } from './api';
+
+type Permissions = AccessView['permissions'];
+
+/** The permissions under their headings, both in the server's order. */
+export function grouped(permissions: Permissions): [string, Permissions][] {
+  const groups = new Map<string, Permissions>();
+  for (const p of permissions) groups.set(p.group, [...(groups.get(p.group) ?? []), p]);
+  return [...groups];
+}
 
 /** The same policy with one role's permission switched on or off. */
 export function toggleGrant(

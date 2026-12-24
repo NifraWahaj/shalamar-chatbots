@@ -63,7 +63,7 @@ PAGES = {
     "/training": "view_training",  # its old address: sent on to /help
 }
 # Where an account that may not read cases starts instead, the first it may open.
-HOMES = ("/families", "/staff", "/announcements", "/help")
+HOMES = ("/staff", "/families", "/announcements", "/help")
 FRONTEND_DIST = settings.get().frontend_dist
 
 MEDIA_TYPES = {

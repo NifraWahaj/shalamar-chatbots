@@ -644,7 +644,7 @@ export interface paths {
         put?: never;
         /**
          * Study Save
-         * @description The doctor's own triage and what they found (doctors only: review_cases).
+         * @description The doctor's own triage and what they found (the record_findings permission).
          */
         post: operations["study_save_api_v2_cases__case_id__study_post"];
         delete?: never;
@@ -827,7 +827,7 @@ export interface paths {
         /**
          * Study Export
          * @description One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or
-         *     families' own words, without the families who left the study. Administrators only, and recorded.
+         *     families' own words, without the families who left the study. Recorded in the Audit Log.
          */
         get: operations["study_export_api_v2_programmes__programme__study_csv_get"];
         put?: never;
@@ -1019,7 +1019,8 @@ export interface paths {
         /**
          * Remove Family
          * @description The family and all their records, after a backup of the database; each chatbot that keeps
-         *     records of its own is told to remove theirs (its `forget` hook).
+         *     records of its own is told to remove theirs (its `forget` hook). Only by someone who works in
+         *     every chatbot the family uses, since all of their records go.
          */
         post: operations["remove_family_api_v2_registry_families_remove_post"];
         delete?: never;
@@ -1078,7 +1079,7 @@ export interface paths {
          * Change Number
          * @description Correct a wrong digit in a family's number, keeping their children and their history.
          *
-         *     Needs the same permission as removing a family: it moves every record the number holds,
+         *     Has a permission of its own (correct_number): it moves every record the number holds,
          *     and getting it wrong a second time hands the family's codes to another stranger.
          */
         post: operations["change_number_api_v2_registry_numbers_change_post"];
@@ -1518,6 +1519,12 @@ export interface components {
             /** Level */
             level: string;
             /**
+             * Phone
+             * @description The number in full, for registry staff, when no chatbot is known for it: nothing else shows it.
+             * @default
+             */
+            phone: string;
+            /**
              * Programme
              * @description Empty, or an id no longer on the number, only in a system alert.
              */
@@ -1845,8 +1852,14 @@ export interface components {
         Capabilities: {
             /** Act On Cases */
             act_on_cases: boolean;
+            /** All Programmes */
+            all_programmes: boolean;
+            /** Correct Number */
+            correct_number: boolean;
             /** Export Audit */
             export_audit: boolean;
+            /** Export Study */
+            export_study: boolean;
             /** Manage Access */
             manage_access: boolean;
             /** Manage Staff */
@@ -1859,6 +1872,8 @@ export interface components {
             prescribe_medicine: boolean;
             /** Read Audit */
             read_audit: boolean;
+            /** Record Findings */
+            record_findings: boolean;
             /** Remove Family */
             remove_family: boolean;
             /** Review Cases */
@@ -1879,6 +1894,8 @@ export interface components {
             view_cases: boolean;
             /** View Training */
             view_training: boolean;
+            /** Withdraw Family */
+            withdraw_family: boolean;
         };
         /** CaseAssignee */
         CaseAssignee: {
@@ -2789,6 +2806,11 @@ export interface components {
             created_at: string | null;
             /** Department */
             department: string;
+            /**
+             * Every Programme
+             * @description One of their roles gives them every programme.
+             */
+            every_programme: boolean;
             /** Id */
             id: string;
             /** Job Title */
@@ -2805,7 +2827,7 @@ export interface components {
             name: string;
             /**
              * Programmes
-             * @description The programmes they work in; administrators see every programme whatever this says.
+             * @description The programmes ticked for them; with every_programme they work in the others too.
              */
             programmes: string[];
             /** Rank */
@@ -3145,8 +3167,15 @@ export interface components {
         PermissionInfo: {
             /** Description */
             description: string;
+            /**
+             * Group
+             * @description The heading it is listed under.
+             */
+            group: string;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
         };
         /**
          * PersonCode
@@ -3745,6 +3774,11 @@ export interface components {
             created_at: string | null;
             /** Department */
             department: string;
+            /**
+             * Every Programme
+             * @description One of their roles gives them every programme.
+             */
+            every_programme: boolean;
             /** Id */
             id: string;
             /** Job Title */
@@ -3761,7 +3795,7 @@ export interface components {
             name: string;
             /**
              * Programmes
-             * @description The programmes they work in; administrators see every programme whatever this says.
+             * @description The programmes ticked for them; with every_programme they work in the others too.
              */
             programmes: string[];
             /** Rank */

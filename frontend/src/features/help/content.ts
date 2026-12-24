@@ -40,12 +40,13 @@ export const STAGES: Stage[] = [
         title: 'What your account can do',
         needs: [],
         steps: [
-          'Your roles show under your name in the account menu (for example Doctor, Front desk).',
+          'Your roles show under your name in the account menu (for example Doctor, Registration Officer).',
           'Doctors see and act on triage cases; Viewers see them read-only.',
-          'Front desk registers families and gives them their codes; they do not see clinical records.',
-          'System administrators manage accounts, roles and the chatbot service; Communications send hospital announcements.',
+          'Programme Leads do all that Doctors do. They also pause their own chatbots, send announcements, withdraw a family from the study and download its data.',
+          'Registration Officers register families, give them their codes and correct phone numbers; they do not see cases.',
+          'System Administrators manage accounts, roles, the chatbot service and the Audit Log, and delete a family’s records on request; they do not see cases.',
         ],
-        tip: 'If you need a page you cannot see, ask a system administrator to check your role.',
+        tip: 'If you need a page you cannot see, ask a System Administrator to check your role.',
       },
       {
         id: 'menu',
@@ -96,7 +97,8 @@ export const STAGES: Stage[] = [
         steps: [
           'Open the family, then use the ⋮ menu beside a person to correct their details, give a new code or add an MR number.',
           'To add another chatbot to a family, open them and press Add beside its name. Stop ends one chatbot and keeps its records.',
-          'The ⋮ menu beside the number: Switch off (the chatbot stops answering it), Change chatbot language (only for a family stuck in a language they cannot read), and Correct this number. Remove family, at the bottom, deletes everything (a backup is kept).',
+          'The ⋮ menu beside the number: Switch off (the chatbot stops answering it), Change chatbot language (only for a family stuck in a language they cannot read), and Correct this number, for Registration Officers.',
+          'Remove family, at the bottom, deletes everything (a backup is kept). Only a System Administrator sees it.',
         ],
       },
     ],
@@ -148,10 +150,11 @@ export const STAGES: Stage[] = [
       {
         id: 'alerts',
         title: 'Alerts and emergencies',
-        needs: ['see_alerts', 'see_admin_alerts'],
+        needs: ['see_alerts', 'see_admin_alerts', 'use_registry'],
         steps: [
           'The bell shows alerts: an emergency result, and anything else a chatbot says a person should look at now.',
-          'System alerts, such as a chatbot that is switched off or running late, go to administrators.',
+          'System alerts, such as a chatbot that is switched off or running late, go to System Administrators.',
+          'If a message fails for a number that no chatbot is known for, registration staff get an alert with the full number, to phone it.',
         ],
         tip: 'If in doubt, phone the family on Shalamar’s line: 042-111 205 205.',
       },
@@ -161,7 +164,7 @@ export const STAGES: Stage[] = [
         needs: ['pause_chatbot'],
         steps: [
           'Chatbot availability pauses the chatbot for every family, with a reason (for example maintenance).',
-          'With more than one chatbot, choose one of them, or all.',
+          'With more than one chatbot, choose one of those you work in. Only staff who work in every chatbot can pause all of them.',
           'While paused, families are told it is not available.',
           'Turn it back on from the same page; families who wrote are told once it is back.',
         ],
@@ -174,6 +177,15 @@ export const STAGES: Stage[] = [
           'Open Hospital announcements, add a heading if you want one, and write the message.',
           'With more than one chatbot, choose who it is for: all families, or the families of a chatbot you work in. The page shows how many it reaches now.',
           'WhatsApp only allows a free message within 24 hours of the family’s last message; others are listed as not sent.',
+        ],
+      },
+      {
+        id: 'study',
+        title: 'The study',
+        needs: ['withdraw_family', 'export_study'],
+        steps: [
+          'If a family asks to stop taking part, open their case and choose Withdraw from study in its ⋮ menu. It cannot be undone from there.',
+          'Study data, above the conversations, downloads a chatbot’s case data without names or phone numbers. Families who withdrew are left out.',
         ],
       },
       {

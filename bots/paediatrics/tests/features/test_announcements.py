@@ -86,7 +86,7 @@ def test_announcements(check, tmp_path):
 
 def test_who_may_send(check):
     pol = permissions.agreed()
-    check("Communications may send", "send_announcements" in pol.permissions(["communications"]), True)
+    check("a programme lead may send", "send_announcements" in pol.permissions(["programme_lead"]), True)
     check("doctors may not", "send_announcements" in pol.permissions(["doctor"]), False)
     check(
         "every role may open the training",

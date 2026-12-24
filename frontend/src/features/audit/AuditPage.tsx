@@ -1,4 +1,4 @@
-import { ChevronDownIcon, DownloadIcon, SearchIcon, ShieldCheckIcon } from 'lucide-react';
+import { DownloadIcon, SearchIcon, ShieldCheckIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -6,32 +6,17 @@ import { AppLink } from '@/components/layout/AppLink';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useProgrammes } from '@/features/staff/programmes';
 import { useCurrentUser } from '@/features/auth/current-user';
 import { whenFull } from '@/lib/format';
 import { useDebounced } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
 
-import {
-  dayAfter,
-  dayStart,
-  downloadCsv,
-  downloadCaseDataCsv,
-  useAudit,
-  useAuditSeal,
-  type AuditFilters,
-} from './api';
+import { dayAfter, dayStart, downloadCsv, useAudit, useAuditSeal, type AuditFilters } from './api';
 
 // A select item cannot be empty; "everyone" and "all events" are '' everywhere else.
 const ALL = '__all__';
@@ -74,10 +59,9 @@ function Seal() {
   );
 }
 
-/** The Audit Log: administrators, and read-only for the MS, Heads of Department and Director of Nursing. */
+/** The Audit Log, and its export for the accounts that may download it. */
 export function AuditPage() {
   const me = useCurrentUser();
-  const programmes = useProgrammes();
   const [tab, setTab] = useState<AuditFilters['tab']>('staff');
   const [search, setSearch] = useState('');
   const [who, setWho] = useState('');
@@ -176,38 +160,15 @@ export function AuditPage() {
                         className="w-auto"
                       />
                     </div>
-                    {/* Read-only for the MS, Heads of Department and Director of Nursing: no export. */}
-                    {me.capabilities.manage_staff && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline">
-                            <DownloadIcon /> Export <ChevronDownIcon />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onSelect={() =>
-                              downloadCsv(filters).catch((e: unknown) => toast.error((e as Error).message))
-                            }
-                          >
-                            Audit log (CSV)
-                          </DropdownMenuItem>
-                          {programmes
-                            .filter((p) => p.study)
-                            .map((p) => (
-                              <DropdownMenuItem
-                                key={p.id}
-                                onSelect={() =>
-                                  downloadCaseDataCsv(p.id).catch((e: unknown) =>
-                                    toast.error((e as Error).message),
-                                  )
-                                }
-                              >
-                                Case data, de-identified{programmes.length > 1 && `: ${p.name}`} (CSV)
-                              </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                    {me.capabilities.export_audit && (
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          downloadCsv(filters).catch((e: unknown) => toast.error((e as Error).message))
+                        }
+                      >
+                        <DownloadIcon /> Export (CSV)
+                      </Button>
                     )}
                   </div>
 

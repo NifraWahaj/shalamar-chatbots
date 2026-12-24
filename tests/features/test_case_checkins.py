@@ -76,7 +76,7 @@ def test_a_chatbots_check_ins(check, phone, tmp_path, monkeypatch):
     entry = phone.store.db.execute("SELECT detail, actor FROM audit WHERE action='checkin_brought_forward'").fetchall()
     check("recorded, by case number and programme", [tuple(r) for r in entry], [("S-0001 sample", "dr.sample")])
     other = _signed_in(app, phone.store, "dr.other", ["other"])
-    desk = _signed_in(app, phone.store, "desk", ["sample"], "front_desk")
+    desk = _signed_in(app, phone.store, "desk", ["sample"], "registration_officer")
     check("not for another programme's staff, nor one who may not act on cases",
           (other.post(NOW, json={}).status_code, desk.post(NOW, json={}).status_code, asked), (404, 403, ["c-7901"]))  # fmt: skip
 

@@ -41,7 +41,10 @@ def test_assign(check, tmp_path):
         )["staff"]
 
     hina, ho = person("dr.hina", ["doctor"], "medical_officer"), person("dr.ho", ["doctor"], "house_officer")
-    viewer, desk = person("dr.hod", ["viewer"], "hod"), person("front.desk", ["front_desk"], "registration_officer")
+    viewer, desk = (
+        person("dr.hod", ["viewer"], "hod"),
+        person("front.desk", ["registration_officer"], "registration_officer"),
+    )
     it = person("it.officer", ["system_admin"], "it_officer")
 
     v = assign.view(store, hina, aid)

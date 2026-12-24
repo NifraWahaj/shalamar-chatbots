@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCurrentUser } from '@/features/auth/current-user';
-import { programmeName, useProgrammes } from '@/features/staff/programmes';
+import { programmeName, programmesOf, useProgrammes } from '@/features/staff/programmes';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +15,6 @@ import {
   isEmergency,
   matches,
   outcomeOptions,
-  programmesOf,
   recentEmergency,
   sortCases,
   tagOf,
@@ -107,13 +106,14 @@ export function CaseList({
 }: Props) {
   const me = useCurrentUser();
   const shown = cases.filter((c) => matches(c, o, me.id));
-  // "Would differ today" is for the doctors who would phone a family, and administrators.
-  const reviews = me.roles.some((r) => r === 'doctor' || r === 'system_admin');
+  // "Would differ today" is for those who would phone a family.
+  const reviews = me.capabilities.review_cases;
   const statuses = STATUSES.filter(([v]) => v !== 'differs' || reviews);
   // A staff member who works in more than one programme can narrow the list to one.
-  const many = me.programmes.length > 1 || me.roles.includes('system_admin');
   const all = useProgrammes();
-  const offered = programmesOf(me, all).filter((p) => !o.programme || p.id === o.programme);
+  const mine = programmesOf(me, all);
+  const many = mine.length > 1;
+  const offered = mine.filter((p) => !o.programme || p.id === o.programme);
   const nFilters = Number(Boolean(o.status)) + Number(Boolean(o.outcome)) + Number(Boolean(o.programme));
 
   const row = (c: CaseSummary, nested: boolean) => (
@@ -203,7 +203,7 @@ export function CaseList({
                   value={o.programme ?? ''}
                   options={[
                     ['', 'Every programme'],
-                    ...all.map((p): readonly [string, string] => [p.id, p.name]),
+                    ...mine.map((p): readonly [string, string] => [p.id, p.name]),
                   ]}
                   onChange={(programme) =>
                     // An outcome of one programme means nothing in another's list.

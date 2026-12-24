@@ -428,11 +428,10 @@ describe('Patient Registry', () => {
   // A family has one number, so a wrong digit sends every code to a stranger: staff must be
   // able to correct it without removing the family and registering them again.
   it('corrects a wrong digit in a number, for staff who may', async () => {
-    // Front desk keeps the registry; correcting a number needs the permission that removes a
-    // family, because it moves every record the number holds.
+    // A permission of its own: it moves every record the number holds.
     const senior = {
       ...frontDeskMe,
-      capabilities: { ...frontDeskMe.capabilities, remove_family: true },
+      capabilities: { ...frontDeskMe.capabilities, correct_number: true },
     };
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(senior)));
     let sent: Schemas['NewNumberIn'] | undefined;

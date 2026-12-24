@@ -124,6 +124,32 @@ def test_one_chatbot_paused_for_every_family(check, desk):
     check("both in the Audit Log", ("paused_one" in acts, "resumed_one" in acts), (True, True))
 
 
+def test_a_programme_lead_pauses_only_their_own_chatbots(check, desk):
+    phone, signed_in = desk
+    accounts.create(phone.store, BOSS, "lead", "Lead", ["programme_lead"], PW, works_in=["sample"])
+    lead = signed_in("lead")
+    pause = V2 + "/system/pause"
+
+    def paused() -> list[str]:
+        state = lead.get(V2 + "/system/status").json()["pause"]
+        return [b["programme"] for b in state["chatbots"] if b["paused"]] + (["all"] if state["paused"] else [])
+
+    check(
+        "not another chatbot", lead.post(pause, json={"reason": "maintenance", "programme": "other"}).status_code, 403
+    )
+    check("nor every chatbot", lead.post(pause, json={"reason": "maintenance"}).status_code, 403)
+    check("neither is paused", paused(), [])
+    check("their own", lead.post(pause, json={"reason": "maintenance", "programme": "sample"}).status_code, 200)
+    check("is", paused(), ["sample"])
+    check("and back on", lead.delete(pause, params={"programme": "sample"}).status_code, 200)
+    signed_in("admin").post(pause, json={"reason": "maintenance"})
+    check("an administrator's pause of all is not theirs to end", lead.delete(pause).status_code, 403)
+    check("it stays", paused(), ["all"])
+    check(
+        "a doctor pauses nothing", signed_in("dr.sample").post(pause, json={"reason": "maintenance"}).status_code, 403
+    )
+
+
 def test_a_pause_of_all_over_a_pause_of_one(check, desk):
     phone, signed_in = desk
     c = signed_in("admin")

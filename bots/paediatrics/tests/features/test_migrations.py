@@ -278,6 +278,112 @@ def test_a_stop_and_a_pause_from_before_carry_over(check, tmp_path):
           ([(home, "Dr A")], [("Admin",)]))  # fmt: skip
 
 
+def _database_before_the_starting_roles(path, held, saved=None):
+    """A database at pf0008 with these accounts' roles, and a saved set of roles if given."""
+    from alembic import command
+
+    from shalamar.store import PlatformStore
+
+    PlatformStore(path).close()
+    command.downgrade(migrate._config(path), "pf0008")
+    _sql(
+        path,
+        *[
+            (
+                "INSERT INTO staff (id, username, name, role, programmes, password_hash, created_at)"
+                " VALUES (?, ?, ?, ?, 'paediatrics', 'x', 'now')",
+                (name, name, name, role),
+            )
+            for name, role in held.items()
+        ],
+        *(
+            [("INSERT INTO access_policy (policy, changed_at) VALUES (?, 'now')", (json.dumps(saved),))]
+            if saved
+            else []
+        ),
+    )
+
+
+def _roles_held(path):
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        return dict(db.execute("SELECT id, role FROM staff").fetchall())
+
+
+def test_accounts_move_to_the_starting_roles(check, tmp_path):
+    """pf0009: with no saved set. Communications is not turned into a role that opens cases."""
+    from alembic import command
+
+    path = tmp_path / "roles.db"
+    _database_before_the_starting_roles(
+        path, {"a": "doctor,front_desk", "b": "communications", "c": "communications,viewer", "d": "system_admin"}
+    )
+    command.upgrade(migrate._config(path), "head")
+    check(
+        "front desk renamed, communications dropped, the rest kept",
+        _roles_held(path),
+        {"a": "doctor,registration_officer", "b": "", "c": "viewer", "d": "system_admin"},
+    )
+    command.downgrade(migrate._config(path), "pf0008")
+    check("and back", _roles_held(path)["a"], "doctor,front_desk")
+
+
+def test_a_saved_set_of_roles_keeps_what_each_could_do(check, tmp_path):
+    """pf0009: a permission that was split is given in all its parts, and nothing else changes."""
+    from alembic import command
+
+    from shalamar import permissions
+
+    def role(title, *grants):
+        return {"title": title, "description": "", "grants": list(grants)}
+
+    path = tmp_path / "saved.db"
+    before = {
+        "roles": {
+            "doctor": role("Doctor", "view_cases", "act_on_cases", "review_cases"),
+            "front_desk": role("Front desk", "use_registry"),
+            "communications": role("Communications", "send_announcements"),
+            "system_admin": role("System administrator", "manage_access", "export_audit", "remove_family"),
+        },
+        "departments": {"it": "IT"},
+        "job_titles": [
+            {"id": "ro", "title": "RO", "short": "RO", "department": "it", "rank": 1, "roles": ["front_desk"]}
+        ],
+    }
+    _database_before_the_starting_roles(path, {"a": "front_desk", "b": "communications"}, before)
+    command.upgrade(migrate._config(path), "head")
+
+    def saved():
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            return json.loads(db.execute("SELECT policy FROM access_policy").fetchone()[0])
+
+    now = permissions.parse(saved())
+    check(
+        "each role's permissions",
+        {rid: sorted(r.grants) for rid, r in now.roles.items()},
+        {
+            "doctor": ["act_on_cases", "record_findings", "review_cases", "view_cases", "withdraw_family"],
+            "registration_officer": ["use_registry"],
+            "communications": ["send_announcements"],
+            "system_admin": [
+                "all_programmes",
+                "correct_number",
+                "export_audit",
+                "export_study",
+                "manage_access",
+                "remove_family",
+            ],
+        },
+    )
+    check("the job title starts with the renamed role", now.job_titles[0].roles, ["registration_officer"])
+    check(
+        "an account keeps a role the saved set still has",
+        _roles_held(path),
+        {"a": "registration_officer", "b": "communications"},
+    )
+    command.downgrade(migrate._config(path), "pf0008")
+    check("and back", saved(), before)
+
+
 @pytest.mark.parametrize("chain", [None, PAEDIATRIC], ids=["platform", "paediatrics"])
 def test_the_migrations_form_one_line(check, chain):
     script = migrate._script(chain)

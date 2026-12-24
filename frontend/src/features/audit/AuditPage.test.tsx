@@ -84,45 +84,18 @@ describe('Audit Log', () => {
     });
   });
 
-  it('offers the export to administrators only', async () => {
+  it('offers the export to an account that may download it', async () => {
     serve();
-    const { user } = renderApp('/audit');
-    await user.click(await screen.findByRole('button', { name: /^Export/ }));
-    expect(await screen.findByRole('menuitem', { name: 'Audit log (CSV)' })).toBeInTheDocument();
-    expect(
-      await screen.findByRole('menuitem', { name: 'Case data, de-identified (CSV)' }),
-    ).toBeInTheDocument();
+    renderApp('/audit');
+    expect(await screen.findByRole('button', { name: 'Export (CSV)' })).toBeInTheDocument();
   });
 
-  it('offers each chatbot’s own case data, only for those with a study', async () => {
-    serve();
-    const programme = (id: string, name: string, study: boolean) => ({
-      id,
-      name,
-      case_prefix: id[0]!.toUpperCase(),
-      outcomes: [],
-      study,
-    });
-    server.use(
-      http.get('/api/v2/programmes', () =>
-        HttpResponse.json([programme('one', 'One', true), programme('two', 'Two', false)]),
-      ),
-    );
-    const { user } = renderApp('/audit');
-    await user.click(await screen.findByRole('button', { name: /^Export/ }));
-    expect(
-      await screen.findByRole('menuitem', { name: 'Case data, de-identified: One (CSV)' }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: /Two/ })).toBeNull();
-  });
-
-  it('a Head of Department reads it without the export', async () => {
+  it('is read without the export by an account that may not download it', async () => {
     serve();
     server.use(
       http.get('/api/v2/auth/me', () =>
         HttpResponse.json({
           ...doctorMe,
-          post: 'hod',
           capabilities: { ...doctorMe.capabilities, read_audit: true },
         }),
       ),

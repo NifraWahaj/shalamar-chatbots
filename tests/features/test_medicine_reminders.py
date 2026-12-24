@@ -158,7 +158,7 @@ def test_a_course_from_start_to_end(check, clinic):
 
 
 def test_who_may_and_for_which_chatbots(check, clinic):
-    desk, other = clinic.signed_in("desk", ["sample"], "front_desk"), clinic.signed_in("dr.other", ["other"])
+    desk, other = clinic.signed_in("desk", ["sample"], "registration_officer"), clinic.signed_in("dr.other", ["other"])
     viewer = clinic.signed_in("viewer", ["sample"], "viewer")
     sent = {"course": _course()}
     check("only one who may prescribe, in that programme",
@@ -202,7 +202,8 @@ def test_nothing_while_staff_have_the_family(check, clinic):
           ["Sample is not available to you just now."])  # fmt: skip
     check("a new course is refused then", clinic.doctor.post(CASE, json={"course": _course()}).status_code, 400)
     store.release(home, "sample")
-    clinic.doctor.post("/api/v2/cases/S-0001/withdraw", json={})
+    lead = clinic.signed_in("lead", ["sample"], "programme_lead")
+    check("withdrawn", lead.post("/api/v2/cases/S-0001/withdraw", json={}).status_code, 200)
     waiting = store.reminder_messages(clinic.doctor.get(CASE).json()["courses"][0]["id"])
     check("withdrawn from the study: the rest are cancelled",
           {m["note"] for m in waiting if m["due_at"] > store.reminder_messages(waiting[0]["course_id"])[3]["due_at"]},

@@ -36,7 +36,7 @@ type Props = {
 export function CaseMenu({ c, family, onOpen, onWithdraw }: Props) {
   const me = useCurrentUser();
   const others = family.filter((x) => x.id !== c.id);
-  const canWithdraw = me.capabilities.act_on_cases && !c.withdrawn_at;
+  const canWithdraw = me.capabilities.withdraw_family && !c.withdrawn_at;
   if (!others.length && !canWithdraw) return null;
   return (
     <DropdownMenu>

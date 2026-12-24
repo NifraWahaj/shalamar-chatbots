@@ -27,7 +27,7 @@ export function WithdrawControl({ c, asking, onAsking }: Props) {
       <p className="text-muted-foreground text-[13px]">Withdrawn from the study · {when(c.withdrawn_at)}</p>
     );
   }
-  if (!asking || !me.capabilities.act_on_cases) return null;
+  if (!asking || !me.capabilities.withdraw_family) return null;
   return (
     <div className="border-danger-line bg-danger-bg/50 grid gap-2 rounded-lg border p-3 text-[13px]">
       <p>

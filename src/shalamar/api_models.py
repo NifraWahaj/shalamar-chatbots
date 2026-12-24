@@ -102,8 +102,9 @@ class StaffMember(JobTitleInfo):
     created_at: str | None
     locked: bool
     programmes: list[Programme] = Field(
-        description="The programmes they work in; administrators see every programme whatever this says."
+        description="The programmes ticked for them; with every_programme they work in the others too."
     )
+    every_programme: bool = Field(description="One of their roles gives them every programme.")
 
 
 class Capabilities(Model):
@@ -115,15 +116,20 @@ class Capabilities(Model):
     act_on_cases: bool
     move_case: bool
     use_registry: bool
+    correct_number: bool
     see_alerts: bool
     see_admin_alerts: bool
     take_cases: bool
     review_cases: bool
+    record_findings: bool
     prescribe_medicine: bool
     read_audit: bool
     export_audit: bool
     manage_staff: bool
     pause_chatbot: bool
+    withdraw_family: bool
+    export_study: bool
+    all_programmes: bool
     manage_access: bool
     see_system_details: bool
     remove_family: bool
@@ -212,6 +218,10 @@ class Alert(Model):
     detail: str
     subject: str | None = Field(description="Who it is about, as its chatbot names them (its own id).")
     family: str = Field(description="The family's number by its last four digits only.")
+    phone: str = Field(
+        default="",
+        description="The number in full, for registry staff, when no chatbot is known for it: nothing else shows it.",
+    )
     seen_at: str | None
     seen_by: str
     programme: str = Field(description="Empty, or an id no longer on the number, only in a system alert.")
@@ -254,6 +264,8 @@ class StaffCatalogue(Model):
 
 class PermissionInfo(Model):
     id: str
+    group: str = Field(description="The heading it is listed under.")
+    name: str
     description: str
 
 

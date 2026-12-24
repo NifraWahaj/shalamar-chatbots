@@ -86,7 +86,7 @@ def test_a_child_from_the_shared_registry(check, tmp_path):
     app = web.create_app(store, chatbots=[plug.Loaded("children", bot.DESCRIPTION, made)], frontend_dist=dist)
     pw = "a-long-test-password"
     boss = {"id": "x", "username": "boss", "name": "Boss"}
-    accounts.create(store, boss, "desk", "Desk", ["front_desk"], pw, works_in=["paediatrics"])
+    accounts.create(store, boss, "desk", "Desk", ["registration_officer"], pw, works_in=["paediatrics"])
     c = TestClient(app)
     c.post("/api/v2/auth/login", json={"username": "desk", "password": pw})
     body = {"phone": PHONE, "programme": "paediatrics", "values": AISHA, "agreed": True, "relation": "Mother"}
