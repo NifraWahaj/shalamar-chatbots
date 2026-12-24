@@ -59,7 +59,7 @@ a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
 | Viewer | View cases and daily figures (read only) |
 | Front desk | Register families, issue codes; no clinical records |
 | Communications | Send hospital announcements; no clinical records |
-| System administrator | Staff accounts, roles, chatbot availability, Audit Log, exports; no clinical records |
+| System administrator | Staff accounts, roles, chatbot availability, system alerts, Audit Log, exports; no clinical records |
 
 A job title sets the starting roles; administrators change them in **Roles and permissions**.
 

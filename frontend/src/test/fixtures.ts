@@ -75,6 +75,14 @@ export const doctorMe: Schemas['Me'] = {
   capabilities: caps(DOCTOR_CAPS),
 };
 
+/** An administrator alone, with no clinical role. */
+export const systemAdminMe: Schemas['Me'] = {
+  ...adminMe,
+  roles: ['system_admin'],
+  role_titles: ['System administrator'],
+  capabilities: caps(ADMIN_CAPS),
+};
+
 export const viewerMe: Schemas['Me'] = {
   ...adminMe,
   id: 'v1',

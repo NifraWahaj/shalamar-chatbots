@@ -114,7 +114,8 @@ export interface paths {
         };
         /**
          * Alerts
-         * @description The alerts of the programmes this staff member works in.
+         * @description The clinical alerts of the programmes this staff member works in, and the system's, as their
+         *     permissions allow.
          */
         get: operations["alerts_api_v2_alerts_get"];
         put?: never;
@@ -1516,7 +1517,10 @@ export interface components {
             kind: string;
             /** Level */
             level: string;
-            /** Programme */
+            /**
+             * Programme
+             * @description Empty, or an id no longer on the number, only in a system alert.
+             */
             programme: string;
             /** Seen At */
             seen_at: string | null;

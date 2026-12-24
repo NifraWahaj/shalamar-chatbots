@@ -32,10 +32,13 @@ describe('freshAlerts', () => {
 
 describe('alertLink', () => {
   it('opens the case', () => {
-    expect(alertLink({ kind: 'quiet', case: 'a b' })).toBe('/admin?id=a%20b');
-    expect(alertLink({ kind: 'quiet', case: null })).toBe('/admin');
+    expect(alertLink({ kind: 'quiet', case: 'a b' }, true)).toBe('/admin?id=a%20b');
+    expect(alertLink({ kind: 'quiet', case: null }, true)).toBe('/admin');
     // Any programme's case, by its case number (src/shalamar/cases.py).
-    expect(alertLink({ kind: 'bot_alert', case: 'S-0001' })).toBe('/admin?id=S-0001');
+    expect(alertLink({ kind: 'bot_alert', case: 'S-0001' }, true)).toBe('/admin?id=S-0001');
+  });
+  it('goes nowhere for someone who cannot open cases', () => {
+    expect(alertLink({ kind: 'bot_left_out', case: null }, false)).toBeNull();
   });
 });
 

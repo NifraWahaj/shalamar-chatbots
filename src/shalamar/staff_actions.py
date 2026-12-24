@@ -368,11 +368,18 @@ def doctor_end(store, case, reach, by: str, note: str | None = None) -> dict:
     return {"ok": True}
 
 
-def alert_list(store, admin: bool = True, staff_id: str | None = None, programmes: set[str] | None = None) -> dict:
-    """Alerts; those meant for administrators only (for_role 'admin') when `admin`, and
-    those addressed to one person (for_staff) only to `staff_id`; only those of `programmes`."""
-    rows = store.alerts(60, admin=admin, staff_id=staff_id, programmes=programmes)
+def alert_list(
+    store,
+    clinical: bool = True,
+    admin: bool = True,
+    staff_id: str | None = None,
+    programmes: set[str] | None = None,
+) -> dict:
+    """Alerts: the clinical ones of `programmes` when `clinical` (those addressed to one person,
+    for_staff, only to `staff_id`), and the system's when `admin`."""
+    mine = {"clinical": clinical, "admin": admin, "staff_id": staff_id, "programmes": programmes}
+    rows = store.alerts(60, **mine)
     for r in rows:
         r["family"] = who("phone", r.get("sender_id") or "")
         r["case"] = r.get("case_ref")
-    return {"unseen": store.unseen_alerts(admin=admin, staff_id=staff_id, programmes=programmes), "alerts": rows}
+    return {"unseen": store.unseen_alerts(**mine), "alerts": rows}

@@ -214,7 +214,7 @@ class Alert(Model):
     family: str = Field(description="The family's number by its last four digits only.")
     seen_at: str | None
     seen_by: str
-    programme: Programme
+    programme: str = Field(description="Empty, or an id no longer on the number, only in a system alert.")
     case: str | None = Field(default=None, description="The case to open, as its chatbot names it.")
 
 

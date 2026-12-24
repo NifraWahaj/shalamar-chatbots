@@ -1413,7 +1413,7 @@ good, bad = plug.load(plug.listed(settings.get().chatbots), d, platform=s)
 print('loaded', [g.description.programme for g in good]); print('left out', bad)"
 ```
 
-A chatbot that does not fit is left out and the others still start. Staff get an alert with the reason.
+A chatbot that does not fit is left out and the others still start. Its staff and administrators get an alert with the reason.
 
 The package is used from its folder, not as a built wheel. A wheel would hold only `src/`, without `languages/` and `media/`.
 

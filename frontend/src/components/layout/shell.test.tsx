@@ -2,7 +2,15 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
-import { doctorMe, frontDeskMe, healthy, healthyForStaff, paused, viewerMe } from '@/test/fixtures';
+import {
+  doctorMe,
+  frontDeskMe,
+  healthy,
+  healthyForStaff,
+  paused,
+  systemAdminMe,
+  viewerMe,
+} from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -130,6 +138,31 @@ describe('the app bar', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Seen' }));
     await vi.waitFor(() => expect(seen).toEqual({ id: 3 }));
+  });
+
+  it('shows system alerts to an administrator who cannot open cases, with no link', async () => {
+    const left: Schemas['Alert'] = {
+      id: 4,
+      at: '2025-10-25T09:00:00+00:00',
+      kind: 'bot_left_out',
+      level: 'bad',
+      title: 'The Sample chatbot is switched off',
+      detail: 'No result is declared.',
+      subject: null,
+      family: '',
+      seen_at: null,
+      seen_by: '',
+      programme: '',
+      case: null,
+    };
+    server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json(systemAdminMe)),
+      http.get('/api/v2/alerts', () => HttpResponse.json({ unseen: 1, alerts: [left] })),
+    );
+    const { user } = renderApp('/staff');
+    await user.click(await screen.findByRole('button', { name: 'Alerts, 1 unseen' }));
+    expect(await screen.findByText(left.title)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /switched off/ })).not.toBeInTheDocument();
   });
 
   it('shows the front desk only the Patient Registry', async () => {

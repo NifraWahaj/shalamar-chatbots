@@ -109,17 +109,17 @@ def _signed_in(request: Request, store=Depends(_store)) -> dict:
     return user
 
 
-def needs(permission: str) -> Callable[..., dict]:
-    """The signed-in staff member, if they have `permission` (src/shalamar/permissions.py)."""
-    if permission not in permissions.PERMISSIONS:
-        raise KeyError(f"no such permission: {permission}")  # a typo: fails when the module loads
+def needs(*any_of: str) -> Callable[..., dict]:
+    """The signed-in staff member, if they have one of these permissions (src/shalamar/permissions.py)."""
+    if unknown := set(any_of) - set(permissions.PERMISSIONS):
+        raise KeyError(f"no such permission: {sorted(unknown)}")  # a typo: fails when the module loads
 
     def check(user: dict = Depends(_signed_in)) -> dict:
-        if not accounts.allowed(user, permission):
+        if not any(accounts.allowed(user, p) for p in any_of):
             raise Problem(403, "Your account does not allow this.")
         return user
 
-    check.__name__ = f"needs_{permission}"
+    check.__name__ = f"needs_{'_or_'.join(any_of)}"
     return check
 
 
@@ -138,7 +138,7 @@ CaseReader = Annotated[dict, Depends(needs("view_cases"))]
 CaseActor = Annotated[dict, Depends(needs("act_on_cases"))]
 CaseMover = Annotated[dict, Depends(needs("move_case"))]
 Registrar = Annotated[dict, Depends(needs("use_registry"))]
-AlertReader = Annotated[dict, Depends(needs("see_alerts"))]
+AlertReader = Annotated[dict, Depends(needs("see_alerts", "see_admin_alerts"))]
 CaseTaker = Annotated[dict, Depends(needs("take_cases"))]
 CaseReviewer = Annotated[dict, Depends(needs("review_cases"))]
 Prescriber = Annotated[dict, Depends(needs("prescribe_medicine"))]
@@ -280,9 +280,11 @@ def resume(user: Pauser, store: Store, calls: Calls, programme: Annotated[str, Q
 
 @router.get("/alerts", response_model=m.AlertList, tags=["alerts"], responses=SIGNED_IN)
 def alerts(user: AlertReader, store: Store):
-    """The alerts of the programmes this staff member works in."""
+    """The clinical alerts of the programmes this staff member works in, and the system's, as their
+    permissions allow."""
     return staff_actions.alert_list(
         store,
+        clinical=accounts.allowed(user, "see_alerts"),
         admin=accounts.allowed(user, "see_admin_alerts"),
         staff_id=user["id"],
         programmes=programmes.of_staff(user),
@@ -294,6 +296,7 @@ def alerts_seen(body: m.AlertsSeenIn, user: AlertReader, store: Store):
     n = store.mark_alerts_seen(
         user["name"],
         body.id,
+        clinical=accounts.allowed(user, "see_alerts"),
         admin=accounts.allowed(user, "see_admin_alerts"),
         staff_id=user["id"],
         programmes=programmes.of_staff(user),
