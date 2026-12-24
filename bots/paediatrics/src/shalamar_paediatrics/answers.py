@@ -145,7 +145,7 @@ RESUME_OPTIONS = (
 
 def _resume_choice(text: str):
     """Which of the two they picked, or None if it was neither."""
-    t = " ".join((text or "").strip().lower().split()).strip("!.?,")
+    t = " ".join((text or "").strip().lower().split()).strip("!.?,؟۔")
     if t in {
         "continue",
         "carry on",
@@ -159,6 +159,7 @@ def _resume_choice(text: str):
         "go on",
         "jari",
         "jari rakho",
+        "جاری رکھیں",
     }:
         return "continue"
     if t in {
@@ -173,6 +174,7 @@ def _resume_choice(text: str):
         "begin again",
         "dobara",
         "naya",
+        "دوبارہ شروع کریں",
     }:
         return "fresh"
     return None
