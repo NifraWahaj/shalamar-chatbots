@@ -49,7 +49,7 @@ def may_keep(store: Any, sender_id: str, text: str, *, typed: bool, programme: s
     from shalamar import access as acc
 
     if acc.state_of(store.enrolment(sender_id)) in (acc.UNKNOWN, acc.DISABLED):
-        return NOT_KEPT  # switched off too: only that it wrote (Nifra, 23 Dec 2026)
+        return NOT_KEPT  # switched off too: only that it wrote
     return BEFORE_CONSENT if typed and not _agreed(store, sender_id, programme) else text
 
 

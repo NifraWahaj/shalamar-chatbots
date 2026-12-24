@@ -225,7 +225,7 @@ def start(
         return {"error": "Your role does not allow adding a medicine follow-up."}
     where = cases.reach(store, calls, case)
     if where is None:
-        return {"error": "No such case."}
+        return {"error": "Case not found."}
     if not where.channel or not where.sender:
         return {"error": "There is no number on this case to send reminders to."}
     # Reminders are not sent while the chatbot is stopped or paused: do not promise them.
@@ -289,7 +289,7 @@ def _chatbot_told(calls: plug.Calls, case: cases.Case, until: datetime) -> bool:
 def stop(store: Any, calls: plug.Calls, user: dict, case: cases.Case, course_id: str) -> dict:
     words, course = _words(case.programme), store.reminder_course(course_id)
     if words is None or course is None or (course["programme"], course["case_ref"]) != (case.programme, case.ref):
-        return {"error": "No such medicine follow-up."}
+        return {"error": "Medicine follow-up not found."}
     if not can_prescribe(user):
         return {"error": "Your role does not allow stopping a medicine follow-up."}
     if course["status"] != "active":

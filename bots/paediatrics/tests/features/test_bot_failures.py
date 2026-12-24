@@ -334,7 +334,7 @@ def test_the_paediatric_description_fits_whatsapp(check):
     check("no problem", plug.description_problem(DESCRIPTION), None)
 
 
-# ------------------------------------------- nothing of the answer can go (Nifra, 23 Dec 2026; H4, H5)
+# ------------------------------------------- nothing of the answer can go
 @pytest.mark.parametrize(
     "items",
     [[], [Item("text", "x" * 5000)], [Item("sticker", "hi")]],

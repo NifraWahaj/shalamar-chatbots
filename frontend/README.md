@@ -85,6 +85,7 @@ src/
     system/       system status
     alerts/       the bell, pop-ups, sound and desktop notifications
   lib/            formatting, roles, small helpers
+  bots/<programme>/ one chatbot's own pages, its tests (`e2e/` for the browser ones) and its test data
   test/           fixtures and factories (typed from the contract), MSW server, render helper
 e2e/              Playwright tests and the fixture accounts
 ```
@@ -99,7 +100,8 @@ apart from the components.
 2. Add the page under `src/features/<name>/`, with a `route.tsx` that checks the capability.
 3. Add its path to `routes.tsx`, `SPA_PATHS` (`src/app/paths.ts`) and `PAGES` in `src/shalamar/web.py`
    (with the level the server checks before sending the app).
-4. Component tests beside it; an end-to-end test in `e2e/` for its main path.
+4. Component tests beside it; an end-to-end test in `e2e/` for its main path. A test that needs one chatbot goes in that
+   chatbot's folder: the shared tests pass with any chatbots, or none.
 
 ## Build modes
 
@@ -119,8 +121,9 @@ everything here ends up in the browser). The Docker image builds production (`np
 ## End-to-end tests
 
 `npm run e2e` builds the pages and starts `tools/e2e_server.py`: the real FastAPI server (the
-staff pages on port 8766, on a throwaway database), the test families and one fixture account per kind of user
-(`e2e/accounts.ts`). Nothing touches the real database, WhatsApp or the running services. It
+staff pages on port 8766, on a throwaway database), one fixture account per kind of user
+(`e2e/accounts.ts`), and the chatbots listed in `CHATBOTS`, each with the test families it brings
+(`bots/<programme>/tools/e2e.py`). Nothing touches the real database, WhatsApp or the running services. It
 needs the Python with the server's requirements; if that is not `python3`, say which:
 
 ```bash
@@ -128,7 +131,7 @@ PYTHON=../.venv/bin/python npm run e2e
 npx playwright install chromium     # once, on a new machine
 ```
 
-To try the pages by hand against the same throwaway server: `python3 tools/e2e_server.py` (port 8765) and sign in as `admin`, `doctor`, `viewer`, `nurse` or `hod` with the password in `e2e/accounts.ts`.
+To try the pages by hand against the same throwaway server: `python3 tools/e2e_server.py` (port 8765) and sign in as `admin`, `lead`, `doctor`, `viewer` or `frontdesk` with the password in `e2e/accounts.ts`.
 
 ## Security
 

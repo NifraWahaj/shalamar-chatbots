@@ -618,8 +618,8 @@ export interface paths {
         put?: never;
         /**
          * Case Stop
-         * @description Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered
-         *     (the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.
+         * @description Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered,
+         *     an emergency included. Optionally send one of the agreed messages.
          */
         post: operations["case_stop_api_v2_cases__case_id__stop_post"];
         delete?: never;
@@ -686,7 +686,7 @@ export interface paths {
         /**
          * Case Withdraw
          * @description The family asked Shalamar to stop taking part in this programme's study: no more messages
-         *     for it, and left out of its study export from now on. What they said before is kept.
+         *     for it, and left out of its study export from now on. Their earlier conversations are kept.
          */
         post: operations["case_withdraw_api_v2_cases__case_id__withdraw_post"];
         delete?: never;

@@ -1,5 +1,4 @@
-import { detail } from '@/test/cases-fixtures';
-
+import { detail } from '../test/fixtures';
 import { routeOf } from './route';
 
 const home = { name: 'COUGH', colour: 'green', certain: true } as const;

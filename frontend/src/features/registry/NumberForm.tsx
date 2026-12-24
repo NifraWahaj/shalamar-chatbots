@@ -34,14 +34,16 @@ export function NumberForm({
     const ok = await confirm({
       title: `Change ${fmtPhone(phone)} to ${next.trim()}?`,
       description:
-        'Everyone registered on it, their records and the conversation move to the new number. Whoever has the old number is signed out, and every code already sent to it has to be issued again. A backup is kept, and the change is recorded in the Audit Log.',
-      confirmLabel: 'Change the number',
+        'Everyone registered on it, their records and the conversation move to the new number. The previous number loses access, and every code sent to it must be issued again. A backup is kept, and the change is recorded in the Audit Log.',
+      confirmLabel: 'Change number',
       destructive: true,
     });
     if (!ok) return;
     try {
       const out = await change.mutateAsync({ phone, new_phone: next });
-      toast.success(`Now ${fmtPhone(out.phone)}. Issue each code again: the old ones went elsewhere.`);
+      toast.success(
+        `Now ${fmtPhone(out.phone)}. Issue every code again: earlier codes went to the previous number.`,
+      );
       onDone();
       onChanged(out.phone);
     } catch (err) {
@@ -58,7 +60,7 @@ export function NumberForm({
     <form onSubmit={submit}>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-muted-foreground text-sm">
-          On the record: <b className="text-foreground">{fmtPhone(phone)}</b>. The right number:
+          Current number: <b className="text-foreground">{fmtPhone(phone)}</b>. Corrected number:
         </span>
         <Input
           value={next}

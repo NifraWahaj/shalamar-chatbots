@@ -116,7 +116,7 @@ def needs(*any_of: str) -> Callable[..., dict]:
 
     def check(user: dict = Depends(_signed_in)) -> dict:
         if not any(accounts.allowed(user, p) for p in any_of):
-            raise Problem(403, "Your account does not allow this.")
+            raise Problem(403, "You do not have permission to do this.")
         return user
 
     check.__name__ = f"needs_{'_or_'.join(any_of)}"
@@ -399,7 +399,7 @@ def staff_create(body: m.StaffIn, user: StaffManager, store: Store):
 )
 def staff_change(staff_id: str, body: m.StaffChange, user: StaffManager, store: Store):
     if store.staff_by_id(staff_id) is None:
-        raise Problem(404, "No such staff member.")
+        raise Problem(404, "Staff member not found.")
     return _done(
         accounts.change(
             store,
@@ -632,7 +632,7 @@ def _case(case_id: str, user: dict = Depends(_signed_in), store=Depends(_store),
     (each endpoint names `user` first), so a refusal never says whether it exists."""
     found = cases.resolve(store, calls, case_id)
     if found is None or found.programme not in programmes.of_staff(user):
-        raise Problem(404, "No such case.")
+        raise Problem(404, "Case not found.")
     return found
 
 
@@ -658,7 +658,7 @@ def _reach(store, calls: plug.Calls, case: cases.Case) -> cases.Reach | None:
     try:
         return cases.reach(store, calls, case)
     except plug.Calls.Failed as exc:
-        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+        raise Problem(503, "This chatbot is temporarily unavailable. Please try again.") from exc
 
 
 @router.get("/cases", response_model=list[m.CaseSummary], tags=["cases"], responses=SIGNED_IN)
@@ -678,9 +678,9 @@ def case(user: CaseReader, case: Case, store: Store, calls: Calls):
     try:
         page = cases.case_page(store, calls, case)
     except plug.Calls.Failed as exc:
-        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+        raise Problem(503, "This chatbot is temporarily unavailable. Please try again.") from exc
     if page is None:
-        raise Problem(404, "No such case.")
+        raise Problem(404, "Case not found.")
     _record_view(store, calls, user, case)
     return page
 
@@ -737,7 +737,7 @@ def programme_chart(programme: str, user: CaseReader):
     described = next((d for d in programmes.described() if d.programme == programme), None)
     drawn = chart.of(described) if described and programme in programmes.of_staff(user) else None
     if drawn is None:
-        raise Problem(404, "No such page.")
+        raise Problem(404, "Page not found.")
     return drawn
 
 
@@ -772,9 +772,9 @@ def _part(
     one = calls.bots.get(programme)
     part = next((p for p in (one.description.parts if one else ()) if p.id == part_id and p.where == where), None)
     if part is None or programme not in programmes.of_staff(user) or (acting and not part.acts):
-        raise Problem(404, "No such page.")
+        raise Problem(404, "Page not found.")
     if not accounts.allowed(user, part.needs) or (acting and not accounts.allowed(user, part.acts)):
-        raise Problem(403, "Your account does not allow this.")
+        raise Problem(403, "You do not have permission to do this.")
     return part
 
 
@@ -783,9 +783,9 @@ def _ask(calls: plug.Calls, programme: str, hook: str, *args: Any) -> Any:
     try:
         return calls(programme, hook, *args)
     except plug.Refused as why:
-        raise Problem(400, str(why) or "That could not be done.") from why
+        raise Problem(400, str(why) or "The action could not be completed.") from why
     except plug.Calls.Failed as exc:
-        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+        raise Problem(503, "This chatbot is temporarily unavailable. Please try again.") from exc
 
 
 def _from_bot(calls: plug.Calls, programme: str, hook: str, *args: Any) -> dict:
@@ -797,7 +797,7 @@ def _from_bot(calls: plug.Calls, programme: str, hook: str, *args: Any) -> dict:
             raise TypeError(f"{hook} gave a {type(out).__name__}, not a dict")
     except (TypeError, ValueError) as exc:
         log.exception("a chatbot's part of the staff pages failed", extra={"bot": programme, "hook": hook})
-        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+        raise Problem(503, "This chatbot is temporarily unavailable. Please try again.") from exc
     return out
 
 
@@ -874,7 +874,7 @@ def checkin_now(user: CaseActor, case: Case, store: Store, calls: Calls):
     """Bring a waiting check-in forward to now: staff checking on a family early. The chatbot sends it
     in its next scheduled round."""
     if not calls.has(case.programme, "checkin_now"):
-        raise Problem(404, "No such page.")
+        raise Problem(404, "Page not found.")
     reach = _reach(store, calls, case)
     if reach and store.held(reach.household, case.programme) and not _described(case.programme).answers_while_held:
         raise Problem(400, "The chatbot is stopped for this family.")
@@ -910,7 +910,7 @@ def medicine_start(user: Prescriber, case: Case, body: m.MedicineIn, store: Stor
     try:
         return _done(medicine.start(store, calls, user, case, body.course.model_dump()))
     except plug.Calls.Failed as exc:
-        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+        raise Problem(503, "This chatbot is temporarily unavailable. Please try again.") from exc
 
 
 @router.post(
@@ -927,7 +927,7 @@ def medicine_stop(user: Prescriber, case: Case, course_id: str, store: Store, ca
 
 def _has_reminders(case: cases.Case) -> None:
     if _described(case.programme).reminders is None:
-        raise Problem(404, "No such page.")
+        raise Problem(404, "Page not found.")
 
 
 @router.get("/cases/{case_id}/study", response_model=m.StudyView, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})
@@ -965,7 +965,7 @@ def study_export(programme: str, user: StudyExporter, store: Store, calls: Calls
     """One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or
     families' own words, without the families who left the study. Recorded in the Audit Log."""
     if programme not in programmes.of_staff(user):
-        raise Problem(404, "No such page.")
+        raise Problem(404, "Page not found.")
     described = _with_study(programme)
     out = _done(_answering(lambda: study.export(store, calls, described)))
     store.audit(
@@ -985,7 +985,7 @@ def study_export(programme: str, user: StudyExporter, store: Store, calls: Calls
 
 def _with_study(programme: str) -> plug.Description:
     if (described := _described(programme)).study is None:
-        raise Problem(404, "No such page.")
+        raise Problem(404, "Page not found.")
     return described
 
 
@@ -993,7 +993,7 @@ def _answering(ask: Callable[[], dict]) -> dict:
     try:
         return ask()
     except plug.Calls.Failed as exc:
-        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+        raise Problem(503, "This chatbot is temporarily unavailable. Please try again.") from exc
 
 
 @router.get("/staff-messages", response_model=list[m.StaffMessage], tags=["cases"], responses=SIGNED_IN)
@@ -1025,8 +1025,8 @@ def _others(store: Any, case: cases.Case, reach: Any, user: dict, every: bool) -
     "/cases/{case_id}/stop", response_model=m.Sent, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
 )
 def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: Calls):
-    """Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered
-    (the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages."""
+    """Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered,
+    an emergency included. Optionally send one of the agreed messages."""
     reach = _reach(store, calls, case)
     return _done(
         staff_actions.stop(
@@ -1046,7 +1046,7 @@ def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: 
 )
 def case_withdraw(user: Withdrawer, case: Case, store: Store, calls: Calls):
     """The family asked Shalamar to stop taking part in this programme's study: no more messages
-    for it, and left out of its study export from now on. What they said before is kept."""
+    for it, and left out of its study export from now on. Their earlier conversations are kept."""
     reach = _reach(store, calls, case)
 
     def withdrawn(numbers: list[str]) -> None:

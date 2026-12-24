@@ -52,7 +52,7 @@ def _states():
 
     states = {}
     # A number without access is not here: until its code is accepted (or once staff switch it
-    # off) it gets only the sign-up reply, even for an emergency (Nifra, 22 Dec 2026; below).
+    # off) it gets only the sign-up reply, even for an emergency (below).
     p = phone()
     _family(store, p, consent=None)
     states["not yet agreed"] = p
@@ -72,7 +72,7 @@ def _states():
     conv.handle(CH, p, "cough")
     aid = store.get_conversation(CH, p)["assessment_id"]
     assert staff_actions.stop(store, *paediatric_case(store, aid), None, by="test").get("ok"), "could not stop"
-    states["stopped by staff"] = p
+    stopped = p
     p = phone()
     _family(store, p)
     store.save_conversation(CH, p, stage="checkin", pending="checkin:none")
@@ -85,6 +85,7 @@ def _states():
     _family(store, p)
     store.set_enabled(p, False)
     without["switched off by staff"] = p
+    without["stopped by staff"] = stopped
     return conv, states, without
 
 
@@ -100,14 +101,16 @@ def test_emergency_is_answered_in_every_state(state, message):
 
 @pytest.mark.parametrize("message", ["my child is not breathing", "she is having a fit", "EMERGENCY"])
 @pytest.mark.parametrize("state", list(WITHOUT_ACCESS))
-def test_without_access_only_the_sign_up_reply(state, message):
-    """Until a number's code is accepted, every message gets only the sign-up reply, an emergency's
-    included (Nifra, 22 Dec 2026): "Please send your Shalamar code" while it waits for its code,
-    the not-registered lines once staff have switched it off."""
+def test_without_access_only_the_standard_reply(state, message):
+    """Every message gets only the standard reply, an emergency's included:
+    "Please send your Shalamar code" while the number waits for its code, the not-registered lines once
+    staff have switched it off, "not available" and 1122 while the chatbot is stopped for the family."""
     replies = CONV.handle(CH, WITHOUT_ACCESS[state], message)
     assert not any(r.kind == "result" for r in replies), f"{state}: {replies}"
     said = " ".join(r.text or "" for r in replies)
-    want = "Please send your Shalamar code" if state == "waiting for the code" else "registered for it"
+    want = {"waiting for the code": "Please send your Shalamar code", "stopped by staff": "call 1122"}.get(
+        state, "registered for it"
+    )
     assert want in said, f"{state}: {replies}"
 
 

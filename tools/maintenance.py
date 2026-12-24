@@ -10,7 +10,7 @@ old or more (not a full 24, so a run a little early does not skip a day). They g
 made with SQLite's own backup, so a copy taken while the bot is writing is still consistent.
 The last 14 are kept (two weeks); older ones are deleted. The safety copies taken before a family
 is removed, a number is changed or the database is upgraded (data/backups/before-*.db) are
-deleted once they are 14 days old (Nifra, 22 Dec 2026), every day whether or not a backup is due,
+deleted once they are 14 days old, every day whether or not a backup is due,
 so a removed family is gone from every copy within two weeks. data/ is never committed:
 it holds patient data. Each new backup is then restored into a scratch folder and checked
 (src/shalamar/restore.py), so System status can say it would really come back.

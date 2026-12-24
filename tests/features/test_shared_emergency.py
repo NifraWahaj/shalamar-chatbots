@@ -1,5 +1,5 @@
 """An emergency typed at any point is answered and staff alerted, whichever chatbot is open
-(src/shalamar/emergencies.py). The words here are made up: the real list is empty until Nifra and a
+(src/shalamar/emergencies.py). The words here are made up: the real list is empty until the project lead and a
 Shalamar doctor agree it.
 
     uv run pytest tests/features/test_shared_emergency.py
@@ -7,10 +7,12 @@ Shalamar doctor agree it.
 
 import pytest
 from platform_phone import PHONE, Phone
+from standin import SAMPLE
 
 from shalamar import emergencies
+from shalamar.access import SEND_CODE
 from shalamar.replies import Reply
-from shalamar.router import EMERGENCY, EMERGENCY_ALERT
+from shalamar.router import EMERGENCY, EMERGENCY_ALERT, NOT_AVAILABLE
 
 HELP = EMERGENCY["reply"]
 PIN = "(location)"
@@ -100,21 +102,50 @@ def test_a_chatbot_that_does_not_answer(check, phone, monkeypatch, how):
     check("one alert", alerts(phone), [("sample", "purple smoke")])
 
 
-@pytest.mark.parametrize("state", ["stopped", "paused", "withdrawn", "declined", "not asked", "a new code waits"])
-def test_whatever_staff_or_the_family_have_done(check, phone, state):
+@pytest.mark.parametrize("consented", [True, False])
+@pytest.mark.parametrize("state", ["stopped", "paused", "a new code waits"])
+def test_a_chatbot_that_is_off_gives_only_its_standard_reply(check, phone, state, consented):
+    """An emergency's words included, and no emergency alert."""
     phone.ready({"sample"})
+    phone.say("hi")
+    phone.say("1")  # talking to it
+    asked = []
+    for hook in ("emergency", "answer_first"):
+        setattr(phone.bots["sample"], hook, lambda *a: asked.append(a) or [Reply("note", "Go now.")])
+    if not consented:
+        phone.store.db.execute("DELETE FROM consent")
     if state == "stopped":
         phone.store.hold(phone.store.household_for("phone", PHONE), "sample", by="x")
+        standard = SAMPLE.stopped_line
     elif state == "paused":
         phone.store.pause(by="x", reason="maintenance")
-    elif state in ("withdrawn", "declined"):
-        phone.store.set_consent(PHONE, "sample", state)
-    elif state == "not asked":
-        phone.store.db.execute("DELETE FROM consent")
+        standard = NOT_AVAILABLE
     else:
         phone.code("sample", "s-sample")
+        standard = SEND_CODE
+    check("the same as to any message", (phone.say("purple smoke"), phone.say("hello")), ([standard], [standard]))
+    check("the chatbot is not asked", asked, [])
+    check("no emergency alert", alerts(phone), [])
+
+
+def test_one_chatbot_off_and_another_on(check, phone):
+    phone.ready({"sample", "other"})
+    phone.store.hold(phone.store.household_for("phone", PHONE), "sample", by="x")
+    check("answered, for the one that is on", phone.say("purple smoke"), [HELP, PIN])
+    check("its staff alone alerted", alerts(phone), [("other", "purple smoke")])
+
+
+@pytest.mark.parametrize("state", ["with a doctor", "withdrawn", "declined", "not asked"])
+def test_whatever_staff_or_the_family_have_done(check, phone, state):
+    phone.ready({"sample"})
+    if state == "with a doctor":
+        phone.store.set_doctor("whatsapp", PHONE, "Dr A", "2099-01-01T00:00:00+00:00")
+    elif state in ("withdrawn", "declined"):
+        phone.store.set_consent(PHONE, "sample", state)
+    else:
+        phone.store.db.execute("DELETE FROM consent")
     check(state, phone.say("purple smoke"), [HELP, PIN])
-    words = "purple smoke" if state in ("stopped", "paused", "a new code waits") else ""
+    words = "purple smoke" if state == "with a doctor" else ""
     check("words only with consent", alerts(phone), [("sample", words)])
 
 
@@ -142,7 +173,7 @@ def test_a_tapped_button_is_not_read(check, phone):
 
 
 def test_every_chatbot_runs_with_no_words(check, tmp_path, monkeypatch):
-    """Nifra, 23 Dec 2026: an empty list stops no chatbot; what is typed is each chatbot's to answer."""
+    """An empty list stops no chatbot; what is typed is each chatbot's to answer."""
     monkeypatch.setattr(emergencies, "words", lambda: (frozenset(), frozenset()))
     phone = Phone(tmp_path, monkeypatch)
     phone.ready({"sample", "other"})

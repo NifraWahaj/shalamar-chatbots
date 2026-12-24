@@ -81,16 +81,16 @@ function ComposeForm({ choices }: { choices: ReturnType<typeof choicesOf> }) {
   const sendNow = async () => {
     setError(null);
     if (!chosen) {
-      setError('Choose who it is for.');
+      setError('Choose the recipients.');
       return;
     }
     if (!text.trim()) {
-      setError('Write the message.');
+      setError('Enter a message.');
       return;
     }
     const ok = await confirm({
       title: `Send this announcement to ${chosen.name.replace(/^A/, 'a').replace(/^F/, 'the f')} now?`,
-      description: `It goes to ${reach.data?.sent ?? 0} of ${reach.data?.total ?? 0} families now. It cannot be taken back.`,
+      description: `It goes to ${reach.data?.sent ?? 0} of ${reach.data?.total ?? 0} families now. It cannot be recalled.`,
       confirmLabel: 'Send',
     });
     if (!ok) return;
@@ -109,13 +109,13 @@ function ComposeForm({ choices }: { choices: ReturnType<typeof choicesOf> }) {
   return (
     <Card className="gap-3">
       <CardHeader>
-        <CardTitle className="text-[15px]">Send a hospital notice</CardTitle>
+        <CardTitle className="text-[15px]">New announcement</CardTitle>
         <CardDescription className="text-[13px]">
           {chosen?.target.audience === 'all'
-            ? 'Goes to every registered family'
+            ? 'Sent to every registered family'
             : chosen
-              ? `Goes to the ${chosen.name.replace(/^F/, 'f')}`
-              : 'Goes to the families you choose'}
+              ? `Sent to the ${chosen.name.replace(/^F/, 'f')}`
+              : 'Sent to the families you choose'}
           , marked as a Shalamar Hospital notice.
         </CardDescription>
       </CardHeader>
@@ -123,7 +123,7 @@ function ComposeForm({ choices }: { choices: ReturnType<typeof choicesOf> }) {
         <form onSubmit={submit} className="grid gap-4 text-[13px]">
           {choices.length > 1 && (
             <fieldset className="grid gap-1.5">
-              <legend className="mb-1 text-sm font-medium">Who it is for</legend>
+              <legend className="mb-1 text-sm font-medium">Recipients</legend>
               {choices.map((one, i) => (
                 <label key={one.name} className="flex items-center gap-2">
                   <input
@@ -199,7 +199,7 @@ function History() {
       <CardHeader>
         <CardTitle className="text-[15px]">Sent announcements</CardTitle>
         <CardDescription className="text-[13px]">
-          Every notice is also recorded in the Audit Log.
+          Each announcement is also recorded in the Audit Log.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-2.5 text-[13px]">

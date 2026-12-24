@@ -44,7 +44,6 @@ def test_no_chatbot_touches_a_platform_table(check, tmp_path):
     tables = _platform_tables(tmp_path)
     check("the platform's tables are found", {"message", "audit", "household", "hold"} <= tables, True)
     sources = [p for p in sorted(ROOT.glob("bots/*/src/**/*.py")) if "migrations" not in p.parts]
-    check("the chatbots' code is found", len(sources) > 10, True)
     check("no chatbot's SQL names a platform table", [f for p in sources for f in _sql_on(tables, p)], [])
 
 

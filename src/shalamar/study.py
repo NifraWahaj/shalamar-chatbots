@@ -90,7 +90,7 @@ def save(
 ) -> dict:
     study = _study(described)
     if not permissions.has(user, "record_findings"):
-        return {"error": "Only doctors can enter the doctor's triage and findings.", "refused": True}
+        return {"error": "Only doctors can enter clinician triage and findings.", "refused": True}
     labels = {o.id: o.label for o in described.outcomes}
     outcome, hospital, findings = outcome or None, hospital or None, (findings or "").strip()
     if outcome is not None and outcome not in labels:
@@ -98,10 +98,10 @@ def save(
     if hospital is not None and hospital not in study.hospital:
         return {"error": f"Choose one of: {', '.join(study.hospital.values())}."}
     if not (outcome or hospital or findings):
-        return {"error": "Choose the doctor's triage or write what was found."}
+        return {"error": "Choose the clinician triage or enter the findings."}
     where = cases.reach(store, calls, case)
     if where is None:
-        return {"error": "This case is no longer on record."}
+        return {"error": "This case is no longer available."}
     before = store.doctor_finding(case.programme, case.ref) or {}
     store.set_doctor_finding(
         case.programme,

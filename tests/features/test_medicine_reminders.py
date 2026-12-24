@@ -199,7 +199,7 @@ def test_nothing_while_staff_have_the_family(check, clinic):
     check("then as before", len(clinic.round(_at(4, "09:01"))), 1)
     store.hold(home, "sample", by="Dr A")
     check("an answer while stopped goes to staff, as any message does", clinic.phone.say("Taken"),
-          ["Sample is not available to you just now."])  # fmt: skip
+          [SAMPLE.stopped_line])  # fmt: skip
     check("a new course is refused then", clinic.doctor.post(CASE, json={"course": _course()}).status_code, 400)
     store.release(home, "sample")
     lead = clinic.signed_in("lead", ["sample"], "programme_lead")

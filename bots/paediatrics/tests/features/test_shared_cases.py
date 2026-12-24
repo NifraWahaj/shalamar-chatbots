@@ -1,4 +1,4 @@
-"""Every programme's cases on the staff pages (step 5, src/shalamar/cases.py): a plugged-in chatbot
+"""Every programme's cases on the staff pages (src/shalamar/cases.py): a plugged-in chatbot
 lists its cases, shows one and raises alerts through hooks in one shared shape; the case list, the
 case page and the shared actions (stop, message, resume, doctor chat, take, review) serve it as they
 serve paediatrics; cases are named by their case number; the Audit Log names them by number and
@@ -28,7 +28,7 @@ BOSS = {"id": "x", "username": "boss", "name": "Boss"}
 DESCRIBED = replace(
     SAMPLE_DESCRIPTION,
     outcomes=(plug.Outcome("emergency", "Go to emergency", "red"), plug.Outcome("home", "Fine at home", "green")),
-    stopped_line="The sample chatbot is not available to you just now.",
+    stopped_line="The sample chatbot is not available to you just now. In an emergency, call 1122.",
     resumed_line="The sample chatbot is available to you again.",
     staff_messages=({"id": "call", "label": "We will call", "text": "Shalamar staff will call you."},),
 )

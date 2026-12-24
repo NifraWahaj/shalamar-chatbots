@@ -238,49 +238,39 @@ class Conversation:
         return replies
 
     def _unavailable(self, channel: str, sender_id: str, text: str, before: dict | None) -> list[Reply] | None:
-        """Paused for every family, or stopped by staff for this one: the notice (an emergency is
-        still answered), kept and logged. None when neither."""
+        """Paused for every family, or stopped by staff for this one: the notice and nothing else, an
+        emergency included (it says what to do in one), kept and logged. None when
+        neither."""
         paused = self.paused()
         if paused:
-            # Paused for every family (System status). Kept, not answered; an emergency is
-            # still answered, and each number is told once that the chatbot is not available.
-            replies = self._emergency_typed(channel, sender_id, (text or "").strip(), close=False) or []
-            if not replies:
-                # Told every time they write, never left without a reply (silence
-                # looked like a broken chatbot). Recorded so they are told when it is back on.
-                self.store.record_notice("all", paused["at"], channel, sender_id, PAEDIATRIC)
-                replies = [Reply("note", self.engine.rules["availability"]["paused_all"])]
-                self._alert(
-                    "paused_writing",
-                    "A family wrote while the chatbot was paused",
-                    channel,
-                    sender_id,
-                    before,
-                    level="warn",
-                    key=f"paused_writing:{sender_id}:{paused['at']}",
-                )
+            # Told every time they write, never left without a reply (silence looked like a
+            # broken chatbot). Recorded so they are told when it is back on.
+            self.store.record_notice("all", paused["at"], channel, sender_id, PAEDIATRIC)
+            replies = [Reply("note", self.engine.rules["availability"]["paused_all"])]
+            self._alert(
+                "paused_writing",
+                "A family wrote while the chatbot was paused",
+                channel,
+                sender_id,
+                before,
+                level="warn",
+                key=f"paused_writing:{sender_id}:{paused['at']}",
+            )
             self._log(channel, sender_id, text, replies, pending=before.get("pending") if before else None)
             return replies
         if hold := self.stopped(channel, sender_id):
-            # Staff have stopped the assistant for this family. What they
-            # send is still kept, so staff can see it, and only gets the
-            # "not available" notice - except an emergency, which is always
-            # answered: silencing the assistant must not remove its safety net.
-            replies = self._emergency_typed(channel, sender_id, (text or "").strip(), close=False) or []
-            if not replies:
-                # Told every time they write, never left without a reply (silence
-                # looked like a broken chatbot). Recorded so they are told when it resumes.
-                self.store.record_notice("family", hold["at"], channel, sender_id, PAEDIATRIC)
-                replies = [Reply("note", self.engine.rules["availability"]["stopped"])]
-                self._alert(
-                    "stopped_writing",
-                    "A stopped family is still writing",
-                    channel,
-                    sender_id,
-                    before,
-                    level="warn",
-                    key=f"stopped_writing:{sender_id}:{hold.get('at', '')}",
-                )
+            # What they send is still kept, so staff can see it. Told, and recorded, as above.
+            self.store.record_notice("family", hold["at"], channel, sender_id, PAEDIATRIC)
+            replies = [Reply("note", self.engine.rules["availability"]["stopped"])]
+            self._alert(
+                "stopped_writing",
+                "A stopped family is still writing",
+                channel,
+                sender_id,
+                before,
+                level="warn",
+                key=f"stopped_writing:{sender_id}:{hold.get('at', '')}",
+            )
             self._log(channel, sender_id, text, replies, pending=before.get("pending") if before else None)
             return replies
         return None
@@ -295,7 +285,7 @@ class Conversation:
         note = f"({what})"
         if self.paused() or self.stopped(channel, sender_id) or self._unregistered(sender_id):
             # An unregistered number gets the same "please register" reply as for a written
-            # message, without the 1122 line (Nifra, 22 Dec 2026).
+            # message, without the 1122 line.
             return self.handle(channel, sender_id, note)
         before = self.store.get_conversation(channel, sender_id)
         if urgent:
@@ -479,12 +469,12 @@ class Conversation:
         state = self.store.get_conversation(channel, sender_id)
         return state.get("assessment_id") if state else None
 
-    def _emergency_typed(self, channel: str, sender_id: str, text: str, *, close: bool = True) -> list[Reply] | None:
+    def _emergency_typed(self, channel: str, sender_id: str, text: str) -> list[Reply] | None:
         """An emergency typed in the chat ("not breathing"): the emergency reply, and staff are
-        alerted - on every route, paused and stopped included. None if it is not one."""
+        alerted, also before the consent and while a doctor is talking with them. None if it is not one."""
         if self._unregistered(sender_id):
             # A number nobody registered gets only the "please register" reply, even for an
-            # emergency, and raises no staff alert (Nifra, 22 Dec 2026).
+            # emergency, and raises no staff alert.
             return None
         emergency = self._emergency(text, channel, sender_id)
         if not emergency:
@@ -509,10 +499,6 @@ class Conversation:
         )
         # Only a check still under way is closed as an emergency: a finished one keeps its own
         # findings (a new emergency is a new episode, raised by the alert above).
-        # Paused or stopped (`close=False`): answered and alerted, and the conversation is kept
-        # as it was for when the chatbot is back on.
-        if not close:
-            return emergency
         if active:
             self._close_as_emergency(channel, sender_id)
         self.store.clear_conversation(channel, sender_id)
@@ -636,7 +622,7 @@ class Conversation:
             return self._begin(channel, sender_id)
 
         # A child whose code has not been accepted yet, named at any step: never taken as about
-        # another child (Nifra, 23 Dec 2026). Told, in the agreed words, then asked again.
+        # another child. Told, in the agreed words, then asked again.
         if (named := self._locked_named(channel, sender_id, state, text)) is not None:
             return named
 
@@ -1178,7 +1164,7 @@ class Conversation:
         see it (in Urdu, with its right-to-left mark): a button holds 20 characters, a row of a
         list 24, the line under a row 72. When a child's name and age do not fit a button, the
         question is a list; a row they do not fit either is the name, with the age under it, and
-        a name over 24 characters is cut to 23 and "…" (Nifra, 22 Dec 2026)."""
+        a name over 24 characters is cut to 23 and "…"."""
         language = _LANGUAGE.get()
 
         def shown(text: str) -> int:

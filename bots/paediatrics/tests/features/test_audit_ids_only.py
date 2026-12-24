@@ -1,4 +1,4 @@
-"""The Audit Log keeps IDs only (Nifra, 22 Dec 2026): no phone numbers, names, MR numbers, parents'
+"""The Audit Log keeps IDs only: no phone numbers, names, MR numbers, parents'
 words, medicines or notes in what it stores. What staff read is looked up as the page is shown, so
 it reads as it did; what an entry said in words is in the family's own history, deleted with the
 family, and a removed family shows as such.
@@ -70,10 +70,8 @@ def played(tmp_path, monkeypatch):
     registration.unlink_child(store, staff, A, z.id)
     for text in (out["codes"][0]["code"], "English", "I agree", "yes", "cough and fever", "no", "no"):
         say(A, text)
-    store.pause(by="boss", reason="maintenance")
-    say(A, "my child is not breathing")
-    store.end_pause()
     aid = store.db.execute("SELECT id FROM assessment ORDER BY started_at").fetchone()[0]
+    say(A, "my child is not breathing")
     store.audit_viewed("dr.hina", aid, channel="whatsapp", sender_id=A, subject=z.id)
     calls = paediatric_calls(store)
     case = cases.resolve(store, calls, aid)

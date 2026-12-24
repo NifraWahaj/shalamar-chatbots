@@ -1,28 +1,36 @@
-"""Every chatbot plugged into the shared number keeps the contract the router relies on
+"""Every chatbot in bots/ keeps the contract the router relies on
 (src/shalamar/router.py: `Bot` and `Item`).
 
     uv run pytest tests/features/test_bot_contract.py
 
-The bots are taken from the router the WhatsApp service builds (whatsapp.make_router), so a bot
-added there is checked here without changing this file. Each is taken through a short sample chat:
+Each is loaded as the platform loads it (plug.load), whatever CHATBOTS lists, so a chatbot added to
+bots/ is checked here without changing this file. Each is taken through a short sample chat:
 opened from the menu, a greeting, a few answers, a new check. Every message it returns must be one
 the router can send as it is meant (src/shalamar/items.py): of a known kind, with its words, file or
 options, and within WhatsApp's limits.
 """
 
+import tomllib
 from pathlib import Path
 
+import pytest
+
 from shalamar import items as shapes
-from shalamar import router, whatsapp
+from shalamar import plug, programmes, router, settings
 from shalamar.store import PlatformStore
 
+ROOT = Path(__file__).resolve().parents[2]
 PATIENT = "923009990077"
 # A short chat any bot can be given: it need not understand it, only answer within the contract.
 SAMPLE = ["hi", "1", "1", "2", "not sure", "1", "new check", "1"]
 
 
-def _bots(tmp_path: Path) -> dict:
-    return whatsapp.make_router(PlatformStore(tmp_path / "triage.db")).bots
+def _modules() -> list[str]:
+    """Each chatbot in bots/, by its package's `bot` module."""
+    return [
+        tomllib.loads(p.read_text(encoding="utf-8"))["project"]["name"].replace("-", "_") + ".bot"
+        for p in sorted(ROOT.glob("bots/*/pyproject.toml"))
+    ]
 
 
 def _problems(items) -> list[str]:
@@ -64,29 +72,51 @@ def _contract_problems(name: str, bot) -> list[str]:
     return [f"{name}: {p}" for p in out]
 
 
-def test_every_plugged_in_bot_keeps_the_contract(check, tmp_path):
-    for name, bot in _bots(tmp_path).items():
+@pytest.fixture
+def every_chatbot(monkeypatch):
+    """CHATBOTS lists every chatbot in bots/: a chatbot may ask the platform for its own case numbers."""
+    monkeypatch.setenv("CHATBOTS", ",".join(_modules()))
+    for kept in (settings.get, programmes.described, programmes.declared):
+        kept.cache_clear()
+    yield _modules()
+    monkeypatch.undo()
+    for kept in (settings.get, programmes.described, programmes.declared):
+        kept.cache_clear()
+
+
+def test_every_plugged_in_bot_keeps_the_contract(check, tmp_path, every_chatbot):
+    loaded, left_out = plug.load(every_chatbot, tmp_path, platform=PlatformStore(tmp_path / "triage.db"))
+    check("every one loads", left_out, [])
+    for name, bot in ((one.description.name, one.bot) for one in loaded):
         check(f"{name} answers the sample chat within the contract", _contract_problems(name, bot), [])
 
 
 def test_the_check_tells_a_bot_that_keeps_the_contract_from_one_that_does_not(check):
-    from test_router import FakeBot, Item
+    class KeepsIt:
+        def handle(self, patient, text=None, *, message_id=None):
+            return [shapes.Item("text", "Thank you.")]
 
-    class Breaks(FakeBot):
+        def open(self, patient):
+            return [shapes.Item("text", "The first question")]
+
+        def finished(self, patient):
+            return False
+
+    class Breaks(KeepsIt):
         def handle(self, patient, text=None, *, message_id=None):
             return [
-                Item("sticker", "hi"),
-                Item("text", " "),
-                Item("voice", "", Path("/no/such.ogg")),
+                shapes.Item("sticker", "hi"),
+                shapes.Item("text", " "),
+                shapes.Item("voice", "", Path("/no/such.ogg")),
                 shapes.Item("choice", "Which?"),
                 shapes.Item("choice", "Which?", options=[{"id": "a", "label": "far too long for a list " * 2}]),
             ]
 
-    class Asks(FakeBot):
+    class Asks(KeepsIt):
         def handle(self, patient, text=None, *, message_id=None):
             return [shapes.Item("choice", "Which?", options=[{"id": "a", "label": "First"}])]
 
-    check("a well-behaved bot passes", _contract_problems("good", FakeBot()), [])
+    check("a well-behaved bot passes", _contract_problems("good", KeepsIt()), [])
     check("so does one that asks with buttons", _contract_problems("asks", Asks()), [])
     found = _contract_problems("bad", Breaks())
     wrong = ("kind 'sticker'", "a text with no words", "no file to send", "no options", "fits neither")

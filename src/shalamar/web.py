@@ -154,7 +154,7 @@ def _spa(request: Request) -> Response:
 def _forbidden(user) -> str:
     return error_pages.page(
         "staff",
-        "This page needs a different role",
+        "You do not have access to this page",
         f"You are signed in as {user['name']} ({', '.join(user.get('role_titles') or []) or 'no role'}).",
     )
 

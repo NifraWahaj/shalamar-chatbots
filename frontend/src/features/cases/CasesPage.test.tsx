@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
-import { chart, detail, EMERGENCY, HOME_CARE, SEEN_TODAY, summary } from '@/test/cases-fixtures';
+import { EMERGENCY, HOME_CARE, SEEN_TODAY, shared, summary } from '@/test/cases-fixtures';
 import { doctorMe, leadMe, viewerMe } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -34,6 +34,16 @@ const study: Schemas['StudyView'] = {
   can_enter: true,
 };
 
+/** The case page of any chatbot, one with everything it can offer. */
+const detail: Schemas['SharedCase'] = {
+  ...shared,
+  id: 'k1',
+  route: { steps: [], findings: [] },
+  can_stop: true,
+  study: true,
+  staff_messages: [{ id: 'call', label: 'Ask them to call', text: 'Please call Shalamar.' }],
+};
+
 function serve(cases: Schemas['CaseSummary'][] = [summary('k1', { outcome: SEEN_TODAY })]) {
   const posted: string[] = [];
   const record = (label: string) => () => {
@@ -48,8 +58,6 @@ function serve(cases: Schemas['CaseSummary'][] = [summary('k1', { outcome: SEEN_
     http.get('/api/v2/cases/:id/assignment', () => HttpResponse.json(assignment)),
     http.get('/api/v2/cases/:id/medicine', () => HttpResponse.json(medicine)),
     http.get('/api/v2/cases/:id/study', () => HttpResponse.json(study)),
-    http.get('/api/v2/flowchart', () => HttpResponse.json(chart)),
-    http.get('/api/v2/guideline-help', () => HttpResponse.json({})),
     http.get('/api/v2/staff-messages', () =>
       HttpResponse.json([{ id: 'call', label: 'Ask them to call', text: 'Please call Shalamar.' }]),
     ),
@@ -97,7 +105,7 @@ describe('Triage Cases', () => {
     server.use(
       http.get('/api/v2/parts', () =>
         HttpResponse.json([
-          { ...readings, programme: 'paediatrics', id: 'readings' },
+          { ...readings, programme: 'sample', id: 'readings' },
           { ...readings, programme: 'other', id: 'theirs', title: 'Theirs' },
         ]),
       ),
@@ -125,8 +133,8 @@ describe('Triage Cases', () => {
     const list = await screen.findByRole('complementary', { name: 'Conversations' });
     await user.click(await within(list).findByRole('button', { name: /H\./ }));
     expect(router.state.location.search).toBe('?id=k1');
-    expect(await screen.findByText('Breathing fast')).toBeInTheDocument();
-    expect(screen.getByText('yes he coughs')).toBeInTheDocument();
+    expect(await screen.findByText('Three days')).toBeInTheDocument();
+    expect(screen.getByText('Two of them')).toBeInTheDocument();
     expect(posted.filter((p) => p === 'viewed')).toHaveLength(1);
   });
 
@@ -147,7 +155,7 @@ describe('Triage Cases', () => {
   it('a finished case says which rulebook its outcome was decided under', async () => {
     serve();
     renderApp('/admin?id=k1');
-    expect(await screen.findByText('· Rules 2.0.0+abcd1234')).toBeInTheDocument();
+    expect(await screen.findByText(/Rules 2026\.1/)).toBeInTheDocument();
   });
 
   it('offers "Would differ today" to doctors, and shows what today’s rules would say', async () => {
@@ -253,7 +261,7 @@ describe('Triage Cases', () => {
       ),
     );
     renderApp('/admin?id=k1');
-    expect(await screen.findByText('Breathing fast')).toBeInTheDocument();
+    expect(await screen.findByText('Three days')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Stop chatbot' })).not.toBeInTheDocument();
   });
 

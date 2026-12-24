@@ -1,4 +1,4 @@
-import { clinic, EMERGENCY, HOME_CARE, NOW, paediatrics, SEEN_TODAY, summary } from '@/test/cases-fixtures';
+import { clinic, EMERGENCY, HOME_CARE, NOW, sample, SEEN_TODAY, summary } from '@/test/cases-fixtures';
 
 import { LOOK } from './colours';
 import {
@@ -60,12 +60,12 @@ describe('filters', () => {
   });
   it('by outcome, with not covered apart', () => {
     expect(
-      matches(summary('a', { outcome: HOME_CARE }), { ...none, outcome: 'paediatrics:home_care' }, 'me', NOW),
+      matches(summary('a', { outcome: HOME_CARE }), { ...none, outcome: 'sample:home_care' }, 'me', NOW),
     ).toBe(true);
     expect(
       matches(
         summary('a', { outcome: HOME_CARE, not_covered: true }),
-        { ...none, outcome: 'paediatrics:home_care' },
+        { ...none, outcome: 'sample:home_care' },
         'me',
         NOW,
       ),
@@ -76,7 +76,7 @@ describe('filters', () => {
   });
   it('by case number, initials or the last four digits (lists hold no names or MR numbers)', () => {
     const c = summary('a');
-    expect(['p-0001', 'h.', '2223'].map((q) => matches(c, { ...none, q }, 'me', NOW))).toEqual([
+    expect(['s-0001', 'h.', '2223'].map((q) => matches(c, { ...none, q }, 'me', NOW))).toEqual([
       true,
       true,
       true,
@@ -86,7 +86,7 @@ describe('filters', () => {
 
   it('by programme', () => {
     const c = summary('a');
-    expect(matches(c, { ...none, programme: 'paediatrics' }, 'me', NOW)).toBe(true);
+    expect(matches(c, { ...none, programme: 'sample' }, 'me', NOW)).toBe(true);
     expect(matches(c, { ...none, programme: 'another' }, 'me', NOW)).toBe(false);
   });
 });
@@ -150,7 +150,7 @@ it('tallies the last 7 days, each programme in its own words', () => {
     inClinic('f', 5),
     inClinic('g', 0, { outcome: null }),
   ];
-  const [children, other] = weekTally(rows, [paediatrics, clinic], NOW);
+  const [children, other] = weekTally(rows, [sample, clinic], NOW);
   expect(children?.counts.map((o) => [o.label, o.n])).toEqual([
     ['Emergency', 1],
     ['Seen today', 0],
@@ -171,14 +171,14 @@ describe('a programme with outcomes of its own', () => {
     expect(tagOf(inClinic('b', 5)).label).toBe('Advice only');
   });
   it('offers one programme’s plainly, and several under their names', () => {
-    expect(outcomeOptions([paediatrics]).map(([, l]) => l)).toEqual([
+    expect(outcomeOptions([sample]).map(([, l]) => l)).toEqual([
       'Any outcome',
       'Emergency',
       'Seen today',
       'Home care',
       'Not covered',
     ]);
-    const both = outcomeOptions([paediatrics, clinic]).map(([, l]) => l);
+    const both = outcomeOptions([sample, clinic]).map(([, l]) => l);
     expect(both).toContain('Seen this week · Clinic');
     expect(both.filter((l) => l.startsWith('Emergency'))).toHaveLength(1);
   });

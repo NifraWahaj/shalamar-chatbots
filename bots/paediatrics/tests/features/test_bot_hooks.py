@@ -1,4 +1,4 @@
-"""The router names no chatbot (platform step 6b): every chatbot, the paediatric one included, takes
+"""The router names no chatbot: every chatbot, the paediatric one included, takes
 part through the same optional hooks, each tried here with a stand-in chatbot beside the paediatric
 one: a reply it waits for, a message after its outcome, a message it cannot open, the case an alert
 links to, sign-up in its layout, families staff hold, and its scheduled round.
@@ -149,7 +149,9 @@ def test_a_chatbot_that_answers_held_families_itself_is_given_their_messages(che
     from shalamar import cases, programmes
     from shalamar_paediatrics import description as paediatric_description
 
-    held = replace(SAMPLE_DESCRIPTION, stopped_line="Not now.", resumed_line="Back now.", answers_while_held=True)
+    held = replace(
+        SAMPLE_DESCRIPTION, stopped_line="Not now. Call 1122.", resumed_line="Back now.", answers_while_held=True
+    )
     monkeypatch.setattr(programmes, "described", lambda: (paediatric_description.DESCRIPTION, held))
     bot = FakeBot()
     phone = Phone(tmp_path, monkeypatch, bots=[(held, bot)])

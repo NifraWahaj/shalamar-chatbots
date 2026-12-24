@@ -8,7 +8,7 @@ export type Summary = { state: State; text: string; rows: Row[] };
 
 export const CHATBOT_ROW = 'Chatbot for families';
 export const DELIVERY_ROW = 'Message delivery';
-export const OTHER_ROW = 'The rest of the system';
+export const OTHER_ROW = 'Other system checks';
 
 /** "Planned update or maintenance (new rules going in)". */
 export function pauseReason(p: Paused): string {
@@ -23,7 +23,7 @@ export const pausedAlone = (pause: SystemStatus['pause']): OnePaused[] =>
 
 const wrote = (p: Paused) =>
   `${p.wrote} ${p.wrote === 1 ? 'family has' : 'families have'} written since ` +
-  '(told it is not available each time they write; emergencies still answered).';
+  '(told it is not available each time they write; emergencies are not detected).';
 
 /**
  * What the bar and the status panel say: the chatbot for families first (paused for

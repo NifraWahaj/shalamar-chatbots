@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { signIn } from './helpers';
+import { signIn } from '../../../../e2e/helpers';
 
-// The test families (tools/test_families.py), one per test, each with a conversation the
-// test server starts (tools/e2e_server.py): a stopped one would change what the next test sees.
+// The test families (bots/paediatrics/tools/e2e.py), one per test, each with a conversation the
+// test server starts with: a stopped one would change what the next test sees.
 const FAMILY = {
   path: { phone: '923000000101', child: 'Sara' },
   stop: { phone: '923000000111', child: 'Ahmed' },
@@ -60,4 +60,14 @@ test('a viewer reads cases but cannot act on them', async ({ page }) => {
   await openCase(page, FAMILY.viewer);
   await expect(page.getByRole('log', { name: 'Conversation' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop chatbot' })).toHaveCount(0);
+});
+
+test('a programme lead downloads the case data, de-identified, from Triage Cases', async ({ page }) => {
+  await signIn(page, 'lead', '/admin');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Study data' }).click();
+  await page.getByRole('menuitem', { name: 'Paediatrics: case data, de-identified (CSV)' }).click();
+  expect((await download).suggestedFilename()).toMatch(
+    /^case-data-deidentified-paediatrics-\d{4}-\d{2}-\d{2}\.csv$/,
+  );
 });

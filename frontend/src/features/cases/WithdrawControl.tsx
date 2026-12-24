@@ -32,8 +32,8 @@ export function WithdrawControl({ c, asking, onAsking }: Props) {
     <div className="border-danger-line bg-danger-bg/50 grid gap-2 rounded-lg border p-3 text-[13px]">
       <p>
         Withdraw this family from the study? Do this only when they have asked Shalamar to stop taking part.
-        They get no more messages, check-ins or reminders from this chatbot, and are left out of the study
-        export from now on. What they said before is kept.
+        They receive no further messages, check-ins or reminders from this chatbot, and are left out of the
+        study export from now on. Their earlier conversations are kept.
       </p>
       <span className="flex gap-2">
         <Button

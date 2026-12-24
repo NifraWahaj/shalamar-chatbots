@@ -1,5 +1,5 @@
-"""Before a family has chosen a language, every message goes in English and then Urdu (Nifra,
-23 Dec 2026), for any chatbot and the platform's own lines: Urdu only once all of it is agreed,
+"""Before a family has chosen a language, every message goes in English and then Urdu,
+for any chatbot and the platform's own lines: Urdu only once all of it is agreed,
 else English alone. Once they choose, only their language.
 
     uv run pytest tests/features/test_before_a_language.py

@@ -9,10 +9,10 @@ in its own table: the paediatric chatbot's are in `bots/paediatrics/src/shalamar
 (`alembic_version_paediatrics`). The platform's run first, then each chatbot's, in the same file
 (`src/shalamar/migrate.py`, `Chain`).
 
-**A fresh start.** The platform's first chain (0001 to 0008) ended at platform step 6, when both
-chains started again from one migration each, `pf0001` and `pd0001`, that create the tables exactly
-as they were (`tests/features/schema_before_step6.json` holds them, and a test compares). A database
-from before then is refused: start from a new one.
+**Initial migrations.** The platform's first chain (0001 to 0008) was replaced by one migration for
+each chain, `pf0001` and `pd0001`, that create the tables as they were at that point
+(`tests/features/schema_before_step6.json` holds the schema, and a test compares it). A database
+from before then is refused. Start with a new database.
 
 **When they run.** Whenever a store opens a database: the staff pages and the WhatsApp bot each bring
 it up to date as they start, before anything reads it.

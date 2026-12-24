@@ -44,4 +44,4 @@ def test_staff_pages(check, staff_app, monkeypatch):
 def test_forbidden_page(check):
     page = web._forbidden({"name": "Nurse <Ayesha>", "role_titles": ["Viewer"]})
     check("a page needing another role says who is signed in", "Nurse &lt;Ayesha&gt; (Viewer)" in page, True)
-    check("in the same plain page", "This page needs a different role" in page, True)
+    check("in the same plain page", "You do not have access to this page" in page, True)

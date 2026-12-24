@@ -1,5 +1,5 @@
 """The emergency words every chatbot shares, read by the platform in whatever a family types, before
-sign-up, the menu, a staff hold or any chatbot (src/shalamar/router.py, `_emergency`).
+sign-up, the menu or any chatbot (src/shalamar/router.py, `_emergency`), for the chatbots that are on for it.
 
 Each language's words are in its folder: `languages/<code>/emergencies.yaml`, with
 
@@ -7,8 +7,8 @@ Each language's words are in its folder: `languages/<code>/emergencies.yaml`, wi
 - `whole_message`: only when they are all of it ("emergency").
 
 They are read in every language, whatever the family's own: a parent who chose English may still type
-an emergency in Roman Urdu. **Every word is agreed by Nifra and a Shalamar doctor first.** None is yet,
-so the check finds nothing yet. That stops no chatbot from running (Nifra, 23 Dec 2026).
+an emergency in Roman Urdu. **Every word is agreed by the project lead and a Shalamar doctor first.** None is yet,
+so the check finds nothing yet. That stops no chatbot from running.
 
 It reads words, not meaning, and misses what is not listed: a safety net, never a promise.
 """

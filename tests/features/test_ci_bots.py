@@ -1,14 +1,14 @@
 """Every chatbot in the repository (a package of its own in bots/) has its tests in CI: an entry of its
 own in the `bot` matrix of .github/workflows/check.yml and weekly-update.yml.
 
-    uv run pytest bots/paediatrics/tests/features/test_ci_bots.py
+    uv run pytest tests/features/test_ci_bots.py
 """
 
 from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[4]  # the project folder
+ROOT = Path(__file__).resolve().parents[2]  # the project folder
 WORKFLOWS = ["check.yml", "weekly-update.yml"]
 
 
@@ -35,4 +35,4 @@ def test_every_plugged_in_chatbot_has_its_tests_in_ci(check):
 
 
 def test_a_chatbot_with_no_entry_is_caught(check):
-    check("one with no matrix entry", missing(["paediatrics", "no_such_bot"], "check.yml"), ["no_such_bot"])
+    check("one with no matrix entry", missing([*_plugged(), "no_such_bot"], "check.yml"), ["no_such_bot"])

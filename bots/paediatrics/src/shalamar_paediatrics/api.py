@@ -1,6 +1,6 @@
 """
 The paediatric chatbot's own staff routes, at the addresses the staff pages have always used
-(/api/v2, Nifra's choice for step 6): its children in the Patient Registry, its case tools (the IMNCI
+(/api/v2): its children in the Patient Registry, its case tools (the IMNCI
 chart and help, bringing a check-in forward, moving a check). The platform mounts them (`PaediatricBot.staff_api`) with its own
 sign-in, permissions and refusals (src/shalamar/api_v2.py).
 """
@@ -54,7 +54,7 @@ def _paediatric(case: Case) -> str:
     """A paediatric case's own check (its tools: the path, check-ins, medicine, moving a check,
     clinician triage); another programme's case is not one (404)."""
     if case.programme != PROGRAMME:
-        raise Problem(404, "No such case.")
+        raise Problem(404, "Case not found.")
     return case.ref
 
 

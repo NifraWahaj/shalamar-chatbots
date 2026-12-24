@@ -1,9 +1,13 @@
-import { chart, detail } from '@/test/cases-fixtures';
+import { chart } from '@/test/cases-fixtures';
+import { step } from '@/test/factories';
 
 import { buildFlow, routeIds, type Route } from './flow';
 
 const path: Route = {
-  steps: detail.steps,
+  steps: [
+    step({ sign: 'cough', answer: 'Yes', present: true }),
+    step({ sign: 'fast_breathing', answer: '55', present: true }),
+  ],
   finished: true,
   outcome: 'seen_today',
   findings: [{ name: 'PNEUMONIA', outcome: 'seen_today', certain: true }],

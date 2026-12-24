@@ -1,4 +1,4 @@
-"""The platform's store and the paediatric chatbot's, in one database file (platform step 6d): each
+"""The platform's store and the paediatric chatbot's, in one database file: each
 touches only its own tables; the chatbot's reaches the platform's data through the platform's
 methods; removing a family or correcting its number takes the chatbot's records with it, in the same
 transaction.
@@ -28,7 +28,7 @@ PAEDIATRIC_TABLES = {
     "finding",
     "push_subscription",
 }
-# The Paediatrics modules (they move to bots/paediatrics in step 6f), and the composition points that
+# The Paediatrics modules, and the composition points that
 # still name it until then (the services and their store).
 PAEDIATRIC_MODULES = {
     "admin",

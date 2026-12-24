@@ -1,7 +1,8 @@
 """
 A throwaway copy of the staff server, for end-to-end tests
-(frontend/e2e, Playwright) and for trying the pages by hand: their own empty database, the
-test families and one test account per kind of user. Nothing
+(frontend/e2e, Playwright) and for trying the pages by hand: their own empty database, one
+test account per kind of user, and the chatbots listed in CHATBOTS with the test families and
+conversations each brings (`seed` in its tools/e2e.py: tools/chatbot_tools.py). Nothing
 it does reaches the real database, WhatsApp or the live service.
 
     python3 tools/e2e_server.py               staff http://127.0.0.1:8765
@@ -23,9 +24,9 @@ os.environ.setdefault("CHATBOTS", "shalamar_paediatrics.bot")  # the app's chatb
 
 import uvicorn
 
+from chatbot_tools import own
 from shalamar import accounts, plug, programmes, settings, web
 from shalamar.store import PlatformStore
-from test_families import ensure as add_test_families
 
 # Every fixture account's password; Playwright passes its own (frontend/e2e/accounts.ts).
 PASSWORD = os.environ.get("E2E_PASSWORD", "e2e test password")
@@ -37,17 +38,6 @@ ACCOUNTS = [
     ("viewer", "Vania Viewer", ["viewer"], "ms"),
     ("frontdesk", "Fatima Front Desk", ["registration_officer"], "registration_officer"),
 ]
-# A conversation under way for each of the test families (frontend/e2e/cases.spec.ts, and
-# Zainab's for frontend/e2e/accessibility.spec.ts): the child picked, then the problem, so each
-# test has its own case.
-CASE_FAMILIES = ["923000000101", "923000000111", "923000000121", "923000000131", "923000000141", "923000000151"]
-
-
-def start_cases(conv) -> None:
-    for phone in CASE_FAMILIES:
-        conv.greeting("web", phone)
-        conv.handle("web", phone, "1")
-        conv.handle("web", phone, "he has a cough")
 
 
 def seed(store) -> None:
@@ -63,10 +53,10 @@ def seed(store) -> None:
 if __name__ == "__main__":
     store = PlatformStore()
     chatbots, _ = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
-    conv = next(one.bot.conv for one in chatbots if one.description.programme == "paediatrics")
-    add_test_families(conv.store)
     seed(store)
-    start_cases(conv)
+    for one in chatbots:
+        if (its := own(one.description, "e2e")) and hasattr(its, "seed"):
+            its.seed(one.bot, store)
     app = web.create_app(store, chatbots=chatbots, frontend_dist=Path(os.environ["FRONTEND_DIST"]))
     print(
         f"e2e server: staff http://127.0.0.1:{PORT} (database {os.environ['TRIAGE_DB']})",

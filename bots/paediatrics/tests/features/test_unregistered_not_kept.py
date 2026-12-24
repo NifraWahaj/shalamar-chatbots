@@ -31,7 +31,7 @@ def test_an_unregistered_number_gets_its_reply_but_its_words_are_not_kept(check,
 
 
 def test_an_emergency_from_an_unregistered_number_gets_only_the_register_reply(check, tmp_path):
-    """Nifra, 22 Dec 2026: a number nobody registered gets only "please register", even for an
+    """A number nobody registered gets only "please register", even for an
     emergency, and staff are not alerted."""
     store = SQLiteStore(tmp_path / "u.db")
     conv = Conversation(e, store, require_enrolment=True)

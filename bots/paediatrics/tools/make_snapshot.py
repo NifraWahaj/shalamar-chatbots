@@ -2,8 +2,8 @@
 Snapshot of the rules' answers for about 2,000 machine-made children: every sign alone, every
 sign "not sure", every pair of signs, and every numeric cut-off, at several ages.
 
-    python3 tools/make_snapshot.py            -> show what changed since the saved snapshot
-    python3 tools/make_snapshot.py --update   -> save the current answers as the snapshot
+    python3 bots/paediatrics/tools/make_snapshot.py            -> show what changed since the saved snapshot
+    python3 bots/paediatrics/tools/make_snapshot.py --update   -> save the current answers as the snapshot
 
 tests/test_snapshot.py fails when any answer differs from the saved snapshot. That is not a
 judgement that the new answer is wrong - only that something changed. After an intended rule
@@ -18,11 +18,10 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
 from shalamar_paediatrics.conversation import collect_signs
 from shalamar_paediatrics.engine import Engine
 
-SNAPSHOT = ROOT / "bots" / "paediatrics" / "tests" / "data" / "snapshot.json"
+SNAPSHOT = Path(__file__).resolve().parents[1] / "tests" / "data" / "snapshot.json"
 AGES = [1, 2.5, 4, 8, 14, 30, 50]
 NUMBERS = {
     "breaths_per_minute": 30,

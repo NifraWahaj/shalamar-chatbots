@@ -55,7 +55,7 @@ PERMISSIONS: dict[str, Permission] = {
     "take_cases": Permission(CASES, "Take Case", "Take responsibility for a case."),
     "review_cases": Permission(CASES, "Review Case", "Mark a case as reviewed."),
     "record_findings": Permission(CASES, "Record Findings", "Enter the doctor's own triage and findings."),
-    "move_case": Permission(CASES, "Reassign Case", "Move a completed check to another child in the same family."),
+    "move_case": Permission(CASES, "Reassign Case", "Move a completed case to another child in the same family."),
     "prescribe_medicine": Permission(
         CASES, "Manage Medication", "Record prescribed medication and send dose reminders."
     ),

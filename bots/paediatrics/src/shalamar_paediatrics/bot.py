@@ -233,12 +233,10 @@ class PaediatricBot:
         return self.conv.answer_first(channel, number, text)
 
     def emergency(self, channel: str, number: str, text: str) -> list[Reply] | None:
-        """The emergency reply alone, staff alerted; the check under way stays as it was while the
-        chatbot is paused or stopped, as when it answers such a family itself."""
+        """The emergency reply alone, staff alerted."""
         conv = self.conv
-        held = bool(conv.paused() or conv.stopped(channel, number))
         before = conv.store.get_conversation(channel, number)
-        replies = conv._emergency_typed(channel, number, text.strip(), close=not held)
+        replies = conv._emergency_typed(channel, number, text.strip())
         if replies:
             conv._log(channel, number, text, replies, pending=before.get("pending") if before else None)
         return replies

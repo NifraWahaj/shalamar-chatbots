@@ -74,7 +74,7 @@ export const adminMe: Schemas['Me'] = {
   last_login: '2025-10-24T09:15:00+00:00',
   created_at: '2025-10-01T09:00:00+00:00',
   locked: false,
-  programmes: ['paediatrics'],
+  programmes: ['sample'],
   every_programme: true,
   ...noJob,
   job_title: 'consultant',
@@ -208,7 +208,7 @@ export const healthy: Schemas['SystemStatus'] = {
   },
   pause: {
     paused: null,
-    chatbots: [{ programme: 'paediatrics', name: 'Paediatrics', paused: null }],
+    chatbots: [{ programme: 'sample', name: 'Sample', paused: null }],
     reasons: [
       { id: 'maintenance', label: 'Planned update or maintenance', needs_note: false },
       { id: 'clinical_rules', label: 'Problem found in a rule or message', needs_note: false },
@@ -229,84 +229,10 @@ export const paused: Schemas['Paused'] = {
   wrote: 1,
 };
 
-export const number = (
-  phone: string,
-  extra: Partial<Schemas['FamilyNumber']> = {},
-): Schemas['FamilyNumber'] => ({
-  phone,
-  relation: 'Mother',
-  state: 'active',
-  state_text: 'Active',
-  code_expired: false,
-  consent: 'agreed',
-  ...extra,
-});
-
-export const families: Schemas['Family'][] = [
-  {
-    phone: '923001112223',
-    mr: 'MR-901',
-    state: 'active',
-    state_text: 'Active',
-    numbers: [
-      number('923001112223'),
-      number('923014445556', {
-        relation: 'Father',
-        state: 'awaiting_otp',
-        state_text: 'Waiting for code',
-        code_expired: true,
-      }),
-    ],
-    language: 'ur',
-    registered_by: 'Saad Consultant',
-    registered_at: '2025-10-20T10:00:00+00:00',
-    children: [
-      {
-        id: 'c1',
-        name: 'Hina Khan',
-        dob: '2024-02-01',
-        mr: 'MR-901',
-        months: 32,
-        on_record: true,
-        code_state: 'waiting',
-        code_state_text: 'Waiting for code',
-        more_mrs: [],
-        same_as: null,
-        same_as_name: null,
-      },
-    ],
-  },
-  {
-    phone: '923000000101',
-    mr: 'MR-TEST-101',
-    state: 'active',
-    state_text: 'Active',
-    numbers: [number('923000000101', { relation: '' })],
-    language: null,
-    registered_by: 'test',
-    registered_at: '2025-10-01T10:00:00+00:00',
-    children: [
-      {
-        id: 'c3',
-        name: 'Sara',
-        dob: '2023-08-25',
-        mr: 'MR-TEST-102',
-        months: 38,
-        on_record: true,
-        code_state: 'active',
-        code_state_text: 'Active',
-        more_mrs: [],
-        same_as: null,
-        same_as_name: null,
-      },
-    ],
-  },
-];
-
-/** What the chatbots declare for the registry: the Paediatrics one, and a small one of another kind. */
+/** What two made-up chatbots declare for the registry; neither has a folder of its own in src/bots. */
 export const childForm: Schemas['RegisterForm'] = {
-  programme: 'paediatrics',
-  name: 'Paediatrics',
+  programme: 'sample',
+  name: 'Sample',
   one: 'child',
   many: 'children',
   several: true,
@@ -316,7 +242,7 @@ export const childForm: Schemas['RegisterForm'] = {
     { id: 'mr', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
   ask_first: ['Do you agree, for your child?', 'کیا آپ متفق ہیں؟'],
-  slip_line: ['Paediatrics chatbot on WhatsApp', 'بچوں کا واٹس ایپ چیٹ بوٹ'],
+  slip_line: ['Sample chatbot on WhatsApp', 'نمونہ واٹس ایپ چیٹ بوٹ'],
 };
 
 export const clinicForm: Schemas['RegisterForm'] = {
@@ -346,7 +272,7 @@ export const onNumber = (
   ...extra,
 });
 
-/** A number as the registry opens it: here the Khan family, with the Paediatrics chatbot. */
+/** A number as the registry opens it: here the Khan family, with the sample chatbot. */
 export const opened = (extra: Partial<Schemas['RegisteredNumber']> = {}): Schemas['RegisteredNumber'] => ({
   phone: '923001112223',
   registered: true,
@@ -382,23 +308,11 @@ export const found: Schemas['FoundNumbers'] = {
 
 export const personCode: Schemas['PersonCode'] = {
   ok: true,
-  programme: 'paediatrics',
+  programme: 'sample',
   id: 'c9',
   phone: '923007778889',
   code: '123456',
   qr_url: '',
-  code_hours: 24,
-  warnings: [],
-};
-
-export const issued: Schemas['CodesIssued'] = {
-  ok: true,
-  phone: '923007778889',
-  code: '123456',
-  codes: [
-    { phone: '923007778889', relation: 'Mother', code: '123456', child: '', child_id: '', qr_url: '' },
-    { phone: '923017778889', relation: 'Father', code: '654321', child: '', child_id: '', qr_url: '' },
-  ],
   code_hours: 24,
   warnings: [],
 };

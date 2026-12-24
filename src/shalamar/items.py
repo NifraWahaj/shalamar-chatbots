@@ -25,7 +25,7 @@ staff then see where the question comes from beside it. The family never sees it
 WhatsApp's limits (Meta's documentation, 22 Dec 2026) are kept, and words are never cut: a choice
 whose words do not fit buttons is sent as a list; one that fits neither is sent as numbered text
 with "Reply with the number of your answer." under it, the family's number is read back as that
-option (src/shalamar/router.py), and staff are alerted (Nifra, 22 Dec 2026). Anything that still
+option (src/shalamar/router.py), and staff are alerted. Anything that still
 does not fit, or cannot be sent at all, is held back and staff are alerted; the rest still goes.
 Each chatbot decides how it groups its words into messages; the platform sends them as given.
 
@@ -58,7 +58,7 @@ SECTION_MAX = 24
 ID_MAX = 200
 
 LIST_BUTTON = "Choose"
-# Under a choice sent as numbered text (Nifra, 22 Dec 2026; its Urdu agreed in languages/ur/lines.yaml).
+# Under a choice sent as numbered text (its Urdu agreed in languages/ur/lines.yaml).
 NUMBER_LINE = "Reply with the number of your answer."
 PLACE_KEYS = ("latitude", "longitude", "name", "address")
 

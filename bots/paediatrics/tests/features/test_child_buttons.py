@@ -1,7 +1,7 @@
 """The "Who is this about?" question within WhatsApp's limits (Meta's documentation): a button
 holds 20 characters, a list row 24, the line under a row 72. A child's name and age that do not
 fit a button make the question a list; a row they do not fit either is the name, with the age
-under it; a name over 24 characters is cut to 23 and "…" (Nifra, 22 Dec 2026). Before, "Muhammad
+under it; a name over 24 characters is cut to 23 and "…". Before, "Muhammad
 Abdullah (11 months)" went out cut to a 24-character button, which WhatsApp refuses.
 
     uv run pytest tests/features/test_child_buttons.py

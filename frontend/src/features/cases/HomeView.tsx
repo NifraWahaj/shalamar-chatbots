@@ -194,7 +194,7 @@ export function HomeView({ cases, onOpen, onFilter }: Props) {
           )}
         </section>
         <section>
-          <h2 className="mb-2 text-[13px] font-semibold">Outcomes, last 7 days</h2>
+          <h2 className="mb-2 text-[13px] font-semibold">Outcomes in the last 7 days</h2>
           <div className="bg-card rounded-xl border p-3">
             {week.length ? (
               <div className="grid gap-4">
@@ -203,10 +203,10 @@ export function HomeView({ cases, onOpen, onFilter }: Props) {
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground text-xs">No finished conversations in the last 7 days.</p>
+              <p className="text-muted-foreground text-xs">No cases completed in the last 7 days.</p>
             )}
           </div>
-          <h2 className="mt-4 mb-2 text-[13px] font-semibold">Latest</h2>
+          <h2 className="mt-4 mb-2 text-[13px] font-semibold">Latest completed cases</h2>
           <div className="bg-card overflow-hidden rounded-xl border">
             {cases.filter((c) => c.state === 'complete').length ? (
               cases
@@ -214,7 +214,7 @@ export function HomeView({ cases, onOpen, onFilter }: Props) {
                 .slice(0, 6)
                 .map((c) => <Row key={c.id} c={c} why={outcomeName(c)} onOpen={onOpen} />)
             ) : (
-              <p className="text-muted-foreground p-3 text-xs">None yet.</p>
+              <p className="text-muted-foreground p-3 text-xs">No completed cases.</p>
             )}
           </div>
         </section>

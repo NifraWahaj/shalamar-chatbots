@@ -32,7 +32,7 @@ function Seal() {
   if (!seal.data) {
     return (
       <span role="status" className="text-muted-foreground text-[12.5px]">
-        Checking the log…
+        Verifying the log…
       </span>
     );
   }
@@ -41,7 +41,7 @@ function Seal() {
     return (
       <span
         role="status"
-        title="Each entry is sealed to the one before it, so an entry changed or removed afterwards would show here."
+        title="Each entry is linked to the one before it, so a later change or removal is detected here."
         className="inline-flex items-center gap-1.5 rounded-full bg-[#ecfdf3] px-2.5 py-1 text-[12.5px] font-medium text-[#067647]"
       >
         <ShieldCheckIcon aria-hidden="true" className="size-3.5" />
@@ -54,7 +54,7 @@ function Seal() {
       role="alert"
       className="bg-danger-bg text-destructive mb-3 rounded-lg px-3 py-2 text-[12.5px] font-semibold"
     >
-      {`Warning: entry #${String(s.broken_at)} (${s.at ? whenFull(s.at) : ''}) does not match what was written. The log may have been changed after the fact. Tell an administrator.`}
+      {`Warning: entry #${String(s.broken_at)} (${s.at ? whenFull(s.at) : ''}) does not match its original record. The log may have been altered. Contact the system administrator.`}
     </p>
   );
 }

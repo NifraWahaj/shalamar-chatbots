@@ -28,7 +28,6 @@ ROOT = Path(__file__).resolve().parents[2]
 # assessment_id) is never one of them.
 COLUMNS = {
     "access_code": {"programme", "subject", "phone", "otp_hash", "otp_expires_at", "verified_at", "issued_by", "issued_at"},
-    "code_once_accepted": {"phone", "programme", "at"},  # pf0002 (Nifra, 23 Dec 2026)
     "access_policy": {"version", "policy", "changed_by", "changed_at", "note"},
     "alert": {"id", "at", "kind", "level", "title", "detail", "subject", "sender_id", "key", "seen_at", "seen_by", "for_role", "for_staff", "programme", "case_ref"},
     "announcement": {"id", "kind", "text", "audience", "audience_label", "sent_by", "sent_at"},
@@ -90,7 +89,7 @@ def test_every_platform_column_is_one_of_its_own(check, tmp_path):
 
 def test_no_chatbot_is_a_default_or_written_into_the_platform(check, tmp_path):
     programmes = _chatbot_programmes()
-    check("the chatbots in bots/ are found", "paediatrics" in programmes, True)
+    check("each chatbot in bots/ is read", len(programmes), len(list(ROOT.glob("bots/*/pyproject.toml"))))
     migrate.upgrade(tmp_path / "p.db")
     defaults = {f"{t}.{c[1]}": c[4] for t, cs in _tables(tmp_path / "p.db").items() for c in cs if c[4]}
     check("no column defaults to a chatbot", {k: v for k, v in defaults.items() if v.strip("'") in programmes}, {})

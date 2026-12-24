@@ -14,16 +14,6 @@ test('the Audit Log is intact, lists sign-ins, and an administrator exports it',
   expect((await download).suggestedFilename()).toMatch(/^audit-log-\d{4}-\d{2}-\d{2}\.csv$/);
 });
 
-test('a programme lead downloads the case data, de-identified, from Triage Cases', async ({ page }) => {
-  await signIn(page, 'lead', '/admin');
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Study data' }).click();
-  await page.getByRole('menuitem', { name: 'Paediatrics: case data, de-identified (CSV)' }).click();
-  expect((await download).suggestedFilename()).toMatch(
-    /^case-data-deidentified-paediatrics-\d{4}-\d{2}-\d{2}\.csv$/,
-  );
-});
-
 test('a Viewer is refused the Audit Log', async ({ page }) => {
   await signIn(page, 'viewer', '/admin');
   expect((await page.goto('/audit'))?.status()).toBe(403);

@@ -1,4 +1,4 @@
-"""Notices keep IDs only (Nifra, 23 Dec 2026), as the Audit Log does: a notice to one family or
+"""Notices keep IDs only, as the Audit Log does: a notice to one family or
 about one child keeps what it said and who it was for in that family's history, deleted with the
 family; a notice to every family keeps its words, which are about no one.
 

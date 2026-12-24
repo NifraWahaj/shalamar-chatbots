@@ -36,7 +36,7 @@ export default tseslint.config(
   },
   {
     // A test indexes into rows it has just found; a wrong index fails the test anyway.
-    files: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'e2e/**'],
+    files: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/bots/*/test/**', 'e2e/**', 'src/bots/*/e2e/**'],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   {
@@ -45,7 +45,7 @@ export default tseslint.config(
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
-    files: ['e2e/**', 'playwright.config.ts', 'vite.config.ts'],
+    files: ['e2e/**', 'src/bots/*/e2e/**', 'playwright.config.ts', 'vite.config.ts'],
     languageOptions: { globals: globals.node },
   },
 );

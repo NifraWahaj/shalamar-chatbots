@@ -70,7 +70,7 @@ describe('Audit Log', () => {
     serve({ ok: false, checked: 10, broken_at: 11, at: '2025-10-20T09:00:00+00:00' });
     renderApp('/audit');
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      /entry #11 .* does not match what was written/,
+      /entry #11 .* does not match its original record/,
     );
   });
 
@@ -137,7 +137,7 @@ describe('Audit Log', () => {
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
     renderApp('/audit');
     expect(
-      await screen.findByRole('heading', { name: 'This page needs a different role' }),
+      await screen.findByRole('heading', { name: 'You do not have access to this page' }),
     ).toBeInTheDocument();
   });
 });

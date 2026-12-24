@@ -30,7 +30,7 @@ export function RolesOverview() {
     >
       <table className="w-full border-collapse text-[13px]">
         <caption id="roles-table-caption" className="sr-only">
-          What each role can do
+          Permissions by role
         </caption>
         <thead>
           <tr className="border-b">

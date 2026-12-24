@@ -9,7 +9,8 @@ import { STAFF_PORT } from './e2e/ports';
  * interpreter that has the server's requirements, if it is not `python3`.
  */
 export default defineConfig({
-  testDir: 'e2e',
+  testDir: '.',
+  testMatch: ['e2e/*.spec.ts', 'src/bots/*/e2e/*.spec.ts'], // the shared pages', then each chatbot's own
   fullyParallel: false,
   workers: 1, // one shared database: tests run one after another
   forbidOnly: Boolean(process.env.CI),

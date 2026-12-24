@@ -124,8 +124,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    words (`emergencies.py`) are looked for, before anything below.
 2. **Sign-up** (`signup.py`, `codes.py`): the platform's, for every chatbot. The number must be
    registered and a code accepted; until then it gets only the sign-up reply, whatever it sends.
-   One exception: a family let in before, now waiting on a replacement code, is still answered in an
-   emergency (the chatbot's `emergency` hook).
+   The same goes for a chatbot whose code was replaced, until the family sends the new one.
    Then the language, and each chatbot's own consent the first time it is used
    (`plug.Description`). The router (`router.py`) sends the rest to the chatbot, every chatbot the
    same way through its hooks (`router.Bot`); the Paediatrics chatbot is one of them
@@ -429,7 +428,7 @@ DESCRIPTION = Description(
     ),
     attention_reasons={"asked_for_call": "The family asked for a phone call"},  # no digits
     # Without these two, staff cannot stop the chatbot for a family.
-    stopped_line="The appointments chatbot is not available to you just now.",
+    stopped_line="The appointments chatbot is not available to you just now. In an emergency, call 1122.",
     resumed_line="The appointments chatbot is available to you again.",
     staff_messages=({"id": "will_call", "label": "We will call", "text": "Shalamar staff will phone you."},),
     # Who staff register for it in the Patient Registry: one person per number, by name.
@@ -727,7 +726,7 @@ It writes `ap0002_add_a_note.py` for you to fill in.
 flowchart TD
   m([A message arrives]) --> code{A code accepted<br/>from this number?}
   code -- "no" --> ask[Asks for the code, or says<br/>the number is not registered]
-  code -- "yes" --> em{A shared<br/>emergency word?}
+  code -- "yes" --> em{A shared emergency word,<br/>and a chatbot not stopped or paused?}
   em -- "yes" --> help[Emergency reply, and an alert to staff]
   em -- "no" --> setup{Language and<br/>chatbot chosen?}
   setup -- "no" --> menu[Asks the language, or shows the menu]
@@ -981,7 +980,7 @@ class AppointmentsBot:
 
     def emergency(self, channel: str, number: str, text: str) -> list[Reply] | None:
         """Its emergency reply, whatever state the family is in, with its own alert. The platform asks
-        for it when it finds one of the shared emergency words, and while a new code waits."""
+        for it when it finds one of the shared emergency words."""
         return self._urgent(number) if emergencies.found(text) or _emergency(text) else None
 
     def follows_outcome(self, patient: str, text: str) -> bool:
@@ -1035,7 +1034,7 @@ def make(data_dir: Path, platform: PlatformStore) -> AppointmentsBot:
 #### Cases and alerts
 
 - **`cases()`** gives every case. Only the keys listed at the top of `cases.py` are accepted. A case with any other key is listed as "Details withheld", and staff get one alert a day.
-- **`case(ref)`** gives one case for its page: `sections`, and, where you have them, `reasons`, `rules_version`, `steps` and `found` (below). The page shows the conversation from the platform's own log, with the pictures and buttons the family saw. The `conversation` you give is used only when the log has none.
+- **`case(ref)`** gives one case for its page: `sections`, and, where you have them, `reasons`, `rules_version`, `answered` and `found` (below). One that is not in the shape does not open ("Could not open this case"), and the log says why. The page shows the conversation from the platform's own log, with the pictures and buttons the family saw. The `conversation` you give is used only when the log has none.
 - **`case_of(patient)`** puts messages and alerts under the right case. Always write it.
 - **`ref`** must be unique across all chatbots: letters, digits, `_`, `-`, at most 64. Start it with the programme.
 - **`alerts(patient)`** is asked after every answer. The same case and title are raised once.
@@ -1086,7 +1085,7 @@ DESCRIPTION = Description(
 
 `case(ref)` then gives the route:
 
-- **`steps`**: `{"question", "answer"}` for each question answered, in order. Optional: `concern` (`True` if the answer is a worrying one), `unsure`, `how` ("tapped a button"), `quote` (their own words), `at`, `changed_from`.
+- **`answered`**: `{"question", "answer"}` for each question answered, in order. (`steps`, in `cases()`, is only how many.) Optional: `concern` (`True` if the answer is a worrying one), `unsure`, `how` ("tapped a button"), `quote` (their own words), `at`, `changed_from`.
 - **`found`**: the ids of the results it reached. The box of the case's own `outcome` is filled in.
 
 Draw both from the rules themselves, so that the chart can never disagree with what the chatbot does. A question or result that the chart does not have is left out.
@@ -1098,7 +1097,7 @@ Add one only when you need it.
 | Method | For |
 |---|---|
 | `answer_first(channel, number, text)` | What cannot wait for sign-up, such as an emergency. Gives `Reply` objects |
-| `emergency(channel, number, text)` | Your emergency reply alone, or `None`. Asked when the platform finds a shared emergency word, and while a family waits on a replacement code, whatever state they are in. **It alerts your own staff itself.** Answer within 3 seconds, or the platform gives the general reply |
+| `emergency(channel, number, text)` | Your emergency reply alone, or `None`. Asked when the platform finds a shared emergency word, whether or not they have agreed to your consent, and while a doctor is talking with them; never while your chatbot is off for them (section 6). **It alerts your own staff itself.** Answer within 3 seconds, or the platform gives the general reply |
 | `follows_outcome(patient, text)` | A message after the outcome that is still yours |
 | `unreadable(patient, what)` | A photo or voice note |
 | `tap_state`, `stale_tap` | Old buttons, which stay tappable for ever. Write both |
@@ -1285,7 +1284,7 @@ DESCRIPTION = Description(
 
 **Two checks. The second is yours, if your chatbot reads typed words.**
 
-1. **The platform reads every typed message for the shared emergency words, before anything else:** at the menu, during sign-up, and in every chatbot. It asks your `emergency` for a reply if the family is part-way through a check with you, or has only your chatbot. If you give none, or take over 3 seconds, the family gets the platform's general reply and your staff get the platform's alert.
+1. **The platform reads every typed message for the shared emergency words, before anything else:** at the menu, during sign-up, and in every chatbot that is on for the family. It asks your `emergency` for a reply if the family is part-way through a check with you, or has only your chatbot. If you give none, or take over 3 seconds, the family gets the platform's general reply and your staff get the platform's alert.
 2. **Your chatbot still looks for its own emergencies** on every message, before anything else: what only your chatbot would know, such as very low sugar. The platform does not look for those, not even at the menu.
 
 **The shared words are not agreed yet.** They go in `languages/<code>/emergencies.yaml`, and each needs a yes from the project lead and a Shalamar doctor. Until there are some:
@@ -1299,8 +1298,17 @@ Every emergency word needs two tests: a message that sets it off, and a close on
 
 - **If you ask an open question, families will use the word "emergency" about the department** ("we waited 5 hours in emergency"). Save their words before you finish the case, and test that sentence.
 - Before a family's first code is accepted, it gets only the code message, even in an emergency.
+- **A chatbot that is off for a family gives only its standard reply**, whatever they write. No emergency is looked for, the shared words included, and staff get no emergency alert:
+
+  | Off because | What the family is told |
+  |---|---|
+  | staff stopped it for them | your `stopped_line`. It must say to call 1122 in an emergency, or your chatbot is not loaded |
+  | staff paused it for everyone | the platform's "not available" line, which says so already |
+  | its code was replaced and the new one not sent | "Please send your Shalamar code." |
+
+  If another of their chatbots is on, the shared words are still answered for that one.
 - `answer_first` covers the time between the code and the consent. Give back only an emergency's reply, never anything else.
-- **Your own** emergency words are not looked for while staff have stopped the chatbot for a family, or paused it for everyone: the platform keeps the message and your chatbot never sees it. To answer them then, set `answers_while_held=True`. You must then handle stopped, paused and doctor-chat families yourself, as Paediatrics does. The shared words are answered in every state.
+- **While a doctor is talking with a family**, the shared words are still answered. Your own are not looked for: the platform keeps the message and your chatbot never sees it. To answer them then, set `answers_while_held=True`. You must then handle stopped, paused and doctor-chat families yourself, as Paediatrics does, and still give a stopped or paused family only its standard reply.
 
 ### 7. Its Urdu
 
@@ -1375,7 +1383,7 @@ uv run python tools/make_audio.py --every-message --list            # what would
 uv run python tools/make_audio.py --every-message --piper <voice>.onnx   # record it (needs Piper and ffmpeg)
 ```
 
-The tool records the lines of every chatbot listed in `CHATBOTS`: what `description.py` says to families, and every line under `messages` in `languages/ur/lines.yaml`. **So a line you want read aloud must be in that file**, even while its Urdu is not agreed. A lone word ("Yes") is taken for a button and is not recorded. Each recording goes in its owner's folder. Until a line is recorded, it goes as words only, which is safe. Do not write `index.yaml` by hand.
+The tool records the lines of every chatbot listed in `CHATBOTS`: what `description.py` says to families, and every line under `messages` in `languages/ur/lines.yaml`. **So a line you want read aloud must be in that file**, even while its Urdu is not agreed. A lone word ("Yes") is taken for a button and is not recorded. If your chatbot keeps its lines elsewhere, such as in a rulebook, give them yourself in `bots/<programme>/tools/recordings.py` (`tools/chatbot_tools.py` says how; Paediatrics does). Each recording goes in its owner's folder. Until a line is recorded, it goes as words only, which is safe. Do not write `index.yaml` by hand.
 
 ### 9. Install it and list it
 
@@ -1883,8 +1891,8 @@ Run one file at a time:
 CHATBOTS=shalamar_appointments.bot uv run pytest bots/appointments/tests/test_appointments.py
 CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run pytest bots/appointments/tests/test_beside_another.py
 CHATBOTS= uv run pytest tests/features/test_dependencies.py          # then each other file in tests/
-CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run pytest bots/paediatrics/tests/features/test_bot_contract.py
-CHATBOTS=shalamar_paediatrics.bot uv run pytest bots/paediatrics/tests/features/test_ci_bots.py
+CHATBOTS= uv run pytest tests/features/test_bot_contract.py         # every chatbot in bots/ keeps the contract
+CHATBOTS= uv run pytest tests/features/test_ci_bots.py              # and is listed in the GitHub checks
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run tools/export_openapi.py --check
 ```
@@ -1951,7 +1959,7 @@ None that stop a chatbot from working. What the platform cannot do is in [Known 
 | Tables, removing a family, correcting a number | Stable | `on_forget`, `src/shalamar/store/households.py`; `forget`, `router.py` |
 | Packaging, `CHATBOTS`, checks | Stable | Section 9 |
 | Urdu, spoken versions, recordings | Stable | `Description.languages`; `src/shalamar/languages.py` |
-| Recording tools | Stable | `tools/family_lines.py`, `tools/make_audio.py` |
+| Recording tools | Stable | `tools/family_lines.py`, `tools/make_audio.py`; a chatbot's own part, `tools/chatbot_tools.py` |
 | **Emergency words** | The check is built. **The words are not agreed yet**, so it finds nothing | `src/shalamar/emergencies.py`; `emergency`, `src/shalamar/router.py` |
 | Registering families and giving codes | Stable | `Registers`, `src/shalamar/plug.py`; `src/shalamar/registering.py` |
 
@@ -1985,10 +1993,11 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 
 - **Words are matched, not meaning.** "She was unconscious last year" sets it off; a spelling that is not listed is missed. In the Paediatrics chatbot "isn't breathing fast" counts as an emergency.
 - **Voice notes, photos and videos are not understood**, so an emergency sent that way is missed. The family is asked to type.
-- **A chatbot's own emergency words are looked for only inside that chatbot**, not at the menu, and not while staff have stopped or paused it (unless it sets `answers_while_held`).
+- **A chatbot's own emergency words are looked for only inside that chatbot**, not at the menu, and not while a doctor is talking with the family (unless it sets `answers_while_held`).
 - **A chatbot has 3 seconds to give its emergency reply.** After that the family gets the platform's general one (`EMERGENCY_WAIT`, `router.py`).
 - **A family that uses two chatbots** may be phoned by both teams.
-- **On purpose:** a number that never sent a valid code, or is not registered, gets no emergency reply.
+- **On purpose:** a number that is not registered, or whose code is not sent, gets no emergency reply and staff no alert. Nor does a family while the chatbot is stopped for them or paused: they are told only that it is not available, to call Shalamar, and in an emergency to go there or call 1122.
+- **One answer still raises an alert while a chatbot is stopped or paused:** a tap on "reaction" under a medicine reminder sent before.
 
 ### Messages and voice
 

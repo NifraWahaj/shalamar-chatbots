@@ -56,7 +56,7 @@ def _verify_url(base: str) -> str:
 def check_bot():
     try:
         code, body = _get(_verify_url(settings.get().bot_url), 4)
-        return ("ok", "Running.") if code == 200 and body == "ping" else ("fail", f"Answered unexpectedly ({code}).")
+        return ("ok", "Running.") if code == 200 and body == "ping" else ("fail", f"Unexpected response ({code}).")
     except Exception:
         return "fail", "Not running. WhatsApp messages are not being answered."
 
@@ -93,7 +93,7 @@ def check_whatsapp():
             return "fail", "Meta rejected the access token (expired or revoked). Replies cannot be sent."
         return "fail", f"Meta answered with an error ({code})."
     except Exception:
-        return "warn", "Could not reach Meta to check (no internet?)."
+        return "warn", "Could not reach Meta. Check the internet connection."
 
 
 def _ago(stamp: str) -> tuple[float, str]:

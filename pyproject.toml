@@ -75,7 +75,7 @@ filterwarnings = [
 [tool.ruff]
 target-version = "py313"
 line-length = 120
-src = ["src", "bots/paediatrics/src", "tools", "tests", "bots/paediatrics/tests", "migrations"]
+src = ["src", "bots/paediatrics/src", "bots/paediatrics/tools", "tools", "tests", "bots/paediatrics/tests", "migrations"]
 extend-exclude = ["frontend", "report", "data"]
 
 [tool.ruff.lint]
@@ -118,8 +118,8 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 
 [tool.mypy]
 python_version = "3.13"
-mypy_path = ["src", "bots/paediatrics/src", "tools"]
-files = ["src", "bots/paediatrics/src", "tools", "migrations"]
+mypy_path = ["src", "bots/paediatrics/src", "bots/paediatrics/tools", "tools"]
+files = ["src", "bots/paediatrics/src", "bots/paediatrics/tools", "tools", "migrations"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 warn_unused_ignores = true

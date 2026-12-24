@@ -133,13 +133,13 @@ def _route(store: Any, phone: str, now: datetime, programme: str = "") -> tuple[
 
 def _check(kind: str, text: str, audience: str) -> str | None:
     if len(kind) > MAX_HEADING:
-        return f"Keep the heading to {MAX_HEADING} characters."
+        return f"Use at most {MAX_HEADING} characters for the heading."
     if audience not in AUDIENCES:
-        return "Choose who it is for."
+        return "Choose the recipients."
     if not text.strip():
-        return "Write the message."
+        return "Enter a message."
     if len(text) > MAX_TEXT:
-        return f"Keep the message to {MAX_TEXT} characters."
+        return f"Use at most {MAX_TEXT} characters for the message."
     return None
 
 

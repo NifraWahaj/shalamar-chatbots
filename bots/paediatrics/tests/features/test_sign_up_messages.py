@@ -1,5 +1,5 @@
 """What a family is told while signing up, message for message, as it was before sign-up moved
-into the platform (src/shalamar/signup.py, 23 Dec 2026), except three changes Nifra decided:
+into the platform (src/shalamar/signup.py), except three agreed changes:
 
 - a number that is not registered is told "If you or your child are unwell..." (was "If your child");
 - a registered number whose code has not been accepted gets only "Please send your Shalamar code",

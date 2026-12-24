@@ -5,10 +5,11 @@ Signing a number up, for every chatbot on the shared number: the platform's, not
    nothing else, whatever it sends: the same either way, so a stranger cannot learn whether a
    number is registered. What it wrote is not kept.
 2. **Its code.** A registered number is let in by one of its codes (src/shalamar/codes.py), for any
-   programme. Until then every message, an emergency's included, gets only the sign-up reply
-   (Nifra, 22 Dec 2026). Five wrong codes stop the number trying for a while.
-3. **Once in:** a chatbot may answer first what cannot wait (the paediatric chatbot: paused, stopped
-   by staff, an emergency), before anything else is asked.
+   programme. Until then every message, an emergency's included, gets only the sign-up reply.
+   Five wrong codes stop the number trying for a while.
+3. **Once in:** a chatbot whose code is accepted may answer first what cannot wait (an emergency, or
+   that it is paused or stopped), before anything else is asked. One that is off for the family does so
+   only where it answers such families itself (`Description.answers_while_held`), and no other of theirs is on.
 4. **Each chatbot's consent** (each is its own study), the first time the number uses it: its own
    words, from its description (src/shalamar/plug.py); the number's language is asked just before
    the first one, once, in English and Urdu together.
@@ -193,7 +194,7 @@ class SignUp:
         if state in (acc.UNKNOWN, acc.DISABLED):
             replies = [Reply("note", line) for line in WORDS["not_registered"]]
             self.store.audit("access_denied", channel=channel, sender_id=number, detail=state)
-            # Switched off too: only that it wrote, as for a number nobody registered (Nifra, 23 Dec 2026).
+            # Switched off too: only that it wrote, as for a number nobody registered.
             self._record(channel, number, said, replies, unregistered=True)
             return replies
         typed = codes_in(text or "")
@@ -234,7 +235,12 @@ class SignUp:
         return chatlog.BEFORE_CONSENT
 
     def _answer_first(self, channel: str, number: str, text: str) -> list[Reply] | None:
-        for programme in self._programmes(number):
+        mine = [p for p in self._programmes(number) if self.store.programme_unlocked(number, p)]
+        household = self.store.family_of(channel, number)
+        off = [p for p in mine if self.store.paused(p) or (household and self.store.held(household, p))]
+        for programme in mine:
+            if programme in off and not (self.described[programme].answers_while_held and off == mine):
+                continue
             if replies := self._said_by(programme, "answer_first", channel, number, text):
                 return replies
         return None

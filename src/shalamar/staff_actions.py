@@ -1,4 +1,4 @@
-"""What staff do to any programme's case, and the chatbots as a whole (platform, step 6a): stop one
+"""What staff do to any programme's case, and to the chatbots as a whole: stop one
 chatbot or several for a family and send one of its agreed messages, resume them, talk to the family
 as a doctor, pause one chatbot or all of them for every family, and the alerts list. Each acts on where the family is (`reach`:
 household, channel, number) with the case's chatbot's own words (its description).
@@ -64,7 +64,7 @@ def stop(
     optionally sending one of the agreed staff messages. The family's later messages to them are
     kept, not answered."""
     if reach is None:
-        return {"error": "no such assessment"}
+        return {"error": "Case not found."}
     if not described.stopped_line:
         return {"error": "This chatbot cannot be stopped for one family."}
     household, channel, sender = reach
@@ -125,7 +125,7 @@ def _tell(store, channel: str, sender: str, text: str, programme: str, case_ref:
 def send(store, case, reach, described, message_id: str, by: str = "admin") -> dict:
     """One of the agreed staff messages, to a family already stopped."""
     if reach is None:
-        return {"error": "no such assessment"}
+        return {"error": "Case not found."}
     household, channel, sender = reach
     text = next((m["text"] for m in described.staff_messages if m["id"] == message_id), None)
     if text is None:
@@ -160,7 +160,7 @@ def withdraw(store, case, reach, by: str, withdrawn: Callable[[list[str]], Any] 
     before is kept; removing it is a separate request (numbers.remove_family). If they write
     again, the chatbot asks its consent again, as for anyone who has not agreed."""
     if reach is None:
-        return {"error": "no such assessment"}
+        return {"error": "Case not found."}
     household, channel, sender = reach
     contact = store.household_contact(household)
     numbers = list(dict.fromkeys([p["phone"] for p in store.family_phones(household)]
@@ -192,7 +192,7 @@ def resume(
     told it was not available is told once that it is again, in this chatbot's words, the message kept
     under the case it is on now with it (`case_of`)."""
     if reach is None:
-        return {"error": "no such assessment"}
+        return {"error": "Case not found."}
     household, channel, sender = reach
     told = []
     for programme in (case.programme, *others):
@@ -218,7 +218,7 @@ def resume(
 # ----------------------------------------------------------------------
 # One chatbot, or all of them, paused for every family at once (System status), e.g. for a
 # problem found in its clinical rules, server maintenance, or the pilot paused. Families
-# who write are told it is not available; emergencies are still answered.
+# who write are told it is not available, and nothing else.
 # ----------------------------------------------------------------------
 
 
@@ -245,9 +245,9 @@ def pause_everyone(store, reason: str, by: str, note: str = "", programme: str =
     if reason not in reasons:
         return {"error": "Choose a reason."}
     if reasons[reason].get("needs_note") and not note:
-        return {"error": "Say why the chatbot is being paused."}
+        return {"error": "Enter the reason for pausing."}
     if len(note) > MAX_PAUSE_NOTE:
-        return {"error": f"Keep the note under {MAX_PAUSE_NOTE} characters."}
+        return {"error": f"Use at most {MAX_PAUSE_NOTE} characters for the note."}
     if store.paused(programme):
         return {"error": "The chatbot is already paused for everyone."}
     store.pause(programme, by=by, reason=reason, note=note)
@@ -323,11 +323,11 @@ def doctor_message(store, case, reach, text: str, by: str) -> dict:
 
     text = (text or "").strip()
     if not text:
-        return {"error": "Type a message first."}
+        return {"error": "Enter a message."}
     if len(text) > MAX_DOCTOR_TEXT:
-        return {"error": f"Please keep it under {MAX_DOCTOR_TEXT} characters."}
+        return {"error": f"Use at most {MAX_DOCTOR_TEXT} characters for the message."}
     if reach is None:
-        return {"error": "no such assessment"}
+        return {"error": "Case not found."}
     _household, channel, sender = reach
     if not channel:
         return {"error": "no channel to reach this family on"}
@@ -364,7 +364,7 @@ def doctor_end(store, case, reach, by: str, note: str | None = None) -> dict:
     """`note`: what the chatbot tells the family as the doctor hands them back (its `doctor_ended`:
     the paediatric chatbot's "the questions come back" mid-check), if anything."""
     if reach is None:
-        return {"error": "no such assessment"}
+        return {"error": "Case not found."}
     _, channel, sender = reach
     if channel:
         store.finish_doctor(channel, sender)

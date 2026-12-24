@@ -8858,7 +8858,7 @@
     },
     "/api/v2/cases/{case_id}/stop": {
       "post": {
-        "description": "Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered\n(the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.",
+        "description": "Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered,\nan emergency included. Optionally send one of the agreed messages.",
         "operationId": "case_stop_api_v2_cases__case_id__stop_post",
         "parameters": [
           {
@@ -9228,7 +9228,7 @@
     },
     "/api/v2/cases/{case_id}/withdraw": {
       "post": {
-        "description": "The family asked Shalamar to stop taking part in this programme's study: no more messages\nfor it, and left out of its study export from now on. What they said before is kept.",
+        "description": "The family asked Shalamar to stop taking part in this programme's study: no more messages\nfor it, and left out of its study export from now on. Their earlier conversations are kept.",
         "operationId": "case_withdraw_api_v2_cases__case_id__withdraw_post",
         "parameters": [
           {

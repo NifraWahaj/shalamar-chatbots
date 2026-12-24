@@ -89,7 +89,7 @@ describe('who may open what', () => {
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
     renderApp('/staff');
     expect(
-      await screen.findByRole('heading', { name: 'This page needs a different role' }),
+      await screen.findByRole('heading', { name: 'You do not have access to this page' }),
     ).toBeInTheDocument();
     expect(screen.getByText('You are signed in as Saad Consultant (Doctor).')).toBeInTheDocument();
   });

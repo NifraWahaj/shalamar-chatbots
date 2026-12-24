@@ -5,7 +5,7 @@ bots/paediatrics/src/shalamar_paediatrics/store/migrations/), in one file.
     uv run pytest tests/features/test_migrations.py
 
 A new database is created complete, with today's tables exactly; one from newer code is refused, and
-so is one from before the fresh start of platform step 6; a migration that fails changes nothing;
+so is one from before the fresh start; a migration that fails changes nothing;
 two services opening the database at once migrate it once; each chain goes down and up again.
 """
 
@@ -80,12 +80,6 @@ def _today() -> dict:
     t["alert"]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programme" else c for c in alert]
     for table in ("staff", "enrolment"):
         t[table]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programmes" else c for c in t[table]["columns"]]
-    # pf0002: that a programme's code was once accepted on a number (Nifra, 23 Dec 2026).
-    t["code_once_accepted"] = {
-        "columns": [["phone", "TEXT", 1, None, 1], ["programme", "TEXT", 1, None, 2], ["at", "TEXT", 1, None, 0]],
-        "foreign_keys": [],
-        "indexes": {"auto:phone,programme": [1, ["phone", "programme"]]},
-    }
     # pf0003: which chatbot each message was for.
     t["message"]["columns"].append(["programme", "TEXT", 1, "''", 0])
     # pf0004: the people registered for a chatbot that keeps none of its own.

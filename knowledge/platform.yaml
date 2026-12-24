@@ -5,7 +5,7 @@
 # A number that is not registered, or is switched off: these and nothing else, whatever it sends.
 not_registered:
   - "This chatbot is currently available only to Shalamar patients who have been registered for it."
-  # Agreed with Nifra, 22 Dec 2026 (step 3); in English (the number has no language).
+  # Agreed 22 Dec 2026; in English (the number has no language).
   - "If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
 
 # Codes sent in one message (src/shalamar/codes.py), for any programme.
@@ -25,7 +25,7 @@ language:
     - {id: en, label: "English", name: "English", in_this: "English", words: [english, eng, "انگریزی", "انگلش", "1"]}
     - {id: ur, label: "Urdu – اردو", name: "Urdu", in_this: "اردو", words: [urdu, "اردو", "2"]}
   # A language is offered once all of it is ready, or not shown at all. The reply to anything
-  # but a tap names no language, so it never needs changing when one is added (Nifra, 23 Dec 2026).
+  # but a tap names no language, so it never needs changing when one is added.
   retry: "Please tap your language."
   # Said after "urdu" or "english" written on its own, at any point, whether or not a check is
   # under way (answers._wants_language). Always rendered in the language just chosen, so
@@ -36,13 +36,13 @@ language:
   spoken: "Tap English or Urdu to choose the language."
 
 # What a family is told when a message could not be answered: a chatbot failed or took too long,
-# or the platform itself failed. One line for every chatbot (agreed with Nifra, English and Urdu,
+# or the platform itself failed. One line for every chatbot (agreed in English and Urdu,
 # 23 Dec 2026); staff are alerted to phone the family. Not the staff pause (below).
 not_available: "Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122."
 
 # What a family is told when they type a shared emergency (src/shalamar/emergencies.py) and no chatbot
-# has its own reply to give: at the menu, during sign-up, or with a chatbot that has none (agreed with
-# Nifra, English and Urdu, 23 Dec 2026). The place follows it as a map pin; the paediatric rulebook
+# has its own reply to give: at the menu, during sign-up, or with a chatbot that has none (agreed in
+# English and Urdu, 23 Dec 2026). The place follows it as a map pin; the paediatric rulebook
 # has the same one for its own results (result.location).
 emergency:
   reply: "*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don't wait for a reply here."
@@ -53,7 +53,7 @@ emergency:
     address: "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"
 
 # Pausing the chatbot for every family (System status): the platform's, moved word for word from
-# the paediatric rulebook (step 6a). Families who wrote while it was paused are told once, when it
+# the paediatric rulebook. Families who wrote while it was paused are told once, when it
 # is back on.
 availability:
   resumed_all: "The Shalamar Hospital chatbot is available again. You can send a message at any time."

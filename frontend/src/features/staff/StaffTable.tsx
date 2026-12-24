@@ -22,7 +22,7 @@ function StatusBadge({ s }: { s: StaffMember }) {
     return (
       <Badge
         className="bg-[#fffaeb] text-[#93540b]"
-        title="Too many wrong passwords. Unlocks by itself after 15 minutes, or reset the password."
+        title="Too many wrong passwords. The account unlocks automatically after 15 minutes. You can also reset the password."
       >
         Locked
       </Badge>
@@ -59,7 +59,7 @@ export function StaffTable({
   const deactivate = async (s: StaffMember) => {
     const ok = await confirm({
       title: `Deactivate ${s.name}?`,
-      description: 'They will be signed out straight away. Their name stays in the records.',
+      description: 'They will be signed out immediately. Their name stays in the records.',
       confirmLabel: 'Deactivate',
       destructive: true,
     });

@@ -3,7 +3,7 @@
     uv run pytest tests/features/test_pause_all.py
 
 While paused, a family who writes is told each time, politely, that the chatbot is not available;
-an emergency is still answered; check-ins wait. Turned back on, the families who wrote are
+an emergency included; check-ins wait. Turned back on, the families who wrote are
 told once that it is available again, and everything carries on as before.
 """
 
@@ -35,7 +35,7 @@ def test_pause_all(check, tmp_path):
     check(
         "Other needs the administrator's own words",
         staff_actions.pause_everyone(store, "other", "Admin", note="   ")["error"],
-        "Say why the chatbot is being paused.",
+        "Enter the reason for pausing.",
     )
     check(
         "a note is kept short",
@@ -67,7 +67,8 @@ def test_pause_all(check, tmp_path):
     check("what they wrote is kept", store.messages(state_before["assessment_id"])[-2]["text"], "hello?")
     check("their place in the check is kept", store.get_conversation(CH, SANA_MUM)["pending"], state_before["pending"])
     reply = conv.handle(CH, SANA_MUM, "she is not breathing")
-    check("an emergency is still answered", bool(reply) and reply[0].data.get("emergency"), True)
+    check("an emergency too: only that", [x.text for x in reply], [rules["paused_all"]])
+    check("and no emergency alert", [a["kind"] for a in store.alerts()].count("emergency"), 0)
     check("no greeting while paused", conv.greeting(CH, ALI_MUM), [])
     check("staff are alerted that a family wrote", [a["kind"] for a in store.alerts()].count("paused_writing"), 1)
     check("System status counts the families who wrote", staff_actions.pause_state(store)["paused"]["wrote"], 1)

@@ -34,7 +34,7 @@ describe('the app bar', () => {
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(viewerMe)));
     const { user } = renderApp('/families');
     expect(
-      await screen.findByRole('heading', { name: 'This page needs a different role' }),
+      await screen.findByRole('heading', { name: 'You do not have access to this page' }),
     ).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).queryByRole('link', { name: 'Patient Registry' })).not.toBeInTheDocument();

@@ -1,5 +1,5 @@
 """What the conversation log keeps of an emergency typed after a family's code but before they
-agree to the consent (Nifra, 23 Dec 2026): the chatbot answers it first, and staff are alerted as
+agree to the consent: the chatbot answers it first, and staff are alerted as
 for any emergency, but the family's words are not kept in the log until they have agreed.
 
     uv run pytest bots/paediatrics/tests/features/test_before_consent_log.py

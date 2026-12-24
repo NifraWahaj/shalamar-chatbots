@@ -79,7 +79,7 @@ def notes_dir(database: Path | str) -> Path:
 # tools/make_audio.py with the recordings: {"<words>": {"file": "<file>.ogg", "says": "<what it reads:
 # the agreed spoken version>"}} (a bare file name is read too). Words with
 # a slot ("{name}") stand for every message made from them, read without the slot's value ("your
-# child"), as Nifra agreed each spoken version.
+# child"), as each spoken version was agreed.
 _SLOT = re.compile(r"\\\{[a-z_]+\\\}")
 _DROP = re.compile(r"[*_\u200e\u200f]|[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 

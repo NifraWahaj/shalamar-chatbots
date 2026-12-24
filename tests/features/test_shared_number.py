@@ -21,7 +21,7 @@ def _alerts(store, kind):
 def test_a_number_nobody_registered_gets_two_lines_and_nothing_else(check, phone):
     said = phone.say("hello")
     english = "\n\n".join(signup.WORDS["not_registered"])
-    # In English and then Urdu: the number has no language (Nifra, 23 Dec 2026).
+    # In English and then Urdu: the number has no language.
     check("the two lines, in one message", said, [router._say(english, None)])
     check("in both languages", "\n\nیہ چیٹ بوٹ" in said[0], True)
     check("no chatbot is given it", [b.seen for b in phone.bots.values()], [{}, {}])
@@ -181,38 +181,25 @@ def test_a_programme_opens_only_once_its_own_code_is_accepted(check, phone):
     check("Sample still opens as before", phone.say("1"), ["Sample: first question"])
 
 
-def test_an_emergency_while_new_codes_wait_in_two_programmes(check, phone):
-    """Nifra, 23 Dec 2026 ("Yes, emergencies only"): a family whose codes for a programme were all
-    replaced still has an emergency answered, by the chatbot the message goes to, through its
-    `emergency` hook. With two such programmes, only that one is asked; the other is never told.
-    (At the menu no chatbot is asked, as for a family whose codes are all accepted.)"""
+def test_an_emergency_while_a_new_code_waits(check, phone):
+    """Only the code reply, from every such chatbot, and no chatbot is asked."""
     from shalamar import access as acc
     from shalamar import codes
     from shalamar.replies import Reply
 
     phone.ready({"sample", "other"})
-    asked = {"sample": 0, "other": 0}
-
-    def urgent(programme):
-        def emergency(channel, number, text):
-            asked[programme] += 1
-            return [Reply("note", f"{programme}: emergency")] if "not breathing" in text else None
-
-        return emergency
-
     phone.say("hi")
     phone.say("1")  # talking to Sample
+    asked = []
     for p in ("sample", "other"):
-        phone.bots[p].emergency = urgent(p)
+        phone.bots[p].emergency = lambda *a, p=p: asked.append(p) or [Reply("note", "emergency")]
         codes.issue(phone.store, p, f"s-{p}", PHONE, by="desk")  # staff replaced each code
-    said = phone.say("she is not breathing")
-    check("the chatbot the message went to answers", said[-1], "sample: emergency")
-    check("the other is not asked", asked["other"], 0)
-    check("anything else: the code reply", phone.say("she has a cough")[-1], acc.SEND_CODE)
+    check("the code reply alone", phone.say("she is not breathing"), [acc.SEND_CODE])
+    check("no chatbot asked, no alert", (asked, phone.store.alerts()), ([], []))
 
 
 def test_a_switched_off_number_keeps_only_that_it_wrote(check, phone):
-    """Nifra, 23 Dec 2026 (review H3a): as for a number nobody registered, never its words."""
+    """As for a number nobody registered, never its words."""
     from shalamar import chatlog
 
     phone.ready({"sample"})
