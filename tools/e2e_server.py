@@ -2,7 +2,7 @@
 A throwaway copy of the staff server, for end-to-end tests
 (frontend/e2e, Playwright) and for trying the pages by hand: their own empty database, one
 test account per kind of user, and the chatbots listed in CHATBOTS with the test families and
-conversations each brings (`seed` in its tools/e2e.py: tools/chatbot_tools.py). Nothing
+conversations each brings (`seed` in its tools/e2e.py: src/shalamar/chatbot_tools.py). Nothing
 it does reaches the real database, WhatsApp or the live service.
 
     python3 tools/e2e_server.py               staff http://127.0.0.1:8765
@@ -24,8 +24,8 @@ os.environ.setdefault("CHATBOTS", "shalamar_paediatrics.bot")  # the app's chatb
 
 import uvicorn
 
-from chatbot_tools import own
 from shalamar import accounts, plug, programmes, settings, web
+from shalamar.chatbot_tools import own
 from shalamar.store import PlatformStore
 
 # Every fixture account's password; Playwright passes its own (frontend/e2e/accounts.ts).

@@ -97,6 +97,9 @@ jobs:
       - name: API contract is up to date
         run: uv run --frozen tools/export_openapi.py --check
 
+      - name: Language and recording coverage
+        run: uv run --frozen tools/check_languages.py
+
   # The platform's own tests (tests/), with no chatbot listed: it names none. Skipped step by step
   # like the chatbots' below.
   platform-tests:

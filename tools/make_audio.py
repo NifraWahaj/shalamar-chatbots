@@ -9,7 +9,7 @@ Turn the chatbots' lines into voice notes, for a parent who cannot read.
 
 The lines are the platform's own and those of each chatbot listed in CHATBOTS. Without --every-message,
 only those played by a key: the language question, the menu, and what each chatbot gives (`keyed` in its
-tools/recordings.py: tools/chatbot_tools.py). Each goes in its owner's folder for the language, as
+tools/recordings.py: src/shalamar/chatbot_tools.py). Each goes in its owner's folder for the language, as
 languages/<language>/audio/<key>.ogg: mono OGG with the Opus codec, which is the only format WhatsApp
 shows as a voice note with a waveform. Anything else arrives as a file attachment.
 
@@ -48,19 +48,16 @@ import sys
 import tempfile
 import wave
 from pathlib import Path
-from typing import NamedTuple
 
 import yaml
 
-from chatbot_tools import own
-from family_lines import family_lines, homes
-from shalamar import plug, programmes, settings, urdu
-from shalamar.router import spoken_menu
+from shalamar import urdu
+from shalamar.family_lines import Keyed as _Keyed
+from shalamar.family_lines import family_lines, homes
+from shalamar.family_lines import keyed as _keyed
 from shalamar.voice import _plain
 
 ROOT = Path(__file__).resolve().parents[1]
-PLATFORM = ROOT / "knowledge" / "platform.yaml"
-PLATFORM_URDU = ROOT / "languages" / "ur" / "lines.yaml"
 # The Piper voice of each language, one for the whole language. It decides both which lines are
 # spoken and which folder they go in, so there is nothing to pass but the voice. Licences, free
 # forever with nothing to renew:
@@ -85,48 +82,17 @@ SOURCES = (".wav", ".mp3", ".m4a", ".flac", ".ogg")
 CHARS_PER_SECOND = 12
 
 
-class Keyed(NamedTuple):
-    """A line whose recording is played by its key (src/shalamar/voice.py, `recording`)."""
-
-    owner: str  # "platform", or the chatbot's programme
-    key: str
-    text: str
-
-    @property
-    def name(self) -> str:
-        return f"{self.owner}/{self.key}"
+class Keyed(_Keyed):
+    """A keyed line and the destination used by the recording tool."""
 
     def target(self, language: str) -> Path:
-        """Where its recording goes: its owner's folder for the language (src/shalamar/languages.py)."""
         folder = homes()[self.owner] / language / "audio"
         folder.mkdir(parents=True, exist_ok=True)
         return folder / f"{self.key}.ogg"
 
 
-def _platform_keyed(language: str) -> dict[str, str]:
-    """The language question's spoken line, and the shared number's menu (src/shalamar/router.py), shown
-    only with two chatbots or more. Urdu only, where agreed: a family who chose English can read them."""
-    if language != "ur":
-        return {}
-    out = {}
-    spoken = yaml.safe_load(PLATFORM.read_text(encoding="utf-8"))["language"]["spoken"]
-    said = (yaml.safe_load(PLATFORM_URDU.read_text(encoding="utf-8")).get("messages") or {}).get(spoken) or {}
-    if said.get("agreed"):
-        out["voice.language"] = said["text"]
-    described = programmes.described()
-    if len(described) > 1 and (menu := spoken_menu(described)):
-        out["voice.menu"] = menu
-    return out
-
-
 def keyed(language: str = "ur") -> list[Keyed]:
-    """Every line played by its key, the platform's first."""
-    out = [Keyed("platform", key, text) for key, text in _platform_keyed(language).items()]
-    for d in plug.declared(plug.listed(settings.get().chatbots)):
-        more = own(d, "recordings")
-        if more and hasattr(more, "keyed"):
-            out += [Keyed(d.programme, key, text) for key, text in more.keyed(language).items()]
-    return out
+    return [Keyed(*line) for line in _keyed(language)]
 
 
 def ffmpeg() -> str:
@@ -244,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--language", default="ur", choices=("ur", "en"), help="which lines to list or package")
     ap.add_argument("--list", action="store_true", help="list the lines and write keys.txt, make nothing")
     ap.add_argument("--every-message", action="store_true",
-                    help="every other line a family is sent (tools/family_lines.py), with audio/index.yaml")  # fmt: skip
+                    help="every other line a family is sent (src/shalamar/family_lines.py), with audio/index.yaml")  # fmt: skip
     args = ap.parse_args(argv)
     if args.every_message:
         return every_message(args.piper, args.list)

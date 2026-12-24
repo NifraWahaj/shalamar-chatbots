@@ -1425,6 +1425,9 @@ Every emergency word needs two tests: a message that sets it off, and a close on
 Each language has its own folder. The platform stores its words in `languages/`. Each chatbot
 stores its words in `bots/<programme>/languages/`.
 
+Run `uv run tools/check_languages.py` to identify lines without agreed Urdu or a recording.
+The check excludes only the gaps recorded in `languages/allowed-gaps.yaml`.
+
 Write each English line exactly as it is sent, with its Urdu. **Only the project lead sets `agreed: true`**, one line at a time. A line that is not agreed goes out in English, with two exceptions:
 
 - If the whole line has no agreed Urdu, each of its sentences is tried on its own, so a message can come out half in Urdu.
@@ -1495,7 +1498,7 @@ uv run python tools/make_audio.py --every-message --list            # what would
 uv run python tools/make_audio.py --every-message --piper <voice>.onnx   # record it (needs Piper and ffmpeg)
 ```
 
-The tool records the lines of every chatbot listed in `CHATBOTS`: what `description.py` says to families, and every line under `messages` in `languages/ur/lines.yaml`. **So a line you want read aloud must be in that file**, even while its Urdu is not agreed. A lone word ("Yes") is taken for a button and is not recorded. If your chatbot keeps its lines elsewhere, such as in a rulebook, give them yourself in `bots/<programme>/tools/recordings.py` (`tools/chatbot_tools.py` says how; Paediatrics does). Each recording goes in its owner's folder. Until a line is recorded, it goes as words only, which is safe. Do not write `index.yaml` by hand.
+The tool records the lines of every chatbot listed in `CHATBOTS`: what `description.py` says to families, and every line under `messages` in `languages/ur/lines.yaml`. **So a line you want read aloud must be in that file**, even while its Urdu is not agreed. A lone word ("Yes") is taken for a button and is not recorded. If your chatbot keeps its lines elsewhere, such as in a rulebook, give them yourself in `bots/<programme>/tools/recordings.py` (`src/shalamar/chatbot_tools.py` says how; Paediatrics does). Each recording goes in its owner's folder. Until a line is recorded, it goes as words only, which is safe. Do not write `index.yaml` by hand.
 
 ### 9. Install it and list it
 
@@ -2083,7 +2086,7 @@ The term "Stable" means that no change is planned.
 | Tables, removing a family, correcting a number | Stable | `on_forget`, `src/shalamar/store/households.py`; `forget`, `router.py` |
 | Packaging, `CHATBOTS`, checks | Stable | Section 9 |
 | Urdu, spoken versions, recordings | Stable | `Description.languages`; `src/shalamar/languages.py` |
-| Recording tools | Stable | `tools/family_lines.py`, `tools/make_audio.py`; a chatbot's own part, `tools/chatbot_tools.py` |
+| Recording tools | Stable | `src/shalamar/family_lines.py`, `tools/make_audio.py`; a chatbot's own part, `src/shalamar/chatbot_tools.py` |
 | **Emergency words** | Built. The shared words are the ones the Paediatrics chatbot uses | `src/shalamar/emergencies.py`; `emergency`, `src/shalamar/router.py` |
 | Registering families and giving codes | Stable | `Registers`, `src/shalamar/plug.py`; `src/shalamar/registering.py` |
 
@@ -2112,6 +2115,12 @@ planning a feature or reporting a bug. The limits were checked against the code 
 | **Joined voice notes have not been played on a real phone** | A test through WhatsApp. If WhatsApp refuses them, `VOICE_JOIN=0` sends only the first recording |
 | **There is no approved WhatsApp template**, so nothing reaches a family that last wrote over 24 hours ago: check-ins, medicine reminders, hospital notices, a doctor's message | Templates approved by Meta, separately for each language |
 | **The platform has run with one real chatbot.** Everything for two or more is tested with made-up ones | Repeat the tests with the second one before it goes live |
+
+### Language coverage
+
+- **Some family messages have no agreed Urdu or recording.** The platform sends English when
+  Urdu is unavailable and sends text without a voice note when no recording is available. The
+  language check lists the gaps, and the WhatsApp service alerts system administrators at start-up.
 
 ### Emergencies
 

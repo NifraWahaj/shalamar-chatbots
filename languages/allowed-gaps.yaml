@@ -1,0 +1,214 @@
+# Gaps accepted for now, each with its reason. tools/check_languages.py fails on any other.
+# Remove an entry as soon as its Urdu is agreed or its recording made.
+- owner: paediatrics
+  english: 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000
+  missing: urdu
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Carrying on with {current}. When this check is done, send any message to check {new}.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Carrying on with {current}. When this check is done, send any message to check {new}.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?'
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?'
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Good. The next ones are due at {next}.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.
+  missing: urdu
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: If {name} gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take {name} to Shalamar emergency now or call 1122.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Keep giving it until the course finishes on {end}, even if {name} seems better.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Keep giving it until the course finishes on {end}, even if {name} seems better.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Medicine check for {name}, day {day} of {days}:
+
+    {medicine}
+
+    Has {name} had all of today''s doses?'
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Medicine check for {name}, day {day} of {days}:
+
+    {medicine}
+
+    Has {name} had all of today''s doses?'
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Medicine time for {name} ({time}):
+
+    {medicine}
+
+    Have you given this dose?'
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Medicine time for {name} ({time}):
+
+    {medicine}
+
+    Have you given this dose?'
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: One more thing. By now {name} should have had the vaccines given at {due}. Have they had all of them?
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: One more thing. By now {name} should have had the vaccines given at {due}. Have they had all of them?
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Please also bring your child to Shalamar for a check-up on day {days}.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Please also bring your child to Shalamar for a check-up on day {days}.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Please bring your child back to Shalamar for a check-up after {days}, even if they are better.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Please bring {name}'s vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and none already given needs repeating.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Reminders stopped. Please still give the medicine for all {days} days, as the doctor said. If you are worried about it, call Shalamar on 042-111-205-205.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Reminders stopped. Please still give the medicine for all {days} days, as the doctor said. If you are worried about it, call Shalamar on 042-111-205-205.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Shalamar Hospital
+  missing: urdu
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Shalamar has prescribed this medicine for {name}:
+
+    {medicine}
+
+    For {days} days, {start} to {end}.'
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Shalamar has prescribed this medicine for {name}:
+
+    {medicine}
+
+    For {days} days, {start} to {end}.'
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Shalamar will remind you at each dose ({times}) and check with you once a day.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Shalamar will remind you at each dose ({times}) and check with you once a day.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Shalamar will remind you at each dose ({times}).
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: Shalamar will remind you at each dose ({times}).
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Stop the reminders for {name}''s medicine?
+
+    {medicine}'
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'Stop the reminders for {name}''s medicine?
+
+    {medicine}'
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'The doctor has stopped the reminders for {name}''s medicine:
+
+    {medicine}'
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'The doctor has stopped the reminders for {name}''s medicine:
+
+    {medicine}'
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: This chatbot cannot assess "{quote}". Please bring your child to Shalamar to be seen today. I will still check for danger signs and the illnesses I can.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: This chatbot cannot assess "{quote}". Please bring your child to Shalamar to be seen today. I will still check for danger signs and the illnesses I can.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess "{quote}", so please bring your child to Shalamar to be seen today.
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess "{quote}", so please bring your child to Shalamar to be seen today.
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'You told us: "{quote}"'
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: paediatrics
+  english: 'You told us: "{quote}"'
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: platform
+  english: 'Codes accepted: {names}.'
+  missing: voice-en
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: platform
+  english: 'Codes accepted: {names}.'
+  missing: voice-ur
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: platform
+  english: Please send your Shalamar code.
+  missing: urdu
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
+- owner: platform
+  english: That code didn't work. Check it or call 042-111-205-205.
+  missing: urdu
+  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
