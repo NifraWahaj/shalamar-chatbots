@@ -2004,7 +2004,9 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **A stop is for the chatbots a family has at that moment.** One it is registered for later runs, even after "Stop all".
 - **Staff can stop only the chatbots they work in**, and are not told that the family has others.
 - **After "Stop all" the family is told once**, in the words of the chatbot whose case was open. Each chatbot's own words follow if they write to it.
-- **On purpose:** a family with one chatbot stopped still gets hospital notices, and can type "menu" to use the other.
+- **On purpose:** a family with one chatbot stopped still gets notices sent to all families, and can type "menu" to use the other.
+- **A notice to one chatbot's families skips** those it is stopped for, those who declined or withdrew from its study, and those whose code for it has not been accepted. A notice to all families looks at none of these for a single chatbot.
+- **Notices go as written, in one language,** with no voice note.
 - **The check that no chatbot is named in shared code** knows only the chatbots in `bots/`.
 
 ### Registering

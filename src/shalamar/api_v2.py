@@ -540,12 +540,12 @@ def set_language(body: m.LanguageIn, user: Registrar, store: Store):
 # ---- hospital announcements (src/shalamar/announcements.py) ---------------------------------
 
 
-def _subjects(calls: plug.Calls) -> list[dict]:
-    """Who a notice can be about: each chatbot's subjects (`notice_subjects`), the paediatric
-    chatbot's children. A chatbot that fails or is slow names none this time."""
+def _subjects(calls: plug.Calls, who: announcements.Sender) -> list[dict]:
+    """Who a notice can be about: the subjects (`notice_subjects`) of each chatbot `who` works in. A
+    chatbot that fails or is slow names none this time."""
     out: list[dict] = []
     for programme in programmes.known():
-        if calls.has(programme, "notice_subjects"):
+        if programme in who.works_in and calls.has(programme, "notice_subjects"):
             with contextlib.suppress(plug.Calls.Failed):
                 out += list(calls(programme, "notice_subjects") or [])
     return out
@@ -553,14 +553,15 @@ def _subjects(calls: plug.Calls) -> list[dict]:
 
 @router.get("/announcements", response_model=list[m.AnnouncementRow], tags=["announcements"], responses=SIGNED_IN)
 def announcement_history(user: Announcer, store: Store):
-    """The notices sent, newest first, with how many families each reached."""
-    return announcements.history(store)
+    """The notices sent, newest first, with how many families each reached: those to all families and
+    to the chatbots this staff member works in."""
+    return announcements.history(store, announcements.sender(user))
 
 
 @router.get("/announcements/recipients", response_model=m.Recipients, tags=["announcements"], responses=SIGNED_IN)
-def announcement_recipients(user: Announcer, store: Store, calls: Calls):
-    """The families and children a notice can be sent to."""
-    return announcements.recipients(store, _subjects(calls))
+def announcement_recipients(user: Announcer):
+    """Whom this staff member can send a notice to."""
+    return announcements.choices(announcements.sender(user))
 
 
 @router.post(
@@ -571,7 +572,12 @@ def announcement_recipients(user: Announcer, store: Store, calls: Calls):
 )
 def announcement_preview(body: m.AudienceIn, user: Announcer, store: Store, calls: Calls):
     """How many families a notice would reach now, and why any would not."""
-    return _done(announcements.preview(store, body.audience, body.family, body.child_id, _subjects(calls)))
+    who = announcements.sender(user)
+    return _done(
+        announcements.preview(
+            store, who, body.audience, body.family, body.child_id, _subjects(calls, who), body.programme
+        )
+    )
 
 
 @router.post(
@@ -583,9 +589,19 @@ def announcement_preview(body: m.AudienceIn, user: Announcer, store: Store, call
 )
 def send_announcement(body: m.AnnouncementIn, user: Announcer, store: Store, calls: Calls):
     """Send a notice now."""
+    who = announcements.sender(user)
     return _done(
         announcements.send(
-            store, user, body.kind, body.text, body.audience, body.family, body.child_id, _subjects(calls)
+            store,
+            who,
+            user,
+            body.kind,
+            body.text,
+            body.audience,
+            body.family,
+            body.child_id,
+            _subjects(calls, who),
+            body.programme,
         )
     )
 

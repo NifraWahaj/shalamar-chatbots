@@ -151,7 +151,8 @@ export interface paths {
         };
         /**
          * Announcement History
-         * @description The notices sent, newest first, with how many families each reached.
+         * @description The notices sent, newest first, with how many families each reached: those to all families and
+         *     to the chatbots this staff member works in.
          */
         get: operations["announcement_history_api_v2_announcements_get"];
         put?: never;
@@ -195,7 +196,7 @@ export interface paths {
         };
         /**
          * Announcement Recipients
-         * @description The families and children a notice can be sent to.
+         * @description Whom this staff member can send a notice to.
          */
         get: operations["announcement_recipients_api_v2_announcements_recipients_get"];
         put?: never;
@@ -1550,10 +1551,10 @@ export interface components {
              * Audience
              * @enum {string}
              */
-            audience: "all" | "family" | "child";
+            audience: "all" | "programme" | "family" | "child";
             /**
              * Child Id
-             * @description The child, for 'child'.
+             * @description The patient, for 'child'.
              * @default
              */
             child_id?: string;
@@ -1569,6 +1570,12 @@ export interface components {
              * @default
              */
             kind?: string;
+            /**
+             * Programme
+             * @description The chatbot, for 'programme'.
+             * @default
+             */
+            programme?: string;
             /** Text */
             text: string;
         };
@@ -1697,10 +1704,10 @@ export interface components {
              * Audience
              * @enum {string}
              */
-            audience: "all" | "family" | "child";
+            audience: "all" | "programme" | "family" | "child";
             /**
              * Child Id
-             * @description The child, for 'child'.
+             * @description The patient, for 'child'.
              * @default
              */
             child_id?: string;
@@ -1710,6 +1717,12 @@ export interface components {
              * @default
              */
             family?: string;
+            /**
+             * Programme
+             * @description The chatbot, for 'programme'.
+             * @default
+             */
+            programme?: string;
         };
         /** AuditCounts */
         AuditCounts: {
@@ -3292,30 +3305,22 @@ export interface components {
             /** Title */
             title: string;
         };
-        /** RecipientChild */
-        RecipientChild: {
+        /** RecipientProgramme */
+        RecipientProgramme: {
             /** Id */
             id: string;
-            /** Mr */
-            mr: string | null;
             /** Name */
             name: string;
-            /** Phone */
-            phone: string;
-        };
-        /** RecipientFamily */
-        RecipientFamily: {
-            /** Label */
-            label: string;
-            /** Phone */
-            phone: string;
         };
         /** Recipients */
         Recipients: {
-            /** Children */
-            children: components["schemas"]["RecipientChild"][];
-            /** Families */
-            families: components["schemas"]["RecipientFamily"][];
+            /**
+             * All Families
+             * @description Whether they may send to every family at once.
+             */
+            all_families: boolean;
+            /** Programmes */
+            programmes: components["schemas"]["RecipientProgramme"][];
         };
         /** RegisterField */
         RegisterField: {

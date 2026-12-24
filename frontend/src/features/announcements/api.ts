@@ -5,6 +5,7 @@ import { api, call, type Schemas } from '@/api/client';
 export type AnnouncementIn = Schemas['AnnouncementIn'];
 export type AudienceIn = Schemas['AudienceIn'];
 export type Reach = Schemas['AnnouncementReach'];
+export type Recipients = Schemas['Recipients'];
 export type AnnouncementRow = Schemas['AnnouncementRow'];
 
 const key = ['announcements'] as const;

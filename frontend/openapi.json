@@ -419,6 +419,7 @@
           "audience": {
             "enum": [
               "all",
+              "programme",
               "family",
               "child"
             ],
@@ -427,7 +428,7 @@
           },
           "child_id": {
             "default": "",
-            "description": "The child, for 'child'.",
+            "description": "The patient, for 'child'.",
             "maxLength": 60,
             "title": "Child Id",
             "type": "string"
@@ -444,6 +445,13 @@
             "description": "A heading staff choose, or none.",
             "maxLength": 40,
             "title": "Kind",
+            "type": "string"
+          },
+          "programme": {
+            "default": "",
+            "description": "The chatbot, for 'programme'.",
+            "maxLength": 50,
+            "title": "Programme",
             "type": "string"
           },
           "text": {
@@ -721,6 +729,7 @@
           "audience": {
             "enum": [
               "all",
+              "programme",
               "family",
               "child"
             ],
@@ -729,7 +738,7 @@
           },
           "child_id": {
             "default": "",
-            "description": "The child, for 'child'.",
+            "description": "The patient, for 'child'.",
             "maxLength": 60,
             "title": "Child Id",
             "type": "string"
@@ -739,6 +748,13 @@
             "description": "The family's number, for 'family'.",
             "maxLength": 30,
             "title": "Family",
+            "type": "string"
+          },
+          "programme": {
+            "default": "",
+            "description": "The chatbot, for 'programme'.",
+            "maxLength": 50,
+            "title": "Programme",
             "type": "string"
           }
         },
@@ -4476,79 +4492,42 @@
         "title": "Reason",
         "type": "object"
       },
-      "RecipientChild": {
+      "RecipientProgramme": {
         "properties": {
           "id": {
             "title": "Id",
             "type": "string"
           },
-          "mr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mr"
-          },
           "name": {
             "title": "Name",
-            "type": "string"
-          },
-          "phone": {
-            "title": "Phone",
             "type": "string"
           }
         },
         "required": [
           "id",
-          "name",
-          "mr",
-          "phone"
+          "name"
         ],
-        "title": "RecipientChild",
-        "type": "object"
-      },
-      "RecipientFamily": {
-        "properties": {
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "phone": {
-            "title": "Phone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "phone",
-          "label"
-        ],
-        "title": "RecipientFamily",
+        "title": "RecipientProgramme",
         "type": "object"
       },
       "Recipients": {
         "properties": {
-          "children": {
-            "items": {
-              "$ref": "#/components/schemas/RecipientChild"
-            },
-            "title": "Children",
-            "type": "array"
+          "all_families": {
+            "description": "Whether they may send to every family at once.",
+            "title": "All Families",
+            "type": "boolean"
           },
-          "families": {
+          "programmes": {
             "items": {
-              "$ref": "#/components/schemas/RecipientFamily"
+              "$ref": "#/components/schemas/RecipientProgramme"
             },
-            "title": "Families",
+            "title": "Programmes",
             "type": "array"
           }
         },
         "required": [
-          "families",
-          "children"
+          "all_families",
+          "programmes"
         ],
         "title": "Recipients",
         "type": "object"
@@ -6369,7 +6348,7 @@
     },
     "/api/v2/announcements": {
       "get": {
-        "description": "The notices sent, newest first, with how many families each reached.",
+        "description": "The notices sent, newest first, with how many families each reached: those to all families and\nto the chatbots this staff member works in.",
         "operationId": "announcement_history_api_v2_announcements_get",
         "responses": {
           "200": {
@@ -6597,7 +6576,7 @@
     },
     "/api/v2/announcements/recipients": {
       "get": {
-        "description": "The families and children a notice can be sent to.",
+        "description": "Whom this staff member can send a notice to.",
         "operationId": "announcement_recipients_api_v2_announcements_recipients_get",
         "responses": {
           "200": {
