@@ -64,7 +64,7 @@ def test_a_question_answered_in_urdu(check, tmp_path, monkeypatch):
     conv.handle(CH, phone, "haan")
     state = conv.store.get_conversation(CH, phone)
     yes_means = e.signs[first].get("polarity", "yes") == "yes"  # "can drink": yes means the sign is absent
-    check("haan answers the question", conv._facts(state["assessment_id"]).get(first), yes_means)
+    check("haan answers the question", conv.store.facts(state["assessment_id"]).get(first), yes_means)
     out = conv.handle(CH, phone, "kuch samajh nahi aaya")
     check(
         "anything else: tap an option",

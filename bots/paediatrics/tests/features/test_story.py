@@ -26,7 +26,7 @@ def story_for(conv, who):
     rows = conv.store.db.execute("SELECT name, source, evidence FROM fact WHERE assessment_id=?", (aid,)).fetchall()
     return dt.story(
         e,
-        conv._facts(aid),
+        conv.store.facts(aid),
         {r["name"]: r["source"] for r in rows},
         {r["name"]: r["evidence"] for r in rows},
         None,

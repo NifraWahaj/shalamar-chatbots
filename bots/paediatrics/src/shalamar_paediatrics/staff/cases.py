@@ -470,7 +470,7 @@ def _annotated_chat(engine, store, assessment_id, rows, facts) -> list[dict]:
         notes = []
         if m["direction"] == "out":
             last = list((m["data"] or {}).get("options") or [])
-            # A question's picture or clip button rides on it (conversation._ask).
+            # A question's picture or clip button rides on it (prompts.ask).
             offered = offered + last + list(((m["data"] or {}).get("offer") or {}).get("options") or [])
         shown = None
         if m["direction"] == "in":

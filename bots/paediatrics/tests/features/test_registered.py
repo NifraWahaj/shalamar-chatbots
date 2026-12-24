@@ -88,7 +88,7 @@ def test_registered(check, tmp_path):
     out = conv.handle(CH, phone2, "maybe")
     check("'maybe' on a physical check gets the instruction again", out[0].kind, "instruction")
     conv.handle(CH, phone2, "maybe")
-    check("then it is recorded as not sure, not yes", conv._facts(aid).get("chest_indrawing", "missing"), None)
+    check("then it is recorded as not sure, not yes", conv.store.facts(aid).get("chest_indrawing", "missing"), None)
 
 
 def test_a_late_no_to_is_this_about(check, tmp_path):

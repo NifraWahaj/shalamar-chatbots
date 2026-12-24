@@ -158,7 +158,7 @@ def _alert(store, conv, c, title: str) -> None:
             "checkin",
             title,
             level="warn",
-            detail=conv._who(c["sender_id"], c["child_id"]),
+            detail=conv.turn(c["channel"], c["sender_id"]).who(c["child_id"]),
             case_ref=c["assessment_id"],
             subject=c["child_id"],
             sender_id=c["sender_id"],

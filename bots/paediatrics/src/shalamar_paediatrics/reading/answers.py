@@ -630,7 +630,7 @@ def parse_answer(spec: dict, text: str):
     # A general danger sign takes only a clear answer: yes, no, not sure, or a short echo that
     # agrees with itself. "no he is having fits" was once read by its first word as no fits,
     # and the child was sent home. Anything with more words is asked again (and a second
-    # unclear reply counts as not sure, conversation/flow.py).
+    # unclear reply counts as not sure, conversation/steps/asking.py).
     if spec.get("strict_answer") and answer not in yes and answer not in no and answer not in hedged:
         return None, False
 
@@ -723,6 +723,14 @@ def _squash(text: str) -> str:
     """Repeated letters collapsed, for how people type on a phone:
     "yesss" -> "yes", "noo" -> "no"."""
     return re.sub(r"(.)\1+", r"\1", text)
+
+
+def other_problem(engine, text: str) -> str | None:
+    """The parent's words for a problem the guideline does not cover, or None (the word list)."""
+    block = engine.rules.get("out_of_scope") or {}
+    if not text.strip():
+        return None
+    return _out_of_scope_quote(text, block.get("words", []), block.get("max_quote", 80))
 
 
 def _out_of_scope_quote(text: str, words: list[str], limit: int = 80) -> str | None:

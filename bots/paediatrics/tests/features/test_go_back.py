@@ -43,9 +43,9 @@ def test_go_back(check, tmp_path):
     # Mid-assessment: the first danger-sign question, tapped wrong.
     first = store.get_conversation(CH, PHONE)["pending"]
     conv.handle(CH, PHONE, "no")  # "drinking normally? no" = danger sign
-    check("the wrong answer was recorded", first in conv._facts(aid), True)
+    check("the wrong answer was recorded", first in conv.store.facts(aid), True)
     out = conv.handle(CH, PHONE, "go back")
-    check("go back removes it", first in conv._facts(aid), False)
+    check("go back removes it", first in conv.store.facts(aid), False)
     check("and asks that question again", store.get_conversation(CH, PHONE)["pending"], first)
     check("the question is repeated to the parent", any(x.kind == "question" for x in out), True)
 

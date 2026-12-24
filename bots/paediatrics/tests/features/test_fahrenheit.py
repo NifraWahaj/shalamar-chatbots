@@ -37,4 +37,4 @@ def test_temperature_is_asked_after_fever(check, tmp_path):
     conv = Conversation(e, store, require_enrolment=False)
     run_to_outcome(conv, "a", {"fever": True, "temperature_f": 101.2})
     aid = store.get_conversation(CH, "a")["assessment_id"]
-    check("fever yes: the temperature is asked and kept in °F", conv._facts(aid).get("temperature_f"), 101.2)
+    check("fever yes: the temperature is asked and kept in °F", conv.store.facts(aid).get("temperature_f"), 101.2)

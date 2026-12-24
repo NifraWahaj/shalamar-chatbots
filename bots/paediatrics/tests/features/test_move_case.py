@@ -134,8 +134,8 @@ def test_the_answers_travel_with_it(check, tmp_path):
 
     movecase.move(store, STAFF, aid, kids[1].id)
 
-    check("the answers are still there", conv._facts(aid).get("fever"), True)
-    check("every one of them", conv._facts(aid).get("breaths_per_minute"), 44.0)
+    check("the answers are still there", conv.store.facts(aid).get("fever"), True)
+    check("every one of them", conv.store.facts(aid).get("breaths_per_minute"), 44.0)
     check(
         "and the check is the same check",
         store.db.execute("SELECT id FROM assessment WHERE id=?", (aid,)).fetchone()["id"],

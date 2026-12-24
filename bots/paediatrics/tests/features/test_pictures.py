@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[4]  # the project folder
 
 from helpers import CH, as_messages, begin_check, e
 
+from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import MEDIA
 from shalamar_paediatrics.rules.questions import collect_signs
@@ -48,7 +49,7 @@ def test_pictures(check, tmp_path):
     conv = Conversation(e, store, require_enrolment=False)
     begin_check(conv, "p", "my child has a cough")
 
-    asked = conv._ask("palms_pale", None)
+    asked = prompts.ask(conv.engine, "palms_pale", None)
     check(
         "a question with a picture: the instruction, then the question carrying its picture's button",
         [(x.kind, x.data.get("options"), x.data.get("offer")) for x in asked],
@@ -66,7 +67,7 @@ def test_pictures(check, tmp_path):
         (asked[-1].text, asked[-1].data.get("options"), asked[-1].data.get("image")),
         (e.signs["palms_pale"]["question"], list(BOOL_OPTIONS), None),
     )
-    plain = conv._ask("tender_swelling_behind_ear", None)
+    plain = prompts.ask(conv.engine, "tender_swelling_behind_ear", None)
     check(
         "a picture that used to be shown is offered with a button instead",
         (bool(plain[-1].data.get("offer")), plain[-1].data.get("image")),
@@ -114,7 +115,7 @@ def test_pictures(check, tmp_path):
     aid = store.get_conversation(CH, "p")["assessment_id"]
     check(
         "a second Not sure is accepted as not sure",
-        conv._facts(aid).get("palms_pale", "missing"),
+        conv.store.facts(aid).get("palms_pale", "missing"),
         None,
     )
 
@@ -125,7 +126,7 @@ def test_pictures(check, tmp_path):
         "temperature: no = not measured, moves on",
         (
             store.get_conversation(CH, "p")["pending"] != "temperature_f",
-            conv._facts(store.get_conversation(CH, "p")["assessment_id"]).get("temperature_f", "missing"),
+            conv.store.facts(store.get_conversation(CH, "p")["assessment_id"]).get("temperature_f", "missing"),
         ),
         (True, None),
     )

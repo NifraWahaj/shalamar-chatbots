@@ -84,7 +84,7 @@ _NOT_ASKED = {"picture", "video", "means", "note", "source"}
 
 def _questions_version(rules: dict) -> str:
     """A fingerprint of what a check asks and how its answers are judged. A check that was started
-    with another one is started again after an update (Conversation._questions_changed); a change to
+    with another one is started again after an update (conversation/steps/resume.py); a change to
     anything else in the rulebook leaves it to carry on."""
 
     def asked(part):

@@ -136,9 +136,11 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
    nobody registered, no typed words before consent). A chatbot that keeps its exchanges in its
    own words hands each to the platform (`plug.Exchange`); the Paediatrics chatbot does, as it
    happens, since it reads the log back while it answers.
-3. **Conversation** (Paediatrics; `conversation/flow.py`): the state machine: language, voice notes, which child,
-   the opening words, then question by question. Emergency words and injuries are checked on
-   every message first.
+3. **Conversation** (Paediatrics; `conversation/`): `dispatch.py` decides which step answers. Emergency
+   words are checked on every message first; then what must be settled (an update, a doctor's chat that has
+   ended, a check left hours ago) and what a family may ask for at any point (the other language, to start
+   again, to go back); then the step the family is at (`steps/`), one file each. Injuries are checked in the
+   opening words.
 4. **Reading the answer** (Paediatrics; `reading/`): yes / no / not sure / a number, in English,
    Roman Urdu or Urdu.
 5. **Next question** (Paediatrics; `rules/questions.py`): only what the rules still need; a danger sign ends it.
@@ -205,7 +207,7 @@ The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 | Module | Purpose |
 |---|---|
 | `bot.py`, `description.py` | The chatbot as the platform sees it (`make`, its hooks on the shared number and the staff pages), and what the platform says about it |
-| `conversation/` | The conversation with a family (`flow.py`): which step comes next and what each message does |
+| `conversation/` | The conversation with a family: the way in for the platform (`flow.py`), which step answers a message (`dispatch.py`), the steps (`steps/`), the questions as families see them (`prompts.py`), and what every step is given: the family, its place, the rules and the store (`turn.py`) |
 | `reading/` | Reading what a family writes: one reply to one question (`answers.py`), an age or a number of days (`ages.py`) |
 | `rules/` | The IMNCI rules: evaluation (`engine.py`), the next question (`questions.py`), the explanation for staff (`decision_trace.py`), when to check back and what to ask (`checkin_plan.py`) |
 | `wording/` | What families read: the results (`results.py`), the question buttons (`question_replies.py`), the layout of a reply (`items.py`) |

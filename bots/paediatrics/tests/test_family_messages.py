@@ -11,7 +11,9 @@ from helpers import as_messages
 
 from shalamar import urdu
 from shalamar.replies import Reply
+from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.conversation.steps import identify
 from shalamar_paediatrics.paths import KNOWLEDGE
 from shalamar_paediatrics.rules import checkin_plan
 from shalamar_paediatrics.rules.engine import Engine
@@ -143,9 +145,7 @@ def test_check_in_within_72_hours(case):
 
 
 def _asked(sign):
-    conv = Conversation.__new__(Conversation)
-    conv.engine = ENGINE
-    return conv._ask(sign, None)
+    return prompts.ask(ENGINE, sign, None)
 
 
 @pytest.mark.parametrize("sign", [n for n, s in ENGINE.signs.items() if s.get("asked") is not False])
@@ -249,7 +249,7 @@ def test_someone_else_is_one_short_message():
 
     store = SQLiteStore(Path(tempfile.mkdtemp()) / "s.db")
     conv = Conversation(ENGINE, store, require_enrolment=True)
-    out = conv._not_on_record("whatsapp", "923000009002")
+    out = identify.not_on_record(conv.turn("whatsapp", "923000009002"))
     assert len(out) == 1 and "042-111-205-205" in out[0].text and "emergency" not in out[0].text.lower()
 
 

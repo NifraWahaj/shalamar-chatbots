@@ -158,7 +158,7 @@ def play(tmp_path, seed: int) -> list[str]:
             if reply.kind != "result":
                 continue
             aid = before.get("assessment_id") or after.get("assessment_id")
-            facts = conv._facts(aid) if aid else {}
+            facts = conv.store.facts(aid) if aid else {}
             danger = sorted(s for s in DANGER if s in facts and facts[s] in (True, None))
             colour = (reply.data or {}).get("colour")
             if danger and colour != "pink":

@@ -237,7 +237,7 @@ class PaediatricBot:
 
     def emergency(self, channel: str, number: str, text: str) -> list[Reply] | None:
         """The emergency reply alone, staff alerted."""
-        return self.conv._emergency_typed(channel, number, text.strip())
+        return self.conv.answer_first(channel, number, text)
 
     def subject_label(self, child_id: str) -> str:
         return self.conv.subject_label(child_id)
@@ -275,7 +275,7 @@ def alert_quiet(conv: Conversation, now: datetime) -> list[str]:
             "quiet",
             "A family went quiet part-way through a check",
             level="warn",
-            detail=conv._who(r["sender_id"], r["child_id"]),
+            detail=conv.turn(r["channel"], r["sender_id"]).who(r["child_id"]),
             case_ref=r["assessment_id"],
             subject=r["child_id"],
             sender_id=r["sender_id"],

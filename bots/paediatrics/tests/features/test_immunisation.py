@@ -111,6 +111,6 @@ def test_immunisation(check, tmp_path):
     check("the result is not held back", any(x.kind == "result" for x in reply), True)
     check(
         "and nothing is recorded",
-        "immunisation_up_to_date" in conv._facts(conv.store.get_conversation(CH, "d")["assessment_id"]),
+        "immunisation_up_to_date" in conv.store.facts(conv.store.get_conversation(CH, "d")["assessment_id"]),
         False,
     )
