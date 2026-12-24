@@ -258,14 +258,19 @@ def delivery_handled(user: SystemAdmin, store: Store):
 
 @router.post("/system/pause", response_model=m.PauseState, tags=["system"], responses={**SIGNED_IN, **REFUSED})
 def pause(body: m.PauseIn, user: Pauser, store: Store):
-    return _done(staff_actions.pause_everyone(store, body.reason, by=user["name"], note=body.note))["paused"]
+    return _done(
+        staff_actions.pause_everyone(store, body.reason, by=user["name"], note=body.note, programme=body.programme)
+    )["paused"]
 
 
 @router.delete("/system/pause", response_model=m.Resumed, tags=["system"], responses={**SIGNED_IN, **REFUSED})
-def resume(user: Pauser, store: Store, calls: Calls):
+def resume(user: Pauser, store: Store, calls: Calls, programme: Annotated[str, Query(max_length=50)] = ""):
     return _done(
         staff_actions.resume_everyone(
-            store, by=user["name"], case_of=lambda number, programme: cases.case_of(store, calls, number, programme)
+            store,
+            by=user["name"],
+            case_of=lambda number, bot: cases.case_of(store, calls, number, bot),
+            programme=programme,
         )
     )
 
@@ -838,7 +843,7 @@ def checkin_now(user: CaseActor, case: Case, store: Store, calls: Calls):
     if not calls.has(case.programme, "checkin_now"):
         raise Problem(404, "No such page.")
     reach = _reach(store, calls, case)
-    if reach and store.held(reach.household) and not _described(case.programme).answers_while_held:
+    if reach and store.held(reach.household, case.programme) and not _described(case.programme).answers_while_held:
         raise Problem(400, "The chatbot is stopped for this family.")
     _ask(calls, case.programme, "checkin_now", case.ref)
     family, subject = _filed(store, calls, case)
@@ -967,14 +972,40 @@ def staff_messages(user: CaseReader, programme: str):
     return [dict(m) for m in _described(programme).staff_messages]
 
 
+@router.get(
+    "/cases/{case_id}/chatbots",
+    response_model=list[m.FamilyChatbot],
+    tags=["cases"],
+    responses={**SIGNED_IN, **NO_CASE},
+)
+def case_chatbots(user: CaseActor, case: Case, store: Store, calls: Calls):
+    """The chatbots staff may stop for this family from this case: its own first."""
+    return staff_actions.chatbots_of(store, case, _reach(store, calls, case), programmes.of_staff(user))
+
+
+def _others(store: Any, case: cases.Case, reach: Any, user: dict, every: bool) -> list[str]:
+    theirs = staff_actions.chatbots_of(store, case, reach, programmes.of_staff(user)) if every else []
+    return [c["programme"] for c in theirs if c["programme"] != case.programme]
+
+
 @router.post(
     "/cases/{case_id}/stop", response_model=m.Sent, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
 )
 def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: Calls):
-    """Stop the chatbot for this family: their later messages are kept, not answered
+    """Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered
     (the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages."""
     reach = _reach(store, calls, case)
-    return _done(staff_actions.stop(store, case, reach, _described(case.programme), body.message, by=user["name"]))
+    return _done(
+        staff_actions.stop(
+            store,
+            case,
+            reach,
+            _described(case.programme),
+            body.message,
+            by=user["name"],
+            others=_others(store, case, reach, user, body.every),
+        )
+    )
 
 
 @router.post(
@@ -1003,7 +1034,7 @@ def case_send(user: CaseActor, case: Case, body: m.SendIn, store: Store, calls: 
 @router.post(
     "/cases/{case_id}/resume", response_model=m.Ok, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
 )
-def case_resume(user: CaseActor, case: Case, store: Store, calls: Calls):
+def case_resume(user: CaseActor, case: Case, body: m.ResumeIn, store: Store, calls: Calls):
     reach = _reach(store, calls, case)
     return _done(
         staff_actions.resume(
@@ -1013,6 +1044,7 @@ def case_resume(user: CaseActor, case: Case, store: Store, calls: Calls):
             _described(case.programme),
             by=user["name"],
             case_of=lambda number, programme: cases.case_of(store, calls, number, programme),
+            others=_others(store, case, reach, user, body.every),
         )
     )
 

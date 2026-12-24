@@ -45,6 +45,8 @@ EVENTS: dict[str, tuple] = {
     "staff_resumed": ("Chatbot resumed by staff", "staff"),
     "paused_all": ("Chatbot paused for all families", "staff", "warn"),
     "resumed_all": ("Chatbot back on for all families", "staff"),
+    "paused_one": ("One chatbot paused for all families", "staff", "warn"),
+    "resumed_one": ("One chatbot back on for all families", "staff"),
     "case_taken": ("Doctor took a case", "staff"),
     "case_assigned": ("Case assigned to a doctor", "staff"),
     "case_escalated": ("Case escalated to a senior doctor", "staff", "warn"),

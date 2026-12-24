@@ -93,8 +93,8 @@ def test_a_paused_stopped_or_doctors_family_who_has_not_agreed_keeps_no_words(ch
     home = phone.store.family_of("whatsapp", PHONE)
     until = (datetime.now(UTC) + timedelta(hours=1)).isoformat(timespec="seconds")
     states = {
-        "stopped": (lambda: phone.store.hold(home, by="desk"), lambda: phone.store.release(home)),
-        "paused": (lambda: phone.store.pause_all(by="admin", reason="maintenance"), phone.store.resume_all),
+        "stopped": (lambda: phone.store.hold(home, "sample", by="desk"), lambda: phone.store.release(home, "sample")),
+        "paused": (lambda: phone.store.pause(by="admin", reason="maintenance"), phone.store.end_pause),
         "doctor": (lambda: phone.store.set_doctor("whatsapp", PHONE, "dr", until),
                    lambda: phone.store.finish_doctor("whatsapp", PHONE)),
     }  # fmt: skip

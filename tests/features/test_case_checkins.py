@@ -113,12 +113,12 @@ def test_no_scheduled_message_while_staff_have_the_family(check, phone):
         return box.send(PHONE, [Item("text", "How is it now?")]), len(phone.got) - before
 
     check("sent", sends(), (True, 1))
-    store.hold(home, by="Dr Test")
+    store.hold(home, "sample", by="Dr Test")
     check("not while the chatbot is stopped for the family", sends(), (False, 0))
-    store.release(home)
-    store.pause_all(by="Dr Test", reason="test")
+    store.release(home, "sample")
+    store.pause(by="Dr Test", reason="test")
     check("nor while it is paused for every family", sends(), (False, 0))
-    store.resume_all()
+    store.end_pause()
     check("sent again once it is back on", sends(), (True, 1))
     store.set_doctor("whatsapp", PHONE, "Dr Test", "2099-01-01T00:00:00+00:00")
     check("nor while a doctor is talking with them", sends(), (False, 0))

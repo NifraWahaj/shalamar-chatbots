@@ -132,7 +132,7 @@ def silences(tmp_path):
     probe(q, "the doctor finished")
     staff_actions.stop(store, *paediatric_case(store, aid), None)
     probe(q, "stopped for this family")
-    store.pause_all(by="admin", reason="test")
+    store.pause(by="admin", reason="test")
     probe(p, "paused for everyone")
     return found
 

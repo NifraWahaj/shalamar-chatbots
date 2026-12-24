@@ -9,14 +9,24 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { usePause, useResume, useSystemStatus, type Paused, type SystemStatus } from '@/features/system/api';
+import {
+  usePause,
+  useResume,
+  useSystemStatus,
+  type ChatbotPause,
+  type Paused,
+  type SystemStatus,
+} from '@/features/system/api';
 import { pauseReason } from '@/features/system/summary';
 import { when } from '@/lib/format';
 
 const MAX_NOTE = 300;
 const showError = (e: Error) => toast.error(e.message);
 
-/** Chatbot availability (administrators): pause the chatbot for every family, or turn it back on. */
+/**
+ * Chatbot availability (administrators): pause the chatbot for every family, or turn it back on.
+ * With several chatbots, each can be paused on its own.
+ */
 export function AvailabilityPage() {
   const status = useSystemStatus();
   const pause = status.data?.pause;
@@ -30,10 +40,14 @@ export function AvailabilityPage() {
           <p role="alert" className="text-destructive text-sm">
             {status.error.message}
           </p>
-        ) : pause?.paused ? (
-          <PausedCard paused={pause.paused} />
         ) : (
-          <PauseForm reasons={pause?.reasons ?? []} />
+          <>
+            {pause?.paused && <PausedCard paused={pause.paused} />}
+            {pause?.chatbots.map(
+              (one) => one.paused && <PausedCard key={one.programme} paused={one.paused} only={one} />,
+            )}
+            {!pause?.paused && <PauseForm reasons={pause?.reasons ?? []} chatbots={pause?.chatbots ?? []} />}
+          </>
         )}
         <p className="text-muted-foreground text-xs">
           Every pause and resume is recorded in the{' '}
@@ -47,7 +61,8 @@ export function AvailabilityPage() {
   );
 }
 
-function PausedCard({ paused }: { paused: Paused }) {
+/** Every chatbot paused, or `only` this one. */
+function PausedCard({ paused, only }: { paused: Paused; only?: ChatbotPause }) {
   const resume = useResume();
   const confirm = useConfirm();
   return (
@@ -55,7 +70,7 @@ function PausedCard({ paused }: { paused: Paused }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-[15px]">
           <StatusDot state="fail" />
-          Paused for all families
+          {only ? `${only.name}: paused for all families` : 'Paused for all families'}
         </CardTitle>
         <CardDescription className="text-[13px]">
           Since {when(paused.at)}, by {paused.by}.
@@ -77,22 +92,22 @@ function PausedCard({ paused }: { paused: Paused }) {
             disabled={resume.isPending}
             onClick={async () => {
               const ok = await confirm({
-                title: 'Turn the chatbot back on for all families?',
+                title: `Turn the ${only ? `${only.name} ` : ''}chatbot back on for all families?`,
                 description: 'Those who wrote while it was paused are told it is available again.',
                 confirmLabel: 'Turn back on',
               });
               if (ok) {
-                resume.mutate(undefined, {
+                resume.mutate(only?.programme ?? '', {
                   onSuccess: (r) =>
                     toast.success(
-                      `The chatbot is back on. ${r.told} ${r.told === 1 ? 'family was' : 'families were'} told.`,
+                      `The ${only ? `${only.name} ` : ''}chatbot is back on. ${r.told} ${r.told === 1 ? 'family was' : 'families were'} told.`,
                     ),
                   onError: showError,
                 });
               }
             }}
           >
-            Turn back on for everyone
+            {only ? `Turn ${only.name} back on` : 'Turn back on for everyone'}
           </Button>
         </div>
       </CardContent>
@@ -100,9 +115,15 @@ function PausedCard({ paused }: { paused: Paused }) {
   );
 }
 
-function PauseForm({ reasons }: { reasons: SystemStatus['pause']['reasons'] }) {
+type PauseFormProps = { reasons: SystemStatus['pause']['reasons']; chatbots: ChatbotPause[] };
+
+function PauseForm({ reasons, chatbots }: PauseFormProps) {
   const pause = usePause();
   const confirm = useConfirm();
+  const running = chatbots.filter((one) => !one.paused);
+  const several = chatbots.length > 1;
+  const [which, setWhich] = useState('');
+  const only = several ? running.find((one) => one.programme === which) : undefined;
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -110,20 +131,25 @@ function PauseForm({ reasons }: { reasons: SystemStatus['pause']['reasons'] }) {
 
   const pauseNow = async () => {
     const ok = await confirm({
-      title: 'Pause the chatbot for ALL families?',
+      title: only
+        ? `Pause the ${only.name} chatbot for ALL families?`
+        : several
+          ? 'Pause EVERY chatbot for ALL families?'
+          : 'Pause the chatbot for ALL families?',
       description:
         'Anyone who writes is told it is not available, each time they write; emergencies are still answered; check-ins and medicine reminders wait. Recorded in the Audit Log.',
-      confirmLabel: 'Pause for everyone',
+      confirmLabel: only ? `Pause ${only.name}` : 'Pause for everyone',
       destructive: true,
     });
     if (!ok) return;
     pause.mutate(
-      { reason, note: note.trim() },
+      { reason, note: note.trim(), programme: only?.programme ?? '' },
       {
         onSuccess: () => {
+          setWhich('');
           setReason('');
           setNote('');
-          toast.success('The chatbot is paused for all families.');
+          toast.success(`The ${only ? `${only.name} ` : ''}chatbot is paused for all families.`);
         },
         onError: showError,
       },
@@ -146,8 +172,12 @@ function PauseForm({ reasons }: { reasons: SystemStatus['pause']['reasons'] }) {
     <Card className="gap-3">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-[15px]">
-          <StatusDot state="ok" />
-          Running for all families
+          <StatusDot state={running.length ? 'ok' : 'fail'} />
+          {running.length === chatbots.length
+            ? 'Running for all families'
+            : running.length
+              ? `Running for all families: ${running.map((one) => one.name).join(', ')}`
+              : 'Pause every chatbot at once'}
         </CardTitle>
         <CardDescription className="text-[13px]">
           Pause it when families should not rely on it: while it is paused, a family who writes is told each
@@ -157,6 +187,23 @@ function PauseForm({ reasons }: { reasons: SystemStatus['pause']['reasons'] }) {
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="grid gap-3" noValidate>
+          {several && (
+            <fieldset className="grid gap-1.5">
+              <legend className="mb-1 text-sm font-medium">Which chatbot</legend>
+              {[{ programme: '', name: 'All chatbots' }, ...running].map((one) => (
+                <label key={one.programme} className="flex items-center gap-2 text-[13px]">
+                  <input
+                    type="radio"
+                    name="which"
+                    checked={(only?.programme ?? '') === one.programme}
+                    onChange={() => setWhich(one.programme)}
+                    className="accent-primary"
+                  />
+                  {one.name}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <fieldset className="grid gap-1.5" aria-invalid={problem !== null && !chosen}>
             <legend className="mb-1 text-sm font-medium">Reason</legend>
             {reasons.map((r) => (
@@ -197,7 +244,7 @@ function PauseForm({ reasons }: { reasons: SystemStatus['pause']['reasons'] }) {
           )}
           <div>
             <Button type="submit" variant="destructive" disabled={pause.isPending}>
-              Pause for everyone
+              {only ? `Pause ${only.name} for everyone` : 'Pause for everyone'}
             </Button>
           </div>
         </form>

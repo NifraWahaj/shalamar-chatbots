@@ -60,27 +60,31 @@ class Messages(Connection):
         )
         self.db.commit()
 
-    def hold(self, household_id: str, *, by: str = "", note: str = "") -> None:
+    def hold(self, household_id: str, programme: str, *, by: str = "", note: str = "") -> None:
+        """Staff have stopped this programme's chatbot for the family."""
         self.db.execute(
-            """INSERT INTO hold (household_id, at, by, note, after_id) VALUES (?,?,?,?,?)
-               ON CONFLICT(household_id) DO UPDATE SET at=excluded.at, by=excluded.by,
+            """INSERT INTO hold (household_id, programme, at, by, note, after_id) VALUES (?,?,?,?,?,?)
+               ON CONFLICT(household_id, programme) DO UPDATE SET at=excluded.at, by=excluded.by,
                  note=excluded.note, after_id=excluded.after_id""",
-            (household_id, _now(), by, note, self._last_message_id()),
+            (household_id, programme, _now(), by, note, self._last_message_id()),
         )
         self.db.commit()
 
-    def mark_seen(self, household_id: str) -> None:
+    def mark_seen(self, household_id: str, programme: str) -> None:
         """Staff have acted (sent a message): count new messages from here.
         By message order, not time - times are to the second, so a message
         in the same second as the stop was being counted as after it."""
-        self.db.execute("UPDATE hold SET after_id=? WHERE household_id=?", (self._last_message_id(), household_id))
+        self.db.execute(
+            "UPDATE hold SET after_id=? WHERE household_id=? AND programme=?",
+            (self._last_message_id(), household_id, programme),
+        )
         self.db.commit()
 
     def _last_message_id(self) -> int:
         return self.db.execute("SELECT COALESCE(MAX(id), 0) FROM message").fetchone()[0]
 
-    def release(self, household_id: str) -> None:
-        self.db.execute("DELETE FROM hold WHERE household_id=?", (household_id,))
+    def release(self, household_id: str, programme: str) -> None:
+        self.db.execute("DELETE FROM hold WHERE household_id=? AND programme=?", (household_id, programme))
         self.db.commit()
 
     def first_contact(
@@ -117,59 +121,74 @@ class Messages(Connection):
             f"SELECT MAX(at) FROM message WHERE {_OF_CASE}", {"ref": case_ref, "programme": programme}
         ).fetchone()[0]
 
-    def written_since_hold(self, household_id: str, case_ref: str, programme: str | None = None) -> int:
-        """How many messages the family wrote on this case since staff stopped the chatbot for them."""
+    def written_since_hold(self, household_id: str, case_ref: str, programme: str) -> int:
+        """How many messages the family wrote on this case since staff stopped its chatbot for them."""
         return self.db.execute(
-            f"""SELECT COUNT(*) FROM message m, hold h WHERE h.household_id=:home AND {_OF_CASE}
-                AND m.direction='in' AND m.id > h.after_id""",
+            f"""SELECT COUNT(*) FROM message WHERE {_OF_CASE} AND direction='in' AND id >
+                  (SELECT after_id FROM hold h WHERE h.household_id=:home AND h.programme=:programme)""",
             {"home": household_id, "ref": case_ref, "programme": programme},
         ).fetchone()[0]
 
-    def held(self, household_id: str) -> dict | None:
-        r = self.db.execute("SELECT * FROM hold WHERE household_id=?", (household_id,)).fetchone()
+    def held(self, household_id: str, programme: str = "") -> dict | None:
+        """The stop of this programme's chatbot for a family; without a programme, of any of theirs."""
+        r = self.db.execute(
+            "SELECT * FROM hold WHERE household_id=? AND ? IN ('', programme) ORDER BY at LIMIT 1",
+            (household_id, programme),
+        ).fetchone()
         return dict(r) if r else None
 
-    def paused_all(self) -> dict | None:
-        r = self.db.execute("SELECT * FROM pause_all WHERE id = 1").fetchone()
+    def paused(self, programme: str = "") -> dict | None:
+        """The pause that holds this programme's chatbot for every family: of every chatbot
+        (`programme` "") if there is one, else its own. Without a programme, only the first."""
+        r = self.db.execute(
+            "SELECT * FROM pause WHERE programme IN ('', ?) ORDER BY programme LIMIT 1", (programme,)
+        ).fetchone()
         return dict(r) if r else None
 
-    def pause_all(self, *, by: str, reason: str, note: str = "") -> dict:
+    def pause(self, programme: str = "", *, by: str, reason: str, note: str = "") -> dict:
+        """Pause one programme's chatbot for every family, or every chatbot ("")."""
         self.db.execute(
-            "INSERT OR IGNORE INTO pause_all (id, at, by, reason, note) VALUES (1,?,?,?,?)", (_now(), by, reason, note)
+            "INSERT OR IGNORE INTO pause (programme, at, by, reason, note) VALUES (?,?,?,?,?)",
+            (programme, _now(), by, reason, note),
         )
         self.db.commit()
-        return _written(self.paused_all())
+        return _written(self.paused(programme))
 
-    def resume_all(self) -> dict | None:
-        """Ends the pause; returns it (None if it was not paused)."""
-        was = self.paused_all()
-        self.db.execute("DELETE FROM pause_all WHERE id = 1")
+    def end_pause(self, programme: str = "") -> dict | None:
+        """Ends that pause; returns it (None if there was none)."""
+        r = self.db.execute("SELECT * FROM pause WHERE programme=?", (programme,)).fetchone()
+        self.db.execute("DELETE FROM pause WHERE programme=?", (programme,))
         self.db.commit()
-        return was
+        return dict(r) if r else None
 
-    def record_notice(self, kind: str, since: str, channel: str, sender_id: str) -> bool:
-        """True the first time this number is told (for this stop or pause), False after."""
+    def record_notice(self, kind: str, since: str, channel: str, sender_id: str, programme: str) -> bool:
+        """True the first time this number is told (for this stop or pause, by this programme's
+        chatbot), False after."""
         cur = self.db.execute(
-            """INSERT OR IGNORE INTO unavailable_notice (kind, since, channel, sender_id, at)
-               VALUES (?,?,?,?,?)""",
-            (kind, since, channel, sender_id, _now()),
+            """INSERT OR IGNORE INTO unavailable_notice (kind, since, channel, sender_id, programme, at)
+               VALUES (?,?,?,?,?,?)""",
+            (kind, since, channel, sender_id, programme, _now()),
         )
         self.db.commit()
         return cur.rowcount > 0
 
-    def notices(self, kind: str, since: str) -> list[dict]:
+    def notices(self, kind: str, since: str, programme: str = "") -> list[dict]:
+        """Who was told, by this programme's chatbot, or by any ("")."""
         return [
             dict(r)
             for r in self.db.execute(
-                "SELECT * FROM unavailable_notice WHERE kind=? AND since=? ORDER BY at", (kind, since)
+                """SELECT * FROM unavailable_notice WHERE kind=? AND since=? AND ? IN ('', programme)
+                    ORDER BY at""",
+                (kind, since, programme),
             )
         ]
 
-    def clear_notices(self, kind: str, since: str, channel: str, sender_ids: list[str]) -> None:
+    def clear_notice(self, notice: dict) -> None:
         """Once told it is available again, a later stop (even in the same second) tells them anew."""
-        self.db.executemany(
-            "DELETE FROM unavailable_notice WHERE kind=? AND since=? AND channel=? AND sender_id=?",
-            [(kind, since, channel, s) for s in sender_ids],
+        self.db.execute(
+            """DELETE FROM unavailable_notice WHERE kind=:kind AND since=:since AND channel=:channel
+                AND sender_id=:sender_id AND programme=:programme""",
+            notice,
         )
         self.db.commit()
 

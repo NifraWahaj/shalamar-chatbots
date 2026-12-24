@@ -168,8 +168,15 @@ class Paused(Model):
     wrote: int = Field(description="Families who wrote while it was paused (told when it resumes).")
 
 
+class ChatbotPause(Model):
+    programme: str
+    name: str
+    paused: Paused | None = Field(description="Its own pause, whether or not every chatbot is paused.")
+
+
 class PauseState(Model):
-    paused: Paused | None
+    paused: Paused | None = Field(description="Every chatbot paused at once.")
+    chatbots: list[ChatbotPause]
     reasons: list[PauseReason]
 
 
@@ -184,6 +191,7 @@ class SystemStatus(Model):
 
 
 class PauseIn(Input):
+    programme: str = Field("", max_length=50, description="One chatbot, or every one when left out.")
     reason: str = Field(max_length=100)
     note: str = Field("", max_length=1000)
 
@@ -898,8 +906,19 @@ class BotPart(Model):
     can_act: bool = Field(description="This account may also do something on it.")
 
 
+class FamilyChatbot(Model):
+    programme: str
+    name: str
+    stopped: bool
+
+
 class StopIn(Input):
     message: str | None = Field(default=None, max_length=50, description="An agreed message to send, or none.")
+    every: bool = Field(False, description="Every chatbot of the family's that this staff member may stop.")
+
+
+class ResumeIn(Input):
+    every: bool = Field(False, description="Every chatbot of the family's that this staff member may resume.")
 
 
 class SendIn(Input):

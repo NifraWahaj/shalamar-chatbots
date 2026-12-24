@@ -8,9 +8,10 @@ in parallel). The rules:
   language; each chatbot's consent the first time the number uses it.
 - With one chatbot loaded there is no menu: every message goes to it. The rest of this applies
   when two or more are loaded.
-- While staff hold a family (stopped, or a doctor talking with them), a message for a chatbot that
-  does not answer held families itself (`Description.answers_while_held`) is kept for staff, and
-  the family told in that chatbot's words.
+- While staff hold a family (its chatbot stopped, or a doctor talking with them), a message for a
+  chatbot that does not answer held families itself (`Description.answers_while_held`) is kept for
+  staff, and the family told in that chatbot's words. A stop or a pause is each chatbot's own: "menu"
+  still leads to another the family may use.
 - A reply a chatbot is waiting for whatever the menu says (its optional `awaits_reply`: a check-in)
   goes to it; the first that waits, in their order. An answer to a medicine reminder is recorded
   before any of this, whichever chatbot the family is talking to.
@@ -276,13 +277,14 @@ class Router:
             self._to_bot(sender, only, message, text)
             return
         talking_to = (self.store.route(sender) or {}).get("bot")
-        if talking_to in self.bots and self._staff_have_it(sender, talking_to, message, text):
-            return
-        if talking_to in self.bots and self.described[talking_to].answers_while_held and self._stopped(sender):
-            # Stopped by staff, with a chatbot that answers such families itself: to it, menu or not.
-            self.answering[sender] = talking_to
-            self._answer_message(sender, talking_to, message, text)
-            return
+        if talking_to in self.bots and not self._to_another(sender, talking_to, text):
+            if self._staff_have_it(sender, talking_to, message, text):
+                return
+            if self._off(sender, talking_to):
+                # Stopped or paused, and it answers such families itself: to it, menu or not.
+                self.answering[sender] = talking_to
+                self._answer_message(sender, talking_to, message, text)
+                return
         if waiting := next((p for p in self.bots if self._asks(p, "awaits_reply", sender)), None):
             self.answering[sender] = waiting
             self._answer_message(sender, waiting, message, text)
@@ -311,6 +313,17 @@ class Router:
             self._to_bot(sender, bot, message, text)
         else:
             self._reminded_or_menu(sender, message, text)
+
+    def _to_another(self, sender: str, bot: str, text: str | None) -> bool:
+        """Whether a family whose chatbot (`bot`) is stopped or paused asks for another that is not:
+        "menu", or a choice from the menu they have open."""
+        if not self._off(sender, bot) or self.store.doctor_active(self.channel, sender):
+            return False
+        said, route = _tidy(text), self.store.route(sender) or {}
+        picks = {w for words in self._picks().values() for w in words} if route.get("menu_open") else set()
+        if said not in MENU_WORDS and said not in picks:
+            return False
+        return any(p != bot and not self._off(sender, p) for p in self._available() if p in self._programmes(sender))
 
     def _reminded_or_menu(self, sender: str, message: dict, text: str | None) -> None:
         """A message that is part of no check: to the chatbot whose medicine reminder this number was
@@ -360,14 +373,14 @@ class Router:
         paused for every one, or a doctor is talking with them, unless the chatbot answers such
         families itself (`Description.answers_while_held`)."""
         if self.described[programme].answers_while_held:
-            return bool(self._stopped(sender) or self.store.paused_all())
-        return self.staff_have(sender)
+            return self._off(sender, programme)
+        return self.staff_have(sender, programme)
 
     def run_reminders(self, bot: str, now: datetime | None = None) -> list[str]:
         """This chatbot's medicine reminders that have fallen due, if it has any. None while it is
         paused for every family."""
         words = self.described[bot].reminders
-        if words is None or self.store.paused_all():
+        if words is None or self.store.paused(bot):
             return []
 
         def deliver(course: dict, replies: list[Reply]) -> bool:
@@ -538,8 +551,11 @@ class Router:
         self.answering[sender] = bot
         if self._signing(sender, bot, None):
             return
-        if not self.described[bot].answers_while_held and (paused := self.store.paused_all()):
-            self._paused(sender, bot, paused)  # not opened while paused for everyone
+        if paused := self.store.paused(bot):  # not opened while paused, or stopped for them
+            self._paused(sender, bot, paused)
+            return
+        if self._stopped(sender, bot):
+            self._tell(sender, self.described[bot].stopped_line, bot, (None, False), self._case_of(bot, sender))
             return
         self._plugged(sender, bot, _opening, self.bots[bot], sender, self.described[bot].name)
 
@@ -572,14 +588,14 @@ class Router:
         (src/shalamar/staff_actions.py): unless the chatbot answers held families itself
         (`Description.answers_while_held`, to still answer an emergency), the family's message is
         kept for staff and the chatbot is not given it. A stopped family is told, each time, in that
-        chatbot's own words. So too while it is paused for every family (System status): the family
+        chatbot's own words. So too while it is paused for every family (Chatbot availability): the family
         is told the platform's "not available" line each time, told again when it is back on, and
         staff are alerted once."""
         if self.described[bot].answers_while_held:
             return False
-        held = self._stopped(sender)
+        held = self._stopped(sender, bot)
         doctor = self.store.doctor_active(self.channel, sender)
-        paused = self.store.paused_all()
+        paused = self.store.paused(bot)
         if not held and not doctor and not paused:
             return False
         said = text if text is not None else f"({chatlog.unread(message)})"
@@ -599,7 +615,7 @@ class Router:
     def _paused(self, sender: str, bot: str, paused: dict, case: str | None = None) -> None:
         """A family writing to a chatbot while it is paused for everyone: told it is not available,
         remembered so they are told when it is back on, and its staff alerted once a pause."""
-        self.store.record_notice("all", paused["at"], self.channel, sender)
+        self.store.record_notice("all", paused["at"], self.channel, sender, bot)
         self._tell(sender, NOT_AVAILABLE, bot, (None, False), case)
         alert_programmes(
             self.store,
@@ -611,15 +627,19 @@ class Router:
             key=f"paused_writing:{sender}:{paused['at']}",
         )
 
-    def staff_have(self, sender: str) -> bool:
-        """The chatbots are stopped for this number's family or paused for every family, or a doctor
+    def staff_have(self, sender: str, bot: str) -> bool:
+        """This chatbot is stopped for this number's family or paused for every family, or a doctor
         is talking with them."""
-        return bool(self._stopped(sender) or self.store.doctor_active(self.channel, sender) or self.store.paused_all())
+        return bool(self._off(sender, bot) or self.store.doctor_active(self.channel, sender))
 
-    def _stopped(self, sender: str) -> bool:
-        """Staff have stopped the chatbots for this number's family."""
+    def _off(self, sender: str, bot: str) -> bool:
+        """This chatbot is stopped for this number's family, or paused for every family."""
+        return bool(self._stopped(sender, bot) or self.store.paused(bot))
+
+    def _stopped(self, sender: str, bot: str) -> bool:
+        """Staff have stopped this chatbot for this number's family."""
         household = self.store.family_of(self.channel, sender)
-        return bool(household and self.store.held(household))
+        return bool(household and self.store.held(household, bot))
 
     def _plugged(
         self,
@@ -1011,7 +1031,7 @@ class Router:
         paused for every family, for a chatbot that does not see to that itself
         (`Description.answers_while_held`): nothing is sent until it is back on."""
         due = getattr(self.bots[bot], "due", None)
-        if not callable(due) or (not self.described[bot].answers_while_held and self.store.paused_all()):
+        if not callable(due) or (not self.described[bot].answers_while_held and self.store.paused(bot)):
             return []
         return list(due(now or self._now(), self.outbox(bot)))
 
@@ -1071,7 +1091,7 @@ class Outbox:
         to that itself (`Description.answers_while_held`), while staff have the family: stopped, paused
         for every family, or a doctor talking with them (False, and nothing is sent)."""
         r = self._router
-        if not r.described[self._bot].answers_while_held and r.staff_have(patient):
+        if not r.described[self._bot].answers_while_held and r.staff_have(patient, self._bot):
             log.info("not sent: staff have this family", extra={"family": masked(patient), "bot": self._bot})
             return False
         if r.require_enrolment and r.store.consent(patient, self._bot) == "withdrawn":

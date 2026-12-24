@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import type { CaseSummary } from './api';
 import { CaseMenu } from './CaseMenu';
 import { CheckinNow } from './Checkins';
-import { StopControls } from './StopControls';
+import { StopControls, type Choosing } from './StopControls';
 import { WithdrawControl } from './WithdrawControl';
 
 type Props = {
@@ -21,7 +21,7 @@ type Props = {
 
 /** The top of any case: what it came to, who it is about, and what staff can do about it. */
 export function CaseHeader({ c, family, onOpen, outcome, about, canStop, canCheckIn, children }: Props) {
-  const [choosing, setChoosing] = useState(false);
+  const [choosing, setChoosing] = useState<Choosing>(null);
   const [withdrawing, setWithdrawing] = useState(false);
   const stop = canStop && <StopControls c={c} choosing={choosing} onChoosing={setChoosing} />;
   return (

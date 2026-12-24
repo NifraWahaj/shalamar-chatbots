@@ -162,6 +162,54 @@ describe('Triage Cases', () => {
     expect(posted).toContain('stop');
   });
 
+  it('asks which chatbot to stop when the family uses two', async () => {
+    serve();
+    const sent: unknown[] = [];
+    let stopped = false;
+    const theirs = () => [
+      { programme: summary('k1', {}).programme, name: 'Mine', stopped },
+      { programme: 'other', name: 'Other', stopped },
+    ];
+    server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)),
+      http.get('/api/v2/cases', () =>
+        HttpResponse.json([
+          summary('k1', { outcome: SEEN_TODAY, stopped_at: stopped ? '2025-10-25T11:00:00Z' : null }),
+        ]),
+      ),
+      http.get('/api/v2/cases/:id/chatbots', () => HttpResponse.json(theirs())),
+      http.post('/api/v2/cases/:id/stop', async ({ request }) => {
+        sent.push(['stop', await request.json()]);
+        stopped = true;
+        return HttpResponse.json({ ok: true, sent: null });
+      }),
+      http.post('/api/v2/cases/:id/resume', async ({ request }) => {
+        sent.push(['resume', await request.json()]);
+        stopped = false;
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    const { user } = renderApp('/admin?id=k1');
+    const button = () => screen.getByRole('button', { name: 'Stop chatbot' });
+    await vi.waitFor(() => expect(button()).toHaveAttribute('aria-haspopup', 'menu'));
+    await user.click(button());
+    expect(await screen.findByRole('menuitem', { name: 'Stop Mine only' })).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: 'Stop all (Mine, Other)' }));
+    const choice = await screen.findByRole('group', {
+      name: /^Stopped: Mine, Other\. The family has been told/,
+    });
+    await user.click(within(choice).getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText(/^Mine chatbot stopped by staff/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Resume' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Resume Mine only' }));
+    await vi.waitFor(() =>
+      expect(sent).toEqual([
+        ['stop', { every: true }],
+        ['resume', { every: false }],
+      ]),
+    );
+  });
+
   it('shows no stop button to a viewer', async () => {
     serve();
     server.use(

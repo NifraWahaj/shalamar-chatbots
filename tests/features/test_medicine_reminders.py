@@ -186,10 +186,10 @@ def test_nothing_while_staff_have_the_family(check, clinic):
     store, home = clinic.phone.store, clinic.phone.store.family_of("whatsapp", PHONE)
     clinic.add(days=6)
     held = {
-        "stopped for the family": (lambda: store.hold(home, by="Dr A"), lambda: store.release(home)),
+        "stopped for the family": (lambda: store.hold(home, "sample", by="Dr A"), lambda: store.release(home, "sample")),
         "with a doctor": (lambda: store.set_doctor("whatsapp", PHONE, "Dr A", "2099-01-01T00:00:00+00:00"),
                           lambda: store.end_doctor("whatsapp", PHONE)),
-        "paused for every family": (lambda: store.pause_all(by="Dr A", reason="test"), store.resume_all),
+        "paused for every family": (lambda: store.pause(by="Dr A", reason="test"), store.end_pause),
     }  # fmt: skip
     for day, (what, (hold, release)) in enumerate(held.items(), 1):
         hold()
@@ -197,11 +197,11 @@ def test_nothing_while_staff_have_the_family(check, clinic):
         release()
         check("nor late, once they are back", clinic.round(_at(day, "13:00")), [])
     check("then as before", len(clinic.round(_at(4, "09:01"))), 1)
-    store.hold(home, by="Dr A")
+    store.hold(home, "sample", by="Dr A")
     check("an answer while stopped goes to staff, as any message does", clinic.phone.say("Taken"),
           ["Sample is not available to you just now."])  # fmt: skip
     check("a new course is refused then", clinic.doctor.post(CASE, json={"course": _course()}).status_code, 400)
-    store.release(home)
+    store.release(home, "sample")
     clinic.doctor.post("/api/v2/cases/S-0001/withdraw", json={})
     waiting = store.reminder_messages(clinic.doctor.get(CASE).json()["courses"][0]["id"])
     check("withdrawn from the study: the rest are cancelled",

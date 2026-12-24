@@ -33,6 +33,17 @@ describe('summarise, for an administrator', () => {
       /by Ayesha Admin: Planned update or maintenance \(new rules going in\)\. 1 family has written since/,
     );
   });
+
+  it('names a chatbot paused on its own', () => {
+    const chatbots = [
+      { programme: 'one', name: 'One', paused },
+      { programme: 'two', name: 'Two', paused: null },
+    ];
+    const s = summarise({ ...healthy, state: 'fail', pause: { ...healthy.pause, chatbots } });
+    expect(s.text).toBe('Paused: One');
+    expect(s.rows[0]).toMatchObject({ name: CHATBOT_ROW, state: 'fail' });
+    expect(s.rows[0]?.detail).toMatch(/^One paused since .* by Ayesha Admin: .* 1 family has written since/);
+  });
 });
 
 describe('summarise, for everyone else', () => {

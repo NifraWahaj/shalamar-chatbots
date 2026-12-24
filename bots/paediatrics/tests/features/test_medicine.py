@@ -52,7 +52,7 @@ class Reminders:
                 self.router._keep_reminder(course, None, replies)
             return went
 
-        if self.store.paused_all():
+        if self.store.paused():
             return self.router.run_reminders("paediatrics", now)
         return medicine.run_due(self.store, "paediatrics", self.words["paediatrics"], CH, kept, calls=self.calls,
                                 held=lambda n: self.router._held(n, "paediatrics"), lock=self.router._lock,
@@ -155,16 +155,16 @@ def test_medicine(check, tmp_path):
     cid = store.add_checkin(aid, CH, MUM, child_id, soon, e.rules["checkins"]["default"]["questions"])
 
     home = store.household_for("phone", MUM)
-    store.hold(home, by="Nurse")
+    store.hold(home, "paediatrics", by="Nurse")
     check(
         "not while the chatbot is stopped for the family (reminders would not go out)",
         "error" in r.start(pgr, aid, form),
         True,
     )
-    store.release(home)
-    store.pause_all(by="Admin", reason="maintenance")
+    store.release(home, "paediatrics")
+    store.pause(by="Admin", reason="maintenance")
     check("nor while it is paused for everyone", "error" in r.start(pgr, aid, form), True)
-    store.resume_all()
+    store.end_pause()
     check(
         "nothing was created or sent by those attempts",
         (r.view(pgr, aid)["courses"], store.take_outbox(CH, MUM)),
@@ -270,22 +270,22 @@ def test_medicine(check, tmp_path):
     check("staff see what the family answered", (view["given"], view["missed"], view["daily_some"]), (1, 1, 1))
 
     # Stopped for the family, or paused for everyone: nothing goes out; late ones are not sent later
-    store.hold(store.household_for("phone", MUM), by="Nurse")
+    store.hold(store.household_for("phone", MUM), "paediatrics", by="Nurse")
     r.due(deliver, at(tomorrow + timedelta(days=1), "08:00"))
-    store.release(store.household_for("phone", MUM))
+    store.release(store.household_for("phone", MUM), "paediatrics")
     skipped = [p for p in store.reminder_messages(course["id"]) if p["status"] == "skipped"]
     check(
         "while staff have stopped the chatbot, the reminder is not sent",
         [p["note"] for p in skipped],
         ["chatbot stopped by staff"],
     )
-    store.pause_all(by="Admin", reason="maintenance")
+    store.pause(by="Admin", reason="maintenance")
     check(
         "while paused for everyone, nothing goes out",
         r.due(deliver, at(tomorrow + timedelta(days=1), "20:00")),
         [],
     )
-    store.resume_all()
+    store.end_pause()
     r.due(deliver, at(tomorrow + timedelta(days=1), "23:30"))
     late = [p["note"] for p in store.reminder_messages(course["id"]) if p["status"] == "skipped"]
     check(

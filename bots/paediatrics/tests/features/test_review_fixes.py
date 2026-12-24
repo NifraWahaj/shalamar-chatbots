@@ -374,7 +374,7 @@ def test_a_checkin_that_could_not_be_delivered_leaves_no_question_open(check):
 
 def test_an_emergency_typed_while_paused_still_alerts_staff(check):
     store, conv = family(("Ali", 900))
-    store.pause_all(by="Admin", reason="other", note="maintenance")
+    store.pause(by="Admin", reason="other", note="maintenance")
     out = conv.handle(CH, PHONE, "she is not breathing")
     check("the emergency reply", out[0].data["colour"], "pink")
     check("staff are alerted", len(emergency_alerts(store)), 1)
