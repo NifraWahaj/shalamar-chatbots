@@ -4256,7 +4256,7 @@
           "outcomes": {
             "description": "Every result its cases can come to, most urgent first.",
             "items": {
-              "$ref": "#/components/schemas/Outcome"
+              "$ref": "#/components/schemas/ProgrammeOutcome"
             },
             "title": "Outcomes",
             "type": "array"
@@ -4275,6 +4275,44 @@
           "study"
         ],
         "title": "ProgrammeInfo",
+        "type": "object"
+      },
+      "ProgrammeOutcome": {
+        "description": "A result, with what the Help page says of it.",
+        "properties": {
+          "colour": {
+            "description": "Red is an emergency, and only that.",
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue"
+            ],
+            "title": "Colour",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "told": {
+            "default": "",
+            "description": "What the family is told, for the Help page.",
+            "title": "Told",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "colour"
+        ],
+        "title": "ProgrammeOutcome",
         "type": "object"
       },
       "QuestionHelp": {

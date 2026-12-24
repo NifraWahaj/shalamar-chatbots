@@ -289,13 +289,23 @@ class StaffChange(Input):
     programmes: list[Programme] | None = Field(default=None, max_length=20)
 
 
+class ProgrammeOutcome(Model):
+    """A result, with what the Help page says of it."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=False)
+    id: str
+    label: str
+    colour: Colour = Field(description="Red is an emergency, and only that.")
+    told: str = Field(default="", description="What the family is told, for the Help page.")
+
+
 class ProgrammeInfo(Model):
     """A programme on the shared number, as its chatbot describes itself (src/shalamar/plug.py)."""
 
     id: str
     name: str = Field(description="What staff read.")
     case_prefix: str = Field(description="Its case numbers: P-0001.")
-    outcomes: list[Outcome] = Field(description="Every result its cases can come to, most urgent first.")
+    outcomes: list[ProgrammeOutcome] = Field(description="Every result its cases can come to, most urgent first.")
     study: bool = Field(description="It has a research study: its case data may be downloaded.")
 
 

@@ -1,3 +1,4 @@
+import type { Schemas } from '@/api/client';
 import type { Capability } from '@/features/auth/api';
 
 /**
@@ -7,13 +8,20 @@ import type { Capability } from '@/features/auth/api';
  * lessons for what it can do, with no list of roles to keep in step.
  */
 
-export type Lesson = { id: string; title: string; needs: Capability[]; steps: string[]; tip?: string };
+export type Lesson = {
+  id: string;
+  title: string;
+  needs: Capability[];
+  steps: string[];
+  tip?: string;
+  results?: Schemas['ProgrammeOutcome'][];
+};
 export type Stage = { id: string; title: string; summary: string; lessons: Lesson[] };
 
 export const STAGES: Stage[] = [
   {
     id: 'start',
-    title: '1. Getting started',
+    title: 'Getting started',
     summary: 'Signing in, what your account can do, and finding your way around.',
     lessons: [
       {
@@ -53,7 +61,7 @@ export const STAGES: Stage[] = [
   },
   {
     id: 'register',
-    title: '2. Registering families',
+    title: 'Registering families',
     summary: 'Adding a family, and giving each person their code.',
     lessons: [
       {
@@ -95,27 +103,16 @@ export const STAGES: Stage[] = [
   },
   {
     id: 'cases',
-    title: '3. Working with cases',
+    title: 'Working with cases',
     summary: 'Reading a check, deciding what to do, and staying in contact with the family.',
     lessons: [
-      {
-        id: 'outcomes',
-        title: 'The three results',
-        needs: [],
-        steps: [
-          'Emergency (red): the patient needs to be seen now, and the family is told to come straight in or call 1122.',
-          'Clinic visit (amber): the patient should be seen at Shalamar today, and the family is told when.',
-          'Home care (green): the family can manage at home, and is told the signs that mean come back.',
-        ],
-        tip: 'A check where some questions could not be answered is marked cautious, and errs towards being seen.',
-      },
       {
         id: 'list',
         title: 'The case list',
         needs: ['view_cases'],
         steps: [
           'Triage Cases opens with a summary: cases needing attention, emergencies today, and recent outcomes.',
-          'Each case shows the patient, the time and the result: Emergency, Seen today or Home care.',
+          'Each case shows the patient, the time and the result.',
           'Use the search and filters to find a patient by name, MR or the last digits of the number.',
         ],
       },
@@ -136,7 +133,7 @@ export const STAGES: Stage[] = [
         steps: [
           'Take the case so others know you are looking after it; mark it reviewed when done.',
           'Stop chatbot if a person should handle the family: choose a ready message (for example “A member of staff will contact you”).',
-          'While stopped, the family is told it is not available each time they write; emergencies are still answered.',
+          'While stopped, the family is told it is not available each time they write.',
           'Message the family directly from the case.',
         ],
       },
@@ -144,7 +141,7 @@ export const STAGES: Stage[] = [
   },
   {
     id: 'safety',
-    title: '4. Safety and administration',
+    title: 'Safety and administration',
     summary: 'Alerts, emergencies, pausing the service, the Audit Log and announcements.',
     lessons: [
       {
@@ -153,7 +150,6 @@ export const STAGES: Stage[] = [
         needs: ['see_alerts', 'see_admin_alerts'],
         steps: [
           'The bell shows alerts: an emergency result, and anything else a chatbot says a person should look at now.',
-          'Emergency words (for example “not breathing”, “fitting now”) always get the emergency message, at any time.',
         ],
         tip: 'If in doubt, phone the family on Shalamar’s line: 042-111 205 205.',
       },
@@ -163,7 +159,7 @@ export const STAGES: Stage[] = [
         needs: ['pause_chatbot'],
         steps: [
           'Chatbot availability pauses the chatbot for every family, with a reason (for example maintenance).',
-          'While paused, families are told it is not available, and emergencies are still answered.',
+          'While paused, families are told it is not available.',
           'Turn it back on from the same page; families who wrote are told once it is back.',
         ],
       },

@@ -23,6 +23,15 @@ export const lessons: Lesson[] = [
       'A “not sure” answer to a danger sign is treated as an emergency, in a check and in a check-in. In a check, so is “not sure” about any other sign where a “yes” would be an emergency.',
       'Record your own triage and findings in the clinical assessment box, so the study can compare them.',
     ],
+    tip: 'A check where some questions could not be answered is marked cautious, and errs towards being seen.',
+  },
+  {
+    id: 'paediatrics-emergency-words',
+    title: 'Emergency words',
+    needs: ['see_alerts', 'see_admin_alerts', 'act_on_cases', 'pause_chatbot'],
+    steps: [
+      'Once a family’s code is accepted, emergency words (for example “not breathing”, “fitting now”) get the emergency message at once, even while the chatbot is stopped for them or paused for everyone.',
+    ],
   },
   {
     id: 'paediatrics-follow-up',

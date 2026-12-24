@@ -3175,12 +3175,34 @@ export interface components {
              * Outcomes
              * @description Every result its cases can come to, most urgent first.
              */
-            outcomes: components["schemas"]["Outcome"][];
+            outcomes: components["schemas"]["ProgrammeOutcome"][];
             /**
              * Study
              * @description It has a research study: its case data may be downloaded.
              */
             study: boolean;
+        };
+        /**
+         * ProgrammeOutcome
+         * @description A result, with what the Help page says of it.
+         */
+        ProgrammeOutcome: {
+            /**
+             * Colour
+             * @description Red is an emergency, and only that.
+             * @enum {string}
+             */
+            colour: "red" | "orange" | "yellow" | "green" | "blue";
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Told
+             * @description What the family is told, for the Help page.
+             * @default
+             */
+            told?: string;
         };
         /**
          * QuestionHelp

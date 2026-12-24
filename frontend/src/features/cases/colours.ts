@@ -43,13 +43,13 @@ export const LOOK: Record<Colour, Look> = {
   },
   yellow: {
     dot: 'bg-[#f79009]',
-    tag: 'bg-[#fff6db] text-[#9a6b00]',
+    tag: 'bg-[#fff6db] text-[#855b00]',
     pill: 'bg-[#dc8a06] text-white',
     chosen: 'bg-[#dc8a06] text-white hover:bg-[#dc8a06]/90 hover:text-white',
     card: 'border-l-[#f79009] bg-[#fffaeb]',
     edge: 'border-l-[#dc8a06]',
     found: 'bg-[#fff6db]',
-    tier: 'text-[#9a6b00] border-[#f0d27a]',
+    tier: 'text-[#855b00] border-[#f0d27a]',
   },
   green: {
     dot: 'bg-[#12b76a]',
