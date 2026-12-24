@@ -214,7 +214,7 @@ def programme_list(user: SignedIn):
             "id": d.programme,
             "name": d.name,
             "case_prefix": d.case_prefix,
-            "outcomes": [sources.outcome(d, o.id) for o in d.outcomes],
+            "outcomes": [{**(sources.outcome(d, o.id) or {}), "told": o.told} for o in d.outcomes],
             "study": d.study is not None,
         }
         for d in programmes.described()

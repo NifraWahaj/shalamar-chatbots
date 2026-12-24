@@ -72,9 +72,24 @@ DESCRIPTION = Description(
     consent_thanks=_CONSENT["thanks"],
     consent_declined=_CONSENT["declined"],
     outcomes=(
-        Outcome("emergency", "Emergency", "red"),
-        Outcome("seen_today", "Seen today", "yellow"),
-        Outcome("home_care", "Home care", "green"),
+        Outcome(
+            "emergency",
+            "Emergency",
+            "red",
+            "The patient needs to be seen now, and the family is told to come straight in or call 1122.",
+        ),
+        Outcome(
+            "seen_today",
+            "Seen today",
+            "yellow",
+            "The patient should be seen at Shalamar today, and the family is told when.",
+        ),
+        Outcome(
+            "home_care",
+            "Home care",
+            "green",
+            "The family can manage at home, and is told the signs that mean come back.",
+        ),
     ),
     stopped_line=str(_RULES["availability"]["stopped"]),
     resumed_line=str(_RULES["availability"]["resumed"]),

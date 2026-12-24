@@ -443,7 +443,8 @@ Other fields: `time_limit` (seconds for one message, 20 unless you change it), `
 #### Its results
 
 A chatbot has as many results as it needs. Each is an `Outcome` with an id, the words staff read and
-a colour. The case list, the filter, the home page and the case page all use them. A chatbot with
+a colour. The case list, the filter, the home page and the case page all use them, and the Help page
+lists them. A chatbot with
 four:
 
 ```python
@@ -460,6 +461,7 @@ DESCRIPTION = Description(
 
 - Your code gives the **id**, never the words or the colour: as a case's `outcome`, a reason's and a rule's. `None` means no result yet.
 - The colours, most urgent first: **red, orange, yellow, green, blue**. List your results in that order. Two may share a colour.
+- **`told`**, optional: what the family is told, in one line for the Help page: `Outcome("home", "Manage at home", "green", told="The family ...")`.
 - **Red means an emergency, and only that.** The staff pages count red cases as emergencies and keep them under "Needs attention" for six hours.
 - An id you did not declare is refused: the list shows "Details withheld" and the case page does not open. Keep an old id declared while cases still have it.
 

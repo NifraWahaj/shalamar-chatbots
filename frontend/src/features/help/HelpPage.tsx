@@ -6,7 +6,9 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useProgrammes } from '@/features/staff/programmes';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { LOOK } from '@/features/cases/colours';
 import { ownPages } from '@/features/parts/own';
+import { cn } from '@/lib/utils';
 
 import { STAGES, type Lesson, type Stage } from './content';
 
@@ -21,7 +23,15 @@ function useBotHelp(): Stage[] {
       staleTime: Infinity,
     })),
   });
-  return mine.map((p, i) => ({ id: p.id, title: p.name, summary: '', lessons: loaded[i]?.data ?? [] }));
+  return mine.map((p, i) => ({
+    id: p.id,
+    title: p.name,
+    summary: '',
+    lessons: [
+      { id: `${p.id}-results`, title: 'Results', needs: [], steps: [], results: p.outcomes },
+      ...(loaded[i]?.data ?? []),
+    ],
+  }));
 }
 
 /** Help: the lessons for what this account can do, on one page, each with its own link (#id). */
@@ -71,11 +81,25 @@ export function HelpPage() {
                 {s.lessons.map((l) => (
                   <section key={l.id} id={l.id} className="scroll-mt-20 border-b pb-4 last:border-b-0">
                     <h2 className="text-[14px] font-semibold">{l.title}</h2>
-                    <ol className="mt-2 grid list-decimal gap-1 pl-5">
-                      {l.steps.map((step) => (
-                        <li key={step}>{step}</li>
-                      ))}
-                    </ol>
+                    {l.results && (
+                      <ul className="mt-2 grid gap-3">
+                        {l.results.map((result) => (
+                          <li key={result.id}>
+                            <span className={cn('inline-block rounded px-2 py-0.5', LOOK[result.colour].tag)}>
+                              {result.label} ({result.colour})
+                            </span>
+                            {result.told && <p className="mt-1">{result.told}</p>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {l.steps.length > 0 && (
+                      <ol className="mt-2 grid list-decimal gap-1 pl-5">
+                        {l.steps.map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ol>
+                    )}
                     {l.tip && <p className="bg-muted/50 mt-2 rounded-md px-3 py-2 text-[13px]">{l.tip}</p>}
                   </section>
                 ))}

@@ -102,6 +102,7 @@ class Outcome:
     id: str  # lower-case letters, digits and _ ("see_today"): what its hooks give for a case
     label: str  # as staff read it ("Seen today"), at most 40 characters
     colour: str  # one of OUTCOME_COLOURS; two may share one
+    told: str = ""  # what the family is told, in one line for staff: the Help page shows it
 
 
 @dataclass(frozen=True)
