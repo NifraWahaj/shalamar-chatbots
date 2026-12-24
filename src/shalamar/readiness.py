@@ -35,12 +35,13 @@ def gaps(chatbots: str | list[str]) -> list[Gap]:
     urdu_keys = {(line.owner, line.key) for line in keyed("ur", tuple(described))}
     paired |= {entry.text for entry in keyed("en", tuple(described)) if (entry.owner, entry.key) in urdu_keys}
     for line in lines:
-        if line.en and not voice.for_text(line.en, "en"):
+        # Recordings are found by the words as sent, so a line with a name is matched by its pattern.
+        if line.en and not voice.for_text(line.english, "en"):
             found.add(Gap(line.owner, line.english, "voice-en"))
         if line.ur is None:
             if line.english not in paired:
                 found.add(Gap(line.owner, line.english, "urdu"))
-        elif not voice.for_text(line.ur, "ur"):
+        elif not voice.for_text(line.english, "ur"):
             found.add(Gap(line.owner, line.english, "voice-ur"))
 
     for entry in keyed("en", tuple(described)):

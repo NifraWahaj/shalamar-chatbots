@@ -61,3 +61,15 @@ def test_a_failing_check_never_stops_the_service(monkeypatch):
     store = SimpleNamespace(add_alert=Mock())
     language_alert.report(store, [])
     store.add_alert.assert_not_called()
+
+
+def test_a_line_with_a_name_is_matched_by_the_words_as_sent(tmp_path, monkeypatch):
+    (tmp_path / "languages").mkdir()
+    (tmp_path / "languages" / "allowed-gaps.yaml").write_text("[]\n", encoding="utf-8")
+    monkeypatch.setattr(readiness, "ROOT", tmp_path)
+    monkeypatch.setattr(readiness.plug, "declared", lambda _: [])
+    sent = "Medicine time for {name}."
+    monkeypatch.setattr(readiness, "family_lines", lambda _: [Line("example", sent, "Medicine time.", "دوا کا وقت۔")])
+    monkeypatch.setattr(readiness, "keyed", lambda *_: [])
+    monkeypatch.setattr(readiness.voice, "for_text", lambda words, _: ["recording"] if words == sent else [])
+    assert readiness.gaps([]) == []
