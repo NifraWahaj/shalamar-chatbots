@@ -75,12 +75,12 @@ def test_checkins(check, tmp_path):
 
     # Not due yet: nothing is sent.
     sent = []
-    chk.run_due(store, conv, "web", lambda to, rs: sent.append((to, rs)), now=now)
+    chk.run_due(store, conv, "web", lambda to, start: sent.append((to, start())), now=now)
     check("nothing is sent before it is due", sent, [])
 
     # Due: the opening and the first question go out.
     later = now + timedelta(days=3, minutes=1)
-    chk.run_due(store, conv, "web", lambda to, rs: sent.append((to, rs)), now=later)
+    chk.run_due(store, conv, "web", lambda to, start: sent.append((to, start())), now=later)
     check("sent when due", len(sent), 1)
     check("it opens with the child's name", "Checking on Sana" in sent[0][1][0].text, True)
     check("the conversation waits for the answers", store.get_conversation("web", "w1")["stage"], "checkin")
@@ -101,7 +101,7 @@ def test_checkins(check, tmp_path):
     # Not improving: seen today.
     finish(conv, store, "web", "w2", {"fever": True, "runny_nose": True})
     aid2 = store.get_conversation("web", "w2")["assessment_id"]
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=later)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=later)
     for a in ("yes", "no", "no", "no", "no"):  # able to drink, no other danger sign, no stiff neck
         conv.handle("web", "w2", a)
     out = conv.handle("web", "w2", "no")  # fever not gone
@@ -110,7 +110,7 @@ def test_checkins(check, tmp_path):
 
     # A danger sign now ends the check-in at once: emergency.
     finish(conv, store, "web", "w3", {"fever": True, "runny_nose": True})
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=later)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=later)
     out = conv.handle("web", "w3", "no")  # not able to drink
     check("a danger sign now: emergency straight away", out[0].data.get("colour"), "pink")
     check(
@@ -136,7 +136,7 @@ def test_checkins(check, tmp_path):
     # WhatsApp, more than 24 hours after the family last wrote, no template: staff phone.
     finish(conv, store, "whatsapp", "923000008001", {"fever": True, "runny_nose": True})
     aid5 = store.get_conversation("whatsapp", "923000008001")["assessment_id"]
-    chk.run_due(store, conv, "whatsapp", lambda to, rs: sent.append(rs), now=later)
+    chk.run_due(store, conv, "whatsapp", lambda to, start: sent.append(start()), now=later)
     k = store.checkins_for(aid5)[-1]
     check("outside WhatsApp's 24 hours with no template: phone the family", k["status"], "staff_call")
     check(
@@ -149,24 +149,31 @@ def test_checkins(check, tmp_path):
     finish(conv, store, "whatsapp", "923000008002", {"fever": True, "runny_nose": True})
     aid6 = store.get_conversation("whatsapp", "923000008002")["assessment_id"]
     store.update_checkin(store.checkins_for(aid6)[-1]["id"], due_at=now.isoformat(timespec="seconds"))
-    chk.run_due(store, conv, "whatsapp", lambda to, rs: None, now=now + timedelta(minutes=1))
+    chk.run_due(store, conv, "whatsapp", lambda to, start: start() and None, now=now + timedelta(minutes=1))
     check("within 24 hours: sent", store.checkins_for(aid6)[-1]["status"], "sent")
 
     # With a template: sent as the template; the next message starts the questions.
     finish(conv, store, "whatsapp", "923000008003", {"fever": True, "runny_nose": True})
     used = []
-    chk.run_due(store, conv, "whatsapp", lambda to, rs: None, now=later, template=lambda to, name: used.append(name))
+    chk.run_due(
+        store,
+        conv,
+        "whatsapp",
+        lambda to, start: start() and None,
+        now=later,
+        template=lambda to, name: used.append(name),
+    )
     check("outside 24 hours with a template: the template goes", used, ["Sana"])
     out = conv.handle("whatsapp", "923000008003", "hi")
     check("their reply starts the questions", any(x.kind == "question" for x in out), True)
 
     # No reply within a day: marked, for staff.
     stale = later + timedelta(hours=25)
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=stale)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=stale)
     finish(conv, store, "web", "w9", {"fever": True, "runny_nose": True})
     aid9 = store.get_conversation("web", "w9")["assessment_id"]
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=later)
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=stale)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=later)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=stale)
     check("no reply within 24 hours: marked unanswered", store.checkins_for(aid9)[-1]["status"], "unanswered")
 
     # A newer outcome for the same child replaces the waiting check-in.
@@ -203,6 +210,6 @@ def test_a_checkin_cancelled_while_it_waits_for_the_family_is_not_sent(check, tm
 
     sent = []
     due = datetime.now(UTC) + timedelta(days=30)
-    done = chk.run_due(store, conv, "web", lambda to, rs: sent.append(rs), now=due, lock=lock)
+    done = chk.run_due(store, conv, "web", lambda to, start: sent.append(start()), now=due, lock=lock)
     check("nothing is sent", (sent, done), ([], []))
     check("and it stays cancelled", store.get_checkin(waiting)["status"], "cancelled")

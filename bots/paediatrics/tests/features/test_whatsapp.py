@@ -845,7 +845,7 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
 
     conv.store.queue_out(whatsapp.CHANNEL, PHONE, "Again")
     monkeypatch.setattr(
-        conv.store.platform, "take_outbox", lambda channel: (_ for _ in ()).throw(RuntimeError("locked"))
+        conv.store.platform, "outbox_waiting", lambda channel: (_ for _ in ()).throw(RuntimeError("locked"))
     )
     stop_after(monkeypatch, rounds=1)
     with caplog.at_level(logging.ERROR, logger="shalamar.whatsapp"), contextlib.suppress(Stop):
@@ -853,7 +853,7 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
     check(
         "a failure is logged and the loop carries on",
         [r.getMessage() for r in caplog.records if r.name == "shalamar.whatsapp"],
-        ["staff messages could not be sent"],
+        ["staff messages could not be read"],
     )
 
 
@@ -870,7 +870,7 @@ def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
 
     def due(store, conv_, channel, deliver, *, now=None, template=None, lock=None):
         given["channel"], given["template"] = channel, template
-        deliver(PHONE, [Reply("question", "Is Ayesha better?")])
+        deliver(PHONE, lambda: [Reply("question", "Is Ayesha better?")])
         if template:
             template("923000000001", "Ayesha")
         return ["check-in sent"]

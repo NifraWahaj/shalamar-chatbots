@@ -115,12 +115,13 @@ flowchart LR
 WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ engine.py ─▶ results.py ─▶ reply
                                         │        │                 ▲
                                         │        └─ answers.py     └─ knowledge/imci_rules.yaml
-                                        └─▶ store/ (every step saved)
+                                        └─▶ store/ (one save for each message)
 ```
 
 1. **Channel in** (`whatsapp.py`): verifies the caller, turns the message into
    text or a button id. Which message arrived, from whom, is written down before Meta is told
-   (`arrived`), so that one cut off by a stop is known at the next start. Then the shared emergency
+   (`arrived`), so that one cut off by a stop is known at the next start. A reply left from before a
+   stop is sent first (`Router.send_waiting`). Then the shared emergency
    words (`emergencies.py`) are looked for, before anything below.
 2. **Sign-up** (`signup.py`, `codes.py`): the platform's, for every chatbot. The number must be
    registered and a code accepted; until then it gets only the sign-up reply, whatever it sends.
@@ -150,6 +151,9 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    cutting words (a choice that fits no buttons or list goes as numbered text). Any message whose
    words are recorded gets one voice note first (below). The Paediatrics
    chatbot makes its replies into items itself (its `items.py`, with `reply_items.py`).
+   What a message changes, its entry in the log and the reply are saved together before anything is
+   sent (`Router._saved`, `store/one_save.py`). The reply stays in the table `reply` until it has gone,
+   so one that a stop held back goes at the next start and staff get an alert.
 9. **After:** each chatbot's scheduled round (`Bot.due`, run by the router every 30 seconds): for
    the Paediatrics chatbot, check-ins (`checkins.py`) and the quiet-family alert. The platform sends
    every chatbot's medicine reminders itself (`medicine.py`), in a round of their own.
@@ -209,11 +213,11 @@ The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 
 - One SQLite file (`TRIAGE_DB`, `/data/triage.db` in Docker), two owners. The platform's tables
   (`store.PlatformStore`): `household`, `household_phone`, `enrolment`, `consent`, `access_code`,
-  `route`, `message`, `reminder_course`, `reminder_message`, `doctor_finding`, `study_code`, `hold` (a
+  `route`, `message`, `reply` (each reply until it is sent), `reminder_course`, `reminder_message`, `doctor_finding`, `study_code`, `hold` (a
   chatbot stopped for a family), `pause` (one chatbot, or all, paused for everyone), `alert`, `staff`, `audit` and the rest of sign-up and staff. The Paediatrics
   chatbot's (`shalamar_paediatrics.store.PaediatricStore`): `child`, `assessment`, `fact` (each answer),
   `finding` (each classification), `conversation`, `checkin`. Both
-  use one connection per thread, so a message's changes save together; the chatbot reads the
+  use one connection per thread, and a message's changes are saved together (`Connection.saving`); the chatbot reads the
   platform's data only through the platform's methods, and removing a family or correcting its
   number takes its records too (`on_forget`, `on_renumber`). `bots/paediatrics/tests/features/test_store_split.py`
   checks that neither touches the other's tables, and `tests/features/test_chatbot_boundary.py` that no
@@ -774,6 +778,9 @@ Things that surprise people:
 - With several, the menu comes back after an outcome, unless `follows_outcome` says the message is still yours.
 - The platform tells families to type "urdu" or "english" to change language. After sign-up, **your chatbot must do it**.
 - If a method raises or passes the time limit, the family gets the "not available" line and staff get an alert. Do not catch everything yourself.
+- **Everything one message changes is saved together,** with the answer, when your method returns. If it raises or passes the time limit, nothing it changed is kept, except alerts at level `bad`. This covers only tables in the shared database, on the platform's connection.
+- **Do slow work, such as a call to another service, before your first change to the database.** From that change until your method returns, no other chatbot and no staff page can save anything.
+- **A hook that only answers a question must not change anything** (`case`, `cases`, `awaits_reply`, `follows_outcome`, `yes_or_no`, `tap_state`). It may be asked while another message is being saved, and would wait for it.
 
 File: `bots/appointments/src/shalamar_appointments/bot.py`
 
@@ -930,9 +937,13 @@ class AppointmentsBot:
                 family = platform.family_of("whatsapp", phone)
                 if platform.held(family, PROGRAMME) or platform.doctor_active("whatsapp", phone):
                     continue  # staff have the family: tried again at the next round
-                self.store.set_check_in(ref, "asked")  # first, so a failure never asks twice
                 question = self._check_in()
-                if outbox.send(phone, [question]):
+
+                def ask(ref: str = ref, question: Item = question) -> list[Item]:
+                    self.store.set_check_in(ref, "asked")
+                    return [question]
+
+                if outbox.send(phone, ask):  # "asked" is saved with the question, never without it
                     outbox.keep(phone, Exchange(text=None, replies=(question,), case=ref))
                     done.append(f"{ref} check-in asked")
                 else:
@@ -1200,7 +1211,7 @@ The example asks, 20 hours later, whether the desk replied. The rules it follows
 - **`due(now, outbox)`** is called every 30 seconds. Use the `now` it gives you, so that tests can move the clock.
 - **Send only through `outbox.send`.** It uses the family's language and never writes to a family withdrawn from your study.
 - **Hold `outbox.lock(phone)`** while you decide and send, and look at your record again inside it.
-- **Mark it as asked before sending,** so a failure never asks twice. If `send` returns `False`, stop waiting for an answer.
+- **Give `send` a function that marks it as asked and returns the messages.** The mark and the messages are saved together, and messages the service was stopped before sending go when it starts again. If `send` returns `False`, stop waiting for an answer.
 - **Set a latest time.** After a long stop, a late round must not send yesterday's question.
 - **Never cut into another chatbot.** Look at `route` first, and wait if the family is part-way through one.
 - **Keep what you sent** with `outbox.keep`, or staff will not see it on the case page.
@@ -2019,14 +2030,18 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **A line with no recording goes as words only.** No test fails, so list what is missing with `tools/make_audio.py --every-message --list`.
 - **A new or changed line goes in English** until its Urdu is agreed and recorded.
 - **The limit of one voice note a day for an unknown number** is counted in memory, so a restart resets it (`_unknown_heard`, `router.py`).
-- **A message cut off by a stop is not answered later.** The family is told to write again and staff are alerted. If the service was down for over 24 hours, only staff are.
+- **A message cut off by a stop before its answer was saved is not answered later.** The family is told that the chatbot was not available and staff are alerted. If the service was down for over 24 hours, only staff are. An answer that was saved is sent at the next start.
+- **After a stop, one message of a reply can arrive twice,** if WhatsApp took it just before the stop. A chatbot's own voice note may then go without its words.
+- **A reply is not sent late** to a family whose chatbot was stopped, paused or withdrawn from in the meantime, or after 24 hours. Staff are asked to phone.
+- **A numbered answer typed after a restart is not matched** to a choice that went as numbered text before it.
 
 ### Chatbots side by side
 
 - **They share one process, one set of Python packages and one database connection for each thread.** Errors and slow calls are contained. Using up the memory or a crash of Python itself is not.
-- **A slow call is given up on, not stopped.** It keeps its thread until it returns. If both of a chatbot's threads hang, that chatbot answers nobody until the service restarts; the others carry on.
+- **A slow call is given up on, not stopped.** Nothing it changed is kept, except alerts at level `bad`. It keeps its thread until it returns. If both of a chatbot's threads hang, that chatbot answers nobody until the service restarts; the others carry on.
 - **Scheduled rounds (`due`) have no time limit**, because one stopped half way could ask a family twice. After 5 minutes staff are alerted, and that chatbot's later check-ins wait.
-- **Sign-up hooks have no time limit**, except `emergency`. Keep them quick.
+- **Sign-up, a chatbot's hooks included, has 20 seconds** (`OWN_LIMIT`, `router.py`), and `emergency` 3. Eight sign-ups can run at once.
+- **One chatbot at a time can save.** One that works slowly after its first change holds up the others and the staff pages for up to its `time_limit`; over a second is logged.
 - **A page or tab that crashes shows an error in its own box, but one that does not compile stops the whole staff portal from building.** GitHub's checks catch it before a merge.
 - **The platform checks who may open a chatbot's own page.** What the page then shows is up to that chatbot.
 - **A stop is for the chatbots a family has at that moment.** One it is registered for later runs, even after "Stop all".
@@ -2106,6 +2121,6 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **Each chatbot looks after its own unfinished checks** ([Its tables](#4-its-tables)). The platform does not know when a chatbot's questions have changed.
 - **Before an update, "in the middle of a check" means answered within the last 6 hours.** A number that has just signed up also counts, so it can still start a check.
 - **Someone with access to the server has to run the update** ([installation guide](installation-guide.md), section 8). It is not on the staff pages, and nothing reminds them to turn new checks back on except the red strip on every page.
-- **A message staff send is marked sent just before it goes.** If the service is killed at that moment it is lost, without an alert.
+- **A message staff send is marked sent just after it goes.** If the service is killed at that moment the family gets it twice.
 - **All chatbots are updated, and restart, together.**
 - **Databases from before 23 December 2026 do not open.** They held test data only.

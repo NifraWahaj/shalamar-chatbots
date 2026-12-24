@@ -55,12 +55,12 @@ from contextlib import AbstractContextManager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, NamedTuple, Protocol
 from zoneinfo import ZoneInfo
 
 from shalamar import access as acc
 from shalamar import chatlog, emergencies, medicine, oggjoin, settings, urdu, voice
-from shalamar.items import Item, render, split_tap
+from shalamar.items import Item, from_json, render, split_tap, to_json
 from shalamar.logs import masked
 from shalamar.media import find as find_media
 from shalamar.plug import Answer, Calls, Description, Exchange, LeftOut, Loaded
@@ -74,6 +74,8 @@ log = logging.getLogger("shalamar.router")
 QUIET = timedelta(hours=24)
 ROUND = 30.0  # seconds between a chatbot's scheduled rounds (Bot.due)
 ROUND_SLOW = 300.0  # a round taking longer than this is alerted
+OWN_LIMIT = 20.0  # seconds for sign-up, or an answer to a reminder, a chatbot's hooks included
+OWN_THREADS = 8  # for those, so a chatbot whose hook hangs never holds a save open for good
 THREADS = 2  # per plugged-in chatbot: one that hangs uses up only its own
 # WhatsApp's limits: 3 buttons; beyond that one button that opens a list of up to 10 rows. A chatbot
 # further down still is picked by its number (every one is numbered in the message).
@@ -131,6 +133,8 @@ COULD_NOT_ANSWER = "The chatbot could not answer a family's message: please phon
 LEFT_OUT = "The {name} chatbot is switched off: it does not fit the platform"
 TOO_SLOW = "The {name} chatbot took too long to answer a family: please phone them"
 PAUSED_WRITING = "A family wrote while the chatbot was paused"
+SENT_LATE = "The service stopped before a reply was sent. It has been sent now: please check their chat"
+NEVER_SENT = "The service stopped before a reply was sent, and it can no longer be sent: please phone them"
 ROUND_TOO_SLOW = "The {name} chatbot's check-ins and reminders took over 5 minutes: some may be late"
 # What the family is told then (knowledge/platform.yaml; agreed 23 Dec 2026).
 NOT_AVAILABLE = WORDS["not_available"]
@@ -184,6 +188,17 @@ def _say(text: str, language: str | None) -> str:
 _PKT = ZoneInfo("Asia/Karachi")  # the day, for counting, as Shalamar and its families have it
 
 
+class Waiting(NamedTuple):
+    """A reply that is kept (store/replies.py) and not sent yet: its place there, the chatbot it is
+    from ("" for the platform's own), its items, the state on their buttons and how many have gone."""
+
+    kept: int
+    bot: str
+    items: list
+    token: str = ""
+    sent: int = 0
+
+
 class Router:
     def __init__(
         self,
@@ -218,6 +233,7 @@ class Router:
         self._threads = {
             name: ThreadPoolExecutor(max_workers=THREADS, thread_name_prefix=f"bot-{name}") for name in self.bots
         }
+        self._own = ThreadPoolExecutor(max_workers=OWN_THREADS, thread_name_prefix="platform")
         for gone in left_out:
             self._left_out(gone)
         self._calls = Calls([Loaded(d.programme, d, bot) for d, bot in plugged])  # what a reminder asks of them
@@ -227,6 +243,7 @@ class Router:
         # The chatbot each number's message is being handed to, for the staff alert if it fails
         # (whatsapp._could_not_answer); set as a message is routed.
         self.answering: dict[str, str] = {}
+        self._message_id: dict[str, str] = {}  # the message of each number's being answered now
         # A choice sent as numbered text, per number: what each number answers (items.Sent).
         self.numbered: dict[str, dict[str, dict]] = {}
         self.untagged: set[str] = set()  # chatbots whose messages do not say their language
@@ -256,6 +273,7 @@ class Router:
     def handle(self, message: dict, text: str | None) -> None:
         sender = message.get("from", "")
         self.answering.pop(sender, None)
+        self._message_id[sender] = message.get("id", "")
         if not self.bots:
             # Every chatbot listed failed to load (staff were alerted for each, _left_out): the
             # family gets the platform's "not available" line, with what to do in an emergency,
@@ -265,10 +283,10 @@ class Router:
         message, text = self._numbered_answer(sender, message, text)
         if self._emergency(sender, _came(text, message)):
             return
-        with self.store.saving():
-            signing = self.signup.gate(self.channel, sender, text, chatlog.unread(message))
-        if signing is not None:
-            self.send_replies(sender, signing)
+        if signing := self._sign_up(
+            sender, lambda: self.signup.gate(self.channel, sender, text, chatlog.unread(message))
+        ):
+            self._deliver(sender, signing)
             self._after_sign_up(sender)
             return
         asking = self.store.signup_asking(sender) or ""
@@ -356,14 +374,20 @@ class Router:
             except Calls.Failed:  # logged: its words are then an ordinary message
                 return None
 
-        got = medicine.answer(self.store, words, self.channel, sender, text, calls=self._calls, yes_or_no=yes_or_no,
-                              held=lambda p: self._held(sender, p), now=self._now())  # fmt: skip
-        if got is None:
+        def work() -> Waiting | None:
+            got = medicine.answer(self.store, words, self.channel, sender, text, calls=self._calls, yes_or_no=yes_or_no,
+                                  held=lambda p: self._held(sender, p), now=self._now())  # fmt: skip
+            if got is None:
+                return None
+            course, replies = got
+            self.answering[sender] = course["programme"]
+            self._keep_reminder(course, text, replies)
+            return self._to_send(sender, course["programme"], to_items(replies), case=course["case_ref"])
+
+        reply = self._saved(None, work)
+        if reply is None:
             return False
-        course, replies = got
-        self.answering[sender] = course["programme"]
-        self._items(sender, course["programme"], to_items(replies))
-        self._keep_reminder(course, text, replies)
+        self._deliver(sender, reply)
         return True
 
     def _keep_reminder(self, course: dict, said: str | None, replies: list[Reply]) -> None:
@@ -414,19 +438,78 @@ class Router:
             answer if token else answer or option["title"]
         )
 
-    def send_replies(self, sender: str, said: Said) -> bool:
-        """Sign-up's answer made into items in the layout of the chatbot it is about, with that
-        chatbot's state on its buttons, and sent. False if any message did not go."""
+    def _sign_up(self, sender: str, answer: Callable[[], Said | None]) -> Waiting | None:
+        """Sign-up's answer, saved with what it changes and ready to send; None when the message is not
+        sign-up's."""
+
+        def work() -> Waiting | None:
+            said = answer()
+            return None if said is None else self._laid_out(sender, said)
+
+        return self._saved(None, work)
+
+    def _laid_out(self, sender: str, said: Said) -> Waiting:
+        """Sign-up's answer made into items in the layout of the chatbot it is about, with that chatbot's
+        state on its buttons."""
         bot = self.bots.get(said.programme or "")
         layout = getattr(bot, "reply_items", None)
         made = layout(said.replies) if callable(layout) else to_items(said.replies)
         token = ""
-        if said.programme in self.bots and callable(state := getattr(bot, "tap_state", None)):
+        if callable(state := getattr(bot, "tap_state", None)):
             try:
-                token = str(self._run(said.programme, state, sender) or "")
-            except Exception:  # a slow or failing chatbot: the buttons go untagged, the words still go
+                token = str(state(sender) or "")
+            except Exception:  # the buttons go untagged, the words still go
                 log.exception("a chatbot's state could not be read", extra={"bot": said.programme})
-        return self._items(sender, said.programme or "", made, token)
+        return self._to_send(sender, said.programme or "", made, token)
+
+    # ---- replies: kept with the answer, then sent ----------------------------------------------
+    def _to_send(self, sender: str, bot: str, items: list, token: str = "", case: str | None = None) -> Waiting:
+        """These items written down, in the save under way, until they have gone (`_deliver`)."""
+        kept = self.store.keep_reply(self.channel, sender, bot, to_json(items), token=token,
+                                     message_id=self._message_id.get(sender, ""), case_ref=case)  # fmt: skip
+        return Waiting(kept, bot, items, token)
+
+    def _deliver(self, sender: str, reply: Waiting, sent: list[int] | None = None) -> bool:
+        """A kept reply sent, from where it had got to, and crossed off. False if any did not go. Stopped
+        part-way, it stays, for `send_waiting`: at worst one message goes twice, never none."""
+        try:
+            went = self._items(sender, reply.bot, reply.items, reply.token, sent, reply=reply)
+        except Exception:  # the family is told, and staff alerted, by whoever asked
+            self.store.reply_done(reply.kept)
+            raise
+        self.store.reply_done(reply.kept)
+        return went
+
+    def send_waiting(self, sender: str) -> None:
+        """This number's replies that the service was stopped before sending: sent now, in order, and
+        their staff told. Not to a family whose chatbot has since been stopped, paused or withdrawn
+        from, nor after a day, when WhatsApp no longer takes them: staff are asked to phone."""
+        for row in self.store.replies_waiting(self.channel, sender):
+            bot, case = row["programme"], row["case_ref"]
+            reply = Waiting(row["id"], bot, from_json(row["items"]), row["token"], row["sent"])
+            old = self._now() - datetime.fromisoformat(row["at"]) >= QUIET
+            gone = bool(bot) and (
+                bot not in self.bots or self._off(sender, bot) or self.store.consent(sender, bot) == "withdrawn"
+            )
+            went = False
+            if old or gone:
+                self.store.reply_done(reply.kept)
+            else:
+                log.warning("a reply kept from before a stop is sent now", extra={"family": masked(sender), "bot": bot})
+                try:
+                    went = self._deliver(sender, reply)
+                except Exception:  # the family's new message is still answered
+                    log.exception("a kept reply could not be sent", extra={"family": masked(sender), "bot": bot})
+            alert_programmes(
+                self.store,
+                [bot] if bot else sorted(self._programmes(sender)),
+                "reply_late",
+                SENT_LATE if went else NEVER_SENT,
+                level="warn" if went else "bad",
+                sender_id=sender,
+                key=f"reply_late:{reply.kept}",
+                **(case_fields(self.store, bot, case) if bot in self.bots else {}),
+            )
 
     def _run(self, bot: str, call: Callable[..., Any], *args: Any, within: float | None = None) -> Any:
         """One call to a chatbot, on its own threads within its time limit (or `within`, if sooner)."""
@@ -438,9 +521,9 @@ class Router:
             waiting.cancel()
             raise
 
-    def _saved(self, bot: str, call: Callable[..., Any], *args: Any, within: float | None = None) -> Any:
-        """One call to a chatbot that may change something, on its own threads within its time limit:
-        everything it changes is saved together when it ends (store/one_save.py). If it fails, or
+    def _saved(self, bot: str | None, call: Callable[..., Any], *args: Any, within: float | None = None) -> Any:
+        """One call to a chatbot that may change something, on its own threads within its time limit (None:
+        the platform's own work, on threads kept for it): everything it changes is saved together when it ends (store/one_save.py). If it fails, or
         takes too long, nothing of it is kept but its urgent alerts, and the error is raised: the
         family is where it was before the message."""
         save = Save()
@@ -449,8 +532,8 @@ class Router:
             with self.store.saving(save):
                 return call(*args)
 
-        waiting = self._threads[bot].submit(work)
-        limit = self.described[bot].time_limit
+        waiting = (self._threads[bot] if bot else self._own).submit(work)
+        limit = self.described[bot].time_limit if bot else OWN_LIMIT
         try:
             return waiting.result(timeout=min(limit, within) if within else limit)
         except BaseException as failed:
@@ -461,13 +544,13 @@ class Router:
             self._keep_urgent(bot, save)
             raise
 
-    def _keep_urgent(self, bot: str, save: Save) -> None:
+    def _keep_urgent(self, bot: str | None, save: Save) -> None:
         """The urgent alerts of an answer that was not kept, without the case if that went with it."""
-        known = getattr(self.bots[bot], "has_case", None)
+        known = getattr(self.bots[bot], "has_case", None) if bot else None
         for alert in urgent(save.alerts):
             ref = alert["case_ref"]
             try:
-                if ref and callable(known) and not self._run(bot, known, ref):
+                if bot and ref and callable(known) and not self._run(bot, known, ref):
                     alert = {**alert, "case_ref": None}
                 self.store.add_alert(alert.pop("kind"), alert.pop("title"), **alert)
             except Exception:
@@ -498,11 +581,10 @@ class Router:
     def _signing(self, sender: str, bot: str, text: str | None, what: str = "") -> bool:
         """This chatbot's consent still to be given (or the language): asked or answered here, and
         True. A plugged-in chatbot is opened once it is given."""
-        with self.store.saving():
-            said = self.signup.pending(self.channel, sender, text, bot, what)
+        said = self._sign_up(sender, lambda: self.signup.pending(self.channel, sender, text, bot, what))
         if said is None:
             return False
-        self.send_replies(sender, said)
+        self._deliver(sender, said)
         if self.signup.signed_up(sender, bot) and not self._opened_at_consent(bot):
             self._plugged(sender, bot, _opening, self.bots[bot], sender, None)
         else:
@@ -712,25 +794,25 @@ class Router:
         `call` gives the chatbot's answer and what came in, to keep (`came`, until it answers)."""
         d = self.described[bot]
 
-        def work() -> tuple[list, str, tuple[str | None, bool]]:
+        def work() -> Waiting:
             """Its answer, and all there is to keep of it, on its own thread in one save."""
             answer, told = call(*args)
             finished = bool(self.bots[bot].finished(sender))
             state = getattr(self.bots[bot], "tap_state", None)
             token = str(state(sender) or "") if callable(state) else ""
             items, kept = unpack(self.bots[bot], answer)
+            case_of = getattr(self.bots[bot], "case_of", None)
+            case = case_of(sender) if callable(case_of) else None
             if kept is None:  # it keeps nothing itself: what came in and its answer, under its case
-                case_of = getattr(self.bots[bot], "case_of", None)
-                case = case_of(sender) if callable(case_of) else None
                 kept = (Exchange(told[0], tuple(items), case=case, typed=told[1]),)
             for exchange in kept:
                 chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
                              require_enrolment=self.require_enrolment)  # fmt: skip
             self._save(sender, bot, menu=False, finished=finished)
-            return items, token, told
+            return self._to_send(sender, bot, items, token, case)
 
         try:
-            items, token, came = self._saved(bot, work)
+            reply = self._saved(bot, work)
         except TookTooLong:
             log.error("a chatbot took too long", extra={"family": masked(sender), "bot": bot, "seconds": d.time_limit})
             self._failed(sender, bot, "bot_slow", TOO_SLOW.format(name=d.name), came)
@@ -742,11 +824,11 @@ class Router:
             log.exception("a chatbot could not answer", extra={"family": masked(sender), "bot": bot})
             self._failed(sender, bot, "error", COULD_NOT_ANSWER, came)
             return
-        if bot not in self.untagged and any(not getattr(item, "lang", "") for item in items):
+        if bot not in self.untagged and any(not getattr(item, "lang", "") for item in reply.items):
             self.untagged.add(bot)  # said once for each chatbot, not for every message
             log.info("a chatbot's messages do not say their language", extra={"bot": bot})
         sent: list[int] = []
-        self._items(sender, bot, items, token, sent)
+        self._deliver(sender, reply, sent)
         if not sum(sent):
             # Nothing of its answer could go (none, too long, unreadable): the family is told it is
             # not available and its staff are alerted, never silence.
@@ -788,13 +870,18 @@ class Router:
         self.store.audit("emergency_typed", channel=self.channel, sender_id=sender, detail=",".join(open_to))
         if asked:
             call = getattr(self.bots[asked], "emergency", None)
-            replies = None
+            reply = None
+
+            def work() -> Waiting | None:
+                replies = call(self.channel, sender, text) if callable(call) else None
+                return self._laid_out(sender, Said(list(replies), asked)) if replies else None
+
             if callable(call):
                 try:
-                    replies = self._saved(asked, call, self.channel, sender, text, within=EMERGENCY_WAIT)
+                    reply = self._saved(asked, work, within=EMERGENCY_WAIT)
                 except Exception:  # slow or failing: the platform's own reply and alert
                     log.exception("a chatbot's emergency reply failed", extra={"family": masked(sender), "bot": asked})
-            if replies and self.send_replies(sender, Said(list(replies), asked)):
+            if reply and self._deliver(sender, reply):
                 return True
             self._emergency_alert(sender, asked, text or "", self._case_of(asked, sender) if under_way else None)
         self._tell(sender, EMERGENCY["reply"], asked, came)
@@ -983,15 +1070,17 @@ class Router:
         self._tell(sender, NOT_AVAILABLE, bot, came)
 
     def _items(
-        self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None, about: str = ""
-    ) -> bool:
+        self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None, about: str = "",
+        reply: Waiting | None = None,
+    ) -> bool:  # fmt: skip
         """A chatbot's messages in its order (items.render); False if any did not go. A picture,
         clip or voice note that cannot be uploaded is left out, never the words. A message that
         cannot be sent at all (an unknown kind, no words, a voice note with no file, words too long
         even as numbered text) is logged and staff of that programme are alerted, never dropped
         unnoticed; the rest still go. A choice sent as numbered text is remembered for the
         family's next message, and staff are alerted. `about`: the medicine reminder these are, which
-        WhatsApp gives back if it later reports that one did not arrive (whatsapp.failed_later)."""
+        WhatsApp gives back if it later reports that one did not arrive (whatsapp.failed_later).
+        `reply`: the kept reply they are, whose place is noted as each goes."""
         language = self.store.family_language(sender)
 
         def shown(words: str) -> str:
@@ -999,7 +1088,10 @@ class Router:
 
         went = True
         voiced = False  # the chatbot sent its own voice note since the last words
-        for item in items:
+        start = reply.sent if reply else 0
+        for n, item in enumerate(items[start:], start):
+            if reply and n > start:
+                self.store.reply_reached(reply.kept, n)
             kind = getattr(item, "kind", None)
             if kind in ("text", "choice"):
                 if not voiced:
@@ -1116,8 +1208,11 @@ class Outbox:
     def __init__(self, router: Router, bot: str) -> None:
         self._router, self._bot = router, bot
 
-    def send(self, patient: str, items: list) -> bool:
-        """These messages to this number; False if any did not go (staff are alerted). Never to a
+    def send(self, patient: str, items: list | Callable[[], list]) -> bool:
+        """These messages to this number; False if any did not go (staff are alerted). Given a function
+        that makes them, what it changes ("the check-in was asked") is saved with them, so that neither
+        is kept without the other if the service stops: it runs on the chatbot's own threads, within its
+        time limit. Never to a
         number staff have withdrawn from this programme's study, nor, for a chatbot that does not see
         to that itself (`Description.answers_while_held`), while staff have the family: stopped, paused
         for every family, or a doctor talking with them (False, and nothing is sent)."""
@@ -1128,9 +1223,15 @@ class Outbox:
         if r.require_enrolment and r.store.consent(patient, self._bot) == "withdrawn":
             log.info("not sent: withdrawn from the study", extra={"family": masked(patient), "bot": self._bot})
             return False
-        state = getattr(r.bots[self._bot], "tap_state", None)
-        token = str(state(patient) or "") if callable(state) else ""
-        return r._items(patient, self._bot, items, token)
+        bot = r.bots[self._bot]
+        state, case_of = getattr(bot, "tap_state", None), getattr(bot, "case_of", None)
+
+        def work() -> Waiting:
+            made = items() if callable(items) else items
+            token = str(state(patient) or "") if callable(state) else ""
+            return r._to_send(patient, self._bot, made, token, case_of(patient) if callable(case_of) else None)
+
+        return r._deliver(patient, r._saved(self._bot, work))
 
     def keep(self, patient: str, exchange: Exchange) -> None:
         """An exchange of its round (a reminder sent, a check-in) in the conversation log."""

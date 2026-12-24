@@ -94,7 +94,7 @@ def score(questions: list[dict], answers: dict) -> str:
 def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None, template=None, lock=None) -> list[str]:
     """Send every check-in that has fallen due on this channel.
 
-    `deliver(sender_id, replies)` sends conversation replies. `template`
+    `deliver(sender_id, start)` starts a check-in and sends what `start` gives, saved together. `template`
     (WhatsApp only) is `send(sender_id, child_name)` for a Meta-approved
     template, or None. Returns what was done, for the log."""
     if conv.paused():
@@ -149,7 +149,11 @@ def _run_one(store, conv, channel, deliver, template, c, now) -> str | None:
     last = store.last_inbound(channel, c["sender_id"])
     window_open = channel != "whatsapp" or (last and now - _parse(last) < timedelta(hours=24))
     if window_open:
-        if deliver(c["sender_id"], urdu.for_family(store, c["sender_id"], conv.start_checkin(c))) is False:
+
+        def start():
+            return urdu.for_family(store, c["sender_id"], conv.start_checkin(c))
+
+        if deliver(c["sender_id"], start) is False:
             # Not delivered (staff are alerted by the sender): a call, not a sent check-in.
             store.update_checkin(c["id"], status="staff_call", note="could not be delivered")
             # The family is not left answering a check-in they never received.
