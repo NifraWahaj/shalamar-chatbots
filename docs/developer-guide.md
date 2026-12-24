@@ -43,7 +43,9 @@ Shalamar Triage shares one WhatsApp number and staff portal across chatbots. The
   - [Study and case data](#study-and-case-data)
   - [Running it](#running-it)
 
-Related guides are the [user manual](user-manual.md), [installation guide](installation-guide.md), [staff portal](../frontend/README.md), [database changes](../migrations/README.md) and [media](../media/README.md).
+The related guides cover the [user manual](user-manual.md), [installation
+guide](installation-guide.md), [staff portal](../frontend/README.md), [database
+changes](../migrations/README.md) and [media](../media/README.md).
 
 ## How it fits together
 
@@ -77,8 +79,8 @@ flowchart LR
   `bots/paediatrics` (`shalamar_paediatrics`). A check keeps it so
   (`tests/features/test_platform_imports.py`). To add one, follow
   [Adding a chatbot](#adding-a-chatbot).
-- **Two services** from one codebase: WhatsApp (`shalamar.whatsapp`, port 8001) and the staff
-  portal (`shalamar.web`, 8000), plus a maintenance job.
+- **Two services** use the same codebase. The WhatsApp service runs as `shalamar.whatsapp` on
+  port 8001. The staff portal runs as `shalamar.web` on port 8000. A maintenance job also runs.
 - **Clinical logic is data:** the IMNCI booklet as rules in
   `bots/paediatrics/knowledge/imci_rules.yaml`; the code walks those rules and never hard-codes
   clinical decisions.
@@ -123,19 +125,20 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
    (`arrived`), so that one cut off by a stop is known at the next start. A reply left from before a
    stop is sent first (`Router.send_waiting`). Then the shared emergency
    words (`emergencies.py`) are looked for, before anything below.
-2. **Sign-up** (`signup.py`, `codes.py`): the platform's, for every chatbot. The number must be
-   registered and a code accepted; until then it gets only the sign-up reply, whatever it sends.
-   The same goes for a chatbot whose code was replaced, until the family sends the new one.
-   Then the language, and each chatbot's own consent the first time it is used
-   (`plug.Description`). The router (`router.py`) sends the rest to the chatbot, every chatbot the
-   same way through its hooks (`router.Bot`); the Paediatrics chatbot is one of them
-   (`shalamar_paediatrics.bot`). One that fails or is slow gets the family the platform's "not
-   available" line (`knowledge/platform.yaml`) and its staff an alert. The conversation log is
-   the platform's (`chatlog.py`): it keeps every exchange with every chatbot, and what the
-   platform itself said (the menu, "please register", "not available"), by its own rules (a number
-   nobody registered, no typed words before consent). A chatbot that keeps its exchanges in its
-   own words hands each to the platform (`plug.Exchange`); the Paediatrics chatbot does, as it
-   happens, since it reads the log back while it answers.
+2. **Sign-up** (`signup.py`, `codes.py`). The platform handles sign-up for every chatbot. The
+   number must be registered and a code accepted. Until then, every message receives only the
+   sign-up reply. The same applies to a chatbot whose code was replaced, until the family sends the
+   new code. The family then chooses a language and gives each chatbot's consent the first time it
+   is used (`plug.Description`). The router (`router.py`) passes every later message to the chatbot
+   through its hooks (`router.Bot`), in the same way for every chatbot, including Paediatrics
+   (`shalamar_paediatrics.bot`). If a chatbot fails or exceeds its time limit, the family receives
+   the platform's "not available" line (`knowledge/platform.yaml`) and the chatbot's staff receive an
+   alert. The platform keeps the conversation log (`chatlog.py`). The log holds every exchange with
+   every chatbot and every platform reply, such as the menu, "please register" and "not available",
+   under the platform's own rules: nothing for an unregistered number and no typed words before
+   consent. A chatbot that records exchanges in its own words passes each one to the platform
+   (`plug.Exchange`). Paediatrics does so as each exchange happens, because it reads the log back
+   while it answers.
 3. **Conversation** (Paediatrics; `conversation/`): `dispatch.py` decides which step answers. Emergency
    words are checked on every message first; then what must be settled (an update, a doctor's chat that has
    ended, a check left hours ago) and what a family may ask for at any point (the other language, to start
@@ -148,29 +151,31 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
    most urgent wins. `rules/story.py` tells why, for the staff "Path" view.
 7. **Result** (Paediatrics; `wording/results.py`): the family's message, in the agreed order, in their
    language (`urdu.py`), with voice (`voice.py`) and pictures (`media.py`).
-8. **Channel out** (`items.py`): every chatbot answers with plug items (text, voice note, clip,
-   picture, buttons or list, map pin); the router sends them, keeping WhatsApp's limits without
-   cutting words (a choice that fits no buttons or list goes as numbered text). Any message whose
-   words are recorded gets one voice note first (below). The Paediatrics
-   chatbot makes its replies into items itself (`wording/items.py`, with `reply_items.py`).
-   What a message changes, its entry in the log and the reply are saved together before anything is
-   sent (`Router._saved`, `store/one_save.py`). The reply stays in the table `reply` until it has gone,
-   so one that a stop held back goes at the next start and staff get an alert.
+8. **Channel out** (`items.py`). Every chatbot replies with plug items. The items can contain text,
+   a voice note, a clip, a picture, buttons, a list or a map pin. The router sends the items within
+   WhatsApp's limits without cutting words. A choice that fits neither buttons nor a list is sent as
+   numbered text. A message with recorded words receives one voice note first, as described below.
+   Paediatrics creates its reply items in `wording/items.py` with `reply_items.py`.
+   The service saves the changes from a message, its log entry and the reply together before sending
+   anything (`Router._saved`, `store/one_save.py`). The reply remains in the `reply` table until it
+   is sent. If a stop prevents delivery, the service sends the reply at the next start and alerts
+   staff.
 9. **After:** each chatbot's scheduled round (`Bot.due`, run by the router every 30 seconds): for
    the Paediatrics chatbot, check-ins (`follow_up/checkins.py`) and the quiet-family alert. The platform sends
    every chatbot's medicine reminders itself (`medicine.py`), in a round of their own.
 
 #### Voice notes and languages
 
-- **Finding a recording.** `voice.py` finds one by the words of the message, in the platform's and every
-  chatbot's `languages/<code>/audio/`. A line with a name or number in it is read in its spoken version
-  ("your child"). A line with no recording goes as words only.
-- **One note for each message.** Several recordings are joined into one (`oggjoin.py`) and kept in
-  `voice-notes/` beside the database. With `VOICE_JOIN` off, or if joining fails, only the first is sent.
+- **Recording lookup.** `voice.py` searches the platform and chatbot
+  `languages/<code>/audio/` folders for the message words. A line containing a name or number uses
+  its spoken version, such as "your child". The service sends a line without a recording as text only.
+- **One note for each message.** `oggjoin.py` joins recordings into one note and stores it in
+  `voice-notes/` beside the database. If `VOICE_JOIN` is off or joining fails, the service sends
+  only the first recording.
 - **Before a language is chosen,** a message goes in English and then Urdu, and its note reads both.
-- **"voice off" and "voice on"**, written on their own, stop and start them for every chatbot. The
-  platform answers them, so a chatbot never sees them. A number nobody registered gets one note a day
-  at most.
+- **"voice off" and "voice on"** stop and start voice notes for every chatbot when sent on their
+  own. The platform answers these messages before a chatbot receives them. An unregistered number
+  receives at most one note a day.
 - **Urdu** goes out only for lines marked `agreed: true`; the rest go in English.
 
 #### Withdrawing from a study
@@ -229,19 +234,21 @@ Every function in the package states the types it takes and returns (mypy, set i
 
 ### Data
 
-- One SQLite file (`TRIAGE_DB`, `/data/triage.db` in Docker), two owners. The platform's tables
+- One SQLite file (`TRIAGE_DB`, `/data/triage.db` in Docker) with two owners. The platform's tables
   (`store.PlatformStore`): `household`, `household_phone`, `enrolment`, `consent`, `access_code`,
   `route`, `message`, `reply` (each reply until it is sent, and for 30 days after), `reminder_course`, `reminder_message`, `doctor_finding`, `study_code`, `hold` (a
   chatbot stopped for a family), `pause` (one chatbot, or all, paused for everyone), `alert`, `staff`, `audit` and the rest of sign-up and staff. The Paediatrics
   chatbot's (`shalamar_paediatrics.store.PaediatricStore`): `child`, `assessment`, `fact` (each answer),
-  `finding` (each classification), `conversation`, `checkin`. Both
-  use one connection per thread, and a message's changes are saved together (`Connection.saving`); the chatbot reads the
-  platform's data only through the platform's methods, and removing a family or correcting its
-  number takes its records too (`on_forget`, `on_renumber`). `bots/paediatrics/tests/features/test_store_split.py`
-  checks that neither touches the other's tables, and `tests/features/test_chatbot_boundary.py` that no
-  chatbot's SQL names a platform table.
-- Schema changes: `make migration m="what changes"`, fill in the file, run `make check`. The
-  services back up the database and migrate it on start; older code refuses a newer database.
+  `finding` (each classification), `conversation`, `checkin`. Both use one connection per thread,
+  and the changes from one message are saved together (`Connection.saving`). The chatbot reads
+  platform data only through the platform's methods. Removing a family or correcting its number
+  also removes or moves the chatbot's records (`on_forget`, `on_renumber`).
+  `bots/paediatrics/tests/features/test_store_split.py` checks that neither owner touches the
+  other's tables. `tests/features/test_chatbot_boundary.py` checks that no chatbot's SQL names a
+  platform table.
+- For a schema change, run `make migration m="what changes"`. Complete the migration file, then
+  run `make check`. On start, the services back up and migrate the database. Older code refuses
+  a newer database.
 
 ### APIs
 
@@ -251,26 +258,27 @@ Every function in the package states the types it takes and returns (mypy, set i
 | `/api/integration/v1` | Shalamar's systems | Issue a child's code by MR number (API key) |
 | `/` on the WhatsApp service | Meta | Webhook (signed) |
 
-After changing an endpoint: `uv run python tools/export_openapi.py`, then
+After changing an endpoint, run `uv run python tools/export_openapi.py`. Then run
 `cd frontend && npm run api:types`.
 
 ### Frontend
 
 - Staff portal: `frontend/src/features/<page>/` (cases, registry, audit, staff, access, announcements,
-  availability, alerts, system, help, auth); each has `api.ts` (queries) and components. Built
-  into `frontend/dist`, served by `web.py`.
-- Each chatbot's own panes and pages: `frontend/src/bots/<programme>/` (the Paediatrics chatbot's
-  addition to its cases and its children on a number), each folder named after its programme, its `index.ts`
-  saying what it adds (`BotPages`, `features/parts/pages.ts`). The folders are found, not listed (`features/parts/own.tsx`), and each one's code
-  loads and fails on its own. Nothing in `features/` imports a chatbot's folder; a programme
-  with none of its own gets the shared view, drawn from what it declares.
+  availability, alerts, system, help, auth). Each page has `api.ts` for its queries, and its
+  components. The build goes to `frontend/dist`, which `web.py` serves.
+- Each chatbot can provide panes and pages in `frontend/src/bots/<programme>/`. Paediatrics adds
+  its action for moving a check to another child, and the children on a number. Each folder uses its programme name. Its `index.ts`
+  declares the additions (`BotPages`, `features/parts/pages.ts`).
+  `features/parts/own.tsx` discovers the folders. Each folder's code loads and fails independently.
+  Nothing in `features/` imports a chatbot's folder. A programme without its own view uses the
+  shared view drawn from its declarations.
 - `npm run build`, `npm test`, `npx tsc -b`, `npx eslint .`.
 
 ## Development
 
 ### Setting up
 
-You need Python 3.13, `uv` and Node. From the project folder:
+Development requires Python 3.13, `uv` and Node. Run the following commands from the project folder.
 
 ```bash
 make install                          # Python and staff page packages, and the commit hooks
@@ -280,8 +288,9 @@ uv run python -m shalamar.web         # the staff portal, port 8000
 uv run tools/fake_whatsapp.py         # in another Terminal: chat as a family, with no phone
 ```
 
-`uv run python -m shalamar.whatsapp` runs the WhatsApp service itself (port 8001). It needs Meta's
-settings. For a server, follow the [installation guide](installation-guide.md).
+The command `uv run python -m shalamar.whatsapp` runs the WhatsApp service on port 8001. The service
+requires Meta's settings. Follow the [installation guide](installation-guide.md) for server
+installation.
 
 ### Tests
 
@@ -304,15 +313,16 @@ uv run pytest bots/paediatrics/tests/test_safety.py -q
 
 ### Making changes
 
-**Adding a chatbot:** no platform code changes. [Adding a chatbot](#adding-a-chatbot) goes through it
-step by step, with a small working example.
+A developer can add a chatbot without changing platform code. [Adding a chatbot](#adding-a-chatbot)
+provides the steps and a small working example.
 
 - **What families see and hear** (the rules, every message and question, the Urdu, pictures,
   clips and voice notes) is clinical content. Do not change it here: any change goes through the
   research team and is approved by a Shalamar doctor first. The tests guard it: a changed result
   shows in the snapshot test (`bots/paediatrics/tests/test_snapshot.py`), and a changed message in
   `bots/paediatrics/tests/test_family_messages.py`.
-- **Permission:** add it in `permissions.py`, grant it in `config/access.yaml`. The code asks for a permission, never for a role.
+- **Permissions.** Define a new permission in `permissions.py` and grant it in `config/access.yaml`.
+  The code checks for a permission, never for a role.
 
 ## Adding a chatbot
 
@@ -339,17 +349,22 @@ flowchart TB
   own --> staff
 ```
 
-The sections of this part are numbered. "Section 6" below means section 6 of this part.
+The sections in Adding a chatbot are numbered. A reference to "section 6" means section 6 of this
+part.
 
 
-A chatbot is a Python package in `bots/`. The platform (`src/shalamar`) signs families up, asks consent, sends messages, and shows cases to staff. The chatbot asks its questions and decides what to say. The platform never names a chatbot; the `CHATBOTS` setting lists them.
+A chatbot is a Python package in `bots/`. The platform (`src/shalamar`) registers families, asks for
+consent, sends messages and shows cases to staff. The chatbot asks its questions and determines
+its replies. The `CHATBOTS` setting lists the chatbots. The platform does not name them.
 
 This guide builds a small one called **appointments** (questions about an appointment, no medical advice). Copy it and change the names. The blocks below provide the example files.
 
 - Run every command from the project folder.
-- Each step says how to know it worked.
-- [Known limits](#known-limits) lists what a chatbot **cannot** do yet. Read it before you promise anyone a date.
-- [Section 14](#14-stable-or-about-to-change) says which parts of the platform are **stable** and which are **about to change**.
+- Each step describes the expected result.
+- [Known limits](#known-limits) lists what a chatbot **cannot** do yet. Consult it before setting a
+  date.
+- [Section 14](#14-stable-or-about-to-change) identifies stable parts of the platform and those
+  due to change.
 
 ### 1. Choose the names
 
@@ -407,7 +422,7 @@ addopts = ["-q", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
 ```
 
-Every other package you depend on needs a version range (a test checks).
+Specify a version range for every other dependency. A test checks each range.
 
 File: `bots/appointments/src/shalamar_appointments/__init__.py`
 
@@ -466,10 +481,9 @@ Other fields: `time_limit` (seconds for one message, 20 unless you change it), `
 
 #### Its results
 
-A chatbot has as many results as it needs. Each is an `Outcome` with an id, the words staff read and
-a colour. The case list, the filter, the home page and the case page all use them, and the Help page
-lists them. A chatbot with
-four:
+A chatbot can define any number of results. Each `Outcome` contains an id, the words staff read
+and a colour. The case list, filter, home page and case page use these results. The Help page
+also lists them. The example defines four results.
 
 ```python
 DESCRIPTION = Description(
@@ -483,20 +497,24 @@ DESCRIPTION = Description(
 )
 ```
 
-- Your code gives the **id**, never the words or the colour: as a case's `outcome`, a reason's and a rule's. `None` means no result yet.
-- The colours, most urgent first: **red, orange, yellow, green, blue**. List your results in that order. Two may share a colour.
+- Supply the **id**, never the words or colour, as the `outcome` of a case, reason or rule.
+  `None` means that the case has no result yet.
+- The colours in order of urgency are **red, orange, yellow, green, blue**. List results in that
+  order. Two results may share a colour.
 - **`told`**, optional: what the family is told, in one line for the Help page: `Outcome("home", "Manage at home", "green", told="The family ...")`.
 - **Red means an emergency, and only that.** The staff pages count red cases as emergencies and keep them under "Needs attention" for six hours.
-- An id you did not declare is refused: the list shows "Details withheld" and the case page does not open. Keep an old id declared while cases still have it.
+- The platform refuses an undeclared id. The list shows "Details withheld" and the case page does
+  not open. Keep an old id declared while cases still use it.
 
-To add a colour, change two places, in the order of urgency, and nothing else: `Colour` in
-`src/shalamar/plug.py`, and its look in `LOOK` in `frontend/src/features/cases/colours.ts`. Then run
+To add a colour, change only `Colour` in `src/shalamar/plug.py` and `LOOK` in
+`frontend/src/features/cases/colours.ts`. Keep both in order of urgency. Run
 `tools/export_openapi.py` and `npm run api:types`. A test fails if the two do not match.
 
 #### Who it registers
 
-The Patient Registry is one page for every chatbot. Say who yours registers and it draws the form,
-the number's page, the search and the codes. **Never build your own registration page.**
+The Patient Registry is a single page for every chatbot. The chatbot declares whom it registers.
+The platform provides the form, the number's page, the search and the codes.
+**Never build your own registration page.**
 
 ```python
 from shalamar.plug import Description, Field, Registers
@@ -521,19 +539,21 @@ from shalamar.plug import Description, Field, Registers
 - **Only if you must keep them in your own tables**, as the Paediatrics chatbot does, write all four:
   `register_subject`, `subjects`, `edit_subject`, `find_subjects` (`src/shalamar/registering.py`).
   One without the others stops the chatbot loading.
-- Staff see only the people of the chatbots on their account. One family can use several chatbots;
-  each has its own tick and its own code.
+- Staff see only the people registered for the chatbots of their own programmes. A family can use
+  several chatbots, and each chatbot has its own consent tick and its own code.
 
 ### 4. Its tables
 
-A chatbot keeps its tables in the platform's database, on the platform's connection. That needs a migration chain and a small store.
+A chatbot keeps its tables in the platform's database and uses the platform's connection. The
+chatbot requires a migration chain and a small store.
 
 Rules:
 
-- Start table names with the programme, so they never clash.
+- Start table names with the programme to avoid clashes.
 - Never read or write a platform table in SQL (a test checks). Use the platform's methods.
-- Always end a write: use `with self.db:`. A write left open locks the database for every family.
-- Join in when a family is removed (`on_forget`, with your programme and your own case ids) or its number is corrected (`on_renumber`), or their records stay behind.
+- End each write with `with self.db:`. A write left open locks the database for every family.
+- Handle family removal with `on_forget`, using the programme and its case ids. Handle number
+  corrections with `on_renumber`. Otherwise the chatbot's records remain.
 
 File: `bots/appointments/src/shalamar_appointments/store/__init__.py`
 
@@ -649,7 +669,7 @@ class Store:
         self.db.execute("UPDATE appointments_request SET phone=? WHERE phone=?", (new, old))
 ```
 
-Then the files that make the table. The template for later migrations is copied as it is:
+The following files create the table. Copy the template unchanged for later migrations.
 
 ```bash
 mkdir -p bots/appointments/src/shalamar_appointments/store/migrations/versions
@@ -681,7 +701,8 @@ from shalamar import migrate
 migrate.run_env(context)
 ```
 
-Write the first migration by hand. Its number is the first two letters of the programme and `0001`.
+Write the first migration manually. The number consists of the first two letters of the programme
+followed by `0001`.
 
 File: `bots/appointments/src/shalamar_appointments/store/migrations/versions/ap0001_requests.py`
 
@@ -723,23 +744,27 @@ def downgrade() -> None:
     op.execute("DROP TABLE appointments_request")
 ```
 
-**Later changes.** Never edit a migration that has been merged. Add the next one, once the chatbot is listed (section 9):
+**Later changes.** Never edit a merged migration. Once the chatbot is listed, add the next migration
+as described in section 9.
 
 ```bash
 CHATBOTS=shalamar_appointments.bot make migration m="add a note" chain=appointments
 ```
 
-Fill it in at once: until you do, the chatbot does not load and every family gets "not available". For example:
+Complete the generated file before loading the chatbot. Until the file is complete, the chatbot
+does not load and every family receives "not available". The example shows the change.
 
 ```python
 op.execute("ALTER TABLE appointments_request ADD COLUMN note TEXT NOT NULL DEFAULT ''")
 ```
 
-To undo one that no one else has, delete the file. A database already moved to it is then refused, so try migrations on a throwaway database.
+To undo a migration that no one else has used, delete the file. The services then refuse a
+database already moved to that migration. Test migrations on a disposable database.
 
-It writes `ap0002_add_a_note.py` for you to fill in.
+The command writes `ap0002_add_a_note.py`. Complete the generated file.
 
-**No tables?** A chatbot that remembers nothing about a family may use `make(data_dir)` with no store. Anything it writes in `data_dir` is **not** removed with the family.
+A chatbot that retains no family information may use `make(data_dir)` without a store. Anything it
+writes in `data_dir` is **not** removed with the family.
 
 **When an update changes your questions.** Save with each check which version of the questions it was
 started with. When a message arrives for a check started with another version, close that check, reply
@@ -769,7 +794,7 @@ flowchart TD
   handle -- "fails or is too slow" --> na[Says it is not available,<br/>and staff get an alert]
 ```
 
-The platform needs three methods:
+The platform requires three methods.
 
 | Method | When | Gives |
 |---|---|---|
@@ -786,19 +811,30 @@ The platform needs three methods:
 | Picture, clip, voice note | `Item("image", "words under it", file=Path(...))`, also `"video"`, `"voice"` |
 | Map pin | `Item("location", place={"latitude": ..., "longitude": ..., "name": ..., "address": ...})` |
 
-Up to 3 options (20 characters each) are buttons. Up to 10 (24 characters each) are a list. More go as numbered text, and staff are alerted.
+Up to 3 options of 20 characters each appear as buttons. Up to 10 options of 24 characters each
+appear as a list. The service sends additional options as numbered text and alerts staff.
 
-Things that surprise people:
+The following behaviour affects message handling.
 
-- A tapped button reaches `handle` as the option's **id**, in `text`. Families also type, so accept words too.
+- A tapped button reaches `handle` as the option's **id** in `text`. Families also type messages, so
+  the chatbot must accept words.
 - **Write in English.** The platform changes it to agreed Urdu as it sends.
-- With one chatbot there is no menu: every message goes to `handle`, even "thanks" after an outcome.
-- With several, the menu comes back after an outcome, unless `follows_outcome` says the message is still yours.
-- The platform tells families to type "urdu" or "english" to change language. After sign-up, **your chatbot must do it**.
-- If a method raises or passes the time limit, the family gets the "not available" line and staff get an alert. Do not catch everything yourself.
-- **Everything one message changes is saved together,** with the answer, when your method returns. If it raises or passes the time limit, nothing it changed is kept, except alerts at level `bad`. This covers only tables in the shared database, on the platform's connection.
-- **Do slow work, such as a call to another service, before your first change to the database.** From that change until your method returns, no other chatbot and no staff page can save anything.
-- **A hook that only answers a question must not change anything** (`case`, `cases`, `awaits_reply`, `follows_outcome`, `yes_or_no`, `tap_state`). It may be asked while another message is being saved, and would wait for it.
+- With one chatbot, the platform does not display a menu. Every message goes to `handle`,
+  including "thanks" after a result.
+- With several chatbots, the menu returns after a result unless `follows_outcome` indicates that the
+  message still belongs to the chatbot.
+- The platform tells families that they can type "urdu" or "english" to change the language.
+  **After sign-up, the chatbot must handle these words.**
+- If a method raises or exceeds the time limit, the family receives the "not available" line and
+  staff receive an alert. Do not catch every exception in the chatbot.
+- **Everything one message changes is saved together** with the answer when the method returns. If
+  the method raises or exceeds the time limit, the service keeps only alerts at level `bad`. This
+  applies only to tables in the shared database on the platform's connection.
+- **Complete slow work, such as a call to another service, before the first database change.** From
+  that change until the method returns, no other chatbot or staff page can save.
+- **A hook that only answers a question must not change anything** (`case`, `cases`, `awaits_reply`,
+  `follows_outcome`, `yes_or_no`, `tap_state`). The platform may call it while another message is being
+  saved. A change would make the hook wait for that save.
 
 File: `bots/appointments/src/shalamar_appointments/bot.py`
 
@@ -1070,21 +1106,32 @@ def make(data_dir: Path, platform: PlatformStore) -> AppointmentsBot:
 
 #### Cases and alerts
 
-- **`cases()`** gives every case. Only the keys listed at the top of `cases.py` are accepted. A case with any other key is listed as "Details withheld", and staff get one alert a day.
-- **`case(ref)`** gives one case for its page: `sections`, and, where you have them, `reasons`, `rules_version`, `answered` and `found` (below). One that is not in the shape does not open ("Could not open this case"), and the log says why. The page shows the conversation from the platform's own log, with the pictures and buttons the family saw. The `conversation` you give is used only when the log has none.
+- **`cases()`** supplies every case. The platform accepts only the keys listed at the top of
+  `cases.py`. A case with any other key is listed as "Details withheld", and staff receive one alert
+  a day.
+- **`case(ref)`** supplies one case for its page. It supplies `sections` and, when available,
+  `reasons`, `rules_version`, `answered` and `found`. A case in the wrong format does not open
+  ("Could not open this case"). The log records the reason. The page shows the conversation from
+  the platform's log, including the pictures and buttons the family saw. The page uses the supplied
+  `conversation` only when the log has none.
 - **Also shown, where `case(ref)` gives them:** `told` (the result in fuller words than its label), `mr`, `about` (short remarks beside the patient, such as "vaccines up to date"), `cautious` (what was only treated as possible, in the same form as `reasons`) and `marks` (what the chatbot made of each message). The top of `cases.py` lists the keys.
 - **Every chatbot's cases use the same page.** To add an action of its own under the top of a case, export `caseExtra` from the chatbot's `index.ts`; the Paediatrics chatbot uses it to move a check to another child.
 - **A message that never reached the family** appears in the conversation as "Not delivered", with its words and the reason. The platform records it; `case_of` decides the case.
-- **`case_of(patient)`** puts messages and alerts under the right case. Always write it.
-- **`ref`** must be unique across all chatbots: letters, digits, `_`, `-`, at most 64. Start it with the programme.
-- **`alerts(patient)`** is asked after every answer. The same case and title are raised once.
-- The platform gives a case its number (A-0001) only when the list is opened or an alert names it. The example asks for it at the start (`cases.number_of`), so numbers follow the order cases began.
-- Staff see only the programmes they work in. Give them yours on Staff Accounts.
+- **`case_of(patient)`** assigns messages and alerts to the correct case. Implement this method
+  for every chatbot.
+- **`ref`** must be unique across all chatbots. Use letters, digits, `_` and `-`, with a maximum
+  length of 64. Start it with the programme.
+- **`alerts(patient)`** is called after every answer. The platform raises each case and title
+  combination once.
+- The platform assigns a case number (A-0001) when the list opens or an alert names the case. The
+  example requests the number at the start (`cases.number_of`) so that numbers follow the order in
+  which cases began.
+- Staff see only the programmes they work in. Add the programme to their accounts on Staff Accounts.
 - Opening, taking, reviewing, stopping and withdrawing a case need no code from you.
 
 #### Where a result and a question come from
 
-Staff must be able to see why, and in which document it is written. Declare the documents once:
+Declare the documents once so that staff can see the reason and its source:
 
 ```python
 DESCRIPTION = Description(
@@ -1101,13 +1148,16 @@ DESCRIPTION = Description(
 ```
 
 - **A question:** name it on the item that asks it, `Item("text", "How many days...", question="days")`. Staff get a "?" beside it. The family sees nothing.
-- **A result:** `case(ref)` gives `reasons`, a list of `{"title", "text", "outcome", "source", "page"}`. Add `"where"` to say the place in words ("Table 3, page 12").
-- **The rules version:** `case(ref)` gives `rules_version`, the version the case was **answered** with. Keep it with the case; never work it out again later.
+- **A result:** `case(ref)` gives `reasons`, a list of `{"title", "text", "outcome", "source", "page"}`.
+  Add `"where"` to describe the place in words ("Table 3, page 12").
+- **The rules version:** `case(ref)` gives `rules_version`, the version the case was **answered**
+  with. Keep it with the case. Never calculate it again later.
 - A source's file is a PDF in your folder, or `None` if you may not share it. Only signed-in staff of your programme can open it.
 
 #### The Path tab
 
-Declare everything your chatbot can ask and conclude, and each case gets a **Path** tab: the whole chart, with the case's own route drawn over it.
+Declare everything the chatbot can ask and conclude. Each case then has a **Path** tab showing
+the whole chart and the case's route.
 
 ```python
 DESCRIPTION = Description(
@@ -1125,14 +1175,19 @@ DESCRIPTION = Description(
 
 `case(ref)` then gives the route:
 
-- **`answered`**: `{"question", "answer"}` for each question answered, in order. (`steps`, in `cases()`, is only how many.) Optional: `concern` (`True` if the answer is a worrying one), `unsure`, `how` ("tapped a button"), `quote` (their own words), `at`, `changed_from`.
-- **`found`**: the ids of the results it reached, or `{"result", "certain": False}` for one only treated as possible. The box of the case's own `outcome` is filled in.
+- **`answered`** contains `{"question", "answer"}` for each answered question, in order. The
+  `steps` value in `cases()` contains only the count. Optional fields are `concern` (`True` if the
+  answer is a worrying one), `unsure`, `how` ("tapped a button"), `quote` (the family's own words),
+  `at` and `changed_from`.
+- **`found`** contains the ids of the results reached, or `{"result", "certain": False}` for a result
+  treated only as possible. The chart fills in the box for the case's own `outcome`.
 
-Draw both from the rules themselves, so that the chart can never disagree with what the chatbot does. A question or result that the chart does not have is left out.
+Draw both from the rules themselves so that the chart agrees with the chatbot. The chart omits
+questions or results that it does not contain.
 
 #### Optional methods
 
-Add one only when you need it.
+Add an optional method only when the chatbot needs it.
 
 | Method | For |
 |---|---|
@@ -1152,7 +1207,9 @@ Add one only when you need it.
 
 #### Its own parts of the staff pages
 
-A graph, a table or a form that only this chatbot needs is a **part**: a tab on its cases, or a page in the account menu. Two steps, both in the chatbot's own folders. No shared file changes.
+A **part** is a graph, table or form that only this chatbot needs. It appears as a tab on the
+chatbot's cases or as a page in the account menu. Both steps below take place in the chatbot's own
+folders, and no shared file changes.
 
 **1. Declare it, and answer for it,** in the chatbot's module:
 
@@ -1171,7 +1228,8 @@ def staff_act(self, part: str, ref: str | None, sent: dict, by: dict) -> dict:
     return self.staff_part(part, ref)
 ```
 
-**2. Draw it,** in `frontend/src/bots/<programme>/`. The folder has the programme's name and is found by it. Each component goes in its own file, `Visits.tsx`:
+**2. Draw the component** in `frontend/src/bots/<programme>/`. The folder uses the programme's name
+and is discovered by that name. Place each component in its own file, such as `Visits.tsx`:
 
 ```tsx
 import type { PartProps } from '@/features/parts/pages';
@@ -1187,7 +1245,7 @@ export function Visits({ data }: PartProps<{ visits: string[] }>) {
 }
 ```
 
-`index.ts` says which part each one draws:
+`index.ts` specifies the part that each component draws.
 
 ```ts
 import type { BotPages } from '@/features/parts/pages';
@@ -1201,9 +1259,12 @@ export default pages;
 `help` in `index.ts` adds the chatbot's own lessons to the Help page.
 
 - **The platform checks who is asking** before either method is called: signed in, working in this programme, and allowed `needs` (to see it) or `acts` (to do something on it). It writes the Audit Log. `ref` is always one of your own cases, or `None` for a page in the menu.
-- **`where="menu"`** makes it a page in the account menu, under the chatbot's name.
-- **It fails alone.** An error, a slow answer or a crash while drawing shows a message in its place; the case and the other chatbots carry on. Code that does not compile still stops the build, so run `npm run check` before a pull request.
-- **Something two chatbots need** belongs in the platform, filled by each: raise it before writing a second copy.
+- **`where="menu"`** places the part in the account menu, under the chatbot's name.
+- **Each part fails independently.** An error, a slow answer or a crash while drawing shows a
+  message in its place. The case and other chatbots continue. Code that does not compile still
+  stops the build. Run `npm run check` before a pull request.
+- A feature that two chatbots need belongs in the platform. Each chatbot supplies its own values.
+  Raise the shared requirement before writing a second copy.
 
 #### Check-ins
 
@@ -1228,22 +1289,29 @@ sequenceDiagram
   P->>C: handle(number, answer)
 ```
 
-The example asks, 20 hours later, whether the desk replied. The rules it follows:
+The example asks after 20 hours whether the desk replied. The following rules apply.
 
-- **`due(now, outbox)`** is called every 30 seconds. Use the `now` it gives you, so that tests can move the clock.
+- **`due(now, outbox)`** is called every 30 seconds. Use the supplied `now` so that tests can move
+  the clock.
 - **Send only through `outbox.send`.** It uses the family's language and never writes to a family withdrawn from your study.
 - **Hold `outbox.lock(phone)`** while you decide and send, and look at your record again inside it.
-- **Give `send` a function that marks it as asked and returns the messages.** The mark and the messages are saved together, and messages the service was stopped before sending go when it starts again. If `send` returns `False`, stop waiting for an answer.
+- **Give `send` a function that marks it as asked and returns the messages.** The mark and messages
+  are saved together. If the service stops before sending, it sends the messages when it starts
+  again. If `send` returns `False`, stop waiting for an answer.
 - **Set a latest time.** After a long stop, a late round must not send yesterday's question.
-- **Never cut into another chatbot.** Look at `route` first, and wait if the family is part-way through one.
-- **Keep what you sent** with `outbox.keep`, or staff will not see it on the case page.
+- **Never interrupt another chatbot.** Check `route` first. Wait if the family is part-way through
+  a check.
+- **Keep the sent messages** with `outbox.keep` so that staff can see them on the case page.
 - **Look for a stopped family and a doctor's chat first** (`held`, `doctor_active`), so that your question waits until they are over. If you don't, `outbox.send` still refuses (`False`). `held(family, PROGRAMME)` is your chatbot's own stop: a family can have another chatbot stopped and yours running. A pause for everyone is handled for you.
 - **`awaits_reply` is powerful: use it for one message only.** While it is `True`, you get **every** message the family sends: "menu", and even an emergency meant for another chatbot. Ask once. If the reply is not an answer, stop waiting. A shared emergency is answered before this (section 6).
-- A new message after the outcome starts a new request, which cancels the check-in for the old one.
-- **`withdrawn(numbers)`** cancels everything still to come.
+- A new message after the result starts a new request and cancels the previous check-in.
+- **`withdrawn(numbers)`** cancels everything still due.
 - **To show them on the case page,** give `checkins` from `case(ref)`, oldest first: `{"status", "due_at"}`, and where you have them `sent_at`, `answered_at`, `outcome`, `note` and `answers` (`{"question", "answer"}`). `status` is `scheduled`, `sent`, `answered`, `staff_call` (staff must phone), `unanswered` or `cancelled`.
-- **Its `outcome`** is an id from `checkin_results`, a list of `Outcome` like your `outcomes` ("Improving", "Worse"). Leave `checkin_results` out if a check-in comes to the same results as a case.
-- **For the "Check in now" button,** write `checkin_now(ref)`: make the waiting check-in due now, and let `due` send it. Raise `Refused("...")` to say why not. Without this method there is no button.
+- **Its `outcome`** is an id from `checkin_results`, a list of `Outcome` values like `outcomes`
+  ("Improving", "Worse"). Omit `checkin_results` if a check-in has the same results as a case.
+- **For the "Check in now" button**, write `checkin_now(ref)` to make the waiting check-in due now.
+  Let `due` send it. Raise `Refused("...")` to explain a refusal. Without this method there is no
+  button.
 - **WhatsApp lets you write freely only for 24 hours after the family's last message.** Later than that needs an approved template (`outbox.template`, which is `None` when there isn't one).
 
 #### Medicine reminders
@@ -1291,7 +1359,7 @@ REMINDERS = Reminders(
 DESCRIPTION = Description(..., reminders=REMINDERS)
 ```
 
-- **That is all it takes.** Without `reminders`, your cases have no form.
+- **Without `reminders`, cases have no form.**
 - **Lines may use** `{name}`, `{medicine}`, `{days}`, `{start}`, `{end}`, `{times}` and `{doctor}`; `dose` also `{time}`, and `daily` also `{day}`. With `{name}` in any line, a case needs its patient's name before a medicine can be added.
 - **The medicine goes out as the doctor wrote it,** in every language. The rest needs its agreed Urdu like any other line (section 7).
 - **A tap on a reminder never reaches you,** nor does a typed answer that is one of its buttons. Everything else does.
@@ -1300,7 +1368,8 @@ DESCRIPTION = Description(..., reminders=REMINDERS)
 - **One that falls due while staff have stopped your chatbot for the family is not sent, then or later.** During a pause for everyone they wait, and one more than `late_hours` late (2 unless you change it) is not sent. A tap that reports a reaction is still taken, answered and alerted.
 - **After 24 hours of silence** WhatsApp lets a reminder through only with an approved template.
 - **`medicine_started(ref, until)`**, optional: move your own check-in to after the course, so that the family isn't asked twice. Return `True` if you moved one.
-- **`yes_or_no(text)`**, optional: `True`, `False` or `None`, to read a typed "yes" the way your conversation does.
+- **`yes_or_no(text)`**, optional, reads a typed "yes" in the same way as the conversation. It returns
+  `True`, `False` or `None`.
 
 #### Its study
 
@@ -1331,7 +1400,8 @@ DESCRIPTION = Description(
 
 **The shared words** are in `languages/<code>/emergencies.yaml`, in English and in Urdu in both scripts. They are the words the Paediatrics chatbot uses. A new one needs a yes from the project lead.
 
-**A chatbot with only buttons still gets typed messages:** WhatsApp cannot stop a family typing. What it does with them is its own choice, such as asking the question again.
+**A chatbot with only buttons still receives typed messages.** WhatsApp cannot prevent a family
+from typing. The chatbot determines how to respond, for example by asking the question again.
 
 Every emergency word needs two tests: a message that sets it off, and a close one that does not. Do not copy the shared words into your own list.
 
@@ -1352,7 +1422,8 @@ Every emergency word needs two tests: a message that sets it off, and a close on
 
 ### 7. Its Urdu
 
-Each language has its own folder. The platform has one for its own words (`languages/`), and each chatbot one for its own (`bots/<programme>/languages/`).
+Each language has its own folder. The platform stores its words in `languages/`. Each chatbot
+stores its words in `bots/<programme>/languages/`.
 
 Write each English line exactly as it is sent, with its Urdu. **Only the project lead sets `agreed: true`**, one line at a time. A line that is not agreed goes out in English, with two exceptions:
 
@@ -1388,7 +1459,8 @@ messages:
 
 ### 8. Its voice notes
 
-The platform reads any message aloud if it finds a recording of its words. Your chatbot does nothing. It needs:
+The platform reads a message aloud if it finds a recording of its words. The chatbot needs no
+additional action. The following items are required.
 
 | File | Holds |
 |---|---|
@@ -1410,7 +1482,7 @@ File: `bots/appointments/languages/ur/spoken.yaml`
 "Thank you. We have noted: {quote}. The appointments desk will reply.": {text: "شکریہ۔ ہم نے آپ کا دن لکھ لیا ہے۔ اپائنٹمنٹ ڈیسک جواب دے گا۔", agreed: false}
 ```
 
-An entry in `index.yaml` looks like this (the recordings' folder for English):
+The example shows an entry in `index.yaml` for the English recordings folder:
 
 ```yaml
 "You are welcome.": {file: line.0123456789ab.ogg, says: "You are welcome."}
@@ -1427,7 +1499,7 @@ The tool records the lines of every chatbot listed in `CHATBOTS`: what `descript
 
 ### 9. Install it and list it
 
-These files are shared, so change them in the same commit as the chatbot.
+Change these shared files in the same commit as the chatbot.
 
 | File | Change |
 |---|---|
@@ -1442,7 +1514,8 @@ These files are shared, so change them in the same commit as the chatbot.
 | `.github/workflows/check.yml` | `CHATBOTS` in `python-checks`: the same list. A `matrix.bot` entry named `appointments` that runs the first two commands of section 10, each with `uv run --frozen`, joined with `&&` |
 | `.github/workflows/weekly-update.yml` | The same `matrix.bot` entry, with `--locked` for `--frozen` |
 
-Leave `[tool.coverage.run]` alone: the coverage floor is measured with the Paediatrics tests only, so your code would count as untested.
+Leave `[tool.coverage.run]` unchanged. The coverage floor is measured with the Paediatrics tests
+only, so the measure would count the new chatbot's code as untested.
 
 The order in `CHATBOTS` is the order of the menu. Then:
 
@@ -1451,7 +1524,7 @@ uv lock
 uv sync --group chatbots
 ```
 
-**It worked if** this prints the chatbot under `loaded` and nothing under `left out`:
+The command succeeds if it prints the chatbot under `loaded` and nothing under `left out`:
 
 ```bash
 CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run python -c "
@@ -1462,15 +1535,19 @@ good, bad = plug.load(plug.listed(settings.get().chatbots), d, platform=s)
 print('loaded', [g.description.programme for g in good]); print('left out', bad)"
 ```
 
-A chatbot that does not fit is left out and the others still start. Its staff and administrators get an alert with the reason.
+The service excludes a chatbot that does not fit and starts the others. Its staff and
+administrators receive an alert with the reason.
 
-The package is used from its folder, not as a built wheel. A wheel would hold only `src/`, without `languages/` and `media/`.
+The services use the package from its folder. A built wheel would contain only `src/` and would
+exclude `languages/` and `media/`.
 
-**On a machine already running**, its own `.env` decides, not the image. Add the module to `CHATBOTS` there too, then restart both services. An empty `CHATBOTS=` means no chatbot at all.
+**On a server that is already running,** the server's own `.env` takes precedence over the image.
+Add the module to `CHATBOTS` there as well, then restart both services. An empty `CHATBOTS=` loads
+no chatbot.
 
 ### 10. Test it
 
-Two files: a pretend family, and the tests.
+The example uses two files. One defines the test family and the other contains the tests.
 
 File: `bots/appointments/tests/conftest.py`
 
@@ -1925,7 +2002,7 @@ def test_a_crash_here_leaves_the_other_working(family, monkeypatch):
     assert router.NOT_AVAILABLE not in said
 ```
 
-Run one file at a time:
+Run one file at a time.
 
 ```bash
 CHATBOTS=shalamar_appointments.bot uv run pytest bots/appointments/tests/test_appointments.py
@@ -1937,7 +2014,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy
 CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run tools/export_openapi.py --check
 ```
 
-**It worked if** every command exits with 0 (`echo $?`). Do not go by the summary alone.
+Each command must exit with 0. Check both the summary and the exit status using `echo $?`.
 
 To talk to it by hand in the Terminal, with no phone and no Meta account:
 
@@ -1946,16 +2023,23 @@ mkdir -p /tmp/try
 CHATBOTS=shalamar_appointments.bot TRIAGE_DB=/tmp/try/try.db uv run tools/fake_whatsapp.py
 ```
 
-Every message goes through the real code. Sign-up is off, so there is no code or consent. Add `REQUIRE_ENROLMENT=1` in front to see what a stranger gets. To tap a button, type its id (`book`). Check-ins never arrive here: the tool runs no timed rounds, so test those in your tests. Never point `TRIAGE_DB` at the real database.
+Every message goes through the real code. Sign-up is off, so no code or consent is needed. Prefix
+the command with `REQUIRE_ENROLMENT=1` to see the reply to an unregistered number. To tap a button,
+type its id (`book`). The tool runs no scheduled rounds, so check-ins do not arrive; test them in
+the chatbot's tests. Never point `TRIAGE_DB` at the real database.
 
 ### 11. The Docker image
 
-In `Dockerfile`:
+In `Dockerfile`, make the following changes.
 
-1. Beside the same line for Paediatrics, add `COPY bots/appointments/pyproject.toml ./bots/appointments/`. It lets Docker reuse the installed packages when only your code changes.
+1. Add `COPY bots/appointments/pyproject.toml ./bots/appointments/` beside the corresponding line
+   for Paediatrics. This allows Docker to reuse the installed packages when only the chatbot code
+   changes.
 2. In `ENV`, add the module to `CHATBOTS`.
 
-Nothing else: the image already copies all of `bots/`, and the tables are made when a service starts. `tests/` is left out of the image by name at the top level only, so a chatbot's own tests do go in.
+The image already copies all of `bots/`, and the services create the tables at start-up. The image
+excludes `tests/` by name at the top level only, so it includes each chatbot's tests. No further
+changes are required.
 
 ```bash
 docker build -t shalamar-triage:try .
@@ -1965,11 +2049,11 @@ curl -f http://127.0.0.1:8099/health
 docker rm -f try-web && docker rmi shalamar-triage:try
 ```
 
-**It worked if** `/health` answers, and the log does not say "a chatbot was left out".
+The image has started successfully when `/health` responds and the log does not say "a chatbot was left out".
 
 ### 12. Known problems
 
-None that stop a chatbot from working. What the platform cannot do is in [Known limits](#known-limits).
+No known problems prevent a chatbot from working. [Known limits](#known-limits) describes the platform limits.
 
 ### 13. Before families use it
 
@@ -1984,7 +2068,7 @@ None that stop a chatbot from working. What the platform cannot do is in [Known 
 
 ### 14. Stable, or about to change
 
-"Stable" means no change is planned.
+The term "Stable" means that no change is planned.
 
 | Part | State | Today |
 |---|---|---|
@@ -2010,14 +2094,15 @@ To keep the later change small:
 
 ## Known limits
 
-What the system cannot do, or does in a way you might not expect, and why. Read it before you change
-something, plan a feature or report a bug. Checked against the code on 24 December 2026.
+This section records the platform limits and their reasons. Consult it before changing behaviour,
+planning a feature or reporting a bug. The limits were checked against the code on 24 December 2026.
 
 - What **staff** should know is in the [user manual](user-manual.md), section 9.
 - What a **chatbot's developer** must supply is in [Adding a chatbot](#adding-a-chatbot).
-- When you lift a limit, delete its line here in the same change. When you add one, write it here.
+- Remove a limit's entry in the same change that removes the limit. Add an entry for each new
+  limit.
 
-"On purpose" means it was decided, not left over. Ask the project lead before you change it.
+"On purpose" marks an explicit decision. Consult the project lead before changing that decision.
 
 ### Before families use it
 
@@ -2045,46 +2130,67 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **A message that WhatsApp reports as failed raises an alert, whether it says so at once or later** (medicine reminders included, which are then not counted as sent). There is no alert while WhatsApp is still trying: a phone that is off or has no internet gets the message when it is back, and staff see nothing until then.
 - **Several failed messages to one family in the same hour raise one alert.**
 - **A check-in, announcement or doctor's message that fails later still shows as sent** where it was sent from. Only the alert, the Audit Log and System status say that it did not arrive.
-- **A family has one language at a time**, for every chatbot.
+- **A family has one language at a time** across all chatbots.
 - **The platform trusts the language a chatbot puts on a message (`lang`).** It cannot check it. A message without one is only logged today; it will be refused later.
 - **Text that staff or a doctor type** is not translated and has no voice note. The medicine goes out as the doctor wrote it.
 - **The Urdu voice cannot pronounce every English word.** `RECORDED_WORDS` in `tools/make_audio.py` puts an approved recording of "chatbot" in place of the voice's own. Listen to every new recording before it is used, and add an unclear word there.
-- **A line with no recording goes as words only.** No test fails, so list what is missing with `tools/make_audio.py --every-message --list`.
+- **A line without a recording is sent as text only.** No test fails in this case. Run
+  `tools/make_audio.py --every-message --list` to list missing recordings.
 - **A new or changed line goes in English** until its Urdu is agreed and recorded.
-- **The limit of one voice note a day for an unknown number** is counted in memory, so a restart resets it (`_unknown_heard`, `router.py`).
+- **The service keeps the count of one voice note a day for an unknown number in memory.** A
+  restart resets the count (`_unknown_heard`, `router.py`).
 - **A message cut off by a stop before its answer was saved is not answered later.** The family is told that the chatbot was not available and staff are alerted. If the service was down for over 24 hours, only staff are. An answer that was saved is sent at the next start.
 - **After a stop, one message of a reply can arrive twice,** if WhatsApp took it just before the stop. If WhatsApp refused a message of that reply before the stop, everything from that message on is sent again. A chatbot's own voice note may then go without its words.
 - **A reply is not sent late** to a family whose chatbot was stopped, paused or withdrawn from in the meantime, or after 24 hours. Staff are asked to phone.
-- **A numbered answer typed after a restart is not matched** to a choice that went as numbered text before it.
+- **A numbered answer typed after a restart is not matched** to a choice that went as numbered text
+  before the restart.
 
 ### Chatbots side by side
 
-- **They share one process, one set of Python packages and one database connection for each thread.** Errors and slow calls are contained. Using up the memory or a crash of Python itself is not.
-- **A slow call is given up on, not stopped.** Nothing it changed is kept, except alerts at level `bad`. It keeps its thread until it returns. If both of a chatbot's threads hang, that chatbot answers nobody until the service restarts; the others carry on.
-- **Scheduled rounds (`due`) have no time limit**, because one stopped half way could ask a family twice. After 5 minutes staff are alerted, and that chatbot's later check-ins wait.
-- **Sign-up, a chatbot's hooks included, has 20 seconds** (`OWN_LIMIT`, `router.py`), and `emergency` 3. Eight sign-ups can run at once.
-- **One chatbot at a time can save.** One that works slowly after its first change holds up the others and the staff pages for up to its `time_limit`; over a second is logged.
+- **Chatbots share one process, one set of Python packages and one database connection per thread.**
+  Errors and slow calls are contained. Memory exhaustion and a Python crash affect the shared
+  process.
+- **The router stops waiting for a slow call but does not stop the call.** The service discards its
+  changes except alerts at level `bad`. The call retains its thread until it returns. If both
+  threads remain blocked, that chatbot cannot answer until the service restarts. Other chatbots
+  continue.
+- **Scheduled rounds (`due`) have no time limit** because stopping a round part-way through could
+  ask a family twice. After 5 minutes, the service alerts staff. Later check-ins for that chatbot
+  wait.
+- **Sign-up, including a chatbot's hooks, has 20 seconds** (`OWN_LIMIT`, `router.py`), and
+  `emergency` has 3 seconds. Eight sign-ups can run at once.
+- **One chatbot at a time can save.** A slow chatbot holds up the others and the staff portal after
+  its first change, for up to its `time_limit`. The service logs a save that takes over a second.
 - **A page or tab that crashes shows an error in its own box, but one that does not compile stops the whole staff portal from building.** GitHub's checks catch it before a merge.
 - **The platform checks who may open a chatbot's own page.** What the page then shows is up to that chatbot.
-- **A stop is for the chatbots a family has at that moment.** One it is registered for later runs, even after "Stop all".
+- **A stop applies to the chatbots a family uses at that time.** A chatbot that the family adds
+  later runs even after "Stop all".
 - **Staff can stop only the chatbots they work in**, and are not told that the family has others.
-- **After "Stop all" the family is told once**, in the words of the chatbot whose case was open. Each chatbot's own words follow if they write to it.
-- **On purpose:** a family with one chatbot stopped still gets notices sent to all families, and can type "menu" to use the other.
+- **After "Stop all", the service tells the family once** using the words of the chatbot whose case
+  was open. Each chatbot uses its own words if the family writes to it.
+- **On purpose:** a family with one chatbot stopped still receives notices sent to all families.
+  The family can type "menu" to use the other chatbot.
 - **A notice to one chatbot's families skips** those it is stopped for, those who declined or withdrew from its study, and those whose code for it has not been accepted. A notice to all families looks at none of these for a single chatbot.
-- **Notices go as written, in one language,** with no voice note.
-- **The check that no chatbot is named in shared code** knows only the chatbots in `bots/`.
+- **The service sends notices as written in one language**, without a voice note.
+- **The check that no chatbot is named in shared code** covers only the chatbots in `bots/`.
 
 ### Roles
 
-- **An account has the same roles in every programme it works in.** Nobody can be a Programme Lead in one and a Doctor in another.
+- **An account has the same roles in every programme it works in.** No account can be a Programme
+  Lead in one programme and a Doctor in another.
 - **A consultant and a House Officer can do the same things**, because both start as Doctors. A hospital that wants a difference adds a role.
-- **System Administrators can register families as well as delete them:** one permission opens the Patient Registry.
+- **System Administrators can register families as well as delete them.** One permission opens the
+  Patient Registry for both.
 - **The Audit Log hides patients from System Administrators, but the Patient Registry does not.** They open it to delete a family's records, so names and phone numbers are visible there.
-- **Anyone who can change roles can give themselves any permission**, including the one that shows patient details. The Audit Log records each change of roles or accounts.
+- **An account that can change roles can grant itself any permission**, including the permission
+  that shows patient details. The Audit Log records each change to roles or accounts.
 - **Patient details in the Audit Log are shown only for families whose programmes the reader all works in.** A Programme Lead of one chatbot sees a reference for entries about a family that also uses another, apart from their own chatbot's cases. A removed family shows as a reference to them too, unless they work in every programme.
-- **A Programme Lead reads every entry in the Audit Log**, including staff sign-ins, but cannot export it.
+- **A Programme Lead can read every entry in the Audit Log**, including staff sign-ins, but cannot
+  export it.
 - **An event the platform does not know counts as one about a patient**, so its details are hidden from anyone who may not see them.
-- **Roles saved before the starting roles changed keep what they allowed.** "Restore default" on Roles and permissions brings in the new ones. An account with a role that no longer exists must be given another first.
+- **Roles saved before the starting roles changed keep their earlier permissions.** "Restore
+  default" on Roles and permissions applies the new ones. An account with a role that no longer
+  exists must be given another role first.
 
 ### Registering
 
@@ -2095,32 +2201,40 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **Staff who work in every programme see every family.**
 - **Deleting a family deletes it from every chatbot**, so only someone who works in all of its chatbots can.
 - **Correcting a phone number moves it for every chatbot**, even one the person correcting it does not work in.
-- **A failed message to a number no chatbot is known for** goes to everyone with the Register Families permission, with the full number. All other alerts show its last four digits.
+- **The alert for a failed message to a number that no chatbot knows** goes to every account with
+  the Register Families permission and shows the full number. All other alerts show only the last
+  four digits.
 - **Shalamar's own system can ask for codes only for children** (`/api/integration/v1`).
 - **If a chatbot fails while a family is removed**, its own records stay until someone clears them. The Audit Log and `tools/forget_family.py` name it.
 - **On purpose:** nothing is deleted because of its age. A family's records stay until staff remove them. Copies made before a removal go after 14 days.
 
 ### Cases
 
-- **A case row in the wrong shape shows "Details withheld"** and alerts staff. A result a chatbot no longer declares does the same to old cases, so keep it in `outcomes`.
+- **A case row in the wrong shape shows "Details withheld"** and alerts staff. The same applies to
+  old cases when a chatbot no longer declares their result. Keep the result in `outcomes`.
 - **Nothing checks that red is used only for emergencies**, though red means an emergency everywhere on the staff pages.
 - **The outcome filter puts every chatbot's red results under one "Emergency".**
 - **Five colours: red, orange, yellow, green, blue.** Orange and yellow look close, so the words are always beside them. To add one, see [Its results](#its-results).
-- **The page a source or question names is not checked.** That stays with the chatbot's author.
-- **Voice notes are not shown in the conversation**, only the words they read.
+- **The page that a source or question names is not checked.** The chatbot's author is responsible
+  for it.
+- **The conversation shows only the words of voice notes.** The recordings are not available in
+  the conversation.
 - **"Not delivered" depends on WhatsApp's report.** A message WhatsApp never reports on is shown as sent. A report more than 30 days after the message raises the alert but does not show which message it was.
 - **A voice note that does not arrive is not marked** on the case; only the words it reads are.
 - **A message with no case is not marked anywhere**, such as one sent during sign-up. Staff still receive the alert.
-- **Path tab:** the chart is only as right as what the chatbot declares. A question or result missing from it is left out without a warning, old cases are drawn on today's chart, and it cannot draw jumps back and forth between areas.
+- **Path tab.** The chart depends on what the chatbot declares. The chart omits a missing question
+  or result without a warning. The chart draws old cases on the current version and cannot show
+  jumps between areas in either direction.
 
 ### Check-ins and medicine reminders
 
 - **"Check in now" takes up to about 30 seconds**, until the chatbot's next round.
-- **A check-in refused because staff have the family is not kept for later.** The chatbot must try again (`outbox.send` returned `False`).
+- **A check-in refused because staff have the family is not kept for later.** The chatbot must try
+  again if `outbox.send` returned `False`.
 - **A medicine reminder due while staff have the chatbot stopped for the family is skipped for good.**
   Staff should tell the family about that dose.
 - **A medicine reminder more than `late_hours` late is not sent** (2 hours unless the chatbot changes it).
-- **A skipped reminder raises no alert.** The family is not told either.
+- **A skipped reminder raises no alert.** The service does not tell the family.
 - **The platform has no advice of its own.** It cannot tell whether a chatbot's missed-dose line is safe. A doctor of that programme must agree every line.
 - **Medicines are free text.** Names, doses and clashes between medicines are not checked.
 
@@ -2135,18 +2249,24 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 
 ### Running it
 
-- **Anyone on the internet can reach the staff portal's sign-in page** (decided on 24 December 2026). There is no second sign-in step, and someone who knows a username can keep that account locked by typing wrong passwords.
+- **The staff portal's sign-in page is reachable from the internet** (decided on 24 December 2026).
+  There is no second sign-in step. Anyone who knows a username can keep that account locked by
+  entering wrong passwords.
 - **The alert that backups stopped is shown on the staff pages only**, to administrators. Nothing is sent to their phones, and if the server is down only an outside monitor notices.
 - **The backup server's certificate is trusted by its exact copy.** When Shalamar renews it, the copies stop until the new one is saved ([installation guide](installation-guide.md), section 7).
 - **A chatbot's own database is checked for damage only.** What is in its backup is not read.
-- **One server and one SQLite file.** Fine for the pilot (300 families); more than one server would need another database.
+- **The platform uses one server and one SQLite file.** This is suitable for the pilot of 300
+  families. More than one server would require another database.
 - **`/health` fails under 200 MB of free disk.** The number is our own choice (`MIN_FREE_BYTES`, `health.py`).
 - **Older code refuses a newer database.** Going back means restoring the backup from before the update, and losing what was entered since ([installation guide](installation-guide.md), section 8).
 - **A family in the middle of a check when the questions change must start again.** It learns this only when it next writes. Any change to a question or rule counts, even a corrected word or a question it has not reached.
-- **A change to the Paediatrics code, not its rulebook, is not noticed.** When it changes what is asked or how an answer is read, raise `CODE_VERSION` (`engine.py`) by hand.
-- **Each chatbot looks after its own unfinished checks** ([Its tables](#4-its-tables)). The platform does not know when a chatbot's questions have changed.
+- **A change to the Paediatrics code, not its rulebook, is not detected.** When the change affects
+  what is asked or how an answer is read, increase `CODE_VERSION` (`rules/engine.py`) manually.
+- **Each chatbot manages its own unfinished checks** ([Its tables](#4-its-tables)). The platform
+  does not know when a chatbot's questions have changed.
 - **Before an update, "in the middle of a check" means answered within the last 6 hours.** A number that has just signed up also counts, so it can still start a check.
 - **Someone with access to the server has to run the update** ([installation guide](installation-guide.md), section 8). It is not on the staff pages, and nothing reminds them to turn new checks back on except the red strip on every page.
-- **A message staff send is marked sent just after it goes.** If the service is killed at that moment the family gets it twice.
-- **All chatbots are updated, and restart, together.**
+- **A message staff send is marked sent just after it goes.** If the service stops at that moment,
+  the family receives it twice.
+- **All chatbots are updated and restart together.**
 - **Databases from before 23 December 2026 do not open.** They held test data only.
