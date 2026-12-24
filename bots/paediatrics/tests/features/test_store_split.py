@@ -51,7 +51,6 @@ PAEDIATRIC_MODULES = {
     "questions",
     "registration",
     "results",
-    "speaker",
     "study_export",
 }
 _TABLE = re.compile(r"\b(?:FROM|JOIN|INTO|UPDATE|TABLE)\s+([a-z_]+)\b")

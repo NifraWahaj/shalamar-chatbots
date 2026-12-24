@@ -4,6 +4,7 @@ paediatric chatbot behind the platform's sign-up, as the shared number runs it."
 import json
 import uuid
 import weakref
+from datetime import date
 
 import pytest
 
@@ -15,16 +16,25 @@ CH = "web"
 e = Engine()
 
 
+def begin_check(conv, who, words, name="Sara", months=36):
+    """Start a check for a registered child: "Is this about Sara?", yes, then the parent's own
+    `words`. Returns the replies to those words. The child is registered if the family has none."""
+    home = conv.store.household_for(CH, who)
+    if not conv.store.children(home):
+        today = date.today()
+        born = date(today.year - (months + 12 - today.month) // 12, (today.month - months - 1) % 12 + 1, 1)
+        conv.store.register_child(home, name, dob=born.isoformat())
+    conv.greeting(CH, who)
+    conv.handle(CH, who, "yes")
+    return conv.handle(CH, who, words)
+
+
 def run_to_outcome(conv, who, answers):
     """Drive a real conversation to its outcome, answering from `answers`
     and "no" to anything not listed. Returns the final turn's replies."""
-    conv.greeting(CH, who)
-    conv.handle(CH, who, "my child is unwell")
-    conv.handle(CH, who, "Sara")
-    out = conv.handle(CH, who, "3 years")
+    out = begin_check(conv, who, "my child is unwell")
     if conv.store.get_conversation(CH, who)["stage"] == "opening":
-        # "3 years" was taken as the first description, which says nothing about
-        # the child's health: the parent is asked once more.
+        # The words said nothing about the child's health: the parent is asked once more.
         out = conv.handle(CH, who, "she is unwell")
     for _ in range(40):
         state = conv.store.get_conversation(CH, who)

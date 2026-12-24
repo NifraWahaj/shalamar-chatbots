@@ -181,10 +181,10 @@ def test_checkins(check, tmp_path):
     first = store.get_conversation("web", "w10")["assessment_id"]
     conv.handle("web", "w10", "start again")
     st = store.get_conversation("web", "w10")
-    while st and (st["stage"] in ("identify", "confirm_subject", "describe", "opening", "asking")):
-        if st["stage"] in ("identify", "confirm_subject"):
+    while st and (st["stage"] in ("identify", "opening", "asking")):
+        if st["stage"] == "identify":
             conv.handle("web", "w10", "yes")
-        elif st["stage"] in ("describe", "opening"):
+        elif st["stage"] == "opening":
             conv.handle("web", "w10", "cough")
         else:
             conv.handle("web", "w10", reply(st["pending"], conv.engine.signs[st["pending"]], {}))

@@ -29,7 +29,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import chatlog, clock, codes, signup, urdu, voice
+from shalamar import chatlog, codes, signup, urdu, voice
 from shalamar.plug import Exchange
 from shalamar.replies import (
     _LANGUAGE,
@@ -38,8 +38,6 @@ from shalamar.replies import (
 )
 from shalamar_paediatrics import checkins as chk
 from shalamar_paediatrics import child_codes
-from shalamar_paediatrics import speaker as spk
-from shalamar_paediatrics.ages import MONTHS_PER_UNIT, describe, parse_age
 
 # Re-exported: the adapters, the tools and the tests have always imported these
 # from here, and conversation.py stays the one import for everything conversational.
@@ -50,18 +48,15 @@ from shalamar_paediatrics.answers import (
     _NOT_MEASURED,
     _PICTURE_WORDS,
     _SWITCH_WORDS,
-    AMBIGUOUS_AGE,
     OUT_OF_RANGE,  # noqa: F401
     RESUME_OPTIONS,
     _asked_source,
-    _bare_unit,
     _cannot_attend,
     _is_acknowledgement,
     _is_greeting,
     _mentioned,
     _out_of_scope_quote,
     _OutOfRange,
-    _plausible_name,
     _resume_choice,
     _tidy,
     _wants_back,
@@ -96,7 +91,7 @@ from shalamar_paediatrics.results import (  # noqa: F401
 )
 from shalamar_paediatrics.store import Child, PaediatricStore
 
-# What a returning parent picks from, and what registering a new child needs.
+# The answer that a check is about none of the children offered.
 CHOICE_OTHER = "__other__"
 # WhatsApp's limits for a button's words and a list row's (Meta's documentation, 22 Dec 2026).
 BUTTON_MAX = 20
@@ -560,16 +555,8 @@ class Conversation:
             return named
 
         stage = state["stage"]
-        if stage == "confirm_subject":
-            return self._confirm_subject(channel, sender_id, state, text)
-        if stage == "describe":
-            return self._describe_first(channel, sender_id, state, text)
         if stage == "identify":
             return self._identify(channel, sender_id, state, text)
-        if stage == "naming":
-            return self._name_child(channel, sender_id, state, text)
-        if stage == "aging":
-            return self._age_child(channel, sender_id, state, text)
         if stage == "opening":
             return self._opening(channel, sender_id, state, text)
         if stage == "harm_check":
@@ -755,12 +742,6 @@ class Conversation:
             return self._ask(state["pending"], None)
         if stage == "asking":
             return self._next(channel, sender_id)
-        # Only where any number may use the chatbot (development): who the child is, before a check.
-        if stage == "naming":
-            return [Reply("question", "What is the child's name?")]
-        if stage == "aging":
-            label = self._child(state["child_id"]).label
-            return [Reply("question", f"How old is {label}? You can say it in months or years.")]
         return self._begin(channel, sender_id)
 
     def _emergency(self, text: str, channel: str = "", sender_id: str = "") -> list[Reply] | None:
@@ -972,7 +953,7 @@ class Conversation:
             note = Reply("note", block["locked_many"].format(names=_join([k.label for k in waiting])))
         for k in waiting:
             self.store.audit("locked_child_named", channel=channel, sender_id=sender_id, child_id=k.id)
-        if state.get("stage") in ("identify", "confirm_subject"):
+        if state.get("stage") == "identify":
             household = self.store.household_for(channel, sender_id)
             return [note, self._who_prompt(self._usable(self.store.children(household)))]
         again = self.store.last_question(channel, sender_id)
@@ -1094,17 +1075,9 @@ class Conversation:
             # Every child on the list still has a code waiting: the code names the child.
             return [Reply("question", "Send the code Shalamar gave you for your child to start.")]
 
-        if not kids and self.require_enrolment:
-            # A registered number with no child on the list: only Shalamar adds children.
-            return self._not_on_record(channel, sender_id)
-
         if not kids:
-            # Nobody on file yet. A parent messaging about a sick child should
-            # be able to say what is wrong before being asked to register
-            # anything - the name is needed to file the assessment, not to
-            # begin it, so it is collected once we are already helping.
-            self.store.save_conversation(channel, sender_id, stage="describe")
-            return [Reply("question", "What is the problem?")]
+            # A number with no child on the list: only Shalamar adds children.
+            return self._not_on_record(channel, sender_id)
 
         self.store.save_conversation(channel, sender_id, stage="identify")
         return [self._who_prompt(kids)]
@@ -1205,17 +1178,14 @@ class Conversation:
         return self._start_for(channel, sender_id, picked)
 
     def _someone_else(self, channel, sender_id) -> list[Reply]:
-        """Not one of the children offered: told only registered children can be checked, or, where
-        families may add children, asked for the name. A registered child whose code is still to be
-        sent is named first, with how to unlock them (the agreed child_codes lines)."""
-        if self.require_enrolment:
-            waiting = self._locked_note(sender_id, None)
-            if waiting:
-                household = self.store.household_for(channel, sender_id)
-                return [*waiting, self._who_prompt(self._usable(self.store.children(household)))]
-            return self._not_on_record(channel, sender_id)
-        self.store.save_conversation(channel, sender_id, stage="naming")
-        return [Reply("question", "What is the child's name?")]
+        """Not one of the children offered: told only registered children can be checked. A registered
+        child whose code is still to be sent is named first, with how to unlock them (the agreed
+        child_codes lines)."""
+        waiting = self._locked_note(sender_id, None)
+        if waiting:
+            household = self.store.household_for(channel, sender_id)
+            return [*waiting, self._who_prompt(self._usable(self.store.children(household)))]
+        return self._not_on_record(channel, sender_id)
 
     def _match_child(self, kids, text: str):
         """Accept a number from the list, a name, or a request for someone else."""
@@ -1260,125 +1230,6 @@ class Conversation:
         matches = [k for k in kids if t in k.label.lower() or k.label.lower() in t]
         return matches[0].id if len(matches) == 1 else None
 
-    def _describe_first(self, channel, sender_id, state, text) -> list[Reply]:
-        """Hold what the parent said until there is a child to file it against."""
-        if not text.strip() or _is_greeting(text):
-            # "Hi" is how a conversation opens, not what is wrong with the
-            # child. Storing it as the description meant it was later read
-            # for symptoms and found to contain none.
-            return [Reply("question", "What is the problem?")]
-
-        # A first-person account of symptoms, with no child mentioned. Could
-        # be an adult about themselves, or an older child - either is outside
-        # a guideline written for 2 to 59 months. Ask rather than assess the
-        # wrong person.
-        if spk.needs_clarifying(text):
-            self.store.save_conversation(channel, sender_id, stage="confirm_subject", opening_text=text)
-            return [
-                Reply(
-                    "choice",
-                    "Before I go on - is this about a child in your care, or about you?",
-                    {"options": [{"id": "child", "label": "A child"}, {"id": "self", "label": "It is about me"}]},
-                )
-            ]
-
-        self.store.save_conversation(channel, sender_id, stage="naming", opening_text=text)
-        return [Reply("question", "What is your child's name?")]
-
-    def _confirm_subject(self, channel, sender_id, state, text) -> list[Reply]:
-        answer = spk.read_answer(text)
-
-        if answer == spk.SELF:
-            self.store.audit("out_of_scope_adult", channel=channel, sender_id=sender_id)
-            self.store.clear_conversation(channel, sender_id)
-            return [
-                Reply(
-                    "note",
-                    "This assessment only covers children under 5, so it is not the right tool for your own symptoms.",
-                ),
-                Reply(
-                    "note",
-                    "Please see a doctor at Shalamar. If you feel very unwell, go to Shalamar emergency now or call 1122.",
-                ),
-            ]
-
-        if answer == spk.PARENT:
-            self.store.save_conversation(channel, sender_id, stage="naming", speaker=spk.PARENT)
-            return [Reply("question", "What is the child's name?")]
-
-        return [
-            Reply(
-                "choice",
-                "Sorry - is this about a child, or about you?",
-                {"options": [{"id": "child", "label": "A child"}, {"id": "self", "label": "It is about me"}]},
-            )
-        ]
-
-    def _name_child(self, channel, sender_id, state, text) -> list[Reply]:
-        label = text.strip()[:40]
-        if not _plausible_name(label):
-            return [
-                Reply("note", "I need a name to keep their assessments together."),
-                Reply("question", "What should I call them?"),
-            ]
-        household = self.store.household_for(channel, sender_id)
-        child = self.store.add_child(household, label)
-        self.store.audit("registered_child", channel=channel, sender_id=sender_id, child_id=child.id)
-        self.store.save_conversation(channel, sender_id, child_id=child.id, stage="aging")
-        return [Reply("question", f"How old is {label}? You can say it in months or years.")]
-
-    def _aged(self, channel, sender_id, state, child_id, months) -> list[Reply]:
-        """The age is in: straight to the check."""
-        return self._start_for(channel, sender_id, child_id, returning=False)
-
-    def _age_child(self, channel, sender_id, state, text) -> list[Reply]:
-        spec = self.engine.signs["age_months"]
-        value, understood = parse_answer(spec, text)
-        child = self._child(state["child_id"])
-
-        if value is AMBIGUOUS_AGE:
-            self.store.save_conversation(channel, sender_id, pending_age=parse_age(text).months)
-            # Guessing here is the dangerous option. Reading "3" as months
-            # when years were meant raises the fast-breathing threshold from
-            # 40 to 50 and can hide a pneumonia, so we ask instead.
-            return [Reply("question", f"Is {child.label} {text.strip()} months old, or {text.strip()} years old?")]
-
-        if (not understood or value is None) and state.get("pending_age") is not None:
-            # They answered the unit on its own ("years"), which is a perfectly
-            # normal reply to "months or years?". Pair it with the number we
-            # already have rather than making them type it again.
-            unit = _bare_unit(text)
-            if unit:
-                months = state["pending_age"] * MONTHS_PER_UNIT[unit]
-                self.store.save_conversation(channel, sender_id, pending_age=None)
-                value, understood = round(months, 2), True
-
-        if understood and value is not None and not parse_age(text).unit_given:
-            # They gave a bare number and we took it as months. Say so, so a
-            # parent who meant years sees the mistake rather than being
-            # assessed against the wrong thresholds.
-            self.store.db.execute(
-                "UPDATE child SET age_months_recorded=?, age_recorded_at=? WHERE id=?", (value, clock.stamp(), child.id)
-            )
-            self.store.db.commit()
-            note = Reply("note", f"Taking that as {describe(value)} old - say so if that is wrong.")
-            return [note, *self._aged(channel, sender_id, state, child.id, value)]
-
-        if not understood or value is None:
-            return [
-                Reply("note", "I need an age to assess a child safely."),
-                Reply("question", f"How old is {child.label}? Weeks, months or years is fine."),
-            ]
-
-        if value >= MAX_AGE_MONTHS:
-            return self._too_old(channel, sender_id, child)
-        self.store.db.execute(
-            "UPDATE child SET age_months_recorded=?, age_recorded_at=? WHERE id=?",
-            (value, clock.stamp(), child.id),
-        )
-        self.store.db.commit()
-        return self._aged(channel, sender_id, state, child.id, value)
-
     def _too_old(self, channel, sender_id, child) -> list[Reply]:
         """A child aged 5 or over: outside the guideline, so no check. Staff are told, as the
         family may still need a call and the child's record may need updating."""
@@ -1407,7 +1258,7 @@ class Conversation:
             ),
         ]
 
-    def _start_for(self, channel, sender_id, child_id, *, returning=True) -> list[Reply]:
+    def _start_for(self, channel, sender_id, child_id) -> list[Reply]:
         """A child is settled; open an assessment and carry forward what we may."""
         child = self._child(child_id)
         age_now = child.age_months()
@@ -1429,31 +1280,17 @@ class Conversation:
             retried=set(),
         )
 
-        replies: list[Reply] = []
-        age = child.age_months()
-        if age is not None:
+        if age_now is not None:
             # Carried, not re-asked. Recomputed from the record so a child who
             # has since crossed an age threshold is banded correctly.
-            self.store.record_fact(assessment.id, "age_months", round(age, 1), "carried")
-            if age < 2:
+            self.store.record_fact(assessment.id, "age_months", round(age_now, 1), "carried")
+            if age_now < 2:
                 # Under 2 months: outside what this chatbot covers, and always an emergency. Told
                 # at once, without first asking what has brought them here.
-                self.store.save_conversation(channel, sender_id, stage="asking", opening_text="")
-                return replies + self._next(channel, sender_id)
+                self.store.save_conversation(channel, sender_id, stage="asking")
+                return self._next(channel, sender_id)
 
-        held = (self.store.get_conversation(channel, sender_id) or {}).get("opening_text", "")
-        if held:
-            # The parent already told us why they are here. Do not ask again.
-            self.store.save_conversation(channel, sender_id, stage="opening", opening_text="")
-            return replies + self._opening(
-                channel,
-                sender_id,
-                self.store.get_conversation(channel, sender_id),
-                held,
-            )
-
-        replies.append(Reply("question", f"What has brought you here about {child.label} today?"))
-        return replies
+        return [Reply("question", f"What has brought you here about {child.label} today?")]
 
     # ------------------------------------------------------------------
     # Assessment

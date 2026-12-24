@@ -5,7 +5,7 @@ uv run pytest tests/features/test_admin.py
 
 from collections import Counter
 
-from helpers import CH, e, listed, run_to_outcome
+from helpers import CH, begin_check, e, listed, run_to_outcome
 
 from shalamar import staff_actions
 from shalamar_paediatrics import admin
@@ -69,9 +69,9 @@ def test_admin(check, tmp_path):
     check("the whole chat is kept, both sides", {m["direction"] for m in chat}, {"in", "out"})
     check("it starts with the greeting", chat[0]["direction"], "out")
     check(
-        "the parent's first words are there, as written",
-        next(m["text"] for m in chat if m["direction"] == "in"),
-        "my child is unwell",
+        "the parent's first messages are there, as written",
+        [m["text"] for m in chat if m["direction"] == "in"][:2],
+        ["yes", "my child is unwell"],
     )
     answered = [n for m in chat for n in m["notes"] if n["kind"] == "answer"]
     check("each reply is marked with what it answered", len(answered) >= 5, True)
@@ -130,10 +130,7 @@ def test_a_tapped_button_shows_its_words(check, tmp_path):
     both the picture and the video buttons send)."""
     store = SQLiteStore(tmp_path / "t.db")
     conv = Conversation(e, store, require_enrolment=False)
-    conv.greeting(CH, "923000000777")
-    conv.handle(CH, "923000000777", "my child has a cough")
-    conv.handle(CH, "923000000777", "Sara")
-    out = conv.handle(CH, "923000000777", "3 years")
+    out = begin_check(conv, "923000000777", "my child has a cough")
     # Through the danger signs to the first question with a clip (the sleepy one).
     for answer in ("yes", "no", "no"):
         if any(r.data.get("offer") for r in out):

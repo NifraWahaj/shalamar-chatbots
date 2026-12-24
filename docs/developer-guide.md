@@ -137,7 +137,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    own words hands each to the platform (`plug.Exchange`); the Paediatrics chatbot does, as it
    happens, since it reads the log back while it answers.
 3. **Conversation** (Paediatrics; `conversation.py`): the state machine: language, voice notes, which child,
-   age, the opening words, then question by question. Emergency words and injuries are checked on
+   the opening words, then question by question. Emergency words and injuries are checked on
    every message first.
 4. **Reading the answer** (Paediatrics; `answers.py`, `ages.py`): yes / no / not sure / a number, in English,
    Roman Urdu or Urdu.
@@ -206,7 +206,7 @@ The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 |---|---|
 | `bot.py`, `description.py` | The chatbot as the platform sees it (`make`, its hooks on the shared number and the staff pages), and what the platform says about it |
 | `engine.py`, `questions.py`, `decision_trace.py` | The IMNCI rules: evaluation, next question, explanation |
-| `conversation.py`, `answers.py`, `ages.py`, `speaker.py`, `results.py`, `items.py`, `question_replies.py` | The conversation, reading answers, results, its layout |
+| `conversation.py`, `answers.py`, `ages.py`, `results.py`, `items.py`, `question_replies.py` | The conversation, reading answers, results, its layout |
 | `api.py`, `models.py`, `audit.py`, `admin.py` | Its own staff routes and shapes (case tools, its children's records, the IMNCI booklet, Shalamar's codes API), its Audit Log entries, its case list |
 | `registration.py`, `child_codes.py`, `integration_api.py` | Registering families and children, the children's codes, the codes API |
 | `checkins.py`, `movecase.py`, `study_export.py` | Follow-up, moving a check, what each check gives its case data |

@@ -98,7 +98,6 @@ STAGE_NAMES = {
     "identify": "while choosing the child",
     "opening": "before describing the problem",
     "asking": "during the questions",
-    "naming": "while adding a child",
     "consent": "at the consent step",
 }
 # What an entry means, for its entries whose own detail says nothing more.

@@ -9,7 +9,7 @@ negative: the outcome is identical whatever the answer, a reply that is not yes 
 holds the result back, and a family sent to emergency is not asked about vaccines at all.
 """
 
-from helpers import e, run_to_outcome
+from helpers import begin_check, e, run_to_outcome
 
 from shalamar_paediatrics.conversation import Conversation, _vaccines_due
 from shalamar_paediatrics.store import SQLiteStore
@@ -23,10 +23,7 @@ def asked(out):
 
 def to_vaccines(conv, who, answers):
     """Drive a conversation up to the vaccine question (or the result, if none is asked)."""
-    conv.greeting(CH, who)
-    conv.handle(CH, who, "my child is unwell")
-    conv.handle(CH, who, "Sara")
-    out = conv.handle(CH, who, "3 years")
+    out = begin_check(conv, who, "my child is unwell")
     if conv.store.get_conversation(CH, who)["stage"] == "opening":
         out = conv.handle(CH, who, "she is unwell")
     if conv.store.get_conversation(CH, who)["stage"] == "harm_check":
