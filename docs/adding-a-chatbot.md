@@ -762,6 +762,7 @@ Add one only when you need it.
 | `tap_state`, `stale_tap` | Old buttons, which stay tappable for ever. Write both |
 | `due`, `awaits_reply`, `withdrawn` | Check-ins (below) |
 | `medicine_started`, `yes_or_no` | Medicine reminders (below) |
+| `study_case`, `study_rows` | Its study (below) |
 | `forget(phones)` | Staff removed the family. Only for a chatbot that keeps records **outside** the platform's database; the example uses `on_forget` instead |
 | `begin`, `after_language`, `code_accepted`, `codes_accepted`, `wrong_code`, `subject_label`, `case_now` | Taking part in sign-up (`signup.py`) |
 | `staff_part`, `staff_act` | Its own parts of the staff pages (below) |
@@ -896,6 +897,26 @@ DESCRIPTION = Description(..., reminders=REMINDERS)
 - **After 24 hours of silence** WhatsApp lets a reminder through only with an approved template.
 - **`medicine_started(ref, until)`**, optional: move your own check-in to after the course, so that the family isn't asked twice. Return `True` if you moved one.
 - **`yes_or_no(text)`**, optional: `True`, `False` or `None`, to read a typed "yes" the way your conversation does.
+
+### Its study
+
+To compare the chatbot with doctors, a doctor enters on each case the triage they would have given and what they found, and an administrator downloads the case data without names. **Declare a study only once it has its own ethics approval.** Until then, leave `study` out: there is no box on the case page and no file.
+
+```python
+DESCRIPTION = Description(
+    ...,
+    study=Study(
+        columns=("age", "result", "days", "doctor_result"),
+        hospital={"admitted": "Admitted", "sent_home": "Treated and sent home"},  # optional
+    ),
+)
+```
+
+- **The doctor chooses from your own `outcomes`.** `hospital` is what may have happened at the hospital, by the word kept in the file.
+- **`study_rows()`** gives every case, oldest first: `{"ref", "phone" or "household", "values": {"age": 41, ...}}`. Add `subject_ref`, your id for the patient, where a family can have more than one. Without this method the file is empty.
+- **Never put in it** a name, a phone or MR number, a date, or the family's own words. The platform stops the download if it sees a long number, a date, a long text or a column you did not declare. **It cannot recognise a name.**
+- **The platform adds** `study_code`, `check_number`, `doctor_result`, `doctor_findings` and `hospital_outcome`, and leaves out families who left the study. The last three go where you name them in `columns`, or at the end.
+- **`study_case(ref)`**, optional: `{"opening", "outcome"}`, the family's opening words to show the doctor, and the result.
 
 ## 6. Emergencies
 
@@ -1557,6 +1578,7 @@ None at the moment.
 | Case list, case page, alerts | Stable | `src/shalamar/cases.py` |
 | Check-ins | Stable | `due`, and `Outbox`, `src/shalamar/router.py`; `awaits_reply` |
 | Medicine reminders | Stable | `Reminders`, `src/shalamar/plug.py`; `src/shalamar/medicine.py` |
+| Its study: the doctor's findings, the case data | Stable | `Study`, `src/shalamar/plug.py`; `src/shalamar/study.py` |
 | Tables, removing a family, correcting a number | Stable | `on_forget`, `src/shalamar/store/households.py`; `forget`, `router.py` |
 | Packaging, `CHATBOTS`, checks | Stable | Section 9 |
 | Urdu, spoken versions, recordings | Stable | `Description.languages`; `src/shalamar/languages.py` |

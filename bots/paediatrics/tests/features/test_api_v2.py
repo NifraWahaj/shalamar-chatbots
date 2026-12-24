@@ -494,8 +494,12 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         ("text/csv; charset=utf-8", '"When","Who","What","Patient","Family","Details","Entry"', True),
     )
 
-    check("viewers cannot export the de-identified case data", hod.get(V2 + "/study/export.csv").status_code, 403)
-    res = ada.get(V2 + "/study/export.csv")
+    check(
+        "viewers cannot export the de-identified case data",
+        hod.get(V2 + "/programmes/paediatrics/study.csv").status_code,
+        403,
+    )
+    res = ada.get(V2 + "/programmes/paediatrics/study.csv")
     head = res.text.lstrip("\ufeff").splitlines()[0].split(",")
     check(
         "the de-identified case data: one row per check, study codes, no names or numbers, and recorded",

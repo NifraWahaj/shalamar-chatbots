@@ -114,6 +114,9 @@ class Households(Connection):
                 phones,
             ),
             (f"DELETE FROM reminder_course WHERE sender_id IN ({ph})", phones),
+            (f"DELETE FROM doctor_finding WHERE household_id IN ({q})", homes),
+            # The number is never given to another patient, so it stays, with nobody's name to it.
+            (f"UPDATE study_code SET subject=NULL, household_id=NULL WHERE household_id IN ({q})", homes),
             (f"DELETE FROM alert WHERE sender_id IN ({ph}) OR subject IN ({k})", phones + subjects),
             (f"DELETE FROM unavailable_notice WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM access_code WHERE phone IN ({ph})", phones),

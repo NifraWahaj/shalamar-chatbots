@@ -89,7 +89,31 @@ describe('Audit Log', () => {
     const { user } = renderApp('/audit');
     await user.click(await screen.findByRole('button', { name: /^Export/ }));
     expect(await screen.findByRole('menuitem', { name: 'Audit log (CSV)' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Case data, de-identified (CSV)' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('menuitem', { name: 'Case data, de-identified (CSV)' }),
+    ).toBeInTheDocument();
+  });
+
+  it('offers each chatbot’s own case data, only for those with a study', async () => {
+    serve();
+    const programme = (id: string, name: string, study: boolean) => ({
+      id,
+      name,
+      case_prefix: id[0]!.toUpperCase(),
+      outcomes: [],
+      study,
+    });
+    server.use(
+      http.get('/api/v2/programmes', () =>
+        HttpResponse.json([programme('one', 'One', true), programme('two', 'Two', false)]),
+      ),
+    );
+    const { user } = renderApp('/audit');
+    await user.click(await screen.findByRole('button', { name: /^Export/ }));
+    expect(
+      await screen.findByRole('menuitem', { name: 'Case data, de-identified: One (CSV)' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /Two/ })).toBeNull();
   });
 
   it('a Head of Department reads it without the export', async () => {

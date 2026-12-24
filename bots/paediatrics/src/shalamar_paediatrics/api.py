@@ -1,8 +1,7 @@
 """
 The paediatric chatbot's own staff routes, at the addresses the staff pages have always used
 (/api/v2, Nifra's choice for step 6): its children in the Patient Registry, its case tools (the IMNCI
-chart and help, bringing a check-in forward, moving a check, clinician triage) and its
-de-identified case data. The platform mounts them (`PaediatricBot.staff_api`) with its own
+chart and help, bringing a check-in forward, moving a check). The platform mounts them (`PaediatricBot.staff_api`) with its own
 sign-in, permissions and refusals (src/shalamar/api_v2.py).
 """
 
@@ -11,16 +10,14 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
-from fastapi.responses import Response as RawResponse
 
-from shalamar import auth, programmes, registering, sources
+from shalamar import programmes, registering, sources
 from shalamar.api_models import Flowchart, Ok, PhoneIn, QuestionHelp
 from shalamar.api_v2 import (
     DUPLICATE,
     NO_CASE,
     REFUSED,
     SIGNED_IN,
-    AuditExporter,
     Case,
     CaseMover,
     CaseReader,
@@ -30,7 +27,7 @@ from shalamar.api_v2 import (
     staff_router,
 )
 from shalamar.plug import Question, Rule
-from shalamar_paediatrics import admin, integration_api, movecase, registration, study, study_export
+from shalamar_paediatrics import admin, integration_api, movecase, registration
 from shalamar_paediatrics import models as pm
 from shalamar_paediatrics.description import BOOKLET, DESCRIPTION, OUTCOME_OF, PROGRAMME
 from shalamar_paediatrics.engine import Engine as RulesEngine
@@ -232,50 +229,6 @@ def move_case(user: CaseMover, case_id: PaediatricCase, body: pm.MoveIn, store: 
         return movecase.move(store, user, case_id, body.child_id)
     except movecase.Refused as why:
         raise HTTPException(status_code=409, detail=str(why)) from why
-
-
-@router.get("/cases/{case_id}/study", response_model=pm.StudyView, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})
-def study_view(user: CaseReader, case_id: PaediatricCase, store: Store):
-    """The parent's own words, the chatbot's result and the doctor's own triage and findings."""
-    return study.view(store, user, case_id)
-
-
-@router.post(
-    "/cases/{case_id}/study",
-    response_model=pm.StudyView,
-    tags=["cases"],
-    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
-)
-def study_save(user: CaseReader, case_id: PaediatricCase, body: pm.DoctorFindingsIn, store: Store):
-    """The doctor's own triage and what they found (doctors only: review_cases)."""
-    return _done(study.save(store, user, case_id, body.colour, body.findings, body.outcome))
-
-
-# ---- its de-identified case data ---------------------------------------------------------------
-
-
-@router.get(
-    "/study/export.csv",
-    tags=["audit"],
-    response_class=RawResponse,
-    responses={**SIGNED_IN, 200: {"content": {"text/csv": {}}, "description": "One row per check, de-identified."}},
-)
-def study_export_csv(user: AuditExporter, store: Store, engine: Engine):
-    """Case data, de-identified: one row per check, study codes instead of names, no phone
-    numbers or free text from families (bots/paediatrics/src/shalamar_paediatrics/study_export.py). Administrators only,
-    and recorded."""
-    text = study_export.to_csv(store, list(engine.signs))
-    store.audit(
-        "study_exported", detail=f"{text.count(chr(10)) - 1} checks by {user['username']}", actor=user["username"]
-    )
-    return RawResponse(
-        text,
-        media_type="text/csv; charset=utf-8",
-        headers={
-            "Content-Disposition": f'attachment; filename="case-data-deidentified-{auth.stamp()[:10]}.csv"',
-            "Cache-Control": "no-store",
-        },
-    )
 
 
 def install(app: FastAPI) -> None:

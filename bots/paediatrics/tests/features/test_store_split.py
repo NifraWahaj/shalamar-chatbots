@@ -23,7 +23,6 @@ PAEDIATRIC_TABLES = {
     "child_link",
     "child_mr",
     "conversation",
-    "doctor_review",
     "fact",
     "family_session",
     "finding",
@@ -53,7 +52,6 @@ PAEDIATRIC_MODULES = {
     "registration",
     "results",
     "speaker",
-    "study",
     "study_export",
 }
 _TABLE = re.compile(r"\b(?:FROM|JOIN|INTO|UPDATE|TABLE)\s+([a-z_]+)\b")

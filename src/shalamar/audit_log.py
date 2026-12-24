@@ -33,6 +33,8 @@ EVENTS: dict[str, tuple] = {
     "part_viewed": ("Opened a chatbot's own page", "staff"),
     "part_used": ("Used a chatbot's own page", "staff"),
     "checkin_brought_forward": ("Check-in sent early", "staff"),
+    "doctor_findings": ("Clinician triage and findings recorded", "staff"),
+    "study_exported": ("Case data exported (de-identified)", "accounts"),
     "medicine_started": ("Medicine follow-up started", "staff"),
     "medicine_stopped": ("Medicine follow-up stopped by a doctor", "staff"),
     "medicine_stopped_by_family": ("Family stopped the medicine reminders", "assess"),
@@ -147,6 +149,7 @@ CASE_WORDS = {
     "case_viewed": "Opened case {case} ({programme})",
     "part_used": "Used a chatbot's own page on case {case} ({programme})",
     "checkin_brought_forward": "Check-in for case {case} sent now instead of on its due day ({programme})",
+    "doctor_findings": "Clinician triage for case {case} ({programme})",
     **dict.fromkeys(
         ("medicine_started", "medicine_stopped", "medicine_stopped_by_family", "medicine_answer", "medicine_reaction"),
         "Case {case} ({programme})",
@@ -421,7 +424,7 @@ def matching(entries: list[dict], *, tab: str = "", category: str = "", who: str
     return out
 
 
-def _plain_text(value: object) -> str:
+def plain_text(value: object) -> str:
     """A value a spreadsheet will show rather than run.
 
     Excel and Numbers treat a cell starting with = + - @ as a formula, and quoting it does not
@@ -441,5 +444,5 @@ def to_csv(entries: list[dict]) -> str:
     w.writerow(["When", "Who", "What", "Patient", "Family", "Details", "Entry"])
     for e in entries:
         row = (e["at"], e["who"], e["label"], e["child"], e["family"], e["detail"], e["id"])
-        w.writerow([_plain_text(v) for v in row])
+        w.writerow([plain_text(v) for v in row])
     return "\ufeff" + buf.getvalue()

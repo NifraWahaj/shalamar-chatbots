@@ -615,7 +615,8 @@ export interface paths {
         };
         /**
          * Study View
-         * @description The parent's own words, the chatbot's result and the doctor's own triage and findings.
+         * @description The family's opening words, the chatbot's result and the doctor's own triage and findings, for
+         *     a chatbot with a study (src/shalamar/study.py).
          */
         get: operations["study_view_api_v2_cases__case_id__study_get"];
         put?: never;
@@ -788,6 +789,27 @@ export interface paths {
          * @description Something a staff member does on a chatbot's own page, recorded in the Audit Log once done.
          */
         post: operations["menu_part_act_api_v2_programmes__programme__parts__part_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/programmes/{programme}/study.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Study Export
+         * @description One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or
+         *     families' own words, without the families who left the study. Administrators only, and recorded.
+         */
+        get: operations["study_export_api_v2_programmes__programme__study_csv_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1259,28 +1281,6 @@ export interface paths {
         head?: never;
         /** Staff Change */
         patch: operations["staff_change_api_v2_staff__staff_id__patch"];
-        trace?: never;
-    };
-    "/api/v2/study/export.csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Study Export Csv
-         * @description Case data, de-identified: one row per check, study codes instead of names, no phone
-         *     numbers or free text from families (bots/paediatrics/src/shalamar_paediatrics/study_export.py). Administrators only,
-         *     and recorded.
-         */
-        get: operations["study_export_csv_api_v2_study_export_csv_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v2/system/delivery-handled": {
@@ -2343,30 +2343,24 @@ export interface components {
             at: string;
             /** By */
             by: string;
-            /**
-             * Colour
-             * @description The doctor's own triage.
-             */
-            colour: ("pink" | "yellow" | "green") | null;
             /** Findings */
             findings: string;
-            /**
-             * Outcome
-             * @description What happened at the hospital: admitted, treated and sent home, or referred.
-             */
-            outcome: ("admitted" | "sent_home" | "referred") | null;
+            /** @description What happened at the hospital. */
+            hospital: components["schemas"]["HospitalOutcome"] | null;
+            /** @description The doctor's own triage. */
+            outcome: components["schemas"]["Outcome"] | null;
         };
         /** DoctorFindingsIn */
         DoctorFindingsIn: {
-            /** Colour */
-            colour?: ("pink" | "yellow" | "green") | null;
             /**
              * Findings
              * @default
              */
             findings?: string;
+            /** Hospital */
+            hospital?: string | null;
             /** Outcome */
-            outcome?: ("admitted" | "sent_home" | "referred") | null;
+            outcome?: string | null;
         };
         /** DoctorMessageIn */
         DoctorMessageIn: {
@@ -2646,6 +2640,13 @@ export interface components {
              * @description Where it is written, in words.
              */
             source: string;
+        };
+        /** HospitalOutcome */
+        HospitalOutcome: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
         };
         /** IssuedCode */
         IssuedCode: {
@@ -3175,6 +3176,11 @@ export interface components {
              * @description Every result its cases can come to, most urgent first.
              */
             outcomes: components["schemas"]["Outcome"][];
+            /**
+             * Study
+             * @description It has a research study: its case data may be downloaded.
+             */
+            study: boolean;
         };
         /**
          * QuestionHelp
@@ -3579,6 +3585,11 @@ export interface components {
             state: "open" | "finished" | "stopped";
             /** Stopped */
             stopped: boolean;
+            /**
+             * Study
+             * @description A doctor may enter their own triage and findings on it, for its study.
+             */
+            study: boolean;
         };
         /**
          * Sibling
@@ -3707,22 +3718,30 @@ export interface components {
         };
         /**
          * StudyView
-         * @description Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (bots/paediatrics/src/shalamar_paediatrics/study.py).
+         * @description Clinical assessment: the family's opening words, the chatbot's result and the doctor's own, for
+         *     the chatbot's study (src/shalamar/study.py).
          */
         StudyView: {
             /** Can Enter */
             can_enter: boolean;
-            /**
-             * Chatbot
-             * @description The chatbot's result, once finished.
-             */
-            chatbot: ("pink" | "yellow" | "green") | null;
+            /** @description The chatbot's result, once finished. */
+            chatbot: components["schemas"]["Outcome"] | null;
             doctor: components["schemas"]["DoctorFindings"] | null;
             /**
-             * Parent Words
-             * @description The parent's answer to the opening question; never part of the result.
+             * Hospital
+             * @description What may have happened at the hospital; none: not asked.
              */
-            parent_words: string;
+            hospital: components["schemas"]["HospitalOutcome"][];
+            /**
+             * Opening
+             * @description The family's opening words, if its chatbot gives them.
+             */
+            opening: string | null;
+            /**
+             * Outcomes
+             * @description What the doctor may choose from: the chatbot's own results.
+             */
+            outcomes: components["schemas"]["Outcome"][];
         };
         /** SystemStatus */
         SystemStatus: {
@@ -6814,6 +6833,82 @@ export interface operations {
             };
         };
     };
+    study_export_api_v2_programmes__programme__study_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One row per case, de-identified. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     add_child_api_v2_registry_children_post: {
         parameters: {
             query?: never;
@@ -8534,62 +8629,6 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    study_export_csv_api_v2_study_export_csv_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One row per check, de-identified. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/csv": unknown;
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };

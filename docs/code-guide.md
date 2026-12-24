@@ -107,7 +107,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 Staff withdraw a family on a case (`staff_actions.withdraw`). Every number of theirs gets the consent
 `withdrawn` for that programme, and `router.Outbox` sends them nothing more for it. The chatbot's
 `withdrawn(numbers)` hook, if it has one, does its own part: the children's cancels check-ins. The platform
-cancels the medicine reminders. The chatbot's study export leaves the family out. Nothing is deleted.
+cancels the medicine reminders. The study's case data leaves the family out. Nothing is deleted.
 
 ## 4. Backend modules
 
@@ -127,6 +127,7 @@ The platform (`src/shalamar/`):
 | `access.py`, `codes.py`, `chatlog.py`, `numbers.py`, `programmes.py` | Who may use the number, sign-in codes, the message log, a registered number, the programmes |
 | `registering.py`, `store/people.py` | The Patient Registry for every chatbot: its form, a number and its people, search, codes; the people of a chatbot that keeps none of its own |
 | `medicine.py`, `store/medicine.py` | Medicine reminders for any chatbot, in that chatbot's own words (`plug.Reminders`) |
+| `study.py`, `store/study.py` | A chatbot's study: the doctor's own triage and findings on a case, and its de-identified case data (`plug.Study`) |
 | `announcements.py`, `audit_log.py`, `store/audit.py` | Hospital notices; the tamper-evident audit trail |
 | `health.py`, `restore.py`, `logs.py`, `settings.py`, `migrate.py`, `clock.py` | Health, backups, logging, settings, migrations, time |
 
@@ -139,15 +140,15 @@ The paediatric chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 | `conversation.py`, `answers.py`, `ages.py`, `speaker.py`, `results.py`, `items.py`, `question_replies.py` | The conversation, reading answers, results, its layout |
 | `api.py`, `models.py`, `audit.py`, `admin.py` | Its own staff routes and shapes (case tools, its children's records, the IMNCI booklet, Shalamar's codes API), its Audit Log entries, its case list |
 | `registration.py`, `child_codes.py`, `integration_api.py` | Registering families and children, the children's codes, the codes API |
-| `checkins.py`, `movecase.py`, `study.py`, `study_export.py` | Follow-up, moving a check, the doctor's triage, de-identified case data |
+| `checkins.py`, `movecase.py`, `study_export.py` | Follow-up, moving a check, what each check gives its case data |
 
 ## 5. Data
 
 - One SQLite file (`TRIAGE_DB`, `/data/triage.db` in Docker), two owners. The platform's tables
   (`store.PlatformStore`): `household`, `household_phone`, `enrolment`, `consent`, `access_code`,
-  `route`, `message`, `reminder_course`, `reminder_message`, `alert`, `staff`, `audit` and the rest of sign-up and staff. The paediatric
+  `route`, `message`, `reminder_course`, `reminder_message`, `doctor_finding`, `study_code`, `alert`, `staff`, `audit` and the rest of sign-up and staff. The paediatric
   chatbot's (`shalamar_paediatrics.store.PaediatricStore`): `child`, `assessment`, `fact` (each answer),
-  `finding` (each classification), `conversation`, `checkin`, `doctor_review`. Both
+  `finding` (each classification), `conversation`, `checkin`. Both
   use one connection per thread, so a message's changes save together; the chatbot reads the
   platform's data only through the platform's methods, and removing a family or correcting its
   number takes its records too (`on_forget`, `on_renumber`). `tests/features/test_store_split.py`

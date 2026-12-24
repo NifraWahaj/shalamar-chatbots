@@ -296,6 +296,7 @@ class ProgrammeInfo(Model):
     name: str = Field(description="What staff read.")
     case_prefix: str = Field(description="Its case numbers: P-0001.")
     outcomes: list[Outcome] = Field(description="Every result its cases can come to, most urgent first.")
+    study: bool = Field(description="It has a research study: its case data may be downloaded.")
 
 
 # ---- the patient registry -------------------------------------------------------------------
@@ -792,6 +793,7 @@ class SharedCase(Model):
     staff_messages: list[StaffMessage]
     can_stop: bool
     reminders: bool = Field(description="A doctor may add medicine reminders to it.")
+    study: bool = Field(description="A doctor may enter their own triage and findings on it, for its study.")
     stopped: bool
 
 
@@ -814,6 +816,37 @@ class MedicineCourse(Model):
     daily_some: int
     daily_stopped: int
     reaction: int
+
+
+class HospitalOutcome(Model):
+    id: str
+    label: str
+
+
+class DoctorFindings(Model):
+    outcome: Outcome | None = Field(description="The doctor's own triage.")
+    findings: str
+    hospital: HospitalOutcome | None = Field(description="What happened at the hospital.")
+    by: str
+    at: str
+
+
+class StudyView(Model):
+    """Clinical assessment: the family's opening words, the chatbot's result and the doctor's own, for
+    the chatbot's study (src/shalamar/study.py)."""
+
+    opening: str | None = Field(description="The family's opening words, if its chatbot gives them.")
+    chatbot: Outcome | None = Field(description="The chatbot's result, once finished.")
+    doctor: DoctorFindings | None
+    outcomes: list[Outcome] = Field(description="What the doctor may choose from: the chatbot's own results.")
+    hospital: list[HospitalOutcome] = Field(description="What may have happened at the hospital; none: not asked.")
+    can_enter: bool
+
+
+class DoctorFindingsIn(Input):
+    outcome: str | None = Field(default=None, max_length=40)
+    findings: str = Field(default="", max_length=4000)
+    hospital: str | None = Field(default=None, max_length=40)
 
 
 class MedicineView(Model):

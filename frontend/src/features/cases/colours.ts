@@ -6,6 +6,8 @@ type Look = {
   dot: string;
   tag: string;
   pill: string;
+  /** The pill as a button that is picked. */
+  chosen: string;
   card: string;
   /** On the Path tab: a result's edge, one that was found, and an outcome's box. */
   edge: string;
@@ -23,6 +25,7 @@ export const LOOK: Record<Colour, Look> = {
     dot: 'bg-[#d92d20]',
     tag: 'bg-[#fdecec] text-[#c62828]',
     pill: 'bg-[#c62828] text-white',
+    chosen: 'bg-[#c62828] text-white hover:bg-[#c62828]/90 hover:text-white',
     card: 'border-l-[#d92d20] bg-[#fef3f2]',
     edge: 'border-l-[#c62828]',
     found: 'bg-[#fdecec]',
@@ -32,6 +35,7 @@ export const LOOK: Record<Colour, Look> = {
     dot: 'bg-[#e8590c]',
     tag: 'bg-[#ffe8d9] text-[#a63c06]',
     pill: 'bg-[#c2490a] text-white',
+    chosen: 'bg-[#c2490a] text-white hover:bg-[#c2490a]/90 hover:text-white',
     card: 'border-l-[#e8590c] bg-[#fff4ed]',
     edge: 'border-l-[#c2490a]',
     found: 'bg-[#ffe8d9]',
@@ -41,6 +45,7 @@ export const LOOK: Record<Colour, Look> = {
     dot: 'bg-[#f79009]',
     tag: 'bg-[#fff6db] text-[#9a6b00]',
     pill: 'bg-[#dc8a06] text-white',
+    chosen: 'bg-[#dc8a06] text-white hover:bg-[#dc8a06]/90 hover:text-white',
     card: 'border-l-[#f79009] bg-[#fffaeb]',
     edge: 'border-l-[#dc8a06]',
     found: 'bg-[#fff6db]',
@@ -50,6 +55,7 @@ export const LOOK: Record<Colour, Look> = {
     dot: 'bg-[#12b76a]',
     tag: 'bg-[#e8f5e9] text-[#2e7d32]',
     pill: 'bg-[#2e7d32] text-white',
+    chosen: 'bg-[#2e7d32] text-white hover:bg-[#2e7d32]/90 hover:text-white',
     card: 'border-l-[#12b76a] bg-[#ecfdf3]',
     edge: 'border-l-[#2e7d32]',
     found: 'bg-[#e8f5e9]',
@@ -59,6 +65,7 @@ export const LOOK: Record<Colour, Look> = {
     dot: 'bg-[#0284c7]',
     tag: 'bg-[#e0f2fe] text-[#075985]',
     pill: 'bg-[#0369a1] text-white',
+    chosen: 'bg-[#0369a1] text-white hover:bg-[#0369a1]/90 hover:text-white',
     card: 'border-l-[#0284c7] bg-[#f0f9ff]',
     edge: 'border-l-[#0369a1]',
     found: 'bg-[#e0f2fe]',

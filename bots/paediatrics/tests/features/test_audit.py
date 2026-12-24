@@ -137,14 +137,8 @@ def test_the_database_is_not_readable_by_other_accounts(check, tmp_path):
 
 
 def test_audit_details_read_as_words(check):
-    """Found in a phone test: "-->green" and "1 children"."""
+    """Found in a phone test: "1 children"."""
     from shalamar_paediatrics import audit as paediatric_audit
 
     plain = lambda action, text: paediatric_audit._plain(action, text, "", {})  # noqa: E731
-    check("the doctor's triage in words", plain("doctor_findings", "-->green"), "clinician triage: Care at home")
-    check(
-        "and a change",
-        plain("doctor_findings", "yellow->green"),
-        "clinician triage: Care at home (was Seen at Shalamar OPD today)",
-    )
     check("one child, not children", plain("enrolled", "1 children (Ali), 1 numbers"), "1 child (Ali), 1 number")

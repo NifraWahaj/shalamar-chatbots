@@ -227,6 +227,25 @@ class Reminders:
         }[kind]
 
 
+# The columns of the case data that the platform fills in, from what doctors enter (src/shalamar/study.py).
+STUDY_DOCTOR = ("doctor_result", "doctor_findings", "hospital_outcome")
+
+
+@dataclass(frozen=True)
+class Study:
+    """A chatbot's research study (src/shalamar/study.py): with it, doctors enter their own triage and
+    findings on its cases, and administrators may download its de-identified case data. **Declare it
+    only once the study has its own ethics approval;** without it, neither is there."""
+
+    # What its `study_rows` gives for each case, in the file's order. The platform's own (STUDY_DOCTOR)
+    # may be named among them, for where they go; otherwise they come last.
+    columns: tuple[str, ...]
+    # What a doctor may say happened at the hospital, by the word kept in the file.
+    hospital: Mapping[str, str] = dataclass_field(default_factory=dict)
+    # How an outcome is written in the file, by its id, where that is not the id itself.
+    written: Mapping[str, str] = dataclass_field(default_factory=dict)
+
+
 class Refused(Exception):
     """Raised by a chatbot's `staff_act`: not done, and why, in words for the staff member."""
 
@@ -289,6 +308,8 @@ class Description:
     checkin_results: tuple[Outcome, ...] = ()
     # Its medicine reminders, for a doctor to add on its cases. None: it has none.
     reminders: Reminders | None = None
+    # Its research study, once approved. None: no doctor's findings and no case data.
+    study: Study | None = None
 
 
 @dataclass(frozen=True)
@@ -396,6 +417,7 @@ def description_problem(d: object) -> str | None:
         or path_problem(d)
         or registers_problem(d.registers)
         or reminders_problem(d.reminders)
+        or study_problem(d)
     )
 
 
@@ -466,6 +488,28 @@ def reminders_problem(r: Reminders | None) -> str | None:
             return f"reminders: times for {n} a day must be {n}, like 08:00, in order"
     if not (r.max_days >= 1 and r.late_hours > 0 and r.daily_after_minutes >= 0):
         return "reminders: max_days, late_hours and daily_after_minutes must be more than 0"
+    return None
+
+
+def study_problem(d: Description) -> str | None:
+    """Why a chatbot's study cannot be used, or None."""
+    s = d.study
+    if s is None:
+        return None
+    if not isinstance(cast(object, s), Study):
+        return "study must be a plug.Study"
+    if not d.outcomes:
+        return "study: needs outcomes, for a doctor to choose from"
+    names = [*s.columns, *s.hospital, *s.written.values()]
+    if bad := next((n for n in names if not _REASON_ID.match(str(n))), None):
+        return f"study: {bad!r} must be lower-case letters, digits and _"
+    if len(set(s.columns)) != len(s.columns) or {"study_code", "check_number"} & set(s.columns):
+        return "study: a column is there twice, or is one the platform always writes"
+    if any(not 1 <= len(str(label).strip()) <= 40 for label in s.hospital.values()):
+        return "study: each hospital outcome's label must be 1 to 40 characters"
+    ids = {o.id for o in d.outcomes}
+    if not set(s.written) <= ids or len({s.written.get(i, i) for i in ids}) != len(ids):
+        return "study: written must give its outcomes, each a word of its own"
     return None
 
 

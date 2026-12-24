@@ -8,12 +8,12 @@ import { useFlowchart, useGuidelineHelp, type CaseDetail, type CaseSummary } fro
 import { AssignmentBar } from '@/features/cases/AssignmentBar';
 import { CaseHeader } from '@/features/cases/CaseHeader';
 import { MedicineBar } from '@/features/cases/MedicineBar';
+import { StudyBar } from '@/features/cases/StudyBar';
 import { ConversationPane } from './ConversationPane';
 import { MoveCase } from './MoveCase';
 import { plural } from '@/features/cases/logic';
 import { PathPane } from '@/features/path/PathPane';
 import { routeOf } from './route';
-import { StudyBar } from './StudyBar';
 
 /** A child's age: "7 mo" under two years, "3 yr" from then (as the case list shows it). */
 const monthsText = (m: number | null | undefined) =>
