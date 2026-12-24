@@ -101,6 +101,23 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:id": [1, ["id"]]},
     }
+    # pf0012: each reply, until it is sent.
+    t["reply"] = {
+        "columns": [
+            ["id", "INTEGER", 0, None, 1],
+            ["channel", "TEXT", 1, None, 0],
+            ["sender_id", "TEXT", 1, None, 0],
+            ["programme", "TEXT", 1, "''", 0],
+            ["message_id", "TEXT", 1, "''", 0],
+            ["case_ref", "TEXT", 0, None, 0],
+            ["token", "TEXT", 1, "''", 0],
+            ["items", "TEXT", 1, None, 0],
+            ["sent", "INTEGER", 1, "0", 0],
+            ["at", "TEXT", 1, None, 0],
+        ],
+        "foreign_keys": [],
+        "indexes": {"reply_family": [0, ["channel", "sender_id"]]},
+    }
     # pf0006 and pd0002: every chatbot's medicine reminders, in the platform's tables; the Paediatrics ones go.
     course, message = t.pop("medicine_course"), t.pop("medicine_prompt")
     course["columns"] = [

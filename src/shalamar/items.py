@@ -36,9 +36,10 @@ hands a tap from an earlier state to the chatbot's `stale_tap`.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
 KINDS = {"text", "voice", "video", "image", "choice", "location"}
@@ -80,6 +81,17 @@ class Item:
     place: dict | None = None
     lang: str = ""
     question: str = ""
+
+
+def to_json(items: Sequence[object]) -> str:
+    """These items to write down until they are sent (store/replies.py)."""
+    names = [f.name for f in fields(Item)]
+    return json.dumps([{n: value for n in names if (value := getattr(i, n, None))} for i in items], default=str)
+
+
+def from_json(written: str) -> list[Item]:
+    items = [Item(**given) for given in json.loads(written)]
+    return [replace(i, file=Path(i.file)) if i.file else i for i in items]
 
 
 @dataclass

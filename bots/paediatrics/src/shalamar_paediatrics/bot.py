@@ -8,6 +8,7 @@ On the staff pages' server it gives its cases (src/shalamar/cases.py) and its ow
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -81,11 +82,11 @@ class PaediatricBot:
         have fallen due, and an alert for each family gone quiet part-way through a check.
         What was done, for the log."""
 
-        def deliver(to: str, replies: list[Reply]) -> bool:
+        def deliver(to: str, start: Callable[[], list[Reply]]) -> bool:
             # The family's own lock, so a message from them waits; False if any message did not go,
             # so it is not recorded as sent (every message is still tried).
             with outbox.lock(to):
-                return outbox.send(to, self.reply_items(replies))
+                return outbox.send(to, lambda: self.reply_items(start()))
 
         done = checkins.run_due(
             self.conv.store, self.conv, self.channel, deliver, now=now, template=outbox.template, lock=outbox.lock

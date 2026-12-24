@@ -234,18 +234,25 @@ class Messages(Connection):
         )
         self.db.commit()
 
-    def take_outbox(self, channel: str, sender_id: str | None = None) -> list[dict]:
-        """Unsent staff messages for a channel (and sender), marked sent as
-        they are handed over, so each goes out once."""
+    def outbox_waiting(self, channel: str, sender_id: str | None = None) -> list[dict]:
+        """Unsent staff messages for a channel (and sender), the oldest first."""
         q = "SELECT * FROM outbox WHERE channel=? AND sent_at IS NULL"
         args = [channel]
         if sender_id is not None:
             q += " AND sender_id=?"
             args.append(sender_id)
-        rows = [dict(r) for r in self.db.execute(q + " ORDER BY id", args).fetchall()]
-        for r in rows:
-            self.db.execute("UPDATE outbox SET sent_at=? WHERE id=?", (_now(), r["id"]))
+        return [dict(r) for r in self.db.execute(q + " ORDER BY id", args).fetchall()]
+
+    def outbox_sent(self, row_id: int) -> None:
+        """It has gone, or could not: marked after it is tried, so a stop before then does not lose it."""
+        self.db.execute("UPDATE outbox SET sent_at=? WHERE id=?", (_now(), row_id))
         self.db.commit()
+
+    def take_outbox(self, channel: str, sender_id: str | None = None) -> list[dict]:
+        """The unsent staff messages for a channel (and sender), all marked sent."""
+        rows = self.outbox_waiting(channel, sender_id)
+        for r in rows:
+            self.outbox_sent(r["id"])
         return rows
 
     def discard_unattached(self, channel: str, sender_id: str) -> None:

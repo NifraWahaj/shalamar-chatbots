@@ -128,6 +128,14 @@ class Staff(Connection):
             ),
         )
         self.db.commit()
+        if save := self.db.save:  # kept if it is urgent, even when the rest is not (Router._saved)
+            save.alerts.append(
+                {
+                    "kind": kind, "title": title, "level": level, "detail": detail, "subject": subject,
+                    "sender_id": sender_id, "key": key, "for_role": for_role, "for_staff": for_staff,
+                    "programme": programme, "case_ref": case_ref,
+                }
+            )  # fmt: skip
         return cur.rowcount > 0
 
     @staticmethod

@@ -812,10 +812,7 @@ class Conversation:
             self.store.audit("resumed", channel=channel, sender_id=sender_id)
             back = state.get("paused_stage") or "asking"
             self.store.save_conversation(channel, sender_id, stage=back, paused_stage=None)
-            pending = state.get("pending")
-            if back == "asking" and pending:
-                return [Reply("note", "Carrying on."), *self._ask(pending, None)]
-            return [Reply("note", "Carrying on."), *self._next(channel, sender_id)]
+            return [Reply("note", "Carrying on."), *self._ask_again(channel, sender_id, {**state, "stage": back})]
 
         return [
             Reply(
@@ -824,6 +821,31 @@ class Conversation:
                 {"options": list(RESUME_OPTIONS)},
             )
         ]
+
+    def _ask_again(self, channel: str, sender_id: str, state: dict) -> list[Reply]:
+        """The question of the step they left, as that step asks it: never the next medical question
+        at an earlier step, where its answer would be read as something else."""
+        stage = state["stage"]
+        if stage == "identify":
+            return [self._who_prompt(self._usable(self.store.children(self.store.household_for(channel, sender_id))))]
+        if stage == "opening" and "opening:confirm" in state["retried"]:
+            return [self._who_prompt([self._child(state["child_id"])])]
+        if stage == "opening":
+            name = self._name_now(channel, sender_id) or "your child"
+            return [Reply("question", f"What has brought you here about {name} today?")]
+        if stage == "harm_check":
+            return [self._harm_question()]
+        if stage == "asking" and state.get("pending"):
+            return self._ask(state["pending"], None)
+        if stage == "asking":
+            return self._next(channel, sender_id)
+        # Only where any number may use the chatbot (development): who the child is, before a check.
+        if stage == "naming":
+            return [Reply("question", "What is the child's name?")]
+        if stage == "aging":
+            label = self._child(state["child_id"]).label
+            return [Reply("question", f"How old is {label}? You can say it in months or years.")]
+        return self._begin(channel, sender_id)
 
     def _emergency(self, text: str, channel: str = "", sender_id: str = "") -> list[Reply] | None:
         """An immediate emergency stated in the message, if there is one."""

@@ -103,13 +103,13 @@ def test_a_checkin_waits_for_a_check_under_way(check):
     check("a question is waiting", busy["stage"], "asking")
 
     sent = []
-    chk.run_due(store, conv, CH, lambda to, rs: sent.append(rs), now=now + timedelta(minutes=1))
+    chk.run_due(store, conv, CH, lambda to, start: sent.append(start()), now=now + timedelta(minutes=1))
     check("the check-in is not sent", sent, [])
     check("the question they are answering is kept", store.get_conversation(CH, PHONE)["pending"], busy["pending"])
     check("the check-in is still due", store.get_checkin(k["id"])["status"], "scheduled")
 
     # They walk away mid-check: once it counts as abandoned, the check-in goes.
-    chk.run_due(store, conv, CH, lambda to, rs: sent.append(rs), now=now + timedelta(hours=7))
+    chk.run_due(store, conv, CH, lambda to, start: sent.append(start()), now=now + timedelta(hours=7))
     check("sent later", len(sent), 1)
     left = store.db.execute("SELECT state FROM assessment WHERE id=?", (busy["assessment_id"],)).fetchone()
     check("the left check is closed, not left in progress", left["state"], "abandoned")
@@ -130,7 +130,7 @@ def test_a_refused_checkin_template_is_a_call_for_staff(check, monkeypatch):
         store,
         conv,
         wa,
-        lambda to, rs: True,
+        lambda to, start: start() and True,
         now=datetime.now(UTC) + timedelta(days=5),
         template=lambda to, name: whatsapp._send_checkin_template(store, to, name),
     )
@@ -221,7 +221,7 @@ def test_each_checkin_question_has_its_own_button_token(check):
     aid = store.get_conversation(CH, PHONE)["assessment_id"]
     k = store.checkins_for(aid)[0]
     store.update_checkin(k["id"], due_at=datetime.now(UTC).isoformat(timespec="seconds"))
-    chk.run_due(store, conv, CH, lambda to, rs: None, now=datetime.now(UTC) + timedelta(minutes=1))
+    chk.run_due(store, conv, CH, lambda to, start: start() and None, now=datetime.now(UTC) + timedelta(minutes=1))
     first = state_token(store.get_conversation(CH, PHONE))
     conv.handle(CH, PHONE, "yes")  # able to drink: the next question
     second = state_token(store.get_conversation(CH, PHONE))
@@ -316,7 +316,7 @@ def _checkin_started(store, conv):
     aid = store.get_conversation(CH, PHONE)["assessment_id"]
     k = store.checkins_for(aid)[0]
     store.update_checkin(k["id"], due_at=datetime.now(UTC).isoformat(timespec="seconds"))
-    chk.run_due(store, conv, CH, lambda to, rs: None, now=datetime.now(UTC) + timedelta(minutes=1))
+    chk.run_due(store, conv, CH, lambda to, start: start() and None, now=datetime.now(UTC) + timedelta(minutes=1))
     return k["id"]
 
 
@@ -354,7 +354,14 @@ def test_the_checkin_round_holds_the_family_lock_from_busy_check_to_send(check, 
 
     real_busy = chk._busy
     monkeypatch.setattr(chk, "_busy", lambda *a: seen.append(("busy", list(held))) or real_busy(*a))
-    chk.run_due(store, conv, CH, lambda to, rs: seen.append(("send", list(held))), now=datetime.now(UTC), lock=lock)
+    chk.run_due(
+        store,
+        conv,
+        CH,
+        lambda to, start: start() and seen.append(("send", list(held))),
+        now=datetime.now(UTC),
+        lock=lock,
+    )
     check("the busy check and the send both under the family's lock", seen, [("busy", [PHONE]), ("send", [PHONE])])
 
 
@@ -367,7 +374,7 @@ def test_a_checkin_that_could_not_be_delivered_leaves_no_question_open(check):
     aid = store.get_conversation(CH, PHONE)["assessment_id"]
     k = store.checkins_for(aid)[0]
     store.update_checkin(k["id"], due_at=datetime.now(UTC).isoformat(timespec="seconds"))
-    chk.run_due(store, conv, CH, lambda to, rs: False, now=datetime.now(UTC) + timedelta(minutes=1))
+    chk.run_due(store, conv, CH, lambda to, start: start() and False, now=datetime.now(UTC) + timedelta(minutes=1))
     check("a call for staff", store.get_checkin(k["id"])["status"], "staff_call")
     check("the family is not left in the check-in", store.get_conversation(CH, PHONE)["stage"], "done")
 

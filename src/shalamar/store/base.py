@@ -18,13 +18,16 @@ import re
 import sqlite3
 import threading
 import uuid
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Self
 
 from shalamar import migrate, settings
+from shalamar.store.one_save import OneSave, Save
 
 DB_PATH = settings.get().triage_db
+BUSY = 30.0  # seconds a writer waits for another
 
 
 def _now() -> str:
@@ -118,16 +121,17 @@ class Connection:
     """One database file, one connection per thread: what every part of the store builds on."""
 
     _local: threading.local  # this thread's connection
-    _opened: list[tuple[threading.Thread, sqlite3.Connection]]  # every thread's, to close them all
+    _opened: list[tuple[threading.Thread, OneSave]]  # every thread's, to close them all
     _opened_lock: threading.RLock
 
     @property
-    def db(self) -> sqlite3.Connection:
+    def db(self) -> OneSave:
         conn = getattr(self._local, "conn", None)
         if conn is None:
             # Each connection is only used by the thread that opened it; another thread may
-            # close it (close(), at shutdown), which sqlite3 otherwise refuses.
-            conn = sqlite3.connect(self.path, timeout=10, check_same_thread=False)
+            # close it (close(), at shutdown), which sqlite3 otherwise refuses. The wait for another
+            # writer is longer than a chatbot's time limit (plug.Description.time_limit).
+            conn = sqlite3.connect(self.path, timeout=BUSY, check_same_thread=False, factory=OneSave)
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA foreign_keys=ON")
             self._local.conn = conn
@@ -144,6 +148,23 @@ class Connection:
                 live.append((threading.current_thread(), conn))
                 self._opened = live
         return conn
+
+    @contextlib.contextmanager
+    def saving(self, save: Save | None = None) -> Iterator[Save]:
+        """One message, one save (one_save.py): what is changed inside, on this thread, is kept together
+        at its end, or not at all if anything fails or `save` is dropped. Inside another, part of it."""
+        db = self.db
+        if db.save is not None:
+            yield db.save
+            return
+        save = save or Save()
+        db.open(save)
+        try:
+            yield save
+            db.keep()
+        except BaseException:
+            db.leave()
+            raise
 
     def close(self) -> None:
         """Close every connection this store opened, on any thread: at shutdown, and in tests."""

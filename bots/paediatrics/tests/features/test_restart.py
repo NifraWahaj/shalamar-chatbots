@@ -148,3 +148,38 @@ def test_resume_after_a_long_gap(check, tmp_path):
         conv._long_gap({"stage": "done", "updated_at": "2020-01-01T00:00:00+00:00"}),
         False,
     )
+
+
+def test_carrying_on_asks_the_question_of_the_step_they_left(check, tmp_path):
+    """Before the medical questions too. The step they left was given the first medical question, and
+    their answer to it was read as something else."""
+    store = SQLiteStore(tmp_path / "steps.db")
+    conv = Conversation(Engine(), store, require_enrolment=False)
+
+    def left(who, *said, children=("Sana",)):
+        for name in children:
+            store.register_child(store.household_for(CH, who), name, dob="2024-01-01")
+        conv.greeting(CH, who)
+        for words in said:
+            conv.handle(CH, who, words)
+        before = store.get_conversation(CH, who)
+        store.db.execute("UPDATE conversation SET updated_at='2026-01-01T00:00:00+00:00' WHERE sender_id=?", (who,))
+        store.db.commit()
+        conv.handle(CH, who, "hello")
+        out = conv.handle(CH, who, "carry on")
+        after = store.get_conversation(CH, who)
+        kept = [after[k] == before[k] for k in ("stage", "pending", "child_id", "assessment_id")]
+        return out[-1].text, all(kept)
+
+    check("which child: asked again", left("s1", children=("Sana", "Ali")), ("Who is this about?", True))
+    asked, same = left("s2")
+    check("the one child: asked again", (asked.startswith("Is this about Sana"), same), (True, True))
+    check(
+        "what is wrong: asked again",
+        left("s3", "yes"),
+        ("What has brought you here about Sana today?", True),
+    )
+    conv.handle(CH, "s3", "she has a cough")
+    check("and their answer is the description", store.get_conversation(CH, "s3")["stage"], "asking")
+    asked, same = left("s4", "yes", "she is unwell", "she is unwell")
+    check("something harmful: asked again", (asked.startswith("Before the questions"), same), (True, True))

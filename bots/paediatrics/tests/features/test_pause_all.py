@@ -81,7 +81,7 @@ def test_pause_all(check, tmp_path):
     sent = []
     check(
         "check-ins wait while paused",
-        (checkins.run_due(store, conv, CH, lambda to, rep: sent.append(to)), sent),
+        (checkins.run_due(store, conv, CH, lambda to, start: start() and sent.append(to)), sent),
         ([], []),
     )
 
@@ -96,7 +96,7 @@ def test_pause_all(check, tmp_path):
     store.save_conversation(CH, SANA_MUM, stage="done", pending=None)
     check(
         "the waiting check-in goes out now",
-        (bool(checkins.run_due(store, conv, CH, lambda to, rep: sent.append(to))), sent),
+        (bool(checkins.run_due(store, conv, CH, lambda to, start: start() and sent.append(to))), sent),
         (True, [SANA_MUM]),
     )
     store.update_checkin(cid, status="cancelled", note="test")

@@ -74,7 +74,7 @@ def test_on_a_checkin_outcome(check, tmp_path):
         finish(conv, store, "web", phone, {"fever": True, "runny_nose": True})
         aid = store.get_conversation("web", phone)["assessment_id"]
         questions = store.checkins_for(aid)[0]["questions"]
-        chk.run_due(store, conv, "web", lambda to, rs: None, now=later)
+        chk.run_due(store, conv, "web", lambda to, start: start() and None, now=later)
         out = []
         for q in questions:
             if store.get_conversation("web", phone)["stage"] != "checkin":

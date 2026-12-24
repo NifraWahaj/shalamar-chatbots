@@ -442,6 +442,7 @@ def _handle_message(router: Router, message: dict) -> None:
     text = text_of(message)
     if VERBOSE and text is not None:
         log.info(f"<- {masked(sender)}: {text}")
+    router.send_waiting(sender)  # a reply left from before a stop goes first
     router.handle(message, text)
 
 
@@ -501,13 +502,17 @@ def deliver_outbox(store: PlatformStore, every: float = 2.0, router: Router | No
     recording and goes as words only."""
     while True:
         try:
-            for row in store.take_outbox(CHANNEL):
-                if router is not None:
-                    for spoken in router._aloud(row["sender_id"], row["text"]):
-                        send(row["sender_id"], spoken, store)
-                send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, store)
+            for row in store.outbox_waiting(CHANNEL):
+                try:
+                    if router is not None:
+                        for spoken in router._aloud(row["sender_id"], row["text"]):
+                            send(row["sender_id"], spoken, store)
+                    send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, store)
+                except Exception:
+                    log.exception("a staff message could not be sent", extra={"family": masked(row["sender_id"])})
+                store.outbox_sent(row["id"])
         except Exception:
-            log.exception("staff messages could not be sent")
+            log.exception("staff messages could not be read")
         time.sleep(every)
 
 
@@ -622,14 +627,23 @@ def process(router: Router, raw: bytes) -> None:
         _finished_with(router, [message.get("id", "")])
 
 
-def answer_cut_off(router: Router, cut_off: dict[str, list[str]]) -> None:
-    """Families whose messages arrived just before the service was killed (`cut_off`, read as it
-    starts): each is told once that the chatbot was not available and what to do in an emergency, and
-    staff are asked to phone. The message is not answered as if nothing happened: its words were not
-    kept, and some of its answer may already have gone."""
-    for sender, message_ids in cut_off.items():
-        log.warning("messages were cut off by a stop", extra={"family": masked(sender), "messages": len(message_ids)})
+def after_a_stop(router: Router, cut_off: dict[str, list[str]], waiting: Sequence[str]) -> None:
+    """What the service was stopped in the middle of, as it starts again. Families whose answer was
+    saved but not sent (`waiting`) get it now (Router.send_waiting). Those whose message was not
+    answered (`cut_off`) are told once that the chatbot was not available and what to do in an
+    emergency, and staff are asked to phone: its words were not kept, so it cannot be answered."""
+    for sender in dict.fromkeys([*waiting, *cut_off]):
         with _family_lock(sender):
+            try:
+                router.send_waiting(sender)
+            except Exception:
+                log.exception("a kept reply could not be sent", extra={"family": masked(sender)})
+            still = router.store.cut_off().get(sender, [])  # one whose answer has gone is crossed off
+            message_ids = [m for m in cut_off.get(sender, []) if m in still]
+            if not message_ids:
+                continue
+            log.warning("messages were cut off by a stop",
+                        extra={"family": masked(sender), "messages": len(message_ids)})  # fmt: skip
             _could_not_answer(router, {"from": sender, "id": message_ids[-1]})
         _finished_with(router, message_ids)
 
@@ -702,8 +716,9 @@ def main() -> None:
     app = create_app(ROUTER)
     threading.Thread(target=deliver_outbox, args=(store, 2.0, ROUTER), daemon=True).start()
     # Read before the service takes new messages, so none of those is taken for one cut off.
-    if cut_off := store.cut_off():
-        threading.Thread(target=answer_cut_off, args=(ROUTER, cut_off), daemon=True).start()
+    cut_off, waiting = store.cut_off(), store.numbers_waiting(CHANNEL)
+    if cut_off or waiting:
+        threading.Thread(target=after_a_stop, args=(ROUTER, cut_off, waiting), daemon=True).start()
     ROUTER.run_rounds()  # each chatbot's check-ins and reminders (Bot.due)
     import uvicorn
 
