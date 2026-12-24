@@ -136,7 +136,8 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
 
 1. **Triage Cases** shows first the cases that need attention: emergencies, families who cannot reach
    the hospital, and check-ins that report a worse condition. An emergency remains in this list for 6
-   hours after its result. It then moves to the full list, even if no one has taken or reviewed it.
+   hours after its result. It then moves to the full list, even if no one has taken or reviewed it,
+   unless there is another reason for attention, such as a family who cannot reach the hospital.
 2. Open a case. **Conversation** shows every question and answer. **Path** shows the route through the
    questions and the booklet rule behind the result.
 3. Select **Take case** to show colleagues who is responsible for the case. Select **Mark case reviewed**
@@ -188,7 +189,8 @@ the update is complete.
 **Study data** (**Triage Cases**, above the conversations). The download contains one row for each check:
 a study code in place of the child, the age, the language, whether the check was finished and how long it
 took, the chatbot's result, the doctor's triage and outcome, the check-in, and every answer. It contains
-no names, phone numbers, MR numbers or dates.
+no names, phone numbers, MR numbers or dates of its own. The findings that doctors type are included as
+they were written: never type a name or a number there, and read that column before the file is shared.
 
 ## 7. Administration (System Administrators)
 
@@ -338,5 +340,6 @@ The reply to an emergency that a family types depends on the state of the family
   service starts again, the family is told that the chatbot was not available and what to do in an
   emergency, and staff receive an alert to phone the family.
 - A reply that was ready but not sent before a sudden stop **is** sent when the service starts again, and
-  staff receive the alert "The service stopped before a reply was sent". After a stop of more than 24
-  hours it is not sent, and the alert asks staff to phone the family.
+  staff receive the alert "The service stopped before a reply was sent". It is not
+  sent after a stop of more than 24 hours, or if the chatbot has since been stopped or paused, or the
+  family withdrawn. The alert then asks staff to phone the family.
