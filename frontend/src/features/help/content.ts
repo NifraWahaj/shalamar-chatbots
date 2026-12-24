@@ -170,8 +170,8 @@ export const STAGES: Stage[] = [
         title: 'Hospital announcements',
         needs: ['send_announcements'],
         steps: [
-          'Open Hospital announcements, choose the type (vaccination campaign, new service, hospital notice, health advice) and write the message.',
-          'Choose who it is for: all families, one family, or one person’s family. The page shows how many it reaches now.',
+          'Open Hospital announcements, add a heading if you want one, and write the message.',
+          'With more than one chatbot, choose who it is for: all families, or the families of a chatbot you work in. The page shows how many it reaches now.',
           'WhatsApp only allows a free message within 24 hours of the family’s last message; others are listed as not sent.',
         ],
       },

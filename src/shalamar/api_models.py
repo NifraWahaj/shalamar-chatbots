@@ -452,13 +452,14 @@ class LanguageIn(PhoneIn):
 
 # ---- hospital announcements (src/shalamar/announcements.py) ---------------------------------
 
-Audience = Literal["all", "family", "child"]
+Audience = Literal["all", "programme", "family", "child"]
 
 
 class AudienceIn(Input):
     audience: Audience
     family: str = Field(default="", max_length=30, description="The family's number, for 'family'.")
-    child_id: str = Field(default="", max_length=60, description="The child, for 'child'.")
+    child_id: str = Field(default="", max_length=60, description="The patient, for 'child'.")
+    programme: str = Field(default="", max_length=50, description="The chatbot, for 'programme'.")
 
 
 class AnnouncementIn(AudienceIn):
@@ -495,21 +496,14 @@ class AnnouncementRow(Model):
     not_sent: int
 
 
-class RecipientFamily(Model):
-    phone: str
-    label: str
-
-
-class RecipientChild(Model):
+class RecipientProgramme(Model):
     id: str
     name: str
-    mr: str | None
-    phone: str
 
 
 class Recipients(Model):
-    families: list[RecipientFamily]
-    children: list[RecipientChild]
+    all_families: bool = Field(description="Whether they may send to every family at once.")
+    programmes: list[RecipientProgramme]
 
 
 class FamilyRemoved(Ok):

@@ -148,7 +148,9 @@ filters can show just one.
 
 ## 6. Communications: announcements
 
-**Hospital announcements**: choose the type, write the message, choose who receives it.
+**Hospital announcements**: add a heading if you want one and write the message. With more than one
+chatbot, choose who receives it: all families, or the families of a chatbot you work in. Only staff
+who work in every chatbot can send to all families.
 WhatsApp only allows a free message within 24 hours of a family's last message; the others are
 listed as not sent.
 

@@ -55,7 +55,14 @@ def test_a_hospital_notice_reaches_a_family_of_any_chatbot(check, phone):
     phone.clock = datetime.now(UTC)  # a notice goes to families who wrote in the last 24 hours
     phone.ready({"sample"})
     phone.say("hi")
-    out = announcements.send(phone.store, {"name": "Admin", "username": "admin"}, "notice", "Closed Friday.", "all")
+    out = announcements.send(
+        phone.store,
+        announcements.Sender(frozenset({"sample", "other"})),
+        {"name": "Admin", "username": "admin"},
+        "notice",
+        "Closed Friday.",
+        "all",
+    )
     check("sent to the family", (out["total"], out["sent"]), (1, 1))
     check("from the hospital", phone.store.take_outbox("whatsapp")[-1]["text"].startswith("Shalamar Hospital notice"),
           True)  # fmt: skip
