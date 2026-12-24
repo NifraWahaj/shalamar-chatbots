@@ -267,6 +267,8 @@ send it before they leave the desk.
 
 ### If the server stops suddenly
 
+- **"Backups are not working: contact IT"** goes to System Administrators when a backup failed or is late.
+  The chatbots carry on. Until it is fixed, a broken server could lose the newest records.
 - A message that had arrived but was not answered yet is **not** answered later. When the service starts
   again, the family is told that the chatbot was not available and what to do in an emergency, and staff
   get an alert to phone them.

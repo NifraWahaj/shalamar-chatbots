@@ -94,7 +94,12 @@ class Settings(BaseSettings):
         return value
 
     # ---- the public address (status check) --------------------------------------------------
-    public_url: str = Field("", description="The bot's public address (https://BOT_DOMAIN), for the status check.")
+    public_url: str = Field(
+        "", description="The webhook's public address (https://SITE_DOMAIN/webhook), for the status check."
+    )
+    offsite_backups: bool = Field(
+        False, description="True when the backups are also copied to another server (deploy/offsite-backup.sh)."
+    )
 
     # ---- logs -------------------------------------------------------------------------------
     log_format: Literal["text", "json"] = Field("text", description="json: one JSON object per line.")

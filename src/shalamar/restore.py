@@ -33,7 +33,7 @@ from shalamar import migrate, settings
 from shalamar.store import PlatformStore
 
 # What a restored copy is expected to hold, counted so the result shows it is not empty.
-TABLES = ("message", "assessment", "enrolment", "staff", "audit")
+TABLES = ("message", "enrolment", "staff", "audit")
 RESULT_NAME = "restore_check.json"
 
 
@@ -45,6 +45,26 @@ def latest(folder: Path | None = None) -> Path | None:
     """The newest backup (triage-YYYY-MM-DD.db), or None if there is none."""
     found = sorted((folder or backups_folder()).glob("triage-*.db"))
     return found[-1] if found else None
+
+
+def _damaged_beside(backup: Path) -> list[str]:
+    """The chatbots' own databases backed up on the same day (tools/maintenance.py, backup_bots) that
+    do not open whole. What is in them is each chatbot's to know."""
+    day = backup.stem[-10:]
+    bad = []
+    for other in sorted(backup.parent.glob(f"*-{day}.db")):
+        if other == backup or other.name.startswith("before-"):
+            continue
+        with tempfile.TemporaryDirectory(prefix="shalamar-restore-") as scratch:
+            copy = shutil.copyfile(other, Path(scratch) / other.name)
+            try:
+                with contextlib.closing(sqlite3.connect(copy)) as db:
+                    whole = db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            except sqlite3.DatabaseError:
+                whole = False
+        if not whole:
+            bad.append(other.name)
+    return bad
 
 
 def check(backup: Path) -> dict:
@@ -77,10 +97,13 @@ def check(backup: Path) -> dict:
     if not audit["ok"]:
         result["detail"] = f"The audit log in it is broken at entry {audit['broken_at']}."
         return result
+    if damaged := _damaged_beside(backup):
+        result["detail"] = f"A chatbot's own backup is damaged: {', '.join(damaged)}."
+        return result
     result["ok"] = True
     c = result["counts"]
     result["detail"] = (
-        f"Restored and opened: {c['message']} messages, {c['assessment']} checks, "
+        f"Restored and opened: {c['message']} messages, "
         f"{c['enrolment']} families, {c['staff']} staff; audit log intact ({audit['checked']} entries)."
     )
     return result

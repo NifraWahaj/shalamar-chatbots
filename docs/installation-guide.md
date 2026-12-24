@@ -13,13 +13,12 @@ Four Docker containers on one Linux server, from one image, sharing one data vol
 | `whatsapp` | Receives families' WhatsApp messages from Meta and replies | 8001 |
 | `web` | The staff portal | 8000 |
 | `maintenance` | Daily: backup (test-restored), audit log check, log trimming | none |
-| `proxy` | Caddy: HTTPS for the two addresses; the only container reachable from outside | 80, 443 |
+| `proxy` | Caddy: HTTPS for the one public address; the only container reachable from outside | 80, 443 |
 
 ```
- Meta ─────HTTPS─▶ BOT_DOMAIN   ─┐                  ┌─▶ whatsapp (8001)
-                                 ├─▶ Caddy (443) ───┤
- Staff ────HTTPS─▶ STAFF_DOMAIN ─┘  allow-list for  └─▶ web (8000)
- (Shalamar network or VPN only)     staff address
+ Meta ───HTTPS─▶ SITE_DOMAIN/webhook ─┐                  ┌─▶ whatsapp (8001)
+                                      ├─▶ Caddy (443) ───┤
+ Staff ──HTTPS─▶ SITE_DOMAIN ─────────┘                  └─▶ web (8000)
 ```
 
 All data is in one SQLite file, `/data/triage.db`, on the `data` volume. Messages to and from
@@ -37,10 +36,9 @@ families pass through Meta (WhatsApp).
   encrypted.
 - **Off-server backup storage:** a separate FTP server provided by Shalamar (section 7). The
   project owner sets up and manages the backups and their schedule.
-- **Two DNS names** pointing at the server, for example `triage-bot.shalamar.org.pk` (Meta's
-  webhook) and `triage.shalamar.org.pk` (staff portal).
+- **One DNS name** pointing at the server: `chatbot.shalamarhospital.org.pk`. The staff portal is on it,
+  and Meta's webhook at `/webhook`. Staff can open the portal from any network, with their account.
 - **Ports 80 and 443** open to the internet (80 only for certificates and the redirect).
-- **Staff network ranges** (or VPN) for the staff portal's allow-list.
 - **A WhatsApp Business account** in Shalamar's Meta business portfolio, with a phone number.
 
 ## 3. First installation
@@ -91,14 +89,12 @@ Caddy obtains and renews the HTTPS certificates itself (about a minute on first 
 
 | Setting | What to put |
 |---|---|
-| `BOT_DOMAIN`, `STAFF_DOMAIN` | The two DNS names |
-| `STAFF_ALLOWED_IPS` | Shalamar's network ranges / VPN, for the staff portal |
+| `SITE_DOMAIN` | The DNS name, without `https://` |
 | `ACME_EMAIL` | An IT email, for certificate notices |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID`, `WHATSAPP_NUMBER` | From Meta's WhatsApp app |
 | `WHATSAPP_VERIFY_TOKEN` | Any long random text; the same text goes in Meta's webhook settings |
 | `WHATSAPP_APP_SECRET` | Meta app secret; **required on the live server** (messages are checked against Meta's signature) |
 | `WHATSAPP_CHECKIN_TEMPLATE`, `WHATSAPP_CHECKIN_TEMPLATE_LANG` | The approved template for check-ins after 24 hours |
-| `PUBLIC_URL` | `https://BOT_DOMAIN`, for System status |
 | `TIME_ZONE` | `Asia/Karachi` |
 | `WHATSAPP_VERBOSE` | Leave off (logs would show message text) |
 | `CHATBOTS` | `shalamar_paediatrics.bot` (the Paediatrics chatbot; the image sets it). Another chatbot is added here by its module, in menu order. Never empty: the WhatsApp service refuses to start without it, so check an older `.env` (where `CHATBOTS=` was left blank) before updating |
@@ -110,8 +106,8 @@ changed; `dc restart` would keep the old settings.
 
 ## 5. Connecting WhatsApp
 
-1. Check the server answers: `https://BOT_DOMAIN/` returns 403 (correct: it only accepts Meta).
-2. In Meta's app (WhatsApp → Configuration), set the callback URL to `https://BOT_DOMAIN/` and the
+1. Check the server answers: `https://SITE_DOMAIN/webhook` returns 403 (correct: it only accepts Meta).
+2. In Meta's app (WhatsApp → Configuration), set the callback URL to `https://SITE_DOMAIN/webhook` and the
    verify token to `WHATSAPP_VERIFY_TOKEN`. Meta checks it at once. Subscribe to `messages`.
 3. Send a message from a phone to the number; the chatbot replies.
 4. If anything fails: `dc exec whatsapp python tools/whatsapp_doctor.py` checks the token, number
@@ -124,7 +120,7 @@ changed; `dc restart` would keep the old settings.
 | Task | Command |
 |---|---|
 | Status of the containers | `dc ps` (web and whatsapp show "healthy") |
-| Health of the services | `curl -s https://BOT_DOMAIN/health` → `{"status":"ok",...}` |
+| Health of the services | `curl -s https://SITE_DOMAIN/webhook/health` (WhatsApp) and `curl -s https://SITE_DOMAIN/health` (staff portal) → `{"status":"ok",...}` |
 | Recent activity | `dc logs --tail 50 whatsapp web` |
 | Restart | `dc restart web whatsapp` |
 | Stop / start | `dc stop` / `dc up -d` |
@@ -134,7 +130,7 @@ the detail. The containers start with the server and restart themselves if they 
 `whatsapp` container is down, families get no reply until it is back; Meta re-sends what it
 could not deliver.
 
-**Monitoring:** an uptime check on `https://BOT_DOMAIN/health` (200 while working, 503 if the
+**Monitoring:** an uptime check on `https://SITE_DOMAIN/webhook/health` (200 while working, 503 if the
 database is missing or cannot be read, less than 200 MB of disk is free, or no chatbot could be
 started). It does not see one chatbot of several that did not start, a late backup or an expired
 token: `deploy/server-check.sh` does. Run it from cron every 15 minutes, with a
@@ -167,6 +163,16 @@ whether it offers FTPS or SFTP, and how long they keep files.
    ```
 4. Put the address in `~/.triage-ops` (`chmod 600 ~/.triage-ops`): `OFFSITE_URL=ftp://<ftp host>`
    for FTPS, or `OFFSITE_URL=sftp://<host>`. Plain FTP is refused by the script.
+   **Shalamar's FTP server uses a certificate it made itself**, so the script is told to accept that
+   one and no other. Save it, and read its fingerprint:
+   ```bash
+   openssl s_client -connect <ftp host>:21 -starttls ftp </dev/null 2>/dev/null | openssl x509 > ~/.offsite-cert.pem
+   openssl x509 -in ~/.offsite-cert.pem -noout -fingerprint -sha256 -enddate
+   echo 'OFFSITE_CERT=$HOME/.offsite-cert.pem' >> ~/.triage-ops
+   ```
+   **Ask Shalamar's IT to read the fingerprint out from their server and compare**: this step is what
+   proves that it is their server. When they renew the certificate (or it reaches its end date), the
+   copies stop and administrators are alerted; repeat this step.
 5. Run it once by hand: `/srv/triage/deploy/offsite-backup.sh`. It makes and test-restores a new
    backup, encrypts it, sends it, fetches it back to compare, and only then deletes copies past the
    newest 14. It must end with "done".
@@ -174,6 +180,12 @@ whether it offers FTPS or SFTP, and how long they keep files.
    ```
    0 4 * * * /srv/triage/deploy/offsite-backup.sh >> $HOME/offsite-backup.log 2>&1
    ```
+
+**If the copies stop:** the script tells the app how each run went. System status shows "Off-server
+backups", and administrators get an alert on the staff pages, once a day, within an hour of a failed
+run or when none has worked for two days. The same alert covers the daily backup on this server. It
+is shown on the staff pages only: if the whole server is down, the outside monitor (section 6) is
+what notices.
 
 To use a copy: fetch it, decrypt it with
 `gpg --batch --pinentry-mode loopback --passphrase-file ~/.backup-pass -d -o triage-YYYY-MM-DD.db triage-YYYY-MM-DD.db.gpg`,
@@ -235,7 +247,7 @@ one without a chatbot's name is from before the whole update.)
 **Child's code from Shalamar's system** (so the front desk does not re-enter the child):
 
 ```
-POST https://STAFF_DOMAIN/api/integration/v1/children/<MR number>/code
+POST https://SITE_DOMAIN/api/integration/v1/children/<MR number>/code
 X-API-Key: <key>
 ```
 
@@ -245,8 +257,9 @@ already using the chatbot; `429` over 60 requests a minute.
 
 ## 11. Security
 
-- HTTPS on both addresses; the services' own ports are not reachable from outside.
-- Staff portal reachable only from `STAFF_ALLOWED_IPS`.
+- HTTPS only; the services' own ports are not reachable from outside.
+- The staff portal can be opened from any network. An account is needed to see anything, and search
+  engines are asked not to list it.
 - WhatsApp calls are verified against Meta's signature (`WHATSAPP_APP_SECRET`).
 - Five wrong staff passwords lock the account for a while; five wrong family codes block the
   number for 15 minutes.
@@ -258,8 +271,8 @@ already using the chatbot; `429` over 60 requests a minute.
 
 | Symptom | Check | Action |
 |---|---|---|
-| Families get no reply | `/health` on BOT_DOMAIN, status dot | `dc restart whatsapp`; `dc logs --tail 50 whatsapp`; `whatsapp_doctor.py` |
+| Families get no reply | `SITE_DOMAIN/webhook/health`, status dot | `dc restart whatsapp`; `dc logs --tail 50 whatsapp`; `whatsapp_doctor.py` |
 | Staff portal will not load | `dc ps` | `dc restart web`; `dc logs --tail 50 web` |
 | "Could not be delivered" alerts | The alert names the family | Phone the family |
 | Backup late or failed | `dc ps`, `df -h` | `dc logs --tail 50 maintenance`; free disk space |
-| No new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` by hand; check the FTP host, login and FTPS |
+| "Backups are not working" alert, or no new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` by hand; check the FTP host, login and FTPS |

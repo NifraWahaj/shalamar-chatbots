@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import shutil
 import threading
 import time
@@ -25,8 +26,9 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from shalamar import settings
+from shalamar import clock, settings
 
+log = logging.getLogger(__name__)
 BACKUP_INFO = settings.get().triage_db.parent / "backups" / "last.json"
 CACHE_SECONDS = 120
 _cache: dict = {"at": 0.0, "result": None}
@@ -124,6 +126,52 @@ def check_backup():
     return "ok", f"Last backup {when}; test-restored {_ago(tried['at'])[1]}."
 
 
+def check_offsite():
+    """The nightly copy of the backups on another server, as deploy/offsite-backup.sh reports it."""
+    try:
+        info = json.loads((BACKUP_INFO.parent / "offsite.json").read_text(encoding="utf-8"))
+    except Exception:
+        return "fail", "No backup has been copied to the backup server yet."
+    last = f"Last copy sent {_ago(info['sent_at'])[1]}." if info.get("sent_at") else "No copy has been sent yet."
+    if info.get("failed"):
+        return "fail", f"The last copy to the backup server failed while {info['failed']}. {last}"
+    if _ago(info["sent_at"])[0] > 2 * 24:
+        return "fail", f"{last} One is sent every night."
+    return "ok", last
+
+
+BACKUPS_STOPPED = "Backups are not working: contact IT"
+
+
+def alert_backups(store) -> None:
+    """Alert administrators, once a day, while a backup is late or failed, here or on the other server."""
+    for name, check in (("Backups", check_backup), ("Off-server backups", check_offsite)):
+        if name not in dict(checks()):
+            continue
+        state, detail = check()
+        if state == "fail":
+            store.add_alert(
+                "backup_failed",
+                BACKUPS_STOPPED,
+                level="bad",
+                detail=f"{name}: {detail}",
+                key=f"backup_failed:{name}:{clock.today().isoformat()}",
+                for_role="admin",
+                programme="",
+            )
+
+
+def watch_backups(store, every: float = 3600) -> None:
+    """Hour after hour, for the staff pages' server. The first look is an hour after it starts, when
+    a new server has made its first backup."""
+    while True:
+        time.sleep(every)
+        try:
+            alert_backups(store)
+        except Exception:
+            log.exception("the backups could not be checked")
+
+
 DB_PATH = settings.get().triage_db
 
 
@@ -214,7 +262,8 @@ CHECKS = [
 
 def checks() -> list:
     """The checks for this installation."""
-    return list(CHECKS)
+    offsite = [("Off-server backups", check_offsite)] if settings.get().offsite_backups else []
+    return [*CHECKS, *offsite]
 
 
 def status(force: bool = False) -> dict:
