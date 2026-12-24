@@ -37,9 +37,6 @@ Carrying on with {current}. When this check is done, send any message to check {
 Checking on {name}, as we said we would. A few quick questions - just yes or no.:
   file: line.a5cacbc4ecd2.ogg
   says: Checking on your child, as we said we would. A few quick questions - just yes or no.
-Child's illness (2 months to 5 years):
-  file: line.b70983416b23.ogg
-  says: Child's illness (2 months to 5 years)
 'Clinic visit today: bring {name} to Shalamar OPD.':
   file: line.1ad4d3bb62cd.ogg
   says: 'Clinic visit today: bring your child to Shalamar OPD.'
@@ -258,6 +255,9 @@ Noted.:
 One more thing. By now {name} should have had the vaccines given at {due}. Have they had all of them?:
   file: line.4c9fe246667f.ogg
   says: One more thing. By now your child should have had the vaccines for their age, written in this message. Have they had all of them?
+Paediatrics (2 months to 5 years):
+  file: line.058bbee8b3d9.ogg
+  says: Paediatrics (2 months to 5 years)
 Please also bring your child to Shalamar for a check-up on day {days}.:
   file: line.954d31f80063.ogg
   says: Please also bring your child to Shalamar for a check-up on the day written in this message.

@@ -1,6 +1,6 @@
-# Children's chatbot
+# Paediatrics chatbot
 
-The paediatric chatbot on [Shalamar Triage](../../README.md), for children aged 2 months to 5 years.
+The Paediatrics chatbot on [Shalamar Triage](../../README.md), for children aged 2 months to 5 years.
 It follows the **Pakistan IMNCI Chart Booklet (2019)**. It asks the booklet's questions one at a
 time, in English or Urdu (with voice notes, pictures and short clips), and ends with one of three
 results:

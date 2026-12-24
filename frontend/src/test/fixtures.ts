@@ -260,10 +260,10 @@ export const families: Schemas['Family'][] = [
   },
 ];
 
-/** What the chatbots declare for the registry: the children's own, and a small one of another kind. */
+/** What the chatbots declare for the registry: the Paediatrics one, and a small one of another kind. */
 export const childForm: Schemas['RegisterForm'] = {
   programme: 'paediatrics',
-  name: "Child's illness",
+  name: 'Paediatrics',
   one: 'child',
   many: 'children',
   several: true,
@@ -273,7 +273,7 @@ export const childForm: Schemas['RegisterForm'] = {
     { id: 'mr', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
   ask_first: ['Do you agree, for your child?', 'کیا آپ متفق ہیں؟'],
-  slip_line: ["Children's chatbot on WhatsApp", 'بچوں کا واٹس ایپ چیٹ بوٹ'],
+  slip_line: ['Paediatrics chatbot on WhatsApp', 'بچوں کا واٹس ایپ چیٹ بوٹ'],
 };
 
 export const clinicForm: Schemas['RegisterForm'] = {
@@ -303,7 +303,7 @@ export const onNumber = (
   ...extra,
 });
 
-/** A number as the registry opens it: here the Khan family, with the children's chatbot. */
+/** A number as the registry opens it: here the Khan family, with the Paediatrics chatbot. */
 export const opened = (extra: Partial<Schemas['RegisteredNumber']> = {}): Schemas['RegisteredNumber'] => ({
   phone: '923001112223',
   registered: true,

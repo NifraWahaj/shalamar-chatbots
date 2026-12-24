@@ -101,7 +101,7 @@ Caddy obtains and renews the HTTPS certificates itself (about a minute on first 
 | `PUBLIC_URL` | `https://BOT_DOMAIN`, for System status |
 | `TIME_ZONE` | `Asia/Karachi` |
 | `WHATSAPP_VERBOSE` | Leave off (logs would show message text) |
-| `CHATBOTS` | `shalamar_paediatrics.bot` (the paediatric chatbot; the image sets it). Another chatbot is added here by its module, in menu order. Never empty: the WhatsApp service refuses to start without it, so check an older `.env` (where `CHATBOTS=` was left blank) before updating |
+| `CHATBOTS` | `shalamar_paediatrics.bot` (the Paediatrics chatbot; the image sets it). Another chatbot is added here by its module, in menu order. Never empty: the WhatsApp service refuses to start without it, so check an older `.env` (where `CHATBOTS=` was left blank) before updating |
 
 Every other setting has a working default; each is described in `.env.example`.
 

@@ -49,7 +49,7 @@ describe('Staff Accounts', () => {
     expect(within(roles).getByRole('checkbox', { name: 'Doctor' })).toBeChecked();
     await user.click(within(roles).getByRole('checkbox', { name: 'System administrator' }));
     // No programme is ticked to start: each account is given its own.
-    const programme = await screen.findByRole('checkbox', { name: "Child's illness" });
+    const programme = await screen.findByRole('checkbox', { name: 'Paediatrics' });
     expect(programme).not.toBeChecked();
     await user.click(programme);
     await user.type(screen.getByLabelText('Password'), 'a long password 1');
@@ -109,7 +109,7 @@ describe('Staff Accounts', () => {
     );
     const dialog = await screen.findByRole('dialog', { name: 'Roles and programmes for Saad Consultant' });
     await user.click(within(dialog).getByRole('checkbox', { name: 'Viewer' }));
-    expect(within(dialog).getByRole('checkbox', { name: "Child's illness" })).toBeChecked();
+    expect(within(dialog).getByRole('checkbox', { name: 'Paediatrics' })).toBeChecked();
     await user.click(within(dialog).getByRole('button', { name: 'Save roles' }));
     await vi.waitFor(() =>
       expect(patches).toEqual([{ roles: ['doctor', 'viewer'], programmes: ['paediatrics'] }]),

@@ -171,8 +171,8 @@ signs:
 # {placeholders} as in the rulebook. Said in Urdu only once agreed; until then in English.
 
 messages:
-  "Child's illness (2 months to 5 years)": {text: "بچے کی بیماری (2 ماہ سے 5 سال)", agreed: true}
-  "Child's illness": {text: "بچے کی بیماری", agreed: true}
+  "Paediatrics (2 months to 5 years)": {text: "پیڈیاٹرکس (2 ماہ سے 5 سال)", agreed: true}
+  "Paediatrics": {text: "پیڈیاٹرکس", agreed: true}
   "Please register at Shalamar's paediatrics desk first.": {text: "براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔", agreed: true}
   # --- the result ---
   "Emergency: {name} needs a doctor now.": {text: "ایمرجنسی: {name} کو ابھی ڈاکٹر کی ضرورت ہے۔", agreed: true}

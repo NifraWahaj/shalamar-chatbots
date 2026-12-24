@@ -41,7 +41,7 @@ async function openForm(user: User) {
   await user.click(screen.getByRole('button', { name: 'Register a family' }));
   const form = await screen.findByRole('dialog', { name: 'Register a family' });
   expect(within(form).getByRole('button', { name: 'Register and issue code' })).toBeDisabled();
-  await user.click(within(form).getByRole('checkbox', { name: "The family agreed: Child's illness" }));
+  await user.click(within(form).getByRole('checkbox', { name: 'The family agreed: Paediatrics' }));
 }
 
 async function fill(user: User, child: string) {
@@ -141,11 +141,11 @@ describe('Patient Registry', () => {
     const { user } = renderApp('/families');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Register a family' })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: 'Register a family' }));
-    await user.click(await screen.findByRole('checkbox', { name: "Child's illness" }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Paediatrics' }));
     await user.click(screen.getByRole('checkbox', { name: 'Clinic visits' }));
     await fill(user, 'Ali');
     await user.type(screen.getByLabelText('Patient 1: name'), 'Sana');
-    await user.click(screen.getByRole('checkbox', { name: "The family agreed: Child's illness" }));
+    await user.click(screen.getByRole('checkbox', { name: 'The family agreed: Paediatrics' }));
     const save = screen.getByRole('button', { name: 'Register and issue code' });
     expect(save).toBeDisabled(); // the other chatbot's own tick is still off
     await user.click(screen.getByRole('checkbox', { name: 'The family agreed: Clinic visits' }));
@@ -250,7 +250,7 @@ describe('Patient Registry', () => {
     it('adds it, copying the same person, once the family has agreed to it', async () => {
       shown({
         on: false,
-        same_person: [{ from: "Child's illness", values: { name: 'Hina Khan', hospital_no: 'MR-901' } }],
+        same_person: [{ from: 'Paediatrics', values: { name: 'Hina Khan', hospital_no: 'MR-901' } }],
       });
       const sent = saves();
       const { user } = renderApp('/families');

@@ -9,7 +9,7 @@ paediatric triage chatbot that runs on it.
 - **Frontend:** React + TypeScript (Vite): the staff portal.
 - **A platform and its chatbots.** The platform (`src/shalamar`: sign-up, the menu, the staff
   pages, the shared case actions, the Audit Log) names no chatbot. Each chatbot is a package of its
-  own in `bots/<programme>/` and is listed by the app in `CHATBOTS`; the paediatric chatbot is
+  own in `bots/<programme>/` and is listed by the app in `CHATBOTS`; the Paediatrics chatbot is
   `bots/paediatrics` (`shalamar_paediatrics`). A check keeps it so
   (`tests/features/test_platform_imports.py`). To add one, follow
   [adding-a-chatbot.md](adding-a-chatbot.md).
@@ -27,7 +27,7 @@ paediatric triage chatbot that runs on it.
 | `src/shalamar/store/` | The platform's database access, one file per area (households, sign-up, messages, staff, audit…) |
 | `knowledge/platform.yaml` | What the platform itself says to families, in English |
 | `languages/<code>/` | A folder for each language: the platform's agreed words (`lines.yaml`), what is read aloud in place of a line with a name in it (`spoken.yaml`), and its voice notes (`audio/`) |
-| `bots/paediatrics/src/shalamar_paediatrics/` | The paediatric chatbot (described below), with its store (`store/`, on the platform's connection) and its own migrations (`store/migrations/`) |
+| `bots/paediatrics/src/shalamar_paediatrics/` | The Paediatrics chatbot (described below), with its store (`store/`, on the platform's connection) and its own migrations (`store/migrations/`) |
 | `bots/paediatrics/knowledge/imci_rules.yaml` | The rulebook: signs (questions), modules, classifications, results, check-ins, every text families see |
 | `bots/paediatrics/languages/<code>/` | The same for the chatbot's own lines; `agreed: false` lines are sent in English |
 | `bots/paediatrics/media/` | Its pictures and clips |
@@ -45,7 +45,7 @@ paediatric triage chatbot that runs on it.
 | Steps | Whose | Files |
 |---|---|---|
 | 1, 2, 8, 9 | **The platform's**, the same for every chatbot | `src/shalamar/` |
-| 3 to 7 | **The children's chatbot's own**; another chatbot decides in its own way | `bots/paediatrics/src/shalamar_paediatrics/` |
+| 3 to 7 | **The Paediatrics chatbot's own**; another chatbot decides in its own way | `bots/paediatrics/src/shalamar_paediatrics/` |
 
 ```
 WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ engine.py ─▶ results.py ─▶ reply
@@ -64,23 +64,23 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    emergency (the chatbot's `emergency` hook).
    Then the language, and each chatbot's own consent the first time it is used
    (`plug.Description`). The router (`router.py`) sends the rest to the chatbot, every chatbot the
-   same way through its hooks (`router.Bot`); the paediatric chatbot is one of them
+   same way through its hooks (`router.Bot`); the Paediatrics chatbot is one of them
    (`shalamar_paediatrics.bot`). One that fails or is slow gets the family the platform's "not
    available" line (`knowledge/platform.yaml`) and its staff an alert. The conversation log is
    the platform's (`chatlog.py`): it keeps every exchange with every chatbot, and what the
    platform itself said (the menu, "please register", "not available"), by its own rules (a number
    nobody registered, no typed words before consent). A chatbot that keeps its exchanges in its
-   own words hands each to the platform (`plug.Exchange`); the paediatric chatbot does, as it
+   own words hands each to the platform (`plug.Exchange`); the Paediatrics chatbot does, as it
    happens, since it reads the log back while it answers.
-3. **Conversation** (children's; `conversation.py`): the state machine: language, voice notes, which child,
+3. **Conversation** (Paediatrics; `conversation.py`): the state machine: language, voice notes, which child,
    age, the opening words, then question by question. Emergency words and injuries are checked on
    every message first.
-4. **Reading the answer** (children's; `answers.py`, `ages.py`): yes / no / not sure / a number, in English,
+4. **Reading the answer** (Paediatrics; `answers.py`, `ages.py`): yes / no / not sure / a number, in English,
    Roman Urdu or Urdu.
-5. **Next question** (children's; `questions.py`): only what the rules still need; a danger sign ends it.
-6. **Decision** (children's; `engine.py`): evaluates every classification's `when` against the facts; the
+5. **Next question** (Paediatrics; `questions.py`): only what the rules still need; a danger sign ends it.
+6. **Decision** (Paediatrics; `engine.py`): evaluates every classification's `when` against the facts; the
    most urgent wins. `decision_trace.py` records why, for the staff "Path" view.
-7. **Result** (children's; `results.py`, `replies.py`): the family's message, in the agreed order, in their
+7. **Result** (Paediatrics; `results.py`, `replies.py`): the family's message, in the agreed order, in their
    language (`urdu.py`), with voice (`voice.py`) and pictures (`media.py`).
 8. **Channel out** (`items.py`): every chatbot answers with plug items (text, voice note, clip,
    picture, buttons or list, map pin); the router sends them, keeping WhatsApp's limits without
@@ -88,7 +88,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    words are recorded gets one voice note first (below). The paediatric
    chatbot makes its replies into items itself (its `items.py`, with `reply_items.py`).
 9. **After:** each chatbot's scheduled round (`Bot.due`, run by the router every 30 seconds): for
-   the paediatric chatbot, check-ins (`checkins.py`) and the quiet-family alert. The platform sends
+   the Paediatrics chatbot, check-ins (`checkins.py`) and the quiet-family alert. The platform sends
    every chatbot's medicine reminders itself (`medicine.py`), in a round of their own.
 
 ### Voice notes and languages
@@ -106,7 +106,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 
 Staff withdraw a family on a case (`staff_actions.withdraw`). Every number of theirs gets the consent
 `withdrawn` for that programme, and `router.Outbox` sends them nothing more for it. The chatbot's
-`withdrawn(numbers)` hook, if it has one, does its own part: the children's cancels check-ins. The platform
+`withdrawn(numbers)` hook, if it has one, does its own part: the Paediatrics one cancels check-ins. The platform
 cancels the medicine reminders. The study's case data leaves the family out. Nothing is deleted.
 
 ## 4. Backend modules
@@ -131,7 +131,7 @@ The platform (`src/shalamar/`):
 | `announcements.py`, `audit_log.py`, `store/audit.py` | Hospital notices; the tamper-evident audit trail |
 | `health.py`, `restore.py`, `logs.py`, `settings.py`, `migrate.py`, `clock.py` | Health, backups, logging, settings, migrations, time |
 
-The paediatric chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
+The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 
 | Module | Purpose |
 |---|---|
@@ -172,7 +172,7 @@ After changing an endpoint: `uv run python tools/export_openapi.py`, then
 - Staff portal: `frontend/src/features/<page>/` (cases, registry, audit, staff, access, announcements,
   availability, alerts, system, help, auth); each has `api.ts` (queries) and components. Built
   into `frontend/dist`, served by `web.py`.
-- Each chatbot's own panes and pages: `frontend/src/bots/<programme>/` (the paediatric chatbot's
+- Each chatbot's own panes and pages: `frontend/src/bots/<programme>/` (the Paediatrics chatbot's
   case page and its children on a number), each folder named after its programme, its `index.ts`
   saying what it adds (`BotPages`, `features/parts/pages.ts`). The folders are found, not listed (`features/parts/own.tsx`), and each one's code
   loads and fails on its own. Nothing in `features/` imports a chatbot's folder; a programme
