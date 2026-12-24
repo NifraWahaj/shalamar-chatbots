@@ -7,7 +7,7 @@ from typing import Literal
 
 import yaml
 
-from shalamar import plug, voice
+from shalamar import access, plug, voice
 from shalamar.family_lines import family_lines, keyed
 from shalamar.paths import ROOT
 
@@ -26,15 +26,23 @@ def gaps(chatbots: str | list[str]) -> list[Gap]:
     modules = plug.listed(chatbots) if isinstance(chatbots, str) else chatbots
     described = plug.declared(modules)
     found: set[Gap] = set()
-    for line in family_lines(described):
+    lines = family_lines(described)
+    # A line sent in English and Urdu together has its Urdu as a line of its own.
+    paired = {line.english for line in lines if line.ur is None} & {
+        said.partition("\n")[0] for said in (access.SEND_CODE, access.WRONG_CODE, access.TOO_MANY_TRIES) if "\n" in said
+    }
+    # A line played by its key has its Urdu under that key (checked below), not by its words.
+    urdu_keys = {(line.owner, line.key) for line in keyed("ur", tuple(described))}
+    paired |= {entry.text for entry in keyed("en", tuple(described)) if (entry.owner, entry.key) in urdu_keys}
+    for line in lines:
         if line.en and not voice.for_text(line.en, "en"):
             found.add(Gap(line.owner, line.english, "voice-en"))
         if line.ur is None:
-            found.add(Gap(line.owner, line.english, "urdu"))
+            if line.english not in paired:
+                found.add(Gap(line.owner, line.english, "urdu"))
         elif not voice.for_text(line.ur, "ur"):
             found.add(Gap(line.owner, line.english, "voice-ur"))
 
-    urdu_keys = {(line.owner, line.key) for line in keyed("ur", tuple(described))}
     for entry in keyed("en", tuple(described)):
         if (entry.owner, entry.key) not in urdu_keys:
             found.add(Gap(entry.owner, entry.text, "urdu"))

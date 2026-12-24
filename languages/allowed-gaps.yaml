@@ -1,10 +1,6 @@
 # Gaps accepted for now, each with its reason. tools/check_languages.py fails on any other.
 # Remove an entry as soon as its Urdu is agreed or its recording made.
 - owner: paediatrics
-  english: 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000
-  missing: urdu
-  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
-- owner: paediatrics
   english: Carrying on with {current}. When this check is done, send any message to check {new}.
   missing: voice-en
   reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
@@ -23,10 +19,6 @@
 - owner: paediatrics
   english: Good. The next ones are due at {next}.
   missing: voice-en
-  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
-- owner: paediatrics
-  english: If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.
-  missing: urdu
   reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
 - owner: paediatrics
   english: If {name} gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take {name} to Shalamar emergency now or call 1122.
@@ -113,10 +105,6 @@
   missing: voice-ur
   reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
 - owner: paediatrics
-  english: Shalamar Hospital
-  missing: urdu
-  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
-- owner: paediatrics
   english: 'Shalamar has prescribed this medicine for {name}:
 
     {medicine}
@@ -203,12 +191,4 @@
 - owner: platform
   english: 'Codes accepted: {names}.'
   missing: voice-ur
-  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
-- owner: platform
-  english: Please send your Shalamar code.
-  missing: urdu
-  reason: Not yet agreed or recorded (24 Dec 2026); remove when done.
-- owner: platform
-  english: That code didn't work. Check it or call 042-111-205-205.
-  missing: urdu
   reason: Not yet agreed or recorded (24 Dec 2026); remove when done.

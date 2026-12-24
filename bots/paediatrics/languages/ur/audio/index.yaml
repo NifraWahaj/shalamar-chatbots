@@ -1,3 +1,7 @@
+2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000:
+  file: line.8451a63442fc.ogg
+  says: ۲ شالیمار لنک روڈ، شالیمار لاریچز کالونی، لاہور ۵۴۰۰۰
+  text: ۲ شالیمار لنک روڈ، شالیمار لاریچز کالونی، لاہور ۵۴۰۰۰
 A member of Shalamar staff will contact you shortly.:
   file: line.3d2d5770bebd.ogg
   says: شالامار کا عملہ جلد آپ سے رابطہ کرے گا۔
@@ -410,6 +414,10 @@ Replace it with a clean wick and repeat until the ear is dry.:
     شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور 54000
 
     https://share.google/bXdQycIbHPGZ53SRE'
+Shalamar Hospital:
+  file: line.c4cad4abcf71.ogg
+  says: شالامار ہسپتال
+  text: شالامار ہسپتال
 ? 'Shalamar has prescribed this medicine for {name}:
 
   {medicine}

@@ -80,10 +80,10 @@ def state_of(enrolment: dict | None) -> str:
 
 
 # Said before the family has chosen a language, so in English and Urdu in one message.
-SEND_CODE = "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+SEND_CODE = "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
 WRONG_CODE = (
     "That code didn't work. Check it or call 042-111-205-205.\n"
-    "یہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+    "یہ کوڈ درست نہیں تھا۔ اسے چیک کریں یا 042-111-205-205 پر کال کریں۔"
 )
 
 
