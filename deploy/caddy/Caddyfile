@@ -1,34 +1,32 @@
-# The public front door on a server (compose.proxy.yaml): HTTPS for both addresses, certificates
-# from Let's Encrypt, obtained and renewed by Caddy itself. Nothing else is reachable from outside.
+# The public front door on a server (compose.proxy.yaml): HTTPS for the one address, SITE_DOMAIN, with
+# a certificate from Let's Encrypt that Caddy obtains and renews. Nothing else is reachable from outside.
 #
-#   BOT_DOMAIN     the webhook Meta calls: open to the internet (Meta checks it; the bot checks
-#                  Meta's signature on every call)
-#   STAFF_DOMAIN   the staff pages: only from STAFF_ALLOWED_IPS (Shalamar's network, or its VPN)
-
+#   /webhook    Meta's calls, and /webhook/health for an uptime monitor. The WhatsApp service sees
+#               them without the prefix, and checks Meta's signature on every call.
+#   the rest    the staff pages, which ask everyone to sign in.
 {
 	email {$ACME_EMAIL}
 }
 
-(security_headers) {
+{$SITE_DOMAIN} {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
+		X-Robots-Tag "noindex, nofollow"
 		Referrer-Policy "no-referrer"
 		-Server
 	}
-}
 
-{$BOT_DOMAIN} {
-	import security_headers
-	request_body {
-		max_size 1MB
+	@webhook path /webhook /webhook/*
+	handle @webhook {
+		request_body {
+			max_size 1MB
+		}
+		uri strip_prefix /webhook
+		reverse_proxy whatsapp:8001
 	}
-	reverse_proxy whatsapp:8001
-}
 
-{$STAFF_DOMAIN} {
-	import security_headers
-	@outside not remote_ip {$STAFF_ALLOWED_IPS}
-	respond @outside "Not found" 404
-	reverse_proxy web:8000
+	handle {
+		reverse_proxy web:8000
+	}
 }

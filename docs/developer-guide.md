@@ -2082,6 +2082,7 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 
 ### Running it
 
+- **Anyone on the internet can reach the staff portal's sign-in page** (decided on 24 December 2026). There is no second sign-in step, and someone who knows a username can keep that account locked by typing wrong passwords.
 - **One server and one SQLite file.** Fine for the pilot (300 families); more than one server would need another database.
 - **`/health` fails under 200 MB of free disk.** The number is our own choice (`MIN_FREE_BYTES`, `health.py`).
 - **Older code refuses a newer database.** Going back means restoring the backup from before the update, and losing what was entered since ([installation guide](installation-guide.md), section 8).
