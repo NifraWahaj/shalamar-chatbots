@@ -109,6 +109,11 @@ class Households(Connection):
             db.execute("DELETE FROM access_code WHERE programme=? AND subject=?", (programme, subject))
         for sql, args in [
             (f"DELETE FROM case_assignment WHERE case_ref IN ({a})", cases),
+            (
+                f"DELETE FROM reminder_message WHERE course_id IN (SELECT id FROM reminder_course WHERE sender_id IN ({ph}))",
+                phones,
+            ),
+            (f"DELETE FROM reminder_course WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM alert WHERE sender_id IN ({ph}) OR subject IN ({k})", phones + subjects),
             (f"DELETE FROM unavailable_notice WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM access_code WHERE phone IN ({ph})", phones),
@@ -177,7 +182,15 @@ class Households(Connection):
             "person",
         ):
             db.execute(f"UPDATE {table} SET phone=? WHERE phone=?", (new, old))
-        for table in ("alert", "doctor_chat", "household", "message", "outbox", "unavailable_notice"):
+        for table in (
+            "alert",
+            "doctor_chat",
+            "household",
+            "message",
+            "outbox",
+            "reminder_course",
+            "unavailable_notice",
+        ):
             db.execute(f"UPDATE {table} SET sender_id=? WHERE sender_id=?", (new, old))
         db.commit()
         return True

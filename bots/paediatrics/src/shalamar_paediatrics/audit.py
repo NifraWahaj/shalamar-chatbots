@@ -14,11 +14,6 @@ from shalamar.audit_log import Words, tidy
 # ("warn" amber, "bad" red, or none). Some are no longer written but are kept for older entries.
 EVENTS: dict[str, tuple] = {
     "doctor_findings": ("Clinician triage and findings recorded", "staff"),
-    "medicine_started": ("Medicine follow-up started", "staff"),
-    "medicine_stopped": ("Medicine follow-up stopped by a doctor", "staff"),
-    "medicine_stopped_by_family": ("Family stopped the medicine reminders", "assess"),
-    "medicine_answer": ("Family answered a medicine reminder", "assess"),
-    "medicine_reaction": ("Reaction to a medicine reported", "problems", "bad"),
     "cannot_attend": ("Family said they cannot come", "assess"),
     "profile": ("Child profile given by the family", "assess"),
     "profile_started": ("Family opened the child profile", "assess"),
@@ -84,9 +79,6 @@ FAMILY_EVENTS = frozenset(
         "picture_shown",
         "picture_after_unsure",
         "not_measured",
-        "medicine_answer",
-        "medicine_stopped_by_family",
-        "medicine_reaction",
         "out_of_scope_adult",
         "emergency_bypass",
         "injury_emergency",

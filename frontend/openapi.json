@@ -2151,7 +2151,7 @@
         "additionalProperties": false,
         "properties": {
           "days": {
-            "description": "Checked against the rules' limit by the server.",
+            "description": "Checked against the chatbot's limits by the server.",
             "maximum": 365.0,
             "minimum": 1.0,
             "title": "Days",
@@ -2178,7 +2178,7 @@
             "type": "string"
           },
           "per_day": {
-            "maximum": 6.0,
+            "maximum": 24.0,
             "minimum": 1.0,
             "title": "Per Day",
             "type": "integer"
@@ -2213,7 +2213,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 3,
+            "maxItems": 24,
             "title": "Times",
             "type": "array"
           }
@@ -3487,8 +3487,17 @@
             "title": "Max Days",
             "type": "integer"
           },
+          "max_per_day": {
+            "title": "Max Per Day",
+            "type": "integer"
+          },
           "prescriber": {
             "title": "Prescriber",
+            "type": "string"
+          },
+          "reaction_told": {
+            "description": "What a family that reports a reaction is told to do, for staff.",
+            "title": "Reaction Told",
             "type": "string"
           },
           "today": {
@@ -3502,7 +3511,9 @@
           "default_times",
           "today",
           "max_days",
-          "prescriber"
+          "max_per_day",
+          "prescriber",
+          "reaction_told"
         ],
         "title": "MedicineView",
         "type": "object"
@@ -5104,6 +5115,11 @@
             "title": "Reasons",
             "type": "array"
           },
+          "reminders": {
+            "description": "A doctor may add medicine reminders to it.",
+            "title": "Reminders",
+            "type": "boolean"
+          },
           "route": {
             "anyOf": [
               {
@@ -5172,6 +5188,7 @@
           "can_check_in",
           "staff_messages",
           "can_stop",
+          "reminders",
           "stopped"
         ],
         "title": "SharedCase",
@@ -7751,6 +7768,7 @@
     },
     "/api/v2/cases/{case_id}/medicine": {
       "get": {
+        "description": "The medicines added to this case and what the family answered (src/shalamar/medicine.py).",
         "operationId": "medicine_view_api_v2_cases__case_id__medicine_get",
         "parameters": [
           {
@@ -7927,6 +7945,108 @@
           }
         },
         "summary": "Medicine Start",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
+    "/api/v2/cases/{case_id}/medicine/{course_id}/stop": {
+      "post": {
+        "description": "The family is told the doctor has stopped the reminders.",
+        "operationId": "medicine_stop_api_v2_cases__case_id__medicine__course_id__stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicineView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Medicine Stop",
         "tags": [
           "cases"
         ]
@@ -9022,89 +9142,6 @@
           }
         },
         "summary": "Guideline Help",
-        "tags": [
-          "cases"
-        ]
-      }
-    },
-    "/api/v2/medicine/{course_id}/stop": {
-      "post": {
-        "description": "The family is told the doctor has stopped the reminders.",
-        "operationId": "medicine_stop_api_v2_medicine__course_id__stop_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "course_id",
-            "required": true,
-            "schema": {
-              "title": "Course Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MedicineView"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Medicine Stop",
         "tags": [
           "cases"
         ]

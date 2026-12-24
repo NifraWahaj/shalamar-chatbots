@@ -6,8 +6,6 @@ import { path, useCaseMutation } from '@/features/cases/api';
 export type { CaseSummary } from '@/features/cases/api';
 export type CaseDetail = Schemas['CaseDetail'];
 export type Flowchart = Schemas['Flowchart'];
-export type MedicineView = Schemas['MedicineView'];
-export type CourseIn = Schemas['CourseIn'];
 export type StudyView = Schemas['StudyView'];
 export type DoctorFindingsIn = Schemas['DoctorFindingsIn'];
 
@@ -28,14 +26,6 @@ export function useGuidelineHelp() {
   });
 }
 
-export function useMedicine(id: string) {
-  return useQuery({
-    queryKey: ['cases', id, 'medicine'],
-    queryFn: () => call(api.GET('/api/v2/cases/{case_id}/medicine', path(id))),
-    refetchInterval: 15_000,
-  });
-}
-
 /** The parent's words, the chatbot's result and the doctor's own triage, for the study. */
 export function useStudy(id: string) {
   return useQuery({
@@ -49,15 +39,6 @@ export function useStudy(id: string) {
 export const useMoveCase = (id: string) =>
   useCaseMutation(id, (child_id: string) =>
     call(api.POST('/api/v2/cases/{case_id}/move', { ...path(id), body: { child_id } })),
-  );
-
-export const useStartMedicine = (id: string) =>
-  useCaseMutation(id, (course: CourseIn) =>
-    call(api.POST('/api/v2/cases/{case_id}/medicine', { ...path(id), body: { course } })),
-  );
-export const useStopMedicine = (id: string) =>
-  useCaseMutation(id, (courseId: string) =>
-    call(api.POST('/api/v2/medicine/{course_id}/stop', { params: { path: { course_id: courseId } } })),
   );
 
 export const useSaveStudy = (id: string) =>

@@ -62,6 +62,7 @@ const shared: Schemas['SharedCase'] = {
   can_check_in: false,
   staff_messages: [],
   can_stop: false,
+  reminders: false,
   stopped: false,
 };
 
@@ -142,12 +143,74 @@ describe('A case of any chatbot', () => {
     expect(sent).toHaveBeenCalledExactlyOnceWith('S-0001');
   });
 
+  it('adds a medicine within its chatbot’s own limits, and says what a reaction led to', async () => {
+    const added = vi.fn();
+    const course: Schemas['MedicineCourse'] = {
+      id: 'm1',
+      text: 'Metformin 500 mg: 1 tablet, once a day',
+      status: 'stopped',
+      start_date: '2025-10-26',
+      end_date: '2025-10-28',
+      days: 3,
+      times: ['09:00'],
+      reminder: 'dose',
+      prescribed_by: 'Dr A',
+      entered_by: 'Dr A',
+      stopped_by: 'reaction reported by the family',
+      stopped_at: null,
+      given: 1,
+      missed: 0,
+      daily_all: 0,
+      daily_some: 0,
+      daily_stopped: 0,
+      reaction: 1,
+    };
+    const view: Schemas['MedicineView'] = {
+      courses: [course],
+      can_prescribe: true,
+      default_times: { '1': ['09:00'], '2': ['09:00', '21:00'] },
+      today: '2025-10-25',
+      max_days: 4,
+      max_per_day: 2,
+      prescriber: 'Dr A',
+      reaction_told: 'told to eat something sweet',
+    };
+    server.use(
+      http.get('/api/v2/cases/:id/medicine', () => HttpResponse.json(view)),
+      http.post('/api/v2/cases/:id/medicine', async ({ request }) => {
+        added(await request.json());
+        return HttpResponse.json(view, { status: 201 });
+      }),
+    );
+    const { user } = open({ reminders: true });
+    const bar = await screen.findByRole('region', { name: 'Medicine follow-up' });
+    expect(within(bar).getByText(/told to eat something sweet\. Reminders stopped/)).toBeVisible();
+    await user.click(within(bar).getByRole('button', { name: 'Add medicine' }));
+    expect(within(bar).getByLabelText('Times a day')).toHaveValue(2);
+    expect(within(bar).getByLabelText('Days')).toHaveValue(4);
+    await user.type(within(bar).getByLabelText('Medicine'), 'Metformin');
+    await user.type(within(bar).getByLabelText('Dose'), '1 tablet');
+    await user.click(within(bar).getByRole('button', { name: 'Start follow-up' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Start follow-up' }),
+    );
+    expect(added).toHaveBeenCalledExactlyOnceWith({
+      course: expect.objectContaining({
+        medicine: 'Metformin',
+        per_day: 2,
+        times: ['09:00', '21:00'],
+        days: 4,
+      }) as unknown,
+    });
+  });
+
   it('leaves out what its chatbot does not give', async () => {
     open({ reasons: [], rules_version: '', conversation: [] });
     expect(await screen.findByText('No messages recorded for this conversation.')).toBeInTheDocument();
     expect(screen.queryByRole('complementary', { name: 'Summary' })).toBeNull();
     expect(screen.queryByText(/Rules/)).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Path' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Medicine follow-up' })).toBeNull();
   });
 
   it('withdraws the family from its menu, only once confirmed', async () => {

@@ -16,10 +16,11 @@ from shalamar import staff_actions
 from shalamar.items import Item
 from shalamar.plug import Answer, Refused
 from shalamar.replies import Reply
-from shalamar_paediatrics import admin, checkins, description, medicine, registration
+from shalamar_paediatrics import admin, checkins, description, registration
 from shalamar_paediatrics import audit as paediatric_audit
 from shalamar_paediatrics import items as paediatric_items
 from shalamar_paediatrics import models as paediatric_models
+from shalamar_paediatrics.answers import parse_answer
 from shalamar_paediatrics.conversation import Conversation
 from shalamar_paediatrics.description import PROGRAMME
 
@@ -63,7 +64,7 @@ class PaediatricBot:
         return _answer(self.conv.stale_tap, self.channel, patient)
 
     def awaits_reply(self, patient: str) -> bool:
-        """A check-in or medicine reminder it sent, or staff have stopped it for the family or paused
+        """A check-in it sent, or staff have stopped it for the family or paused
         it for everyone (it answers those itself)."""
         return self.conv.awaits_reply(self.channel, patient)
 
@@ -76,8 +77,8 @@ class PaediatricBot:
         return self.conv.case_now(self.channel, patient)
 
     def due(self, now: datetime, outbox) -> list[str]:
-        """Its scheduled round (src/shalamar/router.py, `Outbox`): check-ins and medicine reminders
-        that have fallen due, and an alert for each family gone quiet part-way through a check.
+        """Its scheduled round (src/shalamar/router.py, `Outbox`): check-ins that
+        have fallen due, and an alert for each family gone quiet part-way through a check.
         What was done, for the log."""
 
         def deliver(to: str, replies: list[Reply]) -> bool:
@@ -89,7 +90,6 @@ class PaediatricBot:
         done = checkins.run_due(
             self.conv.store, self.conv, self.channel, deliver, now=now, template=outbox.template, lock=outbox.lock
         )
-        done += medicine.run_due(self.conv.store, self.conv, self.channel, deliver, now=now)
         return done + alert_quiet(self.conv, now)
 
     @staticmethod
@@ -112,7 +112,7 @@ class PaediatricBot:
 
     def withdrawn(self, numbers: list[str]) -> None:
         """Staff withdrew this family from the study (src/shalamar/staff_actions.py): their
-        check-ins and medicine reminders still waiting are cancelled."""
+        check-ins still waiting are cancelled (the platform cancels their medicine reminders)."""
         self.conv.store.withdraw_numbers(numbers, WITHDRAWN)
 
     def has_case(self, ref: str) -> bool:
@@ -143,6 +143,17 @@ class PaediatricBot:
         if not waiting:
             raise Refused("No check-in is waiting for this conversation.")
         store.update_checkin(waiting[-1]["id"], due_at=datetime.now(UTC).isoformat(timespec="seconds"))
+
+    def medicine_started(self, ref: str, until: datetime) -> bool:
+        """A check-in for this check that falls before its medicine reminders end waits for their end,
+        so the family is not asked twice."""
+        return self.conv.store.move_checkin(ref, until + timedelta(hours=1), "moved to the end of the medicine course",
+                                            before=until)  # fmt: skip
+
+    def yes_or_no(self, text: str) -> bool | None:
+        """A yes or no typed to a medicine reminder, read as one typed to any of its questions."""
+        value, understood = parse_answer({"type": "bool", "polarity": "yes"}, text)
+        return bool(value) if understood and value is not None else None
 
     def case_reach(self, ref: str) -> tuple[str, str | None, str | None] | None:
         """Where the check's family is: their household, and the channel and number it was on."""

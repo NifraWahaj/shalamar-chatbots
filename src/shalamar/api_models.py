@@ -791,7 +791,57 @@ class SharedCase(Model):
     can_check_in: bool = Field(description="A check-in is waiting, and staff can have it sent now.")
     staff_messages: list[StaffMessage]
     can_stop: bool
+    reminders: bool = Field(description="A doctor may add medicine reminders to it.")
     stopped: bool
+
+
+class MedicineCourse(Model):
+    id: str
+    text: str = Field(description="The medicine as the family was told it.")
+    status: str
+    start_date: str
+    end_date: str
+    days: int
+    times: list[str]
+    reminder: Literal["dose", "daily", "both"]
+    prescribed_by: str
+    entered_by: str
+    stopped_by: str
+    stopped_at: str | None
+    given: int
+    missed: int
+    daily_all: int
+    daily_some: int
+    daily_stopped: int
+    reaction: int
+
+
+class MedicineView(Model):
+    courses: list[MedicineCourse]
+    can_prescribe: bool
+    default_times: dict[str, list[str]]
+    today: str
+    max_days: int
+    max_per_day: int
+    prescriber: str
+    reaction_told: str = Field(description="What a family that reports a reaction is told to do, for staff.")
+
+
+class CourseIn(Input):
+    medicine: str = Field(max_length=200)
+    strength: str = Field(default="", max_length=100)
+    dose: str = Field(max_length=100)
+    per_day: int = Field(ge=1, le=24)
+    times: list[str] = Field(max_length=24)
+    food: Literal["", "before", "after"] = ""
+    days: int = Field(ge=1, le=365, description="Checked against the chatbot's limits by the server.")
+    start_date: str = Field(max_length=10)
+    reminder: Literal["dose", "daily", "both"]
+    prescribed_by: str = Field(default="", max_length=200)
+
+
+class MedicineIn(Input):
+    course: CourseIn
 
 
 class BotPart(Model):

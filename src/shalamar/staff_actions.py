@@ -123,9 +123,9 @@ def send(store, case, reach, described, message_id: str, by: str = "admin") -> d
 
 def withdraw(store, case, reach, by: str, withdrawn: Callable[[list[str]], Any] | None = None) -> dict:
     """The family asked Shalamar to stop taking part in this programme's study: every number of
-    theirs is withdrawn from it. The platform sends them nothing more for it (router.Outbox), its
-    chatbot is told (`withdrawn(numbers)`: its own check-ins and reminders are cancelled, and they
-    are left out of its study export from now on), and the Audit Log records it. What they said
+    theirs is withdrawn from it. The platform sends them nothing more for it (router.Outbox), their
+    medicine reminders are cancelled, its chatbot is told (`withdrawn(numbers)`: its own check-ins are
+    cancelled, and they are left out of its study export from now on), and the Audit Log records it. What they said
     before is kept; removing it is a separate request (numbers.remove_family). If they write
     again, the chatbot asks its consent again, as for anyone who has not agreed."""
     if reach is None:
@@ -138,6 +138,7 @@ def withdraw(store, case, reach, by: str, withdrawn: Callable[[list[str]], Any] 
         return {"error": "no number to withdraw for this family"}
     for number in numbers:
         store.set_consent(number, case.programme, "withdrawn")
+    store.cancel_reminders(case.programme, numbers, "withdrawn from the study")
     failed: Exception | None = None
     if withdrawn is not None:
         try:

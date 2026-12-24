@@ -33,6 +33,11 @@ EVENTS: dict[str, tuple] = {
     "part_viewed": ("Opened a chatbot's own page", "staff"),
     "part_used": ("Used a chatbot's own page", "staff"),
     "checkin_brought_forward": ("Check-in sent early", "staff"),
+    "medicine_started": ("Medicine follow-up started", "staff"),
+    "medicine_stopped": ("Medicine follow-up stopped by a doctor", "staff"),
+    "medicine_stopped_by_family": ("Family stopped the medicine reminders", "assess"),
+    "medicine_answer": ("Family answered a medicine reminder", "assess"),
+    "medicine_reaction": ("Reaction to a medicine reported", "problems", "bad"),
     "staff_stopped": ("Chatbot stopped by staff", "staff"),
     "staff_message": ("Staff message sent", "staff"),
     "staff_resumed": ("Chatbot resumed by staff", "staff"),
@@ -124,6 +129,9 @@ FAMILY_EVENTS = {
     "emergency_typed",
     "urgent_while_code_waits",
     "access_code_locked",
+    "medicine_answer",
+    "medicine_stopped_by_family",
+    "medicine_reaction",
 }
 # An internal id in an entry (a chatbot's own id for a case): never shown, and a link to the case.
 _AID = re.compile(r"\b[0-9a-f]{32}\b")
@@ -139,6 +147,10 @@ CASE_WORDS = {
     "case_viewed": "Opened case {case} ({programme})",
     "part_used": "Used a chatbot's own page on case {case} ({programme})",
     "checkin_brought_forward": "Check-in for case {case} sent now instead of on its due day ({programme})",
+    **dict.fromkeys(
+        ("medicine_started", "medicine_stopped", "medicine_stopped_by_family", "medicine_answer", "medicine_reaction"),
+        "Case {case} ({programme})",
+    ),
     "case_taken": "Took case {case} ({programme})",
     "case_reviewed": "Marked case {case} reviewed ({programme})",
     "bot_alert": "Chatbot raised an alert on case {case} ({programme})",

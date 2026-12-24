@@ -45,6 +45,7 @@ from shalamar import (
     cases,
     chart,
     health,
+    medicine,
     numbers,
     permissions,
     plug,
@@ -844,6 +845,49 @@ def checkin_now(user: CaseActor, case: Case, store: Store, calls: Calls):
         actor=user["username"],
     )  # fmt: skip
     return {"ok": True}
+
+
+@router.get(
+    "/cases/{case_id}/medicine", response_model=m.MedicineView, tags=["cases"], responses={**SIGNED_IN, **NO_CASE}
+)
+def medicine_view(user: CaseReader, case: Case, store: Store):
+    """The medicines added to this case and what the family answered (src/shalamar/medicine.py)."""
+    _has_reminders(case)
+    return medicine.view(store, user, case)
+
+
+@router.post(
+    "/cases/{case_id}/medicine",
+    response_model=m.MedicineView,
+    status_code=status.HTTP_201_CREATED,
+    tags=["cases"],
+    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
+)
+def medicine_start(user: Prescriber, case: Case, body: m.MedicineIn, store: Store, calls: Calls):
+    """Reminders for a prescribed medicine (Medical Officer or PG Trainee and above). The family
+    is told the medicine and its precautions at once."""
+    _has_reminders(case)
+    try:
+        return _done(medicine.start(store, calls, user, case, body.course.model_dump()))
+    except plug.Calls.Failed as exc:
+        raise Problem(503, "That chatbot is not answering just now: please try again.") from exc
+
+
+@router.post(
+    "/cases/{case_id}/medicine/{course_id}/stop",
+    response_model=m.MedicineView,
+    tags=["cases"],
+    responses={**SIGNED_IN, **NO_CASE, **REFUSED},
+)
+def medicine_stop(user: Prescriber, case: Case, course_id: str, store: Store, calls: Calls):
+    """The family is told the doctor has stopped the reminders."""
+    _has_reminders(case)
+    return _done(medicine.stop(store, calls, user, case, course_id))
+
+
+def _has_reminders(case: cases.Case) -> None:
+    if _described(case.programme).reminders is None:
+        raise Problem(404, "No such page.")
 
 
 @router.get("/staff-messages", response_model=list[m.StaffMessage], tags=["cases"], responses=SIGNED_IN)

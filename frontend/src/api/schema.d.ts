@@ -464,7 +464,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Medicine View */
+        /**
+         * Medicine View
+         * @description The medicines added to this case and what the family answered (src/shalamar/medicine.py).
+         */
         get: operations["medicine_view_api_v2_cases__case_id__medicine_get"];
         put?: never;
         /**
@@ -473,6 +476,26 @@ export interface paths {
          *     is told the medicine and its precautions at once.
          */
         post: operations["medicine_start_api_v2_cases__case_id__medicine_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/cases/{case_id}/medicine/{course_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Medicine Stop
+         * @description The family is told the doctor has stopped the reminders.
+         */
+        post: operations["medicine_stop_api_v2_cases__case_id__medicine__course_id__stop_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -680,26 +703,6 @@ export interface paths {
         get: operations["guideline_help_api_v2_guideline_help_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/medicine/{course_id}/stop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Medicine Stop
-         * @description The family is told the doctor has stopped the reminders.
-         */
-        post: operations["medicine_stop_api_v2_medicine__course_id__stop_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2280,7 +2283,7 @@ export interface components {
         CourseIn: {
             /**
              * Days
-             * @description Checked against the rules' limit by the server.
+             * @description Checked against the chatbot's limits by the server.
              */
             days: number;
             /** Dose */
@@ -2822,8 +2825,15 @@ export interface components {
             };
             /** Max Days */
             max_days: number;
+            /** Max Per Day */
+            max_per_day: number;
             /** Prescriber */
             prescriber: string;
+            /**
+             * Reaction Told
+             * @description What a family that reports a reaction is told to do, for staff.
+             */
+            reaction_told: string;
             /** Today */
             today: string;
         };
@@ -3544,6 +3554,11 @@ export interface components {
              * @description Why it came to its outcome.
              */
             reasons: components["schemas"]["CaseReason"][];
+            /**
+             * Reminders
+             * @description A doctor may add medicine reminders to it.
+             */
+            reminders: boolean;
             /** @description Null for a chatbot that declares no path. */
             route: components["schemas"]["CaseRoute"] | null;
             /**
@@ -5522,6 +5537,83 @@ export interface operations {
             };
         };
     };
+    medicine_stop_api_v2_cases__case_id__medicine__course_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicineView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     case_send_api_v2_cases__case_id__messages_post: {
         parameters: {
             query?: never;
@@ -6357,73 +6449,6 @@ export interface operations {
                     "application/json": {
                         [key: string]: components["schemas"]["QuestionHelp"];
                     };
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    medicine_stop_api_v2_medicine__course_id__stop_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MedicineView"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description Unauthorized */

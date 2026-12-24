@@ -26,6 +26,8 @@ its own time limit (plug.Calls). The plain ones:
   `due_at`, `sent_at`, `answered_at`, `outcome`, `note` and `answers`: `{"question", "answer"}`).
 - `checkin_now(ref)`: staff pressed "Check in now": bring this case's waiting check-in forward, for
   its next scheduled round (`due`) to send. Raises plug.Refused to say why not.
+- `medicine_started(ref, until) -> bool`: a doctor added medicine reminders to this case, which end at
+  `until` (src/shalamar/medicine.py): it may move a check-in of its own past that; True if it did.
 - `alerts(patient) -> list[dict]`: after each message it answers: `ref`, `level` ("bad" or
   "warn"), `title` and `detail`, in its own words.
 
@@ -385,6 +387,7 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
         and any(c["status"] == "scheduled" for c in checkins),
         "staff_messages": [dict(m) for m in described.staff_messages],
         "can_stop": bool(described.stopped_line),
+        "reminders": described.reminders is not None,
         "stopped": stopped,
     }
 
@@ -493,6 +496,17 @@ def reach(store: Any, calls: plug.Calls, case: Case) -> Reach | None:
     phone = str((row or {}).get("phone") or "")
     home = store.family_of("whatsapp", phone) if phone else ""
     return Reach(home, "whatsapp", phone) if home else None
+
+
+def patient(calls: plug.Calls, programme: str, ref: str) -> str:
+    """Who a case is about, by name, as its page shows them; "" if its chatbot does not say or fails."""
+    try:
+        if calls.has(programme, "case_page"):
+            return str(((calls(programme, "case_page", ref) or {}).get("patient") or {}).get("name") or "")
+        row = _checked_case(calls(programme, "case", ref)) if calls.has(programme, "case") else None
+        return str((row or {}).get("patient") or "")
+    except plug.Calls.Failed:
+        return ""
 
 
 def subject(calls: plug.Calls, case: Case) -> str:

@@ -12,6 +12,7 @@ served, and that frontend/openapi.json matches the code.
 import json
 import subprocess
 import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -439,6 +440,12 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         (med["can_prescribe"], vic.get(V2 + f"/cases/{case_id}/medicine").json()["can_prescribe"]),
         (True, False),
     )
+    tomorrow = (datetime.now(UTC) + timedelta(hours=5, days=1)).date().isoformat()
+    course = {"medicine": "Amoxicillin syrup", "dose": "5 ml", "per_day": 4, "times": med["default_times"]["4"],
+              "days": 3, "start_date": tomorrow, "reminder": "dose"}  # fmt: skip
+    res = sam.post(V2 + f"/cases/{case_id}/medicine", json={"course": course})
+    check("a medicine given 4 times a day", (res.status_code, [c["times"] for c in res.json()["courses"]]),
+          (201, [["08:00", "12:00", "16:00", "20:00"]]))  # fmt: skip
     chart = vic.get(V2 + "/flowchart").json()
     check(
         "the IMNCI chart and the guideline help are there",

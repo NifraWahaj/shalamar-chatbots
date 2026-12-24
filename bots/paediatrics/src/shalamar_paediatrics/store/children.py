@@ -107,11 +107,6 @@ class Children(Part):
             (f"DELETE FROM fact WHERE assessment_id IN ({a})", visits),
             (f"DELETE FROM finding WHERE assessment_id IN ({a})", visits),
             (f"DELETE FROM doctor_review WHERE assessment_id IN ({a})", visits),
-            (
-                f"DELETE FROM medicine_prompt WHERE course_id IN (SELECT id FROM medicine_course WHERE child_id IN ({k}))",
-                kids,
-            ),
-            (f"DELETE FROM medicine_course WHERE child_id IN ({k})", kids),
             (f"DELETE FROM assessment WHERE id IN ({a})", visits),
             (f"DELETE FROM child WHERE id IN ({k})", kids),
             # Each child's further MR numbers and links (their own codes are the platform's).
@@ -138,5 +133,5 @@ class Children(Part):
         sessions and notifications are deleted: they may be whoever had the wrong number's."""
         for table in ("family_session", "push_subscription"):
             self.db.execute(f"DELETE FROM {table} WHERE phone=?", (old,))
-        for table in ("checkin", "conversation", "medicine_course"):
+        for table in ("checkin", "conversation"):
             self.db.execute(f"UPDATE {table} SET sender_id=? WHERE sender_id=?", (new, old))

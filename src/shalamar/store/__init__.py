@@ -1,7 +1,7 @@
 """
 The platform's storage: households and their numbers, the people registered on them for a chatbot that
-keeps none, sign-up (registration, codes, consent, language), routing, every message, staff, alerts, case numbers and assignments, announcements, API
-keys and the Audit Log.
+keeps none, sign-up (registration, codes, consent, language), routing, every message, staff, alerts, case numbers and assignments, announcements, medicine
+reminders, API keys and the Audit Log.
 
 PlatformStore is put together from one part per area, each in its own module, on one connection per
 thread (base.Connection). Each chatbot keeps its own tables in the same file with its own store, on
@@ -24,6 +24,7 @@ from shalamar.store.cases import Cases
 from shalamar.store.codes import Codes
 from shalamar.store.households import Households
 from shalamar.store.language import Language
+from shalamar.store.medicine import Medicine
 from shalamar.store.messages import Messages
 from shalamar.store.people import People
 from shalamar.store.routing import Routing
@@ -51,6 +52,7 @@ class PlatformStore(
     ApiKeys,
     Language,
     Messages,
+    Medicine,
     Cases,
     Staff,
     Audit,

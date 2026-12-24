@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import UTC, datetime
 
 from shalamar.store.base import _now
 from shalamar_paediatrics.store.base import Part
@@ -58,6 +59,25 @@ class Checkins(Part):
             fields["answers"] = json.dumps(fields["answers"])
         cols = ", ".join(f"{k}=?" for k in fields)
         self.db.execute(f"UPDATE checkin SET {cols} WHERE id=?", (*fields.values(), checkin_id))
+        self.db.commit()
+
+    def move_checkin(self, assessment_id: str, due_at: datetime, note: str, *, before: datetime) -> bool:
+        """This check's waiting check-in, if due before then, moved to a later time; whether one was."""
+        later, sooner = (t.astimezone(UTC).isoformat(timespec="seconds") for t in (due_at, before))
+        moved = self.db.execute(
+            "UPDATE checkin SET due_at=?, note=? WHERE assessment_id=? AND status='scheduled' AND due_at<?",
+            (later, note, assessment_id, sooner),
+        ).rowcount
+        self.db.commit()
+        return moved > 0
+
+    def withdraw_numbers(self, numbers: list[str], note: str) -> None:
+        """A family withdrawn from the study: its check-ins still waiting are cancelled."""
+        marks = ",".join("?" * len(numbers)) or "''"
+        self.db.execute(
+            f"UPDATE checkin SET status='cancelled', note=? WHERE status='scheduled' AND sender_id IN ({marks})",
+            (note, *numbers),
+        )
         self.db.commit()
 
     def stale_checkins(self, before: str) -> list[dict]:

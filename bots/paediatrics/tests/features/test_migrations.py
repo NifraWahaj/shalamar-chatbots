@@ -107,6 +107,25 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:id": [1, ["id"]]},
     }
+    # pf0006 and pd0002: every chatbot's medicine reminders, in the platform's tables; the children's go.
+    course, message = t.pop("medicine_course"), t.pop("medicine_prompt")
+    course["columns"] = [
+        ["id", "TEXT", 0, None, 1],
+        ["programme", "TEXT", 1, None, 0],
+        ["case_ref", "TEXT", 1, None, 0],
+        ["case_number", "TEXT", 1, None, 0],
+        ["subject", "TEXT", 1, "''", 0],
+        ["name", "TEXT", 1, "''", 0],
+        *course["columns"][3:],
+    ]
+    course["indexes"] = {
+        "auto:id": [1, ["id"]],
+        "idx_reminder_course_case": [0, ["programme", "case_ref"]],
+        "idx_reminder_course_sender": [0, ["sender_id"]],
+    }
+    message["foreign_keys"] = [["reminder_course", "course_id", "id"]]
+    message["indexes"] = {k.replace("medicine_prompt", "reminder_message"): v for k, v in message["indexes"].items()}
+    t["reminder_course"], t["reminder_message"] = course, message
     for table in t.values():
         table["indexes"] = dict(sorted(table["indexes"].items()))
     return t
@@ -165,7 +184,7 @@ def test_a_database_with_rows_is_copied_before_it_changes(check, tmp_path):
     SQLiteStore(path)
     copies = [p.name for p in (tmp_path / "backups").glob("before-migration-*.db")]
     check("one copy, named for the chain and the step", [c.split("-2")[0] for c in copies],
-          ["before-migration-paediatrics-none-to-pd0001"])  # fmt: skip
+          ["before-migration-paediatrics-none-to-pd0002"])  # fmt: skip
 
 
 def test_each_chain_goes_down_and_up_again(check, tmp_path):
