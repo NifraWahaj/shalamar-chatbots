@@ -58,7 +58,7 @@ export function CheckinNow({ caseId }: { caseId: string }) {
     <Button
       size="sm"
       variant="outline"
-      title="Send the check-in now instead of waiting"
+      title="Send the check-in now"
       disabled={now.isPending || now.isSuccess}
       onClick={() => now.mutate(undefined, { onError: (e) => toast.error(e.message) })}
     >

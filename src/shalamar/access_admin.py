@@ -78,15 +78,15 @@ def _summary(changes: list[dict]) -> str:
         if c["loses"]:
             bits.append("loses " + _names(c["loses"]))
         parts.append(f"{c['who']}: {'; '.join(bits)}")
-    return " | ".join(parts) or "no change in who can do what"
+    return " | ".join(parts) or "no permissions changed"
 
 
 def save(store, editor: dict, data: dict, note: str) -> dict[str, Any]:
     note = " ".join((note or "").split())
     if not note:
-        return {"error": "Say why who can do what is changing."}
+        return {"error": "Enter a reason for this change."}
     if len(note) > MAX_NOTE:
-        return {"error": f"Keep the note under {MAX_NOTE} characters."}
+        return {"error": f"Use at most {MAX_NOTE} characters for the note."}
     p = preview(store, editor, data)
     if not p["valid"] or p["problems"]:
         return {"error": " ".join(p["problems"])}

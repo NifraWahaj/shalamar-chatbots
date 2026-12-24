@@ -48,7 +48,7 @@ a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
 - Sign in with the username and password from IT. Five wrong passwords lock the account for a
   while.
 - Sign out on shared computers. Every action is recorded in the Audit Log under your name.
-- The coloured dot in the account menu shows whether the system is working.
+- The coloured status indicator in the account menu shows whether the system is working.
 - If a child is seriously ill, do not wait for the chatbot: phone the family (042-111 205 205).
 
 ## 3. Roles

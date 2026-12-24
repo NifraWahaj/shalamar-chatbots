@@ -1,5 +1,5 @@
 """Registering people for any chatbot on the shared number, and giving their codes (the Patient
-Registry; agreed with Nifra, 23 Dec 2026).
+Registry; agreed 23 Dec 2026).
 
 A chatbot declares who staff register for it (`Description.registers`: src/shalamar/plug.py). The
 platform draws the form from that, checks what is entered, and gives each person their own code
@@ -41,11 +41,11 @@ SHORTEST = 3  # characters (or digits) to search by: never the whole registry in
 
 NOT_YOURS: dict[str, Any] = {"error": "Your account does not work in this chatbot.", "refused": True}
 NOT_REGISTERED = {"error": "This number is not registered."}
-ALREADY = {"error": "This number is already registered. Open it to add someone."}
+ALREADY = {"error": "This number is already registered. Open the family to add a person."}
 ELSEWHERE = {"error": "This number already uses another Shalamar chatbot."}
 ONLY_ONE = {"error": "This is the only chatbot this number uses. To stop it, switch the number off."}
-NO_ONE = {"error": "That person is not registered on this number."}
-CANNOT_NOW = {"error": "This chatbot's records cannot be reached just now. Nothing was saved. Try again."}
+NO_ONE = {"error": "This person is not registered on this number."}
+CANNOT_NOW = {"error": "This chatbot's records are temporarily unavailable. Nothing was saved. Please try again."}
 
 
 def declared(programme: str) -> Registers:
@@ -130,7 +130,7 @@ def find(store: Any, calls: plug.Calls, user: dict, words: str) -> dict:
     mine = programmes.of_staff(user)
     words = " ".join((words or "").split())
     if words and len(words) < SHORTEST:
-        return {"error": f"Type at least {SHORTEST} letters or digits."}
+        return {"error": f"Enter at least {SHORTEST} letters or digits."}
     rows = [e for e in store.enrolments() if set((e["programmes"] or "").split(",")) & mine]
     wanted = _matching(store, calls, mine, words, rows) if words else _to_do(store, mine, rows)
     hits = [e for e in rows if e["phone"] in wanted]
@@ -316,7 +316,7 @@ def register(
     if len(phone) < 10:
         return {"error": "Enter the mobile number in full, for example 0300 1234567."}
     if relation and relation not in RELATIONS:
-        return {"error": f"Who the number belongs to is one of {', '.join(RELATIONS)}."}
+        return {"error": f"Choose who the number belongs to: {', '.join(RELATIONS)}."}
     tidy, wrong = clean(r.fields, values)
     if wrong:
         return {"error": wrong}

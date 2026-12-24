@@ -295,7 +295,7 @@ class Conversation:
         note = f"({what})"
         if self.paused() or self.stopped(channel, sender_id) or self._unregistered(sender_id):
             # An unregistered number gets the same "please register" reply as for a written
-            # message, without the 1122 line (Nifra, 22 Dec 2026).
+            # message, without the 1122 line.
             return self.handle(channel, sender_id, note)
         before = self.store.get_conversation(channel, sender_id)
         if urgent:
@@ -484,7 +484,7 @@ class Conversation:
         alerted - on every route, paused and stopped included. None if it is not one."""
         if self._unregistered(sender_id):
             # A number nobody registered gets only the "please register" reply, even for an
-            # emergency, and raises no staff alert (Nifra, 22 Dec 2026).
+            # emergency, and raises no staff alert.
             return None
         emergency = self._emergency(text, channel, sender_id)
         if not emergency:
@@ -636,7 +636,7 @@ class Conversation:
             return self._begin(channel, sender_id)
 
         # A child whose code has not been accepted yet, named at any step: never taken as about
-        # another child (Nifra, 23 Dec 2026). Told, in the agreed words, then asked again.
+        # another child. Told, in the agreed words, then asked again.
         if (named := self._locked_named(channel, sender_id, state, text)) is not None:
             return named
 
@@ -1178,7 +1178,7 @@ class Conversation:
         see it (in Urdu, with its right-to-left mark): a button holds 20 characters, a row of a
         list 24, the line under a row 72. When a child's name and age do not fit a button, the
         question is a list; a row they do not fit either is the name, with the age under it, and
-        a name over 24 characters is cut to 23 and "…" (Nifra, 22 Dec 2026)."""
+        a name over 24 characters is cut to 23 and "…"."""
         language = _LANGUAGE.get()
 
         def shown(text: str) -> int:

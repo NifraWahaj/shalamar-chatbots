@@ -103,8 +103,8 @@ function PausedCard({
           <dt className="text-muted-foreground">Families who sent messages</dt>
           <dd>
             {paused.wrote === 0
-              ? 'None yet.'
-              : `${paused.wrote}: each is told it is not available whenever they write, and is told when it is back on.`}
+              ? 'None.'
+              : `${paused.wrote}: each is told it is not available when they write, and is told when it is available again.`}
           </dd>
         </dl>
         {mayResume ? (
@@ -114,7 +114,7 @@ function PausedCard({
               onClick={async () => {
                 const ok = await confirm({
                   title: `Turn the ${only ? `${only.name} ` : ''}chatbot back on for all families?`,
-                  description: 'Those who wrote while it was paused are told it is available again.',
+                  description: 'Families who wrote during the pause are told it is available again.',
                   confirmLabel: 'Turn back on',
                 });
                 if (ok) {
@@ -190,7 +190,7 @@ function PauseForm({ reasons, chatbots, every }: PauseFormProps) {
     if (!chosen) {
       setProblem('Choose a reason for pausing.');
     } else if (chosen.needs_note && !note.trim()) {
-      setProblem('Say why the chatbot is being paused.');
+      setProblem('Enter the reason for pausing.');
     } else {
       setProblem(null);
       void pauseNow();

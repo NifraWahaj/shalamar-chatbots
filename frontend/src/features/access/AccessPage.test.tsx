@@ -117,13 +117,13 @@ describe('Roles and permissions', () => {
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
     renderApp('/access');
     expect(
-      await screen.findByRole('heading', { name: 'This page needs a different role' }),
+      await screen.findByRole('heading', { name: 'You do not have access to this page' }),
     ).toBeInTheDocument();
   });
 
   it('opens on an overview: one table, roles across the top, permissions down the side', async () => {
     renderApp('/access');
-    const table = await screen.findByRole('table', { name: 'What each role can do' });
+    const table = await screen.findByRole('table', { name: 'Permissions by role' });
     const desk = within(table).getByRole('columnheader', { name: /Registration Officer/ });
     expect(desk).toHaveTextContent('2 accounts');
     const row = within(table).getByRole('row', { name: /View Cases/ });
@@ -146,10 +146,10 @@ describe('Roles and permissions', () => {
     await user.click(await screen.findByRole('button', { name: 'Add a role' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add a role' });
     await user.type(within(dialog).getByLabelText('Name'), 'Doctor');
-    expect(within(dialog).getByText('There is already a role with this name.')).toBeInTheDocument();
+    expect(within(dialog).getByText('A role with this name already exists.')).toBeInTheDocument();
     await user.clear(within(dialog).getByLabelText('Name'));
     await user.type(within(dialog).getByLabelText('Name'), 'Nurse lead');
-    await user.type(within(dialog).getByLabelText('Who it is for'), 'Runs the ward.');
+    await user.type(within(dialog).getByLabelText('Description'), 'Runs the ward.');
     await user.click(within(dialog).getByRole('checkbox', { name: /View Cases/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Add role' }));
 

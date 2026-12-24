@@ -1,6 +1,6 @@
 """What a chatbot declares about who it registers (`Description.registers`), the people the platform
 keeps for a chatbot that keeps none of its own, and a number's programmes: adding one never closes
-another, and taking one away stops its unused codes at once (Nifra, 23 Dec 2026).
+another, and taking one away stops its unused codes at once.
 
     uv run pytest tests/features/test_registering_people.py
 """

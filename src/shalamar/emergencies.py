@@ -8,7 +8,7 @@ Each language's words are in its folder: `languages/<code>/emergencies.yaml`, wi
 
 They are read in every language, whatever the family's own: a parent who chose English may still type
 an emergency in Roman Urdu. **Every word is agreed by Nifra and a Shalamar doctor first.** None is yet,
-so the check finds nothing yet. That stops no chatbot from running (Nifra, 23 Dec 2026).
+so the check finds nothing yet. That stops no chatbot from running.
 
 It reads words, not meaning, and misses what is not listed: a safety net, never a promise.
 """

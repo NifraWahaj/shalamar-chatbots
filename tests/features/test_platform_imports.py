@@ -1,4 +1,4 @@
-"""The platform depends on no chatbot (platform step 6g): nothing in src/shalamar imports a chatbot's
+"""The platform depends on no chatbot: nothing in src/shalamar imports a chatbot's
 package (bots/<programme>/src), no chatbot imports another's, and in the staff pages nothing shared
 imports a chatbot's own folder (frontend/src/bots/<programme>): they are found by name. The app lists its chatbots (CHATBOTS); the platform names none.
 

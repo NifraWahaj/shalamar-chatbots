@@ -25,7 +25,7 @@ export function useDuplicateCheck(showFamily: (phone: string, name: string) => v
         const anyway = await confirm({
           title: 'Possibly already registered',
           description: (e as ApiError).message,
-          confirmLabel: 'Someone else: register anyway',
+          confirmLabel: 'Different person: register anyway',
           cancelLabel: 'Show me that family',
         });
         if (anyway) return run(true);

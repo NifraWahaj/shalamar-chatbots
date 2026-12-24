@@ -33,7 +33,7 @@ export function RequireCapability({ capability, children }: { capability: Capabi
   if (me.capabilities[capability]) return children;
   return (
     <FullPageMessage
-      title="This page needs a different role"
+      title="You do not have access to this page"
       detail={`You are signed in as ${me.name} (${me.role_titles.join(', ')}).`}
       link={{ label: 'Go to Triage Cases', href: '/admin' }}
     />

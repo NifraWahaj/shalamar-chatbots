@@ -156,7 +156,7 @@ describe('Patient Registry', () => {
     await user.click(within(first).getByRole('button', { name: 'Done' }));
     expect(await screen.findByText('Cannot be reached just now.')).toBeInTheDocument();
     broken = false;
-    await user.click(screen.getByRole('button', { name: 'Try the rest again' }));
+    await user.click(screen.getByRole('button', { name: 'Retry unsaved registrations' }));
     const rest = await screen.findByRole('dialog', { name: 'Family registered' });
     expect(within(rest).getByText('222222')).toBeInTheDocument();
     // The child was saved once; the second chatbot joined the same number.
@@ -214,7 +214,7 @@ describe('Patient Registry', () => {
     await fill(user, 'Heena');
     await user.click(screen.getByRole('button', { name: 'Register and issue code' }));
     const ask = await screen.findByRole('alertdialog', { name: 'Possibly already registered' });
-    await user.click(within(ask).getByRole('button', { name: 'Someone else: register anyway' }));
+    await user.click(within(ask).getByRole('button', { name: 'Different person: register anyway' }));
     expect(await screen.findByRole('dialog', { name: 'Family registered' })).toBeInTheDocument();
     expect(confirmed).toEqual([false, true]);
   });
@@ -287,7 +287,7 @@ describe('Patient Registry', () => {
       expect(within(list).getByText('Code expired')).toBeInTheDocument();
       expect(within(panel).queryByRole('button', { name: 'Add patient' })).toBeNull(); // one on a number
       await user.click(within(panel).getByRole('button', { name: 'Stop Clinic visits' }));
-      await user.click(await screen.findByRole('button', { name: 'Stop it' }));
+      await user.click(await screen.findByRole('button', { name: 'Stop chatbot' }));
       await waitFor(() => expect(stopped).toEqual({ phone: '923001112223', programme: 'clinic' }));
     });
 
@@ -455,7 +455,7 @@ describe('Patient Registry', () => {
     await user.type(await screen.findByLabelText('The corrected mobile number'), '0300 1112224');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     // Confirmed first: it moves every record the number holds.
-    await user.click(await screen.findByRole('button', { name: 'Change the number' }));
+    await user.click(await screen.findByRole('button', { name: 'Change number' }));
     await vi.waitFor(() => expect(sent).toEqual({ phone: '923001112223', new_phone: '0300 1112224' }));
   });
 

@@ -48,7 +48,7 @@ function Summary({ path, onPath }: { path: CaseDetail; onPath: () => void }) {
         <p className="text-muted-foreground">
           {path.finished
             ? 'No signs requiring more than home care.'
-            : `No outcome yet. ${plural(path.steps.length, 'answer')} so far.`}
+            : `No outcome recorded. ${plural(path.steps.length, 'answer')} so far.`}
         </p>
       )}
       {path.finished && s.cautious.length > 0 && (

@@ -102,7 +102,7 @@ def test_emergency_is_answered_in_every_state(state, message):
 @pytest.mark.parametrize("state", list(WITHOUT_ACCESS))
 def test_without_access_only_the_sign_up_reply(state, message):
     """Until a number's code is accepted, every message gets only the sign-up reply, an emergency's
-    included (Nifra, 22 Dec 2026): "Please send your Shalamar code" while it waits for its code,
+    included: "Please send your Shalamar code" while it waits for its code,
     the not-registered lines once staff have switched it off."""
     replies = CONV.handle(CH, WITHOUT_ACCESS[state], message)
     assert not any(r.kind == "result" for r in replies), f"{state}: {replies}"

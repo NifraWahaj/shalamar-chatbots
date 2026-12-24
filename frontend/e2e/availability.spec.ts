@@ -10,7 +10,7 @@ test('an administrator pauses the chatbot for everyone, staff see the red strip,
   await signIn(page, 'admin', '/availability');
   await page.getByRole('radio', { name: 'Other' }).check();
   await page.getByRole('button', { name: 'Pause for everyone' }).click();
-  await expect(page.getByRole('alert')).toHaveText('Say why the chatbot is being paused.');
+  await expect(page.getByRole('alert')).toHaveText('Enter the reason for pausing.');
   await page.getByLabel('Note (required)').fill('End-to-end test');
   await page.getByRole('button', { name: 'Pause for everyone' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Pause for everyone' }).click();

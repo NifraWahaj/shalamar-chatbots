@@ -1,5 +1,5 @@
 """That a programme's code was once accepted on a number: for answering an emergency while a
-replacement code waits (Nifra, 23 Dec 2026). A new code clears `access_code.verified_at`, so this
+replacement code waits. A new code clears `access_code.verified_at`, so this
 keeps, apart, only the number, the programme and when its code was first accepted there. It goes
 with the family (store.forget_phone).
 

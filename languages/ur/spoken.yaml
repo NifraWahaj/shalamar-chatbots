@@ -1,7 +1,7 @@
 # What is spoken in place of a line that changes per family, in Urdu, keyed by the English line as
-# the chatbot sends it (languages/en/spoken.yaml says why). `agreed: true` once Nifra has agreed the
+# the chatbot sends it (languages/en/spoken.yaml says why). `agreed: true` once a reviewer has agreed the
 # Urdu; else it is spoken in English.
-# Agreed with Nifra, 23 Dec 2026 (the review workbook).
+# Agreed 23 Dec 2026 (the review workbook).
 
 "Codes accepted: {names}.": {text: "کوڈ قبول ہو گئے۔", agreed: true}
 "{n} codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones.": {text: "کچھ کوڈ درست نہیں تھے یا ان کی مدت ختم ہو چکی ہے۔ براہِ کرم انہیں دوبارہ دیکھیں، یا نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔", agreed: true}

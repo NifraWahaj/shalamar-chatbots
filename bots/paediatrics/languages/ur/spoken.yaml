@@ -1,7 +1,7 @@
 # What is spoken in place of a line that changes per family, in Urdu, keyed by the English line as
-# the chatbot sends it (languages/en/spoken.yaml says why). `agreed: true` once Nifra has agreed the
+# the chatbot sends it (languages/en/spoken.yaml says why). `agreed: true` once a reviewer has agreed the
 # Urdu; else it is spoken in English.
-# Agreed with Nifra, 23 Dec 2026 (the review workbook).
+# Agreed 23 Dec 2026 (the review workbook).
 
 "Please bring your child back to Shalamar for a check-up after {days}, even if they are better.": {text: "براہِ کرم اس پیغام میں لکھے وقت کے بعد اپنے بچے کو معائنے کے لیے دوبارہ شالامار لائیں، چاہے اس کی طبیعت بہتر ہو جائے۔", agreed: true}
 "Please also bring your child to Shalamar for a check-up on day {days}.": {text: "براہِ کرم اس پیغام میں لکھے دن اپنے بچے کو معائنے کے لیے شالامار بھی لائیں۔", agreed: true}

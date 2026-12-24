@@ -8,7 +8,7 @@ names the children (subjects) and cases its entries give by id, through optional
 own threads (plug.Calls): `audit_words` (a `Words`), `audit_names(subjects, refs)` and
 `audit_details(items)` (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/audit.py).
 
-The log keeps IDs only (Nifra, 22 Dec 2026). What staff read is looked up as the page is shown:
+The log keeps IDs only. What staff read is looked up as the page is shown:
 the family's number (its last four digits) from its id, the child's name, and what an entry said
 in words from the family's history ("history:<id>"); "child:<id>", "born:<id>" and
 "childmr:<id>" in an entry are a child's name, name and date of birth, and MR number. A family
@@ -63,7 +63,7 @@ EVENTS: dict[str, tuple] = {
     "menu_choice": ("Chose a chatbot from the menu", "assess"),
     "programme_not_registered": ("Chose a programme the number is not registered for", "families", "warn"),
     "programme_code_needed": ("Chose a programme whose code the number has not sent", "families", "warn"),
-    "emergency_typed": ("Emergency typed by a family", "families", "bad"),
+    "emergency_typed": ("Emergency message from a family", "families", "bad"),
     "urgent_while_code_waits": ("Emergency answered while a new code waits", "families", "bad"),
     "consent_given": ("Consent given", "families"),
     "consent_declined": ("Consent declined", "families", "warn"),
@@ -198,7 +198,7 @@ DEFAULT_DETAIL = {
     "menu_choice": "chose a chatbot from the menu",
     "programme_not_registered": "chose a programme this number is not registered for: told to register at the desk",
     "programme_code_needed": "chose a programme whose code this number has not sent: asked for its code",
-    "emergency_typed": "wrote an emergency: answered at once, and staff alerted",
+    "emergency_typed": "sent an emergency message: answered immediately, and staff alerted",
     "urgent_while_code_waits": "wrote an emergency while a new code waits: the chatbot answered it",
     "case_taken": "took {child}'s case",
     "case_reviewed": "marked {child}'s case reviewed",
@@ -228,7 +228,7 @@ def _plain(action: str, text: str, child: str, staff_messages: Mapping[str, str]
     if action in ("login", "logout", "login_locked"):
         return ""  # the person is in the Who column
     if action == "login_failed":
-        return f"username tried: {text}" if text else ""
+        return f"username entered: {text}" if text else ""
     if action in ("staff_stopped", "staff_message"):
         m = re.search(r"\b(?:sent )?(\w+)$", text)
         if "silently" in text:

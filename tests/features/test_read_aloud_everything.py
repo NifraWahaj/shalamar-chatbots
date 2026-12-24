@@ -91,7 +91,7 @@ def test_a_line_with_no_recording_goes_as_words_only(check, aloud):
 
 
 def test_if_whatsapp_refuses_joined_notes_only_the_first_line_is_read(check, aloud, monkeypatch):
-    """Nifra's fallback (23 Dec 2026): never several notes for one message, only the first line's
+    """The fallback: never several notes for one message, only the first line's
     (a result's headline)."""
     from shalamar import settings
 
@@ -182,7 +182,7 @@ def test_the_chatbots_own_note_is_not_doubled_across_a_picture(check, aloud, tmp
 
 
 def test_a_number_nobody_registered_gets_one_voice_note_a_day(check, aloud):
-    """Nifra, 23 Dec 2026: at most one a day for a number nobody registered; the words always go.
+    """At most one a day for a number nobody registered; the words always go.
     Counted in memory by a hash of the number, for the day in Pakistan time."""
     phone, _sent = aloud
     stranger = "+923001119999"

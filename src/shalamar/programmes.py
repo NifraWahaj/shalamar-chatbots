@@ -1,6 +1,6 @@
 """
 One staff portal for every chatbot on the shared number: the programmes, who sees which, and the
-one case list (agreed with Nifra, 22 Dec 2026).
+one case list.
 
 - The programmes are the chatbots' own descriptions (src/shalamar/plug.py): their names and case
   prefixes are not kept here.

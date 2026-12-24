@@ -1,4 +1,4 @@
-"""Every programme's cases on the staff pages, in one shape (step 5).
+"""Every programme's cases on the staff pages, in one shape.
 
 A case is named by its case number ("P-0001"): the programme's prefix and its number, given once
 and never reused (store.case_numbers). Links to a case use it; a link with a chatbot's own id for

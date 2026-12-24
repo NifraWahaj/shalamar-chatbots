@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # assessment_id) is never one of them.
 COLUMNS = {
     "access_code": {"programme", "subject", "phone", "otp_hash", "otp_expires_at", "verified_at", "issued_by", "issued_at"},
-    "code_once_accepted": {"phone", "programme", "at"},  # pf0002 (Nifra, 23 Dec 2026)
+    "code_once_accepted": {"phone", "programme", "at"},  # pf0002
     "access_policy": {"version", "policy", "changed_by", "changed_at", "note"},
     "alert": {"id", "at", "kind", "level", "title", "detail", "subject", "sender_id", "key", "seen_at", "seen_by", "for_role", "for_staff", "programme", "case_ref"},
     "announcement": {"id", "kind", "text", "audience", "audience_label", "sent_by", "sent_at"},

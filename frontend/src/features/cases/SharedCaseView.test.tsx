@@ -254,7 +254,7 @@ describe('A case of any chatbot', () => {
       }),
     );
     const { user } = open();
-    await user.click(await screen.findByRole('button', { name: 'More for S-0001' }));
+    await user.click(await screen.findByRole('button', { name: 'Case actions for S-0001' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Withdraw from study' }));
     expect(withdrawn).not.toHaveBeenCalled();
     await user.click(await screen.findByRole('button', { name: 'Withdraw' }));
@@ -263,7 +263,7 @@ describe('A case of any chatbot', () => {
 
   it("opens another of the family's conversations from its menu", async () => {
     const { user, router } = open({}, [row('S-0002')]);
-    await user.click(await screen.findByRole('button', { name: 'More for S-0001' }));
+    await user.click(await screen.findByRole('button', { name: 'Case actions for S-0001' }));
     expect(await screen.findByText('1 other conversation')).toBeInTheDocument();
     await user.click(screen.getByRole('menuitem', { name: /S-0002/ }));
     expect(router.state.location.search).toContain('S-0002');

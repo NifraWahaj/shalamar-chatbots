@@ -63,9 +63,7 @@ def test_roles_and_permissions(check, client, staff_conv, frontend_dist):
         [("Registration Officer", ["view_cases"], [], 1)],
     )
     res = ada.put(V2 + "/access", json={"policy": policy})
-    check(
-        "a change needs a note", (res.status_code, res.json()["error"]), (400, "Say why who can do what is changing.")
-    )
+    check("a change needs a note", (res.status_code, res.json()["error"]), (400, "Enter a reason for this change."))
     res = ada.put(V2 + "/access", json={"policy": policy, "note": "Front desk reads cases"})
     check("saved, as version 1", (res.status_code, res.json()["version"], res.json()["source"]), (200, 1, "saved"))
     check("it takes effect at once", fay.get(V2 + "/cases").status_code, 200)

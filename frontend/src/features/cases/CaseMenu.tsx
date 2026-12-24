@@ -41,7 +41,7 @@ export function CaseMenu({ c, family, onOpen, onWithdraw }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size="sm" variant="outline" aria-label={`More for ${c.case_number}`}>
+        <Button size="sm" variant="outline" aria-label={`Case actions for ${c.case_number}`}>
           <MoreVerticalIcon />
         </Button>
       </DropdownMenuTrigger>

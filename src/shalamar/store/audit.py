@@ -1,6 +1,6 @@
 """The Audit Log: every entry chained to the one before, so a change shows.
 
-It keeps IDs only (Nifra, 22 Dec 2026): the family an entry is about (its household id, never its
+It keeps IDs only: the family an entry is about (its household id, never its
 phone number), the child's id, the case's id, the staff member. What an entry says about the family
 in words (a name before and after a correction, an MR number, the number before a change, a
 medicine, a doctor's note, the parent's own words) goes in the family's own history

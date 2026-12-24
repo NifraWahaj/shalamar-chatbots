@@ -50,12 +50,12 @@ export const STAGES: Stage[] = [
       },
       {
         id: 'menu',
-        title: 'Finding your way',
+        title: 'Portal navigation',
         needs: [],
         steps: [
-          'The green bar holds the main pages: Triage Cases and Patient Registry, if your role allows them.',
-          'The account menu holds the rest: administration pages, Hospital announcements and Help. The ? in the green bar opens the help for the page you are on.',
-          'The coloured dot in the account menu shows whether the system is working; click it for details.',
+          'The green bar links to Triage Cases and Patient Registry when your role allows them.',
+          'The account menu includes administration pages, Hospital announcements and Help. The ? in the green bar opens Help for the current page.',
+          'The coloured status indicator in the account menu shows whether the system is working. Select it for details.',
         ],
       },
     ],

@@ -47,7 +47,7 @@ describe('who an announcement is for', () => {
     const { sent, user } = open(true, [PAEDIATRICS, SAMPLE]);
     await user.type(await screen.findByLabelText('Message'), 'Closed on Friday.');
     await user.click(screen.getByRole('button', { name: 'Send announcement' }));
-    expect(await screen.findByText('Choose who it is for.')).toBeInTheDocument();
+    expect(await screen.findByText('Choose the recipients.')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'All families' })).not.toBeChecked();
     await user.click(screen.getByRole('radio', { name: 'Families of Sample' }));
     await user.click(screen.getByRole('button', { name: 'Send announcement' }));
@@ -60,7 +60,7 @@ describe('who an announcement is for', () => {
 
   it('is their own chatbot for someone who works in one of several', async () => {
     open(false, [SAMPLE]);
-    expect(await screen.findByText(/Goes to the families of Sample/)).toBeInTheDocument();
+    expect(await screen.findByText(/Sent to the families of Sample/)).toBeInTheDocument();
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   });
 });

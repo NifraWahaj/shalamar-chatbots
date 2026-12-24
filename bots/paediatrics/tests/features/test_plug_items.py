@@ -4,7 +4,7 @@
 
 Text, voice notes, clips, pictures, buttons, lists and map pins, for every chatbot. Words are never
 cut: a choice that does not fit buttons goes as a list, one that fits neither as numbered text the
-family answers with a number (read back as that option), and staff are alerted (Nifra, 22 Dec 2026).
+family answers with a number (read back as that option), and staff are alerted.
 What cannot be sent at all is held back with an alert, and the rest still goes. A chatbot that
 tells its question's state apart gets old buttons handed to it as such.
 """

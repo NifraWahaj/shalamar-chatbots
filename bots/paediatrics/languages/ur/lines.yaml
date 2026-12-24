@@ -479,7 +479,7 @@ messages:
   "Please see a doctor at Shalamar. If you feel very unwell, go to Shalamar emergency now or call 1122.": {text: "براہِ کرم شالامار میں ڈاکٹر کو دکھائیں۔ اگر آپ کی طبیعت بہت خراب ہو تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔", agreed: true}
   "Updated recommendation, based on your change. If you are still worried, take your child to Shalamar emergency anyway.": {text: "آپ کی تبدیلی کے مطابق نیا مشورہ۔ اگر آپ پھر بھی پریشان ہیں تو اپنے بچے کو پھر بھی شالامار ایمرجنسی لے جائیں۔", agreed: true}
   "Does {name} have a high fever (101.3 °F or above, or feels very hot)?": {text: "کیا {name} کو تیز بخار ہے (101.3 °F یا اس سے زیادہ، یا جسم بہت گرم لگتا ہے)؟", agreed: true}
-  # Agreed with Nifra, 23 Dec 2026 (the review workbook).
+  # Agreed 23 Dec 2026 (the review workbook).
   "Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000": {text: "شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور 54000", agreed: true}
   "6 weeks": {text: "6 ہفتے", agreed: true}
   "10 weeks": {text: "10 ہفتے", agreed: true}

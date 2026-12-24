@@ -1,4 +1,4 @@
-"""The router names no chatbot (platform step 6b): every chatbot, the paediatric one included, takes
+"""The router names no chatbot: every chatbot, the paediatric one included, takes
 part through the same optional hooks, each tried here with a stand-in chatbot beside the paediatric
 one: a reply it waits for, a message after its outcome, a message it cannot open, the case an alert
 links to, sign-up in its layout, families staff hold, and its scheduled round.

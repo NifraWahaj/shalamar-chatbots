@@ -8,7 +8,7 @@ export type Summary = { state: State; text: string; rows: Row[] };
 
 export const CHATBOT_ROW = 'Chatbot for families';
 export const DELIVERY_ROW = 'Message delivery';
-export const OTHER_ROW = 'The rest of the system';
+export const OTHER_ROW = 'Other system checks';
 
 /** "Planned update or maintenance (new rules going in)". */
 export function pauseReason(p: Paused): string {

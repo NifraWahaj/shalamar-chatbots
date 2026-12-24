@@ -67,11 +67,11 @@ describe('Staff Accounts', () => {
   });
 
   it('shows the server’s reason when an account cannot be added', async () => {
-    server.use(http.post('/api/v2/staff', () => refuse(400, 'That username is taken.')));
+    server.use(http.post('/api/v2/staff', () => refuse(400, 'This username is already in use.')));
     const { user } = renderApp('/staff');
     await user.type(await screen.findByLabelText('Full name'), 'X');
     await user.click(screen.getByRole('button', { name: 'Add staff member' }));
-    expect(await screen.findByText('That username is taken.')).toBeInTheDocument();
+    expect(await screen.findByText('This username is already in use.')).toBeInTheDocument();
   });
 
   it('asks before deactivating, and does nothing if cancelled', async () => {

@@ -133,7 +133,7 @@ describe('Chatbot availability', () => {
     await user.click(await screen.findByRole('radio', { name: 'Other' }));
     expect(screen.getByLabelText('Note (required)')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Pause for everyone' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Say why the chatbot is being paused.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter the reason for pausing.');
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
@@ -163,7 +163,7 @@ describe('Chatbot availability', () => {
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
     renderApp('/availability');
     expect(
-      await screen.findByRole('heading', { name: 'This page needs a different role' }),
+      await screen.findByRole('heading', { name: 'You do not have access to this page' }),
     ).toBeInTheDocument();
   });
 });

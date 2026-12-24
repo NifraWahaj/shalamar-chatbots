@@ -55,8 +55,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       for (const [path, name] of STAFF_PAGES) {
         await page.goto(path);
         await settle(page);
-        // The page itself, not "This page needs a different role".
-        await expect(page.getByRole('heading', { name: /needs a different role/ })).toHaveCount(0);
+        // The page itself, not "You do not have access to this page".
+        await expect(page.getByRole('heading', { name: /do not have access/ })).toHaveCount(0);
         await expectAccessible(page, name);
       }
     });

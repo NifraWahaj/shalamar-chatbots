@@ -1,5 +1,5 @@
-"""The platform's tables, as they were at the end of the first chain (0001 to 0008), which ended at
-platform step 6 when the database started afresh (Nifra, 23 Dec 2026), in the platform's own words:
+"""The platform's tables, as they were at the end of the first chain (0001 to 0008), which ended
+when the database started afresh, in the platform's own words:
 what an entry or alert is about is its `subject`, messages and case assignments are kept under
 their `case_ref`, and no programme is a default. Each chatbot's tables are
 its own chain's (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/store/migrations/).

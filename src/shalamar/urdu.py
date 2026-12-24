@@ -128,7 +128,7 @@ def intro(module_id: str, english: str, language: str | None) -> str:
 
 def units(text: str, language: str | None) -> str:
     """Numbers with their units in Urdu ("11 months" -> "11 مہینے"), the same words as in a
-    message; for an age shown on its own line under a child's name (agreed by Nifra, 22 Dec 2026)."""
+    message; for an age shown on its own line under a child's name."""
     if language != "ur":
         return text
     return re.sub(r"\b(\d+(?:\.\d+)?) (\w+)\b", lambda m: f"{m[1]} {_UNITS.get(m[2], m[2])}", text)

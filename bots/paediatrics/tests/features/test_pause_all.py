@@ -35,7 +35,7 @@ def test_pause_all(check, tmp_path):
     check(
         "Other needs the administrator's own words",
         staff_actions.pause_everyone(store, "other", "Admin", note="   ")["error"],
-        "Say why the chatbot is being paused.",
+        "Enter the reason for pausing.",
     )
     check(
         "a note is kept short",

@@ -121,7 +121,7 @@ class Bot(Protocol):
     def finished(self, patient: str) -> bool: ...
 
 
-# Staff alerts (agreed with Nifra, 22 Dec 2026).
+# Staff alerts.
 BROKEN_ITEM = "A chatbot reply could not be sent to a family: please check their chat"
 NUMBERED = "A chatbot question did not fit WhatsApp's buttons and went as numbered text: please check their chat"
 COULD_NOT_ANSWER = "The chatbot could not answer a family's message: please phone them"
@@ -129,12 +129,12 @@ LEFT_OUT = "The {name} chatbot is switched off: it does not fit the platform"
 TOO_SLOW = "The {name} chatbot took too long to answer a family: please phone them"
 PAUSED_WRITING = "A family wrote while the chatbot was paused"
 ROUND_TOO_SLOW = "The {name} chatbot's check-ins and reminders took over 5 minutes: some may be late"
-# What the family is told then (knowledge/platform.yaml; agreed with Nifra, 23 Dec 2026).
+# What the family is told then (knowledge/platform.yaml; agreed 23 Dec 2026).
 NOT_AVAILABLE = WORDS["not_available"]
 # A shared emergency, typed at any point (src/shalamar/emergencies.py): the platform's own reply and
 # the hospital's place, and how long a chatbot has to give its own reply instead.
 EMERGENCY = WORDS["emergency"]
-EMERGENCY_ALERT = "The family wrote an emergency: phone them"
+EMERGENCY_ALERT = "The family sent an emergency message: phone them now"
 EMERGENCY_WAIT = 3.0
 
 
@@ -168,8 +168,8 @@ def _tidy(text: str | None) -> str:
 
 
 def _say(text: str, language: str | None) -> str:
-    """In the family's language; before they have chosen one, in English and then Urdu (Nifra,
-    23 Dec 2026), the Urdu only once all of it is agreed (urdu.say), else English alone."""
+    """In the family's language; before they have chosen one, in English and then Urdu,
+    the Urdu only once all of it is agreed (urdu.say), else English alone."""
     if language:
         return urdu.say(text, language)
     in_urdu = urdu.say(text, "ur")
@@ -697,7 +697,7 @@ class Router:
         self._items(sender, bot, items, token, sent)
         if not sum(sent):
             # Nothing of its answer could go (none, too long, unreadable): the family is told it is
-            # not available and its staff are alerted, never silence (Nifra, 23 Dec 2026; review H4).
+            # not available and its staff are alerted, never silence.
             log.error("a chatbot answer could not be sent", extra={"family": masked(sender), "bot": bot})
             self._failed(sender, bot, "error", COULD_NOT_ANSWER)
         self._save(sender, bot, menu=False, finished=finished)
@@ -719,7 +719,7 @@ class Router:
         """Typed words with a shared emergency in them (src/shalamar/emergencies.py): answered at once,
         whatever is open, and True. Only for a programme the number is registered for and has had
         open, never one switched off or still waiting for its first code; staff of every such
-        programme are alerted (Nifra, 23 Dec 2026), each about their own programme alone.
+        programme are alerted, each about their own programme alone.
 
         The family gets the reply of the chatbot it is part-way through a check with, or of the only
         one it has (its `emergency` hook, which alerts its own staff); with several and no check under
@@ -854,7 +854,7 @@ class Router:
         return note
 
     def _unknown_heard(self, sender: str) -> bool:
-        """A number nobody registered: one voice note a day at most (Nifra, 23 Dec 2026), so it cannot
+        """A number nobody registered: one voice note a day at most, so it cannot
         be made to fetch audio without end; the words always go. Counted in memory only, by a hash of
         the number, for the day in Pakistan time; nothing about the number is stored."""
         if self.store.enrolment(sender) is not None:

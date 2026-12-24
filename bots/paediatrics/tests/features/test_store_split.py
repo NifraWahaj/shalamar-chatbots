@@ -1,4 +1,4 @@
-"""The platform's store and the paediatric chatbot's, in one database file (platform step 6d): each
+"""The platform's store and the paediatric chatbot's, in one database file: each
 touches only its own tables; the chatbot's reaches the platform's data through the platform's
 methods; removing a family or correcting its number takes the chatbot's records with it, in the same
 transaction.

@@ -152,7 +152,7 @@ def _hold(conv, how: str) -> None:
 
 @pytest.mark.parametrize("how", HELD)
 def test_whatever_staff_have_done_an_emergency_is_answered(check, family, how):
-    """ "Emergencies only", with no exceptions (Nifra, 23 Dec 2026): paused, stopped, with a doctor or
+    """ "Emergencies only", with no exceptions: paused, stopped, with a doctor or
     without the consent too. Everything else still gets the code reply, never a notice."""
     conv, _router, say, sign_up, reissue, alerts = family
     (ayesha,) = sign_up()

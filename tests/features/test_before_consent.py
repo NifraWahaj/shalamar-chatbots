@@ -1,5 +1,5 @@
-"""What the conversation log keeps before a number has agreed to a chatbot's consent (Nifra,
-23 Dec 2026): none of the words it types, codes included. Kept: that it wrote, whether a code was
+"""What the conversation log keeps before a number has agreed to a chatbot's consent:
+none of the words it types, codes included. Kept: that it wrote, whether a code was
 right, a message it cannot open as what it was, its language and its answer to the consent, and
 every reply it was sent. Played through the platform alone with the stand-in chatbots.
 

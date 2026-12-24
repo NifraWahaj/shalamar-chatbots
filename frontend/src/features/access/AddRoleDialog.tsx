@@ -51,7 +51,7 @@ export function AddRoleDialog({
         <DialogHeader>
           <DialogTitle>Add a role</DialogTitle>
           <DialogDescription>
-            Nothing changes until you review and save. Give it to accounts on Staff Accounts afterwards.
+            The role is created when you review and save. Then assign it on the Staff Accounts page.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -80,12 +80,12 @@ export function AddRoleDialog({
             />
             {clash && (
               <p id="role-title-clash" className="text-destructive text-xs">
-                There is already a role with this name.
+                A role with this name already exists.
               </p>
             )}
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="role-description">Who it is for</Label>
+            <Label htmlFor="role-description">Description</Label>
             <Input
               id="role-description"
               value={description}

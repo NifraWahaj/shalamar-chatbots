@@ -14,8 +14,8 @@ The states a number can be in:
 
 An emergency is answered before anything else once one of the number's codes has been
 accepted, also while a replacement code waits (src/shalamar/router.py). Until then, an
-emergency gets the same reply as any other message: "please register", or "send your code"
-(Nifra, 23 Dec 2026).
+emergency gets the same reply as any other message: "please register", or "send your code".
+
 """
 
 from __future__ import annotations

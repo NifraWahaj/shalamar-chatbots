@@ -33,7 +33,7 @@ export function ReviewDialog({
         <DialogHeader>
           <DialogTitle>Save these changes?</DialogTitle>
           <DialogDescription>
-            They apply at once to every account holding these roles, and are recorded in the Audit Log.
+            Changes apply immediately to every account with these roles and are recorded in the Audit Log.
           </DialogDescription>
         </DialogHeader>
 
@@ -51,7 +51,7 @@ export function ReviewDialog({
           </div>
         ) : null}
 
-        <ul aria-label="What changes" className="grid gap-2">
+        <ul aria-label="Changes" className="grid gap-2">
           {preview?.changes.map((c) => (
             <li key={c.role} className="rounded-md border p-3 text-[13px]">
               <b>{c.who}</b>
@@ -71,9 +71,7 @@ export function ReviewDialog({
             </li>
           ))}
           {preview && preview.changes.length === 0 && (
-            <li className="text-muted-foreground text-sm">
-              Titles or ranks only: nobody gains or loses a permission.
-            </li>
+            <li className="text-muted-foreground text-sm">Titles or ranks only. No permissions change.</li>
           )}
         </ul>
 

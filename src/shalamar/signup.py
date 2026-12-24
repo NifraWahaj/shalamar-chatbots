@@ -5,8 +5,8 @@ Signing a number up, for every chatbot on the shared number: the platform's, not
    nothing else, whatever it sends: the same either way, so a stranger cannot learn whether a
    number is registered. What it wrote is not kept.
 2. **Its code.** A registered number is let in by one of its codes (src/shalamar/codes.py), for any
-   programme. Until then every message, an emergency's included, gets only the sign-up reply
-   (Nifra, 22 Dec 2026). Five wrong codes stop the number trying for a while.
+   programme. Until then every message, an emergency's included, gets only the sign-up reply.
+   Five wrong codes stop the number trying for a while.
 3. **Once in:** a chatbot may answer first what cannot wait (the paediatric chatbot: paused, stopped
    by staff, an emergency), before anything else is asked.
 4. **Each chatbot's consent** (each is its own study), the first time the number uses it: its own
@@ -193,7 +193,7 @@ class SignUp:
         if state in (acc.UNKNOWN, acc.DISABLED):
             replies = [Reply("note", line) for line in WORDS["not_registered"]]
             self.store.audit("access_denied", channel=channel, sender_id=number, detail=state)
-            # Switched off too: only that it wrote, as for a number nobody registered (Nifra, 23 Dec 2026).
+            # Switched off too: only that it wrote, as for a number nobody registered.
             self._record(channel, number, said, replies, unregistered=True)
             return replies
         typed = codes_in(text or "")

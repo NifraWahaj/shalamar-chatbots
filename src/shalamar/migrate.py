@@ -16,7 +16,7 @@ make that safe on the live machine, where the staff pages and the WhatsApp bot o
 
 A database from a newer version of the code than this one (a revision this code does not have)
 is refused: running old code on it could misread or damage what the newer code wrote. So is one from
-before the chains started afresh (platform step 6): it cannot be brought forward.
+before the chains started afresh: it cannot be brought forward.
 
     uv run alembic current | history | upgrade head      (alembic.ini; the same database)
     uv run alembic revision -m "what changes"            a new migration, to fill in
@@ -52,8 +52,8 @@ class Chain:
     retired: frozenset[str] = frozenset()
 
 
-# The platform's tables. Its first chain (0001 to 0008) ended at platform step 6, when it started
-# again from one migration that creates its tables as they were (Nifra: a fresh start, 23 Dec 2026).
+# The platform's tables. Its first chain (0001 to 0008) ended when it started
+# again from one migration that creates its tables as they were.
 PLATFORM = Chain(
     "platform",
     ROOT / "migrations",
@@ -174,8 +174,8 @@ def upgrade(path: Path | None = None, chain: Chain | None = None) -> str | None:
             return None
         if at in chain.retired:
             raise MigrationError(
-                f"{path} is at migration {at}, from before the database was started afresh (platform "
-                "step 6): it cannot be brought forward. Start from a new database."
+                f"{path} is at migration {at}, from before the database was started afresh: it "
+                "cannot be brought forward. Start from a new database."
             )
         if at is not None and not _known(at, chain):
             raise MigrationError(

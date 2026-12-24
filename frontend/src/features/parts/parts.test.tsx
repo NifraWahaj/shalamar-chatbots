@@ -102,12 +102,12 @@ describe('a chatbot’s own page', () => {
       http.get('/api/v2/parts', () => HttpResponse.json([clinic])),
       http.get('/api/v2/programmes/sample/parts/clinic', () =>
         HttpResponse.json(
-          { error: 'That chatbot is not answering just now: please try again.' },
+          { error: 'This chatbot is temporarily unavailable. Please try again.' },
           { status: 503 },
         ),
       ),
     );
     renderApp('/pages/sample/clinic');
-    expect(await screen.findByRole('alert')).toHaveTextContent('not answering just now');
+    expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable');
   });
 });

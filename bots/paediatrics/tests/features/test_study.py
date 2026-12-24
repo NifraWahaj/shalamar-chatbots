@@ -48,7 +48,7 @@ def test_study(check, tmp_path, monkeypatch):
     check(
         "a nurse is refused",
         _save(store, NURSE, aid, "seen_today", "chest clear"),
-        {"error": "Only doctors can enter the doctor's triage and findings.", "refused": True},
+        {"error": "Only doctors can enter clinician triage and findings.", "refused": True},
     )
     check("a result that is not the chatbot's is refused", "error" in _save(store, DOCTOR, aid, "red", ""), True)
     check("an empty entry is refused", "error" in _save(store, DOCTOR, aid, None, "  "), True)
