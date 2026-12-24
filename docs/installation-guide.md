@@ -1,7 +1,8 @@
 # Installation guide
 
 For Shalamar's IT team: setting up, running, backing up and updating Shalamar Triage
-(the shared WhatsApp number, the staff portal and the chatbots on it). Commands are run on the server, as the chatbot's user, from the project folder
+(the shared WhatsApp number, the staff portal and the chatbots on it). What Shalamar itself needs to
+do, and when, is in section 13. Commands are run on the server, as the chatbot's user, from the project folder
 (`/srv/triage` below).
 
 ## 1. What runs
@@ -261,8 +262,11 @@ already using the chatbot; `429` over 60 requests a minute.
 - The staff portal can be opened from any network. An account is needed to see anything, and search
   engines are asked not to list it.
 - WhatsApp calls are verified against Meta's signature (`WHATSAPP_APP_SECRET`).
-- Five wrong staff passwords lock the account for a while; five wrong family codes block the
-  number for 15 minutes.
+- There is no second sign-in step, so the password is the only protection. Use long passwords, never share an
+  account, and disable it the day someone leaves.
+- Five wrong staff passwords lock the account for 15 minutes, so someone who knows a username can keep it
+  locked. Keep at least two System Administrators: one can unlock the other by setting a new password.
+  Five wrong family codes block the number for 15 minutes.
 - Passwords, codes, sessions and API keys are stored only as hashes.
 - The Audit Log is chained and checked daily; a change or deletion shows.
 - Logs show phone numbers by their last four digits only, and never message text.
@@ -276,3 +280,17 @@ already using the chatbot; `429` over 60 requests a minute.
 | "Could not be delivered" alerts | The alert names the family | Phone the family |
 | Backup late or failed | `dc ps`, `df -h` | `dc logs --tail 50 maintenance`; free disk space |
 | "Backups are not working" alert, or no new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` by hand; check the FTP host, login and FTPS |
+
+## 13. What Shalamar needs to do
+
+| When | What | Who |
+|---|---|---|
+| Before the first family | Read "Who gets an answer in an emergency" in the [user manual](user-manual.md), section 9, and confirm it is acceptable | Doctor responsible for each chatbot |
+| Before the first family | Decide who watches the portal on each shift, and tell staff which hours are not covered | Management |
+| Before the first family | Confirm that ethics approval is in place: families are asked to join a research study | Management |
+| Before the first family | Provide the WhatsApp number and access to the Meta business account, message templates included | Management, IT |
+| Once, at set-up | Read out the backup server's certificate fingerprint, to be compared (section 7) | IT |
+| Every working day | Open the portal and check for system and backup alerts | System Administrator |
+| Before renewing the backup server's certificate, or changing its address or login | Tell the project team, or the nightly copies stop | IT |
+| Before changing the web address, the WhatsApp number or the Meta account | Tell the project team, or the chatbots stop working | IT |
+| Before registering more than about 300 families | Ask the project team to check the server's size | Management |

@@ -17,7 +17,8 @@ three results:
 | Clinic visit today (yellow) | Bring the child to Shalamar OPD today. |
 | Home care (green) | Care at home, the signs that mean come back, and a check-in within 72 hours. |
 
-**It triages; it does not diagnose.** It never gives a condition name, medicine or dose, except
+**It triages; it does not diagnose, and it does not replace a doctor or an emergency service.** It relies on what the
+parent reports, so examine every child who comes in, whatever the result. It never gives a condition name, medicine or dose, except
 a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
 
 ### How it decides
@@ -45,8 +46,8 @@ a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
 
 ## 2. Signing in
 
-- Sign in with the username and password from IT. Five wrong passwords lock the account for a
-  while.
+- Sign in with the username and password from IT. Five wrong passwords lock the account for
+  15 minutes; a System Administrator can unlock it sooner by setting a new password.
 - Sign out on shared computers. Every action is recorded in the Audit Log under your name.
 - The coloured status indicator in the account menu shows whether the system is working.
 - If a child is seriously ill, do not wait for the chatbot: phone the family (042-111 205 205).
@@ -130,7 +131,8 @@ minutes.
    to stop only this one or all of them; you can stop only those you work in.
 5. **Check in now** sends a waiting check-in early.
 6. **Medicine follow-up**: add a medicine you prescribed; the family gets dose reminders exactly
-   as you wrote them. The family can also stop the reminders themselves; the Audit Log records
+   as you wrote them. The chatbot does not check the name, the dose or clashes with other medicines, so
+   read the entry again before you save it. The family can also stop the reminders themselves; the Audit Log records
    "Family stopped the medicine reminders".
 7. **After seeing the child, Record clinician triage**: your own triage (Emergency / Clinic today
    / Home care), the **outcome** (Admitted / Treated and sent home / Referred elsewhere) and your
@@ -187,8 +189,18 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
   notes. The page looks them up for staff who may see them (Programme Leads, for their own
   programmes) and shows everyone else a case number and a family reference. What an entry said about a family is kept with
   that family and deleted with it, and a removed family shows as "Removed family".
+- Records are never deleted because of their age: they stay until staff remove the family.
+- System Administrators see families' names and numbers in the Patient Registry, because they delete
+  records there.
 
 ## 9. Things that are not obvious
+
+### Alerts
+
+- **Alerts appear only in the staff portal**, never as a call, SMS or WhatsApp message to staff. A new one makes a sound while
+  the portal is open. The computer can show it too: press **Desktop alerts on** under the bell.
+- **If nobody has the portal open, an emergency alert waits unseen.** Keep it open on a staffed computer, with
+  a named person watching on each shift.
 
 ### Who gets an answer in an emergency
 
@@ -208,6 +220,9 @@ send it before they leave the desk.
 - **The chatbot reads words, not meaning.** It can miss an emergency written in a way it does not know,
   and it can take "she was unconscious last year" for one. Never tell a family that it detects
   emergencies.
+- **When a family writes while the chatbot is stopped or paused, staff get one ordinary alert**, not an
+  emergency one, and not again for later messages. Read what they write, or phone them. Only the button
+  that reports a reaction to a medicine still raises an urgent alert.
 - **An emergency sent as a voice note, photo or video is not understood.** The family is asked to type,
   and told to go to Shalamar emergency or call 1122 if the child is very unwell. Staff get no alert.
 
@@ -243,6 +258,14 @@ send it before they leave the desk.
   **End chat** to finish sooner.
 - **What a doctor types is sent as it is, not translated.** Write in the language the family reads.
 - Families see "Shalamar Hospital", never the doctor's name.
+
+### Messages that do not arrive
+
+- **WhatsApp allows a free message only within 24 hours of the family's last one.** After that, a check-in goes only
+  if Meta has approved a template for it; if it cannot be sent, staff get an alert. Medicine reminders and doctors' messages
+  do not go at all. Phone the family, and do not count on an alert for a medicine reminder.
+- **A medicine reminder due while the chatbot is stopped or paused is skipped.** It is not
+  sent later and there is no alert, so tell the family about that dose.
 
 ### Voice notes
 
