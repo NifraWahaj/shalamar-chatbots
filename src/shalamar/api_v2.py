@@ -1135,7 +1135,9 @@ def take(user: CaseTaker, case: Case, store: Store, calls: Calls):
 )
 def review(user: CaseReviewer, case: Case, body: m.ReviewIn, store: Store, calls: Calls):
     family, subject = _filed(store, calls, case)
-    return _done(assign.review(store, user, case, body.note, family=family, subject=subject))
+    reach = _reach(store, calls, case)
+    home = reach.household if reach else ""
+    return _done(assign.review(store, user, case, body.note, family=family, subject=subject, home=home))
 
 
 # ---- the audit log --------------------------------------------------------------------------
