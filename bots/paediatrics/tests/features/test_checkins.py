@@ -183,3 +183,26 @@ def test_checkins(check, tmp_path):
             conv.handle("web", "w10", reply(st["pending"], conv.engine.signs[st["pending"]], {}))
         st = store.get_conversation("web", "w10")
     check("a newer outcome replaces the waiting check-in", store.checkins_for(first)[-1]["status"], "cancelled")
+
+
+def test_a_checkin_cancelled_while_it_waits_for_the_family_is_not_sent(check, tmp_path):
+    """The round reads the check-ins due, then waits for the family's own lock: a newer result in
+    between cancels the check-in, and it is not sent after all."""
+    from contextlib import contextmanager
+
+    store = SQLiteStore(tmp_path / "cancelled.db")
+    conv = Conversation(Engine(), store, require_enrolment=False)
+    finish(conv, store, "web", "w1", {"fever": True, "runny_nose": True})
+    aid = store.get_conversation("web", "w1")["assessment_id"]
+    waiting = store.checkins_for(aid)[-1]["id"]
+
+    @contextmanager
+    def lock(_family):
+        store.update_checkin(waiting, status="cancelled", note="a newer result")
+        yield
+
+    sent = []
+    due = datetime.now(UTC) + timedelta(days=30)
+    done = chk.run_due(store, conv, "web", lambda to, rs: sent.append(rs), now=due, lock=lock)
+    check("nothing is sent", (sent, done), ([], []))
+    check("and it stays cancelled", store.get_checkin(waiting)["status"], "cancelled")

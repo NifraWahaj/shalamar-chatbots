@@ -107,7 +107,11 @@ def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None, 
         # the check-in's first message, so a message from the family cannot start a check in
         # between and then have it replaced.
         with lock(c["sender_id"]) if lock else contextlib.nullcontext():
-            line = _run_one(store, conv, channel, deliver, template, c, now)
+            # Read again: while this waited for the family, a newer check may have cancelled it.
+            due = store.get_checkin(c["id"])
+            if not due or due["status"] != "scheduled" or due["due_at"] > _iso(now):
+                continue
+            line = _run_one(store, conv, channel, deliver, template, due, now)
         if line:
             done.append(line)
 
