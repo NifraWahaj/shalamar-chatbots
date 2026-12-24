@@ -2034,7 +2034,7 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **A new or changed line goes in English** until its Urdu is agreed and recorded.
 - **The limit of one voice note a day for an unknown number** is counted in memory, so a restart resets it (`_unknown_heard`, `router.py`).
 - **A message cut off by a stop before its answer was saved is not answered later.** The family is told that the chatbot was not available and staff are alerted. If the service was down for over 24 hours, only staff are. An answer that was saved is sent at the next start.
-- **After a stop, one message of a reply can arrive twice,** if WhatsApp took it just before the stop. A chatbot's own voice note may then go without its words.
+- **After a stop, one message of a reply can arrive twice,** if WhatsApp took it just before the stop. If WhatsApp refused a message of that reply before the stop, everything from that message on is sent again. A chatbot's own voice note may then go without its words.
 - **A reply is not sent late** to a family whose chatbot was stopped, paused or withdrawn from in the meantime, or after 24 hours. Staff are asked to phone.
 - **A numbered answer typed after a restart is not matched** to a choice that went as numbered text before it.
 
