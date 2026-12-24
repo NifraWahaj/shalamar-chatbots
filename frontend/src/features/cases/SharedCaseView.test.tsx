@@ -2,71 +2,11 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
-import { chart, summary } from '@/test/cases-fixtures';
+import { chart, link, shared, summary } from '@/test/cases-fixtures';
 import { leadMe } from '@/test/fixtures';
-import { chatData, chatMessage, option, step } from '@/test/factories';
+import { step } from '@/test/factories';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
-
-const link = '/sources/sample/protocol#page=4';
-const shared: Schemas['SharedCase'] = {
-  id: 'S-0001',
-  programme: 'sample',
-  programme_name: 'Sample',
-  case_number: 'S-0001',
-  state: 'finished',
-  outcome: { id: 'go_now', label: 'Go to emergency', colour: 'red' },
-  patient: { name: 'Zara Testname', mr: null, who: '•••2223' },
-  started_at: '2025-10-25T09:00:00Z',
-  last_at: '2025-10-25T09:05:00Z',
-  sections: [],
-  rules_version: '2026.1',
-  reasons: [
-    {
-      title: 'Three days',
-      text: 'Longer than two.',
-      colour: 'red',
-      source: 'Clinic protocol',
-      page: 4,
-      link,
-    },
-    { title: 'By the book', text: '', colour: null, source: 'A book', page: 9, link: null },
-  ],
-  conversation: [
-    chatMessage({
-      direction: 'out',
-      text: 'How many days?',
-      question: 'days',
-      data: chatData({ image: 'sample/look.jpg', options: [option('One day', 'd1')] }),
-    }),
-    chatMessage({ direction: 'in', text: 'Two of them' }),
-  ],
-  route: null,
-  questions: {
-    days: {
-      question: 'How many days?',
-      records: 'how long it has lasted',
-      who: '',
-      rules: [
-        {
-          name: 'Seen today',
-          outcome: { id: 'today', label: 'Come today', colour: 'yellow' },
-          source: 'Clinic protocol',
-          page: 4,
-          link,
-        },
-      ],
-      documents: [{ name: 'Clinic protocol', pages: [{ page: 4, link }] }],
-    },
-  },
-  checkins: [],
-  can_check_in: false,
-  staff_messages: [],
-  can_stop: false,
-  reminders: false,
-  study: false,
-  stopped: false,
-};
 
 const row = (id: string) => summary(id, { programme: 'sample', case_number: id });
 

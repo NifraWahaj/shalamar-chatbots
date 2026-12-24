@@ -1,7 +1,7 @@
 """
-Pretend families for the tests and the browser tests' throwaway server (tools/e2e_server.py),
-never for a real database. Numbers are fictional and use a range no real Pakistani mobile
-number has (0300 0000 1xx).
+Pretend families for this chatbot's tests, and for the browser tests' throwaway server
+(tools/e2e_server.py, which calls `seed`), never for a real database. Numbers are fictional and use a
+range no real Pakistani mobile number has (0300 0000 1xx).
 """
 
 from __future__ import annotations
@@ -37,3 +37,13 @@ def ensure(store) -> None:
             if not store.child_usable(kid.id):
                 store.set_child_code(kid.id, "", "", by="test", phone=phone)
                 store.accept_child_code(kid.id)  # test children: unlocked, as if their code was sent
+
+
+def seed(bot, store) -> None:
+    """The test families, and for each a conversation under way: the child picked, then the problem, so
+    each browser test has its own case."""
+    ensure(bot.conv.store)
+    for phone, _, _ in FAMILIES:
+        bot.conv.greeting("web", phone)
+        bot.conv.handle("web", phone, "1")
+        bot.conv.handle("web", phone, "he has a cough")

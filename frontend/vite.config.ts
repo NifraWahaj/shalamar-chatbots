@@ -52,7 +52,14 @@ export default defineConfig(({ command, mode }) => ({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/components/ui/**', 'src/api/schema.d.ts', 'src/test/**', 'src/main.tsx', '**/*.test.*'],
+      exclude: [
+        'src/components/ui/**',
+        'src/api/schema.d.ts',
+        'src/test/**',
+        'src/bots/*/test/**',
+        'src/main.tsx',
+        '**/*.test.*',
+      ],
     },
   },
 }));

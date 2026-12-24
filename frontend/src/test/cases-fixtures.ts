@@ -1,23 +1,23 @@
 import type { Schemas } from '@/api/client';
 
-import { chatData, chatMessage, option, step } from './factories';
+import { chatData, chatMessage, option } from './factories';
 
 /** Triage Cases test data, in the API's own shapes. */
 export const NOW = new Date('2025-10-25T12:00:00Z').getTime();
 const at = (hoursAgo: number) => new Date(NOW - hoursAgo * 3600 * 1000).toISOString();
 
-/** The Paediatrics outcomes, as its chatbot declares them. */
+/** A made-up programme with no folder of its own in src/bots, so its cases show on the shared pages. */
 export const EMERGENCY: Schemas['Outcome'] = { id: 'emergency', label: 'Emergency', colour: 'red' };
 export const SEEN_TODAY: Schemas['Outcome'] = { id: 'seen_today', label: 'Seen today', colour: 'yellow' };
 export const HOME_CARE: Schemas['Outcome'] = { id: 'home_care', label: 'Home care', colour: 'green' };
-export const paediatrics: Schemas['ProgrammeInfo'] = {
-  id: 'paediatrics',
-  name: 'Paediatrics',
-  case_prefix: 'P',
+export const sample: Schemas['ProgrammeInfo'] = {
+  id: 'sample',
+  name: 'Sample',
+  case_prefix: 'S',
   outcomes: [EMERGENCY, SEEN_TODAY, HOME_CARE],
   study: true,
 };
-/** A made-up programme with more outcomes, two of them in one colour. */
+/** Another, with more outcomes, two of them in one colour. */
 export const clinic: Schemas['ProgrammeInfo'] = {
   id: 'clinic',
   name: 'Clinic',
@@ -35,8 +35,8 @@ export const clinic: Schemas['ProgrammeInfo'] = {
 
 export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {}): Schemas['CaseSummary'] => ({
   id,
-  programme: 'paediatrics',
-  case_number: 'P-0001',
+  programme: 'sample',
+  case_number: 'S-0001',
   family: 'fam-1',
   who: '•••2223',
   relation: 'Mother',
@@ -60,64 +60,65 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
   ...extra,
 });
 
-export const detail: Schemas['CaseDetail'] = {
-  id: 'k1',
-  patient: { name: 'Hina', mr: 'MR-901', who: '•••2223' },
-  on_record: true,
-  state: 'complete',
-  finished: true,
-  outcome: 'yellow',
-  rules_version: '2.0.0+abcd1234',
-  immunisation: true,
-  steps: [
-    step({ sign: 'cough', question: 'Cough?', answer: 'Yes', present: true, how: 'Tapped' }),
-    step({
-      sign: 'fast_breathing',
-      question: 'Breaths a minute?',
-      answer: '55',
-      present: true,
-      how: 'Typed',
-      quote: '55',
-    }),
+export const link = '/sources/sample/protocol#page=4';
+/** A case of any chatbot, as the shared case page shows it. */
+export const shared: Schemas['SharedCase'] = {
+  id: 'S-0001',
+  programme: 'sample',
+  programme_name: 'Sample',
+  case_number: 'S-0001',
+  state: 'finished',
+  outcome: { id: 'go_now', label: 'Go to emergency', colour: 'red' },
+  patient: { name: 'Zara Testname', mr: null, who: '•••2223' },
+  started_at: '2025-10-25T09:00:00Z',
+  last_at: '2025-10-25T09:05:00Z',
+  sections: [],
+  rules_version: '2026.1',
+  reasons: [
+    {
+      title: 'Three days',
+      text: 'Longer than two.',
+      colour: 'red',
+      source: 'Clinic protocol',
+      page: 4,
+      link,
+    },
+    { title: 'By the book', text: '', colour: null, source: 'A book', page: 9, link: null },
   ],
-  findings: [{ name: 'PNEUMONIA', colour: 'yellow', certain: true }],
-  story: {
-    headline: { text: 'Seen at Shalamar OPD today', colour: 'yellow', finished: true, settled: true },
-    reasons: [
-      {
-        title: 'Breathing fast',
-        text: '55 breaths a minute.',
-        page: 'IMNCI p.4',
-        clinical: 'Pneumonia',
-        colour: 'yellow',
-        certain: true,
-      },
-    ],
-    cautious: [],
-    age: 30,
+  conversation: [
+    chatMessage({
+      direction: 'out',
+      text: 'How many days?',
+      question: 'days',
+      data: chatData({ image: 'sample/look.jpg', options: [option('One day', 'd1')] }),
+    }),
+    chatMessage({ direction: 'in', text: 'Two of them' }),
+  ],
+  route: null,
+  questions: {
+    days: {
+      question: 'How many days?',
+      records: 'how long it has lasted',
+      who: '',
+      rules: [
+        {
+          name: 'Seen today',
+          outcome: { id: 'today', label: 'Come today', colour: 'yellow' },
+          source: 'Clinic protocol',
+          page: 4,
+          link,
+        },
+      ],
+      documents: [{ name: 'Clinic protocol', pages: [{ page: 4, link }] }],
+    },
   },
-  chat: [
-    chatMessage({
-      direction: 'out',
-      kind: 'question',
-      text: 'Does your child have a cough?',
-      question: 'cough',
-      data: chatData({ options: [option('Yes', 'yes')] }),
-    }),
-    chatMessage({
-      direction: 'in',
-      text: 'yes he coughs',
-      notes: [{ kind: 'answer', label: 'Cough', value: 'Yes', quote: '' }],
-    }),
-    chatMessage({
-      direction: 'out',
-      kind: 'result',
-      data: chatData({ colour: 'yellow', header: 'Seen at Shalamar OPD today', action: 'Come to the OPD.' }),
-    }),
-  ],
   checkins: [],
-  moves: [],
-  siblings: [],
+  can_check_in: false,
+  staff_messages: [],
+  can_stop: false,
+  reminders: false,
+  study: false,
+  stopped: false,
 };
 
 const node = (

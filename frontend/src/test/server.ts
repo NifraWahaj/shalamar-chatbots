@@ -3,8 +3,8 @@ import { setupServer } from 'msw/node';
 
 import type { Schemas } from '@/api/client';
 
-import { paediatrics } from './cases-fixtures';
-import { adminMe, childForm, families, found, healthy, opened, staffList, staffOptions } from './fixtures';
+import { sample } from './cases-fixtures';
+import { adminMe, childForm, found, healthy, opened, staffList, staffOptions } from './fixtures';
 
 const V2 = '/api/v2';
 
@@ -19,18 +19,14 @@ export const handlers = [
   http.post(`${V2}/registry/find`, () => HttpResponse.json(found)),
   http.post(`${V2}/registry/numbers/open`, async ({ request }) => {
     const { phone } = (await request.json()) as Schemas['PhoneIn'];
-    const here = families.some((f) => f.phone === phone);
+    const here = found.numbers.some((n) => n.phone === phone);
     return HttpResponse.json(
       here ? opened({ phone }) : { ...opened({ phone }), registered: false, programmes: [] },
     );
   }),
-  http.post(`${V2}/registry/children/family`, async ({ request }) => {
-    const { phone } = (await request.json()) as Schemas['PhoneIn'];
-    return HttpResponse.json(families.find((f) => f.phone === phone));
-  }),
   http.get(`${V2}/cases/:id/chatbots`, () => HttpResponse.json<Schemas['FamilyChatbot'][]>([])),
   http.get(`${V2}/parts`, () => HttpResponse.json<Schemas['BotPart'][]>([])),
-  http.get(`${V2}/programmes`, () => HttpResponse.json([paediatrics])),
+  http.get(`${V2}/programmes`, () => HttpResponse.json([sample])),
 ];
 
 export const server = setupServer(...handlers);

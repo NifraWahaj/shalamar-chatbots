@@ -2,16 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
-import {
-  childForm,
-  clinicForm,
-  found,
-  frontDeskMe,
-  issued,
-  onNumber,
-  opened,
-  personCode,
-} from '@/test/fixtures';
+import { childForm, clinicForm, found, frontDeskMe, onNumber, opened, personCode } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { refuse, server } from '@/test/server';
 
@@ -41,7 +32,7 @@ async function openForm(user: User) {
   await user.click(screen.getByRole('button', { name: 'Register a family' }));
   const form = await screen.findByRole('dialog', { name: 'Register a family' });
   expect(within(form).getByRole('button', { name: 'Register and issue code' })).toBeDisabled();
-  await user.click(within(form).getByRole('checkbox', { name: 'The family agreed: Paediatrics' }));
+  await user.click(within(form).getByRole('checkbox', { name: 'The family agreed: Sample' }));
 }
 
 async function fill(user: User, child: string) {
@@ -99,7 +90,7 @@ describe('Patient Registry', () => {
       {
         phone: '0300 7778889',
         relation: 'Mother',
-        programme: 'paediatrics',
+        programme: 'sample',
         values: { name: 'Ali', dob: '2025-01-10', mr: '' },
         agreed: true,
         to_existing: false,
@@ -141,11 +132,11 @@ describe('Patient Registry', () => {
     const { user } = renderApp('/families');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Register a family' })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: 'Register a family' }));
-    await user.click(await screen.findByRole('checkbox', { name: 'Paediatrics' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Sample' }));
     await user.click(screen.getByRole('checkbox', { name: 'Clinic visits' }));
     await fill(user, 'Ali');
     await user.type(screen.getByLabelText('Patient 1: name'), 'Sana');
-    await user.click(screen.getByRole('checkbox', { name: 'The family agreed: Paediatrics' }));
+    await user.click(screen.getByRole('checkbox', { name: 'The family agreed: Sample' }));
     const save = screen.getByRole('button', { name: 'Register and issue code' });
     expect(save).toBeDisabled(); // the other chatbot's own tick is still off
     await user.click(screen.getByRole('checkbox', { name: 'The family agreed: Clinic visits' }));
@@ -161,7 +152,7 @@ describe('Patient Registry', () => {
     expect(within(rest).getByText('222222')).toBeInTheDocument();
     // The child was saved once; the second chatbot joined the same number.
     expect(sent.map((b) => [b.programme, b.to_existing])).toEqual([
-      ['paediatrics', false],
+      ['sample', false],
       ['clinic', true],
       ['clinic', true],
     ]);
@@ -240,17 +231,22 @@ describe('Patient Registry', () => {
       code_state: 'expired',
       code_state_text: 'Code expired',
     } as const;
-    const shown = (clinic: Partial<Schemas['NumberProgramme']>) =>
+    const shown = (
+      clinic: Partial<Schemas['NumberProgramme']>,
+      first: Partial<Schemas['NumberProgramme']> = {},
+    ) =>
       server.use(
         http.post('/api/v2/registry/numbers/open', () =>
-          HttpResponse.json(opened({ programmes: [onNumber(childForm), onNumber(clinicForm, clinic)] })),
+          HttpResponse.json(
+            opened({ programmes: [onNumber(childForm, first), onNumber(clinicForm, clinic)] }),
+          ),
         ),
       );
 
     it('adds it, copying the same person, once the family has agreed to it', async () => {
       shown({
         on: false,
-        same_person: [{ from: 'Paediatrics', values: { name: 'Hina Khan', hospital_no: 'MR-901' } }],
+        same_person: [{ from: 'Sample', values: { name: 'Hina Khan', hospital_no: 'MR-901' } }],
       });
       const sent = saves();
       const { user } = renderApp('/families');
@@ -292,116 +288,13 @@ describe('Patient Registry', () => {
     });
 
     it('says so when it cannot be reached, with the others still shown', async () => {
-      shown({ failed: true });
+      shown({ failed: true }, { people: [{ ...sana, id: 'p2', values: { name: 'Hina Khan' } }] });
       const { user } = renderApp('/families');
       await loaded();
       const panel = await openFamily(user);
       expect(await within(panel).findByText(/Could not load .* records/)).toBeInTheDocument();
-      expect(await within(panel).findByRole('list', { name: 'Children' })).toBeInTheDocument();
+      expect(await within(panel).findByRole('list', { name: 'Sample: children' })).toBeInTheDocument();
     });
-  });
-
-  /** A child's New code, from the child's menu, confirmed: the dialog with the new code. */
-  async function newChildCode(user: ReturnType<typeof renderApp>['user']) {
-    const panel = await openFamily(user);
-    await user.click(await within(panel).findByRole('button', { name: 'Actions for Hina Khan' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'New code' }));
-    const confirm = await screen.findByRole('alertdialog', { name: 'Issue a new code for Hina Khan?' });
-    await user.click(within(confirm).getByRole('button', { name: 'Issue new code' }));
-    return screen.findByRole('dialog', { name: 'New code for Hina Khan' });
-  }
-
-  const childCode = () =>
-    http.post('/api/v2/registry/children/:id/code', () =>
-      HttpResponse.json({
-        ...issued,
-        codes: [
-          { phone: '923014445556', relation: 'Mother', code: '777777', child: 'Hina Khan', child_id: 'c1' },
-        ],
-      }),
-    );
-
-  it('confirms before issuing a child a new code, then shows it', async () => {
-    server.use(childCode());
-    const { user } = renderApp('/families');
-    await loaded();
-    const dialog = await newChildCode(user);
-    expect(within(dialog).getByText('777777')).toBeInTheDocument();
-  });
-
-  it("shows a QR code for the child's code when the chatbot has a WhatsApp number", async () => {
-    server.use(
-      http.post('/api/v2/registry/children/:id/code', () =>
-        HttpResponse.json({
-          ...issued,
-          codes: [
-            {
-              phone: '923014445556',
-              relation: 'Mother',
-              code: '777777',
-              child: 'Hina Khan',
-              child_id: 'c1',
-              qr_url: 'https://wa.me/15556644543?text=777777',
-            },
-          ],
-        }),
-      ),
-    );
-    const { user } = renderApp('/families');
-    await loaded();
-    const dialog = await newChildCode(user);
-    expect(
-      await within(dialog).findByRole('img', { name: 'QR code for Hina Khan code' }),
-    ).toBeInTheDocument();
-  });
-
-  it('prints a slip with the child, the code and how to use it', async () => {
-    server.use(childCode());
-    const { user } = renderApp('/families');
-    await loaded();
-    const dialog = await newChildCode(user);
-    await user.click(within(dialog).getByRole('button', { name: 'Print slip' }));
-    const frame = await waitFor(() => {
-      const f = document.querySelector<HTMLIFrameElement>('iframe[title="Code slip"]');
-      if (!f) throw new Error('no slip yet');
-      return f;
-    });
-    expect(frame.srcdoc).toContain('777777');
-    expect(frame.srcdoc).not.toContain('1122');
-    expect(frame.srcdoc).toContain('بچوں کا واٹس ایپ چیٹ بوٹ');
-  });
-
-  it('opens a family in the panel, and corrects a child', async () => {
-    let edit: unknown;
-    server.use(
-      http.patch('/api/v2/registry/children/:id', async ({ request, params }) => {
-        edit = { id: params.id, ...((await request.json()) as object) };
-        return HttpResponse.json({ ok: true });
-      }),
-    );
-    const { user } = renderApp('/families');
-    await loaded();
-    const panel = await openFamily(user);
-    expect(await within(panel).findByText('Consent given')).toBeInTheDocument();
-    // A family of children youngest first, each with their own code.
-    expect(
-      within(await within(panel).findByRole('list', { name: 'Children' })).getByText('Waiting for code'),
-    ).toBeInTheDocument();
-    await user.click(await within(panel).findByRole('button', { name: 'Actions for Hina Khan' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Correct name or date of birth' }));
-    expect(await screen.findByText('Correct Hina Khan')).toBeInTheDocument();
-    const name = screen.getByLabelText("Child's name");
-    await user.clear(name);
-    await user.type(name, 'Hina K. Khan');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
-    await vi.waitFor(() =>
-      expect(edit).toEqual({
-        id: 'c1',
-        family: '923001112223',
-        child: { name: 'Hina K. Khan', dob: '2024-02-01', mr: 'MR-901' },
-        confirm_duplicate: false,
-      }),
-    );
   });
 
   // Staff must be able to change a family's language: a family who cannot read the language

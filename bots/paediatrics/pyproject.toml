@@ -18,10 +18,10 @@ shalamar-triage = { workspace = true }
 
 [tool.pytest.ini_options]
 # Its tests: the chatbot played through the platform (uv run pytest bots/paediatrics/tests, from the
-# project folder). What they import besides the installed packages: the tools, and the feature tests'
+# project folder). What they import besides the installed packages: the platform's tools and its own, and the feature tests'
 # helpers.
 testpaths = ["tests"]
-pythonpath = ["../../tools", "tests/features"]
+pythonpath = ["../../tools", "tools", "tests/features"]
 norecursedirs = ["measure", "data"]
 addopts = ["-q", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
 markers = [

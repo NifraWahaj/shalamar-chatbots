@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { openRegister, signIn, uniquePhone } from './helpers';
+import { openRegister, signIn, uniquePhone } from '../../../../e2e/helpers';
 
 test('staff register a family and give the number its one-time code', async ({ page }) => {
   const mother = uniquePhone();

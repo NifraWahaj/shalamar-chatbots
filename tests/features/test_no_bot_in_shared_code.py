@@ -15,7 +15,7 @@ there. The paediatric chatbot is still named in the shared code.
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]  # the project folder
+ROOT = Path(__file__).resolve().parents[2]  # the project folder
 SHARED = ["src", "frontend/src", "frontend/e2e", "frontend/index.html", "config", "knowledge", "languages", "tools",
           ".dockerignore", "compose.yaml", "compose.proxy.yaml", ".pre-commit-config.yaml", "media"]  # fmt: skip
 LISTS = ["pyproject.toml", "Dockerfile", "Makefile", ".github"]

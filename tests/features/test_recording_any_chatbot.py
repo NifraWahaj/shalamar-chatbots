@@ -1,5 +1,5 @@
-"""The recording tool lists any chatbot's lines, not only the platform's and the Paediatrics
-(tools/family_lines.py), each for its owner's own languages folder.
+"""The recording tool lists any chatbot's lines, not only the platform's
+(tools/family_lines.py, tools/make_audio.py), each for its owner's own languages folder.
 
     uv run pytest tests/features/test_recording_any_chatbot.py
 """
@@ -9,15 +9,15 @@ from __future__ import annotations
 import sys
 from dataclasses import replace
 
-import pytest
 from standin import SAMPLE
 
 from shalamar import plug
 from shalamar.paths import ROOT
+from shalamar.router import NOT_AVAILABLE
 
 sys.path.insert(0, str(ROOT / "tools"))
-pytest.importorskip("shalamar_paediatrics")
 import family_lines
+import make_audio
 
 
 def test_its_lines_go_in_its_own_folder(check, tmp_path, monkeypatch):
@@ -34,3 +34,26 @@ def test_its_lines_go_in_its_own_folder(check, tmp_path, monkeypatch):
     check("a line of its own", mine.get("Which day suits you?"), "Which day suits you?")
     check("a changing line as it is spoken", mine.get("We noted {quote}."), "We noted your day.")
     check("a button's lone word is not read", "Yes" in mine, False)
+
+
+def test_what_it_gives_itself(check, tmp_path, monkeypatch):
+    """Its own tools/recordings.py (tools/chatbot_tools.py)."""
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "languages").mkdir()
+    (tmp_path / "tools" / "recordings.py").write_text(
+        "def messages(): return ['Drink water.']\n"
+        "def keyed(language): return {'days': 'How many days?'} if language == 'en' else {}\n"
+    )
+    monkeypatch.setattr(plug, "declared", lambda modules: [replace(SAMPLE, languages=tmp_path / "languages")])
+    said = {line.english: line.owner for line in family_lines.family_lines()}
+    check("a line of its own", said.get("Drink water."), "sample")
+    check("the platform's stay the platform's", said[NOT_AVAILABLE], "platform")
+    check("one played by its key", make_audio.keyed("en"), [make_audio.Keyed("sample", "days", "How many days?")])
+    check("in its own folder", make_audio.keyed("en")[0].target("en"),
+          tmp_path / "languages" / "en" / "audio" / "days.ogg")  # fmt: skip
+
+
+def test_with_no_chatbot(check, monkeypatch):
+    monkeypatch.setattr(plug, "declared", lambda modules: [])
+    check("the platform's lines alone", {line.owner for line in family_lines.family_lines()}, {"platform"})
+    check("and its spoken language question", [k.name for k in make_audio.keyed("ur")], ["platform/voice.language"])
