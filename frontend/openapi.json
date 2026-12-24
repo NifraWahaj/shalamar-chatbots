@@ -4153,6 +4153,11 @@
             "title": "By",
             "type": "string"
           },
+          "finishing": {
+            "description": "Families in the middle of a check may finish it (before an update).",
+            "title": "Finishing",
+            "type": "boolean"
+          },
           "note": {
             "default": "",
             "title": "Note",
@@ -4178,7 +4183,8 @@
           "reason",
           "reason_label",
           "note",
-          "wrote"
+          "wrote",
+          "finishing"
         ],
         "title": "Paused",
         "type": "object"

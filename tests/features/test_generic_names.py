@@ -48,7 +48,7 @@ COLUMNS = {
     "household_phone": {"phone", "household_id", "relation", "created_at"},
     "message": {"id", "channel", "sender_id", "case_ref", "direction", "kind", "text", "data", "at", "programme"},  # pf0003
     "outbox": {"id", "channel", "sender_id", "text", "created_at", "sent_at"},
-    "pause": {"programme", "at", "by", "reason", "note"},
+    "pause": {"programme", "at", "by", "reason", "note", "finishing"},
     "person": {"id", "programme", "phone", "details", "added_by", "added_at"},  # pf0004
     "doctor_finding": {"programme", "case_ref", "household_id", "outcome", "findings", "hospital", "by_name", "at"},  # pf0007
     "study_code": {"programme", "number", "subject", "household_id"},  # pf0007

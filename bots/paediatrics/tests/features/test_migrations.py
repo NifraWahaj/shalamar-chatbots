@@ -159,6 +159,8 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:programme": [1, ["programme"]]},
     }
+    # pf0011: a pause may let families finish a check.
+    t["pause"]["columns"].append(["finishing", "INTEGER", 1, "0", 0])
     notice["columns"].insert(4, ["programme", "TEXT", 1, None, 5])
     key = ["kind", "since", "channel", "sender_id", "programme"]
     notice["indexes"] = {f"auto:{','.join(key)}": [1, key]}

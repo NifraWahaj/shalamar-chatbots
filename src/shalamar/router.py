@@ -553,7 +553,7 @@ class Router:
             return
         self.store.audit("menu_choice", channel=self.channel, sender_id=sender, detail=bot)
         self.answering[sender] = bot
-        if paused := self.store.paused(bot):  # not opened while paused, or stopped for them
+        if paused := self._paused_for(sender, bot):  # not opened while paused, or stopped for them
             self._paused(sender, bot, paused)
             return
         if self._stopped(sender, bot):
@@ -603,7 +603,7 @@ class Router:
             return False
         held = self._stopped(sender, bot)
         doctor = self.store.doctor_active(self.channel, sender)
-        paused = self.store.paused(bot)
+        paused = self._paused_for(sender, bot)
         if not held and not doctor and not paused:
             return False
         said = text if text is not None else f"({chatlog.unread(message)})"
@@ -642,7 +642,15 @@ class Router:
 
     def _off(self, sender: str, bot: str) -> bool:
         """This chatbot is stopped for this number's family, or paused for every family."""
-        return bool(self._stopped(sender, bot) or self.store.paused(bot))
+        return bool(self._stopped(sender, bot) or self._paused_for(sender, bot))
+
+    def _paused_for(self, sender: str, bot: str) -> dict | None:
+        """The pause of this chatbot that holds this number: before an update, not a family in the
+        middle of a check, or one answering what the chatbot asked them (a check-in)."""
+        paused = self.store.paused_for(bot, sender)
+        if paused and paused["finishing"] and self._asks(bot, "awaits_reply", sender):
+            return None
+        return paused
 
     def _stopped(self, sender: str, bot: str) -> bool:
         """Staff have stopped this chatbot for this number's family."""

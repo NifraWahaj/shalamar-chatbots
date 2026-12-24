@@ -3159,6 +3159,11 @@ export interface components {
             /** By */
             by: string;
             /**
+             * Finishing
+             * @description Families in the middle of a check may finish it (before an update).
+             */
+            finishing: boolean;
+            /**
              * Note
              * @default
              */

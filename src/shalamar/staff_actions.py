@@ -236,8 +236,9 @@ def not_theirs_to_pause(user: dict, programme: str) -> dict | None:
     return None
 
 
-def pause_everyone(store, reason: str, by: str, note: str = "", programme: str = "") -> dict:
-    """Pause this programme's chatbot for every family, or every chatbot ("")."""
+def pause_everyone(store, reason: str, by: str, note: str = "", programme: str = "", finishing: bool = False) -> dict:
+    """Pause this programme's chatbot for every family, or every chatbot (""). `finishing` (before an
+    update, tools/update.py): families in the middle of a check may finish it."""
     reasons = {r["id"]: r for r in _AVAILABILITY["pause_reasons"]}
     note = " ".join((note or "").split())
     if programme and programme not in programmes.known():
@@ -250,7 +251,7 @@ def pause_everyone(store, reason: str, by: str, note: str = "", programme: str =
         return {"error": f"Use at most {MAX_PAUSE_NOTE} characters for the note."}
     if store.paused(programme):
         return {"error": "The chatbot is already paused for everyone."}
-    store.pause(programme, by=by, reason=reason, note=note)
+    store.pause(programme, by=by, reason=reason, note=note, finishing=finishing)
     why = reasons[reason]["label"] + (f" ({note})" if note else "")
     if programme:
         store.audit("paused_one", detail=f"{programme}: {why} by {by}", actor=by)

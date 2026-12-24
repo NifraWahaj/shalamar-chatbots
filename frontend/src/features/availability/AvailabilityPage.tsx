@@ -100,6 +100,12 @@ function PausedCard({
         <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
           <dt className="text-muted-foreground">Reason</dt>
           <dd>{pauseReason(paused)}</dd>
+          {paused.finishing && (
+            <>
+              <dt className="text-muted-foreground">Checks in progress</dt>
+              <dd>Families in the middle of a check can finish it.</dd>
+            </>
+          )}
           <dt className="text-muted-foreground">Families who sent messages</dt>
           <dd>
             {paused.wrote === 0

@@ -2091,6 +2091,8 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **Older code refuses a newer database.** Going back means restoring the backup from before the update, and losing what was entered since ([installation guide](installation-guide.md), section 8).
 - **An update that renames or removes a question** leaves any family that is on it stuck: the Paediatrics chatbot says it is not available, and alerts staff, at every message until they type "start again". Keep the old question's id, or update when no check is half done.
 - **A half-finished check carries on under the new rules** after an update. Its earlier answers are kept, and only the new rules version is recorded.
+- **Before an update, "in the middle of a check" means answered within the last 6 hours.** A number that has just signed up also counts, so it can still start a check.
+- **Someone with access to the server has to run the update** ([installation guide](installation-guide.md), section 8). It is not on the staff pages, and nothing reminds them to turn new checks back on except the red strip on every page.
 - **A message staff send is marked sent just before it goes.** If the service is killed at that moment it is lost, without an alert.
 - **All chatbots are updated, and restart, together.**
 - **Databases from before 23 December 2026 do not open.** They held test data only.

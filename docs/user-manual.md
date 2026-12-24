@@ -159,6 +159,8 @@ WhatsApp only allows a free message within 24 hours of a family's last message; 
 listed as not sent.
 
 **Chatbot availability** (account menu): pause a chatbot you work in for every family, and turn it back on.
+Before an update, the server pauses all of them itself: the page then says "Families in the middle of a
+check can finish it". Leave it on; it ends with the update.
 
 **Withdraw from study**: in a case's ⋮ menu, when a family asks to stop taking part.
 

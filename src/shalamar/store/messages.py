@@ -4,13 +4,18 @@ everyone, and a doctor talking with a family."""
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 
 from shalamar import urdu
 from shalamar.store.base import (
     Connection,
     _now,
     _written,
+    normalise_phone,
 )
+
+# A family last answered longer ago than this has left its check: before an update it is not waited for.
+IN_A_CHECK = 6 * 60
 
 # A chatbot's case by its own id for it: two chatbots may use the same id. Messages kept before
 # they named their chatbot ("") count for any; no programme given, every chatbot's.
@@ -139,17 +144,38 @@ class Messages(Connection):
 
     def paused(self, programme: str = "") -> dict | None:
         """The pause that holds this programme's chatbot for every family: of every chatbot
-        (`programme` "") if there is one, else its own. Without a programme, only the first."""
+        (`programme` "") if there is one, else its own; one that lets families finish only when no
+        other holds it. Without a programme, only the first."""
         r = self.db.execute(
-            "SELECT * FROM pause WHERE programme IN ('', ?) ORDER BY programme LIMIT 1", (programme,)
+            "SELECT * FROM pause WHERE programme IN ('', ?) ORDER BY finishing, programme LIMIT 1", (programme,)
         ).fetchone()
         return dict(r) if r else None
 
-    def pause(self, programme: str = "", *, by: str, reason: str, note: str = "") -> dict:
-        """Pause one programme's chatbot for every family, or every chatbot ("")."""
+    def paused_for(self, programme: str, phone: str) -> dict | None:
+        """The pause that holds this programme's chatbot for this number: none when the pause lets
+        families finish (`finishing`) and this one is in the middle of a check with it."""
+        pause = self.paused(programme)
+        if pause and pause["finishing"] and normalise_phone(phone) in self.in_a_check(IN_A_CHECK, programme):
+            return None
+        return pause
+
+    def in_a_check(self, minutes: int, programme: str = "") -> set[str]:
+        """The numbers in the middle of a check, with this programme's chatbot or any (""), that were
+        last answered within this many minutes."""
+        since = datetime.now(UTC) - timedelta(minutes=minutes)
+        rows = self.db.execute(
+            """SELECT phone, last_at FROM route
+                WHERE finished=0 AND bot IS NOT NULL AND ? IN ('', bot) AND last_at IS NOT NULL""",
+            (programme,),
+        )
+        return {r["phone"] for r in rows if datetime.fromisoformat(r["last_at"]) >= since}
+
+    def pause(self, programme: str = "", *, by: str, reason: str, note: str = "", finishing: bool = False) -> dict:
+        """Pause one programme's chatbot for every family, or every chatbot (""). `finishing`: families
+        in the middle of a check may finish it."""
         self.db.execute(
-            "INSERT OR IGNORE INTO pause (programme, at, by, reason, note) VALUES (?,?,?,?,?)",
-            (programme, _now(), by, reason, note),
+            "INSERT OR IGNORE INTO pause (programme, at, by, reason, note, finishing) VALUES (?,?,?,?,?,?)",
+            (programme, _now(), by, reason, note, int(finishing)),
         )
         self.db.commit()
         return _written(self.paused(programme))
