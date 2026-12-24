@@ -22,7 +22,7 @@ its own time limit (plug.Calls). The plain ones:
   decided and why, in its own words). The page's conversation is the platform's own log of the
   case, for a chatbot that says which case a family is on (`case_of`); for one that does not, its
   `conversation` (each `{"who": "family" | "chatbot" | "staff", "text", "at"}`).
-  Optional: `checkins`, each time it checks back on the family (`status`: one of CHECKIN_STATES,
+  Optional: `answered` and `found`, its route over its chart (src/shalamar/chart.py); `checkins`, each time it checks back on the family (`status`: one of CHECKIN_STATES,
   `due_at`, `sent_at`, `answered_at`, `outcome`, `note` and `answers`: `{"question", "answer"}`).
 - `checkin_now(ref)`: staff pressed "Check in now": bring this case's waiting check-in forward, for
   its next scheduled round (`due`) to send. Raises plug.Refused to say why not.
@@ -203,6 +203,8 @@ def _checked_case(row: Any) -> dict | None:
         return None
     if row.get("state") not in STATES:
         return None
+    if row.get("steps") is not None and not _whole(row["steps"]):
+        raise ValueError("steps is how many, as in the list: the route is `answered`")
     return row
 
 
@@ -346,12 +348,22 @@ def _assignee(store: Any, number: str) -> dict | None:
 
 def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
     """One case's page: its chatbot's own (`case_page`), or the shared shape made from its plain
-    `case`; None if it does not have it. Raises plug.Calls.Failed if the chatbot fails."""
+    `case`; None if it does not have it. Raises plug.Calls.Failed if the chatbot fails, or gives a
+    case that is not in the shape."""
     if calls.has(case.programme, "case_page"):
         return dict(calls(case.programme, "case_page", case.ref))
     if not calls.has(case.programme, "case"):
         return None
-    row = _checked_case(calls(case.programme, "case", case.ref))
+    row = calls(case.programme, "case", case.ref)
+    try:
+        return _shared_page(store, calls, case, row)
+    except Exception as exc:  # whatever is wrong with it: this case alone does not open, and why is logged
+        log.exception("a case not in the shape", extra={"bot": case.programme, "case": case.number})
+        raise plug.Calls.Failed(f"{case.programme}: a case not in the shape") from exc
+
+
+def _shared_page(store: Any, calls: plug.Calls, case: Case, given: Any) -> dict | None:
+    row = _checked_case(given)
     described = next(d for d in programmes.described() if d.programme == case.programme)
     if row is None or not _declared(described, row.get("outcome")):
         return None

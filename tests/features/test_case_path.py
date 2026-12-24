@@ -88,7 +88,7 @@ def test_a_cases_own_route(check, phone, tmp_path, monkeypatch):
     plain = bot.case
     bot.case = lambda ref: {
         **plain(ref),
-        "steps": [{"question": "pain", "answer": "Yes", "concern": True}, {"question": "gone", "answer": "x"},
+        "answered": [{"question": "pain", "answer": "Yes", "concern": True}, {"question": "gone", "answer": "x"},
                   {"question": "days", "answer": "Not sure", "unsure": True}],
         "found": ["bad", "unknown"],
     }  # fmt: skip
@@ -105,6 +105,37 @@ def test_a_cases_own_route(check, phone, tmp_path, monkeypatch):
     check("not for another programme's staff", signed_in("dr.other", ["other"]).get(address).status_code, 404)
     check("none for a chatbot with no path", signed_in("dr.both", ["sample", "other"])
           .get("/api/v2/programmes/other/chart").status_code, 404)  # fmt: skip
+
+
+def test_a_case_that_is_its_list_row_and_more(check, phone, tmp_path, monkeypatch):
+    """`steps` is how many, in the list and on the page alike: a chatbot may give its row again in
+    `case`. A case in a wrong shape does not open; the server carries on."""
+    described = replace(DRAWN, steps_word=("answer", "answers"))
+    monkeypatch.setattr(programmes, "described", lambda: (described, OTHER))
+    (tmp_path / "dist" / "assets").mkdir(parents=True)
+    app = web.create_app(phone.store, chatbots=phone.loaded, frontend_dist=tmp_path / "dist")
+    accounts.create(phone.store, {"id": "x", "username": "boss", "name": "Boss"}, "dr", "Dr", ["doctor"], PASSWORD,
+                    job_title="medical_officer", works_in=["sample"])  # fmt: skip
+    c = TestClient(app)
+    c.post("/api/v2/auth/login", json={"username": "dr", "password": PASSWORD})
+    phone.ready({"sample", "other"})
+    bot = phone.bots["sample"]
+    bot.seen[PHONE] = ["chest pain"]
+    rows, plain = bot.cases, bot.case
+    bot.cases = lambda: [{**r, "steps": 2} for r in rows()]
+    check("in the list", [r["progress"] for r in c.get("/api/v2/cases").json()], ["2 answers"])
+
+    def page(**more):
+        bot.case = lambda ref: {**plain(ref), "steps": 2, **more}
+        got = c.get("/api/v2/cases/S-0001")
+        return got.status_code, [s["sign"] for s in got.json()["route"]["steps"]] if got.is_success else None
+
+    check("its page, with no route given", page(), (200, []))
+    check("with its route", page(answered=[{"question": "pain", "answer": "Yes"}]), (200, ["pain"]))
+    check("a number for the route", page(answered=2), (503, None))
+    check("the route under the number's name", page(steps=[{"question": "pain", "answer": "Yes"}]), (503, None))
+    check("any other part in a wrong shape", page(sections=7), (503, None))
+    check("the list still opens", c.get("/api/v2/cases").status_code, 200)
 
 
 @pytest.mark.parametrize(
