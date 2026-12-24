@@ -3,13 +3,11 @@
     uv run pytest tests/features/test_stop.py
 
 Stopped means: the family's messages are kept, and each one only gets the polite
-"not available" notice (every time,
-because silence looks like a broken chatbot), with one exception - an emergency is
-always answered, because silencing the assistant must not remove its safety net.
-They are told once that it is available again.
+"not available" notice (every time, because silence looks like a broken chatbot), an
+emergency included: the notice says what to do in one. They are told once that it is available again.
 """
 
-from helpers import listed, paediatric_case
+from helpers import OnWhatsApp, listed, paediatric_case
 
 from shalamar import staff_actions
 from shalamar_paediatrics.conversation import Conversation
@@ -24,7 +22,7 @@ def test_stop(check, tmp_path):
     tmp = tmp_path / "stop.db"
     store = SQLiteStore(tmp)
     e = Engine()
-    conv = Conversation(e, store, require_enrolment=False)
+    conv = OnWhatsApp(Conversation(e, store, require_enrolment=False))
     home = store.household_for("phone", PHONE)
     store.register_child(home, "Sana", dob="2024-01-01")
 
@@ -54,7 +52,6 @@ def test_stop(check, tmp_path):
     reply = conv.handle(CH, PHONE, "no")
     check("while stopped, each message gets the notice again", [x.text for x in reply], [rules["stopped"]])
     check("and what the parent sent is kept", store.messages(aid)[-2]["text"], "no")
-    check("a new greeting is not sent either", conv.greeting(CH, PHONE), [])
 
     reply = conv.handle(CH, PHONE, "she is not breathing")
     check("an emergency too: only the notice", [x.text for x in reply], [rules["stopped"]])

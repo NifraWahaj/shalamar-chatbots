@@ -8,6 +8,7 @@ import copy
 
 import pytest
 import yaml
+from helpers import OnWhatsApp
 
 from shalamar import signup, staff_actions
 from shalamar_paediatrics.conversation import Conversation
@@ -130,6 +131,7 @@ def test_a_result_already_given_stands(check, conv, updated):
 
 
 def test_before_an_update_a_check_can_be_finished(check, conv):
+    conv = OnWhatsApp(conv)
     answer_until(conv, "asking")
     conv.store.save_route(MUM, bot="paediatrics", menu_open=False, finished=False)
     staff_actions.pause_everyone(conv.store, "maintenance", "Server update", finishing=True)

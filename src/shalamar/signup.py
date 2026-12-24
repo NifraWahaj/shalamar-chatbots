@@ -7,9 +7,9 @@ Signing a number up, for every chatbot on the shared number: the platform's, not
 2. **Its code.** A registered number is let in by one of its codes (src/shalamar/codes.py), for any
    programme. Until then every message, an emergency's included, gets only the sign-up reply.
    Five wrong codes stop the number trying for a while.
-3. **Once in:** a chatbot whose code is accepted may answer first what cannot wait (an emergency, or
-   that it is paused or stopped), before anything else is asked. One that is off for the family does so
-   only where it answers such families itself (`Description.answers_while_held`), and no other of theirs is on.
+3. **Once in:** what cannot wait is answered before anything else is asked. If every chatbot whose code
+   is accepted is stopped for the family or paused, they are told that (`not_available`, the router's);
+   otherwise one that is on may answer an emergency.
 4. **Each chatbot's consent** (each is its own study), the first time the number uses it: its own
    words, from its description (src/shalamar/plug.py); the number's language is asked just before
    the first one, once, in English and Urdu together.
@@ -113,11 +113,15 @@ class SignUp:
         described: Mapping[str, Description],
         hooks: Callable[[str], Any],
         *,
+        not_available: Callable[[str, str, str | None], str] = lambda _number, _programme, _text: "",
         require_enrolment: bool = True,
     ) -> None:
         """`described`: the programmes on the number, in their order; `hooks(programme)`: that
-        programme's chatbot (or what stands for it), whose optional hooks are used."""
+        programme's chatbot (or what stands for it), whose optional hooks are used;
+        `not_available(number, programme, text)`: what a family is told while that chatbot is stopped
+        for them or paused, "" while it is on."""
         self.store, self.described, self._hooks = store, described, hooks
+        self._not_available = not_available
         self.require_enrolment = require_enrolment
 
     # ---- what the router asks ----------------------------------------------------------------
@@ -203,12 +207,18 @@ class SignUp:
             replies = self._before_access(channel, number, text or "", typed, record)
             self._record(channel, number, self._kept(text, what, typed), replies)
             return replies
-        # In. A chatbot answers first what cannot wait, while the number is still signing up, or
-        # before codes are taken (not while it is paused, say).
+        # In. What cannot wait is answered first, while the number is still signing up, or before codes
+        # are taken: not while its chatbots are paused, say.
         in_sign_up = self.store.signup_asking(number) is not None or not all(
             self.signed_up(number, p) for p in self._programmes(number)
         )
+        if (typed or in_sign_up) and (shut := self._shut(number, said)):
+            kept = chatlog.may_keep(self.store, number, said, typed=text is not None, programme=_ABOUT.get())
+            self._record(channel, number, kept, shut)
+            return shut
         if (typed or in_sign_up) and (first := self._answer_first(channel, number, said)):
+            kept = chatlog.may_keep(self.store, number, said, typed=text is not None, programme=_ABOUT.get())
+            self._record(channel, number, kept, first)
             return first
         if typed and (taken := self._codes(channel, number, typed, record)) is not None:
             self._record(channel, number, self._kept(text, what, typed) if in_sign_up else text, taken)
@@ -234,12 +244,22 @@ class SignUp:
             return chatlog.CODE_ACCEPTED if _CODES_RIGHT.get() else chatlog.CODE_NOT_ACCEPTED
         return chatlog.BEFORE_CONSENT
 
+    def _shut(self, number: str, text: str) -> list[Reply] | None:
+        """What to say when every chatbot this number may use is stopped for its family or paused."""
+        mine = [p for p in self._programmes(number) if self.store.programme_unlocked(number, p)]
+        household = self.store.family_of("phone", number)
+        if not mine or not all(self.store.paused_for(p, number) or self.store.held(household, p) for p in mine):
+            return None
+        line = self._not_available(number, mine[0], text)
+        if line:
+            _ABOUT.set(mine[0])
+        return [Reply("note", line)] if line else None
+
     def _answer_first(self, channel: str, number: str, text: str) -> list[Reply] | None:
         mine = [p for p in self._programmes(number) if self.store.programme_unlocked(number, p)]
         household = self.store.family_of(channel, number)
-        off = [p for p in mine if self.store.paused_for(p, number) or (household and self.store.held(household, p))]
         for programme in mine:
-            if programme in off and not (self.described[programme].answers_while_held and off == mine):
+            if self.store.paused_for(programme, number) or (household and self.store.held(household, programme)):
                 continue
             if replies := self._said_by(programme, "answer_first", channel, number, text):
                 return replies
@@ -256,7 +276,7 @@ class SignUp:
             if got is not None:
                 # In now: what cannot wait (paused, stopped) comes before the next question.
                 if acc.state_of(self.store.enrolment(number)) == acc.ACTIVE and (
-                    first := self._answer_first(channel, number, text)
+                    first := self._shut(number, text) or self._answer_first(channel, number, text)
                 ):
                     return first
                 return got

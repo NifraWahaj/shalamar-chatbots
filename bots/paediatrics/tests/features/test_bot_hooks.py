@@ -144,24 +144,6 @@ def test_sign_up_about_a_chatbot_is_in_its_layout_with_its_state(check, tmp_path
     check("its state on the buttons", buttons, ["ab12cd34.1", "ab12cd34.2"])
 
 
-# ---- families staff hold ---------------------------------------------------------------------------
-def test_a_chatbot_that_answers_held_families_itself_is_given_their_messages(check, tmp_path, monkeypatch):
-    from shalamar import cases, programmes
-    from shalamar_paediatrics import description as paediatric_description
-
-    held = replace(
-        SAMPLE_DESCRIPTION, stopped_line="Not now. Call 1122.", resumed_line="Back now.", answers_while_held=True
-    )
-    monkeypatch.setattr(programmes, "described", lambda: (paediatric_description.DESCRIPTION, held))
-    bot = FakeBot()
-    phone = Phone(tmp_path, monkeypatch, bots=[(held, bot)])
-    _ready(phone)
-    case = cases.Case(SAMPLE, "c1", cases.number_of(phone.store, SAMPLE, "c1"))
-    reach = cases.Reach(phone.store.family_of("whatsapp", PHONE), "whatsapp", PHONE)
-    staff_actions.stop(phone.store, case, reach, held, None, by="Dr")
-    check("it answers them itself", phone.say("help my child"), ["sample heard: help my child"])
-
-
 # ---- its scheduled round ---------------------------------------------------------------------------
 def test_its_scheduled_round_sends_through_the_platform(check, tmp_path, monkeypatch):
     from shalamar.items import Item as Real
@@ -231,7 +213,6 @@ def test_a_round_that_fails_holds_up_no_other(check, tmp_path, monkeypatch):
 def test_pausing_for_everyone_pauses_every_chatbot(check, tmp_path, monkeypatch):
     """Not only the paediatric chatbot: a plugged-in one is not given messages, not opened, and runs no
     round while it is paused; the family is told the platform's line and told again when it is back."""
-    from shalamar import staff_actions
 
     phone = Phone(tmp_path, monkeypatch)
     _ready(phone)

@@ -12,9 +12,10 @@ Nothing here is allowed to cost a parent the question: a missing recording, a fa
 a family who wrote "voice off" all end with the question going out as text, exactly as before.
 """
 
-from helpers import Chat, as_messages, e
+from helpers import Chat, OnWhatsApp, as_messages, e
 
 from shalamar import signup, voice, whatsapp
+from shalamar.typed import wants_voice
 from shalamar.urdu import _words as urdu_words
 from shalamar_paediatrics import registration
 from shalamar_paediatrics.conversation import Conversation
@@ -172,7 +173,8 @@ def test_the_language_question_is_read_aloud_in_urdu(check, tmp_path):
 
 
 def test_a_family_that_turned_them_off_stays_off(check, tmp_path):
-    store, conv, code = registered(tmp_path)
+    store, chat, code = registered(tmp_path)
+    conv = OnWhatsApp(chat.conv)
     to_language(conv, code)
     choose(conv, "Urdu – اردو")
     out = conv.handle(CH, PHONE, "voice off")
@@ -187,7 +189,8 @@ def test_a_family_that_turned_them_off_stays_off(check, tmp_path):
 
 
 def test_a_parent_can_stop_them_at_any_time(check, tmp_path):
-    store, conv, code = registered(tmp_path)
+    store, chat, code = registered(tmp_path)
+    conv = OnWhatsApp(chat.conv)
     to_language(conv, code)
     choose(conv, "Urdu – اردو")
 
@@ -211,13 +214,11 @@ def test_a_parent_can_stop_them_at_any_time(check, tmp_path):
 
 
 def test_the_words_are_a_whole_message_not_a_word_inside_one(check):
-    from shalamar_paediatrics.conversation import _wants_voice
-
-    check("'voice off' on its own", _wants_voice("voice off"), False)
-    check("'Voice Off!' too", _wants_voice("Voice Off!"), False)
-    check("'voice on'", _wants_voice("voice on"), True)
-    check("but not inside a sentence about the child", _wants_voice("her voice is off today"), None)
-    check("nor a plain answer", _wants_voice("yes"), None)
+    check("'voice off' on its own", wants_voice("voice off"), False)
+    check("'Voice Off!' too", wants_voice("Voice Off!"), False)
+    check("'voice on'", wants_voice("voice on"), True)
+    check("but not inside a sentence about the child", wants_voice("her voice is off today"), None)
+    check("nor a plain answer", wants_voice("yes"), None)
 
 
 def test_an_urdu_family_is_told_in_urdu(check):
@@ -230,7 +231,7 @@ def test_an_urdu_family_is_told_in_urdu(check):
     book = urdu_words()
     for said in (
         e.rules["read_aloud"]["on_by_default"],
-        e.rules["read_aloud"]["turned_on"],
+        signup.WORDS["read_aloud"]["turned_on"],
         signup.WORDS["language"]["spoken"],
     ):
         check(f"{said[:30]}... is agreed", book["messages"][said]["agreed"], True)
@@ -239,14 +240,12 @@ def test_an_urdu_family_is_told_in_urdu(check):
     # The last one agreed: it tells a family to write "آواز آن", the word chosen over
     # "آواز چالو". The word in the line and the word the chatbot answers to have to be the
     # same one, or a family does exactly as it is told and nothing happens.
-    from shalamar_paediatrics.conversation import _wants_voice
-
-    back_on = e.rules["read_aloud"]["turned_off"]
+    back_on = signup.WORDS["read_aloud"]["turned_off"]
     check("turning them back on is agreed too", book["messages"][back_on]["agreed"], True)
     check("and said in Urdu", "آواز آن" in urdu.say(back_on, "ur"), True)
-    check("the word it asks for turns the voice on", _wants_voice("آواز آن"), True)
-    check("the word turned down still works", _wants_voice("آواز چالو"), True)
-    check("and the Urdu for off still turns it off", _wants_voice("آواز بند"), False)
+    check("the word it asks for turns the voice on", wants_voice("آواز آن"), True)
+    check("the word turned down still works", wants_voice("آواز چالو"), True)
+    check("and the Urdu for off still turns it off", wants_voice("آواز بند"), False)
 
 
 def test_language_question_is_asked_in_both_languages(check, tmp_path):

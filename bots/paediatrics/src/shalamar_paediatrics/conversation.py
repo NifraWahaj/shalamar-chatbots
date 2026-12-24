@@ -67,7 +67,6 @@ from shalamar_paediatrics.answers import (
     _wants_back,
     _wants_language,
     _wants_restart,
-    _wants_voice,
     _yes_no,
     names_a_checked_symptom,
     opened_by_words,
@@ -231,59 +230,17 @@ class Conversation:
         what they were told, is what lets a clinician check an outcome; the
         answers alone lose how the parent put things."""
         before = self.store.get_conversation(channel, sender_id)
-        if (held := self._unavailable(channel, sender_id, text, before)) is not None:
-            return held
         replies = self._handle(channel, sender_id, text)
         self._log(channel, sender_id, text, replies, pending=before.get("pending") if before else None)
         return replies
 
-    def _unavailable(self, channel: str, sender_id: str, text: str, before: dict | None) -> list[Reply] | None:
-        """Paused for every family, or stopped by staff for this one: the notice and nothing else, an
-        emergency included (it says what to do in one), kept and logged. None when
-        neither."""
-        paused = self.paused_for(channel, sender_id, text)
-        if paused:
-            # Told every time they write, never left without a reply (silence looked like a
-            # broken chatbot). Recorded so they are told when it is back on.
-            self.store.record_notice("all", paused["at"], channel, sender_id, PAEDIATRIC)
-            replies = [Reply("note", self.engine.rules["availability"]["paused_all"])]
-            self._alert(
-                "paused_writing",
-                "A family wrote while the chatbot was paused",
-                channel,
-                sender_id,
-                before,
-                level="warn",
-                key=f"paused_writing:{sender_id}:{paused['at']}",
-            )
-            self._log(channel, sender_id, text, replies, pending=before.get("pending") if before else None)
-            return replies
-        if hold := self.stopped(channel, sender_id):
-            # What they send is still kept, so staff can see it. Told, and recorded, as above.
-            self.store.record_notice("family", hold["at"], channel, sender_id, PAEDIATRIC)
-            replies = [Reply("note", self.engine.rules["availability"]["stopped"])]
-            self._alert(
-                "stopped_writing",
-                "A stopped family is still writing",
-                channel,
-                sender_id,
-                before,
-                level="warn",
-                key=f"stopped_writing:{sender_id}:{hold.get('at', '')}",
-            )
-            self._log(channel, sender_id, text, replies, pending=before.get("pending") if before else None)
-            return replies
-        return None
-
     def unreadable(self, channel: str, sender_id: str, what: str, reply: str, urgent: str = "") -> list[Reply]:
         """A voice note, photo or anything else the chatbot cannot open. It is kept in the
-        conversation as "(sent a voice note)", so staff can see it arrived. While the chatbot is
-        stopped for the family or paused for everyone, it is treated like any message then: kept,
-        not answered. Otherwise the family gets `reply` (please type), and `urgent` (the
+        conversation as "(sent a voice note)", so staff can see it arrived. The family gets `reply` (please type), and `urgent` (the
         emergency / 1122 line) under it the first time only in a check: a parent who sends three
         voice notes is told once, not three times."""
         note = f"({what})"
-        if self.paused_for(channel, sender_id) or self.stopped(channel, sender_id) or self._unregistered(sender_id):
+        if self._unregistered(sender_id):
             # An unregistered number gets the same "please register" reply as for a written
             # message, without the 1122 line.
             return self.handle(channel, sender_id, note)
@@ -407,25 +364,11 @@ class Conversation:
             **({"for_role": for_role} if for_role else {}),
         )
 
-    def paused(self) -> dict | None:
-        """Whether this chatbot is paused for every family, on its own or with all of them."""
-        paused = getattr(self.store, "paused", None)
-        return paused(PAEDIATRIC) if paused else None
-
-    def paused_for(self, channel: str, sender_id: str, text: str = "") -> dict | None:
-        """The pause that holds this chatbot for this family. One that lets families finish (before an
-        update) does not hold a family in the middle of a check, unless they ask to start again; nor
-        a check-in's answers, nor what still belongs to a result ("I can't get there")."""
-        paused = self.paused()
-        if not paused or not paused["finishing"]:
-            return paused
+    def starts_again(self, channel: str, sender_id: str, text: str) -> bool:
+        """Whether this message would start a check over: asking to, or still to say whether to carry on
+        with one left hours ago. Not before an update, when families may only finish."""
         state = self.store.get_conversation(channel, sender_id) or {}
-        in_a_check = self.store.paused_for(PAEDIATRIC, sender_id) is None
-        if in_a_check and state.get("stage") != "resuming" and not _wants_restart(text):
-            return None
-        if self.awaits_reply(channel, sender_id) or self.follows_outcome(channel, sender_id, text):
-            return None
-        return paused
+        return state.get("stage") == "resuming" or _wants_restart(text)
 
     def _child(self, child_id: str) -> Child:
         """A child the conversation is already about: on record by this point."""
@@ -536,32 +479,10 @@ class Conversation:
 
         state = self.store.get_conversation(channel, sender_id)
 
-        # A doctor is talking to this family: everything they write goes to the doctor, and the
-        # chatbot stays quiet (an emergency was answered above). Even a "yes" that would answer the
-        # chatbot's pending question is the doctor's: in testing, a "yes" to the doctor was
-        # taken as a danger-sign answer and changed the result.
-        doctor = getattr(self.store, "doctor_active", lambda *a: None)(channel, sender_id)
-        if doctor and text:
-            self._alert(
-                "doctor_reply",
-                f"The family replied to {doctor['by']}",
-                channel,
-                sender_id,
-                state,
-                level="info",
-                key=f"doctor_reply:{sender_id}:{doctor['until']}",
-            )
-            replies = [Reply("to_doctor", data={"by": doctor["by"]})]
-            # The first message after each of the doctor's is confirmed, so the family knows it
-            # arrived; the rest of a back-and-forth is not, as in any chat with a person.
-            last_out = getattr(self.store, "last_out_kind", lambda *a: None)(channel, sender_id)
-            if last_out == "doctor":
-                replies.insert(0, Reply("note", self.engine.rules["doctor_chat"]["sent"].format(by=doctor["by"])))
-            return replies
         if self._questions_changed(state):
             return self._start_over(channel, sender_id, state or {})
-        if not doctor and getattr(self.store, "doctor_chat", lambda *a: None)(channel, sender_id):
-            # The doctor's chat has ended (or timed out). This message may still be meant for
+        if getattr(self.store, "doctor_chat", lambda *a: None)(channel, sender_id):
+            # The doctor's chat has ended or timed out (during it the platform keeps their messages). This message may still be meant for
             # the doctor, so it is not taken as an answer: the chatbot asks its question again.
             self.store.end_doctor(channel, sender_id)
             again = self.store.last_question(channel, sender_id)
@@ -602,12 +523,7 @@ class Conversation:
                 )
             ]
 
-        # The voice notes on or off, at any point and whether or not a check is under way: the
-        # parent asked for them and must be able to stop them without starting anything.
-        if (wanted := _wants_voice(text)) is not None and hasattr(self.store, "set_family_read_aloud"):
-            return self._switch_voice(channel, sender_id, wanted)
-
-        # The language, the same way, at any point (asking it is the platform's, at sign-up).
+        # The language, at any point (asking it is the platform's, at sign-up).
         if (
             (other := _wants_language(text)) is not None
             and hasattr(self.store, "set_family_language")
@@ -944,15 +860,9 @@ class Conversation:
     # Sign-up is the platform's (src/shalamar/signup.py): its hooks into this chatbot
     # ------------------------------------------------------------------
     def answer_first(self, channel: str, sender_id: str, text: str) -> list[Reply] | None:
-        """What cannot wait for the language or the consent, once the number is in: paused for
-        everyone, stopped by staff, an emergency typed in the chat. None: nothing to answer."""
-        before = self.store.get_conversation(channel, sender_id)
-        if (held := self._unavailable(channel, sender_id, text, before)) is not None:
-            return held
-        emergency = self._emergency_typed(channel, sender_id, (text or "").strip())
-        if emergency:
-            self._log(channel, sender_id, text, emergency, pending=before.get("pending") if before else None)
-        return emergency
+        """What cannot wait for the language or the consent, once the number is in: an emergency typed
+        in the chat. None: nothing to answer."""
+        return self._emergency_typed(channel, sender_id, (text or "").strip())
 
     # Said above a sign-up question when the family sends what cannot be read (a voice note).
     unreadable_urgent = UNSUPPORTED_URGENT
@@ -1083,8 +993,6 @@ class Conversation:
 
     def greeting(self, channel: str, sender_id: str) -> list[Reply]:
         """Opening lines plus whatever the first question turns out to be."""
-        if self.paused() or self.stopped(channel, sender_id):
-            return []
         if self.require_enrolment:
             # A number that has not sent its code (or agreed) yet is not greeted: like on
             # WhatsApp, its first message is the code, and the reply to that says the rest.
@@ -1158,15 +1066,6 @@ class Conversation:
             name = self._name_now(channel, sender_id) or "your child"
             return [Reply("question", f"What has brought you here about {name} today?")]
         return []
-
-    def _switch_voice(self, channel: str, sender_id: str, wanted: bool) -> list[Reply]:
-        """ "voice off" / "voice on", at any point. A parent has no settings screen on WhatsApp,
-        so the words are the switch, and the reply says the other one."""
-        block = self.engine.rules["read_aloud"]
-        self.store.set_family_read_aloud(sender_id, wanted)
-        self.store.audit("read_aloud_switched", channel=channel, sender_id=sender_id, detail="on" if wanted else "off")
-        _READ_ALOUD.set(wanted and voice.spoken(_LANGUAGE.get()))
-        return [Reply("note", block["turned_on" if wanted else "turned_off"])]
 
     def _usable(self, kids: list) -> list:
         """The children the family may check now: a child whose own code has not been accepted

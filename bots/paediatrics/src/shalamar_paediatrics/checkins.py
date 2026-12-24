@@ -97,8 +97,6 @@ def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None, 
     `deliver(sender_id, start)` starts a check-in and sends what `start` gives, saved together. `template`
     (WhatsApp only) is `send(sender_id, child_name)` for a Meta-approved
     template, or None. Returns what was done, for the log."""
-    if conv.paused():
-        return []  # paused for everyone: check-ins wait until it is back on
     now = now or datetime.now(UTC)
     block = conv.engine.rules.get("checkins", {})
     done = []

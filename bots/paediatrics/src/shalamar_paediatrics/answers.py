@@ -226,19 +226,6 @@ def _wants_back(text: str) -> bool:
     return t in _BACK or _squash(t) in _BACK
 
 
-def _wants_voice(text: str) -> bool | None:
-    """ "voice off" or "voice on", written on its own: True for on, False for off, None for
-    anything else. Matched on the whole message, like the other written commands, so "turn the
-    voice off on the video" inside a sentence is not read as one. Roman Urdu too: a parent who
-    asked for the questions aloud is the least likely to be writing English."""
-    t = " ".join((text or "").strip().lower().split()).strip("!.?,")
-    if t in {"voice off", "voice stop", "stop voice", "no voice", "awaz band", "awaz band karo", "آواز بند"}:
-        return False
-    if t in {"voice on", "start voice", "voice please", "awaz on", "awaz chalu", "آواز آن", "آواز چالو"}:
-        return True
-    return None
-
-
 def _wants_restart(text: str) -> bool:
     """An explicit request to abandon the current assessment.
 

@@ -56,6 +56,17 @@ emergency:
     name: "Shalamar Hospital"
     address: "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"
 
+# The voice notes, for every chatbot: said after "voice off" or "voice on" written on its own
+# (src/shalamar/typed.py), each naming the words that change it back.
+read_aloud:
+  turned_on: "The questions will be read out loud too. Write \"voice off\" to stop them."
+  turned_off: "The questions will not be read out loud. Write \"voice on\" if you would like them."
+
+# A doctor talking with a family: said after the family's first message following each of the
+# doctor's, so that they are never left wondering whether it arrived.
+doctor_chat:
+  sent: "Sent to Shalamar staff, who will reply here."
+
 # Pausing the chatbot for every family (System status): the platform's, moved word for word from
 # the paediatric rulebook. Families who wrote while it was paused are told once, when it
 # is back on.

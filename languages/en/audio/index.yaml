@@ -16,6 +16,9 @@ Please send your Shalamar code.:
 Please tap your language.:
   file: line.be206e508b8a.ogg
   says: Please tap your language.
+Sent to Shalamar staff, who will reply here.:
+  file: line.3d894909eaa5.ogg
+  says: Sent to Shalamar staff, who will reply here.
 Shalamar Hospital. What would you like help with? Tap one, or reply with its number.:
   file: line.af145c02ba4e.ogg
   says: Shalamar Hospital. What would you like help with? Tap one, or reply with its number.
@@ -28,6 +31,12 @@ That code didn't work. Check it or call 042-111-205-205.:
 The Shalamar Hospital chatbot is available again. You can send a message at any time.:
   file: line.0f2714757c68.ogg
   says: The Shalamar Hospital chatbot is available again. You can send a message at any time.
+The questions will be read out loud too. Write "voice off" to stop them.:
+  file: line.8df72cc26dd4.ogg
+  says: The questions will be read out loud too. Write "voice off" to stop them.
+The questions will not be read out loud. Write "voice on" if you would like them.:
+  file: line.66c8e25a0846.ogg
+  says: The questions will not be read out loud. Write "voice on" if you would like them.
 ? This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
 : file: line.06a84a29a0f3.ogg
   says: This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.

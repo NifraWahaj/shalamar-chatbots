@@ -62,7 +62,7 @@ To change it later, type urdu or english.
 == findings
 == check-ins
 == alerts
-   stopped_writing | warn | A stopped family is still writing | Sana (...5150) | paediatrics | <check 1> | stopped_writing:923000005150:<time>
+   stopped_writing | warn | A stopped family is still writing | Sana (•••5150) | paediatrics | P-0001 | stopped_writing:paediatrics:923000005150:<time>
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
    out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/voice.language.ogg"}
@@ -80,9 +80,9 @@ To change it later, type urdu or english.
    out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/unable_to_drink.ogg"}
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is not available  | {"notice": true}
    out | staff | <check 1> | paediatrics | Please bring your child to Shalamar to be seen today. | {"by": "admin"}
-   in | text | <check 1> | paediatrics | جی ہاں | {"pending": "unable_to_drink"}
+   in | text | <check 1> | paediatrics | جی ہاں | {}
    out | note | <check 1> | paediatrics | محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت آپ کے لیے دست | {}
-   in | text | <check 1> | paediatrics | وہ سانس نہیں لے رہی | {"pending": "unable_to_drink"}
+   in | text | <check 1> | paediatrics | وہ سانس نہیں لے رہی | {}
    out | note | <check 1> | paediatrics | محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت آپ کے لیے دست | {}
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is available to y | {"notice": true}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "unable_to_drink"}

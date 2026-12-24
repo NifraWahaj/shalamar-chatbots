@@ -876,7 +876,7 @@ def checkin_now(user: CaseActor, case: Case, store: Store, calls: Calls):
     if not calls.has(case.programme, "checkin_now"):
         raise Problem(404, "Page not found.")
     reach = _reach(store, calls, case)
-    if reach and store.held(reach.household, case.programme) and not _described(case.programme).answers_while_held:
+    if reach and store.held(reach.household, case.programme):
         raise Problem(400, "The chatbot is stopped for this family.")
     _ask(calls, case.programme, "checkin_now", case.ref)
     family, subject = _filed(store, calls, case)

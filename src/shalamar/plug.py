@@ -278,15 +278,14 @@ class Description:
     outcomes: tuple[Outcome, ...] = ()
     stopped_line: str = ""
     resumed_line: str = ""
+    # What a family is told while the chatbot is paused for everyone. Without it, the platform's own
+    # "not available" line; it too must say to call 1122.
+    paused_line: str = ""
     staff_messages: tuple[Mapping[str, str], ...] = ()
     # Its own words and recordings, a folder for each language (src/shalamar/languages.py), read with
     # the platform's; and its own pictures and clips, found by name (src/shalamar/media.py).
     languages: Path | None = None
     media: Path | None = None
-    # True for a chatbot that answers families staff hold (stopped, paused, or a doctor talking with
-    # them) itself; otherwise the platform keeps their messages for staff and does not give it them
-    # (src/shalamar/router.py). Stopped or paused, it gives its "not available" line and nothing else.
-    answers_while_held: bool = False
     # Its case list's own words, declared once and checked when it is loaded; the platform writes
     # every word of the list from these and the values a case gives (src/shalamar/cases.py): what
     # a case's steps are called, one and many ("answer", "answers"), and why a person should look
@@ -385,6 +384,7 @@ def description_problem(d: object) -> str | None:
         "consent_thanks": items.TEXT_MAX,
         "consent_declined": items.TEXT_MAX,
         "stopped_line": items.TEXT_MAX,
+        "paused_line": items.TEXT_MAX,
         "resumed_line": items.TEXT_MAX,
     }
     for field, most in shown_as.items():
@@ -399,6 +399,8 @@ def description_problem(d: object) -> str | None:
         return "stopped_line and resumed_line go together"
     if d.stopped_line.strip() and "1122" not in d.stopped_line:
         return "stopped_line must say to call 1122 in an emergency: it is all a stopped family is told"
+    if d.paused_line.strip() and "1122" not in d.paused_line:
+        return "paused_line must say to call 1122 in an emergency: it is all a family is told during a pause"
     if not _PREFIX.match(d.case_prefix):
         return f"case_prefix {d.case_prefix!r} must be 1 to 3 capital letters"
     if d.languages is not None and not d.languages.is_dir():

@@ -394,10 +394,6 @@ Replace it with a clean wick and repeat until the ear is dry.:
   file: line.3bccb6661940.ogg
   says: اس کی جگہ نئی صاف بتی رکھیں اور کان خشک ہونے تک ایسا کرتے رہیں۔
   text: اس کی جگہ نئی صاف بتی رکھیں اور کان خشک ہونے تک ایسا کرتے رہیں۔
-Sent to Shalamar staff, who will reply here.:
-  file: line.3d894909eaa5.ogg
-  says: شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔
-  text: شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔
 ? 'Shalamar (24/7): 042-111-205-205
 
   Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000
@@ -496,14 +492,6 @@ That is already recorded.:
 : file: line.1594cef530e7.ogg
   says: ڈاکٹر نے آپ کے بچے کی دوا کے ریمائنڈر بند کر دیے ہیں۔
   text: 'ڈاکٹر نے {name} کی دوا کے ریمائنڈر بند کر دیے ہیں: {medicine}'
-The questions will be read out loud too. Write "voice off" to stop them.:
-  file: line.8df72cc26dd4.ogg
-  says: سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے "آواز بند" لکھیں۔
-  text: سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے "آواز بند" لکھیں۔
-The questions will not be read out loud. Write "voice on" if you would like them.:
-  file: line.66c8e25a0846.ogg
-  says: سوال آواز میں نہیں سنائے جائیں گے۔ اگر آپ چاہیں تو "آواز آن" لکھیں۔
-  text: سوال آواز میں نہیں سنائے جائیں گے۔ اگر آپ چاہیں تو "آواز آن" لکھیں۔
 The reminders will carry on.:
   file: line.f7b4b6e4c931.ogg
   says: ریمائنڈر جاری رہیں گے۔

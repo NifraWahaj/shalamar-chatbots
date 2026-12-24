@@ -297,9 +297,6 @@ Please tap Yes or No.:
 Replace it with a clean wick and repeat until the ear is dry.:
   file: line.3bccb6661940.ogg
   says: Replace it with a clean wick and repeat until the ear is dry.
-Sent to Shalamar staff, who will reply here.:
-  file: line.3d894909eaa5.ogg
-  says: Sent to Shalamar staff, who will reply here.
 ? 'Shalamar (24/7): 042-111-205-205
 
   Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000
@@ -373,12 +370,6 @@ That is already recorded.:
   {medicine}'
 : file: line.1594cef530e7.ogg
   says: The doctor has stopped the reminders for your child's medicine.
-The questions will be read out loud too. Write "voice off" to stop them.:
-  file: line.8df72cc26dd4.ogg
-  says: The questions will be read out loud too. Write "voice off" to stop them.
-The questions will not be read out loud. Write "voice on" if you would like them.:
-  file: line.66c8e25a0846.ogg
-  says: The questions will not be read out loud. Write "voice on" if you would like them.
 The reminders will carry on.:
   file: line.f7b4b6e4c931.ogg
   says: The reminders will carry on.

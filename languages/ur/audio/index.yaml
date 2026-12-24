@@ -18,6 +18,10 @@ Please tap your language.:
   file: line.be206e508b8a.ogg
   says: براہِ کرم اپنی زبان پر ٹیپ کریں۔
   text: براہِ کرم اپنی زبان پر ٹیپ کریں۔
+Sent to Shalamar staff, who will reply here.:
+  file: line.3d894909eaa5.ogg
+  says: شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔
+  text: شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔
 Shalamar Hospital. What would you like help with? Tap one, or reply with its number.:
   file: line.af145c02ba4e.ogg
   says: شالامار ہسپتال۔ آپ کو کس چیز میں مدد چاہیے؟ ایک پر ٹیپ کریں، یا اس کا نمبر لکھیں۔
@@ -30,6 +34,14 @@ The Shalamar Hospital chatbot is available again. You can send a message at any 
   file: line.0f2714757c68.ogg
   says: شالامار ہسپتال کا چیٹ بوٹ دوبارہ دستیاب ہے۔ آپ کسی بھی وقت پیغام بھیج سکتے ہیں۔
   text: شالامار ہسپتال کا چیٹ بوٹ دوبارہ دستیاب ہے۔ آپ کسی بھی وقت پیغام بھیج سکتے ہیں۔
+The questions will be read out loud too. Write "voice off" to stop them.:
+  file: line.8df72cc26dd4.ogg
+  says: سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے "آواز بند" لکھیں۔
+  text: سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے "آواز بند" لکھیں۔
+The questions will not be read out loud. Write "voice on" if you would like them.:
+  file: line.66c8e25a0846.ogg
+  says: سوال آواز میں نہیں سنائے جائیں گے۔ اگر آپ چاہیں تو "آواز آن" لکھیں۔
+  text: سوال آواز میں نہیں سنائے جائیں گے۔ اگر آپ چاہیں تو "آواز آن" لکھیں۔
 ? This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
 : file: line.06a84a29a0f3.ogg
   says: یہ چیٹ بوٹ اپ ڈیٹ ہو گیا ہے، اس لیے آپ کو جانچ دوبارہ شروع کرنی ہوگی۔ آپ کے پہلے دیے گئے جواب استعمال نہیں ہوں گے۔ شروع کرنے کے لیے Hi بھیجیں۔

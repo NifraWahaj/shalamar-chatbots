@@ -40,6 +40,7 @@ from shalamar.replies import Reply
 log = logging.getLogger(__name__)
 
 KINDS = ("dose", "daily", "both")
+TAP = "med:"  # what the id of a reminder's button starts with
 OPEN_HOURS = 24  # a typed "Given" answers a reminder sent within this long
 MAX_TEXT = {"medicine": 80, "strength": 40, "dose": 40, "prescribed_by": 80}
 WITHDRAWN = "withdrawn from the study"
@@ -117,7 +118,7 @@ def _started(words: Reminders, course: Mapping[str, Any]) -> str:
 def _question(words: Reminders, course: Mapping[str, Any], message: Mapping[str, Any]) -> Reply:
     kind = message["kind"]
     more = {"dose": {"time": _clock(message["dose_time"] or "00:00")}, "daily": {"day": message["day"]}}.get(kind, {})
-    options = [{"id": f"med:{key}:{message['id']}", "label": label} for key, label in words.buttons(kind).items()]
+    options = [{"id": f"{TAP}{key}:{message['id']}", "label": label} for key, label in words.buttons(kind).items()]
     return Reply("question", _fill(words, words.question(kind), course, **more), {"options": options})
 
 
@@ -502,7 +503,7 @@ def answer(
     said = (text or "").strip()
     if not said or not words:
         return None
-    if said.startswith("med:") and said.count(":") == 2:
+    if said.startswith(TAP) and said.count(":") == 2:
         message, key = _tapped(store, said)
     else:
         message, key = _typed(store, words, channel, number, said, yes_or_no, now)
@@ -512,7 +513,7 @@ def answer(
     mine = words.get(course["programme"])
     if mine is None or key not in mine.buttons(message["kind"]):
         return None
-    if held(course["programme"]) and not (key == "reacted" and said.startswith("med:")):
+    if held(course["programme"]) and not (key == "reacted" and said.startswith(TAP)):
         return None
     course = _as_now(calls, course)
     if message["status"] != "sent":

@@ -392,8 +392,6 @@ consent:
 # any time by writing "voice off" or "voice on": WhatsApp has no settings screen to find.
 read_aloud:
   on_by_default: "Questions will also come as voice notes. To stop them, write: voice off"
-  turned_on: "The questions will be read out loud too. Write \"voice off\" to stop them."
-  turned_off: "The questions will not be read out loud. Write \"voice on\" if you would like them."
 
 # Children's own codes (bots/paediatrics/src/shalamar_paediatrics/child_codes.py): one sent in the middle of another child's
 # check, and the children still locked at the end. Codes themselves are the platform's
@@ -449,8 +447,6 @@ supplements:
 doctor_chat:
   ended: "Shalamar staff have finished. Send any message to carry on with the questions about your child."
   back: "Back to the questions about your child."
-  # The family's first message after each of the doctor's: never left wondering whether it arrived.
-  sent: "Sent to Shalamar staff, who will reply here."
 
 availability:
   stopped: "Dear parent, the Shalamar Hospital chatbot is not available to you at the moment. A member of our staff may contact you. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
