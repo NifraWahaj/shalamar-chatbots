@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from shalamar.api_models import CasePatient, ChatMessage, Checkin, Input, Model, Ok, PathStep
+from shalamar.api_models import Input, Model, Ok
 
 
 class FamilyNumber(Model):
@@ -127,49 +127,6 @@ class ChildLinkIn(ChildIdIn):
     same_as: str = Field(max_length=50, description="The other record's MR number (or its id).")
 
 
-class HomeCare(Model):
-    heading: str
-    steps: list[str]
-
-
-class ReturnAdvice(Model):
-    heading: str
-    signs: list[str]
-
-
-class FollowUp(Model):
-    lines: list[str]
-
-
-class Finding(Model):
-    name: str
-    colour: Literal["pink", "yellow", "green"]
-    certain: bool
-
-
-class Reason(Model):
-    title: str
-    text: str
-    page: str
-    clinical: str
-    colour: Literal["pink", "yellow", "green"]
-    certain: bool | None = None
-
-
-class Headline(Model):
-    text: str
-    colour: str
-    finished: bool
-    settled: bool
-
-
-class Story(Model):
-    headline: Headline
-    reasons: list[Reason]
-    cautious: list[Reason]
-    age: float | None = None
-
-
 class CaseMove(Model):
     """A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/staff/movecase.py)."""
 
@@ -194,25 +151,3 @@ class MoveIn(Model):
 class MoveView(Model):
     moves: list[CaseMove]
     siblings: list[Sibling]
-
-
-class CaseDetail(Model):
-    """One conversation: its path through the chart, the conversation, and what came after."""
-
-    id: str
-    state: str
-    finished: bool
-    outcome: Literal["pink", "yellow", "green"] = Field(
-        description="What the family was told (finished), or the outcome so far."
-    )
-    rules_version: str | None = Field(default=None, description="The rulebook the outcome was decided under.")
-    immunisation: bool | str | None
-    steps: list[PathStep]
-    findings: list[Finding]
-    story: Story
-    chat: list[ChatMessage]
-    checkins: list[Checkin]
-    moves: list[CaseMove] = Field(default_factory=list, description="Shown on the case, so a move is never silent.")
-    patient: CasePatient = Field(description="The child's full name and MR number: on the case page only.")
-    on_record: bool = Field(description="The child was registered by staff (else added in the chat).")
-    siblings: list[Sibling] = Field(default_factory=list, description="The other children this check could belong to.")

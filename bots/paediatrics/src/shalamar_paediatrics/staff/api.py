@@ -11,8 +11,8 @@ from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 
-from shalamar import programmes, registering, sources
-from shalamar.api_models import Flowchart, Ok, PhoneIn, QuestionHelp
+from shalamar import programmes, registering
+from shalamar.api_models import Ok, PhoneIn
 from shalamar.api_v2 import (
     DUPLICATE,
     NO_CASE,
@@ -26,10 +26,9 @@ from shalamar.api_v2 import (
     _done,
     staff_router,
 )
-from shalamar.plug import Question, Rule
-from shalamar_paediatrics.description import BOOKLET, DESCRIPTION, OUTCOME_OF, PROGRAMME
+from shalamar_paediatrics.description import PROGRAMME
 from shalamar_paediatrics.rules.engine import Engine as RulesEngine
-from shalamar_paediatrics.staff import child_records, guideline, integration_api, movecase, registration
+from shalamar_paediatrics.staff import child_records, integration_api, movecase, registration
 from shalamar_paediatrics.staff import models as pm
 from shalamar_paediatrics.store import PaediatricStore
 
@@ -183,35 +182,11 @@ def unlink_child(child_id: str, body: pm.ChildIdIn, user: ChildRegistrar, store:
 # ---- its case tools --------------------------------------------------------------------------
 
 
-@router.get("/flowchart", response_model=Flowchart, tags=["cases"], responses=SIGNED_IN)
-def flowchart(user: CaseReader, engine: Engine) -> Any:
-    return guideline.graph(engine)
-
-
-@router.get("/guideline-help", response_model=dict[str, QuestionHelp], tags=["cases"], responses=SIGNED_IN)
-def guideline_help(user: CaseReader, engine: Engine) -> Any:
-    """For each question, where it comes from in the IMNCI booklet (the "?" beside it)."""
-    return {
-        sign: sources.about(
-            DESCRIPTION,
-            Question(
-                text=h["question"],
-                records=h["records"],
-                who=h["who"],
-                rules=tuple(
-                    Rule(
-                        r["name"],
-                        outcome=OUTCOME_OF.get(r["colour"], ""),
-                        source=BOOKLET.id,
-                        page=r["page"],
-                        where=r["source"],
-                    )
-                    for r in h["rules"]
-                ),
-            ),
-        )
-        for sign, h in guideline.guideline_help(engine).items()
-    }
+@router.get("/cases/{case_id}/move", response_model=pm.MoveView, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})
+def case_moves(user: CaseReader, case_id: PaediatricCase, store: Store) -> Any:
+    """Each time this check was moved to another child, so that a move is never silent, and the children of
+    the family it could be moved to."""
+    return {"moves": movecase.moves(store, case_id), "siblings": movecase.siblings(store, case_id)}
 
 
 @router.post(

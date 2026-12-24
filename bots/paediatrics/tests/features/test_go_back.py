@@ -93,5 +93,5 @@ def test_go_back(check, tmp_path):
 
     from shalamar_paediatrics.staff import cases as staff_cases
 
-    step = next(x for x in staff_cases.path(e, store, aid)["steps"] if x["sign"] == "vomits_everything")
+    step = next(x for x in staff_cases.case(e, store, aid)["answered"] if x["question"] == "vomits_everything")
     check("the admin view shows what it was before", step["changed_from"], "Yes")

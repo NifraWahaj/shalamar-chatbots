@@ -54,7 +54,7 @@ COLUMNS = {
     "study_code": {"programme", "number", "subject", "household_id"},  # pf0007
     "reminder_course": {"id", "programme", "case_ref", "case_number", "subject", "name", "channel", "sender_id", "medicine", "strength", "dose", "per_day", "times", "food", "days", "start_date", "reminder", "prescribed_by", "entered_by", "entered_by_id", "status", "stopped_by", "stopped_at", "created_at"},  # pf0006
     "reminder_message": {"id", "course_id", "kind", "day", "dose_time", "due_at", "status", "answer", "note", "sent_at", "answered_at"},  # pf0006
-    "reply": {"id", "channel", "sender_id", "programme", "message_id", "case_ref", "token", "items", "sent", "at"},  # pf0012
+    "reply": {"id", "channel", "sender_id", "programme", "message_id", "case_ref", "token", "items", "sent", "at", "done_at"},  # pf0012, pf0013
     "route": {"phone", "bot", "menu_open", "finished", "last_at"},
     "seen_message": {"id", "at"},
     "session": {"token_hash", "staff_id", "created_at", "expires_at"},

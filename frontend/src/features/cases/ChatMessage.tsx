@@ -44,6 +44,20 @@ export function Message({ m, help }: { m: ChatMessage; help?: ReactNode }) {
     );
   }
   const d = m.data;
+  if (m.kind === 'not_sent') {
+    return (
+      <div className="flex justify-end">
+        <div
+          role="note"
+          className="border-destructive text-destructive max-w-[78%] rounded-lg border border-dashed bg-white px-3 py-1.5 text-[12.5px]"
+        >
+          <b>Not delivered</b>
+          {d?.why && `: ${d.why}`}
+          <p className="text-foreground whitespace-pre-line">{m.text}</p>
+        </div>
+      </div>
+    );
+  }
   if (m.kind === 'result') {
     const header = d?.header ?? '';
     const action = d?.action ?? '';

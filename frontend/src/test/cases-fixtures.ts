@@ -62,7 +62,7 @@ export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {})
 
 export const link = '/sources/sample/protocol#page=4';
 /** A case of any chatbot, as the shared case page shows it. */
-export const shared: Schemas['SharedCase'] = {
+export const shared: Schemas['CaseDetail'] = {
   id: 'S-0001',
   programme: 'sample',
   programme_name: 'Sample',
@@ -72,6 +72,9 @@ export const shared: Schemas['SharedCase'] = {
   patient: { name: 'Zara Testname', mr: null, who: '•••2223' },
   started_at: '2025-10-25T09:00:00Z',
   last_at: '2025-10-25T09:05:00Z',
+  told: '',
+  about: [],
+  cautious: [],
   sections: [],
   rules_version: '2026.1',
   reasons: [

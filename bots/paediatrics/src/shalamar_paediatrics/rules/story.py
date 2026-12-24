@@ -1,7 +1,6 @@
 """
-Why the engine decided what it decided, told for staff who are not technical: which areas were checked and what
-was found, why the recommendation is what it is, where the chatbot played safe, and what the parent actually
-said.
+Why the engine decided what it decided, told for staff who are not technical: why the recommendation is what it
+is, and where the chatbot played safe.
 
 "Go to emergency" is not reviewable on its own. A clinician checking this tool needs to see which rule fired,
 which answers fed it, and - just as important - what could NOT be ruled out, since that is what drives most
@@ -18,7 +17,6 @@ from typing import Any
 
 from shalamar_paediatrics.rules.engine import Engine, Finding, Result
 from shalamar_paediatrics.rules.logic import TRUE, UNKNOWN, Condition, Facts, Rules, Sources
-from shalamar_paediatrics.rules.questions import collect_signs
 
 TIER_PLAIN = {
     "pink": "Go to Shalamar emergency now",
@@ -27,44 +25,18 @@ TIER_PLAIN = {
 }
 
 
-def story(
-    engine: Engine,
-    facts: Facts,
-    sources: Sources,
-    evidence: dict[str, str],
-    pending: str | None = None,
-    finished: bool = False,
-) -> dict[str, Any]:
-    """The whole account of one check, for its case page."""
+def story(engine: Engine, facts: Facts, sources: Sources) -> dict[str, Any]:
+    """What a check came to, in words, and why."""
     result = engine.classify(facts, sources)
     # Once an emergency is certain the chatbot stops asking, so what it did not ask was not "played
     # safe" and is no gap: it could not have changed anything.
     settled = any(f.colour == "pink" and f.certain for f in result.findings)
     reasons, cautious = _reasons(engine, facts, result, settled)
-    spec = engine.signs.get(pending) if pending else None
     return {
-        "headline": {
-            "colour": result.colour,
-            "text": _headline(engine, facts, result),
-            "finished": finished,
-            "settled": settled,
-        },
-        "age": facts.get("age_months"),
-        "areas": _areas(engine, facts, result, pending, settled),
+        "colour": result.colour,
+        "text": _headline(engine, facts, result),
         "reasons": reasons,
         "cautious": cautious,
-        "shaky": _shaky(engine, result),
-        "answers": _answers(engine, facts, sources, evidence),
-        "pending": (
-            {
-                "id": pending,
-                "question": " ".join(spec["question"].split()),
-                "type": spec.get("type"),
-                "polarity": spec.get("polarity", "yes"),
-            }
-            if spec
-            else None
-        ),
     }
 
 
@@ -98,64 +70,6 @@ def _label(finding: Finding, names: dict[str, str]) -> str:
     return text if finding.certain else text + " (possible)"
 
 
-# ---- areas: one line per thing the guideline checks ----------------------------------------------
-# Several modules share one area (diarrhoea): the most telling is kept.
-_RANK = {"concern": 4, "asking": 3, "open": 2, "fine": 1, "skipped": 0, "waiting": 0}
-
-
-def _areas(engine: Engine, facts: Facts, result: Result, pending: str | None, settled: bool) -> list[dict[str, Any]]:
-    named = engine.rules.get("display", {}).get("areas", {})
-    areas: dict[str, dict[str, Any]] = {}
-    for module in engine.modules:
-        found = [f for f in result.findings if f.module == module["id"]]
-        if module["id"] == "age_scope" and not found:
-            continue
-        label = named.get(module["id"], module["id"].replace("_", " "))
-        row = _area(engine, module, found, facts, pending)
-        kept = areas.get(label)
-        if kept is None or _tells_more(row, kept):
-            areas[label] = {"label": label, **row}
-    if settled:
-        for row in areas.values():
-            if row["status"] in ("waiting", "open", "asking"):
-                row.update(status="skipped", text="Not needed - the outcome was already clear")
-    return list(areas.values())
-
-
-def _tells_more(row: dict[str, Any], kept: dict[str, Any]) -> bool:
-    if row["status"] == kept["status"] == "concern":
-        return bool(row["colour"] == "pink" and kept["colour"] != "pink")
-    return _RANK[row["status"]] > _RANK[kept["status"]]
-
-
-def _area(engine: Engine, module: Rules, found: list[Finding], facts: Facts, pending: str | None) -> dict[str, Any]:
-    names = engine.rules.get("display", {}).get("classifications", {})
-    gate = module.get("gated_by")
-    signs = {sign for c in module["classifications"] for sign in collect_signs(c["when"], engine)}
-    signs |= {gate} if gate else set()
-    danger = module["id"] == "danger_signs"
-    worst = next((f for f in found if f.colour != "green"), None)
-    if worst:
-        return _row("concern", worst.colour, _label(worst, names), _clinical(worst), module)
-    if gate and facts.get(gate, True) is False:
-        return _row("skipped", None, "Skipped - the parent said no")
-    if pending and pending in signs:
-        return _row("asking", None, "Asking about this now")
-    if found:
-        fine = names.get(found[0].name, "Nothing worrying found")
-        return _row("fine", "green", fine, _clinical(found[0]), module)
-    if (gate and gate not in facts) or (danger and not any(s in facts for s in signs)):
-        return _row("waiting", None, "Not asked yet")
-    if danger:
-        return _row("fine", "green", "None found", module=module)
-    return _row("open", None, "Not finished")
-
-
-def _row(status: str, colour: str | None, text: str, clinical: str = "", module: Rules | None = None) -> dict[str, Any]:
-    page = module.get("source", "") if module else ""
-    return {"status": status, "colour": colour, "text": text, "clinical": clinical, "page": page}
-
-
 def _clinical(finding: Finding) -> str:
     return finding.name.replace("_", " ").title()
 
@@ -179,7 +93,7 @@ def _reasons(
             "clinical": _clinical(f),
         }
         if f.certain:
-            reasons.append({**entry, "text": _drove(rule, engine, facts), "certain": True})
+            reasons.append({**entry, "text": _drove(rule, engine, facts)})
         elif not settled:
             cautious.append({**entry, "text": _played_safe(rule, engine, facts)})
     return reasons, cautious
@@ -203,31 +117,6 @@ def _played_safe(rule: Rules, engine: Engine, facts: Facts) -> str:
     return (
         why[:1].upper() + why[1:] + ". " if bits else ""
     ) + "Rather than risk missing it, the chatbot treats it as possible."
-
-
-def _shaky(engine: Engine, result: Result) -> list[str]:
-    """The checks the parent did themselves that a finding rests on."""
-    phrases = engine.rules.get("display", {}).get("signs", {})
-    low = engine.confidence_map.get("low_threshold", 0.0)
-    deciding = [f for f in result.findings if f.colour == result.colour and f.colour != "green"]
-    return sorted({phrases.get(w, w.replace("_", " ")) for f in deciding if f.confidence < low for w in f.weak_signs})
-
-
-def _answers(engine: Engine, facts: Facts, sources: Sources, evidence: dict[str, str]) -> list[dict[str, Any]]:
-    """What the parent told us, in the rulebook's order."""
-    how = engine.rules.get("display", {}).get("sources", {})
-    told = [(name, spec) for name, spec in engine.signs.items() if name in facts and spec and name != "age_months"]
-    return [
-        {
-            "question": " ".join(spec.get("question", "").split()),
-            "answer": answer_word(spec, facts[name]),
-            "present": bool(facts[name]) if spec.get("type") == "bool" and facts[name] is not None else None,
-            "how": how.get(sources.get(name, ""), ""),
-            "less_certain": sources.get(name) == "asked_coached",
-            "quote": evidence.get(name, ""),
-        }
-        for name, spec in told
-    ]
 
 
 # ---- the conditions behind a rule, in words --------------------------------------------------------

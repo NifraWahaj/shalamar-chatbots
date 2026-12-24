@@ -4,13 +4,13 @@ import { http, HttpResponse } from 'msw';
 import type { Schemas } from '@/api/client';
 import { chart, link, shared, summary } from '@/test/cases-fixtures';
 import { leadMe } from '@/test/fixtures';
-import { step } from '@/test/factories';
+import { chatData, chatMessage, step } from '@/test/factories';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
 const row = (id: string) => summary(id, { programme: 'sample', case_number: id });
 
-function open(extra: Partial<Schemas['SharedCase']> = {}, others: Schemas['CaseSummary'][] = []) {
+function open(extra: Partial<Schemas['CaseDetail']> = {}, others: Schemas['CaseSummary'][] = []) {
   server.use(
     http.get('/api/v2/cases', () => HttpResponse.json([row('S-0001'), ...others])),
     http.get('/api/v2/cases/:id', () => HttpResponse.json({ ...shared, ...extra })),
@@ -176,8 +176,9 @@ describe('A case of any chatbot', () => {
 
   it('leaves out what its chatbot does not give', async () => {
     open({ reasons: [], rules_version: '', conversation: [] });
+    const summary = await screen.findByRole('complementary', { name: 'Summary' });
+    expect(within(summary).queryByRole('heading')).toBeNull();
     expect(await screen.findByText('No messages recorded for this conversation.')).toBeInTheDocument();
-    expect(screen.queryByRole('complementary', { name: 'Summary' })).toBeNull();
     expect(screen.queryByText(/Rules/)).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Path' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Medicine follow-up' })).toBeNull();
@@ -207,5 +208,51 @@ describe('A case of any chatbot', () => {
     expect(await screen.findByText('1 other conversation')).toBeInTheDocument();
     await user.click(screen.getByRole('menuitem', { name: /S-0002/ }));
     expect(router.state.location.search).toContain('S-0002');
+  });
+
+  it('shows what the chatbot took from each message, its result, and what never arrived', async () => {
+    open({
+      about: ['vaccines up to date'],
+      told: 'Go to Shalamar emergency now',
+      cautious: [
+        {
+          title: 'Possible blood',
+          text: 'Not sure.',
+          colour: 'yellow',
+          source: 'A book',
+          page: null,
+          link: null,
+        },
+      ],
+      conversation: [
+        chatMessage({
+          direction: 'in',
+          text: 'two days',
+          notes: [{ kind: 'answer', label: 'days', value: '2', quote: '' }],
+        }),
+        chatMessage({
+          direction: 'out',
+          kind: 'result',
+          data: chatData({ colour: 'red', header: 'Emergency: Zara needs a doctor now.' }),
+        }),
+        chatMessage({
+          direction: 'out',
+          kind: 'not_sent',
+          text: 'Shalamar (24/7): 042-111-205-205',
+          data: chatData({ why: 'WhatsApp error 131026' }),
+        }),
+      ],
+    });
+    const chat = await screen.findByRole('log', { name: 'Conversation' });
+    expect(within(chat).getByText('days:', { exact: false })).toHaveTextContent('Answer days: 2');
+    expect(within(chat).getByText('Emergency: Zara needs a doctor now.')).toBeInTheDocument();
+    const lost = within(chat).getByRole('note');
+    expect(lost).toHaveTextContent('Not delivered: WhatsApp error 131026');
+    expect(lost).toHaveTextContent('Shalamar (24/7): 042-111-205-205');
+    const summary = screen.getByRole('complementary', { name: 'Summary' });
+    expect(within(summary).getByText('Go to Shalamar emergency now')).toBeInTheDocument();
+    expect(within(summary).getByRole('heading', { name: 'Treated as possible' })).toBeInTheDocument();
+    expect(within(summary).getByText('Possible blood')).toBeInTheDocument();
+    expect(screen.getByText(/vaccines up to date/)).toBeInTheDocument();
   });
 });

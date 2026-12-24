@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, call, type Schemas } from '@/api/client';
-import type { paths } from '@/api/schema';
 import { saveFile } from '@/lib/save-file';
 
 export type CaseSummary = Schemas['CaseSummary'];
@@ -9,13 +8,8 @@ export type MedicineView = Schemas['MedicineView'];
 export type CourseIn = Schemas['CourseIn'];
 export type StudyView = Schemas['StudyView'];
 export type DoctorFindingsIn = Schemas['DoctorFindingsIn'];
-export type SharedCase = Schemas['SharedCase'];
-/** One case's page: its chatbot's own shape (src/bots/), or the shared one (src/shalamar/cases.py). */
-export type CasePage =
-  paths['/api/v2/cases/{case_id}']['get']['responses'][200]['content']['application/json'];
-
-/** A case in the shared shape. */
-export const isShared = (d: CasePage): d is SharedCase => 'sections' in d;
+/** One case's page (src/shalamar/cases.py). */
+export type CaseDetail = Schemas['CaseDetail'];
 export type AssignmentView = Schemas['AssignmentView'];
 
 export const casesKey = ['cases'] as const;
@@ -37,7 +31,7 @@ export function useCase(id: string | null) {
     queryKey: caseKey(id ?? ''),
     queryFn: () => call(api.GET('/api/v2/cases/{case_id}', path(id ?? ''))),
     enabled: Boolean(id),
-    refetchInterval: (q) => (['complete', 'finished'].includes(q.state.data?.state ?? '') ? 15_000 : 3_000),
+    refetchInterval: (q) => (q.state.data?.state === 'finished' ? 15_000 : 3_000),
   });
 }
 

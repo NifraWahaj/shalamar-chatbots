@@ -41,6 +41,7 @@ import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
+from typing import Any
 
 KINDS = {"text", "voice", "video", "image", "choice", "location"}
 MEDIA_KINDS = {"voice": "audio", "video": "video", "image": "image"}
@@ -101,6 +102,21 @@ class Sent:
 
     bodies: list[dict] = field(default_factory=list)
     numbered: dict[str, dict] | None = None
+
+
+# What Meta is given with a message of a kept reply, and gives back if it never arrives: this, the reply's
+# number and the item's place in it (whatsapp.failed_later).
+REPLY = "reply:"
+
+
+def words_of(item: Any) -> str:
+    """An item in words, for staff: its text, else what kind of file it is."""
+    text = str(getattr(item, "text", "") or "")
+    place = getattr(item, "place", None) or {}
+    return text or (f"Map pin: {place.get('name', '')}" if place else f"A {_FILES.get(item.kind, 'message')}")
+
+
+_FILES = {"voice": "voice note", "video": "video", "image": "picture"}
 
 
 def problem(item: object) -> str | None:

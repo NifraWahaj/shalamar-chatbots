@@ -35,7 +35,7 @@ const study: Schemas['StudyView'] = {
 };
 
 /** The case page of any chatbot, one with everything it can offer. */
-const detail: Schemas['SharedCase'] = {
+const detail: Schemas['CaseDetail'] = {
   ...shared,
   id: 'k1',
   route: { steps: [], findings: [] },

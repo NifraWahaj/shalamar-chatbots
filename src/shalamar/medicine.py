@@ -318,8 +318,8 @@ def _words(programme: str) -> Reminders | None:
 
 def _named(calls: plug.Calls, course: Mapping[str, Any]) -> str:
     """How the course's case is named in the Audit Log: by its number and programme, or by its
-    chatbot's own id where the chatbot shows its own page (cases.Case.logged)."""
-    if calls.has(course["programme"], "case_page"):
+    chatbot's own id where the chatbot names its own cases there (cases.Case.logged)."""
+    if calls.has(course["programme"], "audit_names"):
         return course["case_ref"]
     return f"{course['case_number']} {course['programme']}"
 
@@ -567,13 +567,13 @@ def _reaction(store: Any, words: Reminders, calls: plug.Calls, course: dict, mes
     alert."""
     why = "reaction reported by the family"
     store.end_reminder_course(course["id"], by=why, at=_iso(now), note=why)
-    own_page = calls.has(course["programme"], "case_page")
+    by_ref = calls.has(course["programme"], "audit_names")
     store.add_alert(
         "medicine_reaction",
         "Reaction to a medicine reported" + (f": {course['name']}" if course["name"] else ""),
         level="bad",
         detail=f"{describe(words, course)}. {words.reaction_signs}. Family {words.reaction_told}; reminders stopped.",
-        case_ref=course["case_ref"] if own_page else course["case_number"],
+        case_ref=course["case_ref"] if by_ref else course["case_number"],
         subject=course["subject"],
         sender_id=course["sender_id"],
         key=f"medicine_reaction:{message['id']}",

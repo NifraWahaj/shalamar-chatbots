@@ -26,7 +26,7 @@ def test_a_new_outcome_is_stamped_with_the_rulebook(check, tmp_path):
     run_to_outcome(conv, "a", PNEUMONIA)
     aid = store.get_conversation(CH, "a")["assessment_id"]
     check("the version looks like app+fingerprint", "+" in e.version and len(e.version.split("+")[1]) == 8, True)
-    check("and on the case page", staff_cases.path(e, store, aid)["rules_version"], e.version)
+    check("and on the case page", staff_cases.case(e, store, aid)["rules_version"], e.version)
     row = next(r for r in case_data(store) if r["chatbot_result"] == "yellow")
     check("and in the study export", row["rules_version"], e.version)
     check("nothing differs under the same rules", _listed(store, aid)["differs_today"], None)
@@ -42,11 +42,11 @@ def test_a_rule_change_never_changes_what_was_told(check, tmp_path):
     store.db.commit()
     listed = _listed(store, aid)
     check("the list shows what the family was told", listed["outcome"]["id"], "home_care")
-    check("an outcome from before versions is marked so", staff_cases.path(e, store, aid)["rules_version"], None)
+    check("an outcome from before versions is marked so", staff_cases.case(e, store, aid)["rules_version"], None)
     check("and flags what today's rules would say", listed["differs_today"]["id"], "seen_today")
-    path = staff_cases.path(e, store, aid)
-    check("the case page shows what the family was told", path["outcome"], "green")
-    check("its headline too", path["story"]["headline"]["colour"], "green")
+    path = staff_cases.case(e, store, aid)
+    check("the case page shows what the family was told", path["outcome"], "home_care")
+    check("in full words too", path["told"], "Can be cared for at home")
     stored = store.db.execute("SELECT colour FROM assessment WHERE id=?", (aid,)).fetchone()[0]
     check("nothing was changed", stored, "green")
 

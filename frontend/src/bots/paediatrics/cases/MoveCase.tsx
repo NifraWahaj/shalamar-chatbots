@@ -6,7 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useCurrentUser } from '@/features/auth/current-user';
 import { when } from '@/lib/format';
 
-import { useMoveCase, type CaseDetail } from './api';
+import type { CaseExtraProps } from '@/features/cases/pages';
+
+import { useMoveCase, useMoves } from './api';
 
 /**
  * Moving a check to the right child, and the line that says it happened.
@@ -15,17 +17,18 @@ import { useMoveCase, type CaseDetail } from './api';
  * picking the wrong one is easy. The move is shown on the case for good, naming where it came
  * from and who moved it: a clinical record is corrected in the open, not quietly rewritten.
  */
-export function MoveCase({ caseId, path, child }: { caseId: string; path: CaseDetail; child: string }) {
+export function MoveCase({ c, detail }: CaseExtraProps) {
   const me = useCurrentUser();
-  const move = useMoveCase(caseId);
+  const move = useMoveCase(c.id);
+  const { data } = useMoves(c.id);
   const [open, setOpen] = useState(false);
-  const canMove = me.capabilities.move_case && path.siblings.length > 0;
-
-  if (!canMove && path.moves.length === 0) return null;
+  if (!data) return null;
+  const canMove = me.capabilities.move_case && data.siblings.length > 0;
+  if (!canMove && data.moves.length === 0) return null;
 
   return (
     <div className="grid gap-1.5">
-      {path.moves.map((m, i) => (
+      {data.moves.map((m, i) => (
         <p key={i} className="text-muted-foreground text-[13px]">
           Moved from <b className="text-foreground">{m.was}</b> to <b className="text-foreground">{m.now}</b>{' '}
           by {m.by}, {when(m.at, '')}.
@@ -51,7 +54,7 @@ export function MoveCase({ caseId, path, child }: { caseId: string; path: CaseDe
                 <SelectValue placeholder="Choose the child" />
               </SelectTrigger>
               <SelectContent>
-                {path.siblings.map((s) => (
+                {data.siblings.map((s) => (
                   <SelectItem key={s.id} value={s.id}>
                     {s.name}
                   </SelectItem>
@@ -68,7 +71,7 @@ export function MoveCase({ caseId, path, child }: { caseId: string; path: CaseDe
             className="text-muted-foreground hover:text-foreground w-fit text-[13px] underline underline-offset-2"
             onClick={() => setOpen(true)}
           >
-            This check is not about {child}?
+            This check is not about {detail.patient.name}?
           </button>
         ))}
     </div>

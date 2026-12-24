@@ -101,7 +101,7 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:id": [1, ["id"]]},
     }
-    # pf0012: each reply, until it is sent.
+    # pf0012: each reply, until it is sent; pf0013: and a while after.
     t["reply"] = {
         "columns": [
             ["id", "INTEGER", 0, None, 1],
@@ -114,6 +114,7 @@ def _today() -> dict:
             ["items", "TEXT", 1, None, 0],
             ["sent", "INTEGER", 1, "0", 0],
             ["at", "TEXT", 1, None, 0],
+            ["done_at", "TEXT", 0, None, 0],
         ],
         "foreign_keys": [],
         "indexes": {"reply_family": [0, ["channel", "sender_id"]]},

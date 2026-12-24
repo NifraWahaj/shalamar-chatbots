@@ -1,28 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { api, call, type Schemas } from '@/api/client';
+import { api, call } from '@/api/client';
 import { path, useCaseMutation } from '@/features/cases/api';
 
-export type { CaseSummary } from '@/features/cases/api';
-export type CaseDetail = Schemas['CaseDetail'];
-export type Flowchart = Schemas['Flowchart'];
-
-// The chart and the guideline help change only with a release.
-export function useFlowchart() {
-  return useQuery({
-    queryKey: ['flowchart'],
-    queryFn: () => call(api.GET('/api/v2/flowchart')),
-    staleTime: Infinity,
+/** Where this check was moved from, and the children of the family it could be moved to. */
+export const useMoves = (id: string) =>
+  useQuery({
+    queryKey: ['cases', id, 'move'],
+    queryFn: () => call(api.GET('/api/v2/cases/{case_id}/move', path(id))),
   });
-}
-
-export function useGuidelineHelp() {
-  return useQuery({
-    queryKey: ['guideline-help'],
-    queryFn: () => call(api.GET('/api/v2/guideline-help')),
-    staleTime: Infinity,
-  });
-}
 
 /** Put a finished check on the right child, when the wrong one was picked. */
 export const useMoveCase = (id: string) =>

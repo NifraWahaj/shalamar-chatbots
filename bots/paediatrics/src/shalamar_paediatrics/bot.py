@@ -13,7 +13,6 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from shalamar import staff_actions
 from shalamar.items import Item
 from shalamar.plug import Answer, Refused
 from shalamar.replies import Reply
@@ -23,9 +22,9 @@ from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.description import PROGRAMME
 from shalamar_paediatrics.follow_up import checkins
 from shalamar_paediatrics.reading.answers import parse_answer
+from shalamar_paediatrics.rules.guideline import OUTCOME_OF
 from shalamar_paediatrics.staff import audit as paediatric_audit
 from shalamar_paediatrics.staff import cases as staff_cases
-from shalamar_paediatrics.staff import models as paediatric_models
 from shalamar_paediatrics.staff import registration, study_export
 from shalamar_paediatrics.wording import items as paediatric_items
 
@@ -106,8 +105,6 @@ class PaediatricBot:
         return paediatric_items.items(replies)
 
     # ---- its cases on the staff pages (src/shalamar/cases.py) ---------------------------------
-    case_model = paediatric_models.CaseDetail  # its case page's shape, in the staff API's contract
-
     def cases(self) -> list[dict[str, Any]]:
         """Every check, newest first, for the case list (src/shalamar/cases.py): its own records only.
         Every check is numbered in the order they started, older ones beyond the list's length too."""
@@ -127,19 +124,9 @@ class PaediatricBot:
         """Whether this check is still on record (it goes with a removed family)."""
         return self.conv.store.assessment(ref) is not None
 
-    def case_page(self, ref: str) -> dict[str, Any]:
-        """One check: its path, conversation, check-ins and the child's profile."""
-        store = self.conv.store
-        out = staff_cases.path(self.conv.engine, store, ref) or {}
-        child = store.child_of(ref)
-        where = store.case_reach(ref)
-        out["patient"] = {
-            "name": child.label if child else "",
-            "mr": child.emr_id if child else None,
-            "who": staff_actions.who("phone", (where[2] or "") if where else ""),
-        }
-        out["on_record"] = child is not None and child.source == "registered"
-        return out
+    def case(self, ref: str) -> dict[str, Any] | None:
+        """One check: what it decided and why, its path, and its check-ins."""
+        return staff_cases.case(self.conv.engine, self.conv.store, ref)
 
     def checkin_now(self, ref: str) -> None:
         """Bring the check's waiting check-in forward to now; the next round (`due`) sends it."""
@@ -163,7 +150,7 @@ class PaediatricBot:
     def study_case(self, ref: str) -> dict[str, Any]:
         """The parent's opening words and the check's result, beside the doctor's own (src/shalamar/study.py)."""
         row = self.conv.store.assessment(ref)
-        told = description.OUTCOME_OF.get(row["colour"]) if row and row["state"] == "complete" else None
+        told = OUTCOME_OF.get(row["colour"]) if row and row["state"] == "complete" else None
         return {"opening": self.conv.store.parent_words(ref), "outcome": told}
 
     def study_rows(self) -> list[dict[str, Any]]:

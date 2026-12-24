@@ -1,52 +1,48 @@
-"""A check's messages as its case page shows them: the conversation as it was had, each parent message marked
-with what was taken from it."""
+"""What the chatbot made of each message of a check, for its case page (src/shalamar/cases.py, `marks`): the
+question each of its own asked, and what was taken from each of the parent's."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from shalamar_paediatrics.description import SHOWN_IN
 from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.rules.guideline import OUTCOME_OF
 from shalamar_paediatrics.rules.logic import Facts, Rules
 from shalamar_paediatrics.store import PaediatricStore
 
-Message = dict[str, Any]
+Mark = dict[str, Any]
 # A parent's "Show picture" (tapped or typed) is a request, not an answer.
 _PICTURE_ASKS = {"show picture", "show the picture", "show me the picture", "picture", "photo", "image"}
 
 
-def annotated_chat(
-    engine: Engine, store: PaediatricStore, assessment_id: str, rows: list[Any], facts: Facts
-) -> list[Message]:
-    """Every message, in order: the parent's with the answer to the question it replied to, the chatbot's with
-    the question it asked."""
+def marks(engine: Engine, store: PaediatricStore, assessment_id: str, rows: list[Any], facts: Facts) -> dict[str, Mark]:
+    """By the message's id in the platform's log: the parent's with the answer to the question it replied to and
+    the words of the button they tapped, the chatbot's with the question it asked or the outcome it gave."""
     asks = {" ".join(spec.get("question", "").split()): sign for sign, spec in engine.signs.items()}
     taken = Taken(engine, rows, facts)
-    out = []
+    out: dict[str, Mark] = {}
     offered: list[dict[str, Any]] = []  # every button sent since the parent last wrote
     last: list[dict[str, Any]] = []  # the buttons on the latest message (a list of children)
     for m in store.messages(assessment_id):
-        data = m["data"] or {}
-        marks: dict[str, Any] = {"notes": []}
+        data, mark = m["data"] or {}, out.setdefault(str(m["id"]), {})
         if m["direction"] == "out":
             last = list(data.get("options") or [])
             # A question's picture or clip button rides on it (prompts.ask).
             offered = offered + last + list((data.get("offer") or {}).get("options") or [])
             if sign := asks.get(" ".join((m["text"] or "").split())):
-                marks["question"] = sign
-        else:
+                mark["question"] = sign
+            if m["kind"] == "result":
+                mark["result"] = OUTCOME_OF.get(str(data.get("colour")))
+        elif m["direction"] == "in":
             position, label = tapped(m["text"], last, offered)
             offered = []
-            marks["notes"] = taken.notes(_norm(position or m["text"]), data.get("pending"))
+            mark["notes"] = taken.notes(_norm(position or m["text"]), data.get("pending"))
             if data.get("to_doctor"):
-                marks["notes"].append(
+                mark["notes"].append(
                     {"kind": "doctor", "label": "Reply to " + data["to_doctor"], "value": "not read by the chatbot"}
                 )
             if words := position or label:
-                marks["text"] = words
-        if colour := data.get("colour"):
-            marks["data"] = {**data, "colour": SHOWN_IN.get(colour)}
-        out.append({**m, **marks})
+                mark["text"] = words
     return out
 
 

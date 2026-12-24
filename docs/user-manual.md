@@ -138,8 +138,9 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
    the hospital, and check-ins that report a worse condition. An emergency remains in this list for 6
    hours after its result. It then moves to the full list, even if no one has taken or reviewed it,
    unless there is another reason for attention, such as a family who cannot reach the hospital.
-2. Open a case. **Conversation** shows every question and answer. **Path** shows the route through the
-   questions and the booklet rule behind the result.
+2. Open a case. **Why** gives each reason, with a link to its page of the booklet. **Treated
+   as possible** lists what the family was not sure about. **Conversation** shows every question and
+   answer. **Path** shows the route through the questions to the result.
 3. Select **Take case** to show colleagues who is responsible for the case. Select **Mark case reviewed**
    when the review is complete.
 4. To write to the family directly, select **Stop chatbot**, which sends a prepared message, and then
@@ -306,6 +307,9 @@ The reply to an emergency that a family types depends on the state of the family
 - **When WhatsApp reports that a message did not arrive, staff receive an alert to phone the family.** This
   includes medicine reminders. The absence of an alert does not confirm delivery: while a phone is off or
   has no internet connection, WhatsApp continues to try and reports nothing.
+- **The conversation of a case marks such a message "Not delivered", with the reason.** A voice note that
+  did not arrive is not marked, and neither is a message that belongs to no case, such as one sent while a
+  family is registering.
 - **A medicine reminder that is due while the chatbot is stopped or paused is skipped.** It is not sent
   later and there is no alert. Tell the family about that dose.
 

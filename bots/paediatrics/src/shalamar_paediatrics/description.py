@@ -3,20 +3,20 @@ words, kept with it rather than in the platform. Its Urdu is in its own language
 
 from __future__ import annotations
 
-import yaml
-
 from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Source, Study
 from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
-from shalamar_paediatrics.rules.engine import RULES_PATH
+from shalamar_paediatrics.rules import guideline
+from shalamar_paediatrics.rules.engine import Engine
 
 PROGRAMME = "paediatrics"
 # The booklet the rules come from, opened at a page from the "?" beside a question.
 BOOKLET = Source(
-    "imnci-2019", "Pakistan IMNCI chart booklet (2019)", KNOWLEDGE / "guideline" / "pak_imnci_chartbook_2019.pdf"
+    guideline.BOOKLET, "Pakistan IMNCI chart booklet (2019)", KNOWLEDGE / "guideline" / "pak_imnci_chartbook_2019.pdf"
 )
 
 
-_RULES = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+_ENGINE = Engine()
+_RULES = _ENGINE.rules
 _CONSENT = _RULES["consent"]
 _MEDICINE = _RULES["medicine"]
 
@@ -51,11 +51,6 @@ REMINDERS = Reminders(
     late_hours=_MEDICINE["late_hours"],
     daily_after_minutes=_MEDICINE["daily_after_minutes"],
 )
-
-
-# The booklet's colours, which its rules and records keep, and the outcomes the platform shows.
-OUTCOME_OF = {"pink": "emergency", "yellow": "seen_today", "green": "home_care"}
-SHOWN_IN = {"pink": "red", "yellow": "yellow", "green": "green"}
 
 
 def _study_columns(sign_names: list[str]) -> tuple[str, ...]:
@@ -127,11 +122,14 @@ DESCRIPTION = Description(
         "checkin_worse": "Check-in: not improving",
     },
     reminders=REMINDERS,
+    # Its case page's Path tab, and the "?" beside each question.
+    path=guideline.path(_ENGINE),
+    questions=guideline.questions(_ENGINE),
     # Its case data (staff/study_export.py); the file keeps the booklet's colours.
     study=Study(
         columns=_study_columns(list(_RULES["signs"])),
         hospital={"admitted": "Admitted", "sent_home": "Treated and sent home", "referred": "Referred elsewhere"},
-        written={outcome: colour for colour, outcome in OUTCOME_OF.items()},
+        written={outcome: colour for colour, outcome in guideline.OUTCOME_OF.items()},
     ),
     checkin_results=(
         Outcome("emergency", "Emergency now", "red"),

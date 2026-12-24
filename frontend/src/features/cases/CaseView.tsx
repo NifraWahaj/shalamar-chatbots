@@ -1,10 +1,12 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ownOr } from '@/features/parts/own';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-import { useProgrammeChart, type CaseSummary, type SharedCase } from './api';
+import { useProgrammeChart, type CaseSummary, type CaseDetail } from './api';
 import { AssignmentBar } from './AssignmentBar';
 import { Message } from './ChatMessage';
 import { CaseHeader } from './CaseHeader';
@@ -13,26 +15,26 @@ import { LOOK } from './colours';
 import { DoctorBox } from './DoctorBox';
 import { MedicineBar } from './MedicineBar';
 import { StudyBar } from './StudyBar';
-import type { CasePageProps } from './pages';
+import type { CaseExtraProps, CasePageProps } from './pages';
 import { QuestionHelpButton } from './QuestionHelp';
 import { Reason } from './Reason';
 
 // Fetched when first shown: the drawing is most of its size.
 const PathPane = lazy(async () => ({ default: (await import('@/features/path/PathPane')).PathPane }));
 
+// What a chatbot adds of its own under the top of the case (`caseExtra`); nothing for most.
+const Extra = ownOr<CaseExtraProps>(
+  (pages) => pages.caseExtra,
+  () => null,
+);
+
 /**
- * Another programme's case, as its chatbot gives it (src/shalamar/cases.py): who and what it came
+ * A case, as its chatbot gives it (src/shalamar/cases.py): who and what it came
  * to, what staff can do about it (the same actions as any case), what the chatbot decided and why,
  * the conversation, and the path it took if the chatbot declares one.
  */
-export function SharedCaseView({
-  c,
-  detail,
-  family,
-  tab,
-  onTab,
-  onOpen,
-}: Omit<CasePageProps, 'detail'> & { detail: SharedCase }) {
+export function CaseView({ c, detail, family, tab, onTab, onOpen }: CasePageProps) {
+  const result = resultOf(c, detail);
   return (
     <div className="grid gap-3">
       <CaseHeader
@@ -48,22 +50,27 @@ export function SharedCaseView({
               detail.outcome ? LOOK[detail.outcome.colour].pill : 'bg-muted text-muted-foreground',
             )}
           >
-            {detail.outcome?.label ?? (detail.state === 'open' ? 'In progress' : 'No outcome')}
+            {result}
           </span>
         }
         about={
           <>
             <b className="text-sm">{detail.patient.name}</b>
             <span className="text-muted-foreground"> ({detail.case_number})</span>
+            {c.subject_note && `, ${c.subject_note}`}
             <span className="text-muted-foreground">
-              {` · ${detail.programme_name} · ${detail.patient.who} · ${when(detail.started_at, '')}`}
+              {beside(c, detail)
+                .map((words) => ` · ${words}`)
+                .join('')}
               {detail.rules_version && (
                 <span title="The rules this case was answered with">{` · Rules ${detail.rules_version}`}</span>
               )}
             </span>
           </>
         }
-      />
+      >
+        <Extra programme={c.programme} c={c} detail={detail} />
+      </CaseHeader>
       <AssignmentBar caseId={c.id} />
       {detail.reminders && <MedicineBar caseId={c.id} />}
       {detail.study && <StudyBar caseId={c.id} />}
@@ -84,7 +91,7 @@ export function SharedCaseView({
             <TabsTrigger value="path">Path</TabsTrigger>
           </TabsList>
           <TabsContent value="chat">
-            <Conversation c={c} detail={detail} />
+            <Conversation c={c} detail={detail} result={result} onPath={() => onTab('path')} />
           </TabsContent>
           <TabsContent value="path">
             <Suspense fallback={<p className="text-muted-foreground text-[13px]">Loading…</p>}>
@@ -93,19 +100,76 @@ export function SharedCaseView({
           </TabsContent>
         </Tabs>
       ) : (
-        <Conversation c={c} detail={detail} />
+        <Conversation c={c} detail={detail} result={result} />
       )}
     </div>
   );
 }
 
-const HEADING = 'text-muted-foreground mb-1.5 text-[11px] font-bold tracking-wider uppercase';
+/** What the case came to, in its chatbot's fuller words where it has them; or how far it has got. */
+function resultOf(c: CaseSummary, detail: CaseDetail): string {
+  if (detail.outcome) return detail.told || detail.outcome.label;
+  return [detail.state === 'open' ? 'In progress' : 'No outcome', c.progress].filter(Boolean).join(' · ');
+}
 
-/** Why the chatbot came to its outcome (each reason, and where its rule is written), then its check-ins. */
-function Summary({ reasons, checkins }: Pick<SharedCase, 'reasons' | 'checkins'>) {
+/** What is said beside the patient's name. */
+function beside(c: CaseSummary, detail: CaseDetail): string[] {
+  const { mr, who } = detail.patient;
+  const number = `${c.relation ? `${c.relation} ` : ''}${who}`;
+  return [mr, detail.programme_name, number, when(detail.started_at, ''), ...detail.about].filter(
+    (words): words is string => Boolean(words),
+  );
+}
+
+type Given = Pick<CaseDetail, 'outcome' | 'reasons' | 'cautious' | 'checkins'>;
+
+/** What the case came to and why (each reason, and where its rule is written), what its chatbot only
+ * treated as possible, and its check-ins. */
+function Summary({
+  outcome,
+  reasons,
+  cautious,
+  checkins,
+  result,
+  onPath,
+}: Given & { result: string; onPath?: () => void }) {
   return (
     <aside aria-label="Summary" className="bg-card self-start rounded-xl border p-3 text-[13px]">
-      {reasons.length > 0 && <h2 className={HEADING}>Why</h2>}
+      <div
+        className={cn(
+          'rounded-lg px-3 py-2',
+          outcome ? LOOK[outcome.colour].tag : 'bg-muted text-muted-foreground',
+        )}
+      >
+        <span className="block text-[11px] font-bold tracking-wider uppercase">Outcome</span>
+        <b>{result}</b>
+      </div>
+      <Reasons heading="Why" reasons={reasons} />
+      <Reasons heading="Treated as possible" reasons={cautious} />
+      {checkins.length > 0 && <Heading>Check-in</Heading>}
+      <Checkins checkins={checkins} />
+      {onPath && (
+        <Button variant="link" className="mt-2 h-auto px-0" onClick={onPath}>
+          See the full path →
+        </Button>
+      )}
+    </aside>
+  );
+}
+
+function Heading({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="text-muted-foreground mt-4 mb-1.5 text-[11px] font-bold tracking-wider uppercase">
+      {children}
+    </h2>
+  );
+}
+
+function Reasons({ heading, reasons }: { heading: string; reasons: CaseDetail['reasons'] }) {
+  if (reasons.length === 0) return null;
+  return (
+    <>
+      <Heading>{heading}</Heading>
       {reasons.map((r, i) => (
         <Reason key={i} title={r.title} text={r.text} colour={r.colour}>
           {r.source}
@@ -124,17 +188,24 @@ function Summary({ reasons, checkins }: Pick<SharedCase, 'reasons' | 'checkins'>
           )}
         </Reason>
       ))}
-      {checkins.length > 0 && <h2 className={cn(HEADING, reasons.length > 0 && 'mt-4')}>Check-in</h2>}
-      <Checkins checkins={checkins} />
-    </aside>
+    </>
   );
 }
 
-/** The conversation as the family had it, with the reasons for the result and the check-ins beside it. */
-function Conversation({ c, detail }: { c: CaseSummary; detail: SharedCase }) {
-  const beside = detail.reasons.length > 0 || detail.checkins.length > 0;
+/** The conversation as the family had it, with what the case came to beside it. */
+function Conversation({
+  c,
+  detail,
+  result,
+  onPath,
+}: {
+  c: CaseSummary;
+  detail: CaseDetail;
+  result: string;
+  onPath?: () => void;
+}) {
   return (
-    <div className={cn('grid gap-4', beside && 'lg:grid-cols-[minmax(0,1fr)_340px]')}>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div>
         <div role="log" aria-label="Conversation" className="space-y-1.5 rounded-xl bg-[#efeae2] p-3">
           {detail.conversation.length === 0 && (
@@ -155,14 +226,18 @@ function Conversation({ c, detail }: { c: CaseSummary; detail: SharedCase }) {
         </div>
         <DoctorBox c={c} />
       </div>
-      {beside && <Summary reasons={detail.reasons} checkins={detail.checkins} />}
+      <Summary {...detail} result={result} onPath={onPath} />
     </div>
   );
 }
 
 /** The way this case went through its chatbot's chart. */
-function Path({ detail, route }: { detail: SharedCase; route: NonNullable<SharedCase['route']> }) {
+function Path({ detail, route }: { detail: CaseDetail; route: NonNullable<CaseDetail['route']> }) {
   const chart = useProgrammeChart(detail.programme);
-  const way = { ...route, finished: detail.state === 'finished', outcome: detail.outcome?.id ?? null };
+  const { state, outcome } = detail;
+  const way = useMemo(
+    () => ({ ...route, finished: state === 'finished', outcome: outcome?.id ?? null }),
+    [route, state, outcome],
+  );
   return <PathPane chart={chart} path={way} help={detail.questions} />;
 }

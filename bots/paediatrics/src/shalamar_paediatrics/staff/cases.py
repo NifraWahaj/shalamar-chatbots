@@ -1,8 +1,8 @@
 """
-The checks for the staff pages: the list of them, and what one of them did (path).
+The checks for the staff pages, in the platform's shape (src/shalamar/cases.py): the list of them (case_list),
+and one of them (case).
 
-Read-only. Nothing here can change an assessment or a decision. The path a child took is an ordered list of the
-questions answered, so the page can draw it over the guideline's flowchart (guideline.py).
+Read-only. Nothing here can change an assessment or a decision.
 """
 
 from __future__ import annotations
@@ -11,15 +11,13 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from shalamar import cases
-from shalamar_paediatrics.description import DESCRIPTION, OUTCOME_OF
+from shalamar_paediatrics.description import DESCRIPTION
 from shalamar_paediatrics.rules.engine import Engine
-from shalamar_paediatrics.rules.logic import Facts
+from shalamar_paediatrics.rules.guideline import BOOKLET, OUTCOME_OF, page_of
+from shalamar_paediatrics.rules.logic import Facts, Sources
 from shalamar_paediatrics.rules.story import TIER_PLAIN, answer_word, story
-from shalamar_paediatrics.staff import movecase
-from shalamar_paediatrics.staff.case_chat import annotated_chat
-from shalamar_paediatrics.staff.guideline import graph, question_of
-from shalamar_paediatrics.store import PaediatricStore
+from shalamar_paediatrics.staff import case_chat
+from shalamar_paediatrics.store import Child, PaediatricStore
 
 # What the case list is given of a check (src/shalamar/cases.py, `cases`): values only; the
 # platform writes the words, from this chatbot's description (steps_word, attention_reasons).
@@ -118,45 +116,87 @@ def _not_covered(store: PaediatricStore, engine: Engine, row: Any) -> bool:
     return all(facts.get(g) is False for g in gates)
 
 
-def path(engine: Engine, store: PaediatricStore, assessment_id: str) -> dict[str, Any] | None:
-    """What one conversation did: each question in the order it was
-    answered, the answer, how it was obtained, the findings and outcome."""
+def case(engine: Engine, store: PaediatricStore, assessment_id: str) -> dict[str, Any] | None:
+    """One check for its case page, in the platform's shape (src/shalamar/cases.py, `case`)."""
     a = store.assessment(assessment_id)
     if a is None:
         return None
-    rows = _in_chart_order(engine, store.answers(assessment_id))
+    rows = _in_chart_order(store.answers(assessment_id))
     facts = {r["name"]: json.loads(r["value"]) for r in rows}
     sources = {r["name"]: r["source"] for r in rows}
-    evidence = {r["name"]: r["evidence"] for r in rows}
     result = engine.classify(facts, sources)
     finished = a["state"] == "complete"
+    child = store.child_of(assessment_id)
+    age = facts.get("age_months")
     return {
-        "id": assessment_id,
-        "state": a["state"],
-        "steps": _steps(engine, rows, facts, _taken_back(store, assessment_id)),
-        "findings": [{"name": f.name, "colour": f.colour, "certain": f.certain} for f in result.findings],
-        # What the family was told, as on the list; a check still under way: so far.
-        "outcome": a["colour"] if finished else result.colour,
+        "ref": assessment_id,
+        "patient": child.label if child else "",
+        "mr": child.emr_id if child else None,
+        "age_months": round(age) if age is not None else None,
+        "about": _about(child, facts.get("immunisation_up_to_date", "not asked")),
+        "state": _STATE.get(a["state"], "open"),
+        "started_at": a["started_at"],
         "rules_version": a["rules_version"],
-        "finished": finished,
-        "story": _as_told(story(engine, facts, sources, evidence, None, finished=finished), a, finished),
-        "immunisation": facts.get("immunisation_up_to_date", "not asked"),
-        "chat": annotated_chat(engine, store, assessment_id, rows, facts),
+        "answered": _answered(engine, rows, facts, _taken_back(store, assessment_id)),
+        # A home-care finding counts only where nothing worse was found.
+        "found": [
+            {"result": f.name, "certain": f.certain}
+            for f in result.findings
+            if f.colour != "green" or result.colour == "green"
+        ],
+        **(_told(engine, facts, sources, a["colour"]) if finished else {"outcome": None}),
+        "marks": case_chat.marks(engine, store, assessment_id, rows, facts),
         "checkins": [_checkin(c) for c in store.checkins_for(assessment_id)],
-        # Shown on the case so a move is never silent, and taken from the Audit Log rather
-        # than kept beside the record, so there is only one account of it.
-        "moves": movecase.moves(store, assessment_id),
-        "siblings": movecase.siblings(store, assessment_id),
     }
 
 
-def _in_chart_order(engine: Engine, rows: list[Any]) -> list[Any]:
+def _about(child: Child | None, vaccines: Any) -> list[str]:
+    """What is said beside the child: that no one registered them, and their vaccines."""
+    registered = child is not None and child.source == "registered"
+    said = {True: "vaccines up to date", False: "vaccines behind", None: "vaccines not sure"}
+    return [*([] if registered else ["Not on record"]), *([said[vaccines]] if vaccines in said else [])]
+
+
+def _told(engine: Engine, facts: Facts, sources: Sources, colour: str) -> dict[str, Any]:
+    """The outcome the family was told, which never changes, and why, worked from the answers."""
+    account = story(engine, facts, sources)
+    told = account["text"] if account["colour"] == colour else TIER_PLAIN[colour]
+    reasons = [_reason(r) for r in account["reasons"]]
+    cautious = [_reason(r) for r in account["cautious"]]
+    if not reasons and not cautious:
+        reasons = [_NOTHING_FOUND] if colour == "green" else [_BY_THEIR_WORDS] if colour == "pink" else []
+    return {"outcome": OUTCOME_OF.get(colour), "told": told, "reasons": reasons, "cautious": cautious}
+
+
+_NOTHING_FOUND = {"title": "No signs requiring more than home care", "outcome": "home_care"}
+# An emergency word, an injury or a poisoning, read before any question.
+_BY_THEIR_WORDS = {
+    "title": "The family's own words described an emergency",
+    "text": "The outcome came from their message, not from an answer to a question.",
+    "outcome": "emergency",
+}
+
+
+def _reason(r: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "title": r["title"],
+        "text": r["text"],
+        "outcome": OUTCOME_OF[r["colour"]],
+        "where": f"{r['page']} · {r['clinical']}",
+        "source": BOOKLET,
+        "page": page_of(r["page"]),
+    }
+
+
+# Where each question is on the chart, area by area.
+_PLACE = {sign: i for i, sign in enumerate(q for area in DESCRIPTION.path for q in area.questions)}
+
+
+def _in_chart_order(rows: list[Any]) -> list[Any]:
     """Answers in the order the guideline asks for them. Anything read from the parent's first message is
     saved before the questions start, so save order would zig-zag; the "how" line still says it came from
     their words."""
-    questions = [(i, n) for i, n in enumerate(graph(engine)["nodes"]) if n["id"].startswith("q:")]
-    position = {n["id"][2:]: (n["x"], n["y"], i) for i, n in questions}
-    return sorted(rows, key=lambda r: position.get(r["name"], (-1, -1, -1)))
+    return sorted(rows, key=lambda r: _PLACE.get(r["name"], -1))
 
 
 def _taken_back(store: PaediatricStore, assessment_id: str) -> dict[str, str]:
@@ -168,7 +208,7 @@ def _taken_back(store: PaediatricStore, assessment_id: str) -> dict[str, str]:
     return was
 
 
-def _steps(engine: Engine, rows: list[Any], facts: Facts, taken_back: dict[str, str]) -> list[dict[str, Any]]:
+def _answered(engine: Engine, rows: list[Any], facts: Facts, taken_back: dict[str, str]) -> list[dict[str, Any]]:
     how = engine.rules.get("display", {}).get("sources", {})
     steps = []
     for r in rows:
@@ -179,10 +219,9 @@ def _steps(engine: Engine, rows: list[Any], facts: Facts, taken_back: dict[str, 
         months = name == "age_months" and value is not None
         steps.append(
             {
-                "sign": name,
-                "question": question_of(engine, name),
+                "question": name,
                 "answer": f"{value:g} months" if months else answer_word(spec, value),
-                "present": (bool(value) if spec.get("type") == "bool" and value is not None else None),
+                "concern": bool(value) if spec.get("type") == "bool" and value is not None else None,
                 "unsure": value is None,
                 "how": how.get(r["source"], r["source"]),
                 "quote": r["evidence"],
@@ -200,7 +239,7 @@ def _checkin(c: dict[str, Any]) -> dict[str, Any]:
         "due_at": c["due_at"],
         "sent_at": c["sent_at"],
         "answered_at": c["answered_at"],
-        "outcome": cases.checkin_result(DESCRIPTION, OUTCOME_OF.get(c["outcome"])),
+        "outcome": OUTCOME_OF.get(c["outcome"]),
         "note": c["note"] or "",
         "answers": [
             {"question": q["text"].replace("{name}", "the child"), "answer": said[c["answers"][q["key"]]]}
@@ -208,12 +247,3 @@ def _checkin(c: dict[str, Any]) -> dict[str, Any]:
             if q["key"] in c["answers"]
         ],
     }
-
-
-def _as_told(told_by_answers: dict[str, Any], a: Any, finished: bool) -> dict[str, Any]:
-    """The case page's headline is the outcome the family was told, like everything else on the
-    staff pages; the rest of the story is worked from the answers."""
-    told = a["colour"]
-    if finished and told in TIER_PLAIN and told_by_answers["headline"]["colour"] != told:
-        told_by_answers["headline"].update(colour=told, text=TIER_PLAIN[told])
-    return told_by_answers

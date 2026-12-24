@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 
-import type { CasePageProps } from '@/features/cases/pages';
+import type { CaseExtraProps } from '@/features/cases/pages';
 import type { Lesson } from '@/features/help/content';
 import type { SectionProps } from '@/features/registry/sections';
 
@@ -18,8 +18,8 @@ export type PartProps<T = Record<string, unknown>> = {
  * it optional. Found by its folder's name; nothing outside the folder lists it.
  */
 export type BotPages = {
-  /** Its own view of one of its cases (else the shared one, features/cases/SharedCaseView.tsx). */
-  casePage?: ComponentType<CasePageProps>;
+  /** What it adds under the top of one of its cases, such as an action only it has. */
+  caseExtra?: ComponentType<CaseExtraProps>;
   /** Its own part of a number's page in the Patient Registry (else features/registry/PeopleSection.tsx). */
   registrySection?: ComponentType<SectionProps>;
   /** Its lessons on the Help page, under its name; each id starts with its programme. */
