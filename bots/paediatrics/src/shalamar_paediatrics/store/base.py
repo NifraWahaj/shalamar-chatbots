@@ -119,7 +119,7 @@ class Assessment:
     action: str | None = None
     escalated: bool = False
     state: str = "active"
-    facts: dict = field(default_factory=dict)
+    facts: dict[str, Any] = field(default_factory=dict)
 
 
 class Store(ABC):
@@ -129,7 +129,9 @@ class Store(ABC):
     @abstractmethod
     def children(self, household_id: str) -> list[Child]: ...
     @abstractmethod
-    def add_child(self, household_id: str, label: str, *, dob=None, age_months=None) -> Child: ...
+    def add_child(
+        self, household_id: str, label: str, *, dob: str | None = None, age_months: float | None = None
+    ) -> Child: ...
     @abstractmethod
     def get_child(self, child_id: str) -> Child | None: ...
     @abstractmethod
@@ -137,15 +139,15 @@ class Store(ABC):
     @abstractmethod
     def questions_version(self, assessment_id: str) -> str | None: ...
     @abstractmethod
-    def record_fact(self, assessment_id: str, name: str, value, source: str, evidence: str = "") -> None: ...
+    def record_fact(self, assessment_id: str, name: str, value: Any, source: str, evidence: str = "") -> None: ...
     @abstractmethod
     def add_parent_words(self, assessment_id: str, text: str) -> None: ...
     @abstractmethod
-    def sources(self, assessment_id: str) -> dict:
+    def sources(self, assessment_id: str) -> dict[str, Any]:
         """How each fact in this assessment was obtained."""
 
     @abstractmethod
-    def complete_assessment(self, assessment_id: str, result, rules_version: str | None = None) -> None: ...
+    def complete_assessment(self, assessment_id: str, result: Any, rules_version: str | None = None) -> None: ...
     @abstractmethod
     def history(self, child_id: str, limit: int = 10) -> list[Assessment]: ...
     @abstractmethod
@@ -157,4 +159,13 @@ class Store(ABC):
     @abstractmethod
     def abandon_assessment(self, assessment_id: str) -> None: ...
     @abstractmethod
-    def audit(self, action: str, *, channel="", sender_id="", child_id="", detail="", actor="") -> None: ...
+    def audit(
+        self,
+        action: str,
+        *,
+        channel: str = "",
+        sender_id: str = "",
+        child_id: str = "",
+        detail: str = "",
+        actor: str = "",
+    ) -> None: ...

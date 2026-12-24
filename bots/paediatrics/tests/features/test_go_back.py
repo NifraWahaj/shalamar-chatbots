@@ -9,7 +9,7 @@ quietly talks a family out of emergency care.
 """
 
 from shalamar_paediatrics.conversation.flow import Conversation
-from shalamar_paediatrics.reading.answers import _wants_back
+from shalamar_paediatrics.reading.commands import _wants_back
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 

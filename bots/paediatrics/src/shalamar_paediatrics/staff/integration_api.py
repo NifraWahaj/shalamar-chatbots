@@ -42,7 +42,7 @@ from pydantic import BaseModel, Field
 from shalamar import api_key
 from shalamar_paediatrics import child_codes
 from shalamar_paediatrics.description import PROGRAMME
-from shalamar_paediatrics.staff import registration
+from shalamar_paediatrics.staff import child_records
 
 PREFIX = "/api/integration/v1"
 
@@ -73,7 +73,7 @@ def _store(request: Request) -> Any:
     return request.app.state.calls.bots[PROGRAMME].bot.conv.store
 
 
-def _caller(request: Request, key: Annotated[str | None, Header(alias=api_key.HEADER)] = None) -> dict:
+def _caller(request: Request, key: Annotated[str | None, Header(alias=api_key.HEADER)] = None) -> dict[str, Any]:
     """Whose key this is. Everything that is not a live key is one answer: 401."""
     store = _store(request)
     who = api_key.holder(store, key)
@@ -85,11 +85,11 @@ def _caller(request: Request, key: Annotated[str | None, Header(alias=api_key.HE
     return who
 
 
-Caller = Annotated[dict, Depends(_caller)]
+Caller = Annotated[dict[str, Any], Depends(_caller)]
 
 
 @router.post("/children/{mr}/code", response_model=CodeOut, tags=["integration"])
-def child_code(mr: str, request: Request, caller: Caller):
+def child_code(mr: str, request: Request, caller: Caller) -> Any:
     """A fresh code for this child. Their name comes back too, so the front desk can see they
     have the right child before reading the code out.
 
@@ -113,7 +113,7 @@ def child_code(mr: str, request: Request, caller: Caller):
     phones = store.family_phones(kid.household_id)
     if not phones:
         raise Problem(404, "That child's family has no registered number.")
-    made = registration.new_child_code(
+    made = child_records.new_child_code(
         store, {"name": caller["name"], "username": "shalamar"}, phones[0]["phone"], kid.id
     )
     if made.get("error"):

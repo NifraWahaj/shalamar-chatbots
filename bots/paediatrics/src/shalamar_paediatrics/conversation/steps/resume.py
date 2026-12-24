@@ -9,7 +9,7 @@ from shalamar.replies import Reply
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.steps import identify, locked, next_question
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import RESUME_OPTIONS, _resume_choice
+from shalamar_paediatrics.reading.commands import RESUME_OPTIONS, _resume_choice
 from shalamar_paediatrics.store import Place, Stage, in_check
 
 

@@ -52,9 +52,9 @@ class Turn:
         place = self.place()
         return place.get("assessment_id") if place else None
 
-    def last_question(self) -> dict | None:
+    def last_question(self) -> dict[str, Any] | None:
         """The last question the family was asked, as it was sent."""
-        last: dict | None = self.store.last_question(self.channel, self.sender_id)
+        last: dict[str, Any] | None = self.store.last_question(self.channel, self.sender_id)
         return last
 
     # ---- who they are ----------------------------------------------------------------------------

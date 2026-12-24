@@ -206,7 +206,7 @@ NAMED = {
 
 @pytest.mark.parametrize("message", list(NAMED))
 def test_named_symptom_is_not_asked_again(message):
-    from shalamar_paediatrics.reading.answers import said_symptoms
+    from shalamar_paediatrics.reading.symptoms import said_symptoms
     from shalamar_paediatrics.rules.engine import Engine
 
     assert set(said_symptoms(Engine(), message)) == NAMED[message]

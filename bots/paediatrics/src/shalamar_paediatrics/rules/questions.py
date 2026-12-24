@@ -8,17 +8,18 @@ so a tap on an old question is never read as an answer to the current one
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from typing import Any
 
 from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.rules.logic import FALSE, TRUE, UNKNOWN, Condition, Facts
 
 
 def question_text(engine: Engine, sign_id: str) -> str:
     return " ".join(engine.signs[sign_id]["question"].split())
 
 
-def needed_questions(engine: Engine, facts: dict):
+def needed_questions(engine: Engine, facts: Facts) -> Iterator[tuple[str, str]]:
     """Walk the rulebook and yield (module_id, sign) pairs still needed.
 
     Within a module only rows that are still undecided are asked about, in
@@ -44,9 +45,9 @@ def needed_questions(engine: Engine, facts: dict):
                 return
         for classification in module["classifications"]:
             verdict = engine.evaluate(classification["when"], facts)
-            if verdict == "TRUE":
+            if verdict == TRUE:
                 break
-            if verdict == "FALSE":
+            if verdict == FALSE:
                 continue
             for sign_id in collect_signs(classification["when"], engine, facts=facts):
                 if sign_id in facts or sign_id not in engine.signs:
@@ -55,42 +56,40 @@ def needed_questions(engine: Engine, facts: dict):
                 return
 
 
-def collect_signs(cond, engine, out=None, facts=None):
+def collect_signs(
+    cond: Condition, engine: Engine, out: list[str] | None = None, facts: Facts | None = None
+) -> list[str]:
     """The signs a condition depends on. Given the answers so far, only the parts still
     undecided: once "ear discharge" is no, "discharge for 14 days" is already false, so
     how many days it has drained is not asked."""
     out = [] if out is None else out
-    if facts is not None and not isinstance(cond, str) and engine.evaluate(cond, facts) != "UNKNOWN":
+    if facts is not None and not isinstance(cond, str) and engine.evaluate(cond, facts) != UNKNOWN:
         return out
-    if isinstance(cond, str):
-        if cond in engine.signs and cond not in out:
+    if isinstance(cond, str) and cond in engine.signs:
+        if cond not in out:
             out.append(cond)
-        elif cond in engine.derived:
-            collect_signs(engine.derived[cond], engine, out, facts)
         return out
-    if not isinstance(cond, dict):
-        return out
+    for part in _parts(cond, engine):
+        collect_signs(part, engine, out, facts)
+    return out
+
+
+def _parts(cond: Condition, engine: Engine) -> list[Condition]:
+    """What a condition is made of, one level down."""
+    if isinstance(cond, str):
+        return [engine.derived[cond]] if cond in engine.derived else []
+    parts: list[Condition] = []
     for key, val in cond.items():
-        if key == "always":
-            continue
-        if key == "is":
-            collect_signs(val, engine, out, facts)
+        if key in ("is", "not"):
+            parts.append(val)
         elif key == "ref":
             spec = engine.derived.get(val, {})
-            if "from" in spec:
-                collect_signs(spec["from"], engine, out, facts)
-            else:
-                collect_signs(spec, engine, out, facts)
-        elif key == "not":
-            collect_signs(val, engine, out, facts)
+            parts.append(spec.get("from", spec))  # a threshold (fast breathing) rests on what it measures
         elif key in ("any_of", "all_of", "of"):
-            for c in val:
-                collect_signs(c, engine, out, facts)
+            parts += val
         elif key in ("gt", "gte", "lt", "lte"):
-            collect_signs(val[0], engine, out, facts)
-        elif key == "at_least":
-            continue
-    return out
+            parts.append(val[0])
+    return parts
 
 
 def state_token(state: Mapping[str, Any] | None) -> str:

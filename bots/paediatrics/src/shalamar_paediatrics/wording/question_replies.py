@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from shalamar import urdu, voice
 from shalamar.replies import _LANGUAGE, _READ_ALOUD
 
@@ -17,14 +19,14 @@ BOOL_OPTIONS = (
 )
 
 
-def _bool_options(spec: dict) -> list[dict]:
+def _bool_options(spec: dict[str, Any]) -> list[dict[str, Any]]:
     """Yes, No and Not sure; Yes and No alone where the rulebook says `unsure_button: false`.
     In Urdu for a family who chose it."""
     shown = [o for o in BOOL_OPTIONS if spec.get("unsure_button", True) or o["id"] != "not sure"]
     return [urdu.button(o, _LANGUAGE.get()) for o in shown]
 
 
-def _aloud(data: dict, key: str) -> None:
+def _aloud(data: dict[str, Any], key: str) -> None:
     """Put this line's recording on a reply, where the family asked to be read to and we have
     one. Silently does nothing otherwise: the words always stand on their own."""
     if not _READ_ALOUD.get():
@@ -34,7 +36,7 @@ def _aloud(data: dict, key: str) -> None:
         data["audio"] = sound
 
 
-def _picture(spec: dict) -> str | None:
+def _picture(spec: dict[str, Any]) -> str | None:
     """The visual aid for a question: its IMNCI clip if it has one, else the picture always
     shown with it, or the one offered."""
     return spec.get("video") or spec.get("image") or spec.get("picture")

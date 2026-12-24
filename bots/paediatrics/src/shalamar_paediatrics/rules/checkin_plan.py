@@ -3,10 +3,14 @@ answers are. Sending the check-ins is follow_up/checkins.py."""
 
 from __future__ import annotations
 
+from typing import Any
+
+from shalamar_paediatrics.rules.engine import Engine, Result
+
 URGENCY = {"green": 0, "yellow": 1, "pink": 2}
 
 
-def plan(engine, result) -> tuple[int, list[dict]] | None:
+def plan(engine: Engine, result: Result) -> tuple[int, list[dict[str, Any]]] | None:
     """(days until the check-in, questions) for this outcome, or None."""
     block = engine.rules.get("checkins")
     if not block or result.colour == "pink":
@@ -33,7 +37,7 @@ def plan(engine, result) -> tuple[int, list[dict]] | None:
     return min(min(days), block.get("max_days", 3)), list(block.get("general", [])) + questions
 
 
-def planned_visits(engine, result) -> list[int]:
+def planned_visits(engine: Engine, result: Result) -> list[int]:
     """Days of the booklet's planned check-ups (visit: always) for this
     outcome - told to the family even if the child is better."""
     if result.colour == "pink":
@@ -46,7 +50,7 @@ def days_text(days: int) -> str:
     return "1 day" if days == 1 else f"{days} days"
 
 
-def score(questions: list[dict], answers: dict) -> str:
+def score(questions: list[dict[str, Any]], answers: dict[str, Any]) -> str:
     """The urgency the answers point to. Not sure counts as not improved: seen today, or what
     the question says (`if_unsure`: a danger sign's is emergency). A check-in never lowers
     urgency below home care."""

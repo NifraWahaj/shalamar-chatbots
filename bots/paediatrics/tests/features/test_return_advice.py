@@ -139,10 +139,6 @@ def test_return_advice(check):
         1,
     )
 
-    # Without an engine the caller gets nothing rather than a crash.
-    none = return_advice(e.classify(COUGH), None)
-    check("no engine supplied is handled", none["advice"], None)
-
     # No recommendation should send a family anywhere but Shalamar.
     actions = " ".join(t["action"].lower() for t in e.tiers.values())
     check(

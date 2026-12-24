@@ -7,7 +7,7 @@ from shalamar.typed import _tidy
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.steps import identify, next_question
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import _FINISH_WORDS, _SWITCH_WORDS
+from shalamar_paediatrics.reading.commands import _FINISH_WORDS, _SWITCH_WORDS
 from shalamar_paediatrics.store import Place, Stage
 
 

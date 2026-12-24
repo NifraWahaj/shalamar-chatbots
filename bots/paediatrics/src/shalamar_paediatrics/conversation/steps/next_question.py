@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from shalamar.replies import Reply
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.steps import result
@@ -21,7 +23,7 @@ def next_step(turn: Turn) -> list[Reply]:
     return result.finish(turn, state, facts, sources)
 
 
-def settled(engine: Engine, facts: dict, sources: dict) -> bool:
+def settled(engine: Engine, facts: dict[str, Any], sources: dict[str, Any]) -> bool:
     """Whether the outcome is already an emergency for certain, so nothing more is asked. Certainty on
     one finding settles it: unrelated unknowns no longer matter (a 6-week-old, out of scope, is not
     asked about ears first). "Not sure" on a sign that would make this an emergency is one too, and is

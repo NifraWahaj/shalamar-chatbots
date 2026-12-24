@@ -1,25 +1,19 @@
 """
 The outcome as the family sees it: the result message in the agreed order
-(format_result, personal_result), why it came out that way in plain words
-(why_signs), and the booklet's home-care and return advice.
+(format_result, personal_result), and the booklet's home-care and return advice.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+from typing import Any
 
-from shalamar import clock
 from shalamar.replies import Reply
 from shalamar_paediatrics.rules import checkin_plan
+from shalamar_paediatrics.rules.engine import Engine, Finding, Result
+from shalamar_paediatrics.rules.logic import TRUE, Facts, Rules
 
 
-def _day(when: datetime) -> str:
-    """A stored moment as a family reads it: its date in Pakistan time ("25 Oct 2025")."""
-    when = clock.local(when)
-    return f"{when.day} {when:%b %Y}"
-
-
-def _vaccines_due(block: dict, age_months) -> list[dict]:
+def _vaccines_due(block: Rules, age_months: float | None) -> list[Rules]:
     """The schedule entries a child of this age should already have had."""
     if age_months is None:
         return []
@@ -30,22 +24,14 @@ def _join(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
-# The outcome as the result headings name it, for "Last check 18 Nov: Clinic visit today."
-_TIER_WORD = {"pink": "Emergency", "yellow": "Clinic visit today", "green": "Home care"}
-
-
-def _tier_word(colour: str | None) -> str | None:
-    return _TIER_WORD.get(colour, colour) if colour else colour
-
-
-def _emergency_result(engine, name: str | None, why: list[str], extra: list[str] | None = None) -> Reply:
+def _emergency_result(engine: Engine, name: str | None, why: list[str], extra: list[str] | None = None) -> Reply:
     """An emergency told at once (the parent's own words, an injury or poisoning, the harm check,
     a breathing count too low), in the same agreed layout as an emergency the questions find:
     the child's name, what to do, why, the contacts with the map pin, on the way, and the
     liability line. Before the child is named it says "your child"."""
     block = engine.rules["result"]
     who = name or "your child"
-    data = {
+    data: dict[str, Any] = {
         "colour": "pink",
         "header": block["headline"]["pink"].format(name=who),
         "emoji": block.get("emoji", {}).get("pink", ""),
@@ -66,7 +52,7 @@ def _emergency_result(engine, name: str | None, why: list[str], extra: list[str]
     return Reply("result", data=data)
 
 
-def not_covered(engine, facts: dict, result) -> bool:
+def not_covered(engine: Engine, facts: Facts, result: Result) -> bool:
     """Home care only because nothing the guideline asks about was present:
     no danger sign, and every main symptom answered no."""
     if result.colour != "green" or "not_covered" not in engine.rules:
@@ -76,173 +62,114 @@ def not_covered(engine, facts: dict, result) -> bool:
     return all(facts.get(g, False if engine.signs[g].get("asked") is False else None) is False for g in gates)
 
 
-def format_result(result, engine=None, facts=None) -> dict:
-    low = 0.0
-    if engine is not None:
-        low = engine.confidence_map.get("low_threshold", 0.0)
+_HEADERS = {
+    "pink": "Go to Shalamar emergency now",
+    "yellow": "Your child should be seen at Shalamar OPD today",
+    "green": "You can care for your child at home",
+}
 
-    reasons = []
-    for finding in result.findings:
-        if finding.colour == "green" and result.colour != "green":
-            continue
-        conf = getattr(finding, "confidence", 1.0)
-        weak = getattr(finding, "weak_signs", [])
-        note = ""
-        if conf < low and weak:
-            readable = " and ".join(w.replace("_", " ") for w in weak)
-            note = (
-                f"This rests on {readable}, which asks you to check something "
-                f"yourself. If you were unsure, it is worth checking again."
-            )
-        reasons.append(
-            {
-                "name": finding.name.replace("_", " ").lower(),
-                "certain": finding.certain,
-                "detail": "" if finding.certain else finding.reason,
-                "confidence": round(conf, 2),
-                "low_confidence": conf < low,
-                "confidence_note": note,
-            }
-        )
-    headers = {
-        "pink": "Go to Shalamar emergency now",
-        "yellow": "Your child should be seen at Shalamar OPD today",
-        "green": "You can care for your child at home",
-    }
-    # `reasons` names classifications - pneumonia, some dehydration. Shown
-    # to a family that is naming a condition, which is diagnosing, and the
-    # assistant is explicitly not meant to do that, so it
-    # stays in the result for the record and for clinical review, and the
-    # renderers do not show it. `notes` is what a family may see: it says
-    # which check was shaky without naming anything.
-    notes = [r["confidence_note"] for r in reasons if r.get("confidence_note")]
 
+def format_result(result: Result, engine: Engine, facts: Facts | None = None) -> dict[str, Any]:
+    """The outcome as data, for the family's message and the record.
+
+    `reasons` names classifications - pneumonia, some dehydration. Shown to a family that is naming a
+    condition, which is diagnosing, and the assistant is explicitly not meant to do that, so it stays in the
+    result for the record and for clinical review, and the renderers do not show it. `notes` is what a family
+    may see: it says which check was shaky without naming anything."""
+    low = engine.confidence_map.get("low_threshold", 0.0)
+    shown = [f for f in result.findings if f.colour != "green" or result.colour == "green"]
+    reasons = [_reason(f, low) for f in shown]
     # For the family, "cautious on purpose" only when the result itself rests
     # on something that could not be ruled out - not when an unrelated
     # question was left unasked. The notes stay in the record for staff.
     deciding = [f for f in result.findings if f.colour == result.colour]
-    cautious = bool(deciding) and not any(f.certain for f in deciding)
     return {
         "colour": result.colour,
-        "header": headers[result.colour],
+        "header": _HEADERS[result.colour],
         "action": result.action,
         "reasons": reasons,
-        "notes": notes,
+        "notes": [r["confidence_note"] for r in reasons if r["confidence_note"]],
         "escalated": result.escalated,
-        "cautious": cautious,
+        "cautious": bool(deciding) and not any(f.certain for f in deciding),
         "home_care": home_care(result, engine, facts),
         **return_advice(result, engine),
     }
 
 
-def home_care(result, engine=None, facts=None, *, any_outcome: bool = True) -> dict | None:
+def _reason(finding: Finding, low: float) -> dict[str, Any]:
+    note = ""
+    if finding.confidence < low and finding.weak_signs:
+        readable = " and ".join(w.replace("_", " ") for w in finding.weak_signs)
+        note = (
+            f"This rests on {readable}, which asks you to check something "
+            f"yourself. If you were unsure, it is worth checking again."
+        )
+    return {
+        "name": finding.name.replace("_", " ").lower(),
+        "certain": finding.certain,
+        "detail": "" if finding.certain else finding.reason,
+        "confidence": round(finding.confidence, 2),
+        "low_confidence": finding.confidence < low,
+        "confidence_note": note,
+    }
+
+
+def home_care(
+    result: Result, engine: Engine, facts: Facts | None = None, *, any_outcome: bool = True
+) -> dict[str, Any] | None:
     """Steps from the booklet a parent can do at home (Plan A, a safe remedy
     for the throat, drying the ear), for the classifications found. Not with
     an emergency: that family is told to go now. `any_outcome=False` leaves out
     the steps given with every result (feeding by age), for a caller that gives its own."""
-    if engine is None or result.colour == "pink":
+    if result.colour == "pink":
         return None
     block = engine.rules.get("home_care", {})
     names = {f.name for f in result.findings if f.certain}
-    steps = []
+    steps: list[str] = []
     for key, entry in block.get("by_classification", {}).items():
-        wanted = entry.get("classifications", [key])
-        if entry.get("any_outcome") and not any_outcome:
-            continue
-        if not entry.get("any_outcome") and not names.intersection(wanted):
-            continue
-        if entry.get("when") and engine.evaluate(entry["when"], facts or {}) != "TRUE":
-            continue
-        # Feeding advice that another step would contradict (`not_with`), or that only fits
-        # alongside one (`only_with`).
-        if names.intersection(entry.get("not_with", [])):
-            continue
-        if entry.get("only_with") and not names.intersection(entry["only_with"]):
-            continue
-        age = (facts or {}).get("age_months")
-        for step in entry["steps"]:
-            # A step for younger (`under_months`) or older (`from_months`) children only; with
-            # no age on record the younger child's step is given.
-            if isinstance(step, dict):
-                young, old = step.get("under_months"), step.get("from_months")
-                if age is None:
-                    if old is not None:
-                        continue
-                elif (young is not None and age >= young) or (old is not None and age < old):
-                    continue
-                step = step["text"]
-            steps.append(step)
+        every = bool(entry.get("any_outcome"))
+        fits = any_outcome if every else bool(names.intersection(entry.get("classifications", [key])))
+        if fits and _entry_applies(entry, names, engine, facts or {}):
+            steps += _steps_at(entry["steps"], (facts or {}).get("age_months"))
     return {"heading": block.get("heading", ""), "steps": steps} if steps else None
 
 
-def _named(text: str, name: str) -> str:
-    """A plain label about "the child" said about this child: "Ali vomits everything"."""
-    t = text.replace("the child's", f"{name}'s").replace("the child", name)
-    return t[:1].upper() + t[1:]
+def _entry_applies(entry: Rules, names: set[str], engine: Engine, facts: Facts) -> bool:
+    if entry.get("when") and engine.evaluate(entry["when"], facts) != TRUE:
+        return False
+    # Feeding advice that another step would contradict (`not_with`), or that only fits
+    # alongside one (`only_with`).
+    if names.intersection(entry.get("not_with", [])):
+        return False
+    return not entry.get("only_with") or bool(names.intersection(entry["only_with"]))
 
 
-def why_signs(result, engine, facts: dict, name: str) -> list[str]:
-    """Why this result, for the family: only the signs that were found, in plain words, never
-    the name of a condition. From the classifications that decided the result."""
-    labels = engine.rules.get("display", {})
-    sign_l, derived_l, counts_l = labels.get("signs", {}), labels.get("derived", {}), labels.get("counts", {})
-    out: list[str] = []
-
-    def add(text: str) -> None:
-        line = _named(text, name)
-        if line not in out:
-            out.append(line)
-
-    def walk(cond) -> None:
-        if isinstance(cond, str):
-            if cond in engine.derived:
-                if engine.evaluate(cond, facts) != "TRUE":
-                    return
-                spec = engine.derived[cond]
-                if "age_thresholds" in spec and cond in derived_l:
-                    add(derived_l[cond])  # fast breathing: the count against the age
-                else:
-                    walk(spec)
-            elif facts.get(cond) is True and cond in sign_l:
-                add(sign_l[cond])
-            return
-        if not isinstance(cond, dict):
-            return
-        for key, val in cond.items():
-            if key in ("not", "always", "at_least"):
-                continue
-            if key == "ref":
-                walk(val)
-            elif key in ("any_of", "all_of", "of"):
-                for c in val:
-                    walk(c)
-            elif key == "is":
-                walk(val)
-            elif key in ("gt", "gte", "lt", "lte") and val[0] in counts_l and engine.evaluate(cond, facts) == "TRUE":
-                add(f"{counts_l[val[0]]} {facts.get(val[0])} days")
-
-    by_name = {c["name"]: (m, c) for m in engine.modules for c in m["classifications"]}
-    for finding in result.findings:
-        if finding.colour != result.colour or not finding.certain or finding.name not in by_name:
+def _steps_at(steps: list[str | Rules], age: float | None) -> list[str]:
+    """The steps for a child of this age. A step can be for younger (`under_months`) or older
+    (`from_months`) children only; with no age on record the younger child's step is given."""
+    given = []
+    for step in steps:
+        if isinstance(step, str):
+            given.append(step)
             continue
-        module, classification = by_name[finding.name]
-        before = len(out)
-        walk(classification["when"])
-        gate = module.get("gated_by")
-        if len(out) == before and gate and facts.get(gate) is True and gate in sign_l:
-            add(sign_l[gate])  # decided by the area alone (fever: a malaria test today)
-    return out
+        young, old = step.get("under_months"), step.get("from_months")
+        too_old = age is not None and young is not None and age >= young
+        too_young = old is not None and (age is None or age < old)
+        if not too_old and not too_young:
+            given.append(step["text"])
+    return given
 
 
-def personal_result(data: dict, result, engine, facts: dict, name: str | None) -> dict:
+def personal_result(
+    data: dict[str, Any], result: Result, engine: Engine, facts: Facts, name: str | None
+) -> dict[str, Any]:
     """The result in the agreed order (rulebook `result`): the child's name in the headline,
-    what to do, why, the steps until seen or at home, when to go to emergency at once, one
+    what to do, the steps until seen or at home, when to go to emergency at once, one
     timing line, the contacts, and that this is triage, not a diagnosis."""
     block = engine.rules.get("result")
     if not block or not name:
         return data
     colour = result.colour
-    fill = lambda t: t.format(name=name)  # noqa: E731
     data["emoji"] = block.get("emoji", {}).get(colour, "")
     if colour in ("pink", "yellow") and block.get("location"):
         data["location"] = dict(block["location"])
@@ -250,43 +177,52 @@ def personal_result(data: dict, result, engine, facts: dict, name: str | None) -
     # Families are not told why: staff see the reasons on the case.
     data["why"] = None
     if colour == "pink":
-        data["header"] = fill(block["headline"]["pink"])
-        data["todo"] = [fill(block["todo"]["pink"])]
-        data["on_the_way"] = {
-            "heading": block["on_the_way"]["heading"],
-            "steps": [fill(s) for s in block["on_the_way"]["steps"]],
-        }
-        data["go_now"] = block.get("go_now", "")
-        return data
+        return {**data, **_go_now(block, name)}
     if not data.get("not_covered"):
-        data["header"] = fill(block["headline"][colour])
+        data["header"] = block["headline"][colour].format(name=name)
         if colour == "green":
             data["action"] = engine.tiers["yellow"]["action"]  # the contacts, as for seen today
-    age = facts.get("age_months")
     if colour == "yellow":
-        general = [
-            fill(s["text"])
-            for s in block.get("until_seen", [])
-            if age is None or (age >= s.get("from_months", 0) and age < s.get("under_months", 10_000))
-        ]
-        specific = (home_care(result, engine, facts, any_outcome=False) or {}).get("steps", [])
-        steps = general + [s for s in specific if s not in general]
-        data["home_care"] = {"heading": block["care_heading"]["yellow"], "steps": steps} if steps else None
+        data["home_care"] = _until_seen(block, result, engine, facts, name)
     elif data.get("home_care"):
         data["home_care"]["heading"] = block["care_heading"]["green"]
     if data.get("advice"):
         has = block.get("already_has", {})
-        signs = [s for s in data["advice"]["signs"] if not (s in has and engine.evaluate(has[s], facts) == "TRUE")]
-        data["advice"] = {"heading": fill(block["come_at_once"]), "signs": signs} if signs else None
+        signs = [s for s in data["advice"]["signs"] if not (s in has and engine.evaluate(has[s], facts) == TRUE)]
+        data["advice"] = {"heading": block["come_at_once"].format(name=name), "signs": signs} if signs else None
     follow = data.get("follow_up")
     if follow and follow.get("lines"):
         # One timing line: the booklet's check-up day if it gives one, else the 72 hours.
         booked = [ln.replace("your child", name) for ln in follow["lines"][1:]]
-        follow["lines"] = [" ".join(booked) if booked else fill(block["timing"])]
+        follow["lines"] = [" ".join(booked) if booked else block["timing"].format(name=name)]
     return data
 
 
-def return_advice(result, engine=None) -> dict:
+def _go_now(block: Rules, name: str) -> dict[str, Any]:
+    """An emergency: what to do, and what to do on the way."""
+    way = block["on_the_way"]
+    return {
+        "header": block["headline"]["pink"].format(name=name),
+        "todo": [block["todo"]["pink"].format(name=name)],
+        "on_the_way": {"heading": way["heading"], "steps": [s.format(name=name) for s in way["steps"]]},
+        "go_now": block.get("go_now", ""),
+    }
+
+
+def _until_seen(block: Rules, result: Result, engine: Engine, facts: Facts, name: str) -> dict[str, Any] | None:
+    """What to do until the child is seen today: for any child of this age, then for what was found."""
+    age = facts.get("age_months")
+    general = [
+        s["text"].format(name=name)
+        for s in block.get("until_seen", [])
+        if age is None or s.get("from_months", 0) <= age < s.get("under_months", 10_000)
+    ]
+    specific = (home_care(result, engine, facts, any_outcome=False) or {}).get("steps", [])
+    steps = general + [s for s in specific if s not in general]
+    return {"heading": block["care_heading"]["yellow"], "steps": steps} if steps else None
+
+
+def return_advice(result: Result, engine: Engine) -> dict[str, Any]:
     """What should bring the family back, and when.
 
     Not given with an immediate referral: a family being told to go to
@@ -294,7 +230,7 @@ def return_advice(result, engine=None) -> dict:
     Everyone else gets the warning signs, plus a follow-up interval where
     the guideline specifies one for their classification.
     """
-    if engine is None or result.colour == "pink":
+    if result.colour == "pink":
         return {"advice": None, "follow_up": None}
 
     block = engine.rules.get("return_advice", {})

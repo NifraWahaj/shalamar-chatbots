@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from shalamar.replies import Reply
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import _out_of_scope_quote
+from shalamar_paediatrics.reading.symptoms import _out_of_scope_quote
 from shalamar_paediatrics.store import Place
 from shalamar_paediatrics.wording.results import _emergency_result
 

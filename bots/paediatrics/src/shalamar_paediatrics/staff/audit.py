@@ -12,7 +12,7 @@ from shalamar.audit_log import Words, tidy
 
 # Each event: its plain name, the filter it belongs to (audit_log.CATEGORIES), and how it is marked
 # ("warn" amber, "bad" red, or none). Some are no longer written but are kept for older entries.
-EVENTS: dict[str, tuple] = {
+EVENTS: dict[str, tuple[Any, ...]] = {
     "cannot_attend": ("Family said they cannot come", "assess"),
     "profile": ("Child profile given by the family", "assess"),
     "profile_started": ("Family opened the child profile", "assess"),
@@ -167,10 +167,10 @@ def _plain(action: str, text: str, child: str, signs: dict[str, str]) -> str:
     return tidy(text, child)
 
 
-def names(store: Any, subjects: list[str], refs: list[str]) -> dict:
+def names(store: Any, subjects: list[str], refs: list[str]) -> dict[str, Any]:
     """The children of these ids (name, date of birth, MR number) and the child of each of these
     checks, for those still on record."""
-    kids: dict[str, dict] = {}
+    kids: dict[str, dict[str, Any]] = {}
     for cid in dict.fromkeys(subjects):
         k = store.get_child(cid) if cid else None
         if k is not None:

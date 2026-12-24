@@ -17,6 +17,7 @@ from shalamar import staff_actions
 from shalamar.items import Item
 from shalamar.plug import Answer, Refused
 from shalamar.replies import Reply
+from shalamar.router import Outbox
 from shalamar_paediatrics import description
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.description import PROGRAMME
@@ -83,7 +84,7 @@ class PaediatricBot:
         """The check the family is on, for an alert about them and the messages staff send them."""
         return self.conv.case_now(self.channel, patient)
 
-    def due(self, now: datetime, outbox) -> list[str]:
+    def due(self, now: datetime, outbox: Outbox) -> list[str]:
         """Its scheduled round (src/shalamar/router.py, `Outbox`): check-ins that
         have fallen due, and an alert for each family gone quiet part-way through a check.
         What was done, for the log."""
@@ -107,7 +108,7 @@ class PaediatricBot:
     # ---- its cases on the staff pages (src/shalamar/cases.py) ---------------------------------
     case_model = paediatric_models.CaseDetail  # its case page's shape, in the staff API's contract
 
-    def cases(self) -> list[dict]:
+    def cases(self) -> list[dict[str, Any]]:
         """Every check, newest first, for the case list (src/shalamar/cases.py): its own records only.
         Every check is numbered in the order they started, older ones beyond the list's length too."""
         from shalamar import cases
@@ -126,7 +127,7 @@ class PaediatricBot:
         """Whether this check is still on record (it goes with a removed family)."""
         return self.conv.store.assessment(ref) is not None
 
-    def case_page(self, ref: str) -> dict:
+    def case_page(self, ref: str) -> dict[str, Any]:
         """One check: its path, conversation, check-ins and the child's profile."""
         store = self.conv.store
         out = staff_cases.path(self.conv.engine, store, ref) or {}
@@ -159,13 +160,13 @@ class PaediatricBot:
         value, understood = parse_answer({"type": "bool", "polarity": "yes"}, text)
         return bool(value) if understood and value is not None else None
 
-    def study_case(self, ref: str) -> dict:
+    def study_case(self, ref: str) -> dict[str, Any]:
         """The parent's opening words and the check's result, beside the doctor's own (src/shalamar/study.py)."""
         row = self.conv.store.assessment(ref)
         told = description.OUTCOME_OF.get(row["colour"]) if row and row["state"] == "complete" else None
         return {"opening": self.conv.store.parent_words(ref), "outcome": told}
 
-    def study_rows(self) -> list[dict]:
+    def study_rows(self) -> list[dict[str, Any]]:
         """Every check, for its de-identified case data."""
         return study_export.rows(self.conv.store)
 
@@ -189,7 +190,7 @@ class PaediatricBot:
     # ---- its entries in the Audit Log (src/shalamar/audit_log.py) -------------------------------
     audit_words = paediatric_audit.WORDS
 
-    def audit_names(self, subjects: list[str], refs: list[str]) -> dict:
+    def audit_names(self, subjects: list[str], refs: list[str]) -> dict[str, Any]:
         """The children and checks its entries give by id, for the page to name."""
         return paediatric_audit.names(self.conv.store, subjects, refs)
 
@@ -197,7 +198,7 @@ class PaediatricBot:
         """Its entries' details in plain words (each: action, its words, the child)."""
         return paediatric_audit.details(self.conv.engine.rules.get("display", {}).get("signs", {}), items)
 
-    def notice_subjects(self) -> list[dict]:
+    def notice_subjects(self) -> list[dict[str, Any]]:
         """Every child, for a hospital notice about one (src/shalamar/announcements.py)."""
         return [
             {
@@ -217,16 +218,20 @@ class PaediatricBot:
         paediatric_api.install(app)
 
     # ---- its children in the shared Patient Registry (src/shalamar/registering.py) ---------------
-    def subjects(self, phone: str) -> list[dict]:
+    def subjects(self, phone: str) -> list[dict[str, Any]]:
         return registration.subjects(self.conv.store, phone)
 
     def find_subjects(self, words: str) -> list[str]:
         return registration.find_subjects(self.conv.store, words)
 
-    def register_subject(self, phone: str, values: dict, by: dict, confirmed: bool) -> dict:
+    def register_subject(
+        self, phone: str, values: dict[str, Any], by: dict[str, Any], confirmed: bool
+    ) -> dict[str, Any]:
         return registration.register_subject(self.conv.store, by, phone, values, confirmed)
 
-    def edit_subject(self, child_id: str, values: dict, by: dict, confirmed: bool) -> dict:
+    def edit_subject(
+        self, child_id: str, values: dict[str, Any], by: dict[str, Any], confirmed: bool
+    ) -> dict[str, Any]:
         return registration.edit_subject(self.conv.store, by, child_id, values, confirmed)
 
     # ---- sign-up's hooks (src/shalamar/signup.py) --------------------------------------------

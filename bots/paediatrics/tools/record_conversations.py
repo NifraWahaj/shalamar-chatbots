@@ -190,7 +190,7 @@ class Family:
                 continue
             if state["stage"] != "asking" or (until and state["pending"] == until):
                 return
-            sign = state["pending"]
+            sign = str(state["pending"])
             spec = ENGINE.signs[sign]
             if sign in present and present[sign] is None:
                 self.say("not sure")

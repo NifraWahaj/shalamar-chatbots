@@ -8,7 +8,7 @@ The temperature is asked, kept and shown in degrees Fahrenheit. A reading typed 
 from helpers import e
 
 from shalamar_paediatrics.reading.answers import _OutOfRange, parse_answer
-from shalamar_paediatrics.rules import decision_trace
+from shalamar_paediatrics.rules.story import answer_word
 
 SPEC = e.signs["temperature_f"]
 
@@ -24,7 +24,7 @@ def test_fahrenheit(check):
     # (tests/features/test_out_of_range.py).
     check("an impossible reading is refused", parse_answer(SPEC, "120"), (_OutOfRange(120.0), False))
     check("no thermometer is not measured", parse_answer(SPEC, "no"), (None, True))
-    check("staff see the unit", decision_trace._answer_word(SPEC, 100.8), "100.8 °F")
+    check("staff see the unit", answer_word(SPEC, 100.8), "100.8 °F")
 
 
 def test_temperature_is_asked_after_fever(check, tmp_path):

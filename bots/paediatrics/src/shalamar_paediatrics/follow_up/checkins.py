@@ -16,21 +16,55 @@ is put on the staff call list instead - never silently dropped.
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import UTC, datetime, timedelta
+from typing import Any, Protocol
 
 from shalamar import urdu
+from shalamar.replies import Reply
 from shalamar_paediatrics.description import PROGRAMME as PAEDIATRIC
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.store import PaediatricStore
 
 
 def _iso(dt: datetime) -> str:
     return dt.astimezone(UTC).isoformat(timespec="seconds")
 
 
+# A check-in as the store gives it.
+Checkin = dict[str, Any]
+# Starts a check-in and sends what it gives, saved together; False when it did not go.
+Deliver = Callable[[str, Callable[[], list[Reply]]], bool]
+# Sends a template Meta has approved: (sender_id, child_name).
+Template = Callable[[str, str], Any]
+
+
+class Conversation(Protocol):
+    """What this needs of the conversation (conversation/flow.py), which is above it."""
+
+    @property
+    def engine(self) -> Engine: ...
+    def stopped(self, channel: str, sender_id: str) -> dict[str, Any] | None: ...
+    def start_checkin(self, due: dict[str, Any]) -> list[Reply]: ...
+    def await_checkin(self, due: dict[str, Any]) -> None: ...
+    def turn(self, channel: str, sender_id: str) -> Any: ...
+
+
 def _parse(ts: str) -> datetime:
     return datetime.fromisoformat(ts)
 
 
-def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None, template=None, lock=None) -> list[str]:
+def run_due(
+    store: PaediatricStore,
+    conv: Conversation,
+    channel: str,
+    deliver: Deliver,
+    *,
+    now: datetime | None = None,
+    template: Template | None = None,
+    lock: Callable[[str], AbstractContextManager[Any]] | None = None,
+) -> list[str]:
     """Send every check-in that has fallen due on this channel.
 
     `deliver(sender_id, start)` starts a check-in and sends what `start` gives, saved together. `template`
@@ -68,16 +102,21 @@ def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None, 
     return done
 
 
-def _run_one(store, conv, channel, deliver, template, c, now) -> str | None:
+def _run_one(
+    store: PaediatricStore,
+    conv: Conversation,
+    channel: str,
+    deliver: Deliver,
+    template: Template | None,
+    c: Checkin,
+    now: datetime,
+) -> str | None:
     """One due check-in: sent, waiting, or a call for staff. Returns what was done, for the log."""
-    child = store.get_child(c["child_id"])
-    name = child.label if child else "your child"
     if store.consent(c["sender_id"], PAEDIATRIC) == "withdrawn":
         store.update_checkin(c["id"], status="cancelled", note="withdrawn from the study")
         return f"{c['id']} cancelled: withdrawn from the study"
     if conv.stopped(channel, c["sender_id"]):
-        store.update_checkin(c["id"], status="staff_call", note="chatbot stopped by staff")
-        _alert(store, conv, c, "Check-in due: phone the family (chatbot stopped)")
+        _call(store, conv, c, "chatbot stopped by staff", "Check-in due: phone the family (chatbot stopped)")
         return f"{c['id']} staff_call (stopped)"
     if _busy(store, conv, channel, c["sender_id"], now):
         # Mid-check, in a chat with a doctor, or answering another check-in: starting this one
@@ -85,52 +124,59 @@ def _run_one(store, conv, channel, deliver, template, c, now) -> str | None:
         # due and goes at the next round once they have finished.
         return f"{c['id']} waiting (family busy)"
     last = store.last_inbound(channel, c["sender_id"])
-    window_open = channel != "whatsapp" or (last and now - _parse(last) < timedelta(hours=24))
-    if window_open:
-
-        def start():
-            return urdu.for_family(store, c["sender_id"], conv.start_checkin(c))
-
-        if deliver(c["sender_id"], start) is False:
-            # Not delivered (staff are alerted by the sender): a call, not a sent check-in.
-            store.update_checkin(c["id"], status="staff_call", note="could not be delivered")
-            # The family is not left answering a check-in they never received.
-            store.save_conversation(channel, c["sender_id"], stage="done", pending=None)
-            return f"{c['id']} not delivered"
-        return f"{c['id']} sent"
-    elif template is not None:
-        try:
-            template(c["sender_id"], name)
-        except Exception as exc:
-            store.update_checkin(c["id"], status="staff_call", note=f"template failed: {exc}"[:200])
-            _alert(store, conv, c, "Check-in could not be sent: phone the family")
-            return f"{c['id']} staff_call (template failed)"
-        conv.await_checkin(c)
-        return f"{c['id']} template sent"
-    else:
-        store.update_checkin(
-            c["id"],
-            status="staff_call",
-            note="more than 24 hours since the family's last message, and no "
-            "approved WhatsApp template: phone the family",
-        )
-        _alert(store, conv, c, "Check-in could not be sent: phone the family")
-        store.audit(
-            "checkin_staff_call",
-            channel=channel,
-            sender_id=c["sender_id"],
-            child_id=c["child_id"],
-            detail=c["assessment_id"],
-        )
-        return f"{c['id']} staff_call (no template)"
+    if channel != "whatsapp" or (last and now - _parse(last) < timedelta(hours=24)):
+        return _send(store, conv, channel, deliver, c)
+    if template is not None:
+        return _send_template(store, conv, template, c)
+    note = "more than 24 hours since the family's last message, and no approved WhatsApp template: phone the family"
+    _call(store, conv, c, note, "Check-in could not be sent: phone the family")
+    store.audit(
+        "checkin_staff_call",
+        channel=channel,
+        sender_id=c["sender_id"],
+        child_id=c["child_id"],
+        detail=c["assessment_id"],
+    )
+    return f"{c['id']} staff_call (no template)"
 
 
-def _busy(store, conv, channel: str, sender_id: str, now: datetime) -> bool:
+def _send(store: PaediatricStore, conv: Conversation, channel: str, deliver: Deliver, c: Checkin) -> str:
+    def start() -> list[Reply]:
+        return urdu.for_family(store, c["sender_id"], conv.start_checkin(c))
+
+    if deliver(c["sender_id"], start) is False:
+        # Not delivered (staff are alerted by the sender): a call, not a sent check-in.
+        store.update_checkin(c["id"], status="staff_call", note="could not be delivered")
+        # The family is not left answering a check-in they never received.
+        store.save_conversation(channel, c["sender_id"], stage="done", pending=None)
+        return f"{c['id']} not delivered"
+    return f"{c['id']} sent"
+
+
+def _send_template(store: PaediatricStore, conv: Conversation, template: Template, c: Checkin) -> str:
+    """More than 24 hours since the family wrote: only a template Meta has approved may be sent."""
+    child = store.get_child(c["child_id"])
+    try:
+        template(c["sender_id"], child.label if child else "your child")
+    except Exception as exc:
+        _call(store, conv, c, f"template failed: {exc}"[:200], "Check-in could not be sent: phone the family")
+        return f"{c['id']} staff_call (template failed)"
+    conv.await_checkin(c)
+    return f"{c['id']} template sent"
+
+
+def _call(store: PaediatricStore, conv: Conversation, c: Checkin, note: str, title: str) -> None:
+    """The check-in needs a person: staff are to phone the family."""
+    store.update_checkin(c["id"], status="staff_call", note=note)
+    _alert(store, conv, c, title)
+
+
+def _busy(store: PaediatricStore, conv: Conversation, channel: str, sender_id: str, now: datetime) -> bool:
     """Whether the family is in the middle of something a check-in must not replace: a doctor's
     chat, a check under way, or another check-in. A check left untouched for longer than the
     rulebook's `ask_after_hours` (another check-in: `no_reply_hours`) no longer counts, so a
     family who walked away mid-check still gets their check-in."""
-    if hasattr(store, "doctor_active") and store.doctor_active(channel, sender_id):
+    if store.doctor_active(channel, sender_id):
         return True
     state = store.get_conversation(channel, sender_id)
     if not state or state.get("stage") in (None, "done"):
@@ -152,16 +198,15 @@ def _busy(store, conv, channel: str, sender_id: str, now: datetime) -> bool:
     return now - last < timedelta(hours=hours)
 
 
-def _alert(store, conv, c, title: str) -> None:
-    if hasattr(store, "add_alert"):
-        store.add_alert(
-            "checkin",
-            title,
-            level="warn",
-            detail=conv.turn(c["channel"], c["sender_id"]).who(c["child_id"]),
-            case_ref=c["assessment_id"],
-            subject=c["child_id"],
-            sender_id=c["sender_id"],
-            key=f"checkin_problem:{c['id']}",
-            programme=PAEDIATRIC,
-        )
+def _alert(store: PaediatricStore, conv: Conversation, c: Checkin, title: str) -> None:
+    store.add_alert(
+        "checkin",
+        title,
+        level="warn",
+        detail=conv.turn(c["channel"], c["sender_id"]).who(c["child_id"]),
+        case_ref=c["assessment_id"],
+        subject=c["child_id"],
+        sender_id=c["sender_id"],
+        key=f"checkin_problem:{c['id']}",
+        programme=PAEDIATRIC,
+    )

@@ -5,16 +5,17 @@ from __future__ import annotations
 from shalamar.replies import Reply
 from shalamar_paediatrics.conversation.steps import identify
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import _cannot_attend, _is_acknowledgement
+from shalamar_paediatrics.reading.commands import _cannot_attend, _is_acknowledgement
+from shalamar_paediatrics.store import Place
 
 
-def answer(turn: Turn, state, text) -> list[Reply]:
+def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
     """A message once the assessment is over."""
     # Sent to emergency and saying they cannot get there: one line (call 1122) and staff
     # alerted to phone them. Never a fresh assessment, and no care advice.
     aid = state.get("assessment_id")
     outcome = turn.store.outcome_before(aid) if aid else None
-    if outcome == "pink" and _cannot_attend(text):
+    if aid and outcome == "pink" and _cannot_attend(text):
         return cannot_attend(turn, state, aid)
     # A message after a finished assessment starts a fresh one - unless
     # it is just an acknowledgement. "ok" is how a person closes a
@@ -25,7 +26,7 @@ def answer(turn: Turn, state, text) -> list[Reply]:
     return identify.begin(turn)
 
 
-def cannot_attend(turn: Turn, state, aid) -> list[Reply]:
+def cannot_attend(turn: Turn, state: Place, aid: str) -> list[Reply]:
     """An emergency family that says it cannot get there: told to call 1122, staff alerted."""
     turn.alert(
         "cannot_attend",

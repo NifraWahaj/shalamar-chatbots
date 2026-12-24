@@ -10,7 +10,8 @@ from shalamar.replies import Reply
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.steps import locked, next_question
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import _is_greeting, parse_answer
+from shalamar_paediatrics.reading.answers import parse_answer
+from shalamar_paediatrics.reading.commands import _is_greeting
 from shalamar_paediatrics.store import Child, Place
 
 # Upper bound of the guideline. Below 2 months the rules route the child out themselves; above 5 years

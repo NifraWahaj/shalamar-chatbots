@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from shalamar.store.base import _now
 from shalamar_paediatrics.description import PROGRAMME
 from shalamar_paediatrics.store.base import Part
@@ -16,7 +18,7 @@ class ChildCodes(Part):
         again only once the new one is sent (a lost or new phone)."""
         self.platform.set_code(PROGRAMME, child_id, otp_hash, otp_expires_at, phone=phone, by=by)
 
-    def child_access(self, child_id: str) -> dict | None:
+    def child_access(self, child_id: str) -> dict[str, Any] | None:
         return self.platform.code(PROGRAMME, child_id)
 
     def accept_child_code(self, child_id: str) -> None:

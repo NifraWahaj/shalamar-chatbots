@@ -37,11 +37,7 @@ from shalamar_paediatrics.conversation.steps import (
     switch,
 )
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import (
-    _cannot_attend,
-    _is_acknowledgement,
-    _wants_restart,
-)
+from shalamar_paediatrics.reading.commands import _cannot_attend, _is_acknowledgement, _wants_restart
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.rules.questions import state_token
 from shalamar_paediatrics.store import PaediatricStore, Place

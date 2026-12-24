@@ -10,7 +10,7 @@ from shalamar.replies import Reply
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.steps import locked
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import other_problem
+from shalamar_paediatrics.reading.symptoms import other_problem
 from shalamar_paediatrics.rules import checkin_plan
 from shalamar_paediatrics.rules.engine import Result
 from shalamar_paediatrics.store import Place, in_check

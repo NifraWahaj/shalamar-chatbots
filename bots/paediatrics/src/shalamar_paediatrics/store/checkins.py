@@ -3,15 +3,25 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from shalamar.store.base import _now
 from shalamar_paediatrics.store.base import Part
 
 
 class Checkins(Part):
-    def add_checkin(self, assessment_id, channel, sender_id, child_id, due_at, questions) -> str:
+    def add_checkin(
+        self,
+        assessment_id: str,
+        channel: str,
+        sender_id: str,
+        child_id: str,
+        due_at: str,
+        questions: list[dict[str, Any]],
+    ) -> str:
         cid = uuid.uuid4().hex
         # A newer outcome for the same child replaces any check-in still waiting.
         self.db.execute(
@@ -27,16 +37,16 @@ class Checkins(Part):
         self.db.commit()
         return cid
 
-    def _checkin(self, r) -> dict:
+    def _checkin(self, r: sqlite3.Row) -> dict[str, Any]:
         d = dict(r)
         d["questions"], d["answers"] = json.loads(d["questions"]), json.loads(d["answers"] or "{}")
         return d
 
-    def get_checkin(self, checkin_id: str) -> dict | None:
+    def get_checkin(self, checkin_id: str) -> dict[str, Any] | None:
         r = self.db.execute("SELECT * FROM checkin WHERE id=?", (checkin_id,)).fetchone()
         return self._checkin(r) if r else None
 
-    def due_checkins(self, channel: str, now: str) -> list[dict]:
+    def due_checkins(self, channel: str, now: str) -> list[dict[str, Any]]:
         rows = self.db.execute(
             """SELECT * FROM checkin WHERE channel=? AND status='scheduled'
                                   AND due_at<=? ORDER BY due_at""",
@@ -44,13 +54,13 @@ class Checkins(Part):
         ).fetchall()
         return [self._checkin(r) for r in rows]
 
-    def checkins_for(self, assessment_id: str) -> list[dict]:
+    def checkins_for(self, assessment_id: str) -> list[dict[str, Any]]:
         rows = self.db.execute(
             "SELECT * FROM checkin WHERE assessment_id=? ORDER BY created_at", (assessment_id,)
         ).fetchall()
         return [self._checkin(r) for r in rows]
 
-    def update_checkin(self, checkin_id: str, **fields) -> None:
+    def update_checkin(self, checkin_id: str, **fields: Any) -> None:
         allowed = {"status", "due_at", "sent_at", "answered_at", "answers", "outcome", "note"}
         fields = {k: v for k, v in fields.items() if k in allowed}
         if not fields:
@@ -96,6 +106,6 @@ class Checkins(Part):
         self.db.commit()
         return closed > 0
 
-    def stale_checkins(self, before: str) -> list[dict]:
+    def stale_checkins(self, before: str) -> list[dict[str, Any]]:
         rows = self.db.execute("SELECT * FROM checkin WHERE status='sent' AND sent_at<=?", (before,)).fetchall()
         return [self._checkin(r) for r in rows]

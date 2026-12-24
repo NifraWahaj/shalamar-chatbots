@@ -7,9 +7,9 @@ from shalamar.typed import _tidy
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.steps import emergency, identify, next_question
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import (
+from shalamar_paediatrics.reading.answers import _yes_no
+from shalamar_paediatrics.reading.symptoms import (
     _HEALTH_WORDS,
-    _yes_no,
     names_a_checked_symptom,
     opened_by_words,
     other_problem,

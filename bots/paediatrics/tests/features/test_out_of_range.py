@@ -13,7 +13,7 @@ from helpers import CH, begin_check, e
 from shalamar.urdu import _words as urdu_words
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.conversation.steps import emergency
-from shalamar_paediatrics.reading.answers import OUT_OF_RANGE, _OutOfRange, parse_answer
+from shalamar_paediatrics.reading.answers import _OutOfRange, parse_answer
 from shalamar_paediatrics.store import SQLiteStore
 
 BREATHS = e.signs["breaths_per_minute"]
@@ -27,7 +27,6 @@ def test_the_parse_keeps_the_two_apart(check):
     check("2 breaths a minute is out of range, not unreadable", parse_answer(BREATHS, "2"), (_OutOfRange(2.0), False))
     check("so is 500", parse_answer(BREATHS, "500"), (_OutOfRange(500.0), False))
     check("and the number it could not take is kept", parse_answer(BREATHS, "500")[0].value, 500.0)
-    check("a bare sentinel carries none", OUT_OF_RANGE.value, None)
     check("a real count is still a count", parse_answer(BREATHS, "48"), (48.0, True))
     check("no number at all is still no number", parse_answer(BREATHS, "quite fast"), (None, False))
     check("not sure is still not sure", parse_answer(BREATHS, "not sure"), (None, True))

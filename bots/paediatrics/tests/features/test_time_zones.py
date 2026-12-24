@@ -18,8 +18,7 @@ from pydantic import ValidationError
 from shalamar import clock, medicine
 from shalamar.settings import Settings
 from shalamar_paediatrics.description import REMINDERS
-from shalamar_paediatrics.staff import registration
-from shalamar_paediatrics.wording.results import _day
+from shalamar_paediatrics.staff import child_records
 
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
 NIGHT = datetime(2025, 10, 25, 20, 30, tzinfo=UTC)  # 26 Oct 2025, 01:30 in Pakistan
@@ -38,10 +37,10 @@ def machine_zone(request, monkeypatch):
 
 def test_dates_are_pakistan_dates_whatever_the_machine(check, machine_zone):
     check("today is Pakistan's date", clock.today(), date(2025, 10, 26))
-    check("a stored moment is shown on Pakistan's date", _day(NIGHT), "26 Oct 2025")
+    check("a stored moment is shown on Pakistan's date", clock.local(NIGHT).date(), date(2025, 10, 26))
     check("stored text without an offset is read as UTC", clock.local("2025-10-25 20:30:00").hour, 1)
     check("what is stored stays UTC", clock.stamp(), "2025-10-25T20:30:00+00:00")
-    clean, problems = registration._child_problems([{"name": "Hina", "dob": "2025-10-26"}])
+    clean, problems = child_records.child_problems([{"name": "Hina", "dob": "2025-10-26"}])
     check("a baby born today (in Pakistan) is not 'born in the future'", (problems, len(clean)), ([], 1))
 
 

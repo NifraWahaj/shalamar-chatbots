@@ -21,13 +21,16 @@ Two rules it will not bend:
 from __future__ import annotations
 
 import re
+from typing import Any
+
+from shalamar_paediatrics.store import PaediatricStore
 
 
 class Refused(Exception):
     """The move was not allowed. The message is written to be shown to staff."""
 
 
-def siblings(store, assessment_id: str) -> list[dict]:
+def siblings(store: PaediatricStore, assessment_id: str) -> list[dict[str, Any]]:
     """The other children in this family, as the staff page offers them."""
     row = store.assessment(assessment_id)
     if row is None:
@@ -42,7 +45,7 @@ def siblings(store, assessment_id: str) -> list[dict]:
     ]
 
 
-def moves(store, assessment_id: str) -> list[dict]:
+def moves(store: PaediatricStore, assessment_id: str) -> list[dict[str, Any]]:
     """Every time this check has been moved, oldest first, from the Audit Log.
 
     Read from the Audit Log rather than kept on the assessment, so that the record of the
@@ -63,7 +66,7 @@ def moves(store, assessment_id: str) -> list[dict]:
     return out
 
 
-def move(store, user: dict, assessment_id: str, child_id: str) -> dict:
+def move(store: PaediatricStore, user: dict[str, Any], assessment_id: str, child_id: str) -> dict[str, Any]:
     """Move the check, record it, and give back the list of moves for the case."""
     row = store.assessment(assessment_id)
     if row is None:

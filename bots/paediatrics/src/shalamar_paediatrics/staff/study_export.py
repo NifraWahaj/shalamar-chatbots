@@ -42,7 +42,7 @@ def _answer(v: Any) -> str:
     return str(v)
 
 
-def rows(store: Any) -> list[dict]:
+def rows(store: Any) -> list[dict[str, Any]]:
     """Every check, oldest first, as the platform asks for them (`study_rows`)."""
     out = []
     for a in store.study_assessments():

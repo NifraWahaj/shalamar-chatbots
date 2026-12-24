@@ -13,7 +13,7 @@ import re
 from helpers import e, run_to_outcome
 
 from shalamar_paediatrics.conversation.flow import Conversation
-from shalamar_paediatrics.rules import decision_trace as dt
+from shalamar_paediatrics.rules.story import story
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "web"
@@ -24,7 +24,7 @@ def story_for(conv, who):
     state = conv.store.get_conversation(CH, who)
     aid = state["assessment_id"]
     rows = conv.store.db.execute("SELECT name, source, evidence FROM fact WHERE assessment_id=?", (aid,)).fetchall()
-    return dt.story(
+    return story(
         e,
         conv.store.facts(aid),
         {r["name"]: r["source"] for r in rows},

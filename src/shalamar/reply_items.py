@@ -21,6 +21,7 @@ Pictures and recordings are named as under media/; one that is not there is left
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from typing import Any
 
 from shalamar import media
 from shalamar.items import BUTTONS_BODY_MAX, BUTTONS_MAX, Item
@@ -45,7 +46,7 @@ def _aids(out: list, reply) -> None:
 def to_items(
     replies: Iterable,
     *,
-    result: Callable[[object], list[Item]] | None = None,
+    result: Callable[[Any], list[Item]] | None = None,
     section: str = "",
 ) -> list[Item]:
     """`result` turns a result Reply into items (the chatbot's own wording); `section` heads its

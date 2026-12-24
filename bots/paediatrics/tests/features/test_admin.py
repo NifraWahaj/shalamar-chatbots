@@ -10,12 +10,13 @@ from helpers import CH, begin_check, e, listed, run_to_outcome
 from shalamar import staff_actions
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.staff import cases as staff_cases
+from shalamar_paediatrics.staff import guideline
 from shalamar_paediatrics.store import SQLiteStore
 
 
 def test_admin(check, tmp_path):
 
-    g = staff_cases.graph(e)
+    g = guideline.graph(e)
     ids = [n["id"] for n in g["nodes"]]
     check("every node appears once", [k for k, v in Counter(ids).items() if v > 1], [])
     check(
@@ -101,7 +102,7 @@ def test_admin(check, tmp_path):
         True,
     )
     # The "?" guideline help (Dr. Ahmed): every question says where it comes from.
-    help_ = staff_cases.guideline_help(e)
+    help_ = guideline.guideline_help(e)
     check(
         "every question has at least one rule behind it",
         [k for k, v in help_.items() if not v["rules"] and k not in record_only],

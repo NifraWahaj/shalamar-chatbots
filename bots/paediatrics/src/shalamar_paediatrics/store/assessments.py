@@ -37,7 +37,7 @@ class Assessments(Part):
         self.db.execute("UPDATE assessment SET child_id=? WHERE id=?", (child_id, assessment_id))
         self.db.commit()
 
-    def record_fact(self, assessment_id: str, name: str, value, source: str, evidence: str = "") -> None:
+    def record_fact(self, assessment_id: str, name: str, value: Any, source: str, evidence: str = "") -> None:
         self.db.execute(
             """INSERT INTO fact (assessment_id, name, value, source, evidence, recorded_at)
                VALUES (?,?,?,?,?,?)
@@ -113,14 +113,14 @@ class Assessments(Part):
         row = self.db.execute("SELECT parent_words FROM assessment WHERE id=?", (assessment_id,)).fetchone()
         return row["parent_words"] if row else ""
 
-    def sources(self, assessment_id: str) -> dict:
+    def sources(self, assessment_id: str) -> dict[str, Any]:
         """How each fact in this assessment was obtained."""
         return {
             r["name"]: r["source"]
             for r in self.db.execute("SELECT name, source FROM fact WHERE assessment_id=?", (assessment_id,))
         }
 
-    def complete_assessment(self, assessment_id: str, result, rules_version: str | None = None) -> None:
+    def complete_assessment(self, assessment_id: str, result: Any, rules_version: str | None = None) -> None:
         # An assessment can be completed again after a parent corrects an
         # answer; replace its findings rather than adding a second set.
         self.db.execute("DELETE FROM finding WHERE assessment_id=?", (assessment_id,))
@@ -148,7 +148,7 @@ class Assessments(Part):
         )
         self.db.commit()
 
-    def last_answer(self, assessment_id: str) -> dict | None:
+    def last_answer(self, assessment_id: str) -> dict[str, Any] | None:
         """The most recent answer the family gave in this assessment - not
         the age carried from the record, and not the vaccine question."""
         r = self.db.execute(

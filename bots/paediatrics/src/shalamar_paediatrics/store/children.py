@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import Any
 
 from shalamar.store.base import _new_id, _now, _written
 from shalamar_paediatrics.description import PROGRAMME
@@ -18,7 +19,14 @@ class Children(Part):
         return [self._child(r) for r in rows]
 
     def add_child(
-        self, household_id: str, label: str, *, dob=None, age_months=None, emr_id=None, source: str = "parent"
+        self,
+        household_id: str,
+        label: str,
+        *,
+        dob: str | None = None,
+        age_months: float | None = None,
+        emr_id: str | None = None,
+        source: str = "parent",
     ) -> Child:
         cid = _new_id()
         self.db.execute(
@@ -124,7 +132,7 @@ class Children(Part):
         )
 
     # ---- a family removed, or its number corrected (store/households.py) ------------------------
-    def forget_family(self, homes: list[str], phones: list[str]) -> dict:
+    def forget_family(self, homes: list[str], phones: list[str]) -> dict[str, Any]:
         """Its records of these households and numbers, deleted (not committed: the platform
         commits the whole removal); what went, for the platform's own rows and the Audit Log."""
         db = self.db

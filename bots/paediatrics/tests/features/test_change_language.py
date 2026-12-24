@@ -17,7 +17,7 @@ from helpers import Chat, e
 
 from shalamar.typed import _wants_language
 from shalamar_paediatrics.conversation.flow import Conversation
-from shalamar_paediatrics.reading.answers import _wants_restart
+from shalamar_paediatrics.reading.commands import _wants_restart
 from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 

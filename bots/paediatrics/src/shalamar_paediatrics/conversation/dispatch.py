@@ -22,11 +22,7 @@ from shalamar_paediatrics.conversation.steps import (
     switch,
 )
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import (
-    RESUME_OPTIONS,
-    _wants_back,
-    _wants_restart,
-)
+from shalamar_paediatrics.reading.commands import RESUME_OPTIONS, _wants_back, _wants_restart
 from shalamar_paediatrics.store import Place
 
 # The step that takes the answer at each stage. Any other stage is a check that is over (finished).

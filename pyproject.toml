@@ -128,6 +128,17 @@ warn_redundant_casts = true
 warn_unreachable = true
 check_untyped_defs = true
 
+# The Paediatrics chatbot: every function says what it takes and gives.
+[[tool.mypy.overrides]]
+module = ["shalamar_paediatrics.*"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_any_generics = true
+warn_return_any = true
+strict_equality = true
+no_implicit_reexport = true
+
 [tool.coverage.run]
 # What the tests exercise of the application; the command-line tools are run by hand.
 source = ["src", "bots/paediatrics/src"]

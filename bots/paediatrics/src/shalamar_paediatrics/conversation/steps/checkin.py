@@ -11,7 +11,8 @@ from shalamar.typed import _tidy
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.steps import finished, identify
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import _NEITHER, _PICTURE_WORDS, _yes_no, parse_answer
+from shalamar_paediatrics.reading.answers import _NEITHER, _yes_no, parse_answer
+from shalamar_paediatrics.reading.commands import _PICTURE_WORDS
 from shalamar_paediatrics.rules import checkin_plan
 from shalamar_paediatrics.store import Place
 from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS, _picture

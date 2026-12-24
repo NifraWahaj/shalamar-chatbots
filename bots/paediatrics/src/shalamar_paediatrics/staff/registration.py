@@ -4,22 +4,23 @@ Registering families, for the Patient Registry page.
 A family is a phone number with a family MR number and the children
 Shalamar has on record. Registering issues a one-time code for each child
 (bots/paediatrics/src/shalamar_paediatrics/child_codes.py) to send on WhatsApp; each is shown once and
-stored only as a hash. When
+stored only as a hash. What staff do to one child's record afterwards is in child_records.py. When
 Shalamar's records system becomes reachable, `children` can be filled from
 it instead of typed in - the page and the conversation stay the same.
 """
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import clock
 from shalamar.numbers import count as _count
 from shalamar.store import normalise_phone
 from shalamar_paediatrics import child_codes
 from shalamar_paediatrics.description import PROGRAMME as PAEDIATRIC
+from shalamar_paediatrics.staff.child_records import child_problems, code_issued, codes_reply, edit_child
+from shalamar_paediatrics.staff.duplicates import duplicate_reply, keep_override, mr_taken, possible_duplicates
+from shalamar_paediatrics.store import Child, PaediatricStore
 
 _STATE_TEXT = {
     acc.AWAITING_OTP: "Waiting for code",
@@ -29,36 +30,14 @@ _STATE_TEXT = {
 }
 
 
-def _child_problems(children: list[dict]) -> tuple[list[dict], list[str]]:
-    """Clean the children typed in, and say what is wrong with any."""
-    clean, problems = [], []
-    for i, c in enumerate(children or [], 1):
-        name = (c.get("name") or "").strip()
-        dob_text = (c.get("dob") or "").strip()
-        mr = (c.get("mr") or "").strip() or None
-        if not name and not dob_text:
-            continue
-        if not name:
-            problems.append(f"Child {i}: enter a name.")
-            continue
-        try:
-            dob = date.fromisoformat(dob_text)
-        except ValueError:
-            problems.append(f"{name}: enter the date of birth.")
-            continue
-        if dob > clock.today():
-            problems.append(f"{name}: the date of birth is in the future.")
-            continue
-        clean.append({"name": name, "dob": dob.isoformat(), "mr": mr, "months": (clock.today() - dob).days / 30.4375})
-    return clean, problems
-
-
 RELATIONS = ("Mother", "Father", "Guardian")
+
+
 # One parent and one number per family.
 MAX_NUMBERS = 1
 
 
-def _number_row(store, phone: str) -> dict:
+def _number_row(store: PaediatricStore, phone: str) -> dict[str, Any]:
     e = store.enrolment(phone) or {}
     state = acc.state_of(e) if e else acc.UNKNOWN
     # A code that was issued but not sent in time: staff need to give a new one.
@@ -74,106 +53,7 @@ def _number_row(store, phone: str) -> dict:
     }
 
 
-def _mr_taken(store, children: list[dict], home: str | None = None, except_child: str | None = None) -> str | None:
-    """A child MR number already on record in another family (or for another child):
-    the message to show, pointing to that family. MR numbers are optional until the EMR
-    is connected, so only the ones given are checked."""
-    for c in children:
-        if not c.get("mr"):
-            continue
-        found = store.child_with_mr(c["mr"])  # its first MR number, or a further one
-        kid = store.get_child(found) if found else None
-        if kid is None or kid.id == except_child:
-            continue
-        mr = store.mr_as_kept(kid.id, c["mr"])
-        if home is not None and kid.household_id == home and except_child is None:
-            return f"{kid.label} ({mr}) is already registered in this family."
-        nums = store.family_phones(kid.household_id)
-        shown = (
-            ", ".join(
-                f"0{p['phone'][2:5]} ...{p['phone'][-4:]}" + (f" ({p['relation']})" if p["relation"] else "")
-                for p in nums
-            )
-            or "another number"
-        )
-        return (
-            f"{kid.label} ({mr}) is already registered, with {shown}. "
-            f"Find that family in the list and use Add child there."
-        )
-    return None
-
-
-# ---- possible duplicates: the same child entered twice without an MR number ----------------
-# Until the EMR is linked there is no identifier every child has. A child with the same date of
-# birth and a similar name is probably the same child (the father registered separately from
-# the mother). It can't be certain - two children can share both - so staff are warned and
-# decide; going ahead anyway is recorded in the audit log.
-
-_TITLES = {"muhammad", "mohammad", "muhammed", "mohammed", "mohd", "md", "m", "syed", "baby", "bibi", "sheikh"}
-
-
-def _skeleton(word: str) -> str:
-    """First letter plus the consonants, ignoring h, w and y: Ayesha, Aisha and Aysha
-    all become "as"; Fatima and Fatma both become "ftm"."""
-    w = "".join(ch for ch in word.lower() if ch.isalpha())
-    return (w[:1] + "".join(ch for ch in w[1:] if ch not in "aeiouhwy")) if w else ""
-
-
-def similar_names(a: str, b: str) -> bool:
-    from difflib import SequenceMatcher
-
-    ta = list("".join(ch if ch.isalpha() else " " for ch in a.lower()).split())
-    tb = list("".join(ch if ch.isalpha() else " " for ch in b.lower()).split())
-    if not ta or not tb:
-        return False
-    if "".join(ta) == "".join(tb) or SequenceMatcher(None, " ".join(ta), " ".join(tb)).ratio() >= 0.8:
-        return True
-    if _skeleton("".join(ta)) == _skeleton("".join(tb)):
-        return True
-    # a shared given name, ignoring titles: "Muhammad Ali" and "M. Ali"
-    ka = {_skeleton(t) for t in ta if t not in _TITLES and len(t) >= 3}
-    kb = {_skeleton(t) for t in tb if t not in _TITLES and len(t) >= 3}
-    return bool(ka & kb)
-
-
-def possible_duplicates(store, children: list[dict], except_child: str | None = None) -> list[dict]:
-    """Children already on record with the same date of birth and a similar name."""
-    out = []
-    for c in children:
-        for kid in store.registered_on(c["dob"]):
-            if kid.id == except_child or not similar_names(c["name"], kid.label):
-                continue
-            nums = store.family_phones(kid.household_id)
-            out.append(
-                {
-                    "id": kid.id,
-                    "name": kid.label,
-                    "dob": kid.dob,
-                    "entered": c["name"],
-                    "family": nums[0]["phone"] if nums else "",
-                    "numbers": [
-                        f"0{p['phone'][2:5]} ...{p['phone'][-4:]}" + (f" ({p['relation']})" if p["relation"] else "")
-                        for p in nums
-                    ],
-                }
-            )
-    return out
-
-
-def _duplicate_reply(dups: list[dict]) -> dict:
-    d = dups[0]
-    dob = date.fromisoformat(d["dob"]) if d["dob"] else None
-    born = f"{dob.day} {dob:%b %Y}" if dob else ""
-    return {
-        "error": f"Possibly already registered: {d['name']}, born {born}, with "
-        f"{', '.join(d['numbers']) or 'another number'}. If this is the same child, use Add child "
-        f"on that family instead.",
-        "duplicate": dups,
-        "needs_confirm": True,
-    }
-
-
-def _family(store, e: dict) -> dict:
+def _family(store: PaediatricStore, e: dict[str, Any]) -> dict[str, Any]:
     """A family: each of its numbers and its children, youngest first (the most at risk); unknown
     birth dates last."""
     home = store.household_for("phone", e["phone"])
@@ -196,7 +76,7 @@ def _family(store, e: dict) -> dict:
                 "name": k.label,
                 "dob": k.dob,
                 "mr": k.emr_id,
-                "months": round(k.age_months()) if k.age_months() is not None else None,
+                "months": None if (age := k.age_months()) is None else round(age),
                 "on_record": k.source == "registered",
                 **child_codes.row(store, k),
             }
@@ -205,7 +85,7 @@ def _family(store, e: dict) -> dict:
     }
 
 
-def family(store, phone: str) -> dict:
+def family(store: PaediatricStore, phone: str) -> dict[str, Any]:
     """The family on this number, or why there is none to show."""
     e = store.enrolment(phone)
     if e is None or PAEDIATRIC not in store.programmes(phone):
@@ -213,8 +93,8 @@ def family(store, phone: str) -> dict:
     return _family(store, e)
 
 
-def _clean_numbers(store, numbers: list[dict]) -> tuple[list[dict], str | None]:
-    clean: list[dict] = []
+def _clean_numbers(store: PaediatricStore, numbers: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str | None]:
+    clean: list[dict[str, Any]] = []
     for n in numbers or []:
         digits = normalise_phone((n.get("phone") or "").strip())
         if not digits:
@@ -235,33 +115,39 @@ def _clean_numbers(store, numbers: list[dict]) -> tuple[list[dict], str | None]:
     return clean, None
 
 
+def _clean_children(store: PaediatricStore, children: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str | None]:
+    """The family's children as typed in, or what is wrong with them."""
+    clean, problems = child_problems(children)
+    if problems:
+        return [], " ".join(problems)
+    if not clean:
+        return [], "Add at least one child."
+    given = [c["mr"] for c in clean if c["mr"]]
+    if len({mr.lower() for mr in given}) < len(given):
+        return [], "The same MR number is entered for two children."
+    return clean, mr_taken(store, clean)
+
+
 def register(
-    store,
-    by: dict,
+    store: PaediatricStore,
+    by: dict[str, Any],
     phone: str,
     mr: str,
-    children: list[dict],
-    numbers: list[dict] | None = None,
+    children: list[dict[str, Any]],
+    numbers: list[dict[str, Any]] | None = None,
     confirm_duplicate: bool = False,
-) -> dict:
+) -> dict[str, Any]:
     """Register a family: the parent's number (with who they are), the family MR number
     and the children. The number gets a one-time code."""
     numbers, problem = _clean_numbers(store, numbers if numbers else [{"phone": phone}])
     if problem:
         return {"error": problem}
-    clean, problems = _child_problems(children)
-    if problems:
-        return {"error": " ".join(problems)}
-    if not clean:
-        return {"error": "Add at least one child."}
-    if len({c["mr"].lower() for c in clean if c["mr"]}) < len([c for c in clean if c["mr"]]):
-        return {"error": "The same MR number is entered for two children."}
-    taken = _mr_taken(store, clean)
-    if taken:
-        return {"error": taken}
+    clean, problem = _clean_children(store, children)
+    if problem:
+        return {"error": problem}
     dups = possible_duplicates(store, clean)
     if dups and not confirm_duplicate:
-        return _duplicate_reply(dups)
+        return duplicate_reply(dups)
     # There is no family MR number: MR numbers belong to the children. The registration
     # keeps the first child's MR, if any, for the record.
     mr = (mr or "").strip() or next((c["mr"] for c in clean if c["mr"]), "")
@@ -274,67 +160,38 @@ def register(
     codes = []
     for c in clean:
         kid = store.register_child(home, c["name"], dob=c["dob"], emr_id=c["mr"])
-        code = child_codes.issue(store, first, kid.id, by["name"])
-        codes.append(
-            {
-                "phone": first,
-                "relation": numbers[0]["relation"],
-                "child": kid.label,
-                "child_id": kid.id,
-                "code": code,
-                "qr_url": child_codes.qr_url(code),
-            }
-        )
+        codes.append(code_issued(store, by, first, kid))
     if dups:
-        # The child already on record by its id: the Audit Log keeps IDs only (audit_log.py).
-        store.audit(
-            "duplicate_overridden",
-            sender_id=first,
-            detail=f"{{words}} by {by['username']}",
-            words=", ".join(f"{d['entered']} / born:{d['id']}" for d in dups),
-        )
+        keep_override(store, by, first, dups)
     store.audit(
         "enrolled",
         sender_id=first,
         detail=f"{_count(len(clean), 'child', 'children')} {{words}}, {_count(len(numbers), 'number')} by {by['username']}",
         words=f"({', '.join(c['name'] for c in clean)})",
     )
-    return {
-        "ok": True,
-        "phone": first,
-        "code": codes[0]["code"],
-        "codes": codes,
-        "code_hours": acc.OTP_VALID_HOURS,
-        "warnings": [
-            f"{c['name']} is outside 2 to 59 months, so will be directed to Shalamar rather than assessed."
-            for c in clean
-            if not 2 <= c["months"] < 60
-        ],
-    }
+    warnings = [line for c in clean for line in _outside(c["name"], c["months"])]
+    return {**codes_reply(first, codes), "warnings": warnings}
 
 
-def keep_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool = False) -> dict:
+def keep_child(
+    store: PaediatricStore, by: dict[str, Any], phone: str, child: dict[str, Any], confirm_duplicate: bool = False
+) -> dict[str, Any]:
     """Check and record one child on this number, without a code: `{"child", "months"}`, or what is
     wrong. The number need not be registered yet."""
     phone = normalise_phone(phone)
-    clean, problems = _child_problems([child])
+    clean, problems = child_problems([child])
     if problems or not clean:
         return {"error": " ".join(problems) or "Enter the child's name and date of birth."}
     c = clean[0]
-    taken = _mr_taken(store, [c], home=store.family_of("phone", phone) or None)
+    taken = mr_taken(store, [c], home=store.family_of("phone", phone) or None)
     if taken:
         return {"error": taken}
     dups = possible_duplicates(store, [c])
     if dups and not confirm_duplicate:
-        return _duplicate_reply(dups)
+        return duplicate_reply(dups)
     home = store.household_for("phone", phone)
     if dups:
-        store.audit(
-            "duplicate_overridden",
-            sender_id=phone,
-            detail=f"{{words}} by {by['username']}",
-            words=f"{c['name']} / born:{dups[0]['id']}",
-        )
+        keep_override(store, by, phone, dups[:1])
     kid = store.register_child(home, c["name"], dob=c["dob"], emr_id=c["mr"])
     store.audit("registered_child", sender_id=phone, child_id=kid.id, detail=f"by {by['username']}")
     return {"child": kid, "months": c["months"]}
@@ -346,7 +203,9 @@ def _outside(name: str, months: float) -> list[str]:
     return [f"{name} is outside 2 to 59 months, so will be directed to Shalamar rather than assessed."]
 
 
-def add_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool = False) -> dict:
+def add_child(
+    store: PaediatricStore, by: dict[str, Any], phone: str, child: dict[str, Any], confirm_duplicate: bool = False
+) -> dict[str, Any]:
     e = store.enrolment(phone)
     if e is None:
         return {"error": "This number is not registered."}
@@ -354,223 +213,43 @@ def add_child(store, by: dict, phone: str, child: dict, confirm_duplicate: bool 
     if "error" in kept:
         return kept
     kid = kept["child"]
-    code = child_codes.issue(store, e["phone"], kid.id, by["name"])
-    out: dict[str, Any] = {
-        "ok": True,
-        "phone": e["phone"],
-        "code": code,
-        "code_hours": acc.OTP_VALID_HOURS,
-        "codes": [
-            {
-                "phone": e["phone"],
-                "relation": store.relation_of(e["phone"]),
-                "child": kid.label,
-                "child_id": kid.id,
-                "code": code,
-                "qr_url": child_codes.qr_url(code),
-            }
-        ],
-    }
+    out = codes_reply(e["phone"], [code_issued(store, by, e["phone"], kid)])
     if warnings := _outside(kid.label, kept["months"]):
         out["warnings"] = warnings
     return out
 
 
 # ---- the shared registry's hooks (src/shalamar/registering.py) --------------------------------
-
-
-def _values(kid) -> dict[str, str]:
+def _values(kid: Child) -> dict[str, str]:
     return {"name": kid.label, "dob": kid.dob or "", "mr": kid.emr_id or ""}
 
 
-def subjects(store, phone: str) -> list[dict]:
+def subjects(store: PaediatricStore, phone: str) -> list[dict[str, Any]]:
     """The children on this number, as the platform's registry shows anyone registered."""
     home = store.family_of("phone", phone)
     return [{"id": k.id, "values": _values(k)} for k in store.children(home)] if home else []
 
 
-def find_subjects(store, words: str) -> list[str]:
+def find_subjects(store: PaediatricStore, words: str) -> list[str]:
     """The numbers of families with a child whose name or MR number has these words."""
     homes = store.households_with(words)
     return [p["phone"] for home in homes for p in store.family_phones(home)]
 
 
-def register_subject(store, by: dict, phone: str, values: dict, confirmed: bool) -> dict:
+def register_subject(
+    store: PaediatricStore, by: dict[str, Any], phone: str, values: dict[str, Any], confirmed: bool
+) -> dict[str, Any]:
     kept = keep_child(store, by, phone, values, confirmed)
     if "error" in kept:
         return kept
     return {"id": kept["child"].id, "warnings": _outside(kept["child"].label, kept["months"])}
 
 
-def edit_subject(store, by: dict, child_id: str, values: dict, confirmed: bool) -> dict:
+def edit_subject(
+    store: PaediatricStore, by: dict[str, Any], child_id: str, values: dict[str, Any], confirmed: bool
+) -> dict[str, Any]:
     home = store.household_of(child_id)
     phones = store.family_phones(home) if home else []
     if not phones:
         return {"error": "That child is not registered."}
     return edit_child(store, by, phones[0]["phone"], child_id, values, confirmed)
-
-
-def edit_child(store, by: dict, phone: str, child_id: str, child: dict, confirm_duplicate: bool = False) -> dict:
-    """Correct a child's name, date of birth or MR number."""
-    e = store.enrolment(phone)
-    if e is None:
-        return {"error": "This number is not registered."}
-    home = store.household_for("phone", e["phone"])
-    kid = next((k for k in store.children(home) if k.id == child_id), None)
-    if kid is None:
-        return {"error": "That child is not in this family."}
-    clean, problems = _child_problems([child])
-    if problems or not clean:
-        return {"error": " ".join(problems) or "Enter the child's name and date of birth."}
-    c = clean[0]
-    taken = _mr_taken(store, [c], except_child=kid.id)
-    if taken:
-        return {"error": taken}
-    dups = possible_duplicates(store, [c], except_child=kid.id)
-    if dups and not confirm_duplicate:
-        return _duplicate_reply(dups)
-    if dups:
-        store.audit(
-            "duplicate_overridden",
-            sender_id=e["phone"],
-            detail=f"{{words}} by {by['username']}",
-            words=f"{c['name']} / born:{dups[0]['id']}",
-        )
-    store.edit_child(kid.id, c["name"], c["dob"], c["mr"])
-    # Before and after, field by field, so a correction can always be traced.
-    changes = [
-        f"{label} {old or '(none)'} to {new or '(none)'}"
-        for label, old, new in (
-            ("name", kid.label, c["name"]),
-            ("date of birth", kid.dob, c["dob"]),
-            ("MR", kid.emr_id, c["mr"]),
-        )
-        if (old or "") != (new or "")
-    ]
-    store.audit(
-        "child_edited",
-        sender_id=e["phone"],
-        child_id=kid.id,
-        detail=f"{{words}} by {by['username']}",
-        words=f"{kid.label}: {'; '.join(changes) or 'no change'}",
-    )
-    return {"ok": True}
-
-
-# ---- one child: a new code, further MR numbers, the same child as another (child_codes.py) ----
-
-
-def _family_child(store, phone: str, child_id: str) -> tuple[dict | None, Any, str | None]:
-    """The family's enrolment and the child, or the message to show."""
-    e = store.enrolment(phone)
-    if e is None:
-        return None, None, "This number is not registered."
-    home = store.household_for("phone", e["phone"])
-    kid = next((k for k in store.children(home) if k.id == child_id), None)
-    if kid is None:
-        return e, None, "That child is not in this family."
-    return e, kid, None
-
-
-def new_child_code(store, by: dict, phone: str, child_id: str) -> dict:
-    """A fresh 24-hour code for one child: lost, not used in time, or a new phone."""
-    e, kid, problem = _family_child(store, phone, child_id)
-    if problem or e is None:
-        return {"error": problem or "This number is not registered."}
-    code = child_codes.issue(store, e["phone"], kid.id, by["name"])
-    store.audit("child_code_issued", sender_id=e["phone"], child_id=kid.id, detail=f"by {by['username']}")
-    return {
-        "ok": True,
-        "phone": e["phone"],
-        "code": code,
-        "code_hours": acc.OTP_VALID_HOURS,
-        "codes": [
-            {
-                "phone": e["phone"],
-                "relation": store.relation_of(e["phone"]),
-                "child": kid.label,
-                "child_id": kid.id,
-                "code": code,
-                "qr_url": child_codes.qr_url(code),
-            }
-        ],
-    }
-
-
-def add_child_mr(store, by: dict, phone: str, child_id: str, mr: str) -> dict:
-    """A further MR number for a child, when Shalamar's system gave them another."""
-    e, kid, problem = _family_child(store, phone, child_id)
-    if problem or e is None:
-        return {"error": problem or "This number is not registered."}
-    mr = (mr or "").strip()
-    if not mr:
-        return {"error": "Enter the MR number."}
-    owner = store.child_with_mr(mr)
-    if owner == kid.id:
-        return {"error": f"{mr} is already on {kid.label}'s record."}
-    if owner is not None:
-        other = store.get_child(owner)
-        return {
-            "error": f"{mr} is already on {other.label if other else 'another child'}'s record. "
-            "If they are the same child, use Same child as instead."
-        }
-    store.add_child_mr(kid.id, mr, by=by["name"])
-    store.audit(
-        "child_mr_added",
-        sender_id=e["phone"],
-        child_id=kid.id,
-        detail=f"{{words}} by {by['username']}",
-        words=f"{kid.label}: {mr}",
-    )
-    return {"ok": True}
-
-
-def remove_child_mr(store, by: dict, phone: str, child_id: str, mr: str) -> dict:
-    e, kid, problem = _family_child(store, phone, child_id)
-    if problem or e is None:
-        return {"error": problem or "This number is not registered."}
-    if not store.remove_child_mr(kid.id, (mr or "").strip()):
-        return {"error": "That MR number is not one of this child's further MR numbers."}
-    store.audit(
-        "child_mr_removed",
-        sender_id=e["phone"],
-        child_id=kid.id,
-        detail=f"{{words}} by {by['username']}",
-        words=f"{kid.label}: {mr}",
-    )
-    return {"ok": True}
-
-
-def link_child(store, by: dict, phone: str, child_id: str, same_as: str) -> dict:
-    """Record that this child is the same child as another record, found by its MR number (or
-    its id). Only a link: both records, and everything on them, stay as they are."""
-    e, kid, problem = _family_child(store, phone, child_id)
-    if problem or e is None:
-        return {"error": problem or "This number is not registered."}
-    same_as = (same_as or "").strip()
-    other = store.get_child(same_as) if same_as else None
-    if other is None and same_as:
-        found = store.child_with_mr(same_as)
-        other = store.get_child(found) if found else None
-    if other is None or other.source != "registered":
-        return {"error": "No registered child has that MR number. Enter the MR number of the other record."}
-    if other.id == kid.id:
-        return {"error": "Choose a different record."}
-    store.link_child(kid.id, other.id, by=by["name"])
-    store.audit(
-        "child_linked",
-        sender_id=e["phone"],
-        child_id=kid.id,
-        detail=f"child:{kid.id} same child as child:{other.id} (childmr:{other.id}) by {by['username']}",
-    )
-    return {"ok": True}
-
-
-def unlink_child(store, by: dict, phone: str, child_id: str) -> dict:
-    e, kid, problem = _family_child(store, phone, child_id)
-    if problem or e is None:
-        return {"error": problem or "This number is not registered."}
-    if not store.unlink_child(kid.id):
-        return {"error": "This child is not linked to another record."}
-    store.audit("child_unlinked", sender_id=e["phone"], child_id=kid.id, detail=f"by {by['username']}")
-    return {"ok": True}

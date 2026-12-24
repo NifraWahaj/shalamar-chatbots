@@ -1,175 +1,35 @@
 """
-The admin view's data: the guideline as a flowchart, every conversation,
-and the path one conversation took through the flowchart.
+The checks for the staff pages: the list of them, and what one of them did (path).
 
-Read-only. Nothing here can change an assessment or a decision.
-
-The flowchart is generated from the rulebook rather than drawn, so it can
-never disagree with what the assistant actually does: add a sign or a
-classification to imci_rules.yaml and it appears here.
-
-The platform lays it out (src/shalamar/chart.py), as it does any chatbot's.
-The path a child took is returned separately, as an ordered list
-of the questions answered, so the page can draw it over the chart.
+Read-only. Nothing here can change an assessment or a decision. The path a child took is an ordered list of the
+questions answered, so the page can draw it over the guideline's flowchart (guideline.py).
 """
 
 from __future__ import annotations
 
 import json
-import re
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
-from shalamar import cases, chart
-from shalamar.plug import Area, Outcome, Result
-from shalamar_paediatrics.description import DESCRIPTION, OUTCOME_OF, SHOWN_IN
-from shalamar_paediatrics.rules import decision_trace as dt
+from shalamar import cases
+from shalamar_paediatrics.description import DESCRIPTION, OUTCOME_OF
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.rules.logic import Facts
+from shalamar_paediatrics.rules.story import TIER_PLAIN, answer_word, story
 from shalamar_paediatrics.staff import movecase
-
-_AREA_ORDER_SKIP = {"age_scope"}
-
-
-def _signs_in(module: dict, engine) -> list[str]:
-    """The questions an area can ask, in rulebook order."""
-    out = []
-    # An area's opening question ("does the child have an ear problem?") is
-    # drawn once, at its own area, even when another area's rule uses it.
-    gates = {m.get("gated_by") for m in engine.modules if m.get("gated_by")}
-    for c in module["classifications"]:
-        for s in dt._flat_signs(c["when"], engine):
-            if s not in gates and s not in out and s != "age_months":
-                out.append(s)
-    order = list(engine.signs)
-    return sorted(out, key=order.index)
-
-
-def _areas(engine) -> list[dict]:
-    """Modules grouped into the areas a reader thinks in (the three
-    diarrhoea modules are one area)."""
-    names = engine.rules.get("display", {}).get("areas", {})
-    areas: list[dict] = []
-    placed: set[str] = set()  # each question is drawn once, where it is first asked
-    for m in engine.modules:
-        if m["id"] in _AREA_ORDER_SKIP:
-            continue
-        label = names.get(m["id"], m["id"])
-        area = next((a for a in areas if a["label"] == label), None)
-        if area is None:
-            area = {
-                "label": label,
-                "gate": m.get("gated_by"),
-                "signs": [],
-                "classifications": [],
-                "source": m.get("source", ""),
-            }
-            areas.append(area)
-        for s in _signs_in(m, engine):
-            if s not in placed:
-                area["signs"].append(s)
-                placed.add(s)
-        if area["gate"]:
-            placed.add(area["gate"])
-        area["classifications"] += m["classifications"]
-
-    # A few questions feed no rule at all - "how many days has the cough
-    # been going on" is only ever filled in from the parent's own words.
-    # They still belong on the chart, so a path that includes one can draw
-    # it: under the area whose opening question they share a word with.
-    for sign in engine.signs:
-        if sign in placed or sign == "age_months":
-            continue
-        area = next((a for a in areas if a["gate"] and a["gate"].split("_")[0] == sign.split("_")[0]), None)
-        if area is not None:
-            area["signs"].append(sign)
-            placed.add(sign)
-    return areas
-
-
-def graph(engine) -> dict:
-    """The whole guideline: the child's age first, then its areas as the platform draws any chatbot's."""
-    plain = engine.rules.get("display", {}).get("classifications", {})
-    infant = next(c for m in engine.modules if m["id"] == "age_scope" for c in m["classifications"])
-    too_young = f"c:{infant['name']}"
-    age = "q:age_months"
-    nodes = [
-        chart.node("start", "start", "Parent sends a message", 0, chart.TOP),
-        chart.node(age, "question", "How old is the child?", 0, chart.TOP + chart.ROW_H, sign="age_months"),
-        chart.node(
-            too_young,
-            "class",
-            plain.get(infant["name"], infant["name"]),
-            0,
-            chart.TOP + 3 * chart.ROW_H,
-            colour=SHOWN_IN[infant["colour"]],
-            clinical=infant["name"],
-            page=infant.get("source", ""),
-        ),
-    ]
-    edges = [
-        chart.edge("start", age),
-        chart.edge(age, too_young, "under 2 months"),
-        chart.edge(too_young, f"t:{OUTCOME_OF['pink']}", kind="outcome"),
-    ]
-    areas = _areas(engine)
-    drawn = chart.areas(
-        [
-            Area(
-                a["label"],
-                (*([a["gate"]] if a["gate"] else []), *a["signs"]),
-                {
-                    c["name"]: Result(plain.get(c["name"], c["name"]), OUTCOME_OF[c["colour"]], term=c["name"])
-                    for c in a["classifications"]
-                },
-                gated=bool(a["gate"]),
-            )
-            for a in areas
-        ],
-        {sign: _q(engine, sign) for sign in engine.signs},
-        {c["name"]: c.get("source") or a["source"] for a in areas for c in a["classifications"]},
-        [Outcome(OUTCOME_OF[c], dt._TIER_PLAIN[c], SHOWN_IN[c]) for c in ("pink", "yellow", "green")],
-        after=age,
-        label="2 months or older",
-        notes=[a["source"] for a in areas],
-    )
-    return {"nodes": nodes + drawn["nodes"], "edges": edges + drawn["edges"]}
-
-
-def _q(engine, sign) -> str:
-    spec = engine.signs[sign]
-    # A sign never asked (opened by the parent's words) has no question: say what it means.
-    return " ".join(spec.get("question", spec.get("means", sign)).split())
-
-
-# ----------------------------------------------------------------------
-# Conversations
-# ----------------------------------------------------------------------
-
-
-def todays_colour(engine, store, assessment_id: str, stored: str | None) -> str | None:
-    """What today's rules would give a finished conversation's answers. Never shown as its
-    outcome: every staff page shows the colour the family was told (`assessment.colour`, stamped
-    with `rules_version`), which never changes. This is only for spotting a difference after a
-    rule change ("Would differ today"), so a doctor can decide whether to phone the family.
-
-    An emergency that came from outside the questions (emergency words, an injury: stored pink
-    with no findings) stays an emergency: the answers alone would not show it.
-    """
-    if engine is None:
-        return stored
-    if stored == "pink" and not store.findings(assessment_id):
-        return "pink"
-    rows = store.answers(assessment_id)
-    facts = {r["name"]: json.loads(r["value"]) for r in rows}
-    sources = {r["name"]: r["source"] for r in rows}
-    return engine.classify(facts, sources).colour
-
+from shalamar_paediatrics.staff.case_chat import annotated_chat
+from shalamar_paediatrics.staff.guideline import graph, question_of
+from shalamar_paediatrics.store import PaediatricStore
 
 # What the case list is given of a check (src/shalamar/cases.py, `cases`): values only; the
 # platform writes the words, from this chatbot's description (steps_word, attention_reasons).
 _STATE = {"active": "open", "complete": "finished", "abandoned": "stopped"}
+
+
 CANNOT_GO_FOR = timedelta(hours=24)
 
 
-def checkin_trouble(c: dict | None) -> str | None:
+def checkin_trouble(c: dict[str, Any] | None) -> str | None:
     """A check-in that needs a person: its reason's id (description.attention_reasons), or None."""
     if not c:
         return None
@@ -182,7 +42,9 @@ def checkin_trouble(c: dict | None) -> str | None:
     return None
 
 
-def case_list(store, engine=None, limit: int = 200, now: datetime | None = None) -> list[dict]:
+def case_list(
+    store: PaediatricStore, engine: Engine, limit: int = 200, now: datetime | None = None
+) -> list[dict[str, Any]]:
     """Every check, newest first, as the platform's case list takes them: its own records only;
     where the family is, whether staff stopped it and when its messages were, the platform knows."""
     rows = store.latest_assessments(limit)
@@ -221,10 +83,25 @@ def case_list(store, engine=None, limit: int = 200, now: datetime | None = None)
     return out
 
 
-def _latest_checkin(store, assessment_id) -> dict | None:
+def todays_colour(engine: Engine, store: PaediatricStore, assessment_id: str, stored: str | None) -> str | None:
+    """What today's rules would give a finished conversation's answers. Never shown as its
+    outcome: every staff page shows the colour the family was told (`assessment.colour`, stamped
+    with `rules_version`), which never changes. This is only for spotting a difference after a
+    rule change ("Would differ today"), so a doctor can decide whether to phone the family.
+
+    An emergency that came from outside the questions (emergency words, an injury: stored pink
+    with no findings) stays an emergency: the answers alone would not show it.
+    """
+    if stored == "pink" and not store.findings(assessment_id):
+        return "pink"
+    rows = store.answers(assessment_id)
+    facts = {r["name"]: json.loads(r["value"]) for r in rows}
+    sources = {r["name"]: r["source"] for r in rows}
+    return engine.classify(facts, sources).colour
+
+
+def _latest_checkin(store: PaediatricStore, assessment_id: str) -> dict[str, Any] | None:
     """The newest check-in for a conversation, in brief, for the list."""
-    if not hasattr(store, "checkins_for"):
-        return None
     found = store.checkins_for(assessment_id)
     if not found:
         return None
@@ -232,202 +109,40 @@ def _latest_checkin(store, assessment_id) -> dict | None:
     return {"status": c["status"], "due_at": c["due_at"], "outcome": c["outcome"], "note": c["note"]}
 
 
-def _not_covered(store, engine, row) -> bool:
+def _not_covered(store: PaediatricStore, engine: Engine, row: Any) -> bool:
     """Finished as home care only because nothing IMNCI checks was present."""
-    if engine is None or row["state"] != "complete" or row["colour"] != "green":
+    if row["state"] != "complete" or row["colour"] != "green":
         return False
     gates = [m["gated_by"] for m in engine.modules if m.get("gated_by")]
     facts = store.facts(row["id"])
     return all(facts.get(g) is False for g in gates)
 
 
-# ----------------------------------------------------------------------
-# "?" guideline help: where each question comes from
-# ----------------------------------------------------------------------
-
-_PAGE = re.compile(r"IMNCI p\.?\s*(\d+)")
-
-
-def _cond_signs(cond, engine, out=None) -> list:
-    """Every question a rule condition reads, following derived signs
-    (fast breathing -> the breath count)."""
-    out = [] if out is None else out
-    if isinstance(cond, str):
-        if cond in engine.signs and cond not in out:
-            out.append(cond)
-        elif cond in engine.derived:
-            _cond_signs(engine.derived[cond], engine, out)
-    elif isinstance(cond, list):
-        for c in cond:
-            _cond_signs(c, engine, out)
-    elif isinstance(cond, dict):
-        for key, val in cond.items():
-            if key == "ref":
-                spec = engine.derived.get(val, {})
-                _cond_signs(spec.get("from", spec), engine, out)
-            elif key in ("gt", "gte", "lt", "lte"):
-                _cond_signs(val[0], engine, out)
-            elif key != "always":
-                _cond_signs(val, engine, out)
-    return out
-
-
-def guideline_help(engine) -> dict:
-    """For every question: what it records, and every rule that reads it,
-    with the guideline and booklet page it comes from. Built from the
-    rulebook itself, so it can never disagree with what the chatbot does."""
-    display = engine.rules.get("display", {})
-    plain = display.get("classifications", {})
-    who = {
-        "parent": "The parent answers from what they know.",
-        "coached": "The parent checks this themselves, following instructions.",
-    }
-    out = {}
-    for sign, spec in engine.signs.items():
-        rules: list[dict] = []
-        pages: set[int] = set()
-        for module in engine.modules:
-            if module.get("gated_by") == sign:
-                area = module["id"].split("_")[0]
-                if not any(r.get("area") == area for r in rules):
-                    src = module.get("source", "")
-                    rules.append(
-                        {
-                            "name": f"A yes opens the {area} questions",
-                            "area": area,
-                            "colour": None,
-                            "source": src,
-                            "page": _first_page(src),
-                        }
-                    )
-            for c in module["classifications"]:
-                if sign in _cond_signs(c["when"], engine):
-                    src = c.get("source") or module.get("source", "")
-                    rules.append(
-                        {
-                            "name": plain.get(c["name"], c["name"].replace("_", " ").title()),
-                            "colour": c["colour"],
-                            "source": src,
-                            "page": _first_page(src),
-                        }
-                    )
-        for r in rules:
-            if r["page"]:
-                pages.add(r["page"])
-        out[sign] = {
-            "question": " ".join(spec.get("question", "").split()),
-            "records": display.get("signs", {}).get(sign)
-            or " ".join(spec.get("means", "").replace("TRUE if ", "").split()),
-            "who": who.get(spec.get("reportable"), ""),
-            "rules": rules,
-            "pages": sorted(pages),
-        }
-    return out
-
-
-def _first_page(source: str) -> int | None:
-    m = _PAGE.search(source or "")
-    return int(m.group(1)) if m else None
-
-
-def _as_told(story: dict, a, finished: bool) -> dict:
-    """The case page's headline is the outcome the family was told, like everything else on the
-    staff pages; the rest of the story is worked from the answers."""
-    told = a["colour"]
-    if finished and told in dt._TIER_PLAIN and story["headline"]["colour"] != told:
-        story["headline"].update(colour=told, text=dt._TIER_PLAIN[told])
-    return story
-
-
-def path(engine, store, assessment_id: str) -> dict | None:
+def path(engine: Engine, store: PaediatricStore, assessment_id: str) -> dict[str, Any] | None:
     """What one conversation did: each question in the order it was
     answered, the answer, how it was obtained, the findings and outcome."""
     a = store.assessment(assessment_id)
     if a is None:
         return None
-    rows = store.answers(assessment_id)
+    rows = _in_chart_order(engine, store.answers(assessment_id))
     facts = {r["name"]: json.loads(r["value"]) for r in rows}
     sources = {r["name"]: r["source"] for r in rows}
     evidence = {r["name"]: r["evidence"] for r in rows}
-    how = engine.rules.get("display", {}).get("sources", {})
-
-    # Steps in the order the guideline asks them. Anything read from the
-    # parent's first message is saved before the questions start, so save
-    # order would zig-zag; the "how" line still says it came from their words.
-    position = {}
-    for i, n in enumerate(graph(engine)["nodes"]):
-        if n["id"].startswith("q:"):
-            position[n["id"][2:]] = (n["x"], n["y"], i)
-    rows = sorted(rows, key=lambda r: position.get(r["name"], (-1, -1, -1)))
-
-    # Answers the family took back with "go back", and what they were first.
-    changed: dict = {}
-    for a_ in store.audit_about("answer_undone", assessment_id):
-        name, _, was = a_["detail"].split(" ", 1)[1].partition("=")
-        changed.setdefault(name, was)
-
-    steps = []
-    for r in rows:
-        spec = engine.signs.get(r["name"])
-        if spec is None:
-            continue  # immunisation and other non-rule facts
-        value = facts[r["name"]]
-        steps.append(
-            {
-                "sign": r["name"],
-                "question": _q(engine, r["name"]),
-                "answer": (
-                    f"{value:g} months"
-                    if r["name"] == "age_months" and value is not None
-                    else dt._answer_word(spec, value)
-                ),
-                "present": (bool(value) if spec.get("type") == "bool" and value is not None else None),
-                "unsure": value is None,
-                "how": how.get(r["source"], r["source"]),
-                "quote": r["evidence"],
-                "at": r["recorded_at"],
-                "changed_from": (
-                    dt._answer_word(spec, json.loads(changed[r["name"]])) if r["name"] in changed else None
-                ),
-            }
-        )
-
-    chat = _annotated_chat(engine, store, assessment_id, rows, facts)
-
     result = engine.classify(facts, sources)
-    findings = [{"name": f.name, "colour": f.colour, "certain": f.certain} for f in result.findings]
     finished = a["state"] == "complete"
     return {
         "id": assessment_id,
         "state": a["state"],
-        "steps": steps,
-        "findings": findings,
+        "steps": _steps(engine, rows, facts, _taken_back(store, assessment_id)),
+        "findings": [{"name": f.name, "colour": f.colour, "certain": f.certain} for f in result.findings],
         # What the family was told, as on the list; a check still under way: so far.
         "outcome": a["colour"] if finished else result.colour,
         "rules_version": a["rules_version"],
         "finished": finished,
-        "story": _as_told(dt.story(engine, facts, sources, evidence, None, finished=finished), a, finished),
+        "story": _as_told(story(engine, facts, sources, evidence, None, finished=finished), a, finished),
         "immunisation": facts.get("immunisation_up_to_date", "not asked"),
-        "chat": chat,
-        "checkins": [
-            {
-                "status": c["status"],
-                "due_at": c["due_at"],
-                "sent_at": c["sent_at"],
-                "answered_at": c["answered_at"],
-                "outcome": cases.checkin_result(DESCRIPTION, OUTCOME_OF.get(c["outcome"])),
-                "note": c["note"] or "",
-                "answers": [
-                    {
-                        "question": q["text"].replace("{name}", "the child"),
-                        "answer": {True: "Yes", False: "No", None: "Not sure"}[c["answers"][q["key"]]],
-                    }
-                    for q in c["questions"]
-                    if q["key"] in c["answers"]
-                ],
-            }
-            for c in (store.checkins_for(assessment_id) if hasattr(store, "checkins_for") else [])
-        ],
+        "chat": annotated_chat(engine, store, assessment_id, rows, facts),
+        "checkins": [_checkin(c) for c in store.checkins_for(assessment_id)],
         # Shown on the case so a move is never silent, and taken from the Audit Log rather
         # than kept beside the record, so there is only one account of it.
         "moves": movecase.moves(store, assessment_id),
@@ -435,97 +150,70 @@ def path(engine, store, assessment_id: str) -> dict | None:
     }
 
 
-# A parent's "Show picture" (tapped or typed) is a request, not an answer.
-_PICTURE_ASKS = {"show picture", "show the picture", "show me the picture", "picture", "photo", "image"}
+def _in_chart_order(engine: Engine, rows: list[Any]) -> list[Any]:
+    """Answers in the order the guideline asks for them. Anything read from the parent's first message is
+    saved before the questions start, so save order would zig-zag; the "how" line still says it came from
+    their words."""
+    questions = [(i, n) for i, n in enumerate(graph(engine)["nodes"]) if n["id"].startswith("q:")]
+    position = {n["id"][2:]: (n["x"], n["y"], i) for i, n in questions}
+    return sorted(rows, key=lambda r: position.get(r["name"], (-1, -1, -1)))
 
 
-def _norm(t: str) -> str:
-    return " ".join((t or "").lower().replace("\u2019", "'").split())
+def _taken_back(store: PaediatricStore, assessment_id: str) -> dict[str, str]:
+    """Answers the family took back with "go back", and what they were first."""
+    was: dict[str, str] = {}
+    for entry in store.audit_about("answer_undone", assessment_id):
+        name, _, value = entry["detail"].split(" ", 1)[1].partition("=")
+        was.setdefault(name, value)
+    return was
 
 
-def _sign_value(spec: dict, value) -> str:
-    """Whether the SIGN is present, to go with the sign's own phrase.
-    Not the parent's word: "yes" to "is your child drinking normally?"
-    means "cannot drink: no"."""
-    if value is None:
-        return "not sure"
-    if spec.get("type") == "number":
-        return f"{value:g}"
-    return "yes" if value else "no"
+def _steps(engine: Engine, rows: list[Any], facts: Facts, taken_back: dict[str, str]) -> list[dict[str, Any]]:
+    how = engine.rules.get("display", {}).get("sources", {})
+    steps = []
+    for r in rows:
+        name, value = r["name"], facts[r["name"]]
+        spec = engine.signs.get(name)
+        if spec is None:
+            continue  # immunisation and other non-rule facts
+        months = name == "age_months" and value is not None
+        steps.append(
+            {
+                "sign": name,
+                "question": question_of(engine, name),
+                "answer": f"{value:g} months" if months else answer_word(spec, value),
+                "present": (bool(value) if spec.get("type") == "bool" and value is not None else None),
+                "unsure": value is None,
+                "how": how.get(r["source"], r["source"]),
+                "quote": r["evidence"],
+                "at": r["recorded_at"],
+                "changed_from": answer_word(spec, json.loads(taken_back[name])) if name in taken_back else None,
+            }
+        )
+    return steps
 
 
-def _annotated_chat(engine, store, assessment_id, rows, facts) -> list[dict]:
-    """The conversation as it was had, each parent message marked with what
-    was taken from it: the answer to the question it replied to."""
-    if not hasattr(store, "messages"):
-        return []
-    phrase = engine.rules.get("display", {}).get("signs", {})
-    asks = {" ".join(spec.get("question", "").split()): sign for sign, spec in engine.signs.items()}
-    by_name = {r["name"]: r for r in rows}
-    used_quotes = set()
-    out = []
-    offered: list[dict] = []  # every button sent since the parent last wrote
-    last: list[dict] = []  # the buttons on the latest message (a list of children)
-    for m in store.messages(assessment_id):
-        notes = []
-        if m["direction"] == "out":
-            last = list((m["data"] or {}).get("options") or [])
-            # A question's picture or clip button rides on it (prompts.ask).
-            offered = offered + last + list(((m["data"] or {}).get("offer") or {}).get("options") or [])
-        shown = None
-        if m["direction"] == "in":
-            # A tap arrives as the button's id ("show picture" for both picture and video) or,
-            # on a list of children, its position ("1"): show the words the parent tapped.
-            raw = (m["text"] or "").strip()
-            if raw.isdigit() and 1 <= int(raw) <= len(last) and last[int(raw) - 1].get("label"):
-                m = {**m, "text": str(last[int(raw) - 1]["label"])}
-            else:
-                shown = next(
-                    (str(o["label"]) for o in reversed(offered) if o.get("label") and str(o.get("id")) == raw), None
-                )
-            offered = []
-            text = _norm(m["text"])
-            pending = (m["data"] or {}).get("pending")
-            if text in _PICTURE_ASKS:
-                pass  # asked to see the picture: not an answer
-            elif pending in by_name and pending in engine.signs:
-                r = by_name[pending]
-                spec = engine.signs[pending]
-                notes.append(
-                    {
-                        "kind": "model" if r["source"] == "extracted" else "answer",
-                        "label": phrase.get(pending, str(pending).replace("_", " ")),
-                        "value": _sign_value(spec, facts.get(pending)),
-                    }
-                )
-                if r["evidence"]:
-                    used_quotes.add(pending)
-            for name, r in by_name.items():
-                if r["source"] != "extracted" or name in used_quotes or name == pending or not r["evidence"]:
-                    continue
-                if _norm(r["evidence"]) in text and name in engine.signs:
-                    used_quotes.add(name)
-                    notes.append(
-                        {
-                            "kind": "model",
-                            "label": phrase.get(name, name.replace("_", " ")),
-                            "value": _sign_value(engine.signs[name], facts.get(name)),
-                            "quote": r["evidence"],
-                        }
-                    )
-        if m["direction"] == "in" and (m["data"] or {}).get("to_doctor"):
-            notes.append(
-                {"kind": "doctor", "label": "Reply to " + m["data"]["to_doctor"], "value": "not read by the chatbot"}
-            )
-        sign = asks.get(" ".join((m["text"] or "").split())) if m["direction"] == "out" else None
-        if shown:
-            m = {**m, "text": shown}
-        if colour := (m["data"] or {}).get("colour"):
-            m = {**m, "data": {**m["data"], "colour": SHOWN_IN.get(colour)}}
-        out.append({**m, "notes": notes, **({"question": sign} if sign else {})})
-    return out
+def _checkin(c: dict[str, Any]) -> dict[str, Any]:
+    said = {True: "Yes", False: "No", None: "Not sure"}
+    return {
+        "status": c["status"],
+        "due_at": c["due_at"],
+        "sent_at": c["sent_at"],
+        "answered_at": c["answered_at"],
+        "outcome": cases.checkin_result(DESCRIPTION, OUTCOME_OF.get(c["outcome"])),
+        "note": c["note"] or "",
+        "answers": [
+            {"question": q["text"].replace("{name}", "the child"), "answer": said[c["answers"][q["key"]]]}
+            for q in c["questions"]
+            if q["key"] in c["answers"]
+        ],
+    }
 
 
-# ----------------------------------------------------------------------
-# Staff control
-# ----------------------------------------------------------------------
+def _as_told(told_by_answers: dict[str, Any], a: Any, finished: bool) -> dict[str, Any]:
+    """The case page's headline is the outcome the family was told, like everything else on the
+    staff pages; the rest of the story is worked from the answers."""
+    told = a["colour"]
+    if finished and told in TIER_PLAIN and told_by_answers["headline"]["colour"] != told:
+        told_by_answers["headline"].update(colour=told, text=TIER_PLAIN[told])
+    return told_by_answers
