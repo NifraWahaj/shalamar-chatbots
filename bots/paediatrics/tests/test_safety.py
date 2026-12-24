@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from helpers import Chat, paediatric_case
+from helpers import Chat, OnWhatsApp, paediatric_case
 
 from shalamar import access as acc
 from shalamar import staff_actions
@@ -105,7 +105,7 @@ def test_without_access_only_the_standard_reply(state, message):
     """Every message gets only the standard reply, an emergency's included:
     "Please send your Shalamar code" while the number waits for its code, the not-registered lines once
     staff have switched it off, "not available" and 1122 while the chatbot is stopped for the family."""
-    replies = CONV.handle(CH, WITHOUT_ACCESS[state], message)
+    replies = OnWhatsApp(CONV.conv).handle(CH, WITHOUT_ACCESS[state], message)
     assert not any(r.kind == "result" for r in replies), f"{state}: {replies}"
     said = " ".join(r.text or "" for r in replies)
     want = {"waiting for the code": "Please send your Shalamar code", "stopped by staff": "call 1122"}.get(

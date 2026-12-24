@@ -75,7 +75,7 @@ def homes() -> dict[str, Path]:
 def _described(d: plug.Description) -> list[str]:
     """What a chatbot's description says to families."""
     return [d.menu_line, d.register_line, d.consent, d.consent_agree, d.consent_decline, d.consent_thanks,
-            d.consent_declined, d.stopped_line, d.resumed_line, *(m["text"] for m in d.staff_messages)]  # fmt: skip
+            d.consent_declined, d.stopped_line, d.paused_line, d.resumed_line, *(m["text"] for m in d.staff_messages)]  # fmt: skip
 
 
 def _lines_of(d: plug.Description, home: Path) -> list[str]:
@@ -94,7 +94,7 @@ def family_lines() -> list[Line]:
     words = signup.WORDS
     platform = [*words["not_registered"], *words["codes"].values(), words["language"]["retry"],
                 words["language"]["switched"], words["availability"]["resumed_all"], router.NOT_AVAILABLE,
-                words["updated"],
+                words["updated"], words["emergency"]["reply"], *words["read_aloud"].values(), router.SENT_TO_STAFF,
                 router.MENU, router.BACK, signup.UNREADABLE_MID_CHECK]  # fmt: skip
     out: dict[str, Line] = {}
     for said in (access.SEND_CODE, access.WRONG_CODE, access.TOO_MANY_TRIES):

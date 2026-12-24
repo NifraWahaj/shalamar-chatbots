@@ -86,11 +86,11 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
    out | section | <check 1> | paediatrics | If you tap a wrong answer, type 'go back'. To see a picture  | {}
    out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"audio": "audio/en-female/unable_to_drink.instruction.ogg"}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/unable_to_drink.ogg"}
-   in | text | <check 1> | paediatrics | voice off | {"pending": "unable_to_drink"}
+   in | text | <check 1> | paediatrics | voice off | {}
    out | note | <check 1> | paediatrics | The questions will not be read out loud. Write "voice on" if | {}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
    out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
-   in | text | <check 1> | paediatrics | voice on | {"pending": "vomits_everything"}
+   in | text | <check 1> | paediatrics | voice on | {}
    out | note | <check 1> | paediatrics | The questions will be read out loud too. Write "voice off" t | {}
    in | text | <check 1> | paediatrics | Urdu | {"pending": "vomits_everything"}
    out | note | <check 1> | paediatrics | اب ہم اردو میں بات کریں گے۔ | {}

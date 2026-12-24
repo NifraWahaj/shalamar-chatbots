@@ -183,13 +183,11 @@ def test_who_may_and_for_which_chatbots(check, clinic):
         check(f"over its limits: {wrong}", clinic.doctor.post(CASE, json={"course": _course(**wrong)}).status_code, 400)
 
 
-def test_nothing_while_staff_have_the_family(check, clinic):
+def test_nothing_while_stopped_or_paused(check, clinic):
     store, home = clinic.phone.store, clinic.phone.store.family_of("whatsapp", PHONE)
     clinic.add(days=6)
     held = {
         "stopped for the family": (lambda: store.hold(home, "sample", by="Dr A"), lambda: store.release(home, "sample")),
-        "with a doctor": (lambda: store.set_doctor("whatsapp", PHONE, "Dr A", "2099-01-01T00:00:00+00:00"),
-                          lambda: store.end_doctor("whatsapp", PHONE)),
         "paused for every family": (lambda: store.pause(by="Dr A", reason="test"), store.end_pause),
     }  # fmt: skip
     for day, (what, (hold, release)) in enumerate(held.items(), 1):
@@ -214,18 +212,19 @@ def test_nothing_while_staff_have_the_family(check, clinic):
     check("and none can be added", (res.status_code, "withdrawn" in res.json()["error"]), (400, True))
 
 
-def test_a_reaction_is_taken_even_while_staff_have_the_family(check, clinic):
+def test_during_a_doctors_chat(check, clinic):
     phone, store = clinic.phone, clinic.phone.store
     clinic.add()
-    clinic.round(_at(1, "09:01"))
-    phone.say("Taken")
-    shaky, fine, _ = phone.buttons()
     store.set_doctor("whatsapp", PHONE, "Dr A", "2099-01-01T00:00:00+00:00")
+    check("the dose is still asked about", len(clinic.round(_at(1, "09:01"))), 1)
+    taken = phone.buttons()[0]
+    check("a word typed is for the doctor", "How is she" in str(phone.say("Taken")), False)
+    phone.say("Taken", tap=taken)
+    check("a tap on the reminder is its answer", clinic.doctor.get(CASE).json()["courses"][0]["given"], 1)
+    shaky, _fine, _ = phone.buttons()
     alerts = lambda: [a["title"] for a in store.alerts() if a["kind"] == "medicine_reaction"]  # noqa: E731
     phone.say("Shaky")
     check("the same word, typed to the doctor, is the doctor's", alerts(), [])
-    phone.say("Fine", tap=fine)
-    check("so is any other tap", alerts(), [])
     check("the tap that reports one is answered at once", phone.say("Shaky", tap=shaky), ["Eat something sweet now."])
     check("with the urgent alert", alerts(), ["Reaction to a medicine reported: Zara Testname"])
     check("and its reminders stop", clinic.doctor.get(CASE).json()["courses"][0]["status"], "stopped")

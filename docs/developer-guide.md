@@ -166,7 +166,9 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
 - **One note for each message.** Several recordings are joined into one (`oggjoin.py`) and kept in
   `voice-notes/` beside the database. With `VOICE_JOIN` off, or if joining fails, only the first is sent.
 - **Before a language is chosen,** a message goes in English and then Urdu, and its note reads both.
-- **"voice off" and "voice on"** stop and start them. A number nobody registered gets one a day at most.
+- **"voice off" and "voice on"**, written on their own, stop and start them for every chatbot. The
+  platform answers them, so a chatbot never sees them. A number nobody registered gets one note a day
+  at most.
 - **Urdu** goes out only for lines marked `agreed: true`; the rest go in English.
 
 #### Withdrawing from a study
@@ -444,7 +446,7 @@ DESCRIPTION = Description(
 
 The limits are WhatsApp's. A line that is too long, in English or in agreed Urdu, stops the chatbot loading.
 
-Other fields: `time_limit` (seconds for one message, 20 unless you change it), `steps_word`, and `answers_while_held` (section 6). `plug.Description` explains each.
+Other fields: `time_limit` (seconds for one message, 20 unless you change it), `steps_word`, and `paused_line`, your words while staff have your chatbot paused for everyone (the platform's "not available" line unless you give one; it must say to call 1122). `plug.Description` explains each.
 
 #### Its results
 
@@ -745,7 +747,7 @@ flowchart TD
   setup -- "yes" --> consent{Consent given<br/>for this chatbot?}
   consent -- "no" --> askc[Asks this chatbot's consent]
   consent -- "yes" --> stop{With a doctor, stopped<br/>or paused?}
-  stop -- "yes" --> kept[Kept for staff. Your chatbot is not<br/>asked, unless it set answers_while_held]
+  stop -- "yes" --> kept[Kept for staff. Your chatbot is not asked]
   stop -- "no" --> handle[["Your handle()"]]
   handle -- "answers in time" --> send[Changed to the family's language,<br/>voice note added, sent, kept in the case]
   handle -- "fails or is too slow" --> na[Says it is not available,<br/>and staff get an alert]
@@ -1116,8 +1118,9 @@ Add one only when you need it.
 | Method | For |
 |---|---|
 | `answer_first(channel, number, text)` | What cannot wait for sign-up, such as an emergency. Gives `Reply` objects |
-| `emergency(channel, number, text)` | Your emergency reply alone, or `None`. Asked when the platform finds a shared emergency word, whether or not they have agreed to your consent, and while a doctor is talking with them; never while your chatbot is off for them (section 6). **It alerts your own staff itself.** Answer within 3 seconds, or the platform gives the general reply |
+| `emergency(channel, number, text)` | Your emergency reply alone, or `None`. Asked when the platform finds a shared emergency word, whether or not they have agreed to your consent, and about every typed message while a doctor is talking with them; never while your chatbot is off for them (section 6). **It alerts your own staff itself.** Answer within 3 seconds, or the platform gives the general reply |
 | `follows_outcome(patient, text)` | A message after the outcome that is still yours |
+| `starts_again(number, text)` | `True` if these words would start an unfinished check again, so it is not started during a pause before an update |
 | `unreadable(patient, what)` | A photo or voice note |
 | `tap_state`, `stale_tap` | Old buttons, which stay tappable for ever. Write both |
 | `due`, `awaits_reply`, `withdrawn` | Check-ins (below) |
@@ -1215,7 +1218,7 @@ The example asks, 20 hours later, whether the desk replied. The rules it follows
 - **Set a latest time.** After a long stop, a late round must not send yesterday's question.
 - **Never cut into another chatbot.** Look at `route` first, and wait if the family is part-way through one.
 - **Keep what you sent** with `outbox.keep`, or staff will not see it on the case page.
-- **Look for a stopped family and a doctor's chat first** (`held`, `doctor_active`), so that your question waits until they are over. If you don't, `outbox.send` still refuses (`False`), unless `answers_while_held` is on. `held(family, PROGRAMME)` is your chatbot's own stop: a family can have another chatbot stopped and yours running. A pause for everyone is handled for you.
+- **Look for a stopped family and a doctor's chat first** (`held`, `doctor_active`), so that your question waits until they are over. If you don't, `outbox.send` still refuses (`False`). `held(family, PROGRAMME)` is your chatbot's own stop: a family can have another chatbot stopped and yours running. A pause for everyone is handled for you.
 - **`awaits_reply` is powerful: use it for one message only.** While it is `True`, you get **every** message the family sends: "menu", and even an emergency meant for another chatbot. Ask once. If the reply is not an answer, stop waiting. A shared emergency is answered before this (section 6).
 - A new message after the outcome starts a new request, which cancels the check-in for the old one.
 - **`withdrawn(numbers)`** cancels everything still to come.
@@ -1274,7 +1277,8 @@ DESCRIPTION = Description(..., reminders=REMINDERS)
 - **The medicine goes out as the doctor wrote it,** in every language. The rest needs its agreed Urdu like any other line (section 7).
 - **A tap on a reminder never reaches you,** nor does a typed answer that is one of its buttons. Everything else does.
 - **An answer of "reacted"** stops the reminders and alerts staff as urgent. "I stopped it" ends them too.
-- **One that falls due while staff have stopped your chatbot for the family, or a doctor is talking to them, is not sent, then or later.** During a pause for everyone they wait, and one more than `late_hours` late (2 unless you change it) is not sent. A tap that reports a reaction is still taken, answered and alerted.
+- **One that falls due while a doctor is talking with the family is still sent**, so that a dose is not missed. Its buttons work as usual, but typed words are for the doctor.
+- **One that falls due while staff have stopped your chatbot for the family is not sent, then or later.** During a pause for everyone they wait, and one more than `late_hours` late (2 unless you change it) is not sent. A tap that reports a reaction is still taken, answered and alerted.
 - **After 24 hours of silence** WhatsApp lets a reminder through only with an approved template.
 - **`medicine_started(ref, until)`**, optional: move your own check-in to after the course, so that the family isn't asked twice. Return `True` if you moved one.
 - **`yes_or_no(text)`**, optional: `True`, `False` or `None`, to read a typed "yes" the way your conversation does.
@@ -1306,14 +1310,11 @@ DESCRIPTION = Description(
 1. **The platform reads every typed message for the shared emergency words, before anything else:** at the menu, during sign-up, and in every chatbot that is on for the family. It asks your `emergency` for a reply if the family is part-way through a check with you, or has only your chatbot. If you give none, or take over 3 seconds, the family gets the platform's general reply and your staff get the platform's alert.
 2. **Your chatbot still looks for its own emergencies** on every message, before anything else: what only your chatbot would know, such as very low sugar. The platform does not look for those, not even at the menu.
 
-**The shared words are not agreed yet.** They go in `languages/<code>/emergencies.yaml`, and each needs a yes from the project lead and a Shalamar doctor. Until there are some:
-
-- the platform's check finds nothing, and your chatbot runs as normal;
-- in your tests, use made-up words, as the example's `conftest.py` does.
+**The shared words** are in `languages/<code>/emergencies.yaml`, in English and in Urdu in both scripts. They are the words the Paediatrics chatbot uses. A new one needs a yes from the project lead.
 
 **A chatbot with only buttons still gets typed messages:** WhatsApp cannot stop a family typing. What it does with them is its own choice, such as asking the question again.
 
-Every emergency word needs two tests: a message that sets it off, and a close one that does not. Do not copy the Paediatrics list.
+Every emergency word needs two tests: a message that sets it off, and a close one that does not. Do not copy the shared words into your own list.
 
 - **If you ask an open question, families will use the word "emergency" about the department** ("we waited 5 hours in emergency"). Save their words before you finish the case, and test that sentence.
 - Before a family's first code is accepted, it gets only the code message, even in an emergency.
@@ -1327,7 +1328,8 @@ Every emergency word needs two tests: a message that sets it off, and a close on
 
   If another of their chatbots is on, the shared words are still answered for that one.
 - `answer_first` covers the time between the code and the consent. Give back only an emergency's reply, never anything else.
-- **While a doctor is talking with a family**, the shared words are still answered. Your own are not looked for: the platform keeps the message and your chatbot never sees it. To answer them then, set `answers_while_held=True`. You must then handle stopped, paused and doctor-chat families yourself, as Paediatrics does, and still give a stopped or paused family only its standard reply.
+- **While a doctor is talking with a family**, the platform keeps what they type for the doctor and your chatbot is not given it. An emergency is still answered: the platform asks your `emergency` about every typed message then, so look for your own words in it as well as the shared ones, and return `None` for anything else. A photo or voice note still goes to your chatbot, which asks the family to type.
+- **A stopped or paused chatbot, and a doctor's chat, are the platform's work.** Your chatbot needs no code for them. During a pause before an update, families part-way through a check may finish it. If something a family writes would start their check again, say so with `starts_again(number, text)`, and they get the "not available" line instead.
 
 ### 7. Its Urdu
 
@@ -1953,7 +1955,7 @@ None that stop a chatbot from working. What the platform cannot do is in [Known 
 ### 13. Before families use it
 
 - [ ] The project lead has agreed every English and Urdu line, and the consent.
-- [ ] The project lead and a Shalamar doctor have agreed the emergency words.
+- [ ] The project lead has agreed your chatbot's own emergency words.
 - [ ] Families can be registered and given codes for it.
 - [ ] Every command in section 10 exits with 0.
 - [ ] The image starts, and the log says no chatbot was left out.
@@ -1979,7 +1981,7 @@ None that stop a chatbot from working. What the platform cannot do is in [Known 
 | Packaging, `CHATBOTS`, checks | Stable | Section 9 |
 | Urdu, spoken versions, recordings | Stable | `Description.languages`; `src/shalamar/languages.py` |
 | Recording tools | Stable | `tools/family_lines.py`, `tools/make_audio.py`; a chatbot's own part, `tools/chatbot_tools.py` |
-| **Emergency words** | The check is built. **The words are not agreed yet**, so it finds nothing | `src/shalamar/emergencies.py`; `emergency`, `src/shalamar/router.py` |
+| **Emergency words** | Built. The shared words are the ones the Paediatrics chatbot uses | `src/shalamar/emergencies.py`; `emergency`, `src/shalamar/router.py` |
 | Registering families and giving codes | Stable | `Registers`, `src/shalamar/plug.py`; `src/shalamar/registering.py` |
 
 To keep the later change small:
@@ -2002,7 +2004,6 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 
 | Limit | What it takes |
 |---|---|
-| **The shared emergency word list is empty**, so an emergency typed at the menu, or in a chatbot that does not know the word, is missed | Words agreed by the project lead and a Shalamar doctor, in `languages/<code>/emergencies.yaml`. No second chatbot should go live before |
 | **Deployment, HTTPS and the backups to the FTP server have never run on a real server** | A full rehearsal, a restore included |
 | **Joined voice notes have not been played on a real phone** | A test through WhatsApp. If WhatsApp refuses them, `VOICE_JOIN=0` sends only the first recording |
 | **There is no approved WhatsApp template**, so nothing reaches a family that last wrote over 24 hours ago: check-ins, medicine reminders, hospital notices, a doctor's message | Templates approved by Meta, separately for each language |
@@ -2012,7 +2013,9 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 
 - **Words are matched, not meaning.** "She was unconscious last year" sets it off; a spelling that is not listed is missed. In the Paediatrics chatbot "isn't breathing fast" counts as an emergency.
 - **Voice notes, photos and videos are not understood**, so an emergency sent that way is missed. The family is asked to type.
-- **A chatbot's own emergency words are looked for only inside that chatbot**, not at the menu, and not while a doctor is talking with the family (unless it sets `answers_while_held`).
+- **A chatbot's own emergency words are looked for only inside that chatbot**, and while a doctor is
+  talking with the family; not at the menu. The shared words are looked for everywhere, but a family who
+  words an emergency another way at the menu gets no emergency reply.
 - **A chatbot has 3 seconds to give its emergency reply.** After that the family gets the platform's general one (`EMERGENCY_WAIT`, `router.py`).
 - **A family that uses two chatbots** may be phoned by both teams.
 - **On purpose:** a number that is not registered, or whose code is not sent, gets no emergency reply and staff no alert. Nor does a family while the chatbot is stopped for them or paused: they are told only that it is not available, to call Shalamar, and in an emergency to go there or call 1122.
@@ -2092,7 +2095,8 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 
 - **"Check in now" takes up to about 30 seconds**, until the chatbot's next round.
 - **A check-in refused because staff have the family is not kept for later.** The chatbot must try again (`outbox.send` returned `False`).
-- **A medicine reminder due while staff have the family stopped, or a doctor is chatting, is skipped for good.** The doctor should tell the family about that dose.
+- **A medicine reminder due while staff have the chatbot stopped for the family is skipped for good.**
+  Staff should tell the family about that dose.
 - **A medicine reminder more than `late_hours` late is not sent** (2 hours unless the chatbot changes it).
 - **A skipped reminder raises no alert.** The family is not told either.
 - **The platform has no advice of its own.** It cannot tell whether a chatbot's missed-dose line is safe. A doctor of that programme must agree every line.

@@ -15,7 +15,7 @@ their further messages in that chat go to the doctor alone, as in any chat with 
 import sqlite3
 
 import pytest
-from helpers import Chat, as_messages, e, paediatric_case
+from helpers import Chat, OnWhatsApp, as_messages, e, paediatric_case
 from helpers import handed_back as _handed_back
 
 from shalamar import staff_actions
@@ -54,15 +54,19 @@ def silences(tmp_path):
     found = []
     copies = iter(range(10_000))
 
-    def probe(phone, step):
+    def probe(phone, step, *, held=False):
         for text in ODD:
             copy = tmp_path / f"copy{next(copies)}.db"
             src, dst = sqlite3.connect(db), sqlite3.connect(copy)
             src.backup(dst)
             src.close()
             dst.close()
-            out = Chat(Conversation(e, SQLiteStore(copy), require_enrolment=True)).handle(CH, phone, text)
-            if not as_messages(out):
+            played = Conversation(e, SQLiteStore(copy), require_enrolment=True)
+            if held:  # what a family is told then is the platform's
+                heard = OnWhatsApp(played).handle(CH, phone, text)
+            else:
+                heard = as_messages(Chat(played).handle(CH, phone, text))
+            if not heard:
                 found.append((step, text))
 
     def answer(phone):
@@ -125,15 +129,15 @@ def silences(tmp_path):
     staff_actions.doctor_message(
         store, *paediatric_case(store, aid)[:2], "Hello, I am looking at Ali's answers.", "Dr. Test"
     )
-    probe(q, "a doctor writing mid-check")
+    probe(q, "a doctor writing mid-check", held=True)
     staff_actions.doctor_end(
         store, *paediatric_case(store, aid)[:2], "Dr. Test", note=_handed_back(store, aid, "Dr. Test")
     )
     probe(q, "the doctor finished")
     staff_actions.stop(store, *paediatric_case(store, aid), None)
-    probe(q, "stopped for this family")
+    probe(q, "stopped for this family", held=True)
     store.pause(by="admin", reason="test")
-    probe(p, "paused for everyone")
+    probe(p, "paused for everyone", held=True)
     return found
 
 
@@ -143,7 +147,7 @@ def test_no_silence(check, silences):
 
 def test_doctor_chat_confirmed_once(check, tmp_path):
     store = SQLiteStore(tmp_path / "d.db")
-    conv = Conversation(e, store, require_enrolment=False)
+    conv = OnWhatsApp(Conversation(e, store, require_enrolment=False))
     p = "923000001234"
     store.register_child(store.household_for(CH, p), "Ali", dob="2024-01-01")
     conv.greeting(CH, p)
@@ -156,7 +160,7 @@ def test_doctor_chat_confirmed_once(check, tmp_path):
         "the first reply to the doctor: told it was sent", first[0].text, "Sent to Shalamar staff, who will reply here."
     )
     again = conv.handle(CH, p, "he ate a little")
-    check("the next: to the doctor only", [r.kind for r in again], ["to_doctor"])
+    check("the next: to the doctor only", [r.text for r in again], [])
     staff_actions.doctor_message(store, *paediatric_case(store, aid)[:2], "Good. Keep giving fluids.", "Dr. Test")
     check("after the doctor writes again: told again", conv.handle(CH, p, "ok")[0].kind, "note")
 

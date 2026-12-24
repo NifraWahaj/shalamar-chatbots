@@ -4,7 +4,7 @@ first messages that are not about the child.
     uv run pytest tests/features/test_family_numbers.py
 """
 
-from helpers import Chat, paediatric_case
+from helpers import Chat, OnWhatsApp, paediatric_case
 from helpers import handed_back as _handed_back
 
 from shalamar import staff_actions
@@ -176,7 +176,8 @@ def test_family_numbers(check, tmp_path):
     store.mark_alerts_seen("Dr. Test")
     check("mark all seen", store.unseen_alerts(), 0)
 
-    # 3. A doctor talks to the family; the chatbot keeps running
+    # 3. A doctor talks to the family, through the whole platform; the chatbot keeps running
+    alone, conv = conv, OnWhatsApp(conv.conv)
     aid = store.get_conversation(CH, m)["assessment_id"]
     res = staff_actions.doctor_message(
         store, *paediatric_case(store, aid)[:2], "How is her breathing now?", by="Dr. Test"
@@ -190,7 +191,7 @@ def test_family_numbers(check, tmp_path):
     out2 = conv.handle(CH, m, "much better, she is sleeping")
     check(
         "a reply to the doctor is not answered by the chatbot, only said to be sent",
-        [x.text for x in out2 if x.kind != "to_doctor"],
+        [x.text for x in out2],
         ["Sent to Shalamar staff, who will reply here."],
     )
     last_in = [x for x in store.messages(aid) if x["direction"] == "in"][-1]
@@ -208,17 +209,20 @@ def test_family_numbers(check, tmp_path):
     shown = store.last_question(CH, m)["text"]
     staff_actions.doctor_message(store, *paediatric_case(store, aid2)[:2], "Is she feeding today?", by="Dr. Test")
     out = conv.handle(CH, m, "yes")
-    check("a yes to the doctor goes to the doctor (said to be sent)", [x.kind for x in out], ["note", "to_doctor"])
+    check(
+        "a yes to the doctor goes to the doctor (said to be sent)",
+        [x.text for x in out],
+        ["Sent to Shalamar staff, who will reply here."],
+    )
     check("and does not answer the chatbot's question", store.get_conversation(CH, m)["pending"], asked)
     check(
         "nor a no",
         ([x.kind for x in conv.handle(CH, m, "no")], store.get_conversation(CH, m)["pending"]),
-        (["to_doctor"], asked),
+        ([], asked),
     )
     check(
         "nor a tapped option number",
-        store.get_conversation(CH, m)["pending"] == asked
-        and [x.kind for x in conv.handle(CH, m, "1")] == ["to_doctor"],
+        store.get_conversation(CH, m)["pending"] == asked and [x.kind for x in conv.handle(CH, m, "1")] == [],
         True,
     )
     store.take_outbox(CH, m)
@@ -259,6 +263,7 @@ def test_family_numbers(check, tmp_path):
         "error" in staff_actions.doctor_message(store, *paediatric_case(store, aid)[:2], "  ", by="Dr. Test"),
         True,
     )
+    conv = alone
 
     # 4. A first message that is not about the child is brought back to the point, once
     conv.handle(CH, m, "restart")

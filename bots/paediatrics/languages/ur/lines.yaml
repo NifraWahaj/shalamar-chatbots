@@ -376,7 +376,6 @@ messages:
   # --- staff, doctors and availability ---
   "Shalamar staff have finished. Send any message to carry on with the questions about your child.": {text: "شالامار کے عملے نے بات مکمل کر لی ہے۔ اپنے بچے کے بارے میں سوالات جاری رکھنے کے لیے کوئی بھی پیغام بھیجیں۔", agreed: true}
   "Back to the questions about your child.": {text: "واپس آپ کے بچے کے بارے میں سوالات کی طرف۔", agreed: true}
-  "Sent to Shalamar staff, who will reply here.": {text: "شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔", agreed: true}
   "Please bring your child to Shalamar to be seen today.": {text: "براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔", agreed: true}
   "Please take your child to Shalamar emergency now. If you cannot get there, call 1122.": {text: "براہِ کرم اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو 1122 پر کال کریں۔", agreed: true}
   "A member of Shalamar staff will contact you shortly.": {text: "شالامار کا عملہ جلد آپ سے رابطہ کرے گا۔", agreed: true}
@@ -439,8 +438,6 @@ messages:
   "Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?": {text: "سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟", agreed: true}
   "A child who has swallowed or drunk something harmful, or been hurt, needs a doctor now, not a chatbot.": {text: "جس بچے نے کوئی نقصان دہ چیز نگلی یا پی ہو، یا اسے چوٹ لگی ہو، اسے ابھی ڈاکٹر کی ضرورت ہے، چیٹ بوٹ کی نہیں۔", agreed: true}
   "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess \"{quote}\", so please bring your child to Shalamar to be seen today.": {text: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ یہ \"{quote}\" کا جائزہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔", agreed: true}
-  "The questions will be read out loud too. Write \"voice off\" to stop them.": {text: "سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے \"آواز بند\" لکھیں۔", agreed: true}
-  "The questions will not be read out loud. Write \"voice on\" if you would like them.": {text: "سوال آواز میں نہیں سنائے جائیں گے۔ اگر آپ چاہیں تو \"آواز آن\" لکھیں۔", agreed: true}
   # Said when a parent taps a button on a question they have already answered
   # (knowledge/imci_rules.yaml buttons.stale, whatsapp.tap_token).
   "That button belongs to a question you have already answered. Please answer the last question I sent.": {text: "یہ بٹن اُس سوال کا ہے جس کا جواب آپ پہلے دے چکے ہیں۔ براہِ کرم آخری سوال کا جواب دیں۔", agreed: true}

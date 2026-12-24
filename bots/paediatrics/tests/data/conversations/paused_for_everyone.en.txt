@@ -61,7 +61,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
 == findings
 == check-ins
 == alerts
-   paused_writing | warn | A family wrote while the chatbot was paused | Sana (...5150) | paediatrics | <check 1> | paused_writing:923000005150:<time>
+   paused_writing | warn | A family wrote while the chatbot was paused | Sana (•••5150) | paediatrics | P-0001 | paused_writing:paediatrics:923000005150:<time>
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
    out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/voice.language.ogg"}
@@ -77,9 +77,9 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
    out | section | <check 1> | paediatrics | If you tap a wrong answer, type 'go back'. To see a picture  | {}
    out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"audio": "audio/en-female/unable_to_drink.instruction.ogg"}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/unable_to_drink.ogg"}
-   in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
+   in | text | <check 1> | paediatrics | yes | {}
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is not available  | {}
-   in | text | <check 1> | paediatrics | she is not breathing | {"pending": "unable_to_drink"}
+   in | text | <check 1> | paediatrics | she is not breathing | {}
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is not available  | {}
    out | note | <check 1> | paediatrics | The Shalamar Hospital chatbot is available again. You can se | {"notice": true}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}

@@ -112,7 +112,7 @@ def test_the_case_page_shows_what_the_platform_kept(check, two, staff):
         ("chatbot", SAMPLE.stopped_line), ("staff", "Shalamar staff will call you."),
         ("family", "please help"), ("chatbot", SAMPLE.stopped_line),
         ("chatbot", SAMPLE.resumed_line), ("staff", "Shalamar Hospital: How is Zara now?"),
-        ("family", "a little better"),
+        ("family", "a little better"), ("chatbot", "Sent to Shalamar staff, who will reply here."),
     ])  # fmt: skip
     row = staff.get("/api/v2/cases").json()[0]
     check("nothing of it in the case list", "please help" in str(row), False)

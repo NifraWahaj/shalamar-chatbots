@@ -65,9 +65,12 @@ class PaediatricBot:
         return _answer(self.conv.stale_tap, self.channel, patient)
 
     def awaits_reply(self, patient: str) -> bool:
-        """A check-in it sent, or staff have stopped it for the family or paused
-        it for everyone (it answers those itself)."""
+        """A check-in it sent and is waiting for."""
         return self.conv.awaits_reply(self.channel, patient)
+
+    def starts_again(self, patient: str, text: str) -> bool:
+        """Whether this message would start a check over, which waits until after an update."""
+        return self.conv.starts_again(self.channel, patient, text)
 
     def follows_outcome(self, patient: str, text: str) -> bool:
         """ "Thanks" after a result, or "I can't get there" after an emergency."""
@@ -235,12 +238,7 @@ class PaediatricBot:
 
     def emergency(self, channel: str, number: str, text: str) -> list[Reply] | None:
         """The emergency reply alone, staff alerted."""
-        conv = self.conv
-        before = conv.store.get_conversation(channel, number)
-        replies = conv._emergency_typed(channel, number, text.strip())
-        if replies:
-            conv._log(channel, number, text, replies, pending=before.get("pending") if before else None)
-        return replies
+        return self.conv._emergency_typed(channel, number, text.strip())
 
     def subject_label(self, child_id: str) -> str:
         return self.conv.subject_label(child_id)
@@ -266,9 +264,7 @@ class PaediatricBot:
 
 def alert_quiet(conv: Conversation, now: datetime) -> list[str]:
     """Alert staff when a family goes quiet part-way through a check (no message for 30 minutes,
-    within the last day): once per check, not while paused for everyone or stopped for them."""
-    if conv.paused():
-        return []
+    within the last day): once per check, not while it is stopped for them."""
     rows = conv.store.db.execute(
         """SELECT channel, sender_id, child_id, assessment_id FROM conversation
             WHERE stage IN ('opening', 'asking') AND assessment_id IS NOT NULL

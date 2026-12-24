@@ -7,8 +7,8 @@ Each language's words are in its folder: `languages/<code>/emergencies.yaml`, wi
 - `whole_message`: only when they are all of it ("emergency").
 
 They are read in every language, whatever the family's own: a parent who chose English may still type
-an emergency in Roman Urdu. **Every word is agreed by the project lead and a Shalamar doctor first.** None is yet,
-so the check finds nothing yet. That stops no chatbot from running.
+an emergency in Roman Urdu. **Every word is agreed by the project lead first.** The
+first were agreed on 24 December 2026: those the Paediatrics chatbot uses.
 
 It reads words, not meaning, and misses what is not listed: a safety net, never a promise.
 """

@@ -88,8 +88,8 @@ Is this about Sana (2 years)?
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/unable_to_drink.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
    out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/vomits_everything.ogg"}
-   in | text |  | paediatrics | she is not breathing | {"pending": "vomits_everything"}
-   out | result |  | paediatrics |  | {"colour": "pink", "header": "Emergency: Sana needs a doctor now.", "emoji": "\ud83d\udd34", "todo": ["Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.", "If they are not breathing and someone nearby knows rescue breathing, start it while you call."], "why": null, "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "On the way:", "steps": ["Keep Sana warm on the way."]}, "footer": "This is triage, not a diagnosis.", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"}}
+   in | text | <check 1> | paediatrics | she is not breathing | {}
+   out | result | <check 1> | paediatrics |  | {"colour": "pink", "header": "Emergency: Sana needs a doctor now.", "emoji": "\ud83d\udd34", "todo": ["Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.", "If they are not breathing and someone nearby knows rescue breathing, start it while you call."], "why": null, "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "On the way:", "steps": ["Keep Sana warm on the way."]}, "footer": "This is triage, not a diagnosis.", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"}}
    out | note |  | paediatrics | I work out how urgently your child needs to be seen. I do no | {}
    out | choice |  | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
    in | text |  | paediatrics | hello | {}
@@ -101,4 +101,5 @@ Is this about Sana (2 years)?
    language_chosen |  | en | 
    consent_given |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
+   emergency_typed |  | paediatrics | 
    emergency_bypass |  | history:2 | 

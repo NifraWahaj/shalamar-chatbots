@@ -1,7 +1,11 @@
 """What several feature tests share: the rules, a conversation played to its outcome, and the
 paediatric chatbot behind the platform's sign-up, as the shared number runs it."""
 
+import json
+import uuid
 import weakref
+
+import pytest
 
 from shalamar.signup import SignUp
 from shalamar_paediatrics.description import DESCRIPTION as PAEDIATRIC
@@ -190,6 +194,35 @@ def router_for(conv):
             inner.store.platform, [paediatric_loaded(inner)], require_enrolment=inner.require_enrolment
         )
     return _ROUTERS[conv]
+
+
+class OnWhatsApp:
+    """The paediatric chatbot as families meet it: the whole platform around it, so that staff's stops,
+    pauses and doctor chats, sign-up and "voice off" are answered as they are on the shared number. What
+    a message got back is read from the conversation staff see."""
+
+    def __init__(self, conv):
+        self.conv = conv
+
+    def handle(self, channel, sender, text):
+        from shalamar import whatsapp
+        from shalamar.replies import Reply
+
+        db, router = self.conv.store.db, router_for(self.conv)
+        last = db.execute("SELECT COALESCE(MAX(id), 0) FROM message").fetchone()[0]
+        message = {"from": sender, "id": uuid.uuid4().hex, "type": "text", "text": {"body": text}}
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(whatsapp, "send", lambda to, body, store=None: True)
+            patch.setattr(whatsapp, "show_typing", lambda wamid: None)
+            whatsapp.handle_message(router, message)
+        rows = db.execute(
+            "SELECT kind, text, data FROM message WHERE id>? AND sender_id=? AND direction='out' ORDER BY id",
+            (last, sender),
+        )
+        return [Reply(r["kind"], r["text"], json.loads(r["data"] or "{}")) for r in rows]
+
+    def __getattr__(self, name):
+        return getattr(self.conv, name)
 
 
 def staff_server(conv, **kwargs):

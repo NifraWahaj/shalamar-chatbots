@@ -8,6 +8,8 @@ child who feels trapped stops using the tool, and we never find out.
 
 from datetime import UTC
 
+from shalamar import urdu
+from shalamar_paediatrics.answers import RESUME_OPTIONS, _resume_choice
 from shalamar_paediatrics.conversation import Conversation, _wants_restart
 from shalamar_paediatrics.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
@@ -183,3 +185,11 @@ def test_carrying_on_asks_the_question_of_the_step_they_left(check, tmp_path):
     check("and their answer is the description", store.get_conversation(CH, "s3")["stage"], "asking")
     asked, same = left("s4", "yes", "she is unwell", "she is unwell")
     check("something harmful: asked again", (asked.startswith("Before the questions"), same), (True, True))
+
+
+def test_the_buttons_words_typed_in_urdu(check):
+    """What is on each button is understood when a family types it instead."""
+    for option in RESUME_OPTIONS:
+        said = urdu.say(option["label"], "ur")
+        check(f"{option['label']}: typed", _resume_choice(said), option["id"])
+        check(f"{option['label']}: with a full stop", _resume_choice(f"{said}۔"), option["id"])

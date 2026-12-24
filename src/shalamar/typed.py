@@ -1,5 +1,5 @@
 """Reading what a family typed, where the platform needs it (sign-up, the menu): the message
-tidied, and a request to change language. The chatbots use the same readers."""
+tidied, and a request to change language or to have the voice notes off or on. The chatbots use the same readers."""
 
 from __future__ import annotations
 
@@ -17,6 +17,19 @@ def _tidy(text: str) -> str:
         return t
     t = re.sub(r"[.,!۔،]+", " ", t).replace("'", "")
     return " ".join(t.split()).strip("?؟ ") or t.strip()
+
+
+def wants_voice(text: str) -> bool | None:
+    """ "voice off" or "voice on", written on its own: True for on, False for off, None for
+    anything else. Matched on the whole message, like the other written commands, so "turn the
+    voice off on the video" inside a sentence is not read as one. Roman Urdu too: a family that
+    asked for the messages aloud is the least likely to be writing English."""
+    t = " ".join((text or "").strip().lower().split()).strip("!.?,")
+    if t in {"voice off", "voice stop", "stop voice", "no voice", "awaz band", "awaz band karo", "آواز بند"}:
+        return False
+    if t in {"voice on", "start voice", "voice please", "awaz on", "awaz chalu", "آواز آن", "آواز چالو"}:
+        return True
+    return None
 
 
 def _wants_language(text: str) -> str | None:
