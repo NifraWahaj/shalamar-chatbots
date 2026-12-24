@@ -8,8 +8,9 @@ the new outcome says whether the advice changed, and a correction never
 quietly talks a family out of emergency care.
 """
 
-from shalamar_paediatrics.conversation import Conversation, _wants_back
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.answers import _wants_back
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, PHONE = "whatsapp", "923000006666"
@@ -90,7 +91,7 @@ def test_go_back(check, tmp_path):
     audited = [r_["action"] for r_ in store.db.execute("SELECT action FROM audit").fetchall()]
     check("the undo and the change are audited", "answer_undone" in audited and "outcome_changed" in audited, True)
 
-    from shalamar_paediatrics import admin
+    from shalamar_paediatrics.staff import cases as staff_cases
 
-    step = next(x for x in admin.path(e, store, aid)["steps"] if x["sign"] == "vomits_everything")
+    step = next(x for x in staff_cases.path(e, store, aid)["steps"] if x["sign"] == "vomits_everything")
     check("the admin view shows what it was before", step["changed_from"], "Yes")

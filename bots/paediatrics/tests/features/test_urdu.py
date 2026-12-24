@@ -11,8 +11,8 @@ the buttons do, "wapas" goes back, and "nahi" on the temperature means it was no
 from helpers import Chat, as_messages, e
 
 from shalamar.urdu import _words as urdu_words
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 URDU = urdu_words()

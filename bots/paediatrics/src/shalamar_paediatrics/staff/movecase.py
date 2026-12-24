@@ -27,17 +27,12 @@ class Refused(Exception):
     """The move was not allowed. The message is written to be shown to staff."""
 
 
-def _household_of(store, child_id: str) -> str | None:
-    row = store.db.execute("SELECT household_id FROM child WHERE id=?", (child_id,)).fetchone()
-    return row["household_id"] if row else None
-
-
 def siblings(store, assessment_id: str) -> list[dict]:
     """The other children in this family, as the staff page offers them."""
-    row = store.db.execute("SELECT child_id FROM assessment WHERE id=?", (assessment_id,)).fetchone()
+    row = store.assessment(assessment_id)
     if row is None:
         return []
-    home = _household_of(store, row["child_id"])
+    home = store.household_of(row["child_id"])
     if not home:
         return []
     return [
@@ -70,25 +65,23 @@ def moves(store, assessment_id: str) -> list[dict]:
 
 def move(store, user: dict, assessment_id: str, child_id: str) -> dict:
     """Move the check, record it, and give back the list of moves for the case."""
-    row = store.db.execute("SELECT child_id, state FROM assessment WHERE id=?", (assessment_id,)).fetchone()
+    row = store.assessment(assessment_id)
     if row is None:
         raise Refused("That case no longer exists.")
     was = row["child_id"]
     if child_id == was:
         raise Refused("The case is already on that child.")
 
-    home = _household_of(store, was)
-    if _household_of(store, child_id) != home or home is None:
+    home = store.household_of(was)
+    if store.household_of(child_id) != home or home is None:
         raise Refused("A case can only be moved to another child in the same family.")
 
     by_id = {kid.id: kid for kid in store.children(home)}
     old_name = by_id[was].label if was in by_id else was
     new_name = by_id[child_id].label if child_id in by_id else child_id
 
-    from shalamar_paediatrics import admin  # imported here: admin reads moves() for the case page
-
     store.move_assessment(assessment_id, child_id)
-    where = admin._where(store, assessment_id)
+    where = store.case_reach(assessment_id)
     store.audit(
         "case_moved",
         channel=(where[1] or "") if where else "",

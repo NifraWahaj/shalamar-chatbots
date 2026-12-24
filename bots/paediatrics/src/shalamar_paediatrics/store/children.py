@@ -77,6 +77,37 @@ class Children(Part):
         row = self.db.execute("SELECT * FROM child WHERE id=?", (child_id,)).fetchone()
         return self._child(row) if row else None
 
+    def child_of(self, assessment_id: str) -> Child | None:
+        """The child a check is about."""
+        row = self.db.execute(
+            "SELECT c.* FROM assessment a JOIN child c ON c.id = a.child_id WHERE a.id=?", (assessment_id,)
+        ).fetchone()
+        return self._child(row) if row else None
+
+    def every_child(self) -> list[Child]:
+        """Every child on record, oldest record first."""
+        return [self._child(r) for r in self.db.execute("SELECT * FROM child ORDER BY created_at").fetchall()]
+
+    def household_of(self, child_id: str) -> str | None:
+        """The family a child belongs to."""
+        child = self.get_child(child_id)
+        return child.household_id if child else None
+
+    def registered_on(self, dob: str) -> list[Child]:
+        """The registered children with this date of birth."""
+        rows = self.db.execute("SELECT * FROM child WHERE dob=? AND source='registered'", (dob,)).fetchall()
+        return [self._child(r) for r in rows]
+
+    def households_with(self, words: str) -> list[str]:
+        """The families with a child whose name, or any MR number, has these words."""
+        rows = self.db.execute(
+            """SELECT DISTINCT c.household_id FROM child c LEFT JOIN child_mr m ON m.child_id = c.id
+                WHERE instr(lower(c.label), lower(:w)) OR instr(lower(coalesce(c.emr_id, '')), lower(:w))
+                   OR instr(lower(coalesce(m.mr, '')), lower(:w))""",
+            {"w": words},
+        ).fetchall()
+        return [r[0] for r in rows]
+
     @staticmethod
     def _child(r: sqlite3.Row) -> Child:
         return Child(

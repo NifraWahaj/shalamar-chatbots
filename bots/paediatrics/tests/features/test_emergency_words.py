@@ -10,7 +10,7 @@ object in the first message is an emergency at once, with no questions.
 import pytest
 from helpers import e
 
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"

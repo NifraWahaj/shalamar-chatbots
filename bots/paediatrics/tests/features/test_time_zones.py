@@ -17,9 +17,9 @@ from pydantic import ValidationError
 
 from shalamar import clock, medicine
 from shalamar.settings import Settings
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import _day
 from shalamar_paediatrics.description import REMINDERS
+from shalamar_paediatrics.staff import registration
+from shalamar_paediatrics.wording.results import _day
 
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
 NIGHT = datetime(2025, 10, 25, 20, 30, tzinfo=UTC)  # 26 Oct 2025, 01:30 in Pakistan

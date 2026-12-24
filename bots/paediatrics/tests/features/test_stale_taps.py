@@ -16,8 +16,10 @@ token no longer matches is answered with a line rather than taken as an answer.
 from helpers import Chat, as_messages, e
 
 from shalamar import items, whatsapp
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation, Reply, state_token
+from shalamar.replies import Reply
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.questions import state_token
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 MOTHER = "923000009301"

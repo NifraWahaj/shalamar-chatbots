@@ -16,9 +16,11 @@ ROOT = Path(__file__).resolve().parents[4]  # the project folder
 
 from helpers import CH, as_messages, begin_check, e
 
-from shalamar_paediatrics.conversation import BOOL_OPTIONS, Conversation, collect_signs
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import MEDIA
+from shalamar_paediatrics.rules.questions import collect_signs
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS
 
 DANGER = set(collect_signs(e.derived["any_danger_sign"], e))
 

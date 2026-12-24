@@ -10,7 +10,7 @@ import pytest
 
 from shalamar.signup import SignUp
 from shalamar_paediatrics.description import DESCRIPTION as PAEDIATRIC
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.rules.engine import Engine
 
 CH = "web"
 e = Engine()
@@ -94,7 +94,7 @@ def as_messages(replies, token: str = "") -> list[dict]:
     (paediatric_items) and each sent as the platform sends it (items.render), pictures and voice
     notes uploaded with `whatsapp.upload_file`. Words over WhatsApp's limits fail the test."""
     from shalamar import items, whatsapp
-    from shalamar_paediatrics import items as paediatric_items
+    from shalamar_paediatrics.wording import items as paediatric_items
 
     out: list[dict] = []
     for item in paediatric_items.items(replies):
@@ -109,8 +109,8 @@ def paediatric_calls(store):
     (src/shalamar/web.py), on this database."""
     from shalamar import plug
     from shalamar_paediatrics.bot import PaediatricBot
-    from shalamar_paediatrics.conversation import Conversation
-    from shalamar_paediatrics.engine import Engine
+    from shalamar_paediatrics.conversation.flow import Conversation
+    from shalamar_paediatrics.rules.engine import Engine
 
     return plug.Calls([plug.Loaded("paediatric", PAEDIATRIC, PaediatricBot(Conversation(Engine(), store), "whatsapp"))])
 
@@ -178,8 +178,8 @@ _ROUTERS: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
 
 def app_conversation(path, require_enrolment: bool = True):
     """The paediatric chatbot's conversation on a database of its own, as the app makes it."""
-    from shalamar_paediatrics.conversation import Conversation
-    from shalamar_paediatrics.engine import Engine
+    from shalamar_paediatrics.conversation.flow import Conversation
+    from shalamar_paediatrics.rules.engine import Engine
     from shalamar_paediatrics.store import SQLiteStore
 
     return Conversation(Engine(), SQLiteStore(path), require_enrolment)

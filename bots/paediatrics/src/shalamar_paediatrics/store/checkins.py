@@ -1,4 +1,4 @@
-"""Check-ins after a result (bots/paediatrics/src/shalamar_paediatrics/checkins.py)."""
+"""Check-ins after a result (bots/paediatrics/src/shalamar_paediatrics/follow_up/checkins.py)."""
 
 from __future__ import annotations
 
@@ -77,6 +77,13 @@ class Checkins(Part):
         self.db.execute(
             f"UPDATE checkin SET status='cancelled', note=? WHERE status='scheduled' AND sender_id IN ({marks})",
             (note, *numbers),
+        )
+        self.db.commit()
+
+    def cancel_checkins(self, child_id: str, note: str) -> None:
+        """Cancel the check-ins still waiting for this child."""
+        self.db.execute(
+            "UPDATE checkin SET status='cancelled', note=? WHERE child_id=? AND status='scheduled'", (note, child_id)
         )
         self.db.commit()
 

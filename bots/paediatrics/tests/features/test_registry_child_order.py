@@ -7,7 +7,7 @@ The youngest are the most at risk, so staff see them first. A child with no date
 last. Only the staff list is ordered this way; the chatbot's own child list is unchanged.
 """
 
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 PHONE = "923000005555"

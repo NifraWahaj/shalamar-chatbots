@@ -21,9 +21,9 @@ from datetime import UTC, datetime, timedelta
 
 from shalamar import cases, chart
 from shalamar.plug import Area, Outcome, Result
-from shalamar_paediatrics import decision_trace as dt
-from shalamar_paediatrics import movecase
 from shalamar_paediatrics.description import DESCRIPTION, OUTCOME_OF, SHOWN_IN
+from shalamar_paediatrics.rules import decision_trace as dt
+from shalamar_paediatrics.staff import movecase
 
 _AREA_ORDER_SKIP = {"age_scope"}
 
@@ -155,15 +155,9 @@ def todays_colour(engine, store, assessment_id: str, stored: str | None) -> str 
     """
     if engine is None:
         return stored
-    if (
-        stored == "pink"
-        and not store.db.execute("SELECT 1 FROM finding WHERE assessment_id=? LIMIT 1", (assessment_id,)).fetchone()
-    ):
+    if stored == "pink" and not store.findings(assessment_id):
         return "pink"
-    rows = store.db.execute(
-        "SELECT name, value, source FROM fact WHERE assessment_id=? ORDER BY recorded_at, rowid",
-        (assessment_id,),
-    ).fetchall()
+    rows = store.answers(assessment_id)
     facts = {r["name"]: json.loads(r["value"]) for r in rows}
     sources = {r["name"]: r["source"] for r in rows}
     return engine.classify(facts, sources).colour
@@ -191,15 +185,7 @@ def checkin_trouble(c: dict | None) -> str | None:
 def case_list(store, engine=None, limit: int = 200, now: datetime | None = None) -> list[dict]:
     """Every check, newest first, as the platform's case list takes them: its own records only;
     where the family is, whether staff stopped it and when its messages were, the platform knows."""
-    rows = store.db.execute(
-        """SELECT a.id, a.child_id, a.started_at, a.completed_at, a.colour, a.state,
-                  c.label, c.household_id,
-                  (SELECT COUNT(*) FROM fact f WHERE f.assessment_id = a.id) AS answers
-             FROM assessment a
-             JOIN child c ON c.id = a.child_id
-            ORDER BY a.started_at DESC LIMIT ?""",
-        (limit,),
-    ).fetchall()
+    rows = store.latest_assessments(limit)
     now = now or datetime.now(UTC)
     ages: dict[str, int | None] = {}
     for r in rows:
@@ -251,8 +237,8 @@ def _not_covered(store, engine, row) -> bool:
     if engine is None or row["state"] != "complete" or row["colour"] != "green":
         return False
     gates = [m["gated_by"] for m in engine.modules if m.get("gated_by")]
-    vals = dict(store.db.execute("SELECT name, value FROM fact WHERE assessment_id=?", (row["id"],)).fetchall())
-    return all(vals.get(g) == "false" for g in gates)
+    facts = store.facts(row["id"])
+    return all(facts.get(g) is False for g in gates)
 
 
 # ----------------------------------------------------------------------
@@ -356,14 +342,10 @@ def _as_told(story: dict, a, finished: bool) -> dict:
 def path(engine, store, assessment_id: str) -> dict | None:
     """What one conversation did: each question in the order it was
     answered, the answer, how it was obtained, the findings and outcome."""
-    a = store.db.execute("SELECT * FROM assessment WHERE id=?", (assessment_id,)).fetchone()
+    a = store.assessment(assessment_id)
     if a is None:
         return None
-    rows = store.db.execute(
-        """SELECT name, value, source, evidence, recorded_at FROM fact
-            WHERE assessment_id=? ORDER BY recorded_at, rowid""",
-        (assessment_id,),
-    ).fetchall()
+    rows = store.answers(assessment_id)
     facts = {r["name"]: json.loads(r["value"]) for r in rows}
     sources = {r["name"]: r["source"] for r in rows}
     evidence = {r["name"]: r["evidence"] for r in rows}
@@ -547,17 +529,3 @@ def _annotated_chat(engine, store, assessment_id, rows, facts) -> list[dict]:
 # ----------------------------------------------------------------------
 # Staff control
 # ----------------------------------------------------------------------
-
-
-def _where(store, assessment_id: str):
-    """The household, and the channel and sender to reach it on, for an
-    assessment - taken from the conversation itself."""
-    row = store.db.execute(
-        """SELECT c.household_id FROM assessment a JOIN child c ON c.id = a.child_id
-            WHERE a.id=?""",
-        (assessment_id,),
-    ).fetchone()
-    if row is None:
-        return None
-    last = store.last_contact(assessment_id)
-    return row["household_id"], (last[0] if last else None), (last[1] if last else None)

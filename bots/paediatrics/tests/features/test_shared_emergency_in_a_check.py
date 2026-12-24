@@ -9,7 +9,7 @@ from test_emergency_while_code_waits import _emergency, family  # noqa: F401 - t
 
 from shalamar import emergencies
 from shalamar.router import EMERGENCY, EMERGENCY_ALERT
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.rules.engine import Engine
 
 REAL_WORDS = emergencies.words
 

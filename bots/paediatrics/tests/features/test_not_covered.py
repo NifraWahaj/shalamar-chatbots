@@ -10,7 +10,7 @@ established. Now the outcome says what was and was not checked.
 
 from helpers import e, run_to_outcome
 
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 

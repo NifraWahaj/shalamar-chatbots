@@ -8,7 +8,7 @@ the doctor's own triage and findings on the case, so they can be compared.
 from helpers import CH, PAEDIATRIC, case_data, e, paediatric_calls, paediatric_case, run_to_outcome
 
 from shalamar import study
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 DOCTOR = {"username": "dr.a", "name": "Dr. A", "role": "doctor", "job_title": "medical_officer"}

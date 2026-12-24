@@ -177,7 +177,7 @@ def names(store: Any, subjects: list[str], refs: list[str]) -> dict:
             kids[cid] = {"name": k.label, "dob": k.dob or "", "mr": k.emr_id or k.id}
     checks: dict[str, str] = {}
     for ref in dict.fromkeys(refs):
-        row = store.db.execute("SELECT child_id FROM assessment WHERE id=?", (ref,)).fetchone()
+        row = store.assessment(ref)
         if row is not None:
             checks[ref] = row["child_id"]
             if row["child_id"] and row["child_id"] not in kids and (k := store.get_child(row["child_id"])):

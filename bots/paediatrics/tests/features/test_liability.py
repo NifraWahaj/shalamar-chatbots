@@ -11,11 +11,11 @@ from datetime import UTC, datetime, timedelta
 from helpers import Chat, as_messages, e
 from test_checkins import finish
 
-from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics import items as paediatric_items
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.follow_up import checkins as chk
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording import items as paediatric_items
 
 CH = "whatsapp"
 FULL = "Shalamar Hospital is not responsible for decisions made on its advice alone"

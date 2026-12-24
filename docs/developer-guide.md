@@ -112,9 +112,9 @@ flowchart LR
 | 3 to 7 | **The Paediatrics chatbot's own**; another chatbot decides in its own way | `bots/paediatrics/src/shalamar_paediatrics/` |
 
 ```
-WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ engine.py ─▶ results.py ─▶ reply
-                                        │        │                 ▲
-                                        │        └─ answers.py     └─ knowledge/imci_rules.yaml
+WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rules/ ─▶ wording/ ─▶ reply
+                                        │        │             ▲
+                                        │        └─ reading/   └─ knowledge/imci_rules.yaml
                                         └─▶ store/ (one save for each message)
 ```
 
@@ -136,26 +136,26 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation.py ─▶ e
    nobody registered, no typed words before consent). A chatbot that keeps its exchanges in its
    own words hands each to the platform (`plug.Exchange`); the Paediatrics chatbot does, as it
    happens, since it reads the log back while it answers.
-3. **Conversation** (Paediatrics; `conversation.py`): the state machine: language, voice notes, which child,
+3. **Conversation** (Paediatrics; `conversation/flow.py`): the state machine: language, voice notes, which child,
    the opening words, then question by question. Emergency words and injuries are checked on
    every message first.
-4. **Reading the answer** (Paediatrics; `answers.py`, `ages.py`): yes / no / not sure / a number, in English,
+4. **Reading the answer** (Paediatrics; `reading/`): yes / no / not sure / a number, in English,
    Roman Urdu or Urdu.
-5. **Next question** (Paediatrics; `questions.py`): only what the rules still need; a danger sign ends it.
-6. **Decision** (Paediatrics; `engine.py`): evaluates every classification's `when` against the facts; the
-   most urgent wins. `decision_trace.py` records why, for the staff "Path" view.
-7. **Result** (Paediatrics; `results.py`, `replies.py`): the family's message, in the agreed order, in their
+5. **Next question** (Paediatrics; `rules/questions.py`): only what the rules still need; a danger sign ends it.
+6. **Decision** (Paediatrics; `rules/engine.py`): evaluates every classification's `when` against the facts; the
+   most urgent wins. `rules/decision_trace.py` records why, for the staff "Path" view.
+7. **Result** (Paediatrics; `wording/results.py`): the family's message, in the agreed order, in their
    language (`urdu.py`), with voice (`voice.py`) and pictures (`media.py`).
 8. **Channel out** (`items.py`): every chatbot answers with plug items (text, voice note, clip,
    picture, buttons or list, map pin); the router sends them, keeping WhatsApp's limits without
    cutting words (a choice that fits no buttons or list goes as numbered text). Any message whose
    words are recorded gets one voice note first (below). The Paediatrics
-   chatbot makes its replies into items itself (its `items.py`, with `reply_items.py`).
+   chatbot makes its replies into items itself (`wording/items.py`, with `reply_items.py`).
    What a message changes, its entry in the log and the reply are saved together before anything is
    sent (`Router._saved`, `store/one_save.py`). The reply stays in the table `reply` until it has gone,
    so one that a stop held back goes at the next start and staff get an alert.
 9. **After:** each chatbot's scheduled round (`Bot.due`, run by the router every 30 seconds): for
-   the Paediatrics chatbot, check-ins (`checkins.py`) and the quiet-family alert. The platform sends
+   the Paediatrics chatbot, check-ins (`follow_up/checkins.py`) and the quiet-family alert. The platform sends
    every chatbot's medicine reminders itself (`medicine.py`), in a round of their own.
 
 #### Voice notes and languages
@@ -205,11 +205,21 @@ The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 | Module | Purpose |
 |---|---|
 | `bot.py`, `description.py` | The chatbot as the platform sees it (`make`, its hooks on the shared number and the staff pages), and what the platform says about it |
-| `engine.py`, `questions.py`, `decision_trace.py` | The IMNCI rules: evaluation, next question, explanation |
-| `conversation.py`, `answers.py`, `ages.py`, `results.py`, `items.py`, `question_replies.py` | The conversation, reading answers, results, its layout |
-| `api.py`, `models.py`, `audit.py`, `admin.py` | Its own staff routes and shapes (case tools, its children's records, the IMNCI booklet, Shalamar's codes API), its Audit Log entries, its case list |
-| `registration.py`, `child_codes.py`, `integration_api.py` | Registering families and children, the children's codes, the codes API |
-| `checkins.py`, `movecase.py`, `study_export.py` | Follow-up, moving a check, what each check gives its case data |
+| `conversation/` | The conversation with a family (`flow.py`): which step comes next and what each message does |
+| `reading/` | Reading what a family writes: one reply to one question (`answers.py`), an age or a number of days (`ages.py`) |
+| `rules/` | The IMNCI rules: evaluation (`engine.py`), the next question (`questions.py`), the explanation for staff (`decision_trace.py`), when to check back and what to ask (`checkin_plan.py`) |
+| `wording/` | What families read: the results (`results.py`), the question buttons (`question_replies.py`), the layout of a reply (`items.py`) |
+| `follow_up/` | Sending the check-ins that are due |
+| `staff/` | The staff routes and their shapes (`api.py`, `models.py`), the cases (`cases.py`), moving a check (`movecase.py`), the Patient Registry (`registration.py`), Shalamar's codes API (`integration_api.py`), the Audit Log entries (`audit.py`), the case data (`study_export.py`) |
+| `child_codes.py` | The children's sign-in codes, used by the conversation and the staff pages |
+| `store/` | Its tables and their queries |
+
+A folder uses only those below it in this order: `bot.py`; `conversation/` and `staff/`, which do not use
+each other; `follow_up/` and `child_codes.py`; `wording/`; `store/`; `description.py`; `reading/` and
+`rules/`. Only `store/` queries the database; `rules/`, `reading/` and `wording/` do not use the store at
+all. `bots/paediatrics/tests/test_folders.py` enforces this, with import-linter for the order, which is
+set in `bots/paediatrics/pyproject.toml`. A family's place in the conversation has a fixed structure,
+`Place` in `store/base.py`, which mypy checks.
 
 ### Data
 

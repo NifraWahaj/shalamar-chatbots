@@ -14,7 +14,8 @@ covers it.
 
 from helpers import e
 
-from shalamar_paediatrics.conversation import Conversation, _out_of_scope_quote
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.answers import _out_of_scope_quote
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"
@@ -99,8 +100,8 @@ def test_urdu_opening_words_are_about_health(check):
     """A parent who describes the problem in Roman Urdu or Urdu is not told "I can only help with
     ...'s health" (for example "bachay ko dast lag gaye hain"). Only whether the message is about
     health: the words never answer a question."""
-    from shalamar_paediatrics.answers import _HEALTH_WORDS
-    from shalamar_paediatrics.conversation import _tidy
+    from shalamar.typed import _tidy
+    from shalamar_paediatrics.reading.answers import _HEALTH_WORDS
 
     for text in ["bachay ko dast lag gaye hain", "usay bukhar hai", "khansi aur saans", "بچے کو دست لگ گئے ہیں"]:
         check(f"{text!r} is about health", bool(_HEALTH_WORDS.search(_tidy(text))), True)

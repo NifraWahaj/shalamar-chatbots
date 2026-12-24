@@ -4,13 +4,15 @@ and the question waiting."""
 from __future__ import annotations
 
 import json
+import sqlite3
+from typing import Unpack
 
 from shalamar.store.base import _now
-from shalamar_paediatrics.store.base import Part
+from shalamar_paediatrics.store.base import Part, Place
 
 
 class ConversationState(Part):
-    def get_conversation(self, channel: str, sender_id: str) -> dict | None:
+    def get_conversation(self, channel: str, sender_id: str) -> Place | None:
         r = self.db.execute(
             "SELECT * FROM conversation WHERE channel=? AND sender_id=?",
             (channel, sender_id),
@@ -29,8 +31,8 @@ class ConversationState(Part):
             "updated_at": r["updated_at"],
         }
 
-    def save_conversation(self, channel: str, sender_id: str, **fields) -> None:
-        current = self.get_conversation(channel, sender_id) or {
+    def save_conversation(self, channel: str, sender_id: str, **changes: Unpack[Place]) -> None:
+        current: Place = self.get_conversation(channel, sender_id) or {
             "child_id": None,
             "assessment_id": None,
             "stage": "identify",
@@ -40,7 +42,7 @@ class ConversationState(Part):
             "paused_stage": None,
             "pending_change": None,
         }
-        current.update(fields)
+        current.update(changes)
         self.db.execute(
             """INSERT INTO conversation
                  (channel, sender_id, child_id, assessment_id, stage, pending, retried, intros, paused_stage, pending_change, updated_at)
@@ -66,6 +68,15 @@ class ConversationState(Part):
             ),
         )
         self.db.commit()
+
+    def quiet_conversations(self, since: str, until: str) -> list[sqlite3.Row]:
+        """The families part-way through a check whose last message was between these times."""
+        return self.db.execute(
+            """SELECT channel, sender_id, child_id, assessment_id FROM conversation
+                WHERE stage IN ('opening', 'asking') AND assessment_id IS NOT NULL
+                  AND updated_at BETWEEN ? AND ?""",
+            (since, until),
+        ).fetchall()
 
     def clear_conversation(self, channel: str, sender_id: str) -> None:
         self.db.execute("DELETE FROM conversation WHERE channel=? AND sender_id=?", (channel, sender_id))

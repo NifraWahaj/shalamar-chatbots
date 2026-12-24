@@ -20,7 +20,7 @@ from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
 from shalamar import accounts, audit_log, cases, plug, programmes, staff_actions
 from shalamar_paediatrics import description as paediatric_description
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import registration
 
 V2 = "/api/v2"
 PW = "a-long-test-password"

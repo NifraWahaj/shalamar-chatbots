@@ -40,8 +40,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from shalamar import api_key
-from shalamar_paediatrics import child_codes, registration
+from shalamar_paediatrics import child_codes
 from shalamar_paediatrics.description import PROGRAMME
+from shalamar_paediatrics.staff import registration
 
 PREFIX = "/api/integration/v1"
 

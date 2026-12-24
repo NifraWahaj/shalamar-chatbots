@@ -14,8 +14,9 @@ shows where it came from, who moved it and when, the way a paper chart is correc
 import pytest
 from helpers import Chat, e
 
-from shalamar_paediatrics import admin, movecase, registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import cases as staff_cases
+from shalamar_paediatrics.staff import movecase, registration
 from shalamar_paediatrics.store import SQLiteStore
 
 MOTHER = "923000009601"
@@ -67,12 +68,12 @@ def test_a_check_moves_to_the_other_child(check, tmp_path):
 
 def test_the_case_page_shows_the_move(check, tmp_path):
     store, kids, aid = family(tmp_path, "shown.db")
-    seen = admin.path(e, store, aid)
+    seen = staff_cases.path(e, store, aid)
     check("nothing to show before", seen["moves"], [])
     check("and the other child is offered", [s["name"] for s in seen["siblings"]], ["Sara"])
 
     movecase.move(store, STAFF, aid, kids[1].id)
-    seen = admin.path(e, store, aid)
+    seen = staff_cases.path(e, store, aid)
     check("the move is on the case", len(seen["moves"]), 1)
     check("it says where from", seen["moves"][0]["was"], "Hina")
     check("and the child it is now on is no longer offered", [s["name"] for s in seen["siblings"]], ["Hina"])

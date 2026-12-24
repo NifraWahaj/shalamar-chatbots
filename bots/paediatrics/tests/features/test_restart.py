@@ -11,9 +11,9 @@ from datetime import UTC
 from helpers import begin_check
 
 from shalamar import urdu
-from shalamar_paediatrics.answers import RESUME_OPTIONS, _resume_choice
-from shalamar_paediatrics.conversation import Conversation, _wants_restart
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.answers import RESUME_OPTIONS, _resume_choice, _wants_restart
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "web"

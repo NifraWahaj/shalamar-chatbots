@@ -12,8 +12,8 @@ import re
 
 from helpers import e, run_to_outcome
 
-from shalamar_paediatrics import decision_trace as dt
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules import decision_trace as dt
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "web"

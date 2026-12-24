@@ -13,7 +13,7 @@ paused for everyone.
 from helpers import notice_subjects
 
 from shalamar import announcements, permissions
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 EVERY = announcements.Sender(frozenset({"paediatrics"}))

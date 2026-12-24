@@ -1,9 +1,9 @@
 """The paediatric chatbot as the platform sees it: a `router.Bot` like any plugged-in chatbot, with its
 optional hooks (src/shalamar/router.py, src/shalamar/signup.py). Its answers are the conversation's
-(bots/paediatrics/src/shalamar_paediatrics/conversation.py), made into plug items in its own layout (bots/paediatrics/src/shalamar_paediatrics/items.py).
+(bots/paediatrics/src/shalamar_paediatrics/conversation/flow.py), made into plug items in its own layout (bots/paediatrics/src/shalamar_paediatrics/wording/items.py).
 
 On the staff pages' server it gives its cases (src/shalamar/cases.py) and its own routes
-(bots/paediatrics/src/shalamar_paediatrics/api.py).
+(bots/paediatrics/src/shalamar_paediatrics/staff/api.py).
 """
 
 from __future__ import annotations
@@ -17,13 +17,16 @@ from shalamar import staff_actions
 from shalamar.items import Item
 from shalamar.plug import Answer, Refused
 from shalamar.replies import Reply
-from shalamar_paediatrics import admin, checkins, description, registration, study_export
-from shalamar_paediatrics import audit as paediatric_audit
-from shalamar_paediatrics import items as paediatric_items
-from shalamar_paediatrics import models as paediatric_models
-from shalamar_paediatrics.answers import parse_answer
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics import description
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.description import PROGRAMME
+from shalamar_paediatrics.follow_up import checkins
+from shalamar_paediatrics.reading.answers import parse_answer
+from shalamar_paediatrics.staff import audit as paediatric_audit
+from shalamar_paediatrics.staff import cases as staff_cases
+from shalamar_paediatrics.staff import models as paediatric_models
+from shalamar_paediatrics.staff import registration, study_export
+from shalamar_paediatrics.wording import items as paediatric_items
 
 if TYPE_CHECKING:
     from shalamar.store import PlatformStore
@@ -110,9 +113,9 @@ class PaediatricBot:
         from shalamar import cases
 
         store = self.conv.store
-        order = [r[0] for r in store.db.execute("SELECT id FROM assessment ORDER BY started_at, id")]
+        order = store.assessment_ids()
         cases.numbers(store, PROGRAMME, order)
-        return admin.case_list(store, engine=self.conv.engine)
+        return staff_cases.case_list(store, engine=self.conv.engine)
 
     def withdrawn(self, numbers: list[str]) -> None:
         """Staff withdrew this family from the study (src/shalamar/staff_actions.py): their
@@ -121,23 +124,20 @@ class PaediatricBot:
 
     def has_case(self, ref: str) -> bool:
         """Whether this check is still on record (it goes with a removed family)."""
-        return self.conv.store.db.execute("SELECT 1 FROM assessment WHERE id=?", (ref,)).fetchone() is not None
+        return self.conv.store.assessment(ref) is not None
 
     def case_page(self, ref: str) -> dict:
         """One check: its path, conversation, check-ins and the child's profile."""
         store = self.conv.store
-        out = admin.path(self.conv.engine, store, ref) or {}
-        child = store.db.execute(
-            """SELECT c.label, c.emr_id, c.source FROM assessment a JOIN child c ON c.id = a.child_id WHERE a.id=?""",
-            (ref,),
-        ).fetchone()
-        where = admin._where(store, ref)
+        out = staff_cases.path(self.conv.engine, store, ref) or {}
+        child = store.child_of(ref)
+        where = store.case_reach(ref)
         out["patient"] = {
-            "name": child["label"] if child else "",
-            "mr": child["emr_id"] if child else None,
+            "name": child.label if child else "",
+            "mr": child.emr_id if child else None,
             "who": staff_actions.who("phone", (where[2] or "") if where else ""),
         }
-        out["on_record"] = bool(child) and child["source"] == "registered"
+        out["on_record"] = child is not None and child.source == "registered"
         return out
 
     def checkin_now(self, ref: str) -> None:
@@ -161,7 +161,7 @@ class PaediatricBot:
 
     def study_case(self, ref: str) -> dict:
         """The parent's opening words and the check's result, beside the doctor's own (src/shalamar/study.py)."""
-        row = self.conv.store.db.execute("SELECT colour, state FROM assessment WHERE id=?", (ref,)).fetchone()
+        row = self.conv.store.assessment(ref)
         told = description.OUTCOME_OF.get(row["colour"]) if row and row["state"] == "complete" else None
         return {"opening": self.conv.store.parent_words(ref), "outcome": told}
 
@@ -171,11 +171,11 @@ class PaediatricBot:
 
     def case_reach(self, ref: str) -> tuple[str, str | None, str | None] | None:
         """Where the check's family is: their household, and the channel and number it was on."""
-        return admin._where(self.conv.store, ref)
+        return self.conv.store.case_reach(ref)
 
     def case_subject(self, ref: str) -> str:
         """The child the check is about."""
-        row = self.conv.store.db.execute("SELECT child_id FROM assessment WHERE id=?", (ref,)).fetchone()
+        row = self.conv.store.assessment(ref)
         return row["child_id"] if row else ""
 
     def doctor_ended(self, patient: str, by: str) -> str | None:
@@ -199,7 +199,6 @@ class PaediatricBot:
 
     def notice_subjects(self) -> list[dict]:
         """Every child, for a hospital notice about one (src/shalamar/announcements.py)."""
-        rows = self.conv.store.db.execute("SELECT * FROM child ORDER BY created_at").fetchall()
         return [
             {
                 "id": k.id,
@@ -208,12 +207,12 @@ class PaediatricBot:
                 "household": k.household_id,
                 "registered": k.source == "registered",
             }
-            for k in (self.conv.store._child(r) for r in rows)
+            for k in self.conv.store.every_child()
         ]
 
     def staff_api(self, app: Any) -> None:
-        """Its own routes on the staff pages' server (bots/paediatrics/src/shalamar_paediatrics/api.py)."""
-        from shalamar_paediatrics import api as paediatric_api
+        """Its own routes on the staff pages' server (bots/paediatrics/src/shalamar_paediatrics/staff/api.py)."""
+        from shalamar_paediatrics.staff import api as paediatric_api
 
         paediatric_api.install(app)
 
@@ -265,12 +264,9 @@ class PaediatricBot:
 def alert_quiet(conv: Conversation, now: datetime) -> list[str]:
     """Alert staff when a family goes quiet part-way through a check (no message for 30 minutes,
     within the last day): once per check, not while it is stopped for them."""
-    rows = conv.store.db.execute(
-        """SELECT channel, sender_id, child_id, assessment_id FROM conversation
-            WHERE stage IN ('opening', 'asking') AND assessment_id IS NOT NULL
-              AND updated_at BETWEEN ? AND ?""",
-        ((now - QUIET_WITHIN).isoformat(timespec="seconds"), (now - QUIET_AFTER).isoformat(timespec="seconds")),
-    ).fetchall()
+    rows = conv.store.quiet_conversations(
+        (now - QUIET_WITHIN).isoformat(timespec="seconds"), (now - QUIET_AFTER).isoformat(timespec="seconds")
+    )
     done = []
     for r in rows:
         if conv.stopped(r["channel"], r["sender_id"]):
@@ -299,7 +295,7 @@ def make(data_dir: Path, platform: PlatformStore) -> PaediatricBot:
     """The chatbot on the shared WhatsApp number, keeping its tables in the platform's database file
     on the platform's connection (store/)."""
     from shalamar import settings
-    from shalamar_paediatrics.engine import Engine
+    from shalamar_paediatrics.rules.engine import Engine
     from shalamar_paediatrics.store import PaediatricStore
 
     conv = Conversation(Engine(), PaediatricStore(platform), settings.get().require_enrolment)

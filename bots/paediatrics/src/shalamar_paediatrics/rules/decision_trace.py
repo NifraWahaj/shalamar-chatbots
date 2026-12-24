@@ -18,7 +18,7 @@ consequences, so it is shown rather than hidden.
 
 from __future__ import annotations
 
-from shalamar_paediatrics.engine import FALSE, TRUE, UNKNOWN
+from shalamar_paediatrics.rules.engine import FALSE, TRUE, UNKNOWN
 
 
 def _label(finding, names: dict) -> str:

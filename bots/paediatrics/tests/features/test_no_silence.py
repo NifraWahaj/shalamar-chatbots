@@ -19,9 +19,9 @@ from helpers import Chat, OnWhatsApp, as_messages, e, paediatric_case
 from helpers import handed_back as _handed_back
 
 from shalamar import staff_actions
-from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules import checkin_plan
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"
@@ -106,7 +106,7 @@ def silences(tmp_path):
     probe(p, "after the result")
 
     state = store.get_conversation(CH, p)
-    questions = chk.plan(e, e.classify({"age_months": 30, "fever": True}))
+    questions = checkin_plan.plan(e, e.classify({"age_months": 30, "fever": True}))
     store.add_checkin(
         state["assessment_id"],
         CH,

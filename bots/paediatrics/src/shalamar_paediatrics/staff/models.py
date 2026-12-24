@@ -1,5 +1,5 @@
 """
-The paediatric chatbot's shapes in the staff API (bots/paediatrics/src/shalamar_paediatrics/api.py): its case page,
+The paediatric chatbot's shapes in the staff API (bots/paediatrics/src/shalamar_paediatrics/staff/api.py): its case page,
 the IMNCI chart and help, clinician triage, medicine, and the children in the Patient Registry. Part of
 the same contract with the front end as src/shalamar/api_models.py.
 """
@@ -171,7 +171,7 @@ class Story(Model):
 
 
 class CaseMove(Model):
-    """A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py)."""
+    """A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/staff/movecase.py)."""
 
     at: str
     by: str = Field(description="The username of the staff member who moved it.")

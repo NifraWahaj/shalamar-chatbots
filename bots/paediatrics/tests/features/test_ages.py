@@ -11,7 +11,7 @@ so the young-infant safe default could never fire from a typed age.
 
 import pytest
 
-from shalamar_paediatrics.ages import parse_age
+from shalamar_paediatrics.reading.ages import parse_age
 
 CASES = [
     # (input, expected months, expected ambiguous)

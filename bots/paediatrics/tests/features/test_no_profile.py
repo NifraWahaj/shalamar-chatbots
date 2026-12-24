@@ -8,7 +8,7 @@ the check starts straight away and the profile is never offered or reminded.
 
 from helpers import CH, e, run_to_outcome
 
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 

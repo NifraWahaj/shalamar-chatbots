@@ -8,14 +8,14 @@ from collections import Counter
 from helpers import CH, begin_check, e, listed, run_to_outcome
 
 from shalamar import staff_actions
-from shalamar_paediatrics import admin
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import cases as staff_cases
 from shalamar_paediatrics.store import SQLiteStore
 
 
 def test_admin(check, tmp_path):
 
-    g = admin.graph(e)
+    g = staff_cases.graph(e)
     ids = [n["id"] for n in g["nodes"]]
     check("every node appears once", [k for k, v in Counter(ids).items() if v > 1], [])
     check(
@@ -50,7 +50,7 @@ def test_admin(check, tmp_path):
     cs = listed(conv.store)
     check("the conversation is listed", len(cs), 1)
     check("the channel is not shown", "Web" in cs[0]["who"] or "WhatsApp" in cs[0]["who"], False)
-    p = admin.path(e, conv.store, cs[0]["ref"])
+    p = staff_cases.path(e, conv.store, cs[0]["ref"])
     signs = [s["sign"] for s in p["steps"]]
     check("path starts with age", signs[0], "age_months")
     check(
@@ -76,7 +76,7 @@ def test_admin(check, tmp_path):
     answered = [n for m in chat for n in m["notes"] if n["kind"] == "answer"]
     check("each reply is marked with what it answered", len(answered) >= 5, True)
     check("the outcome is in the chat", any(m["kind"] == "result" for m in chat), True)
-    check("an unknown id is refused", admin.path(e, conv.store, "nope"), None)
+    check("an unknown id is refused", staff_cases.path(e, conv.store, "nope"), None)
     check(
         "a phone number is shown by its last four digits only", staff_actions.who("whatsapp", "923001234567"), "•••4567"
     )
@@ -101,7 +101,7 @@ def test_admin(check, tmp_path):
         True,
     )
     # The "?" guideline help (Dr. Ahmed): every question says where it comes from.
-    help_ = admin.guideline_help(e)
+    help_ = staff_cases.guideline_help(e)
     check(
         "every question has at least one rule behind it",
         [k for k, v in help_.items() if not v["rules"] and k not in record_only],
@@ -139,7 +139,7 @@ def test_a_tapped_button_shows_its_words(check, tmp_path):
     offer = next(r.data["offer"] for r in out if r.data.get("offer"))
     conv.handle(CH, "923000000777", "show picture")
     aid = store.get_conversation(CH, "923000000777")["assessment_id"]
-    chat = admin.path(e, store, aid)["chat"]
+    chat = staff_cases.path(e, store, aid)["chat"]
     taps = [m["text"] for m in chat if m["direction"] == "in"]
     check("the tap shows the button's words", offer["options"][0]["label"] in taps, True)
     check("not its id", "show picture" in taps, False)

@@ -11,8 +11,9 @@ The property that matters most is the negative one: a family already
 being sent to hospital does not get a list of reasons to come back later.
 """
 
-from shalamar_paediatrics.conversation import home_care, return_advice
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.rules import checkin_plan
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.wording.results import home_care, return_advice
 
 e = Engine()
 WELL = {
@@ -127,12 +128,11 @@ def test_return_advice(check):
 
     # A planned booklet check-up after 72 hours is still told (anaemia, day 14),
     # but the chatbot itself checks in within 72 hours.
-    from shalamar_paediatrics import checkins as chk
 
     pale = {**WELL, "palms_pale": True, "palms_very_pale": False}
     lines = return_advice(e.classify(pale), e)["follow_up"]["lines"]
     check("anaemia: also told the day-14 check-up", "check-up on day 14" in " ".join(lines), True)
-    check("anaemia: the chatbot checks in after 3 days, not 14", chk.plan(e, e.classify(pale))[0], 3)
+    check("anaemia: the chatbot checks in after 3 days, not 14", checkin_plan.plan(e, e.classify(pale))[0], 3)
     check(
         "diarrhoea: 72 hours, no fixed check-up (booklet: only if not improving)",
         len(return_advice(e.classify(DIARRHOEA), e)["follow_up"]["lines"]),

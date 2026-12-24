@@ -29,8 +29,9 @@ import random
 
 from helpers import CH, e
 
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation, collect_signs
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.questions import collect_signs
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 RUNS = int(os.environ.get("FUZZ_RUNS", "150"))

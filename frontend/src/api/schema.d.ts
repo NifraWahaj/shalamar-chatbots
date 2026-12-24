@@ -1972,7 +1972,7 @@ export interface components {
         };
         /**
          * CaseMove
-         * @description A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py).
+         * @description A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/staff/movecase.py).
          */
         CaseMove: {
             /** At */

@@ -11,9 +11,11 @@ from helpers import CH, Engine, as_messages, begin_check
 
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
 from shalamar import whatsapp
-from shalamar_paediatrics.conversation import BOOL_OPTIONS, Conversation, Reply
+from shalamar.replies import Reply
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import MEDIA
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS
 
 
 def test_video_clips(check, tmp_path, monkeypatch):

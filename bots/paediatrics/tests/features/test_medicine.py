@@ -13,8 +13,8 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from helpers import listed, paediatric_calls, paediatric_case, router_for
 
 from shalamar import accounts, medicine
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 PW = "a-long-test-password"
@@ -34,16 +34,17 @@ class Reminders:
 
     def __init__(self, store, conv):
         self.store, self.calls, self.router = store.platform, paediatric_calls(store), router_for(conv)
+        self.paediatric = store
         self.words = {"paediatrics": self.router.described["paediatrics"].reminders}
 
     def start(self, user, aid, form):
-        return medicine.start(self.store, self.calls, user, paediatric_case(self.store, aid)[0], form)
+        return medicine.start(self.store, self.calls, user, paediatric_case(self.paediatric, aid)[0], form)
 
     def stop(self, user, aid, course_id):
-        return medicine.stop(self.store, self.calls, user, paediatric_case(self.store, aid)[0], course_id)
+        return medicine.stop(self.store, self.calls, user, paediatric_case(self.paediatric, aid)[0], course_id)
 
     def view(self, user, aid):
-        return medicine.view(self.store, user, paediatric_case(self.store, aid)[0])
+        return medicine.view(self.store, user, paediatric_case(self.paediatric, aid)[0])
 
     def due(self, deliver, now):
         def kept(course, replies):

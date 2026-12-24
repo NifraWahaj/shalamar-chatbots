@@ -10,8 +10,8 @@ emergency included: the notice says what to do in one. They are told once that i
 from helpers import OnWhatsApp, listed, paediatric_case
 
 from shalamar import staff_actions
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, PHONE = "whatsapp", "923000007777"

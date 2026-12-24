@@ -3,15 +3,15 @@ Walking the rulebook: which question is still needed (needed_questions), which
 signs a condition rests on (collect_signs), and the token every button carries
 so a tap on an old question is never read as an answer to the current one
 (state_token).
-
-Pulled out of conversation.py; it re-exports these names.
 """
 
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Mapping
+from typing import Any
 
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.rules.engine import Engine
 
 
 def question_text(engine: Engine, sign_id: str) -> str:
@@ -93,7 +93,7 @@ def collect_signs(cond, engine, out=None, facts=None):
     return out
 
 
-def state_token(state: dict | None) -> str:
+def state_token(state: Mapping[str, Any] | None) -> str:
     """A short name for the question this family is looking at now.
 
     WhatsApp buttons stay tappable for ever. A parent who scrolled up and tapped an answer to a

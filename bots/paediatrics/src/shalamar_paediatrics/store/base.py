@@ -22,7 +22,7 @@ import sqlite3
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Literal, TypedDict, Unpack
 
 if TYPE_CHECKING:
     from shalamar.store import PlatformStore
@@ -37,6 +37,43 @@ class Part:
     @property
     def db(self) -> sqlite3.Connection:
         raise NotImplementedError
+
+
+Stage = Literal[
+    "identify",  # which child it is about
+    "opening",  # what is worrying them, in their own words
+    "harm_check",  # swallowed something harmful, or hurt
+    "asking",  # the questions
+    "immunisation",
+    "done",  # a result was given
+    "resuming",  # carry on after a long gap, or start again
+    "switch",  # another child's code came in the middle of a check
+    "checkin_wait",  # a check-in's template went out
+    "checkin",  # a check-in's questions
+]
+
+
+class Place(TypedDict, total=False):
+    """Where a family is in the conversation, kept between their messages. `save_conversation` takes
+    the parts that change; the rest stays as it was."""
+
+    child_id: str | None
+    assessment_id: str | None
+    stage: Stage
+    pending: str | None  # the question waiting for an answer, or "checkin:<id>:<question number>"
+    retried: set[str]  # questions asked again after an unclear answer
+    intros: set[str]  # introductions already given in this check
+    paused_stage: Stage | None  # where to go back to, while "resuming" or "switch" waits
+    pending_change: dict[str, Any] | None  # the child to change to, while "switch" waits
+    updated_at: str  # set by the store at every save
+
+
+def in_check(place: Place) -> tuple[str, str]:
+    """The child and the check of a family in the middle of one."""
+    child_id, assessment_id = place.get("child_id"), place.get("assessment_id")
+    if not child_id or not assessment_id:
+        raise LookupError("this family is not in a check")
+    return child_id, assessment_id
 
 
 @dataclass
@@ -112,9 +149,9 @@ class Store(ABC):
     @abstractmethod
     def history(self, child_id: str, limit: int = 10) -> list[Assessment]: ...
     @abstractmethod
-    def get_conversation(self, channel: str, sender_id: str) -> dict | None: ...
+    def get_conversation(self, channel: str, sender_id: str) -> Place | None: ...
     @abstractmethod
-    def save_conversation(self, channel: str, sender_id: str, **fields) -> None: ...
+    def save_conversation(self, channel: str, sender_id: str, **changes: Unpack[Place]) -> None: ...
     @abstractmethod
     def clear_conversation(self, channel: str, sender_id: str) -> None: ...
     @abstractmethod

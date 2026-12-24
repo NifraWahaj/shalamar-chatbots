@@ -9,7 +9,8 @@ Urdu digits) are read as Yes, No and Not sure. Anything else gets "Please tap an
 import pytest
 from helpers import e
 
-from shalamar_paediatrics.conversation import Conversation, parse_answer
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.answers import parse_answer
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"
@@ -82,7 +83,7 @@ def test_words_that_answer_a_question(check):
     a little?" means yes; a sentence that only contains the word is not taken."""
     from helpers import e
 
-    from shalamar_paediatrics.answers import parse_answer
+    from shalamar_paediatrics.reading.answers import parse_answer
 
     spec = e.signs["not_drinking_or_drinking_poorly"]
     check("refuse: the sign is there", parse_answer(spec, "refuse"), (True, True))

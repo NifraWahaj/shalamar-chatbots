@@ -23,12 +23,13 @@ from helpers import app_conversation, as_messages, paediatric_loaded, router_for
 
 from shalamar import router, whatsapp
 from shalamar.media import media_path
+from shalamar.replies import Reply
 from shalamar.store import PlatformStore
-from shalamar_paediatrics import conversation
-from shalamar_paediatrics import items as paediatric_items
-from shalamar_paediatrics.conversation import Conversation, Reply
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation import flow as conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording import items as paediatric_items
 
 
 def envelope(message: dict) -> dict:
@@ -869,7 +870,7 @@ def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
     """The paediatric chatbot's scheduled round (its check-ins and quiet-family alerts) and its medicine
     reminders, run by the platform for WhatsApp, sending through the router."""
     from shalamar import medicine, router
-    from shalamar_paediatrics import checkins
+    from shalamar_paediatrics.follow_up import checkins
 
     sent = []
     monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: sent.append((to, body["type"])))

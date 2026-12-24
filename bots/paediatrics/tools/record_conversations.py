@@ -28,11 +28,11 @@ os.environ.setdefault("CHATBOTS", "shalamar_paediatrics.bot")
 os.environ.setdefault("TRIAGE_DB", str(Path(tempfile.mkdtemp()) / "recorded.db"))
 
 from shalamar import plug, staff_actions, whatsapp
-from shalamar_paediatrics import registration
 from shalamar_paediatrics.bot import DESCRIPTION, PaediatricBot
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
-from shalamar_paediatrics.store import PaediatricStore, SQLiteStore
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import registration
+from shalamar_paediatrics.store import PaediatricStore, Place, SQLiteStore
 
 FOLDER = Path(__file__).resolve().parents[1] / "tests" / "data" / "conversations"
 LANGUAGES = ("en", "ur")
@@ -159,7 +159,7 @@ class Family:
         return cases.case_of(self.store, self.calls, number, programme)
 
     # ---- a check answered to its end -----------------------------------------------------------
-    def state(self) -> dict:
+    def state(self) -> Place:
         return self.store.get_conversation("whatsapp", PHONE) or {}
 
     def sign_up(self) -> None:
@@ -446,7 +446,7 @@ def _answer_checkin(f: Family, *, improved: bool) -> None:
     for _ in range(10):
         if f.state()["stage"] != "checkin":
             return
-        c = f.store.get_checkin(f.state()["pending"].split(":")[1])
+        c = f.store.get_checkin((f.state()["pending"] or "").split(":")[1])
         if c is None:
             raise ValueError("the check-in is not on record")
         question = c["questions"][len(c["answers"])]

@@ -34,6 +34,7 @@ chatbots = ["shalamar-paediatrics"]
 # Everything a developer needs: tests, coverage, linting, type checking, the commit hooks.
 dev = [
     "httpx>=0.28,<1",
+    "import-linter>=2.5,<3",  # the borders between a chatbot's folders (bots/<programme>/tests/test_folders.py)
     "mypy>=1.13,<2",
     "packaging>=24,<27",  # tests/features/test_dependencies.py reads the version ranges
     "pre-commit>=4,<5",
@@ -107,7 +108,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 "bots/paediatrics/src/shalamar_paediatrics/store/*.py" = ["S608"]
 # Pydantic models (their list defaults are copied per instance), which ruff cannot tell from the
 # imported base class.
-"bots/paediatrics/src/shalamar_paediatrics/models.py" = ["RUF012"]
+"bots/paediatrics/src/shalamar_paediatrics/staff/models.py" = ["RUF012"]
 # Tests: assert is how pytest checks; test secrets, local test servers and the test runner.
 # Scripts set the throwaway database and the import path before importing the app, so their
 # imports cannot all be at the top (until src/ is a package).

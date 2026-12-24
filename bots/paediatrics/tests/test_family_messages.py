@@ -10,11 +10,13 @@ import yaml
 from helpers import as_messages
 
 from shalamar import urdu
-from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics import items as paediatric_items
-from shalamar_paediatrics.conversation import Conversation, Reply, format_result
-from shalamar_paediatrics.engine import Engine
+from shalamar.replies import Reply
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import KNOWLEDGE
+from shalamar_paediatrics.rules import checkin_plan
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.wording import items as paediatric_items
+from shalamar_paediatrics.wording.results import format_result
 
 ROOT = Path(__file__).resolve().parents[3]  # the project folder
 RULES = yaml.safe_load((KNOWLEDGE / "imci_rules.yaml").read_text(encoding="utf-8"))
@@ -136,7 +138,7 @@ def test_result_message(case):
 
 @pytest.mark.parametrize("case", [c for c in CASES if c["expect_colour"] != "pink"], ids=lambda c: c["id"])
 def test_check_in_within_72_hours(case):
-    planned = chk.plan(ENGINE, ENGINE.classify(case["facts"]))
+    planned = checkin_plan.plan(ENGINE, ENGINE.classify(case["facts"]))
     assert planned and planned[0] <= 3
 
 

@@ -10,7 +10,7 @@ from helpers import app_conversation
 
 from shalamar import settings
 from shalamar.settings import Settings
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import registration
 
 STAFF = {"name": "Nurse Test", "username": "nurse"}
 PHONE = "923000011001"

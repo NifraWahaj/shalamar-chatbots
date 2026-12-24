@@ -31,3 +31,36 @@ filterwarnings = [
     # FastAPI's test client still uses httpx; nothing for this project to act on.
     "ignore:Using `httpx` with `starlette.testclient`",
 ]
+
+# Which folder may use which (tests/test_folders.py runs this check). Each line may use the ones below
+# it, never one above or beside it ("|").
+[tool.importlinter]
+root_packages = ["shalamar", "shalamar_paediatrics"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Each folder uses only the ones below it"
+type = "layers"
+exhaustive = true
+containers = ["shalamar_paediatrics"]
+layers = [
+    "bot",
+    "conversation | staff",
+    "follow_up | child_codes",
+    "wording",
+    "store",
+    "description",
+    "reading | rules",
+    "paths",
+]
+
+[[tool.importlinter.contracts]]
+name = "Rules, reading and wording never touch the database"
+type = "forbidden"
+source_modules = [
+    "shalamar_paediatrics.rules",
+    "shalamar_paediatrics.reading",
+    "shalamar_paediatrics.wording",
+]
+forbidden_modules = ["shalamar_paediatrics.store", "shalamar.store", "sqlite3"]
+allow_indirect_imports = true

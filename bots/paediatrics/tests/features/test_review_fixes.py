@@ -17,10 +17,10 @@ import pytest
 from helpers import CH, e, router_for
 
 from shalamar import whatsapp
-from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics.ages import parse_duration_days
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.questions import state_token
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.follow_up import checkins as chk
+from shalamar_paediatrics.reading.ages import parse_duration_days
+from shalamar_paediatrics.rules.questions import state_token
 from shalamar_paediatrics.store import SQLiteStore
 
 PHONE = "923000006006"

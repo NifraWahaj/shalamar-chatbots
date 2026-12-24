@@ -27,17 +27,18 @@ from shalamar.api_v2 import (
     staff_router,
 )
 from shalamar.plug import Question, Rule
-from shalamar_paediatrics import admin, integration_api, movecase, registration
-from shalamar_paediatrics import models as pm
 from shalamar_paediatrics.description import BOOKLET, DESCRIPTION, OUTCOME_OF, PROGRAMME
-from shalamar_paediatrics.engine import Engine as RulesEngine
+from shalamar_paediatrics.rules.engine import Engine as RulesEngine
+from shalamar_paediatrics.staff import cases as staff_cases
+from shalamar_paediatrics.staff import integration_api, movecase, registration
+from shalamar_paediatrics.staff import models as pm
 from shalamar_paediatrics.store import PaediatricStore
 
 router = staff_router()
 
 
 def _engine(request: Request) -> RulesEngine:
-    """The chatbot's own rules (bots/paediatrics/src/shalamar_paediatrics/engine.py)."""
+    """The chatbot's own rules (bots/paediatrics/src/shalamar_paediatrics/rules/engine.py)."""
     return request.app.state.calls.bots[PROGRAMME].bot.conv.engine
 
 
@@ -183,7 +184,7 @@ def unlink_child(child_id: str, body: pm.ChildIdIn, user: ChildRegistrar, store:
 
 @router.get("/flowchart", response_model=Flowchart, tags=["cases"], responses=SIGNED_IN)
 def flowchart(user: CaseReader, engine: Engine):
-    return admin.graph(engine)
+    return staff_cases.graph(engine)
 
 
 @router.get("/guideline-help", response_model=dict[str, QuestionHelp], tags=["cases"], responses=SIGNED_IN)
@@ -208,7 +209,7 @@ def guideline_help(user: CaseReader, engine: Engine):
                 ),
             ),
         )
-        for sign, h in admin.guideline_help(engine).items()
+        for sign, h in staff_cases.guideline_help(engine).items()
     }
 
 
@@ -233,6 +234,6 @@ def move_case(user: CaseMover, case_id: PaediatricCase, body: pm.MoveIn, store: 
 
 def install(app: FastAPI) -> None:
     """Its routes on the staff pages' server, and Shalamar's codes API
-    (bots/paediatrics/src/shalamar_paediatrics/integration_api.py)."""
+    (bots/paediatrics/src/shalamar_paediatrics/staff/integration_api.py)."""
     app.include_router(router)
     integration_api.install(app)

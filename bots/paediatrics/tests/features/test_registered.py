@@ -5,9 +5,9 @@ uv run pytest tests/features/test_registered.py
 
 from helpers import Chat
 
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, PHONE = "whatsapp", "923000004333"

@@ -3,9 +3,6 @@ Reading what a family writes: one reply to one question (parse_answer), the
 written commands that work at any point ("start again", "voice off", "urdu"),
 and the symptom words in their own messages (said_symptoms). Everything here
 is pure: text in, meaning out, no store and no state.
-
-Pulled out of conversation.py, where it all lived; conversation.py re-exports
-these names, so nothing that imports them from there has to change.
 """
 
 from __future__ import annotations
@@ -13,8 +10,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from shalamar.typed import _URDU_DIGITS, _tidy, _wants_language  # noqa: F401 - the platform's, used here
-from shalamar_paediatrics.ages import parse_age, parse_duration_days
+from shalamar.typed import _tidy
+from shalamar_paediatrics.reading.ages import parse_age, parse_duration_days
 
 
 @dataclass(frozen=True)
@@ -633,7 +630,7 @@ def parse_answer(spec: dict, text: str):
     # A general danger sign takes only a clear answer: yes, no, not sure, or a short echo that
     # agrees with itself. "no he is having fits" was once read by its first word as no fits,
     # and the child was sent home. Anything with more words is asked again (and a second
-    # unclear reply counts as not sure, conversation.py).
+    # unclear reply counts as not sure, conversation/flow.py).
     if spec.get("strict_answer") and answer not in yes and answer not in no and answer not in hedged:
         return None, False
 

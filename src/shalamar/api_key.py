@@ -1,4 +1,4 @@
-"""The key Shalamar's own system signs its requests with (bots/paediatrics/src/shalamar_paediatrics/integration_api.py).
+"""The key Shalamar's own system signs its requests with (bots/paediatrics/src/shalamar_paediatrics/staff/integration_api.py).
 
 Shalamar's system needs to fetch a child's code so their staff can hand it over without
 re-typing it from our pages. That endpoint must be reachable by them and by nobody else, so it

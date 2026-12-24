@@ -11,7 +11,8 @@ errors). The reply now says what range is expected, and the parse keeps the two 
 from helpers import CH, begin_check, e
 
 from shalamar.urdu import _words as urdu_words
-from shalamar_paediatrics.conversation import OUT_OF_RANGE, Conversation, _OutOfRange, parse_answer
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.answers import OUT_OF_RANGE, _OutOfRange, parse_answer
 from shalamar_paediatrics.store import SQLiteStore
 
 BREATHS = e.signs["breaths_per_minute"]

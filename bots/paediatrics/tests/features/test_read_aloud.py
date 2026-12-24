@@ -17,9 +17,9 @@ from helpers import Chat, OnWhatsApp, as_messages, e
 from shalamar import signup, voice, whatsapp
 from shalamar.typed import wants_voice
 from shalamar.urdu import _words as urdu_words
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import LANGUAGES
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 FOLDERS = ("ur", "en")

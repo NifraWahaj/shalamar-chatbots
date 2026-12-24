@@ -7,8 +7,8 @@ The temperature is asked, kept and shown in degrees Fahrenheit. A reading typed 
 
 from helpers import e
 
-from shalamar_paediatrics import decision_trace
-from shalamar_paediatrics.conversation import _OutOfRange, parse_answer
+from shalamar_paediatrics.reading.answers import _OutOfRange, parse_answer
+from shalamar_paediatrics.rules import decision_trace
 
 SPEC = e.signs["temperature_f"]
 
@@ -30,7 +30,7 @@ def test_fahrenheit(check):
 def test_temperature_is_asked_after_fever(check, tmp_path):
     from helpers import CH, run_to_outcome
 
-    from shalamar_paediatrics.conversation import Conversation
+    from shalamar_paediatrics.conversation.flow import Conversation
     from shalamar_paediatrics.store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "t.db")

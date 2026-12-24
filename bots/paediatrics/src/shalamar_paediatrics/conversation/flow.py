@@ -36,19 +36,16 @@ from shalamar.replies import (
     _READ_ALOUD,
     Reply,
 )
-from shalamar_paediatrics import checkins as chk
+from shalamar.typed import _tidy, _wants_language
 from shalamar_paediatrics import child_codes
-
-# Re-exported: the adapters, the tools and the tests have always imported these
-# from here, and conversation.py stays the one import for everything conversational.
-from shalamar_paediatrics.answers import (
+from shalamar_paediatrics.description import PROGRAMME as PAEDIATRIC
+from shalamar_paediatrics.reading.answers import (
     _FINISH_WORDS,
     _HEALTH_WORDS,
     _NEITHER,
     _NOT_MEASURED,
     _PICTURE_WORDS,
     _SWITCH_WORDS,
-    OUT_OF_RANGE,  # noqa: F401
     RESUME_OPTIONS,
     _asked_source,
     _cannot_attend,
@@ -58,9 +55,7 @@ from shalamar_paediatrics.answers import (
     _out_of_scope_quote,
     _OutOfRange,
     _resume_choice,
-    _tidy,
     _wants_back,
-    _wants_language,
     _wants_restart,
     _yes_no,
     names_a_checked_symptom,
@@ -68,28 +63,19 @@ from shalamar_paediatrics.answers import (
     parse_answer,
     said_symptoms,
 )
-from shalamar_paediatrics.description import PROGRAMME as PAEDIATRIC
-from shalamar_paediatrics.engine import Engine
-from shalamar_paediatrics.question_replies import BOOL_OPTIONS, _aloud, _bool_options, _picture
-from shalamar_paediatrics.questions import (
-    collect_signs,
-    needed_questions,
-    question_text,
-    state_token,
-)
-from shalamar_paediatrics.results import (  # noqa: F401
-    _day,
+from shalamar_paediatrics.rules import checkin_plan
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.rules.questions import collect_signs, needed_questions, question_text, state_token
+from shalamar_paediatrics.store import Child, PaediatricStore, Place, Stage, in_check
+from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS, _aloud, _bool_options, _picture
+from shalamar_paediatrics.wording.results import (
     _emergency_result,
     _join,
-    _tier_word,
     _vaccines_due,
     format_result,
-    home_care,
     not_covered,
     personal_result,
-    return_advice,
 )
-from shalamar_paediatrics.store import Child, PaediatricStore
 
 # The answer that a check is about none of the children offered.
 CHOICE_OTHER = "__other__"
@@ -362,7 +348,7 @@ class Conversation:
     def starts_again(self, channel: str, sender_id: str, text: str) -> bool:
         """Whether this message would start a check over: asking to, or still to say whether to carry on
         with one left hours ago. Not before an update, when families may only finish."""
-        state = self.store.get_conversation(channel, sender_id) or {}
+        state: Place = self.store.get_conversation(channel, sender_id) or {}
         return state.get("stage") == "resuming" or _wants_restart(text)
 
     def _child(self, child_id: str) -> Child:
@@ -372,7 +358,7 @@ class Conversation:
             raise LookupError(f"child {child_id} is not on record")
         return child
 
-    def _conversation(self, channel: str, sender_id: str) -> dict:
+    def _conversation(self, channel: str, sender_id: str) -> Place:
         """The conversation with this number: started by this point."""
         state = self.store.get_conversation(channel, sender_id)
         if state is None:
@@ -438,7 +424,7 @@ class Conversation:
         # Staff are alerted as for any emergency ("not breathing" once got the emergency reply
         # and no alert). One alert per check under way, or per hour otherwise, so a parent
         # typing it three times raises it once.
-        now_state = self.store.get_conversation(channel, sender_id) or {}
+        now_state: Place = self.store.get_conversation(channel, sender_id) or {}
         aid = now_state.get("assessment_id")
         active = bool(aid) and getattr(self.store, "assessment_active", lambda _a: True)(aid)
         self._alert(
@@ -533,8 +519,8 @@ class Conversation:
         # usually someone checking the line is alive, not asking to start over.
         if state is not None and _wants_restart(text):
             self.store.audit("restarted", channel=channel, sender_id=sender_id, detail=state.get("stage", ""))
-            if state.get("assessment_id"):
-                self.store.abandon_assessment(state["assessment_id"])
+            if aid := state.get("assessment_id"):
+                self.store.abandon_assessment(aid)
             self.store.clear_conversation(channel, sender_id)
             return [
                 Reply("note", "Starting again. Nothing you told me is lost - it stays on the record for the clinic."),
@@ -563,10 +549,6 @@ class Conversation:
             return self._harm_answer(channel, sender_id, state, text)
         if stage == "asking":
             return self._asking(channel, sender_id, state, text)
-        if stage == "read_aloud":
-            # The voice-note question is no longer asked (voice notes are on by default); a
-            # conversation left waiting on it goes straight on.
-            return self._after_language(channel, sender_id, state.get("child_id"))
         if stage == "immunisation":
             return self._immunisation_answer(channel, sender_id, state, text)
         if stage == "checkin":
@@ -646,7 +628,7 @@ class Conversation:
         )
         return [Reply("note", self.engine.rules["cannot_attend"]["pink"])]
 
-    def _questions_changed(self, state: dict | None) -> bool:
+    def _questions_changed(self, state: Place | None) -> bool:
         """Whether an unfinished check was started with other questions or rules than these: the
         chatbot has been updated since (`Engine.questions_version`)."""
         aid = state.get("assessment_id") if state else None
@@ -655,10 +637,10 @@ class Conversation:
         started_with = self.store.questions_version(aid)
         return started_with != self.engine.questions_version and self.store.assessment_active(aid)
 
-    def _start_over(self, channel: str, sender_id: str, state: dict) -> list[Reply]:
+    def _start_over(self, channel: str, sender_id: str, state: Place) -> list[Reply]:
         """The check is closed and the family told to start again; their next message starts it. A
         result it had already given stands."""
-        aid = state["assessment_id"]
+        _, aid = in_check(state)
         self.store.abandon_assessment(aid)
         self.store.clear_conversation(channel, sender_id)
         self.store.audit(
@@ -670,7 +652,7 @@ class Conversation:
         )
         return [Reply("note", signup.WORDS["updated"])]
 
-    def _long_gap(self, state: dict) -> bool:
+    def _long_gap(self, state: Place) -> bool:
         """Long enough since the last message to be worth asking about.
 
         This decides whether to ASK, not what to do - asking after a gap
@@ -706,14 +688,14 @@ class Conversation:
         if choice == "fresh":
             self.store.audit("resume_declined", channel=channel, sender_id=sender_id)
             # The unfinished one is closed, not left "in progress" on the staff pages for good.
-            if state.get("assessment_id"):
-                self.store.abandon_assessment(state["assessment_id"])
+            if aid := state.get("assessment_id"):
+                self.store.abandon_assessment(aid)
             self.store.clear_conversation(channel, sender_id)
             return self._begin(channel, sender_id)
 
         if choice == "continue":
             self.store.audit("resumed", channel=channel, sender_id=sender_id)
-            back = state.get("paused_stage") or "asking"
+            back: Stage = state.get("paused_stage") or "asking"
             self.store.save_conversation(channel, sender_id, stage=back, paused_stage=None)
             return [Reply("note", "Carrying on."), *self._ask_again(channel, sender_id, {**state, "stage": back})]
 
@@ -725,21 +707,21 @@ class Conversation:
             )
         ]
 
-    def _ask_again(self, channel: str, sender_id: str, state: dict) -> list[Reply]:
+    def _ask_again(self, channel: str, sender_id: str, state: Place) -> list[Reply]:
         """The question of the step they left, as that step asks it: never the next medical question
         at an earlier step, where its answer would be read as something else."""
         stage = state["stage"]
         if stage == "identify":
             return [self._who_prompt(self._usable(self.store.children(self.store.household_for(channel, sender_id))))]
         if stage == "opening" and "opening:confirm" in state["retried"]:
-            return [self._who_prompt([self._child(state["child_id"])])]
+            return [self._who_prompt([self._child(in_check(state)[0])])]
         if stage == "opening":
             name = self._name_now(channel, sender_id) or "your child"
             return [Reply("question", f"What has brought you here about {name} today?")]
         if stage == "harm_check":
             return [self._harm_question()]
-        if stage == "asking" and state.get("pending"):
-            return self._ask(state["pending"], None)
+        if stage == "asking" and (pending := state.get("pending")):
+            return self._ask(pending, None)
         if stage == "asking":
             return self._next(channel, sender_id)
         return self._begin(channel, sender_id)
@@ -781,7 +763,8 @@ class Conversation:
     def _name_now(self, channel: str, sender_id: str) -> str | None:
         """The child this conversation is about, if one has been picked yet."""
         state = self.store.get_conversation(channel, sender_id) if sender_id else None
-        child = self.store.get_child(state["child_id"]) if state and state.get("child_id") else None
+        child_id = state.get("child_id") if state else None
+        child = self.store.get_child(child_id) if child_id else None
         return child.label if child else None
 
     def _too_few_breaths(self, channel, sender_id, state, pending: str, counted: float) -> list[Reply]:
@@ -923,7 +906,7 @@ class Conversation:
             )
             return [Reply("note", block["switching"].format(**names)), *self._opening_for(channel, sender_id, new.id)]
         if new is None or choice in _FINISH_WORDS:
-            back = state.get("paused_stage") or "asking"
+            back: Stage = state.get("paused_stage") or "asking"
             self.store.save_conversation(channel, sender_id, stage=back, paused_stage=None, pending_change=None)
             note = Reply("note", block["finishing"].format(**names))
             pending = state.get("pending")
@@ -933,7 +916,7 @@ class Conversation:
         options = [{"id": "finish", "label": block["finish"]}, {"id": "switch", "label": block["switch"]}]
         return [Reply("choice", block["mid_check"].format(**names), {"options": options})]
 
-    def _locked_named(self, channel: str, sender_id: str, state: dict, text: str) -> list[Reply] | None:
+    def _locked_named(self, channel: str, sender_id: str, state: Place, text: str) -> list[Reply] | None:
         """A message naming a child of the family whose code has not been accepted (its whole name,
         as a word; a name typed in another script or spelled otherwise is not recognised): the agreed
         line about them, then the question on screen again. The words are never an answer, so they
@@ -1004,13 +987,6 @@ class Conversation:
     # ------------------------------------------------------------------
     # The family's language, asked once: right after they agree to the pilot
     # ------------------------------------------------------------------
-    def _after_language(self, channel: str, sender_id: str, child_id: str | None) -> list[Reply]:
-        """On into the check (a conversation left on the voice-note question, no longer asked)."""
-        if child_id:
-            self.store.clear_conversation(channel, sender_id)
-            return self._start_for(channel, sender_id, child_id)
-        return self._begin(channel, sender_id)
-
     def _switch_language(self, channel: str, sender_id: str, language: str) -> list[Reply]:
         """ "urdu" / "english", at any point, like the voice words.
 
@@ -1030,7 +1006,7 @@ class Conversation:
         _READ_ALOUD.set(self._reads_aloud(sender_id))
         return [Reply("note", block["switched"].format(language=picked["in_this"]))]
 
-    def _carry_on(self, channel: str, sender_id: str, state: dict | None) -> list[Reply]:
+    def _carry_on(self, channel: str, sender_id: str, state: Place | None) -> list[Reply]:
         """After "urdu" / "english": the chatbot speaks next, in the new language, so the parent
         is not left waiting. With no check under way, one starts; in the middle of one, the
         question on screen is asked again."""
@@ -1039,8 +1015,8 @@ class Conversation:
                 self.store.clear_conversation(channel, sender_id)
             return self._begin(channel, sender_id)
         stage = state["stage"]
-        if stage == "asking" and state.get("pending"):
-            return self._ask(state["pending"], None)
+        if stage == "asking" and (pending := state.get("pending")):
+            return self._ask(pending, None)
         if stage == "harm_check":
             return [self._harm_question()]
         if stage == "opening":
@@ -1296,10 +1272,7 @@ class Conversation:
     # Assessment
     # ------------------------------------------------------------------
     def _facts(self, assessment_id: str) -> dict:
-        import json
-
-        rows = self.store.db.execute("SELECT name, value FROM fact WHERE assessment_id=?", (assessment_id,)).fetchall()
-        return {r["name"]: json.loads(r["value"]) for r in rows}
+        return self.store.facts(assessment_id)
 
     def _opening(self, channel, sender_id, state, text) -> list[Reply]:
         """The parent's own words about what is wrong. Recorded as the presenting complaint and shown to
@@ -1605,7 +1578,7 @@ class Conversation:
 
     def _next(self, channel, sender_id) -> list[Reply]:
         state = self._conversation(channel, sender_id)
-        aid = state["assessment_id"]
+        child_id, aid = in_check(state)
         facts = self._facts(aid)
 
         sources = self.store.sources(aid)
@@ -1656,7 +1629,7 @@ class Conversation:
             "completed_assessment",
             channel=channel,
             sender_id=sender_id,
-            child_id=state["child_id"],
+            child_id=child_id,
             detail=f"{aid} {result.colour}",
         )
         data = format_result(result, self.engine, facts)
@@ -1667,11 +1640,11 @@ class Conversation:
             action = block["action"]
             # A problem it cannot assess was named, and the parent was told to come in today:
             # the result says so too, not "if you are worried".
-            named = self._other_problem(self.store.parent_words(state["assessment_id"]))
+            named = self._other_problem(self.store.parent_words(aid))
             if named and block.get("action_named"):
                 action = block["action_named"].format(quote=named)
             data.update(header=block["header"], action=action, not_covered=True)
-        child = self.store.get_child(state["child_id"]) if state.get("child_id") else None
+        child = self.store.get_child(child_id)
         data = personal_result(data, result, self.engine, facts, child.label if child else None)
         replies = []
         if before and before != result.colour:
@@ -1758,28 +1731,23 @@ class Conversation:
         return [Reply("advice", block[key].format(name=name))]
 
     # ------------------------------------------------------------------
-    # Check-ins (bots/paediatrics/src/shalamar_paediatrics/checkins.py) - checking back on a child sent home
+    # Check-ins (bots/paediatrics/src/shalamar_paediatrics/follow_up/checkins.py) - checking back on a child sent home
     # ------------------------------------------------------------------
     def _schedule_checkin(self, channel, sender_id, state, aid, result, not_covered) -> Reply | None:
         child_id = state.get("child_id")
         if not child_id or not hasattr(self.store, "add_checkin"):
             return None
-        planned = None if not_covered else chk.plan(self.engine, result)
+        planned = None if not_covered else checkin_plan.plan(self.engine, result)
         if planned is None:
             # Emergency (or nothing to check on): anything still waiting is withdrawn.
-            self.store.db.execute(
-                """UPDATE checkin SET status='cancelled', note='newer outcome needs no check-in'
-                                     WHERE child_id=? AND status='scheduled'""",
-                (child_id,),
-            )
-            self.store.db.commit()
+            self.store.cancel_checkins(child_id, "newer outcome needs no check-in")
             return None
         days, questions = planned
         due = datetime.now(UTC) + timedelta(days=days)
         self.store.add_checkin(aid, channel, sender_id, child_id, due.isoformat(timespec="seconds"), questions)
         child = self.store.get_child(child_id)
         text = self.engine.rules["checkins"]["scheduled"].format(
-            name=child.label if child else "your child", days=chk.days_text(days)
+            name=child.label if child else "your child", days=checkin_plan.days_text(days)
         )
         return Reply("note", text)
 
@@ -1787,7 +1755,7 @@ class Conversation:
         """A check-in starting over a check the family left half-way: that check is closed as
         abandoned, as when they choose to start again, rather than left "in progress" for good.
         (A check still under way never gets here: checkins.run_due waits for it.)"""
-        state = self.store.get_conversation(channel, sender_id) or {}
+        state: Place = self.store.get_conversation(channel, sender_id) or {}
         aid = state.get("assessment_id")
         if (
             aid
@@ -1911,7 +1879,7 @@ class Conversation:
         while len(answers) < len(questions) and answers.get(questions[len(answers)].get("skip_if", "")) is True:
             nxt = questions[len(answers)]
             answers[nxt["key"]] = nxt["improved_if"] == "yes"
-        level = chk.score(questions, answers)
+        level = checkin_plan.score(questions, answers)
         self.store.update_checkin(checkin["id"], answers=answers)
         if level != "pink" and len(answers) < len(questions):
             checkin["answers"] = answers

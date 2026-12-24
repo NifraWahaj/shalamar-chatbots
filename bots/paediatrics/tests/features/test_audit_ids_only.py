@@ -17,9 +17,9 @@ from helpers import paediatric_calls, router_for
 
 import maintenance
 from shalamar import accounts, assign, audit_log, cases, clock, medicine, numbers, whatsapp
-from shalamar_paediatrics import movecase, registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import movecase, registration
 
 A, B = "923000004501", "923000004502"
 BOSS = {"id": "x", "username": "boss", "name": "Boss"}

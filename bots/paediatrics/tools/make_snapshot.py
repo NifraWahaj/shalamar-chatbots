@@ -18,8 +18,8 @@ import json
 import sys
 from pathlib import Path
 
-from shalamar_paediatrics.conversation import collect_signs
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.rules.questions import collect_signs
 
 SNAPSHOT = Path(__file__).resolve().parents[1] / "tests" / "data" / "snapshot.json"
 AGES = [1, 2.5, 4, 8, 14, 30, 50]

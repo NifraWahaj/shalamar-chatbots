@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[4]  # the project folder
 from helpers import as_messages
 
 from shalamar import reply_items, whatsapp
-from shalamar_paediatrics.conversation import Reply
+from shalamar.replies import Reply
 from shalamar_paediatrics.paths import KNOWLEDGE, MEDIA
 
 

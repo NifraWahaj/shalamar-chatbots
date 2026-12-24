@@ -81,21 +81,14 @@ def _mr_taken(store, children: list[dict], home: str | None = None, except_child
     for c in children:
         if not c.get("mr"):
             continue
-        row = store.db.execute(
-            "SELECT id, label, household_id, emr_id FROM child WHERE lower(emr_id)=lower(?)", (c["mr"],)
-        ).fetchone()
-        if row is None:
-            # One of a child's further MR numbers (bots/paediatrics/src/shalamar_paediatrics/child_codes.py).
-            row = store.db.execute(
-                """SELECT c.id, c.label, c.household_id, m.mr AS emr_id
-                   FROM child_mr m JOIN child c ON c.id = m.child_id WHERE lower(m.mr)=lower(?)""",
-                (c["mr"],),
-            ).fetchone()
-        if row is None or row["id"] == except_child:
+        found = store.child_with_mr(c["mr"])  # its first MR number, or a further one
+        kid = store.get_child(found) if found else None
+        if kid is None or kid.id == except_child:
             continue
-        if home is not None and row["household_id"] == home and except_child is None:
-            return f"{row['label']} ({row['emr_id']}) is already registered in this family."
-        nums = store.family_phones(row["household_id"])
+        mr = store.mr_as_kept(kid.id, c["mr"])
+        if home is not None and kid.household_id == home and except_child is None:
+            return f"{kid.label} ({mr}) is already registered in this family."
+        nums = store.family_phones(kid.household_id)
         shown = (
             ", ".join(
                 f"0{p['phone'][2:5]} ...{p['phone'][-4:]}" + (f" ({p['relation']})" if p["relation"] else "")
@@ -104,7 +97,7 @@ def _mr_taken(store, children: list[dict], home: str | None = None, except_child
             or "another number"
         )
         return (
-            f"{row['label']} ({row['emr_id']}) is already registered, with {shown}. "
+            f"{kid.label} ({mr}) is already registered, with {shown}. "
             f"Find that family in the list and use Add child there."
         )
     return None
@@ -147,17 +140,15 @@ def possible_duplicates(store, children: list[dict], except_child: str | None = 
     """Children already on record with the same date of birth and a similar name."""
     out = []
     for c in children:
-        for row in store.db.execute(
-            "SELECT id, label, dob, household_id FROM child WHERE dob=? AND source='registered'", (c["dob"],)
-        ).fetchall():
-            if row["id"] == except_child or not similar_names(c["name"], row["label"]):
+        for kid in store.registered_on(c["dob"]):
+            if kid.id == except_child or not similar_names(c["name"], kid.label):
                 continue
-            nums = store.family_phones(row["household_id"])
+            nums = store.family_phones(kid.household_id)
             out.append(
                 {
-                    "id": row["id"],
-                    "name": row["label"],
-                    "dob": row["dob"],
+                    "id": kid.id,
+                    "name": kid.label,
+                    "dob": kid.dob,
                     "entered": c["name"],
                     "family": nums[0]["phone"] if nums else "",
                     "numbers": [
@@ -400,13 +391,8 @@ def subjects(store, phone: str) -> list[dict]:
 
 def find_subjects(store, words: str) -> list[str]:
     """The numbers of families with a child whose name or MR number has these words."""
-    homes = store.db.execute(
-        """SELECT DISTINCT c.household_id FROM child c LEFT JOIN child_mr m ON m.child_id = c.id
-            WHERE instr(lower(c.label), lower(:w)) OR instr(lower(coalesce(c.emr_id, '')), lower(:w))
-               OR instr(lower(coalesce(m.mr, '')), lower(:w))""",
-        {"w": words},
-    ).fetchall()
-    return [p["phone"] for home in homes for p in store.family_phones(home[0])]
+    homes = store.households_with(words)
+    return [p["phone"] for home in homes for p in store.family_phones(home)]
 
 
 def register_subject(store, by: dict, phone: str, values: dict, confirmed: bool) -> dict:
@@ -417,8 +403,8 @@ def register_subject(store, by: dict, phone: str, values: dict, confirmed: bool)
 
 
 def edit_subject(store, by: dict, child_id: str, values: dict, confirmed: bool) -> dict:
-    row = store.db.execute("SELECT household_id FROM child WHERE id=?", (child_id,)).fetchone()
-    phones = store.family_phones(row["household_id"]) if row else []
+    home = store.household_of(child_id)
+    phones = store.family_phones(home) if home else []
     if not phones:
         return {"error": "That child is not registered."}
     return edit_child(store, by, phones[0]["phone"], child_id, values, confirmed)

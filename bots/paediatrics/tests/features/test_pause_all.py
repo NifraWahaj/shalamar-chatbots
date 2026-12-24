@@ -12,9 +12,9 @@ from datetime import UTC, datetime, timedelta
 from helpers import OnWhatsApp, router_for
 
 from shalamar import signup, staff_actions
-from shalamar_paediatrics import checkins
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.follow_up import checkins
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, SANA_MUM, ALI_MUM = "whatsapp", "923000006001", "923000006002"

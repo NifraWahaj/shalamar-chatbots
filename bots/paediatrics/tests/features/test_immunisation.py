@@ -11,8 +11,9 @@ holds the result back, and a family sent to emergency is not asked about vaccine
 
 from helpers import begin_check, e, run_to_outcome
 
-from shalamar_paediatrics.conversation import Conversation, _vaccines_due
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording.results import _vaccines_due
 
 CH = "web"
 

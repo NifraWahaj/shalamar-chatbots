@@ -12,7 +12,8 @@ import pytest
 
 from shalamar import clock, plug, programmes
 from shalamar.store import PlatformStore
-from shalamar_paediatrics import bot, registration
+from shalamar_paediatrics import bot
+from shalamar_paediatrics.staff import registration
 
 BY = {"username": "desk", "name": "Desk"}
 PHONE, OTHER = "923000006101", "923000006102"

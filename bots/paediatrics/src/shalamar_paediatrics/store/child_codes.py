@@ -52,6 +52,12 @@ class ChildCodes(Part):
             r = self.db.execute("SELECT child_id FROM child_mr WHERE lower(mr)=lower(?)", (mr,)).fetchone()
         return r[0] if r else None
 
+    def mr_as_kept(self, child_id: str, mr: str) -> str:
+        """The MR number as it is on this child's record, whatever capitals it was typed with."""
+        child = self.db.execute("SELECT emr_id FROM child WHERE id=?", (child_id,)).fetchone()
+        kept = [child["emr_id"] or "" if child else "", *self.child_mrs(child_id)]
+        return next((k for k in kept if k.lower() == mr.lower()), mr)
+
     def link_child(self, child_id: str, same_as: str, by: str = "") -> None:
         self.db.execute(
             """INSERT INTO child_link (child_id, same_as, linked_by, linked_at) VALUES (?,?,?,?)

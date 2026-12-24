@@ -2,8 +2,6 @@
 The outcome as the family sees it: the result message in the agreed order
 (format_result, personal_result), why it came out that way in plain words
 (why_signs), and the booklet's home-care and return advice.
-
-Pulled out of conversation.py; it re-exports these names.
 """
 
 from __future__ import annotations
@@ -12,7 +10,7 @@ from datetime import datetime
 
 from shalamar import clock
 from shalamar.replies import Reply
-from shalamar_paediatrics import checkins as chk
+from shalamar_paediatrics.rules import checkin_plan
 
 
 def _day(when: datetime) -> str:
@@ -314,11 +312,11 @@ def return_advice(result, engine=None) -> dict:
     # (a day-14 anaemia check is still told, though the chatbot itself
     # checks in within 72 hours).
     lines = [block["no_better"]] if block.get("no_better") else []
-    for days in chk.planned_visits(engine, result):
+    for days in checkin_plan.planned_visits(engine, result):
         if days > 3:
             lines.append(block["check_up_later"].format(days=days))
         else:
-            lines.append(block["check_up_soon"].format(days=chk.days_text(days)))
+            lines.append(block["check_up_soon"].format(days=checkin_plan.days_text(days)))
     follow_up = {"lines": lines} if lines else None
 
     return {"advice": advice, "follow_up": follow_up}

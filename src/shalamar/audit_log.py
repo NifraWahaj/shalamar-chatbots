@@ -6,7 +6,7 @@ it is, so the page and the CSV export show the same thing.
 The platform's own events are named here; each chatbot names its own and words their details, and
 names the children (subjects) and cases its entries give by id, through optional hooks called on its
 own threads (plug.Calls): `audit_words` (a `Words`), `audit_names(subjects, refs)` and
-`audit_details(items)` (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/audit.py).
+`audit_details(items)` (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/staff/audit.py).
 
 The log keeps IDs only. What staff read is looked up as the page is shown:
 the family's number (its last four digits) from its id, the child's name, and what an entry said

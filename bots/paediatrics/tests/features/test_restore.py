@@ -18,8 +18,8 @@ from fastapi.testclient import TestClient
 from helpers import router_for
 
 from shalamar import health, restore, whatsapp
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 PHONE = "923001234567"
