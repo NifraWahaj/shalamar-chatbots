@@ -55,8 +55,20 @@ def test_the_shipped_set(check):
         (doctor - lead, sorted(lead - doctor)),
         (
             set(),
-            ["export_study", "pause_chatbot", "send_announcements", "withdraw_family"],
+            [
+                "export_study",
+                "pause_chatbot",
+                "read_audit",
+                "read_audit_patients",
+                "send_announcements",
+                "withdraw_family",
+            ],
         ),
+    )
+    check(
+        "only a programme lead sees patients' details in the Audit Log",
+        [r for r in pol.roles if can([r], "read_audit_patients")],
+        ["programme_lead"],
     )
     check("a doctor does not manage accounts", can(["doctor"], "manage_staff"), False)
     check(

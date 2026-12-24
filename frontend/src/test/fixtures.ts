@@ -18,6 +18,7 @@ const none: Caps = {
   prescribe_medicine: false,
   read_audit: false,
   export_audit: false,
+  read_audit_patients: false,
   manage_staff: false,
   pause_chatbot: false,
   withdraw_family: false,
@@ -45,6 +46,8 @@ const LEAD_CAPS: Partial<Caps> = {
   send_announcements: true,
   withdraw_family: true,
   export_study: true,
+  read_audit: true,
+  read_audit_patients: true,
 };
 const ADMIN_CAPS: Partial<Caps> = {
   all_programmes: true,
@@ -55,6 +58,7 @@ const ADMIN_CAPS: Partial<Caps> = {
   see_admin_alerts: true,
   read_audit: true,
   export_audit: true,
+  read_audit_patients: true,
   use_registry: true,
   remove_family: true,
 };

@@ -815,7 +815,7 @@
             "type": "string"
           },
           "case": {
-            "description": "The case to open, if the entry belongs to one.",
+            "description": "The case's number, if the entry belongs to one.",
             "title": "Case",
             "type": "string"
           },
@@ -825,6 +825,7 @@
             "type": "string"
           },
           "child": {
+            "description": "The patient's name; empty where patient details are hidden.",
             "title": "Child",
             "type": "string"
           },
@@ -833,7 +834,7 @@
             "type": "string"
           },
           "family": {
-            "description": "The family's number by its last four digits only.",
+            "description": "The family's number by its last four digits only; empty where patient details are hidden.",
             "title": "Family",
             "type": "string"
           },
@@ -844,6 +845,11 @@
           "label": {
             "description": "The event in plain words.",
             "title": "Label",
+            "type": "string"
+          },
+          "reference": {
+            "description": "The family by a reference that does not say who they are.",
+            "title": "Reference",
             "type": "string"
           },
           "severity": {
@@ -870,6 +876,7 @@
           "who",
           "by",
           "family",
+          "reference",
           "child",
           "case",
           "detail"
@@ -1049,6 +1056,10 @@
             "title": "Read Audit",
             "type": "boolean"
           },
+          "read_audit_patients": {
+            "title": "Read Audit Patients",
+            "type": "boolean"
+          },
           "record_findings": {
             "title": "Record Findings",
             "type": "boolean"
@@ -1112,6 +1123,7 @@
           "prescribe_medicine",
           "read_audit",
           "export_audit",
+          "read_audit_patients",
           "manage_staff",
           "pause_chatbot",
           "withdraw_family",
@@ -6856,7 +6868,7 @@
     },
     "/api/v2/audit/export.csv": {
       "get": {
-        "description": "What the page shows, as a spreadsheet. Administrators only, and recorded.",
+        "description": "What the page shows this person, as a spreadsheet; recorded.",
         "operationId": "audit_export_api_v2_audit_export_csv_get",
         "parameters": [
           {

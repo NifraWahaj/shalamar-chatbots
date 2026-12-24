@@ -492,7 +492,11 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
             res.text.lstrip("\ufeff").splitlines()[0],
             ada.get(V2 + "/audit", params={"q": "Audit Log exported"}).json()["counts"]["all"] >= 1,
         ),
-        ("text/csv; charset=utf-8", '"When","Who","What","Patient","Family","Details","Entry"', True),
+        (
+            "text/csv; charset=utf-8",
+            '"When","Who","What","Patient","Case","Family","Family reference","Details","Entry"',
+            True,
+        ),
     )
 
     check(

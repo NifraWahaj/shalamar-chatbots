@@ -2021,7 +2021,11 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **An account has the same roles in every programme it works in.** Nobody can be a Programme Lead in one and a Doctor in another.
 - **A consultant and a House Officer can do the same things**, because both start as Doctors. A hospital that wants a difference adds a role.
 - **System Administrators can register families as well as delete them:** one permission opens the Patient Registry.
-- **The Audit Log shows System Administrators patients' names, and what an entry says about a family** (a doctor's note, for example), though they cannot open the case.
+- **The Audit Log hides patients from System Administrators, but the Patient Registry does not.** They open it to delete a family's records, so names and phone numbers are visible there.
+- **Anyone who can change roles can give themselves any permission**, including the one that shows patient details. The Audit Log records each change of roles or accounts.
+- **Patient details in the Audit Log are shown only for families whose programmes the reader all works in.** A Programme Lead of one chatbot sees a reference for entries about a family that also uses another, apart from their own chatbot's cases. A removed family shows as a reference to them too, unless they work in every programme.
+- **A Programme Lead reads every entry in the Audit Log**, including staff sign-ins, but cannot export it.
+- **An event the platform does not know counts as one about a patient**, so its details are hidden from anyone who may not see them.
 - **Roles saved before the starting roles changed keep what they allowed.** "Restore default" on Roles and permissions brings in the new ones. An account with a role that no longer exists must be given another first.
 
 ### Registering

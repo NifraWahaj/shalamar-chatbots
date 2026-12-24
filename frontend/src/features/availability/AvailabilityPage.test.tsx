@@ -28,7 +28,7 @@ describe('Chatbot availability', () => {
     await vi.waitFor(() =>
       expect(body).toEqual({ reason: 'maintenance', note: 'new rules going in', programme: '' }),
     );
-    expect(screen.queryByRole('group', { name: 'Which chatbot' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Chatbot' })).not.toBeInTheDocument();
   });
 
   it('offers a programme lead only the chatbots they work in', async () => {
@@ -103,7 +103,7 @@ describe('Chatbot availability', () => {
       }),
     );
     const { user } = renderApp('/availability');
-    const which = await screen.findByRole('group', { name: 'Which chatbot' });
+    const which = await screen.findByRole('group', { name: 'Chatbot' });
     expect(within(which).getByRole('radio', { name: 'All chatbots' })).toBeChecked();
     await user.click(within(which).getByRole('radio', { name: 'One' }));
     await user.click(screen.getByRole('radio', { name: 'Planned update or maintenance' }));

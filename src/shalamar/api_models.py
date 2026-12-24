@@ -125,6 +125,7 @@ class Capabilities(Model):
     prescribe_medicine: bool
     read_audit: bool
     export_audit: bool
+    read_audit_patients: bool
     manage_staff: bool
     pause_chatbot: bool
     withdraw_family: bool
@@ -539,9 +540,12 @@ class AuditEntry(Model):
     severity: Literal["", "warn", "bad"]
     who: str
     by: Literal["staff", "family", "system"]
-    family: str = Field(description="The family's number by its last four digits only.")
-    child: str
-    case: str = Field(description="The case to open, if the entry belongs to one.")
+    family: str = Field(
+        description="The family's number by its last four digits only; empty where patient details are hidden."
+    )
+    reference: str = Field(description="The family by a reference that does not say who they are.")
+    child: str = Field(description="The patient's name; empty where patient details are hidden.")
+    case: str = Field(description="The case's number, if the entry belongs to one.")
     detail: str
 
 

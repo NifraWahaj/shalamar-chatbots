@@ -154,6 +154,11 @@ def test_a_chatbots_alert_is_filed_under_its_programme_and_case(check, phone):
     rows = audit_log.rows(phone.store, plug.Calls(phone.loaded))
     check("in the Audit Log by case number", [r["detail"] for r in rows if r["action"] == "bot_alert"],
           ["Chatbot raised an alert on case S-0001 (Sample)"])  # fmt: skip
+    # The number uses both programmes: someone who works in one of them sees its number only on that one's cases.
+    for works_in, seen in (("sample", {"case"}), ("other", set()), ("sample other", {"case", "family"})):
+        rows = audit_log.rows(phone.store, plug.Calls(phone.loaded), patients_of=set(works_in.split()))
+        named = {"case" if r["action"] == "bot_alert" else "family" for r in rows if r["family"].startswith("•")}
+        check(f"working in {works_in}, the number is shown on", named, seen)
 
 
 # ---- each programme its own code ------------------------------------------------------------------

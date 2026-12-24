@@ -56,7 +56,7 @@ a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
 | Role | Can |
 |---|---|
 | System Administrator | Staff accounts, roles, chatbot availability, system alerts, Audit Log, deleting a family's records; no cases |
-| Programme Lead | Everything a Doctor can, and: pause their own chatbots, send announcements, withdraw a family from the study, download the study's case data |
+| Programme Lead | Everything a Doctor can, and: pause their own chatbots, send announcements, withdraw a family from the study, download the study's case data, read the Audit Log with their own patients' details |
 | Doctor | View and act on cases, enter their own triage, medicine follow-up, receive alerts |
 | Registration Officer | Register families, issue codes, correct phone numbers; no cases |
 | Viewer | View cases (read only) |
@@ -121,10 +121,10 @@ minutes.
 1. **Triage Cases** lists what needs attention first: emergencies, families who cannot get to
    hospital, check-ins that are worse. An emergency stays on that list for 6 hours after its
    result, then moves to the full list whether or not anyone has taken or reviewed it; use
-   **Take this case** and **Reviewed** to keep track.
+   **Take case** and **Mark case reviewed** to keep track.
 2. Open a case: **Conversation** shows every question and answer; **Path** shows the route and
    the booklet rule behind the result.
-3. **Take this case** so others see you have it; **Reviewed** when done.
+3. **Take case** so others see you have it; **Mark case reviewed** when done.
 4. To talk to the family yourself: **Stop chatbot** (with a ready message), then message them.
    Emergencies are still answered while it is stopped. If the family uses more than one chatbot, choose
    to stop only this one or all of them; you can stop only those you work in.
@@ -171,7 +171,7 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
 | Staff Accounts | Create, change and disable accounts; tick the programmes each person works in |
 | Roles and permissions | Who can do what |
 | Chatbot availability | Pause the chatbot for everyone (e.g. maintenance), or one of them if there are several; families who have sent their code are told, and their emergencies still answered |
-| Audit Log | Who did what and when; **Export (CSV)** downloads it |
+| Audit Log | Who did what, when, and to which case. System Administrators see a case number and a family reference; patients' names, numbers and notes are hidden. **Export (CSV)** downloads what you see |
 | Patient Registry → a family → Remove family | Delete a family's records on request (a safety copy is taken first and deleted after 14 days) |
 
 ## 8. Data and privacy
@@ -184,7 +184,8 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
   systems, and the de-identified case data.
 - Every case opened and every action is in the Audit Log.
 - The Audit Log keeps IDs only: no phone numbers, names, MR numbers, parents' words, medicines or
-  notes. The page shows them by looking them up; what an entry said about a family is kept with
+  notes. The page looks them up for staff who may see them (Programme Leads, for their own
+  programmes) and shows everyone else a case number and a family reference. What an entry said about a family is kept with
   that family and deleted with it, and a removed family shows as "Removed family".
 
 ## 9. Things that are not obvious

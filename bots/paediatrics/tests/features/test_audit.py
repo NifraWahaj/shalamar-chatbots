@@ -112,7 +112,7 @@ def test_the_export_cannot_carry_a_formula(check, tmp_path):
 
     made_up = [
         {"at": "2025-11-12", "who": "-Ali", "label": "Signed in", "child": "=2+2",
-         "family": "+923001234567", "detail": "@SUM(A1)", "id": "1"}
+         "case": "", "family": "+923001234567", "reference": "", "detail": "@SUM(A1)", "id": "1"}
     ]  # fmt: skip
     sheet = audit_log.to_csv(made_up)
     for value in ("-Ali", "=2+2", "+923001234567", "@SUM(A1)"):

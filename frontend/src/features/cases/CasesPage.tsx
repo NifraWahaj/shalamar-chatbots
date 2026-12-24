@@ -146,8 +146,8 @@ export function CasesPage() {
                 variant="ghost"
                 size="icon"
                 className="size-7"
-                aria-label="Collapse"
-                title="Collapse"
+                aria-label="Collapse conversations"
+                title="Collapse conversations"
                 onClick={() => fold(true)}
               >
                 <ChevronLeftIcon />
