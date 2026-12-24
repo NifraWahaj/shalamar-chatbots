@@ -219,6 +219,8 @@ def _value(text: str, name: str, drafts: bool) -> str:
 
 def _line(text: str, drafts: bool) -> str | None:
     exact, templates = _table(drafts)
+    if (whole := " ".join(text.split())) in exact:  # a line whose own start is a bullet or a colour
+        return exact[whole]
     lead = m.group(0) if (m := _LEAD.match(text)) else ""
     body = " ".join(text[len(lead) :].split())
     if body in exact:

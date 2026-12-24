@@ -14,9 +14,9 @@ messages:
   # A check left unfinished across an update that changed its questions (knowledge/platform.yaml
   # updated). Agreed 24 Dec 2026.
   "This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.": {text: "یہ چیٹ بوٹ اپ ڈیٹ ہو گیا ہے، اس لیے آپ کو جانچ دوبارہ شروع کرنی ہوگی۔ آپ کے پہلے دیے گئے جواب استعمال نہیں ہوں گے۔ شروع کرنے کے لیے Hi بھیجیں۔", agreed: true}
-  # The platform's reply to an emergency typed at any point (knowledge/platform.yaml emergency). Its
-  # words were agreed on 23 Dec 2026; set `agreed: true` here with that approval.
-  "*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don't wait for a reply here.": {text: "*🔴 یہ ایمرجنسی ہو سکتی ہے۔* ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔ یہاں جواب کا انتظار نہ کریں۔", agreed: false}
+  # The platform's reply to an emergency typed at any point (knowledge/platform.yaml emergency).
+  # Agreed 24 Dec 2026.
+  "*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don't wait for a reply here.": {text: "*🔴 یہ ایمرجنسی ہو سکتی ہے۔* ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔ یہاں جواب کا انتظار نہ کریں۔", agreed: true}
   # Voice notes off or on, and a message passed to the doctor (knowledge/platform.yaml read_aloud,
   # doctor_chat): agreed for the paediatric chatbot, now said by the platform for every one.
   "The questions will be read out loud too. Write \"voice off\" to stop them.": {text: "سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے \"آواز بند\" لکھیں۔", agreed: true}

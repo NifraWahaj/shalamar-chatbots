@@ -94,7 +94,7 @@ def family_lines() -> list[Line]:
     words = signup.WORDS
     platform = [*words["not_registered"], *words["codes"].values(), words["language"]["retry"],
                 words["language"]["switched"], words["availability"]["resumed_all"], router.NOT_AVAILABLE,
-                words["updated"], *words["read_aloud"].values(), router.SENT_TO_STAFF,
+                words["updated"], words["emergency"]["reply"], *words["read_aloud"].values(), router.SENT_TO_STAFF,
                 router.MENU, router.BACK, signup.UNREADABLE_MID_CHECK]  # fmt: skip
     out: dict[str, Line] = {}
     for said in (access.SEND_CODE, access.WRONG_CODE, access.TOO_MANY_TRIES):

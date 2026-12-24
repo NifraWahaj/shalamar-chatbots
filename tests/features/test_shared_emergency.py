@@ -1,6 +1,5 @@
 """An emergency typed at any point is answered and staff alerted, whichever chatbot is open
-(src/shalamar/emergencies.py). The words here are made up: the real list is empty until the project lead and a
-Shalamar doctor agree it.
+(src/shalamar/emergencies.py). Most tests use made-up words, so that they do not depend on the real list.
 
     uv run pytest tests/features/test_shared_emergency.py
 """
@@ -9,13 +8,14 @@ import pytest
 from platform_phone import PHONE, Phone
 from standin import SAMPLE
 
-from shalamar import emergencies
+from shalamar import emergencies, urdu, voice
 from shalamar.access import SEND_CODE
 from shalamar.replies import Reply
 from shalamar.router import EMERGENCY, EMERGENCY_ALERT, NOT_AVAILABLE
 
 HELP = EMERGENCY["reply"]
 PIN = "(location)"
+REAL_WORDS = emergencies.words
 
 
 @pytest.fixture(autouse=True)
@@ -192,3 +192,28 @@ def test_the_words_are_read_from_each_languages_folder(check, tmp_path, monkeypa
         "phrases: [Purple  Smoke, دھواں]\nwhole_message: [zap!]\n", encoding="utf-8"
     )
     check("tidied", real(), (frozenset({"purple smoke", "دھواں"}), frozenset({"zap"})))
+
+
+@pytest.mark.parametrize(
+    "said", ["my father is not breathing", "Behosh ho gaya", "سانس نہیں آ رہی", "EMERGENCY!", "ایمرجنسی"]
+)
+def test_the_real_words_are_answered_at_the_menu(check, phone, monkeypatch, said):
+    monkeypatch.setattr(emergencies, "words", REAL_WORDS)
+    phone.ready({"sample", "other"})
+    phone.say("menu")
+    check("the emergency reply", phone.say(said), [HELP, PIN])
+    check("both programmes' staff are alerted", [p for p, _ in alerts(phone)], ["sample", "other"])
+
+
+def test_a_question_about_an_emergency_is_not_one(check, phone, monkeypatch):
+    monkeypatch.setattr(emergencies, "words", REAL_WORDS)
+    check("only as the whole message", emergencies.found("is this an emergency?"), False)
+    check("nor part of a word", emergencies.found("she is choked up"), False)
+
+
+def test_the_reply_in_urdu_and_read_aloud(check):
+    """Its agreed Urdu, though the line starts with a coloured dot, and a voice note in both languages."""
+    check("in Urdu", urdu.say(EMERGENCY["reply"], "ur").startswith("*🔴 یہ ایمرجنسی ہو سکتی ہے۔*"), True)
+    for language in ("en", "ur"):
+        found = voice.for_text(urdu.say(EMERGENCY["reply"], language), language)
+        check(f"voice note, {language}", bool(found), True)

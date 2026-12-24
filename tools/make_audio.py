@@ -56,6 +56,7 @@ from chatbot_tools import own
 from family_lines import family_lines, homes
 from shalamar import plug, programmes, settings, urdu
 from shalamar.router import spoken_menu
+from shalamar.voice import _plain
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM = ROOT / "knowledge" / "platform.yaml"
@@ -159,7 +160,9 @@ def piper_voice(model: Path):
 
 
 def speak(voice, text: str, out: Path) -> None:
-    """One line read aloud, as a .wav for `package` to turn into a voice note."""
+    """One line read aloud, as a .wav for `package` to turn into a voice note. Its bold marks and
+    coloured dots are not spoken."""
+    text = _plain(text)
     if any(word in text for word in RECORDED_WORDS):
         _speak_with_recorded_words(voice, text, out)
         return
