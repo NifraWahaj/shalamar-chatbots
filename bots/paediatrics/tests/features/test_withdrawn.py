@@ -1,5 +1,5 @@
 """A family who asked Shalamar to stop taking part, withdrawn by staff (src/shalamar/staff_actions.py):
-the children's chatbot cancels their check-ins and medicine reminders still waiting, sends none
+the Paediatrics chatbot cancels their check-ins and medicine reminders still waiting, sends none
 from then on, and leaves them out of the study export. What they said before is kept.
 
     uv run pytest bots/paediatrics/tests/features/test_withdrawn.py

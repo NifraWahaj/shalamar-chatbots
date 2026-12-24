@@ -107,7 +107,7 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:id": [1, ["id"]]},
     }
-    # pf0006 and pd0002: every chatbot's medicine reminders, in the platform's tables; the children's go.
+    # pf0006 and pd0002: every chatbot's medicine reminders, in the platform's tables; the Paediatrics ones go.
     course, message = t.pop("medicine_course"), t.pop("medicine_prompt")
     course["columns"] = [
         ["id", "TEXT", 0, None, 1],

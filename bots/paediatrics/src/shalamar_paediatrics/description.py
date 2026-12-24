@@ -60,10 +60,10 @@ SHOWN_IN = {"pink": "red", "yellow": "yellow", "green": "green"}
 
 DESCRIPTION = Description(
     programme=PROGRAMME,
-    name="Child's illness",
-    menu_line="Child's illness (2 months to 5 years)",
-    button="Child's illness",
-    pick_words=frozenset({"child", "child's illness"}),
+    name="Paediatrics",
+    menu_line="Paediatrics (2 months to 5 years)",
+    button="Paediatrics",
+    pick_words=frozenset({"child", "child's illness", "pediatrics"}),
     register_line="Please register at Shalamar's paediatrics desk first.",
     case_prefix="P",
     consent=_CONSENT["text"],
@@ -117,7 +117,7 @@ DESCRIPTION = Description(
             "شالامار بچوں کے لیے ایک واٹس ایپ چیٹ بوٹ جانچ رہا ہے۔ آپ کی اجازت سے ہم آپ کے بچے کا نام، تاریخِ "
             "پیدائش اور آپ کا فون نمبر محفوظ کریں گے تاکہ چیٹ بوٹ استعمال ہو سکے۔ کیا آپ متفق ہیں؟",
         ),
-        slip_line=("Children's chatbot on WhatsApp", "بچوں کا واٹس ایپ چیٹ بوٹ"),
+        slip_line=("Paediatrics chatbot on WhatsApp", "بچوں کا واٹس ایپ چیٹ بوٹ"),
     ),
     # Its own agreed Urdu, and its pictures, clips and voice notes.
     languages=LANGUAGES,

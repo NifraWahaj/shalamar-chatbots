@@ -29,7 +29,7 @@ def at(day: date, hhmm: str) -> datetime:
 
 
 class Reminders:
-    """The platform's medicine reminders with the children's chatbot: a doctor's actions, its scheduled
+    """The platform's medicine reminders with the Paediatrics chatbot: a doctor's actions, its scheduled
     round, and the family's answers, as the staff pages and the router ask for them."""
 
     def __init__(self, store, conv):

@@ -1,6 +1,6 @@
 import type { Colour } from '@/features/cases/colours';
 
-/** The booklet's colours, which the children's rules and records keep, and the
+/** The booklet's colours, which the Paediatrics rules and records keep, and the
  * platform's colour each is shown in. */
 export type BookletColour = 'pink' | 'yellow' | 'green';
 export const SHOWN_IN: Record<BookletColour, Colour> = { pink: 'red', yellow: 'yellow', green: 'green' };

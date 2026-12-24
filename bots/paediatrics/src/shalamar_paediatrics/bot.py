@@ -36,7 +36,7 @@ QUIET_WITHIN = timedelta(hours=24)
 
 
 class PaediatricBot:
-    """The children's conversation on one channel (WhatsApp)."""
+    """The Paediatrics conversation on one channel (WhatsApp)."""
 
     def __init__(self, conv: Conversation, channel: str) -> None:
         self.conv, self.channel = conv, channel

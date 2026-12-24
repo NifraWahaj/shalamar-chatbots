@@ -141,7 +141,7 @@ def test_a_ready_family_with_no_chatbot_yet_gets_the_menu(check, tmp_path, monke
     check("both chatbots offered, to everyone", phone.menu_buttons(), ["menu:paediatrics", f"menu:{SAMPLE}"])
     check(
         "numbered too, with how to come back",
-        ("1. Child's illness" in words[-1], router.BACK in words[-1]),
+        ("1. Paediatrics" in words[-1], router.BACK in words[-1]),
         (True, True),
     )
     check("no emergency line before it (the hospital's decision)", "1122" in words[0], False)
@@ -274,7 +274,7 @@ def test_an_urdu_family_gets_the_menu_in_urdu_with_its_voice_note(check, tmp_pat
     check("in Urdu", words[-1].startswith("شالامار ہسپتال"), True)
     check("Urdu buttons, English where its Urdu is not agreed",
           [b["reply"]["title"] for b in phone.got[-1]["interactive"]["action"]["buttons"]],
-          ["بچے کی بیماری", "Sample"])  # fmt: skip
+          ["پیڈیاٹرکس", "Sample"])  # fmt: skip
     phone.store.set_family_read_aloud(PHONE, False)
     phone.say("menu")
     check("no voice note for a family that wrote 'voice off'", phone.got[-2]["type"] != "audio", True)
@@ -328,7 +328,7 @@ def test_the_menu_is_built_from_each_chatbots_description(check, tmp_path, monke
     check(
         "numbered in the order they are loaded, the paediatric chatbot first",
         [line for line in words.splitlines() if line[:1].isdigit()],
-        ["1. Child's illness (2 months to 5 years)", "2. Sample chatbot", "3. Third chatbot", "4. Fourth chatbot"],
+        ["1. Paediatrics (2 months to 5 years)", "2. Sample chatbot", "3. Third chatbot", "4. Fourth chatbot"],
     )
     check(
         "four chatbots: a list, one row each",

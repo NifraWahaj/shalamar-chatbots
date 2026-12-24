@@ -46,10 +46,6 @@ Checking on {name}, as we said we would. A few quick questions - just yes or no.
   file: line.a5cacbc4ecd2.ogg
   says: جیسا کہ ہم نے کہا تھا، آپ کے بچے کی خیریت معلوم کر رہے ہیں۔ چند مختصر سوال - صرف ہاں یا نہیں۔
   text: جیسا کہ ہم نے کہا تھا، {name} کی خیریت معلوم کر رہے ہیں۔ چند مختصر سوال - صرف ہاں یا نہیں۔
-Child's illness (2 months to 5 years):
-  file: line.b70983416b23.ogg
-  says: بچے کی بیماری (2 ماہ سے 5 سال)
-  text: بچے کی بیماری (2 ماہ سے 5 سال)
 'Clinic visit today: bring {name} to Shalamar OPD.':
   file: line.1ad4d3bb62cd.ogg
   says: 'آج ہی معائنہ: اپنے بچے کو شالامار او پی ڈی لائیں۔'
@@ -342,6 +338,10 @@ One more thing. By now {name} should have had the vaccines given at {due}. Have 
   file: line.4c9fe246667f.ogg
   says: ایک اور بات۔ اب تک آپ کے بچے کو اپنی عمر کے ٹیکے لگ جانے چاہئیں تھے، جو اس پیغام میں لکھے ہیں۔ کیا یہ سب لگ چکے ہیں؟
   text: ایک اور بات۔ اب تک {name} کو {due} پر لگنے والے ٹیکے لگ جانے چاہییں تھے۔ کیا سب لگ چکے ہیں؟
+Paediatrics (2 months to 5 years):
+  file: line.058bbee8b3d9.ogg
+  says: پیڈیاٹرکس (2 ماہ سے 5 سال)
+  text: پیڈیاٹرکس (2 ماہ سے 5 سال)
 Please also bring your child to Shalamar for a check-up on day {days}.:
   file: line.954d31f80063.ogg
   says: براہِ کرم اس پیغام میں لکھے دن اپنے بچے کو معائنے کے لیے شالامار بھی لائیں۔

@@ -135,7 +135,7 @@ def paediatric_case(store, assessment_id):
 
 
 def case_data(store) -> list[dict]:
-    """The children's de-identified case data (src/shalamar/study.py), as the downloaded file has it."""
+    """The Paediatrics de-identified case data (src/shalamar/study.py), as the downloaded file has it."""
     import csv
 
     from shalamar import study

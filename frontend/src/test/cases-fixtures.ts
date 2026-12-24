@@ -6,13 +6,13 @@ import { chatData, chatMessage, option, step } from './factories';
 export const NOW = new Date('2025-10-25T12:00:00Z').getTime();
 const at = (hoursAgo: number) => new Date(NOW - hoursAgo * 3600 * 1000).toISOString();
 
-/** The children's outcomes, as their chatbot declares them. */
+/** The Paediatrics outcomes, as its chatbot declares them. */
 export const EMERGENCY: Schemas['Outcome'] = { id: 'emergency', label: 'Emergency', colour: 'red' };
 export const SEEN_TODAY: Schemas['Outcome'] = { id: 'seen_today', label: 'Seen today', colour: 'yellow' };
 export const HOME_CARE: Schemas['Outcome'] = { id: 'home_care', label: 'Home care', colour: 'green' };
 export const paediatrics: Schemas['ProgrammeInfo'] = {
   id: 'paediatrics',
-  name: "Child's illness",
+  name: 'Paediatrics',
   case_prefix: 'P',
   outcomes: [EMERGENCY, SEEN_TODAY, HOME_CARE],
   study: true,

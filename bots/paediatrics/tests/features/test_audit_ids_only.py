@@ -124,7 +124,7 @@ def test_the_page_reads_as_before(check, played):
     check(
         "the doctor's note",
         _said(rows, "case_reviewed"),
-        ["Marked case P-0001 reviewed (Child's illness): Spoke to the mother; Zainab is better."],
+        ["Marked case P-0001 reviewed (Paediatrics): Spoke to the mother; Zainab is better."],
     )
     check("the parent's words", _said(rows, "emergency_bypass"), ["My child is not breathing"])
     check("the medicine", _said(rows, "medicine_started")[0].startswith("Amoxicillin syrup 250 mg / 5 ml"), True)

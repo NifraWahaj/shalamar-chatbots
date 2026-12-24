@@ -1,6 +1,6 @@
 import type { Lesson } from '@/features/help/content';
 
-/** Help for what only the children's chatbot has, shown under its name on the Help page. */
+/** Help for what only the Paediatrics chatbot has, shown under its name on the Help page. */
 export const lessons: Lesson[] = [
   {
     id: 'paediatrics-register',

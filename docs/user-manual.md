@@ -1,10 +1,10 @@
 # User manual
 
 For Shalamar staff using the staff portal. Every chatbot on the shared WhatsApp number uses the same
-portal; today that is the children's chatbot, so the clinical parts below are about it. The portal
+portal; today that is the Paediatrics chatbot, so the clinical parts below are about it. The portal
 also has **Help** (in the account menu, top right) and a **?** on each page.
 
-## 1. What the children's chatbot does
+## 1. What the Paediatrics chatbot does
 
 Families message the chatbot on WhatsApp about a sick child aged
 **2 months to 5 years**. It asks the questions of the **Pakistan IMNCI Chart Booklet (2019)**
@@ -73,7 +73,7 @@ cases, alerts and patients of your programmes. Administrators see every programm
 2. If you register for more than one chatbot, tick each one the family needs. **Read each one's
    sentence to the family** and tick **The family agreed**: every chatbot needs its own tick, and
    the Audit Log records who ticked it.
-3. Fill in the details each chatbot asks for: for the children's chatbot, each child's name, date
+3. Fill in the details each chatbot asks for: for the Paediatrics chatbot, each child's name, date
    of birth and MR number.
 4. **Register and issue code.** Each code is shown **once**, with a QR code. Read it out, let the
    family scan it, or **Print slip**. They send it on WhatsApp from that number; it works once,
@@ -89,7 +89,7 @@ cases, alerts and patients of your programmes. Administrators see every programm
    Urdu). If a family is stuck in a language they cannot read, use the number's **⋮ → Change
    chatbot language**.
 
-In the children's chatbot, in that language only, it then asks for their consent in one short message
+In the Paediatrics chatbot, in that language only, it then asks for their consent in one short message
 (a research study; their answers saved for Shalamar doctors and used without names; their choice;
 they can stop at any time by contacting Shalamar). After they agree,
 one more message says the chatbot does not diagnose or replace a doctor. A family that does not
@@ -139,7 +139,7 @@ minutes.
    for that chatbot only, and is recorded in the Audit Log. The case then shows "Withdrawn from the
    study" and the date. [What it stops and keeps](#withdrawing-from-the-study).
 
-**Case numbers.** Every check has its own number, such as P-0001 (P for the children's chatbot). It is
+**Case numbers.** Every check has its own number, such as P-0001 (P for the Paediatrics chatbot). It is
 never used again. Use it when talking to colleagues about a case.
 
 **More than one programme.** If you work in several, each case shows its programme, and the list's

@@ -3,7 +3,7 @@ only"): while the new code waits, an emergency they type gets the chatbot's emer
 staff the alert; everything else still gets "Please send your Shalamar code". A number that never
 had the programme open gets only the code reply, emergencies included.
 
-Through the real WhatsApp path, the platform asking the children's chatbot (its `emergency` hook).
+Through the real WhatsApp path, the platform asking the Paediatrics chatbot (its `emergency` hook).
 
     uv run pytest tests/features/test_emergency_while_code_waits.py
 """

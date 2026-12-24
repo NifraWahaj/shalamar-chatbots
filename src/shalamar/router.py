@@ -75,7 +75,7 @@ THREADS = 2  # per plugged-in chatbot: one that hangs uses up only its own
 # further down still is picked by its number (every one is numbered in the message).
 BUTTONS_MAX = 3
 ROWS_MAX = 10
-LIST_BUTTON = "Choose"  # the word on the button that opens the list (the children's lists use it too)
+LIST_BUTTON = "Choose"  # the word on the button that opens the list (a chatbot's own lists may use it too)
 
 MENU = "Shalamar Hospital. What would you like help with? Tap one, or reply with its number."
 BACK = "Type menu at any time to come back to this list."

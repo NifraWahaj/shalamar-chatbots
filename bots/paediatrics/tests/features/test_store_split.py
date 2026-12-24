@@ -28,7 +28,7 @@ PAEDIATRIC_TABLES = {
     "finding",
     "push_subscription",
 }
-# The children's modules (they move to bots/paediatrics in step 6f), and the composition points that
+# The Paediatrics modules (they move to bots/paediatrics in step 6f), and the composition points that
 # still name it until then (the services and their store).
 PAEDIATRIC_MODULES = {
     "admin",

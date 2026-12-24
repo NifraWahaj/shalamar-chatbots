@@ -1,4 +1,4 @@
-"""The recording tool lists any chatbot's lines, not only the platform's and the children's
+"""The recording tool lists any chatbot's lines, not only the platform's and the Paediatrics
 (tools/family_lines.py), each for its owner's own languages folder.
 
     uv run pytest tests/features/test_recording_any_chatbot.py

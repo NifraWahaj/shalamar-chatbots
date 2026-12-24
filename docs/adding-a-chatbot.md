@@ -174,7 +174,7 @@ from shalamar.plug import Description, Field, Registers
 - The kinds are `text`, `date`, `mr` and `choice`. No two of your people can share an `mr` number.
 - Without `registers`, staff give one code for the number and there is nothing to fill in.
 - The platform keeps your people. Read them with `platform.people(PROGRAMME, phone)`.
-- **Only if you must keep them in your own tables**, as the children's chatbot does, write all four:
+- **Only if you must keep them in your own tables**, as the Paediatrics chatbot does, write all four:
   `register_subject`, `subjects`, `edit_subject`, `find_subjects` (`src/shalamar/registering.py`).
   One without the others stops the chatbot loading.
 - Staff see only the people of the chatbots on their account. One family can use several chatbots;
@@ -932,12 +932,12 @@ DESCRIPTION = Description(
 
 **A chatbot with only buttons still gets typed messages:** WhatsApp cannot stop a family typing. What it does with them is its own choice, such as asking the question again.
 
-Every emergency word needs two tests: a message that sets it off, and a close one that does not. Do not copy the children's list.
+Every emergency word needs two tests: a message that sets it off, and a close one that does not. Do not copy the Paediatrics list.
 
 - **If you ask an open question, families will use the word "emergency" about the department** ("we waited 5 hours in emergency"). Save their words before you finish the case, and test that sentence.
 - Before a family's first code is accepted, it gets only the code message, even in an emergency.
 - `answer_first` covers the time between the code and the consent. Give back only an emergency's reply, never anything else.
-- **Your own** emergency words are not looked for while staff have stopped the chatbot for a family, or paused it for everyone: the platform keeps the message and your chatbot never sees it. To answer them then, set `answers_while_held=True`. You must then handle stopped, paused and doctor-chat families yourself, as the children's chatbot does. The shared words are answered in every state.
+- **Your own** emergency words are not looked for while staff have stopped the chatbot for a family, or paused it for everyone: the platform keeps the message and your chatbot never sees it. To answer them then, set `answers_while_held=True`. You must then handle stopped, paused and doctor-chat families yourself, as the Paediatrics chatbot does. The shared words are answered in every state.
 
 ## 7. Its Urdu
 
@@ -1031,7 +1031,7 @@ These files are shared, so change them in the same commit as the chatbot.
 | `.github/workflows/check.yml` | `CHATBOTS` in `python-checks`: the same list. A `matrix.bot` entry named `appointments` that runs the first two commands of section 10, each with `uv run --frozen`, joined with `&&` |
 | `.github/workflows/weekly-update.yml` | The same `matrix.bot` entry, with `--locked` for `--frozen` |
 
-Leave `[tool.coverage.run]` alone: the coverage floor is measured with the children's tests only, so your code would count as untested.
+Leave `[tool.coverage.run]` alone: the coverage floor is measured with the Paediatrics tests only, so your code would count as untested.
 
 The order in `CHATBOTS` is the order of the menu. Then:
 
@@ -1427,7 +1427,7 @@ def test_it_is_listed():
 File: `bots/appointments/tests/test_beside_another.py`
 
 ```python
-"""The appointments chatbot beside the children's one, with the menu.
+"""The appointments chatbot beside the Paediatrics one, with the menu.
 
 CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot \
     uv run pytest bots/appointments/tests/test_beside_another.py
@@ -1535,7 +1535,7 @@ Every message goes through the real code. Sign-up is off, so there is no code or
 
 In `Dockerfile`:
 
-1. Beside the same line for the children's chatbot, add `COPY bots/appointments/pyproject.toml ./bots/appointments/`. It lets Docker reuse the installed packages when only your code changes.
+1. Beside the same line for the Paediatrics chatbot, add `COPY bots/appointments/pyproject.toml ./bots/appointments/`. It lets Docker reuse the installed packages when only your code changes.
 2. In `ENV`, add the module to `CHATBOTS`.
 
 Nothing else: the image already copies all of `bots/`, and the tables are made when a service starts. `tests/` is left out of the image by name at the top level only, so a chatbot's own tests do go in.

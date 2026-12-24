@@ -192,7 +192,7 @@ class Conversation:
             again = self.store.last_question(channel, sender_id) if not replies else None
             if again:
                 replies = [Reply(again["kind"], again["text"], again["data"])]
-            self._log(channel, sender_id, "(chose a child's illness from the menu)", replies,
+            self._log(channel, sender_id, "(chose Paediatrics from the menu)", replies,
                       pending=state.get("pending") if state else None, typed=False)  # fmt: skip
             return urdu.for_family(self.store, sender_id, replies)
         finally:

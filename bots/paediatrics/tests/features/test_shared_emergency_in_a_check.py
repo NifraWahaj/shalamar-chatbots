@@ -1,4 +1,4 @@
-"""The platform's shared emergency check (src/shalamar/emergencies.py) with the children's chatbot:
+"""The platform's shared emergency check (src/shalamar/emergencies.py) with the Paediatrics chatbot:
 its own reply, or the platform's where the words are not its own. The shared words here are made up.
 
     uv run pytest tests/features/test_shared_emergency_in_a_check.py

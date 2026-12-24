@@ -1,7 +1,7 @@
 """
 Its de-identified case data: one row per check, for evaluating the chatbot. The platform makes the
 file (src/shalamar/study.py): it gives each child a study code, leaves out families who left the
-study and adds the doctor's own triage. What the children's chatbot gives for each check:
+study and adds the doctor's own triage. What the Paediatrics chatbot gives for each check:
 
     age_months                 the child's age at the check
     channel, language, read_aloud   whatsapp or the web app; the family's language and voice notes

@@ -25,7 +25,7 @@ Python 3.13 (FastAPI) and React, run with Docker.
 
 | Chatbot | For | More |
 |---|---|---|
-| Children's illness | Children aged 2 months to 5 years: how urgently a sick child needs to be seen (Pakistan IMNCI, 2019) | [bots/paediatrics](bots/paediatrics/README.md) |
+| Paediatrics | Children aged 2 months to 5 years: how urgently a sick child needs to be seen (Pakistan IMNCI, 2019) | [bots/paediatrics](bots/paediatrics/README.md) |
 
 ### Adding a chatbot
 
@@ -83,7 +83,7 @@ approval too.
 | [Installation guide](docs/installation-guide.md) | IT: the server, settings, WhatsApp, backups, updates |
 | [Code guide](docs/code-guide.md) | Developers: how the code is organised, data, APIs, tests, making changes |
 | [Adding a chatbot](docs/adding-a-chatbot.md) | Developers of a new chatbot, step by step |
-| [Children's chatbot](bots/paediatrics/README.md) | What it decides, where its rules and words are |
+| [Paediatrics chatbot](bots/paediatrics/README.md) | What it decides, where its rules and words are |
 | [Staff portal code](frontend/README.md) | Developers of the staff pages |
 | [Database changes](migrations/README.md) | Developers changing a table |
-| [Platform media](media/README.md), [children's media](bots/paediatrics/media/README.md) | Pictures, clips and recordings |
+| [Platform media](media/README.md), [Paediatrics media](bots/paediatrics/media/README.md) | Pictures, clips and recordings |
