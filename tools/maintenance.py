@@ -141,6 +141,20 @@ def seal_audit() -> str:
     return "audit intact" if v["ok"] else f"AUDIT BROKEN at entry {v['broken_at']}"
 
 
+def record_offsite(failed: str = "") -> None:
+    """What deploy/offsite-backup.sh reports: the copy arrived, or what it was doing when it failed.
+    System status and the alerts read it (src/shalamar/health.py)."""
+    where = BACKUPS / "offsite.json"
+    try:
+        sent_at = json.loads(where.read_text(encoding="utf-8")).get("sent_at")
+    except (OSError, ValueError):
+        sent_at = None
+    if not failed:
+        sent_at = datetime.now(UTC).isoformat(timespec="seconds")
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    where.write_text(json.dumps({"sent_at": sent_at, "failed": failed}), encoding="utf-8")
+
+
 def backup_due() -> bool:
     """True when no backup has been made in the last 20 hours."""
     try:
@@ -152,6 +166,12 @@ def backup_due() -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["--offsite-sent"]:
+        record_offsite()
+        return 0
+    if argv[:1] == ["--offsite-failed"]:
+        record_offsite(" ".join(argv[1:]) or "it was sent")
+        return 0
     # The tables as this version expects them, as when the services start (a new database, or
     # maintenance running before the services on a fresh machine).
     migrate.upgrade(DB)

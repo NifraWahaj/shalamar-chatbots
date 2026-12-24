@@ -15,6 +15,7 @@ COOKIE_SECURE=1 then), or passwords would travel in the clear.
 """
 
 import logging
+import threading
 from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import quote
@@ -251,6 +252,7 @@ def main() -> None:
         log.warning(
             'no staff accounts yet: create the first with tools/staff.py add <username> "<Full name>" system_admin'
         )
+    threading.Thread(target=health.watch_backups, args=(store,), daemon=True).start()
     log.info("staff pages starting", extra={"url": f"http://localhost:{PORT}"})
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning", log_config=None)
 

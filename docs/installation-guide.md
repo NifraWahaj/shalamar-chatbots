@@ -163,6 +163,16 @@ whether it offers FTPS or SFTP, and how long they keep files.
    ```
 4. Put the address in `~/.triage-ops` (`chmod 600 ~/.triage-ops`): `OFFSITE_URL=ftp://<ftp host>`
    for FTPS, or `OFFSITE_URL=sftp://<host>`. Plain FTP is refused by the script.
+   **Shalamar's FTP server uses a certificate it made itself**, so the script is told to accept that
+   one and no other. Save it, and read its fingerprint:
+   ```bash
+   openssl s_client -connect <ftp host>:21 -starttls ftp </dev/null 2>/dev/null | openssl x509 > ~/.offsite-cert.pem
+   openssl x509 -in ~/.offsite-cert.pem -noout -fingerprint -sha256 -enddate
+   echo 'OFFSITE_CERT=$HOME/.offsite-cert.pem' >> ~/.triage-ops
+   ```
+   **Ask Shalamar's IT to read the fingerprint out from their server and compare**: this step is what
+   proves that it is their server. When they renew the certificate (or it reaches its end date), the
+   copies stop and administrators are alerted; repeat this step.
 5. Run it once by hand: `/srv/triage/deploy/offsite-backup.sh`. It makes and test-restores a new
    backup, encrypts it, sends it, fetches it back to compare, and only then deletes copies past the
    newest 14. It must end with "done".
@@ -170,6 +180,12 @@ whether it offers FTPS or SFTP, and how long they keep files.
    ```
    0 4 * * * /srv/triage/deploy/offsite-backup.sh >> $HOME/offsite-backup.log 2>&1
    ```
+
+**If the copies stop:** the script tells the app how each run went. System status shows "Off-server
+backups", and administrators get an alert on the staff pages, once a day, within an hour of a failed
+run or when none has worked for two days. The same alert covers the daily backup on this server. It
+is shown on the staff pages only: if the whole server is down, the outside monitor (section 6) is
+what notices.
 
 To use a copy: fetch it, decrypt it with
 `gpg --batch --pinentry-mode loopback --passphrase-file ~/.backup-pass -d -o triage-YYYY-MM-DD.db triage-YYYY-MM-DD.db.gpg`,
@@ -259,4 +275,4 @@ already using the chatbot; `429` over 60 requests a minute.
 | Staff portal will not load | `dc ps` | `dc restart web`; `dc logs --tail 50 web` |
 | "Could not be delivered" alerts | The alert names the family | Phone the family |
 | Backup late or failed | `dc ps`, `df -h` | `dc logs --tail 50 maintenance`; free disk space |
-| No new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` by hand; check the FTP host, login and FTPS |
+| "Backups are not working" alert, or no new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` by hand; check the FTP host, login and FTPS |

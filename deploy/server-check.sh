@@ -41,7 +41,7 @@ from shalamar.store import PlatformStore
 
 logging.disable(logging.CRITICAL)
 s = settings.get()
-for name, check in health.CHECKS:
+for name, check in health.checks():
     if name == "Message delivery":
         continue  # staff are alerted to each one on the staff pages
     state, detail = check()
