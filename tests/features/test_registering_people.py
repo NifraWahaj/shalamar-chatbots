@@ -97,8 +97,6 @@ def test_taking_a_programme_away_stops_its_unused_codes_at_once(check, phone):
     store.set_programmes(PHONE, {"sample"})
     check("its unused code no longer works", codes.matching(store, PHONE, spare), [])
     check("and shows as expired", codes.state(store, "other", "s-spare"), codes.EXPIRED)
-    check("nor is it remembered as once open", store.code_once_accepted(PHONE, "other"), False)
     check("a code already used stays on record", store.code_accepted("other", "s-other"), True)
     check("the other programme's codes still work", len(codes.matching(store, PHONE, kept)), 1)
-    check("and it is still open", (store.programme_unlocked(PHONE, "sample"), store.code_once_accepted(PHONE, "sample")),
-          (True, True))  # fmt: skip
+    check("and it is still open", store.programme_unlocked(PHONE, "sample"), True)

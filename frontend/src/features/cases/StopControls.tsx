@@ -29,7 +29,7 @@ export type Choosing = 'one' | 'all' | null;
 /**
  * Stop the chatbot for this family: this case's own or, when they use others too, all of them. It takes effect at once (the family is told it is not
  * available); then staff choose whether to send one of the agreed messages too. Their later
- * messages are kept, not answered; emergencies still are. Resume hands it back.
+ * messages are kept, not answered, an emergency included. Resume hands it back.
  */
 type Props = {
   c: CaseSummary;

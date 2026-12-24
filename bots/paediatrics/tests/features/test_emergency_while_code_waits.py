@@ -1,23 +1,20 @@
-"""An emergency from a family whose code staff replaced (Nifra, 23 Dec 2026: "Yes, emergencies
-only"): while the new code waits, an emergency they type gets the chatbot's emergency reply and its
-staff the alert; everything else still gets "Please send your Shalamar code". A number that never
-had the programme open gets only the code reply, emergencies included.
+"""A family whose code staff replaced: until the new one is sent, every message, an
+emergency included, gets only "Please send your Shalamar code", and staff no alert.
 
-Through the real WhatsApp path, the platform asking the Paediatrics chatbot (its `emergency` hook).
+Through the real WhatsApp path.
 
     uv run pytest tests/features/test_emergency_while_code_waits.py
 """
 
 from __future__ import annotations
 
-import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from helpers import app_conversation, router_for
 
 from shalamar import access as acc
-from shalamar import numbers, whatsapp
+from shalamar import whatsapp
 from shalamar_paediatrics import child_codes
 
 PHONE = "923000007001"
@@ -69,21 +66,15 @@ def _emergency(words: list[str]) -> bool:
     return "Emergency" in joined or "ایمرجنسی" in joined
 
 
-def test_only_child_reissued_emergency_answered_anything_else_asked_for_the_code(check, family):
+@pytest.mark.parametrize("language", ["English", "Urdu"])
+def test_only_child_reissued_only_the_code_reply(check, family, language):
     _conv, _router, say, sign_up, reissue, alerts = family
-    (ayesha,) = sign_up()
+    (ayesha,) = sign_up(language=language)
+    before = alerts()
     reissue(ayesha)
-    before = alerts().count("emergency")
-    check("an emergency: the emergency reply", _emergency(say(URGENT)), True)
-    check("and staff alerted", alerts().count("emergency"), before + 1)
-    check("anything else: the code reply", say("she has a cough")[-1], acc.SEND_CODE)
-
-
-def test_in_urdu_too(check, family):
-    _conv, _router, say, sign_up, reissue, _alerts = family
-    (ayesha,) = sign_up(language="Urdu")
-    reissue(ayesha)
-    check("the emergency reply, in Urdu", "ایمرجنسی" in " ".join(say("سانس نہیں لے رہی")), True)
+    check("an emergency: only the code reply", say(URGENT), say("she has a cough"))
+    check("which is the agreed one", acc.SEND_CODE in say(URGENT)[0] if language == "English" else True, True)
+    check("and no alert", alerts(), before)
 
 
 def test_second_child_still_open_the_chatbot_answers_as_before(check, family):
@@ -106,35 +97,6 @@ def test_never_accepted_gets_only_the_code_reply(check, family):
     check("no emergency alert", "emergency" in alerts(), False)
 
 
-def test_a_removed_family_starts_again_from_nothing(check, family):
-    conv, _router, say, sign_up, _reissue, _alerts = family
-    sign_up()
-    numbers.remove_family(conv.store.platform, {"username": "admin", "name": "Admin"}, PHONE)
-    check("the record that a code was accepted goes too", conv.store.platform.code_once_accepted(PHONE, "paediatrics"),
-          False)  # fmt: skip
-    check("an emergency now gets the not-registered reply", _emergency(say(URGENT)), False)
-
-
-def test_a_failing_or_slow_check_gives_the_code_reply_and_an_alert(check, family, monkeypatch):
-    _conv, router, say, sign_up, reissue, alerts = family
-    (ayesha,) = sign_up()
-    reissue(ayesha)
-    bot = router.bots["paediatrics"]
-
-    def broken(*args):
-        raise RuntimeError("its store is locked")
-
-    monkeypatch.setattr(bot, "emergency", broken)
-    check("failing: the code reply", say(URGENT)[-1], acc.SEND_CODE)
-    check("staff told to phone the family", "error" in alerts(), True)
-
-    def slow(*args):
-        time.sleep(router.described["paediatrics"].time_limit + 0.5)
-
-    monkeypatch.setattr(bot, "emergency", slow)
-    check("too slow: the code reply", say(URGENT)[-1], acc.SEND_CODE)
-
-
 HELD = ("paused", "stopped", "doctor", "declined", "withdrawn")
 
 
@@ -151,19 +113,11 @@ def _hold(conv, how: str) -> None:
 
 
 @pytest.mark.parametrize("how", HELD)
-def test_whatever_staff_have_done_an_emergency_is_answered(check, family, how):
-    """ "Emergencies only", with no exceptions: paused, stopped, with a doctor or
-    without the consent too. Everything else still gets the code reply, never a notice."""
+def test_whatever_else_staff_have_done(check, family, how):
     conv, _router, say, sign_up, reissue, alerts = family
     (ayesha,) = sign_up()
     reissue(ayesha)
     _hold(conv, how)
     before = alerts()
-    check("anything else: only the code reply", say("she has a cough"), [acc.SEND_CODE])
+    check("only the code reply", (say("she has a cough"), say(URGENT)), ([acc.SEND_CODE], [acc.SEND_CODE]))
     check("and no alert", alerts(), before)
-    check("an emergency: the emergency reply", _emergency(say(URGENT)), True)
-    check("and staff alerted", alerts().count("emergency"), before.count("emergency") + 1)
-    kept = [r[0] for r in conv.store.platform.db.execute("SELECT text FROM message WHERE direction='in'")]
-    check("their words kept only with the consent", URGENT in kept, how not in ("declined", "withdrawn"))
-    told = conv.store.platform.db.execute("SELECT COUNT(*) FROM unavailable_notice").fetchone()[0]
-    check("never told it is not available, so never told it is again", told, 0)

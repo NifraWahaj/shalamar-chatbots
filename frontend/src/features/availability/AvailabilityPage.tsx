@@ -166,7 +166,7 @@ function PauseForm({ reasons, chatbots, every }: PauseFormProps) {
           ? 'Pause EVERY chatbot for ALL families?'
           : 'Pause the chatbot for ALL families?',
       description:
-        'Anyone who writes is told it is not available, each time they write; emergencies are still answered; check-ins and medicine reminders wait. Recorded in the Audit Log.',
+        'Anyone who writes is told it is not available, each time they write, with what to do in an emergency. An emergency they write is not detected, and staff get no emergency alert. Check-ins and medicine reminders wait. Recorded in the Audit Log.',
       confirmLabel: only ? `Pause ${only.name}` : 'Pause for everyone',
       destructive: true,
     });
@@ -210,8 +210,9 @@ function PauseForm({ reasons, chatbots, every }: PauseFormProps) {
         </CardTitle>
         <CardDescription className="text-[13px]">
           Pause it when families should not rely on it: while it is paused, a family who writes is told each
-          time that it is not available, with Shalamar&apos;s number. Emergencies are still answered. Families
-          are never told the reason.
+          time that it is not available, with Shalamar&apos;s number and what to do in an emergency. An
+          emergency they write is not detected, and staff get no emergency alert. Families are never told the
+          reason.
         </CardDescription>
       </CardHeader>
       <CardContent>

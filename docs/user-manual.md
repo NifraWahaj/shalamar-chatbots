@@ -86,7 +86,7 @@ same in all your programmes.
 6. **Click a family** to open it. Lost or expired code: **New code**. Wrong details: correct them
    there. More children: **Add child**.
 7. Until the parent sends the code, the chatbot replies only "Please send your Shalamar code",
-   whatever they send, an emergency included ([the one exception](#9-things-that-are-not-obvious)).
+   whatever they send, an emergency included.
    When the parent sends the code, the chatbot first asks which language they want (English or
    Urdu). If a family is stuck in a language they cannot read, use the number's **⋮ → Change
    chatbot language**.
@@ -126,7 +126,7 @@ minutes.
    the booklet rule behind the result.
 3. **Take case** so others see you have it; **Mark case reviewed** when done.
 4. To talk to the family yourself: **Stop chatbot** (with a ready message), then message them.
-   Emergencies are still answered while it is stopped. If the family uses more than one chatbot, choose
+   **While it is stopped, an emergency they write gets only that same reply, and staff get no emergency alert.** If the family uses more than one chatbot, choose
    to stop only this one or all of them; you can stop only those you work in.
 5. **Check in now** sends a waiting check-in early.
 6. **Medicine follow-up**: add a medicine you prescribed; the family gets dose reminders exactly
@@ -170,7 +170,7 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
 |---|---|
 | Staff Accounts | Create, change and disable accounts; tick the programmes each person works in |
 | Roles and permissions | Who can do what |
-| Chatbot availability | Pause the chatbot for everyone (e.g. maintenance), or one of them if there are several; families who have sent their code are told, and their emergencies still answered |
+| Chatbot availability | Pause the chatbot for everyone (e.g. maintenance), or one of them if there are several; families who write are told it is not available and what to do in an emergency, and nothing else |
 | Audit Log | Who did what, when, and to which case. System Administrators see a case number and a family reference; patients' names, numbers and notes are hidden. **Export (CSV)** downloads what you see |
 | Patient Registry → a family → Remove family | Delete a family's records on request (a safety copy is taken first and deleted after 14 days) |
 
@@ -196,9 +196,9 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
 |---|---|
 | has sent a code that was accepted | Emergency reply, and staff get an alert |
 | has not agreed to the study, said no, or was withdrawn | Emergency reply and alert |
-| is one the chatbot was stopped for, or is talking with a doctor | Emergency reply and alert |
-| writes while the chatbot is paused for everyone | Emergency reply and alert |
-| was let in before, and is waiting on a **replacement** code | Emergency reply and alert. Anything else gets "Please send your Shalamar code." |
+| is talking with a doctor | Emergency reply and alert |
+| is one the chatbot was stopped for, or writes while it is paused | **Only told it is not available, to call Shalamar, and in an emergency to go there or call 1122. No emergency alert** |
+| was let in before, and is waiting on a **replacement** code | **Only "Please send your Shalamar code." No alert** |
 | is registered but has **never** sent a code | **Only "Please send your Shalamar code." No alert** |
 | has had access switched off, or is not registered | **Only told the chatbot is for registered patients, with Shalamar's phone number. No alert** |
 
@@ -214,8 +214,8 @@ send it before they leave the desk.
 ### Codes
 
 - **A new code cancels that child's old one at once.** If it was the only code the family had sent,
-  they are shut out until they send the new one, even in the middle of a check. Only emergencies are
-  answered meanwhile. Give one only when it is needed, and ask the parent to send it straight away.
+  they are shut out until they send the new one, even in the middle of a check. An emergency they
+  write meanwhile gets only the code reply. Give one only when it is needed, and ask the parent to send it straight away.
 - **Adding another child does not shut the family out.** The new child cannot be checked until that
   child's own code is sent; if the parent writes about them first, the chatbot asks for it.
 - **A code works only from the number it was given for.**

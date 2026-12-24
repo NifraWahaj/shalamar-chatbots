@@ -94,7 +94,8 @@ DESCRIPTION = Description(
     stopped_line=str(_RULES["availability"]["stopped"]),
     resumed_line=str(_RULES["availability"]["resumed"]),
     staff_messages=tuple(dict(m) for m in _RULES.get("staff_messages", [])),
-    # It still answers an emergency from a family staff have stopped, and keeps the rest itself.
+    # It answers a family staff hold itself: an emergency while a doctor talks with them, and its own
+    # "not available" line while it is stopped or paused.
     answers_while_held=True,
     # Its case list's words (src/shalamar/cases.py): the answers a check has, and why to look now.
     steps_word=("answer", "answers"),

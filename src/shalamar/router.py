@@ -36,8 +36,10 @@ its next message, if it is one of those numbers, is taken as a tap on that optio
 
 No chatbot is told about the menu, and the menu decides nothing clinical. Before all of this, what a
 family types is read for the emergency words every chatbot shares (src/shalamar/emergencies.py):
-the family always gets an emergency reply and staff an alert, whatever is open (`_emergency`). Each
-chatbot still checks for its own emergencies itself.
+the family gets an emergency reply and staff an alert, whichever chatbot is open (`_emergency`). Each
+chatbot still checks for its own emergencies itself. A chatbot that is off for the family (stopped,
+paused, or waiting for its code) gives only its standard reply, an emergency's words included:
+that reply says what to do in one.
 """
 
 from __future__ import annotations
@@ -99,8 +101,8 @@ class Bot(Protocol):
     - `follows_outcome(patient, text) -> bool`: a message after its outcome that is still its own;
     - `case_of(patient) -> str | None`: the case the family is on, for an alert about them;
     - `emergency(channel, number, text) -> list[Reply] | None`: its emergency reply alone, its staff
-      alerted, if these words are an emergency; else None, with nothing said or recorded (no "paused"
-      or "stopped" notice). Asked while a family waits on a replacement code;
+      alerted, if these words are an emergency; else None, with nothing said or recorded. Never asked
+      while the chatbot is off for the family (stopped, paused, or waiting for its code);
     - `reply_items(replies) -> list`: sign-up's `Reply` objects about it, in its layout;
     - `yes_or_no(text) -> bool | None`: these typed words as a yes or a no in its own reading, for one
       typed to its latest medicine reminder rather than tapped; None for neither. Without it, only the
@@ -551,13 +553,13 @@ class Router:
             return
         self.store.audit("menu_choice", channel=self.channel, sender_id=sender, detail=bot)
         self.answering[sender] = bot
-        if self._signing(sender, bot, None):
-            return
         if paused := self.store.paused(bot):  # not opened while paused, or stopped for them
             self._paused(sender, bot, paused)
             return
         if self._stopped(sender, bot):
             self._tell(sender, self.described[bot].stopped_line, bot, (None, False), self._case_of(bot, sender))
+            return
+        if self._signing(sender, bot, None):
             return
         self._plugged(sender, bot, _opening, self.bots[bot], sender, self.described[bot].name)
 
@@ -565,6 +567,8 @@ class Router:
         if self._needs_code(sender, bot, _came(text, message)):
             return
         self.answering[sender] = bot
+        if self._off(sender, bot) and self._staff_have_it(sender, bot, message, text):
+            return
         if self._signing(sender, bot, text, chatlog.unread(message)):
             return
         if not self._staff_have_it(sender, bot, message, text):
@@ -588,12 +592,14 @@ class Router:
     def _staff_have_it(self, sender: str, bot: str, message: dict, text: str | None) -> bool:
         """Staff have stopped the chatbot for this family, or a doctor is talking with them
         (src/shalamar/staff_actions.py): unless the chatbot answers held families itself
-        (`Description.answers_while_held`, to still answer an emergency), the family's message is
+        (`Description.answers_while_held`; only once the family has signed up to it), the family's message is
         kept for staff and the chatbot is not given it. A stopped family is told, each time, in that
         chatbot's own words. So too while it is paused for every family (Chatbot availability): the family
         is told the platform's "not available" line each time, told again when it is back on, and
         staff are alerted once."""
-        if self.described[bot].answers_while_held:
+        if self.described[bot].answers_while_held and (
+            self.signup.signed_up(sender, bot) or not self._off(sender, bot)
+        ):
             return False
         held = self._stopped(sender, bot)
         doctor = self.store.doctor_active(self.channel, sender)
@@ -709,17 +715,14 @@ class Router:
         Until then the number is asked for its code, in the agreed words, and True."""
         if not self.require_enrolment or self.store.programme_unlocked(sender, bot):
             return False
-        if self._urgent_while_code_waits(sender, bot, came):
-            return True
         self._tell(sender, acc.SEND_CODE, bot, came)
         self.store.audit("programme_code_needed", channel=self.channel, sender_id=sender, detail=bot)
         return True
 
     def _emergency(self, sender: str, came: tuple[str | None, bool]) -> bool:
         """Typed words with a shared emergency in them (src/shalamar/emergencies.py): answered at once,
-        whatever is open, and True. Only for a programme the number is registered for and has had
-        open, never one switched off or still waiting for its first code; staff of every such
-        programme are alerted, each about their own programme alone.
+        whatever is open, and True. Only for the programmes that are on for this number (`_is_on`);
+        staff of each are alerted, about their own programme alone.
 
         The family gets the reply of the chatbot it is part-way through a check with, or of the only
         one it has (its `emergency` hook, which alerts its own staff); with several and no check under
@@ -728,7 +731,7 @@ class Router:
         text, typed = came
         if not typed or not emergencies.found(text):
             return False
-        open_to = [p for p in self.bots if self._was_open(sender, p)]
+        open_to = [p for p in self.bots if self._is_on(sender, p)]
         if not open_to:
             return False
         route = self.store.route(sender) or {}
@@ -753,16 +756,18 @@ class Router:
         self._send(sender, {"type": "location", "location": EMERGENCY["place"]})
         return True
 
-    def _was_open(self, sender: str, programme: str) -> bool:
-        """Whether this programme is, or has been, open to this number, which is still registered for
-        it and not switched off."""
+    def _is_on(self, sender: str, programme: str) -> bool:
+        """Whether this programme answers this number: registered for it, a code of it accepted, and
+        neither the number nor the chatbot switched off, stopped or paused."""
+        if self._off(sender, programme):
+            return False
         if not self.require_enrolment:
             return True
         if programme not in self.store.programmes(sender):
             return False
         if acc.state_of(self.store.enrolment(sender)) in (acc.UNKNOWN, acc.DISABLED):
             return False
-        return self.store.programme_unlocked(sender, programme) or self.store.code_once_accepted(sender, programme)
+        return self.store.programme_unlocked(sender, programme)
 
     def _emergency_alert(self, sender: str, programme: str, text: str, case: str | None) -> None:
         """Staff of this programme told to phone, once a check (once an hour outside one). The words
@@ -778,32 +783,6 @@ class Router:
             key=f"emergency_typed:{programme}:{sender}:{about}",
             **case_fields(self.store, programme, case),
         )
-
-    def _urgent_while_code_waits(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
-        """A family who had this programme open, and whose codes for it have all been replaced by new
-        ones still waiting (staff gave a new code): an emergency they type is still answered, whatever
-        else staff have done: also paused, stopped, with a doctor, or without the programme's consent
-        (Nifra, 23 Dec 2026: "emergencies only", no exceptions). The chatbot decides, through its
-        `emergency` hook, and alerts its staff. True if it did. Never for a number that has not had
-        the programme open. A hook that fails or is too slow gets the code reply, and staff an alert."""
-        text, typed = came
-        call = getattr(self.bots.get(bot), "emergency", None)
-        if not typed or not text or not callable(call) or not self.store.code_once_accepted(sender, bot):
-            return False
-        try:
-            replies = self._run(bot, call, self.channel, sender, text)
-        except Exception:  # slow or failing: the code reply, and its staff told to phone the family
-            log.exception("a chatbot's emergency check failed", extra={"family": masked(sender), "bot": bot})
-            self.store.add_alert(
-                "error", COULD_NOT_ANSWER, level="bad", detail=self.described[bot].name, sender_id=sender,
-                programme=bot,
-            )  # fmt: skip
-            return False
-        if not replies:
-            return False
-        self.store.audit("urgent_while_code_waits", channel=self.channel, sender_id=sender, detail=bot)
-        self.send_replies(sender, Said(list(replies), bot))
-        return True
 
     def _aloud(self, sender: str, words: str) -> list[dict]:
         """The voice note that reads these words aloud, for a family who has them on (voice off

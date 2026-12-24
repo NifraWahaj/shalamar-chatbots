@@ -32,7 +32,7 @@ def describe(programme: str, prefix: str, name: str) -> Description:
         consent_declined="No problem.",
         time_limit=2,
         outcomes=(Outcome("emergency", "Go to emergency", "red"), Outcome("home", "Care at home", "green")),
-        stopped_line=f"{name} is not available to you just now.",
+        stopped_line=f"{name} is not available to you just now. In an emergency, call 1122.",
         resumed_line=f"{name} is available again.",
         staff_messages=({"id": "call", "label": "We will call", "text": "Shalamar staff will call you."},),
         parts=(

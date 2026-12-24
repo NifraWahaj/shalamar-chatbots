@@ -1025,8 +1025,8 @@ def _others(store: Any, case: cases.Case, reach: Any, user: dict, every: bool) -
     "/cases/{case_id}/stop", response_model=m.Sent, tags=["cases"], responses={**SIGNED_IN, **NO_CASE, **REFUSED}
 )
 def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: Calls):
-    """Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered
-    (the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages."""
+    """Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered,
+    an emergency included. Optionally send one of the agreed messages."""
     reach = _reach(store, calls, case)
     return _done(
         staff_actions.stop(

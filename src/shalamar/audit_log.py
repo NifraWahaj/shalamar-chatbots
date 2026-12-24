@@ -64,7 +64,6 @@ EVENTS: dict[str, tuple] = {
     "programme_not_registered": ("Chose a programme the number is not registered for", "families", "warn"),
     "programme_code_needed": ("Chose a programme whose code the number has not sent", "families", "warn"),
     "emergency_typed": ("Emergency message from a family", "families", "bad"),
-    "urgent_while_code_waits": ("Emergency answered while a new code waits", "families", "bad"),
     "consent_given": ("Consent given", "families"),
     "consent_declined": ("Consent declined", "families", "warn"),
     "study_withdrawn": ("Family withdrawn from the study by staff", "staff", "warn"),
@@ -139,7 +138,6 @@ FAMILY_EVENTS = {
     "programme_not_registered",
     "programme_code_needed",
     "emergency_typed",
-    "urgent_while_code_waits",
     "access_code_locked",
     "medicine_answer",
     "medicine_stopped_by_family",
@@ -153,7 +151,7 @@ REMOVED_FAMILY = "Removed family"
 REMOVED_WORDS = "(removed with the family)"
 REMOVED_CHILD = "a removed patient"
 CASE_REMOVED = "Case removed"
-# An entry about a case, by its case number and programme (IDs only, step 5).
+# An entry about a case, by its case number and programme (IDs only).
 _BY_NUMBER = re.compile(r"^([A-Z]{1,3}-\d{4,}) ([a-z][a-z0-9_]*)\b ?")
 CASE_WORDS = {
     "case_viewed": "Opened case {case} ({programme})",
@@ -199,7 +197,6 @@ DEFAULT_DETAIL = {
     "programme_not_registered": "chose a programme this number is not registered for: told to register at the desk",
     "programme_code_needed": "chose a programme whose code this number has not sent: asked for its code",
     "emergency_typed": "sent an emergency message: answered immediately, and staff alerted",
-    "urgent_while_code_waits": "wrote an emergency while a new code waits: the chatbot answered it",
     "case_taken": "took {child}'s case",
     "case_reviewed": "marked {child}'s case reviewed",
     "staff_resumed": "the chatbot answers this family again",

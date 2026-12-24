@@ -149,7 +149,9 @@ def test_a_chatbot_that_answers_held_families_itself_is_given_their_messages(che
     from shalamar import cases, programmes
     from shalamar_paediatrics import description as paediatric_description
 
-    held = replace(SAMPLE_DESCRIPTION, stopped_line="Not now.", resumed_line="Back now.", answers_while_held=True)
+    held = replace(
+        SAMPLE_DESCRIPTION, stopped_line="Not now. Call 1122.", resumed_line="Back now.", answers_while_held=True
+    )
     monkeypatch.setattr(programmes, "described", lambda: (paediatric_description.DESCRIPTION, held))
     bot = FakeBot()
     phone = Phone(tmp_path, monkeypatch, bots=[(held, bot)])

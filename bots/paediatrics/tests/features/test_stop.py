@@ -57,7 +57,8 @@ def test_stop(check, tmp_path):
     check("a new greeting is not sent either", conv.greeting(CH, PHONE), [])
 
     reply = conv.handle(CH, PHONE, "she is not breathing")
-    check("an emergency is still answered", bool(reply) and reply[0].data.get("emergency"), True)
+    check("an emergency too: only the notice", [x.text for x in reply], [rules["stopped"]])
+    check("and no emergency alert", [a["kind"] for a in store.alerts()].count("emergency"), 0)
 
     check("the list counts messages since the stop", listed(store)[0]["since_stop"] >= 2, True)
     check(

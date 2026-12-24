@@ -13,7 +13,7 @@ import pytest
 import uvicorn
 from helpers import app_conversation, staff_server
 
-import test_families
+import e2e
 
 
 @pytest.fixture
@@ -47,7 +47,7 @@ def frontend_dist(tmp_path):
 def staff_conv(tmp_path):
     """The chatbot on a throwaway database, as the server makes it, with the test families."""
     conv = app_conversation(tmp_path / "staff.db")
-    test_families.ensure(conv.store)
+    e2e.ensure(conv.store)
     return conv
 
 

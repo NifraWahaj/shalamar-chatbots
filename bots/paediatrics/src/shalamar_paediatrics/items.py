@@ -1,5 +1,5 @@
 """The paediatric chatbot's replies as plug items (src/shalamar/items.py): its own layout and its
-result wording. Moves with the chatbot to bots/paediatrics (handoff plan, step 6)."""
+result wording."""
 
 from __future__ import annotations
 

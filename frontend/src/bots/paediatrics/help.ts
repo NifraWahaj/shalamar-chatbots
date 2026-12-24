@@ -30,7 +30,8 @@ export const lessons: Lesson[] = [
     title: 'Emergency words',
     needs: ['see_alerts', 'see_admin_alerts', 'act_on_cases', 'pause_chatbot'],
     steps: [
-      'Once a family’s code is accepted, emergency words (for example “not breathing”, “fitting now”) get the emergency message at once, even while the chatbot is stopped for them or paused for everyone.',
+      'Once a family’s code is accepted, emergency words (for example “not breathing”, “fitting now”) get the emergency message at once, and staff an alert.',
+      'Not while the chatbot is stopped for the family, paused, or waiting for a new code: they get only its standard reply, and staff get no emergency alert.',
     ],
   },
   {

@@ -14,9 +14,8 @@ class Routing(Connection):
 
     def set_programmes(self, phone: str, programmes: set[str]) -> None:
         """The programmes a registered number may use from now on. One taken away: its codes not yet
-        used stop working at once, and it no longer counts as once open (no emergency reply while a
-        code waits: router._urgent_while_code_waits); a code already used stays on record, so giving
-        the programme back opens it again."""
+        used stop working at once; a code already used stays on record, so giving the programme back
+        opens it again."""
         phone = normalise_phone(phone)
         taken = self.programmes(phone) - set(programmes)
         self.db.execute("UPDATE enrolment SET programmes=? WHERE phone=?", (",".join(sorted(programmes)), phone))
@@ -24,14 +23,6 @@ class Routing(Connection):
             self.db.execute(
                 """UPDATE access_code SET otp_hash=NULL, otp_expires_at=NULL
                     WHERE phone=? AND programme=? AND verified_at IS NULL""",
-                (phone, p),
-            )
-            self.db.execute("DELETE FROM code_once_accepted WHERE phone=? AND programme=?", (phone, p))
-        for p in programmes:  # given back: open again by the code used before
-            self.db.execute(
-                """INSERT OR IGNORE INTO code_once_accepted (phone, programme, at)
-                   SELECT phone, programme, MIN(verified_at) FROM access_code
-                    WHERE phone=? AND programme=? AND verified_at IS NOT NULL GROUP BY phone, programme""",
                 (phone, p),
             )
         self.db.commit()

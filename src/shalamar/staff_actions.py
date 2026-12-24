@@ -218,7 +218,7 @@ def resume(
 # ----------------------------------------------------------------------
 # One chatbot, or all of them, paused for every family at once (System status), e.g. for a
 # problem found in its clinical rules, server maintenance, or the pilot paused. Families
-# who write are told it is not available; emergencies are still answered.
+# who write are told it is not available, and nothing else.
 # ----------------------------------------------------------------------
 
 

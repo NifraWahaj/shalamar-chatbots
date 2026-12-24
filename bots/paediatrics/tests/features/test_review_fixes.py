@@ -372,14 +372,6 @@ def test_a_checkin_that_could_not_be_delivered_leaves_no_question_open(check):
     check("the family is not left in the check-in", store.get_conversation(CH, PHONE)["stage"], "done")
 
 
-def test_an_emergency_typed_while_paused_still_alerts_staff(check):
-    store, conv = family(("Ali", 900))
-    store.pause(by="Admin", reason="other", note="maintenance")
-    out = conv.handle(CH, PHONE, "she is not breathing")
-    check("the emergency reply", out[0].data["colour"], "pink")
-    check("staff are alerted", len(emergency_alerts(store)), 1)
-
-
 def test_an_emergency_after_a_finished_check_keeps_that_check(check):
     store, conv = family(("Sana", 900))
     conv.greeting(CH, PHONE)

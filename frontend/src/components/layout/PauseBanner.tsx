@@ -27,7 +27,7 @@ export function PauseBanner() {
       {lines.map(({ what, paused: p }) => (
         <span key={what}>
           <b>{what}</b> since {when(p.at)} by {p.by}: {pauseReason(p)}. Families who write are told it is not
-          available; emergencies are still answered.
+          available, with Shalamar&apos;s number and what to do in an emergency.
         </span>
       ))}
       {me.capabilities.pause_chatbot && (
