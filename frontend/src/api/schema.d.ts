@@ -237,7 +237,7 @@ export interface paths {
         };
         /**
          * Audit Export
-         * @description What the page shows, as a spreadsheet. Administrators only, and recorded.
+         * @description What the page shows this person, as a spreadsheet; recorded.
          */
         get: operations["audit_export_api_v2_audit_export_csv_get"];
         put?: never;
@@ -1757,7 +1757,7 @@ export interface components {
             by: "staff" | "family" | "system";
             /**
              * Case
-             * @description The case to open, if the entry belongs to one.
+             * @description The case's number, if the entry belongs to one.
              */
             case: string;
             /**
@@ -1765,13 +1765,16 @@ export interface components {
              * @description staff, signin, accounts, families, assess, problems, or other.
              */
             category: string;
-            /** Child */
+            /**
+             * Child
+             * @description The patient's name; empty where patient details are hidden.
+             */
             child: string;
             /** Detail */
             detail: string;
             /**
              * Family
-             * @description The family's number by its last four digits only.
+             * @description The family's number by its last four digits only; empty where patient details are hidden.
              */
             family: string;
             /** Id */
@@ -1781,6 +1784,11 @@ export interface components {
              * @description The event in plain words.
              */
             label: string;
+            /**
+             * Reference
+             * @description The family by a reference that does not say who they are.
+             */
+            reference: string;
             /**
              * Severity
              * @enum {string}
@@ -1872,6 +1880,8 @@ export interface components {
             prescribe_medicine: boolean;
             /** Read Audit */
             read_audit: boolean;
+            /** Read Audit Patients */
+            read_audit_patients: boolean;
             /** Record Findings */
             record_findings: boolean;
             /** Remove Family */

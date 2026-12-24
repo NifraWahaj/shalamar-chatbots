@@ -44,6 +44,8 @@ roles:
       - send_announcements
       - withdraw_family
       - export_study
+      - read_audit
+      - read_audit_patients
       - view_training
   doctor:
     title: Doctor

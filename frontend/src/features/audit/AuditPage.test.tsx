@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
-import { doctorMe } from '@/test/fixtures';
+import { adminMe, doctorMe } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -16,6 +16,7 @@ const entry = (id: number, extra: Partial<Schemas['AuditEntry']> = {}): Schemas[
   who: 'Ayesha Admin',
   by: 'staff',
   family: '',
+  reference: '',
   child: '',
   case: '',
   detail: '',
@@ -41,8 +42,9 @@ function serve(seal: Schemas['AuditSeal'] = { ok: true, checked: 1234, broken_at
             label: 'Account locked',
             severity: 'bad',
             child: 'Hina',
-            case: 'k1',
+            case: 'P-0001',
             family: '•••2223',
+            reference: 'Family 3F9A1C20',
           }),
         ]),
       );
@@ -59,7 +61,8 @@ describe('Audit Log', () => {
     expect(await screen.findByText(/Log verified \(1,234 entries\)/)).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Staff actions 1/ })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: /All 3/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Hina' })).toHaveAttribute('href', '/admin?id=k1');
+    expect(screen.getByRole('link', { name: 'Hina' })).toHaveAttribute('href', '/admin?id=P-0001');
+    expect(screen.queryByText(/Patient details are hidden/)).not.toBeInTheDocument();
     expect(screen.getByText('Account locked')).toHaveClass('text-destructive');
   });
 
@@ -104,6 +107,30 @@ describe('Audit Log', () => {
     const table = await screen.findByRole('table');
     expect(await within(table).findByText('Account locked')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the case and family by reference, with no link, when patient details are hidden', async () => {
+    serve();
+    server.use(
+      http.get('/api/v2/audit', () =>
+        HttpResponse.json(
+          page([
+            entry(3, { case: 'P-0001', reference: 'Family 3F9A1C20', detail: 'Patient details hidden' }),
+          ]),
+        ),
+      ),
+      http.get('/api/v2/auth/me', () =>
+        HttpResponse.json({
+          ...adminMe,
+          capabilities: { ...adminMe.capabilities, view_cases: false, read_audit_patients: false },
+        }),
+      ),
+    );
+    renderApp('/audit');
+    expect(await screen.findByText(/Patient details are hidden/)).toBeInTheDocument();
+    expect(await screen.findByText('P-0001')).toBeInTheDocument();
+    expect(screen.getByText('Family 3F9A1C20')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'P-0001' })).not.toBeInTheDocument();
   });
 
   it('is refused to staff without the audit permission', async () => {

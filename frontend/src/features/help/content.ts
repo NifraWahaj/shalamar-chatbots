@@ -42,7 +42,7 @@ export const STAGES: Stage[] = [
         steps: [
           'Your roles show under your name in the account menu (for example Doctor, Registration Officer).',
           'Doctors see and act on triage cases; Viewers see them read-only.',
-          'Programme Leads do all that Doctors do. They also pause their own chatbots, send announcements, withdraw a family from the study and download its data.',
+          'Programme Leads do all that Doctors do. They also pause their own chatbots, send announcements, withdraw a family from the study, download its data and read the Audit Log.',
           'Registration Officers register families, give them their codes and correct phone numbers; they do not see cases.',
           'System Administrators manage accounts, roles, the chatbot service and the Audit Log, and delete a family’s records on request; they do not see cases.',
         ],
@@ -194,6 +194,7 @@ export const STAGES: Stage[] = [
         needs: [],
         steps: [
           'Every sign-in, registration, code, case action and announcement is recorded with who did it and when.',
+          'The Audit Log shows System Administrators case numbers and family references, not patients’ names, numbers or notes. Programme Leads see those details for their own programmes.',
           'Look only at the cases you need for your work; patient details stay inside Shalamar.',
           'Report anything unexpected (a wrong result, a message that did not arrive) to the project team.',
         ],

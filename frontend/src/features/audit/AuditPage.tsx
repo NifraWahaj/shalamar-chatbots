@@ -72,6 +72,7 @@ export function AuditPage() {
   const filters: AuditFilters = { tab, category, who, q, start: dayStart(from), end: dayAfter(to) };
   const audit = useAudit(filters);
   const data = audit.data;
+  const named = me.capabilities.read_audit_patients;
   const n = data?.entries.length ?? 0;
 
   return (
@@ -105,7 +106,11 @@ export function AuditPage() {
                         type="search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search a patient, family number (last 4 digits), staff member or detail"
+                        placeholder={
+                          named
+                            ? 'Search by patient, case, family, staff member or detail'
+                            : 'Search by case, family reference, staff member or detail'
+                        }
                         aria-label="Search the log"
                         className="pl-8"
                       />
@@ -176,6 +181,11 @@ export function AuditPage() {
                     {data &&
                       `${n} event${n === 1 ? '' : 's'}${from || to ? ` between ${from || 'the start'} and ${to || 'today'}` : ' (most recent first)'}`}
                   </p>
+                  {!named && (
+                    <p className="text-muted-foreground mb-2 text-[12.5px]">
+                      Patient details are hidden. Cases and families are shown by reference.
+                    </p>
+                  )}
 
                   <Card className="gap-0 overflow-hidden py-0">
                     <Table className="table-fixed" label="Audit Log entries">
@@ -231,23 +241,22 @@ export function AuditPage() {
                                 {e.label}
                               </TableCell>
                               <TableCell className="whitespace-normal">
-                                {e.child &&
-                                  (e.case ? (
-                                    <AppLink
-                                      href={`/admin?id=${encodeURIComponent(e.case)}`}
-                                      className="text-primary underline underline-offset-2 hover:no-underline"
-                                      title="Open this case"
-                                    >
-                                      {e.child}
-                                    </AppLink>
-                                  ) : (
-                                    e.child
-                                  ))}
-                                {e.family && (
-                                  <small className="text-muted-foreground block text-[11.5px]">
-                                    {e.family}
-                                  </small>
+                                {e.case && me.capabilities.view_cases ? (
+                                  <AppLink
+                                    href={`/admin?id=${encodeURIComponent(e.case)}`}
+                                    className="text-primary underline underline-offset-2 hover:no-underline"
+                                    title="Open this case"
+                                  >
+                                    {e.child || e.case}
+                                  </AppLink>
+                                ) : (
+                                  e.child || e.case
                                 )}
+                                {[e.child && e.case, e.family, e.reference].filter(Boolean).map((line) => (
+                                  <small key={line} className="text-muted-foreground block text-[11.5px]">
+                                    {line}
+                                  </small>
+                                ))}
                               </TableCell>
                               <TableCell className="whitespace-normal break-words">{e.detail}</TableCell>
                             </TableRow>

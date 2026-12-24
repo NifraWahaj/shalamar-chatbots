@@ -1138,7 +1138,7 @@ def review(user: CaseReviewer, case: Case, body: m.ReviewIn, store: Store, calls
     return _done(assign.review(store, user, case, body.note, family=family, subject=subject))
 
 
-# ---- the audit log (administrators; the MS, Heads of Department and Director of Nursing) ------
+# ---- the audit log --------------------------------------------------------------------------
 
 
 class AuditQuery(m.Input):
@@ -1151,14 +1151,16 @@ class AuditQuery(m.Input):
     limit: int = Field(default=5000, ge=1, le=10000)
 
 
-def _audit(store, calls: plug.Calls, f: AuditQuery) -> list[dict]:
-    return audit_log.rows(store, calls, f.start, f.end, f.limit)
+def _audit(store, calls: plug.Calls, user: dict, f: AuditQuery) -> list[dict]:
+    """The entries, with patient details only for staff who may see them, in the programmes they work in."""
+    named = programmes.of_staff(user) if permissions.has(user, "read_audit_patients") else set()
+    return audit_log.rows(store, calls, f.start, f.end, f.limit, patients_of=named)
 
 
 @router.get("/audit", response_model=m.AuditPage, tags=["audit"], responses=SIGNED_IN)
 def audit(user: AuditReader, store: Store, calls: Calls, f: Annotated[AuditQuery, Query()]):
     """Newest first. The date range is asked of the database; the other filters of what it gives."""
-    period = _audit(store, calls, f)
+    period = _audit(store, calls, user, f)
     others = {"category": f.category, "who": f.who, "q": f.q}
     return {
         "entries": audit_log.matching(period, tab=f.tab, **others),
@@ -1180,8 +1182,8 @@ def audit_verify(user: AuditReader, store: Store):
     responses={**SIGNED_IN, 200: {"content": {"text/csv": {}}, "description": "The entries as CSV."}},
 )
 def audit_export(user: AuditExporter, store: Store, calls: Calls, f: Annotated[AuditQuery, Query()]):
-    """What the page shows, as a spreadsheet. Administrators only, and recorded."""
-    entries = audit_log.matching(_audit(store, calls, f), tab=f.tab, category=f.category, who=f.who, q=f.q)
+    """What the page shows this person, as a spreadsheet; recorded."""
+    entries = audit_log.matching(_audit(store, calls, user, f), tab=f.tab, category=f.category, who=f.who, q=f.q)
     store.audit("audit_exported", detail=f"{len(entries)} entries by {user['username']}", actor=user["username"])
     return RawResponse(
         audit_log.to_csv(entries),

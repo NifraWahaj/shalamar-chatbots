@@ -167,13 +167,14 @@ describe('the app bar', () => {
     expect(await screen.findByText('Number: 0300 1112223')).toBeInTheDocument();
   });
 
-  it('gives a programme lead the availability page, and no other administration page', async () => {
+  it('gives a programme lead the availability page and the Audit Log, and no other administration page', async () => {
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(leadMe)));
     const { user } = renderApp('/announcements');
     await user.click(await screen.findByRole('button', { name: 'Account' }));
     const menu = await screen.findByRole('menu');
     expect(within(menu).getByRole('menuitem', { name: 'Chatbot availability' })).toBeInTheDocument();
-    for (const name of ['Staff Accounts', 'Roles and permissions', 'Audit Log'])
+    expect(within(menu).getByRole('menuitem', { name: 'Audit Log' })).toBeInTheDocument();
+    for (const name of ['Staff Accounts', 'Roles and permissions'])
       expect(within(menu).queryByRole('menuitem', { name })).not.toBeInTheDocument();
   });
 

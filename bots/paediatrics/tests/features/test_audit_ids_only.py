@@ -139,6 +139,36 @@ def test_the_page_reads_as_before(check, played):
     )
 
 
+def test_patient_details_are_hidden(check, played):
+    """Without the permission, or for another programme's patients: who did what, when and to which case
+    or family, and nothing of who the patient is or what was said about them, on the page and exported."""
+    store, *_ = played
+    calls = paediatric_calls(store)
+    store.audit("too_new_to_name", detail="Zainab Testname")  # an event the platform does not know
+    store.audit("staff_changed", detail="dr.hina: name by boss", actor="boss")
+    rows = audit_log.rows(store, calls, patients_of=set())
+    full = audit_log.rows(store, calls, patients_of={"paediatrics"})
+    said = audit_log.to_csv(rows)
+    check("no name, MR number, medicine, note or parent's words", [s for s in SECRETS if s.lower() in said.lower()], [])
+    check("no digits of a phone number", [d for d in ("4501", "4502", "4503") if d in said], [])
+    check("no clinical result", [w for w in ("OPD", "care at home", "findings") if w in said], [])
+    check("every entry is still there, by the same people, at the same time",
+          [(r["id"], r["who"], r["at"], r["label"]) for r in rows],
+          [(r["id"], r["who"], r["at"], r["label"]) for r in full])  # fmt: skip
+    check("a review: the case, and no note", [(r["case"], r["detail"]) for r in rows if r["action"] == "case_reviewed"],
+          [("P-0001", "Marked case P-0001 reviewed (Paediatrics)")])  # fmt: skip
+    check("the chatbot's own entries give the case number", {r["case"] for r in rows if r["action"] == "case_moved"},
+          {"P-0001"})  # fmt: skip
+    check("a correction", _said(rows, "child_edited"), [audit_log.WITHHELD])
+    references = [{r["reference"] for r in found if r["action"] == "enrolled"} for found in (rows, full)]
+    check("two families, by the same references in both views", (len(references[0]), references[0]),
+          (2, references[1]))  # fmt: skip
+    check("staff accounts in full", _said(rows, "staff_changed"), _said(full, "staff_changed"))
+    check("a hidden name cannot be found by searching", audit_log.matching(rows, q="Zainab"), [])
+    check("the details are still kept", "Spoke to the mother" in audit_log.to_csv(full), True)
+    check("the programme's own patients are shown", full, audit_log.rows(store, calls))
+
+
 def test_a_removed_family(check, played):
     store, engine, staff, _aid, _z, _b = played
     numbers.remove_family(store, staff, A)

@@ -56,7 +56,7 @@ a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
 | Role | Can |
 |---|---|
 | System Administrator | Staff accounts, roles, chatbot availability, system alerts, Audit Log, deleting a family's records; no cases |
-| Programme Lead | Everything a Doctor can, and: pause their own chatbots, send announcements, withdraw a family from the study, download the study's case data |
+| Programme Lead | Everything a Doctor can, and: pause their own chatbots, send announcements, withdraw a family from the study, download the study's case data, read the Audit Log with their own patients' details |
 | Doctor | View and act on cases, enter their own triage, medicine follow-up, receive alerts |
 | Registration Officer | Register families, issue codes, correct phone numbers; no cases |
 | Viewer | View cases (read only) |
@@ -171,7 +171,7 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
 | Staff Accounts | Create, change and disable accounts; tick the programmes each person works in |
 | Roles and permissions | Who can do what |
 | Chatbot availability | Pause the chatbot for everyone (e.g. maintenance), or one of them if there are several; families who have sent their code are told, and their emergencies still answered |
-| Audit Log | Who did what and when; **Export (CSV)** downloads it |
+| Audit Log | Who did what, when, and to which case. System Administrators see a case number and a family reference; patients' names, numbers and notes are hidden. **Export (CSV)** downloads what you see |
 | Patient Registry → a family → Remove family | Delete a family's records on request (a safety copy is taken first and deleted after 14 days) |
 
 ## 8. Data and privacy
@@ -184,7 +184,8 @@ outcome, the check-in, and every answer. No names, phone numbers, MR numbers or 
   systems, and the de-identified case data.
 - Every case opened and every action is in the Audit Log.
 - The Audit Log keeps IDs only: no phone numbers, names, MR numbers, parents' words, medicines or
-  notes. The page shows them by looking them up; what an entry said about a family is kept with
+  notes. The page looks them up for staff who may see them (Programme Leads, for their own
+  programmes) and shows everyone else a case number and a family reference. What an entry said about a family is kept with
   that family and deleted with it, and a removed family shows as "Removed family".
 
 ## 9. Things that are not obvious

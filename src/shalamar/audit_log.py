@@ -13,6 +13,12 @@ the family's number (its last four digits) from its id, the child's name, and wh
 in words from the family's history ("history:<id>"); "child:<id>", "born:<id>" and
 "childmr:<id>" in an entry are a child's name, name and date of birth, and MR number. A family
 that has been removed shows as such, never as a blank.
+
+Who a patient is, and what an entry says about them, is shown only to staff with the permission
+`read_audit_patients`, and only for families whose programmes they all work in. Everyone else reads
+who did what, when, and to which case or family: the case number and a family reference, with the
+event's general meaning in place of its details (`withheld`). A chatbot's `audit_details` is then given
+no text and no name, and says only what the event means. Nothing is removed from what is stored.
 """
 
 from __future__ import annotations
@@ -20,7 +26,7 @@ from __future__ import annotations
 import csv
 import io
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -68,6 +74,8 @@ EVENTS: dict[str, tuple] = {
     "staff_added": ("Staff account added", "accounts"),
     "staff_changed": ("Staff account changed", "accounts"),
     "access_changed": ("Roles and permissions changed", "accounts", "warn"),
+    "api_key_made": ("Integration key created", "accounts", "warn"),
+    "api_key_revoked": ("Integration key revoked", "accounts", "warn"),
     "code_reissued": ("New access code issued", "families"),
     "access_granted": ("Family sent their code", "families"),
     "access_code_rejected": ("Wrong or expired code sent", "families", "warn"),
@@ -161,6 +169,10 @@ CASE_WORDS = {
     "bot_alert": "Chatbot raised an alert on case {case} ({programme})",
 }
 NOT_REGISTERED = "Not registered"
+WITHHELD = "Patient details hidden"
+# The kinds of event that can be about a patient whatever else the entry says; an event of a kind the
+# platform does not know counts as one.
+_ABOUT_PATIENTS = {"families", "assess", "problems", "other"}
 
 
 LEGACY_FIELDS = {"['active']": "switched on or off", "['role']": "role changed"}
@@ -251,10 +263,24 @@ def tidy(text: str, child: str = "") -> str:
     return re.sub(r"\s{2,}", " ", text).strip(" :,")
 
 
-def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = None, limit: int = 5000) -> list[dict]:
+def family_reference(home: str) -> str:
+    """A family in the log by the start of its id, which says nothing about who they are."""
+    return f"Family {home[:8].upper()}"
+
+
+def rows(
+    store,
+    calls: plug.Calls,
+    start: str | None = None,
+    end: str | None = None,
+    limit: int = 5000,
+    *,
+    patients_of: Collection[str] | None = None,
+) -> list[dict]:
     """The audit trail, newest first, made readable: who did it, which family and
-    child, a link to the case, and the details without internal ids. Each chatbot's own entries
-    are named and worded by it, and the children and cases they give by id named by it."""
+    child, the case, and the details without internal ids. Each chatbot's own entries
+    are named and worded by it, and the children and cases they give by id named by it.
+    `patients_of`: the programmes whose patients the reader may see by name (all, if not given)."""
     from shalamar import cases as case_ids
     from shalamar import programmes
 
@@ -266,12 +292,38 @@ def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = N
     family_events = FAMILY_EVENTS | {a for w in own.values() for a in w.family_events}
     owner = {a: p for p, w in own.items() for a in w.events}
     homes: dict[str, str] = {}
+    blank: list[int] = []  # the entries whose details are withheld
+    everyone = patients_of is None or set(known) <= set(patients_of)
+    used: dict[str, set[str]] = {}
 
     def family_number(home: str) -> str:
         if home not in homes:
             phones = store.family_phones(home)
             homes[home] = staff_actions.who("phone", phones[0]["phone"]) if phones else REMOVED_FAMILY
         return homes[home]
+
+    def withheld(r, detail: str, numbered, of_case: bool) -> bool:
+        """Whether the entry is about a patient this reader may not see by name."""
+        if everyone:
+            return False
+        about = (
+            r["family"] or r["subject"] or r["channel"] or r["sender_id"] or numbered or of_case
+            or r["action"] in owner or _CHILD.search(detail) or _HISTORY.search(r["detail"] or "")
+            or describe(r["action"], events)["category"] in _ABOUT_PATIENTS
+        )  # fmt: skip
+        if not about:
+            return False
+        if numbered:
+            of = {numbered[2]}
+        elif r["action"] in owner:
+            of = {owner[r["action"]]}
+        else:
+            home = r["family"]
+            if home not in used:
+                phones = store.family_phones(home) if home else []
+                used[home] = set().union(*(store.programmes(p["phone"]) for p in phones))
+            of = used[home]
+        return not of or not of <= set(patients_of or ())
 
     entries = store.audit_between(start, end, min(limit, 10000))
     kept = store.history_words([int(m) for r in entries for m in _HISTORY.findall(r["detail"] or "")])
@@ -300,7 +352,7 @@ def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = N
     subjects = [r["subject"] for r, *_ in staged if r["subject"]]
     subjects += [m[2] for _, detail, *_ in staged for m in _CHILD.finditer(detail)]
     refs = [ref for *_, ref in staged if ref]
-    kids, checks = _names(calls, subjects, refs)
+    kids, checks, case_numbers = _names(store, calls, subjects, refs)
     for person in store.people_by_id([s for s in set(subjects) if s not in kids]):
         kids[person["id"]] = {"name": person["values"].get("name", ""), "dob": "", "mr": ""}
 
@@ -327,6 +379,9 @@ def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = N
         child = child_name(r["subject"]) or (child_name(checks.get(ref)) if ref else "")
         if not child and ((ref and ref not in checks) or (numbered and not link)):
             child = CASE_REMOVED  # its case went with a removed family
+        if hidden := withheld(r, detail, numbered, bool(ref and ref in checks)):
+            blank.append(len(out))
+            child, detail = child if child == CASE_REMOVED else "", ""
         text = _AID.sub("", detail)
         text = re.sub(r"\s*\bby [A-Za-z0-9._]+$", "", text)  # shown in the Who column
         actor = r["actor"] or ""
@@ -353,9 +408,10 @@ def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = N
                 **describe(r["action"], events),
                 "who": who,
                 "by": by,
-                "family": family_number(r["family"]) if r["family"] else _who_was(r, removed),
+                "family": _who_was(r, removed, hidden) if hidden or not r["family"] else family_number(r["family"]),
+                "reference": family_reference(r["family"]) if r["family"] else "",
                 "child": child,
-                "case": link or (ref if ref and ref in checks else ""),
+                "case": link or case_numbers.get(ref or "", ""),
                 "detail": text,
             }
         )
@@ -363,6 +419,8 @@ def rows(store, calls: plug.Calls, start: str | None = None, end: str | None = N
         worded = _worded(calls, programme, [item for _, item in items])
         for (i, (_, words, named)), given in zip(items, worded, strict=True):
             out[i]["detail"] = _readable("", words, named, {}) if given is None else given
+    for i in blank:
+        out[i]["detail"] = out[i]["detail"] or WITHHELD
     for (r, *_), e in zip(staged, out, strict=True):
         for said, meant in _CHANNEL_WORDS.get(r["channel"] or "", ()):
             e["detail"] = e["detail"].replace(said, meant)
@@ -376,19 +434,25 @@ def _naming(calls: plug.Calls) -> set[str]:
     return {p for p in programmes.known() if calls.has(p, "audit_names")}
 
 
-def _names(calls: plug.Calls, subjects: list[str], refs: list[str]) -> tuple[dict, dict]:
+def _names(store, calls: plug.Calls, subjects: list[str], refs: list[str]) -> tuple[dict, dict, dict[str, str]]:
     """The subjects (children) and cases the entries give by id, as their chatbots name them: one
-    call to each chatbot that names them. A chatbot that fails names none (they show as removed)."""
+    call to each chatbot that names them; and those cases' numbers. A chatbot
+    that fails names none (they show as removed)."""
+    from shalamar import cases as case_ids
+
     kids: dict[str, dict] = {}
     checks: dict[str, str] = {}
+    case_numbers: dict[str, str] = {}
     for programme in sorted(_naming(calls)):
         try:
             got = calls(programme, "audit_names", list(dict.fromkeys(subjects)), list(dict.fromkeys(refs))) or {}
         except plug.Calls.Failed:
             continue
         kids.update(got.get("subjects") or {})
-        checks.update(got.get("cases") or {})
-    return kids, checks
+        found = got.get("cases") or {}
+        checks.update(found)
+        case_numbers.update(case_ids.numbers(store, programme, list(found)))
+    return kids, checks, case_numbers
 
 
 def _worded(calls: plug.Calls, programme: str, items: list[tuple[str, str, str]]) -> list[str | None]:
@@ -402,9 +466,12 @@ def _worded(calls: plug.Calls, programme: str, items: list[tuple[str, str, str]]
     return [str(x) for x in said] if len(said) == len(items) else [None] * len(items)
 
 
-def _who_was(r, removed: set[str]) -> str:
+def _who_was(r, removed: set[str], hidden: bool = False) -> str:
     """The family of an entry with no family id: by its number, from before the log kept IDs
-    only; or a number that belongs to no family (it wrote on WhatsApp but is not registered)."""
+    only; or a number that belongs to no family (it wrote on WhatsApp but is not registered).
+    `hidden`: without the digits of any number."""
+    if hidden and (r["family"] or (r["sender_id"] and r["sender_id"] not in removed)):
+        return ""
     if not r["sender_id"]:
         return NOT_REGISTERED if r["channel"] else ""
     return REMOVED_FAMILY if r["sender_id"] in removed else staff_actions.who(r["channel"], r["sender_id"])
@@ -412,7 +479,7 @@ def _who_was(r, removed: set[str]) -> str:
 
 def matching(entries: list[dict], *, tab: str = "", category: str = "", who: str = "", q: str = "") -> list[dict]:
     """The entries a staff member asked for. `tab`: "staff" (staff actions), "other" (families
-    and the chatbot) or "" (all); `q` searches the details, family, child, person and event."""
+    and the chatbot) or "" (all); `q` searches the details, family, child, case, person and event."""
     q = q.strip().lower()
     out = []
     for e in entries:
@@ -420,7 +487,9 @@ def matching(entries: list[dict], *, tab: str = "", category: str = "", who: str
             continue
         if (category and e["category"] != category) or (who and e["who"] != who):
             continue
-        if q and not any(q in (e[k] or "").lower() for k in ("detail", "family", "child", "who", "label")):
+        if q and not any(
+            q in (e[k] or "").lower() for k in ("detail", "family", "reference", "child", "case", "who", "label")
+        ):
             continue
         out.append(e)
     return out
@@ -443,8 +512,8 @@ def to_csv(entries: list[dict]) -> str:
     """The entries as a spreadsheet; the byte-order mark lets Excel read the Urdu names right."""
     buf = io.StringIO()
     w = csv.writer(buf, quoting=csv.QUOTE_ALL, lineterminator="\n")
-    w.writerow(["When", "Who", "What", "Patient", "Family", "Details", "Entry"])
+    w.writerow(["When", "Who", "What", "Patient", "Case", "Family", "Family reference", "Details", "Entry"])
     for e in entries:
-        row = (e["at"], e["who"], e["label"], e["child"], e["family"], e["detail"], e["id"])
+        row = (e["at"], e["who"], e["label"], e["child"], e["case"], e["family"], e["reference"], e["detail"], e["id"])
         w.writerow([plain_text(v) for v in row])
     return "\ufeff" + buf.getvalue()

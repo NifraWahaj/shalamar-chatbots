@@ -80,6 +80,11 @@ PERMISSIONS: dict[str, Permission] = {
     "see_admin_alerts": Permission(ADMINISTRATION, "System Alerts", "Receive alerts about the chatbot service."),
     "read_audit": Permission(ADMINISTRATION, "View Audit Log", "See who did what, and when."),
     "export_audit": Permission(ADMINISTRATION, "Export Audit Log", "Download the Audit Log."),
+    "read_audit_patients": Permission(
+        ADMINISTRATION,
+        "Audit Patient Details",
+        "See names, phone numbers and notes in the Audit Log, for patients in their own programmes.",
+    ),
     "view_training": Permission(GENERAL, "View Help", "Open the staff guide."),
 }
 
