@@ -6,7 +6,9 @@ chatbot's late answer is dropped, but never its urgent alerts.
 
 from __future__ import annotations
 
+import sqlite3
 import threading
+import time
 from dataclasses import replace
 
 import pytest
@@ -99,6 +101,34 @@ def test_dropped_from_another_thread(check, store):
     check("the work goes no further", ended, ["given up"])
     kept = [r["phone"] for r in store.db.execute("SELECT phone FROM family_language ORDER BY phone")]
     check("nothing of it kept", kept, ["923000000003", "923000000009"])
+
+
+def test_dropped_at_once_while_the_database_is_busy(check, store):
+    """The family is told in time: it does not wait for whoever is holding the database."""
+    save, ended = Save(), []
+    asked = threading.Event()
+
+    def work():
+        try:
+            with store.saving(save):
+                asked.set()
+                store.set_family_language("923000000001", "en")
+        except (GivenUp, sqlite3.OperationalError):
+            ended.append("given up")
+
+    other = sqlite3.connect(store.path)
+    other.execute("BEGIN IMMEDIATE")
+    worker = threading.Thread(target=work)
+    worker.start()
+    asked.wait(5)
+    time.sleep(0.2)
+    began = time.monotonic()
+    check("dropped", save.drop(), True)
+    check("without waiting", time.monotonic() - began < 0.5, True)
+    other.rollback()
+    other.close()
+    worker.join(5)
+    check("the work goes no further", (ended, languages(store)), (["given up"], 0))
 
 
 def test_too_late_to_drop(check, store):

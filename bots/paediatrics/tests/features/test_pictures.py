@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
 
 
-from helpers import CH, as_messages, e
+from helpers import CH, as_messages, begin_check, e
 
 from shalamar_paediatrics.conversation import BOOL_OPTIONS, Conversation, collect_signs
 from shalamar_paediatrics.paths import MEDIA
@@ -44,10 +44,7 @@ def test_pictures(check, tmp_path):
 
     store = SQLiteStore(tmp_path / "pic.db")
     conv = Conversation(e, store, require_enrolment=False)
-    conv.greeting(CH, "p")
-    conv.handle(CH, "p", "my child has a cough")
-    conv.handle(CH, "p", "Sara")
-    conv.handle(CH, "p", "3 years")
+    begin_check(conv, "p", "my child has a cough")
 
     asked = conv._ask("palms_pale", None)
     check(

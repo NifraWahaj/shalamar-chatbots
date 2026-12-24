@@ -181,10 +181,10 @@ def test_checkins(check, tmp_path):
     first = store.get_conversation("web", "w10")["assessment_id"]
     conv.handle("web", "w10", "start again")
     st = store.get_conversation("web", "w10")
-    while st and (st["stage"] in ("identify", "confirm_subject", "describe", "opening", "asking")):
-        if st["stage"] in ("identify", "confirm_subject"):
+    while st and (st["stage"] in ("identify", "opening", "asking")):
+        if st["stage"] == "identify":
             conv.handle("web", "w10", "yes")
-        elif st["stage"] in ("describe", "opening"):
+        elif st["stage"] == "opening":
             conv.handle("web", "w10", "cough")
         else:
             conv.handle("web", "w10", reply(st["pending"], conv.engine.signs[st["pending"]], {}))
@@ -213,3 +213,28 @@ def test_a_checkin_cancelled_while_it_waits_for_the_family_is_not_sent(check, tm
     done = chk.run_due(store, conv, "web", lambda to, start: sent.append(start()), now=due, lock=lock)
     check("nothing is sent", (sent, done), ([], []))
     check("and it stays cancelled", store.get_checkin(waiting)["status"], "cancelled")
+
+
+def test_answered_just_as_the_wait_ends(check, tmp_path, monkeypatch):
+    """The family answers between the look for old check-ins and the closing of this one."""
+    store = SQLiteStore(tmp_path / "just.db")
+    conv = Conversation(Engine(), store, require_enrolment=False)
+    finish(conv, store, "web", "w20", {"fever": True, "runny_nose": True})
+    aid = store.get_conversation("web", "w20")["assessment_id"]
+    now = datetime.now(UTC)
+    store.update_checkin(store.checkins_for(aid)[-1]["id"], due_at=now.isoformat(timespec="seconds"))
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=now + timedelta(minutes=1))
+    check("sent", store.checkins_for(aid)[-1]["status"], "sent")
+    look = store.stale_checkins
+
+    def answered_meanwhile(before):
+        found = look(before)
+        for c in found:
+            store.update_checkin(c["id"], status="answered")
+        return found
+
+    monkeypatch.setattr(store, "stale_checkins", answered_meanwhile)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=now + timedelta(hours=25))
+    check("still answered", store.checkins_for(aid)[-1]["status"], "answered")
+    titles = [r["title"] for r in store.db.execute("SELECT title FROM alert")]
+    check("no false alert", "Check-in not answered" in titles, False)

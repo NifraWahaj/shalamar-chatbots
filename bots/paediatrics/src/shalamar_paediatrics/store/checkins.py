@@ -80,6 +80,15 @@ class Checkins(Part):
         )
         self.db.commit()
 
+    def checkin_unanswered(self, checkin_id: str, note: str) -> bool:
+        """A check-in still waiting for its answer closed without one; False if the family has
+        answered, or it was cancelled, since it was looked up."""
+        closed = self.db.execute(
+            "UPDATE checkin SET status='unanswered', note=? WHERE id=? AND status='sent'", (note, checkin_id)
+        ).rowcount
+        self.db.commit()
+        return closed > 0
+
     def stale_checkins(self, before: str) -> list[dict]:
         rows = self.db.execute("SELECT * FROM checkin WHERE status='sent' AND sent_at<=?", (before,)).fetchall()
         return [self._checkin(r) for r in rows]

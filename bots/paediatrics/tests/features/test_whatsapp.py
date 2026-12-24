@@ -17,6 +17,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from datetime import date, timedelta
 
 from helpers import app_conversation, as_messages, paediatric_loaded, router_for
 
@@ -669,6 +670,13 @@ def message(text, wamid, sender=PHONE):
     return {"from": sender, "id": wamid, "type": "text", "text": {"body": text}}
 
 
+def with_a_child(conv, phone=PHONE):
+    """The conversation, for a family with one registered child, Sara, who is 2."""
+    born = date.today() - timedelta(days=900)
+    conv.store.register_child(conv.store.household_for(whatsapp.CHANNEL, phone), "Sara", dob=born.isoformat())
+    return conv
+
+
 def received(conv):
     """What the family sent, as kept for staff."""
     rows = conv.store.db.execute("SELECT text FROM message WHERE sender_id=? AND direction='in'", (PHONE,))
@@ -682,18 +690,18 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     def bodies():
         return [b["text"]["body"] if b["type"] == "text" else b["interactive"]["body"]["text"] for _, b in sent]
 
-    open_conv = Conversation(Engine(), SQLiteStore(tmp_path / "open.db"), require_enrolment=False)
+    open_conv = with_a_child(Conversation(Engine(), SQLiteStore(tmp_path / "open.db"), require_enrolment=False))
     whatsapp.handle_message(router_for(open_conv), {"id": "wamid.X", "type": "text", "text": {"body": "hi"}})
     check("a message with no sender is ignored", sent, [])
 
-    whatsapp.handle_message(router_for(open_conv), message("my baby has a cough", "wamid.1"))
+    whatsapp.handle_message(router_for(open_conv), message("hello", "wamid.1"))
     check(
         "first contact: the opening line, then the first question, in one message",
         bodies(),
         # No language chosen yet (this family skipped sign-up): in English and then Urdu.
         [
             router._say(
-                "I work out how urgently your child needs to be seen. I do not diagnose.\n\nWhat is your child's name?",
+                "I work out how urgently your child needs to be seen. I do not diagnose.\n\nIs this about Sara (2 years)?",
                 None,
             )
         ],
@@ -705,10 +713,10 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     )
 
     sent.clear()
-    whatsapp.handle_message(router_for(open_conv), message("my baby has a cough", "wamid.1"))
+    whatsapp.handle_message(router_for(open_conv), message("hello", "wamid.1"))
     check("the same message sent again by Meta is not answered twice", sent, [])
 
-    whatsapp.handle_message(router_for(open_conv), message("Sara", "wamid.2"))
+    whatsapp.handle_message(router_for(open_conv), message("yes", "wamid.2"))
     check("the next message continues the conversation", len(sent), 1)
     check("without the opening line again", "I do not diagnose" in bodies()[0], False)
 
@@ -738,7 +746,7 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     )
     check("a 👍 on one of the chatbot's messages gets no reply", sent, [])
 
-    stopped = Conversation(Engine(), SQLiteStore(tmp_path / "stopped.db"), require_enrolment=False)
+    stopped = with_a_child(Conversation(Engine(), SQLiteStore(tmp_path / "stopped.db"), require_enrolment=False))
     whatsapp.handle_message(router_for(stopped), message("my baby has a cough", "wamid.s1"))
     stopped.store.hold(stopped.store.household_for(whatsapp.CHANNEL, PHONE), "paediatrics", by="Dr. Sara")
     stopped.store.record_notice(

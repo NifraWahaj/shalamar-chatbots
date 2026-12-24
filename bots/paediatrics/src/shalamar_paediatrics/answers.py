@@ -14,15 +14,7 @@ import re
 from dataclasses import dataclass
 
 from shalamar.typed import _URDU_DIGITS, _tidy, _wants_language  # noqa: F401 - the platform's, used here
-from shalamar_paediatrics.ages import _WORD_TO_UNIT, parse_age, parse_duration_days
-
-
-class _AmbiguousAge:
-    """A bare number that could be months or years. Distinct from "did not
-    understand": we read it fine, we just will not guess the unit."""
-
-
-AMBIGUOUS_AGE = _AmbiguousAge()
+from shalamar_paediatrics.ages import parse_age, parse_duration_days
 
 
 @dataclass(frozen=True)
@@ -40,12 +32,6 @@ class _OutOfRange:
 
 
 OUT_OF_RANGE = _OutOfRange()
-
-
-def _bare_unit(text: str) -> str | None:
-    """A reply that is only a unit - "years", "months", "hafte"."""
-    word = text.strip().lower().strip("!.?,")
-    return _WORD_TO_UNIT.get(word)
 
 
 _NUMBERED = {"1": "yes", "2": "no", "3": "not sure"}
@@ -319,34 +305,6 @@ def _is_greeting(text: str) -> bool:
     }
 
 
-def _plausible_name(label: str) -> bool:
-    """Guard against a stray yes/no landing in the name field. Deliberately
-    permissive - any real name passes; only obvious non-answers are refused."""
-    t = label.strip().lower()
-    if len(t) < 2 or t.isdigit():
-        return False
-    return t not in {
-        "no",
-        "yes",
-        "n",
-        "y",
-        "nope",
-        "yeah",
-        "yep",
-        "ok",
-        "okay",
-        "hi",
-        "hello",
-        "idk",
-        "not sure",
-        "dont know",
-        "don't know",
-        "?",
-        "none",
-        "n/a",
-    }
-
-
 def _mentioned(spec: dict, text: str) -> str | None:
     """The word in the parent's messages that names this symptom, if any."""
     low = " " + _tidy(text) + " "
@@ -510,10 +468,8 @@ def parse_answer(spec: dict, text: str):
 
     if spec.get("parser") == "age":
         age = parse_age(text)
-        if age.months is None:
+        if age.months is None or age.ambiguous:  # a bare "3" could be months or years
             return None, False
-        if age.ambiguous:
-            return AMBIGUOUS_AGE, True
         lo, hi = spec.get("range", (float("-inf"), float("inf")))
         if not (lo <= age.months <= hi):
             return None, False

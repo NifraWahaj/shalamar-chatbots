@@ -7,7 +7,7 @@ the family was told (with the rulebook it was decided under), and a difference w
 rules is listed for a doctor to review ("Would differ today"), never shown as a new colour.
 """
 
-from helpers import CH, case_data, e, listed, run_to_outcome
+from helpers import CH, begin_check, case_data, e, listed, run_to_outcome
 
 from shalamar_paediatrics import admin
 from shalamar_paediatrics.conversation import Conversation
@@ -54,10 +54,7 @@ def test_a_rule_change_never_changes_what_was_told(check, tmp_path):
 def test_an_emergency_from_typed_words_is_not_flagged(check, tmp_path):
     store = SQLiteStore(tmp_path / "t.db")
     conv = Conversation(e, store, require_enrolment=False)
-    conv.greeting(CH, "b")
-    conv.handle(CH, "b", "my child has a cough")
-    conv.handle(CH, "b", "Sara")
-    conv.handle(CH, "b", "3 years")
+    begin_check(conv, "b", "my child has a cough")
     conv.handle(CH, "b", "she is not breathing")
     row = store.db.execute("SELECT id, colour, state FROM assessment ORDER BY started_at DESC LIMIT 1").fetchone()
     check("closed as an emergency", (row[1], row[2]), ("pink", "complete"))

@@ -93,6 +93,24 @@ def test_the_rest_goes_when_the_service_starts_again(check, phone, monkeypatch, 
     check("once", (starts_again(phone), nothing_left(phone)), ([], True))
 
 
+def test_one_that_whatsapp_refused_goes_at_the_next_start(check, phone, monkeypatch):
+    """The restart begins at the message that did not go, so that staff are never told it was sent."""
+    normal, tried = phone.router._send, []
+
+    def send(to, body):
+        tried.append(words(body))
+        if len(tried) == 3:
+            raise Killed
+        return len(tried) != 2  # the second is refused
+
+    monkeypatch.setattr(phone.router, "_send", send)
+    with pytest.raises(Killed):
+        arrives(phone, "hello", "m1")
+    monkeypatch.setattr(phone.router, "_send", normal)
+    check("from the refused one on", starts_again(phone), ANSWER[1:])
+    check("staff are told", alerts(phone), [SENT_LATE])
+
+
 def test_killed_as_whatsapp_took_it(check, phone, monkeypatch):
     got = killed(phone, monkeypatch, 1, lambda: arrives(phone, "hello", "m1"), gone=True)
     check("two had reached the family", got, ANSWER[:2])

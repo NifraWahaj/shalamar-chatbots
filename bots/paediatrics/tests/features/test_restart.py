@@ -8,6 +8,8 @@ child who feels trapped stops using the tool, and we never find out.
 
 from datetime import UTC
 
+from helpers import begin_check
+
 from shalamar import urdu
 from shalamar_paediatrics.answers import RESUME_OPTIONS, _resume_choice
 from shalamar_paediatrics.conversation import Conversation, _wants_restart
@@ -25,10 +27,7 @@ def test_restart(check, tmp_path):
     conv = Conversation(Engine(), SQLiteStore(tmp_path / "restart.db"), require_enrolment=False)
 
     who = "u1"
-    conv.greeting(CH, who)
-    conv.handle(CH, who, "my son has a cough")
-    conv.handle(CH, who, "Ali")
-    conv.handle(CH, who, "8 months")  # now mid-assessment, question pending
+    begin_check(conv, who, "my son has a cough", "Ali", months=8)  # now mid-assessment, question pending
 
     state = conv.store.get_conversation(CH, who)
     check("mid-assessment before restart", state["stage"], "asking")
@@ -89,10 +88,7 @@ def test_resume_after_a_long_gap(check, tmp_path):
         conv.store.db.commit()
 
     def start(who):
-        conv.greeting(CH, who)
-        conv.handle(CH, who, "my son has a cough")
-        conv.handle(CH, who, "Ali")
-        conv.handle(CH, who, "8 months")
+        begin_check(conv, who, "my son has a cough", "Ali", months=8)
         return conv.store.get_conversation(CH, who)["assessment_id"]
 
     # --- a short gap is not queried at all ---

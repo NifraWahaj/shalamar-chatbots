@@ -8,7 +8,7 @@ them with nothing to try, because they did send one (Nielsen #9, recognise and r
 errors). The reply now says what range is expected, and the parse keeps the two cases apart.
 """
 
-from helpers import CH, e
+from helpers import CH, begin_check, e
 
 from shalamar.urdu import _words as urdu_words
 from shalamar_paediatrics.conversation import OUT_OF_RANGE, Conversation, _OutOfRange, parse_answer
@@ -48,10 +48,7 @@ def test_the_range_is_never_quoted_to_a_family(check):
 
 def _to_breath_count(conv, who):
     """A real conversation, played until the breath count is the question being asked."""
-    conv.greeting(CH, who)
-    conv.handle(CH, who, "my child is unwell")
-    conv.handle(CH, who, "Sara")
-    out = conv.handle(CH, who, "3 years")
+    out = begin_check(conv, who, "my child is unwell")
     if conv.store.get_conversation(CH, who)["stage"] == "opening":
         out = conv.handle(CH, who, "she is unwell")
     if conv.store.get_conversation(CH, who)["stage"] == "harm_check":

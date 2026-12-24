@@ -24,9 +24,6 @@ class ConversationState(Part):
             "pending": r["pending"],
             "retried": set(json.loads(r["retried"])),
             "intros": set(json.loads(r["intros"])),
-            "opening_text": r["opening_text"],
-            "pending_age": r["pending_age"],
-            "speaker": r["speaker"],
             "paused_stage": r["paused_stage"],
             "pending_change": json.loads(r["pending_change"]) if r["pending_change"] else None,
             "updated_at": r["updated_at"],
@@ -40,24 +37,20 @@ class ConversationState(Part):
             "pending": None,
             "retried": set(),
             "intros": set(),
-            "opening_text": "",
-            "pending_age": None,
-            "speaker": None,
             "paused_stage": None,
             "pending_change": None,
         }
         current.update(fields)
         self.db.execute(
             """INSERT INTO conversation
-                 (channel, sender_id, child_id, assessment_id, stage, pending, retried, intros, opening_text, pending_age, speaker, paused_stage, pending_change, updated_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                 (channel, sender_id, child_id, assessment_id, stage, pending, retried, intros, paused_stage, pending_change, updated_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?)
                ON CONFLICT(channel, sender_id) DO UPDATE SET
                  child_id=excluded.child_id, assessment_id=excluded.assessment_id,
                  stage=excluded.stage, pending=excluded.pending,
                  retried=excluded.retried, intros=excluded.intros,
-                 opening_text=excluded.opening_text, pending_age=excluded.pending_age,
-                 speaker=excluded.speaker, paused_stage=excluded.paused_stage,
-                 pending_change=excluded.pending_change, updated_at=excluded.updated_at""",
+                 paused_stage=excluded.paused_stage, pending_change=excluded.pending_change,
+                 updated_at=excluded.updated_at""",
             (
                 channel,
                 sender_id,
@@ -67,9 +60,6 @@ class ConversationState(Part):
                 current["pending"],
                 json.dumps(sorted(current["retried"])),
                 json.dumps(sorted(current["intros"])),
-                current["opening_text"],
-                current["pending_age"],
-                current["speaker"],
                 current["paused_stage"],
                 json.dumps(current["pending_change"]) if current.get("pending_change") else None,
                 _now(),

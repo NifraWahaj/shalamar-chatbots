@@ -50,10 +50,10 @@ def test_registered(check, tmp_path):
     labels = [o["label"] for o in out[-1].data.get("options", [])]
     check("two on record: both offered", labels == ["Ayesha (2 years)", "Ali (4 years)"], True)
 
-    conv.handle(CH, PHONE, "Someone else")
+    out = conv.handle(CH, PHONE, "Someone else")
+    check("someone else: told only registered children can be checked", "has registered" in out[-1].text, True)
     conv.handle(CH, PHONE, "Zara")
-    added = [k for k in store.children(home) if k.label == "Zara"]
-    check("a child added in chat is not marked as on record", added[0].source if added else None, "parent")
+    check("and no child is added by the chat", sorted(k.label for k in store.children(home)), ["Ali", "Ayesha"])
 
     # Starting twice (page load, then a family picked) must not carry the
     # first greeting into the assessment.

@@ -115,7 +115,8 @@ def run_due(store, conv, channel: str, deliver, *, now: datetime | None = None, 
 
     hours = block.get("no_reply_hours", 24)
     for c in store.stale_checkins(_iso(now - timedelta(hours=hours))):
-        store.update_checkin(c["id"], status="unanswered", note=f"no reply within {hours} hours")
+        if not store.checkin_unanswered(c["id"], f"no reply within {hours} hours"):
+            continue  # answered at this very moment
         _alert(store, conv, c, "Check-in not answered")
         store.audit(
             "checkin_unanswered",

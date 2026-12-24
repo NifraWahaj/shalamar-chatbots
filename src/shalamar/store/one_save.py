@@ -30,23 +30,45 @@ class Save:
     """What one message changes, from its first change to the commit that keeps it all."""
 
     def __init__(self) -> None:
-        self.state: Literal["open", "kept", "dropped"] = "open"
+        self.state: Literal["open", "keeping", "kept", "dropped"] = "open"
         self.alerts: list[dict] = []  # raised inside it (Staff.add_alert), for one that is dropped
         self.first_change = 0.0
-        self.turn = threading.RLock()  # a statement and `drop` never cross
+        self.turn = threading.RLock()  # held for each statement, and for the commit
+        self.deciding = threading.Lock()  # held only to change `state`: kept or dropped, never both
         self.connection: OneSave | None = None
 
     def drop(self) -> bool:
-        """Give up on it, from any thread: nothing of it is kept. False if it already was."""
+        """Give up on it, from any thread: nothing of it is kept. False if it already was. Never waits
+        for the database: a statement that is waiting for another writer has changed nothing, and
+        its own thread undoes the rest when it returns."""
+        if not self._dropping():
+            with self.turn:  # being committed: wait for the end of it
+                return self.state != "kept"
         if connection := self.connection:
             connection.interrupt()  # a statement still running
-        with self.turn:
-            if self.state == "kept":
+            if self.turn.acquire(blocking=False):
+                try:
+                    connection.undo()
+                finally:
+                    self.turn.release()
+        return True
+
+    def dropped(self) -> bool:
+        return self.state == "dropped"
+
+    def _dropping(self) -> bool:
+        with self.deciding:
+            if self.state in ("keeping", "kept"):
                 return False
             self.state = "dropped"
-            if connection:
-                connection.undo()
             return True
+
+    def keeping(self) -> None:
+        """Its commit begins, unless it was dropped: from here on it is too late to drop it."""
+        with self.deciding:
+            if self.state == "dropped":
+                raise GivenUp
+            self.state = "keeping"
 
 
 class OneSave(sqlite3.Connection):
@@ -69,8 +91,7 @@ class OneSave(sqlite3.Connection):
         if save is None:
             return
         with save.turn:
-            if save.state == "dropped":
-                raise GivenUp
+            save.keeping()
             super().commit()
             save.state = "kept"
         self._close(save)
@@ -104,9 +125,15 @@ class OneSave(sqlite3.Connection):
         if save is None:
             return call(*args)
         with save.turn:
-            if save.state == "dropped":
+            if save.dropped():
                 raise GivenUp
-            cursor = call(*args)
+            try:
+                cursor = call(*args)
+            finally:
+                if save.dropped():  # while this one ran
+                    self.undo()
+            if save.dropped():
+                raise GivenUp
             if self.in_transaction and not save.first_change:
                 save.first_change = time.monotonic()
             return cursor

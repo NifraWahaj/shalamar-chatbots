@@ -1205,7 +1205,7 @@ class Router:
         voiced = False  # the chatbot sent its own voice note since the last words
         start = reply.sent if reply else 0
         for n, item in enumerate(items[start:], start):
-            if reply and n > start:
+            if reply and went and n > start:  # after one that did not go, a restart begins at that one
                 self.store.reply_reached(reply.kept, n)
             kind = getattr(item, "kind", None)
             if kind in ("text", "choice"):

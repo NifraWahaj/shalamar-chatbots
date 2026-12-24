@@ -395,22 +395,8 @@ messages:
   "Who is this about?": {text: "یہ کس کے بارے میں ہے؟", agreed: true}
   "Yes": {text: "ہاں", agreed: true}
   "No": {text: "نہیں", agreed: true}
-  "What is the problem?": {text: "کیا مسئلہ ہے؟", agreed: true}
   "What has brought you here about {name} today?": {text: "آج {name} کے بارے میں کیا پریشانی ہے؟", agreed: true}
   "Sorry, I did not catch which child that was.": {text: "معذرت، سمجھ نہیں آیا کہ کون سا بچہ ہے۔", agreed: true}
-  "What is the child's name?": {text: "بچے کا نام کیا ہے؟", agreed: true}
-  "What is your child's name?": {text: "آپ کے بچے کا نام کیا ہے؟", agreed: true}
-  "Before I go on - is this about a child in your care, or about you?": {text: "آگے بڑھنے سے پہلے - کیا یہ آپ کی دیکھ بھال میں کسی بچے کے بارے میں ہے، یا آپ کے اپنے بارے میں؟", agreed: true}
-  "Sorry - is this about a child, or about you?": {text: "معذرت - کیا یہ کسی بچے کے بارے میں ہے، یا آپ کے بارے میں؟", agreed: true}
-  "A child": {text: "کوئی بچہ", agreed: true}
-  "It is about me": {text: "یہ میرے بارے میں ہے", agreed: true}
-  "I need a name to keep their assessments together.": {text: "سب جانچیں ایک جگہ رکھنے کے لیے بچے کا نام ضروری ہے۔", agreed: true}
-  "What should I call them?": {text: "بچے کا نام کیا لکھا جائے؟", agreed: true}
-  "How old is {name}? You can say it in months or years.": {text: "{name} کی عمر کتنی ہے؟ آپ مہینوں یا سالوں میں بتا سکتے ہیں۔", agreed: true}
-  "How old is {name}? Weeks, months or years is fine.": {text: "{name} کی عمر کتنی ہے؟ ہفتے، مہینے یا سال، کچھ بھی ٹھیک ہے۔", agreed: true}
-  "Is {name} {n} months old, or {n} years old?": {text: "کیا {name} کی عمر {n} مہینے ہے، یا {n} سال؟", agreed: true}
-  "Taking that as {age} old - say so if that is wrong.": {text: "اسے {age} عمر سمجھا جا رہا ہے - اگر غلط ہو تو بتا دیں۔", agreed: true}
-  "I need an age to assess a child safely.": {text: "بچے کی محفوظ جانچ کے لیے عمر ضروری ہے۔", agreed: true}
   "You have an assessment already under way. Carry on with it, or start again?": {text: "آپ کی ایک جانچ پہلے سے جاری ہے۔ اسے جاری رکھیں، یا دوبارہ شروع کریں؟", agreed: true}
   "Carry on with the assessment already under way, or start again?": {text: "جاری جانچ کو آگے بڑھائیں، یا دوبارہ شروع کریں؟", agreed: true}
   "Carry on": {text: "جاری رکھیں", agreed: true}
@@ -473,7 +459,6 @@ messages:
   # --- found in the IMNCI check ---
   "This assessment follows a guideline written for children under 5, and {name} is older than that, so it would not be the right tool here.": {text: "یہ جانچ 5 سال سے کم عمر بچوں کے لیے بنائی گئی ہدایات پر مبنی ہے، اور {name} کی عمر اس سے زیادہ ہے، اس لیے یہ یہاں مناسب نہیں۔", agreed: true}
   "Please bring {name} to Shalamar to be seen. If something seems urgent, go to Shalamar emergency now or call 1122.": {text: "براہِ کرم {name} کو دکھانے کے لیے شالامار لائیں۔ اگر کوئی بات فوری لگے تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔", agreed: true}
-  "Please see a doctor at Shalamar. If you feel very unwell, go to Shalamar emergency now or call 1122.": {text: "براہِ کرم شالامار میں ڈاکٹر کو دکھائیں۔ اگر آپ کی طبیعت بہت خراب ہو تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔", agreed: true}
   "Updated recommendation, based on your change. If you are still worried, take your child to Shalamar emergency anyway.": {text: "آپ کی تبدیلی کے مطابق نیا مشورہ۔ اگر آپ پھر بھی پریشان ہیں تو اپنے بچے کو پھر بھی شالامار ایمرجنسی لے جائیں۔", agreed: true}
   "Does {name} have a high fever (101.3 °F or above, or feels very hot)?": {text: "کیا {name} کو تیز بخار ہے (101.3 °F یا اس سے زیادہ، یا جسم بہت گرم لگتا ہے)؟", agreed: true}
   # Agreed 23 Dec 2026 (the review workbook).
