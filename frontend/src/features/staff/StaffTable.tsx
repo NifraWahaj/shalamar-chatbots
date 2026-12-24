@@ -112,7 +112,7 @@ export function StaffTable({
                       </Badge>
                     ))}
                     <span className="text-muted-foreground w-full text-[11.5px]">
-                      {s.every_programme ? 'Every programme' : programmeNames(all, s.programmes)}
+                      {s.every_programme ? 'All programmes' : programmeNames(all, s.programmes)}
                     </span>
                     {!self && (
                       <Button

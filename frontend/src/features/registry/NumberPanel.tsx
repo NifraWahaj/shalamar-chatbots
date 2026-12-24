@@ -198,20 +198,20 @@ function ChatbotSection({
       </div>
       {s.failed ? (
         <p role="alert" className="text-destructive text-[13px]">
-          This chatbot&apos;s records cannot be reached just now.
+          Could not load this chatbot&apos;s records. Try again.
         </p>
       ) : s.on ? (
         <View programme={s.programme} {...props} />
       ) : s.people.length > 0 ? (
         <>
-          <p className="text-muted-foreground text-xs">Stopped for this number.</p>
+          <p className="text-muted-foreground text-xs">Chatbot stopped for this number.</p>
           <PeopleSection {...props} />
         </>
       ) : adding ? (
         <AddPerson {...props} onDone={() => setAdding(false)} />
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-muted-foreground text-xs">Not used on this number.</span>
+          <span className="text-muted-foreground text-xs">Chatbot not used on this number.</span>
           <Button size="sm" variant="outline" className="h-7" onClick={() => setAdding(true)}>
             Add {s.name}
           </Button>
@@ -252,7 +252,7 @@ function NumberMenu({
           size="icon"
           className="size-6"
           aria-label={`Actions for ${fmtPhone(n.phone)}`}
-          title="Actions for this number"
+          title="Number actions"
         >
           <MoreVerticalIcon className="size-3.5" />
         </Button>

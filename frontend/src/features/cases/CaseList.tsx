@@ -29,7 +29,7 @@ const STATUSES = [
   ['complete', 'Finished'],
   ['stopped', 'Stopped'],
   ['mine', 'My cases'],
-  ['unassigned', 'Not taken yet'],
+  ['unassigned', 'Unassigned'],
   ['differs', 'Would differ today'],
 ] as const;
 
@@ -168,7 +168,7 @@ export function CaseList({
               type="search"
               value={o.q}
               onChange={(e) => onOptions({ q: e.target.value })}
-              placeholder="Search case number, initials or last 4 digits"
+              placeholder="Search by case number, initials or last 4 digits"
               aria-label="Search conversations"
               className="h-8 pl-8"
             />
@@ -202,7 +202,7 @@ export function CaseList({
                   label="Programme"
                   value={o.programme ?? ''}
                   options={[
-                    ['', 'Every programme'],
+                    ['', 'All programmes'],
                     ...mine.map((p): readonly [string, string] => [p.id, p.name]),
                   ]}
                   onChange={(programme) =>
@@ -225,7 +225,7 @@ export function CaseList({
                 value={o.byFamily ? 'family' : 'all'}
                 options={[
                   ['family', 'By family'],
-                  ['all', 'Every conversation'],
+                  ['all', 'All conversations'],
                 ]}
                 onChange={(v) => onOptions({ byFamily: v === 'family' })}
               />
@@ -236,13 +236,13 @@ export function CaseList({
                 checked={o.follow}
                 onChange={(e) => onOptions({ follow: e.target.checked })}
               />
-              Follow live (open each new conversation)
+              Open new conversations automatically
             </label>
           </div>
         )}
       </div>
       {shown.length === 0 ? (
-        <p className="text-muted-foreground p-4 text-center text-[13px]">No conversations match.</p>
+        <p className="text-muted-foreground p-4 text-center text-[13px]">No matching conversations.</p>
       ) : !o.byFamily ? (
         sortCases(shown, o.urgent).map((c) => row(c, false))
       ) : (

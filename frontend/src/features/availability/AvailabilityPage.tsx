@@ -100,7 +100,7 @@ function PausedCard({
         <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
           <dt className="text-muted-foreground">Reason</dt>
           <dd>{pauseReason(paused)}</dd>
-          <dt className="text-muted-foreground">Families who wrote</dt>
+          <dt className="text-muted-foreground">Families who sent messages</dt>
           <dd>
             {paused.wrote === 0
               ? 'None yet.'
@@ -218,7 +218,7 @@ function PauseForm({ reasons, chatbots, every }: PauseFormProps) {
         <form onSubmit={submit} className="grid gap-3" noValidate>
           {several && (
             <fieldset className="grid gap-1.5">
-              <legend className="mb-1 text-sm font-medium">Which chatbot</legend>
+              <legend className="mb-1 text-sm font-medium">Chatbot</legend>
               {[...(every ? [{ programme: '', name: 'All chatbots' }] : []), ...running].map((one) => (
                 <label key={one.programme} className="flex items-center gap-2 text-[13px]">
                   <input

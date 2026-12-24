@@ -296,7 +296,7 @@ describe('Patient Registry', () => {
       const { user } = renderApp('/families');
       await loaded();
       const panel = await openFamily(user);
-      expect(await within(panel).findByText(/records cannot be reached/)).toBeInTheDocument();
+      expect(await within(panel).findByText(/Could not load .* records/)).toBeInTheDocument();
       expect(await within(panel).findByRole('list', { name: 'Children' })).toBeInTheDocument();
     });
   });

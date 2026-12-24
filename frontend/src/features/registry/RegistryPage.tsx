@@ -103,7 +103,7 @@ export function RegistryPage() {
                 setQuery(e.target.value);
                 setNotice(null);
               }}
-              placeholder="Search number, name or MR"
+              placeholder="Search by number, name or MR"
               aria-label="Search families"
               autoComplete="off"
               className="pl-8"

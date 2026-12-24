@@ -50,8 +50,8 @@ test('a doctor stops the chatbot for a family, then resumes it', async ({ page }
 test('a doctor takes a case', async ({ page }) => {
   await signIn(page, 'doctor', '/admin');
   await openCase(page, FAMILY.take);
-  const bar = page.getByRole('region', { name: 'Looking after this case' });
-  await bar.getByRole('button', { name: /Take (this case|over)/ }).click();
+  const bar = page.getByRole('region', { name: 'Case assignment' });
+  await bar.getByRole('button', { name: /^Take (over )?case$/ }).click();
   await expect(bar).toContainText('Dr Saad Consultant');
 });
 

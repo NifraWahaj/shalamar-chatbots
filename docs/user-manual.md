@@ -121,10 +121,10 @@ minutes.
 1. **Triage Cases** lists what needs attention first: emergencies, families who cannot get to
    hospital, check-ins that are worse. An emergency stays on that list for 6 hours after its
    result, then moves to the full list whether or not anyone has taken or reviewed it; use
-   **Take this case** and **Reviewed** to keep track.
+   **Take case** and **Mark case reviewed** to keep track.
 2. Open a case: **Conversation** shows every question and answer; **Path** shows the route and
    the booklet rule behind the result.
-3. **Take this case** so others see you have it; **Reviewed** when done.
+3. **Take case** so others see you have it; **Mark case reviewed** when done.
 4. To talk to the family yourself: **Stop chatbot** (with a ready message), then message them.
    Emergencies are still answered while it is stopped. If the family uses more than one chatbot, choose
    to stop only this one or all of them; you can stop only those you work in.
