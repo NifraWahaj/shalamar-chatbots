@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from platform_phone import PHONE
 from standin import SAMPLE
 
-from shalamar import accounts, audit_log, numbers, plug, web
+from shalamar import accounts, audit_log, numbers, plug, router, web
 
 V2 = "/api/v2"
 PW = "a-long-test-password"
@@ -93,6 +93,28 @@ def test_alerts_go_to_their_programmes_staff(check, portal):
     check("another programme's do not", "Red outcome: phone the family" in others, False)
     alert = next(a for a in signed_in("dr.sample").get(V2 + "/alerts").json()["alerts"] if a["kind"] == "bot_alert")
     check("it links to its case", alert["case"], "S-0001")
+
+
+def test_system_alerts_go_to_administrators(check, portal):
+    phone, _app, signed_in = portal
+    store = phone.store
+    router.alert_programmes(store, [], "error", router.COULD_NOT_ANSWER, level="bad", key="nobody's")
+    for programme in ("sample", "gone"):  # "gone" is not on the number
+        store.add_alert("bot_left_out", f"{programme} is switched off", programme=programme)
+
+    def titles(username: str) -> set[str]:
+        return {a["title"] for a in signed_in(username).get(V2 + "/alerts").json()["alerts"]}
+
+    system = {router.COULD_NOT_ANSWER, "sample is switched off", "gone is switched off"}
+    check("the system's alerts and no family's case", titles("admin"), system)
+    check("its own staff still see that it is off", titles("dr.sample") & system, {"sample is switched off"})
+    check("staff of another chatbot see none of them", titles("dr.other") & system, set())
+
+    signed_in("admin").post(V2 + "/alerts/seen", json={})
+    check("an administrator marks only the system's seen", signed_in("admin").get(V2 + "/alerts").json()["unseen"], 0)
+    check("the clinical ones stay unseen", signed_in("dr.sample").get(V2 + "/alerts").json()["unseen"] > 0, True)
+    accounts.create(store, BOSS, "desk", "Desk", ["front_desk"], PW, works_in=["sample"])
+    check("the front desk gets none", signed_in("desk").get(V2 + "/alerts").status_code, 403)
 
 
 def test_pausing_for_everyone(check, portal):

@@ -321,6 +321,7 @@
             "type": "string"
           },
           "programme": {
+            "description": "Empty, or an id no longer on the number, only in a system alert.",
             "title": "Programme",
             "type": "string"
           },
@@ -6236,7 +6237,7 @@
     },
     "/api/v2/alerts": {
       "get": {
-        "description": "The alerts of the programmes this staff member works in.",
+        "description": "The clinical alerts of the programmes this staff member works in, and the system's, as their\npermissions allow.",
         "operationId": "alerts_api_v2_alerts_get",
         "responses": {
           "200": {

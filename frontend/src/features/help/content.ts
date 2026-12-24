@@ -151,6 +151,7 @@ export const STAGES: Stage[] = [
         needs: ['see_alerts', 'see_admin_alerts'],
         steps: [
           'The bell shows alerts: an emergency result, and anything else a chatbot says a person should look at now.',
+          'System alerts, such as a chatbot that is switched off or running late, go to administrators.',
         ],
         tip: 'If in doubt, phone the family on Shalamar’s line: 042-111 205 205.',
       },

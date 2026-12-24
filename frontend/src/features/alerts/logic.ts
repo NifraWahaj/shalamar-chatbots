@@ -1,7 +1,8 @@
 import type { Alert } from './api';
 
-/** Where an alert takes you: its case, as its chatbot names it. */
-export function alertLink(a: Pick<Alert, 'kind' | 'case'>): string {
+/** Where an alert takes you: its case, as its chatbot names it. Nowhere for someone who can't open cases. */
+export function alertLink(a: Pick<Alert, 'kind' | 'case'>, opensCases: boolean): string | null {
+  if (!opensCases) return null;
   return a.case ? `/admin?id=${encodeURIComponent(a.case)}` : '/admin';
 }
 

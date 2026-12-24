@@ -29,7 +29,7 @@ function writeNewest(id: number): void {
 }
 
 /** For each new alert: a sound, a pop-up for the latest three, and a desktop notification if allowed. */
-export function useAlertNotifications(alerts: Alert[] | undefined): void {
+export function useAlertNotifications(alerts: Alert[] | undefined, opensCases: boolean): void {
   const newest = useRef<number | null>(readNewest());
   const navigate = useNavigate();
 
@@ -48,9 +48,14 @@ export function useAlertNotifications(alerts: Alert[] | undefined): void {
         : 'warning';
     beep(worst);
     for (const a of fresh.slice(-3)) {
-      const open = () => openHref(alertLink(a), navigate);
+      const href = alertLink(a, opensCases);
+      const open = () => href && openHref(href, navigate);
       const show = a.level === 'bad' ? toast.error : a.level === 'info' ? toast.info : toast.warning;
-      show(a.title, { description: a.detail, duration: 12_000, action: { label: 'Open', onClick: open } });
+      show(a.title, {
+        description: a.detail,
+        duration: 12_000,
+        ...(href && { action: { label: 'Open', onClick: open } }),
+      });
       if ('Notification' in window && Notification.permission === 'granted') {
         // The computer's own notification shows on the screen even when the portal is locked or
         // behind other windows, so it names no family or child: what happened and to whom is
@@ -64,5 +69,5 @@ export function useAlertNotifications(alerts: Alert[] | undefined): void {
         };
       }
     }
-  }, [alerts, navigate]);
+  }, [alerts, navigate, opensCases]);
 }

@@ -1,5 +1,5 @@
 import { BellIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { StatusDot } from '@/components/StatusDot';
 import { Button } from '@/components/ui/button';
@@ -15,12 +15,12 @@ import { AppLink } from './AppLink';
 const canAskForNotifications = () => 'Notification' in window && Notification.permission === 'default';
 
 /** Alerts for staff: the count in the bar, the list, and a pop-up and sound for new ones. */
-export function AlertsBell() {
+export function AlertsBell({ opensCases }: { opensCases: boolean }) {
   const alerts = useAlerts(true);
   const seen = useMarkSeen();
   const [open, setOpen] = useState(false);
   const [askNotify, setAskNotify] = useState(canAskForNotifications);
-  useAlertNotifications(alerts.data?.alerts);
+  useAlertNotifications(alerts.data?.alerts, opensCases);
 
   const unseen = alerts.data?.unseen ?? 0;
   const list = alerts.data?.alerts ?? [];
@@ -91,18 +91,14 @@ export function AlertsBell() {
                     state={a.level === 'bad' ? 'fail' : a.level === 'info' ? 'info' : 'warn'}
                     className="mt-1.5"
                   />
-                  <AppLink
-                    href={alertLink(a)}
-                    onClick={() => setOpen(false)}
-                    className="flex flex-col gap-px text-[13px] hover:underline"
-                  >
+                  <AlertBody href={alertLink(a, opensCases)} onOpen={() => setOpen(false)}>
                     <b>{a.title}</b>
                     <span className="text-muted-foreground text-[12.5px]">{a.detail}</span>
                     <small className="text-muted-foreground text-[11.5px]">
                       {when(a.at)}
                       {a.seen_at && ` · seen by ${a.seen_by}`}
                     </small>
-                  </AppLink>
+                  </AlertBody>
                   {!a.seen_at && (
                     <Button
                       size="sm"
@@ -121,5 +117,15 @@ export function AlertsBell() {
         </div>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function AlertBody(props: { href: string | null; onOpen: () => void; children: ReactNode }) {
+  const column = 'flex flex-col gap-px text-[13px]';
+  if (!props.href) return <div className={column}>{props.children}</div>;
+  return (
+    <AppLink href={props.href} onClick={props.onOpen} className={cn(column, 'hover:underline')}>
+      {props.children}
+    </AppLink>
   );
 }
