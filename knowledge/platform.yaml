@@ -40,6 +40,10 @@ language:
 # 23 Dec 2026); staff are alerted to phone the family. Not the staff pause (below).
 not_available: "Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122."
 
+# What a family in the middle of a check is told when the chatbot has been updated since and its
+# questions or rules have changed (agreed in English and Urdu, 24 Dec 2026).
+updated: "This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin."
+
 # What a family is told when they type a shared emergency (src/shalamar/emergencies.py) and no chatbot
 # has its own reply to give: at the menu, during sign-up, or with a chatbot that has none (agreed in
 # English and Urdu, 23 Dec 2026). The place follows it as a map pin; the paediatric rulebook

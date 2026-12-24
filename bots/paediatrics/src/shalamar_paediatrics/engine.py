@@ -18,6 +18,7 @@ through to a safer-looking classification.
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass, field
 from importlib import metadata
 from pathlib import Path
@@ -75,6 +76,27 @@ def _app_version() -> str:
         return "dev"
 
 
+# Raised by hand when the code, not the rulebook, changes what is asked or how an answer is read.
+CODE_VERSION = 1
+# In the rulebook, but no part of what a family is asked or how it is judged.
+_NOT_ASKED = {"picture", "video", "means", "note", "source"}
+
+
+def _questions_version(rules: dict) -> str:
+    """A fingerprint of what a check asks and how its answers are judged. A check that was started
+    with another one is started again after an update (Conversation._questions_changed); a change to
+    anything else in the rulebook leaves it to carry on."""
+
+    def asked(part):
+        if isinstance(part, dict):
+            return {str(k): asked(v) for k, v in part.items() if k not in _NOT_ASKED}
+        return [asked(v) for v in part] if isinstance(part, list) else part
+
+    parts = {k: asked(rules.get(k)) for k in ("harm_check", "signs", "derived", "modules", "immunisation")}
+    written = json.dumps([CODE_VERSION, parts], sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(written.encode()).hexdigest()[:12]
+
+
 class Engine:
     def __init__(self, rules_path: Path = RULES_PATH):
         raw = Path(rules_path).read_bytes()
@@ -82,6 +104,7 @@ class Engine:
         # Stamped on every outcome (assessment.rules_version), so an outcome can always be traced
         # to the rules it was decided under, and a later rule change shows as a difference.
         self.version = f"{_app_version()}+{hashlib.sha256(raw).hexdigest()[:8]}"
+        self.questions_version = _questions_version(self.rules)
         self.signs = self.rules["signs"]
         self.derived = self.rules.get("derived", {})
         self.tiers = self.rules["tiers"]

@@ -241,6 +241,10 @@ longer), and says how many are left. While it waits:
 `finish` tells everyone who was turned away that the chatbot is available again. **Until it is run, no
 family can start a check**, so run it as soon as `server-check.sh` says OK.
 
+**A family still in the middle of a check** carries on after the update. If the update changed the
+questions or the rules, its next message is answered with a request to start again, and its earlier
+answers are not used. A result it was already given stands.
+
 The database is brought to the new version as the services start. **To go back**, set `IMAGE_TAG` to
 the previous release and, if the newer one changed the database, restore
 `before-update-<release>.db` (section 7) before `dc up -d --no-build`; anything entered since the

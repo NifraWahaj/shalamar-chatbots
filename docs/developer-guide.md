@@ -718,6 +718,13 @@ It writes `ap0002_add_a_note.py` for you to fill in.
 
 **No tables?** A chatbot that remembers nothing about a family may use `make(data_dir)` with no store. Anything it writes in `data_dir` is **not** removed with the family.
 
+**When an update changes your questions.** Save with each check which version of the questions it was
+started with. When a message arrives for a check started with another version, close that check, reply
+with the platform's agreed words (`signup.WORDS["updated"]`, which have their Urdu and voice notes) and
+begin again at the next message. Leave a finished check, and a result already given, as they are.
+Paediatrics does this in `Conversation._questions_changed`, with a fingerprint of its rulebook
+(`Engine.questions_version`). Without it, a family can be left on a question that is no longer there.
+
 ### 5. The conversation
 
 #### What happens to one message
@@ -2089,8 +2096,9 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **One server and one SQLite file.** Fine for the pilot (300 families); more than one server would need another database.
 - **`/health` fails under 200 MB of free disk.** The number is our own choice (`MIN_FREE_BYTES`, `health.py`).
 - **Older code refuses a newer database.** Going back means restoring the backup from before the update, and losing what was entered since ([installation guide](installation-guide.md), section 8).
-- **An update that renames or removes a question** leaves any family that is on it stuck: the Paediatrics chatbot says it is not available, and alerts staff, at every message until they type "start again". Keep the old question's id, or update when no check is half done.
-- **A half-finished check carries on under the new rules** after an update. Its earlier answers are kept, and only the new rules version is recorded.
+- **A family in the middle of a check when the questions change must start again.** It learns this only when it next writes. Any change to a question or rule counts, even a corrected word or a question it has not reached.
+- **A change to the Paediatrics code, not its rulebook, is not noticed.** When it changes what is asked or how an answer is read, raise `CODE_VERSION` (`engine.py`) by hand.
+- **Each chatbot looks after its own unfinished checks** ([Its tables](#4-its-tables)). The platform does not know when a chatbot's questions have changed.
 - **Before an update, "in the middle of a check" means answered within the last 6 hours.** A number that has just signed up also counts, so it can still start a check.
 - **Someone with access to the server has to run the update** ([installation guide](installation-guide.md), section 8). It is not on the staff pages, and nothing reminds them to turn new checks back on except the red strip on every page.
 - **A message staff send is marked sent just before it goes.** If the service is killed at that moment it is lost, without an alert.

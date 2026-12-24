@@ -241,7 +241,7 @@ class Conversation:
         """Paused for every family, or stopped by staff for this one: the notice and nothing else, an
         emergency included (it says what to do in one), kept and logged. None when
         neither."""
-        paused = self.paused()
+        paused = self.paused_for(channel, sender_id, text)
         if paused:
             # Told every time they write, never left without a reply (silence looked like a
             # broken chatbot). Recorded so they are told when it is back on.
@@ -283,7 +283,7 @@ class Conversation:
         emergency / 1122 line) under it the first time only in a check: a parent who sends three
         voice notes is told once, not three times."""
         note = f"({what})"
-        if self.paused() or self.stopped(channel, sender_id) or self._unregistered(sender_id):
+        if self.paused_for(channel, sender_id) or self.stopped(channel, sender_id) or self._unregistered(sender_id):
             # An unregistered number gets the same "please register" reply as for a written
             # message, without the 1122 line.
             return self.handle(channel, sender_id, note)
@@ -411,6 +411,21 @@ class Conversation:
         """Whether this chatbot is paused for every family, on its own or with all of them."""
         paused = getattr(self.store, "paused", None)
         return paused(PAEDIATRIC) if paused else None
+
+    def paused_for(self, channel: str, sender_id: str, text: str = "") -> dict | None:
+        """The pause that holds this chatbot for this family. One that lets families finish (before an
+        update) does not hold a family in the middle of a check, unless they ask to start again; nor
+        a check-in's answers, nor what still belongs to a result ("I can't get there")."""
+        paused = self.paused()
+        if not paused or not paused["finishing"]:
+            return paused
+        state = self.store.get_conversation(channel, sender_id) or {}
+        in_a_check = self.store.paused_for(PAEDIATRIC, sender_id) is None
+        if in_a_check and state.get("stage") != "resuming" and not _wants_restart(text):
+            return None
+        if self.awaits_reply(channel, sender_id) or self.follows_outcome(channel, sender_id, text):
+            return None
+        return paused
 
     def _child(self, child_id: str) -> Child:
         """A child the conversation is already about: on record by this point."""
@@ -543,6 +558,8 @@ class Conversation:
             if last_out == "doctor":
                 replies.insert(0, Reply("note", self.engine.rules["doctor_chat"]["sent"].format(by=doctor["by"])))
             return replies
+        if self._questions_changed(state):
+            return self._start_over(channel, sender_id, state or {})
         if not doctor and getattr(self.store, "doctor_chat", lambda *a: None)(channel, sender_id):
             # The doctor's chat has ended (or timed out). This message may still be meant for
             # the doctor, so it is not taken as an answer: the chatbot asks its question again.
@@ -667,7 +684,8 @@ class Conversation:
             # the original check. Not offered in a check-in.
             return [Reply("note", "There is no earlier answer to go back to.")]
         last = self.store.last_answer(aid) if aid else None
-        if last is None or last["name"] not in self.engine.signs:
+        updated = aid and self.store.questions_version(aid) != self.engine.questions_version
+        if last is None or last["name"] not in self.engine.signs or updated:
             return [Reply("note", "There is no earlier answer to go back to.")]
         if state.get("stage") in ("done", "immunisation"):
             self.store.reopen_assessment(aid)
@@ -724,6 +742,30 @@ class Conversation:
             detail=f"{aid} pink",
         )
         return [Reply("note", self.engine.rules["cannot_attend"]["pink"])]
+
+    def _questions_changed(self, state: dict | None) -> bool:
+        """Whether an unfinished check was started with other questions or rules than these: the
+        chatbot has been updated since (`Engine.questions_version`)."""
+        aid = state.get("assessment_id") if state else None
+        if not state or not aid or state["stage"] in ("done", "checkin", "checkin_wait"):
+            return False
+        started_with = self.store.questions_version(aid)
+        return started_with != self.engine.questions_version and self.store.assessment_active(aid)
+
+    def _start_over(self, channel: str, sender_id: str, state: dict) -> list[Reply]:
+        """The check is closed and the family told to start again; their next message starts it. A
+        result it had already given stands."""
+        aid = state["assessment_id"]
+        self.store.abandon_assessment(aid)
+        self.store.clear_conversation(channel, sender_id)
+        self.store.audit(
+            "ended_by_update",
+            channel=channel,
+            sender_id=sender_id,
+            child_id=state.get("child_id") or "",
+            detail=aid,
+        )
+        return [Reply("note", signup.WORDS["updated"])]
 
     def _long_gap(self, state: dict) -> bool:
         """Long enough since the last message to be worth asking about.
@@ -1452,7 +1494,7 @@ class Conversation:
             # A registered child who has since turned 5: the age limit was once
             # checked only when an age was typed, so they went through a normal check.
             return self._too_old(channel, sender_id, child)
-        assessment = self.store.start_assessment(child_id)
+        assessment = self.store.start_assessment(child_id, self.engine.questions_version)
         self.store.audit(
             "started_assessment", channel=channel, sender_id=sender_id, child_id=child_id, detail=assessment.id
         )

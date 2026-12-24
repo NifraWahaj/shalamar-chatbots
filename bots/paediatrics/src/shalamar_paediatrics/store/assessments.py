@@ -9,15 +9,20 @@ from shalamar_paediatrics.store.base import Assessment, Part
 
 
 class Assessments(Part):
-    def start_assessment(self, child_id: str) -> Assessment:
+    def start_assessment(self, child_id: str, questions_version: str | None = None) -> Assessment:
         aid = _new_id()
         started = _now()
         self.db.execute(
-            "INSERT INTO assessment (id, child_id, started_at) VALUES (?,?,?)",
-            (aid, child_id, started),
+            "INSERT INTO assessment (id, child_id, started_at, questions_version) VALUES (?,?,?,?)",
+            (aid, child_id, started, questions_version),
         )
         self.db.commit()
         return Assessment(id=aid, child_id=child_id, started_at=started)
+
+    def questions_version(self, assessment_id: str) -> str | None:
+        """Which version of the questions this check was started with (Engine.questions_version)."""
+        r = self.db.execute("SELECT questions_version FROM assessment WHERE id=?", (assessment_id,)).fetchone()
+        return r["questions_version"] if r else None
 
     def move_assessment(self, assessment_id: str, child_id: str) -> None:
         """Put a finished check on a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py).
@@ -114,8 +119,13 @@ class Assessments(Part):
 
     def abandon_assessment(self, assessment_id: str) -> None:
         """An unfinished assessment the family chose not to carry on with ("Start again"): no
-        longer in progress, kept as it was for the record."""
-        self.db.execute("UPDATE assessment SET state='abandoned' WHERE id=? AND state='active'", (assessment_id,))
+        longer in progress, kept as it was for the record. One that had given a result, and was
+        reopened to change an answer, keeps that result."""
+        self.db.execute(
+            """UPDATE assessment SET state = CASE WHEN completed_at IS NULL THEN 'abandoned' ELSE 'complete' END
+                WHERE id=? AND state='active'""",
+            (assessment_id,),
+        )
         self.db.commit()
 
     def reopen_assessment(self, assessment_id: str) -> str | None:
