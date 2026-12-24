@@ -25,7 +25,7 @@ To change it later, type urdu or english.
 < (audio line.caeb2212daf3.ogg)
 < آج Sana کے بارے میں کیا پریشانی ہے؟
 > اسے کھانسی ہے
-< اگر غلط جواب دب جائے تو 'واپس' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔
+< اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔
 < (audio unable_to_drink.instruction.ogg)
 < (audio unable_to_drink.ogg)
 < اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔
@@ -75,7 +75,7 @@ To change it later, type urdu or english.
    in | text | <check 1> | paediatrics | 1 | {}
    out | question | <check 1> | paediatrics | آج Sana کے بارے میں کیا پریشانی ہے؟ | {}
    in | text | <check 1> | paediatrics | اسے کھانسی ہے | {}
-   out | section | <check 1> | paediatrics | اگر غلط جواب دب جائے تو 'واپس' لکھیں۔ تصویر یا ویڈیو دیکھنے  | {}
+   out | section | <check 1> | paediatrics | اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھی | {}
    out | instruction | <check 1> | paediatrics | اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ | {"audio": "audio/ur-female/unable_to_drink.instruction.ogg"}
    out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/unable_to_drink.ogg"}
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is not available  | {"notice": true}

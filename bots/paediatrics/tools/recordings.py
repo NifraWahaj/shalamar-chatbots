@@ -78,7 +78,7 @@ def keyed(language: str) -> dict[str, str]:
         **{sign if part == "question" else f"{sign}.{part}": node
            for sign, parts in (book.get("signs") or {}).items() for part, node in (parts or {}).items()},
         **{f"button.{name}": node for name, node in (book.get("buttons") or {}).items()},
-        **{f"module.{name}": node for name, node in (book.get("modules") or {}).items()},
+        **{f"module.{name}": (node or {}).get("intro") for name, node in (book.get("modules") or {}).items()},
         "voice.on": (book.get("messages") or {}).get(note),
     }  # fmt: skip
     for key, node in given.items():

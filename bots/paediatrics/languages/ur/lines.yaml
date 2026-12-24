@@ -24,7 +24,7 @@ buttons:
 
 modules:
   danger_signs:
-    intro: {text: "اگر غلط جواب دب جائے تو 'واپس' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔", agreed: true}
+    intro: {text: "اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔", agreed: true}
 
 signs:
   age_months:
@@ -468,3 +468,6 @@ messages:
   "14 weeks": {text: "14 ہفتے", agreed: true}
   "9 months": {text: "9 مہینے", agreed: true}
   "15 months": {text: "15 مہینے", agreed: true}
+  # Agreed 25 Dec 2026.
+  "Shalamar Hospital": {text: "شالامار ہسپتال", agreed: true}
+  "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000": {text: "۲ شالیمار لنک روڈ، شالیمار لاریچز کالونی، لاہور ۵۴۰۰۰", agreed: true}
