@@ -128,11 +128,11 @@ def run(steps):
 
 
 def pause(conv):
-    conv.store.pause_all(by="test", reason="maintenance")
+    conv.store.pause(by="test", reason="maintenance")
 
 
 def unpause(conv):
-    conv.store.resume_all(by="test") if hasattr(conv.store, "resume_all") else None
+    conv.store.end_pause()
 
 
 def switch_off(conv):

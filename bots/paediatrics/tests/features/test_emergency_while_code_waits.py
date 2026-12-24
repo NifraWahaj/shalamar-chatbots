@@ -141,9 +141,9 @@ HELD = ("paused", "stopped", "doctor", "declined", "withdrawn")
 def _hold(conv, how: str) -> None:
     store = conv.store.platform
     if how == "paused":
-        store.pause_all(by="test", reason="maintenance")
+        store.pause(by="test", reason="maintenance")
     elif how == "stopped":
-        store.hold(store.family_of("whatsapp", PHONE), by="test")
+        store.hold(store.family_of("whatsapp", PHONE), "paediatrics", by="test")
     elif how == "doctor":
         store.set_doctor("whatsapp", PHONE, "dr", (datetime.now(UTC) + timedelta(hours=1)).isoformat())
     else:

@@ -184,7 +184,7 @@ The platform (`src/shalamar/`):
 | `replies.py`, `reply_items.py`, `items.py`, `typed.py` | What a chatbot says (`Reply`, plug items) and how it is sent within WhatsApp's limits; reading what families type |
 | `languages.py`, `urdu.py`, `voice.py`, `media.py` | Urdu, voice notes and pictures, the platform's and each chatbot's own |
 | `sources.py`, `chart.py` | Where a chatbot's rules and questions come from; everything it can ask and conclude, drawn on a case's Path tab |
-| `cases.py`, `staff_actions.py`, `assign.py` | Every programme's cases on the staff pages, through each chatbot's hooks; the shared actions (stop, message, resume, doctor chat, pause for everyone, alerts, taking a case) |
+| `cases.py`, `staff_actions.py`, `assign.py` | Every programme's cases on the staff pages, through each chatbot's hooks; the shared actions (stop one chatbot or all of a family's, message, resume, doctor chat, pause one or all for everyone, alerts, taking a case) |
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`); each chatbot adds its own routes (`staff_api`) |
 | `auth.py`, `accounts.py`, `permissions.py`, `roles.py`, `access_admin.py` | Staff sign-in, accounts, permissions |
 | `access.py`, `codes.py`, `chatlog.py`, `numbers.py`, `programmes.py` | Who may use the number, sign-in codes, the message log, a registered number, the programmes |
@@ -209,7 +209,8 @@ The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 
 - One SQLite file (`TRIAGE_DB`, `/data/triage.db` in Docker), two owners. The platform's tables
   (`store.PlatformStore`): `household`, `household_phone`, `enrolment`, `consent`, `access_code`,
-  `route`, `message`, `reminder_course`, `reminder_message`, `doctor_finding`, `study_code`, `alert`, `staff`, `audit` and the rest of sign-up and staff. The Paediatrics
+  `route`, `message`, `reminder_course`, `reminder_message`, `doctor_finding`, `study_code`, `hold` (a
+  chatbot stopped for a family), `pause` (one chatbot, or all, paused for everyone), `alert`, `staff`, `audit` and the rest of sign-up and staff. The Paediatrics
   chatbot's (`shalamar_paediatrics.store.PaediatricStore`): `child`, `assessment`, `fact` (each answer),
   `finding` (each classification), `conversation`, `checkin`. Both
   use one connection per thread, so a message's changes save together; the chatbot reads the
@@ -918,7 +919,8 @@ class AppointmentsBot:
                 route = platform.route(phone) or {}
                 if route.get("bot") not in (None, PROGRAMME) and not route["finished"]:
                     continue  # part-way through another chatbot: never cut in
-                if platform.held(platform.family_of("whatsapp", phone)) or platform.doctor_active("whatsapp", phone):
+                family = platform.family_of("whatsapp", phone)
+                if platform.held(family, PROGRAMME) or platform.doctor_active("whatsapp", phone):
                     continue  # staff have the family: tried again at the next round
                 self.store.set_check_in(ref, "asked")  # first, so a failure never asks twice
                 question = self._check_in()
@@ -1194,7 +1196,7 @@ The example asks, 20 hours later, whether the desk replied. The rules it follows
 - **Set a latest time.** After a long stop, a late round must not send yesterday's question.
 - **Never cut into another chatbot.** Look at `route` first, and wait if the family is part-way through one.
 - **Keep what you sent** with `outbox.keep`, or staff will not see it on the case page.
-- **Look for a stopped family and a doctor's chat first** (`held`, `doctor_active`), so that your question waits until they are over. If you don't, `outbox.send` still refuses (`False`), unless `answers_while_held` is on. A pause for everyone is handled for you.
+- **Look for a stopped family and a doctor's chat first** (`held`, `doctor_active`), so that your question waits until they are over. If you don't, `outbox.send` still refuses (`False`), unless `answers_while_held` is on. `held(family, PROGRAMME)` is your chatbot's own stop: a family can have another chatbot stopped and yours running. A pause for everyone is handled for you.
 - **`awaits_reply` is powerful: use it for one message only.** While it is `True`, you get **every** message the family sends: "menu", and even an emergency meant for another chatbot. Ask once. If the reply is not an answer, stop waiting. A shared emergency is answered before this (section 6).
 - A new message after the outcome starts a new request, which cancels the check-in for the old one.
 - **`withdrawn(numbers)`** cancels everything still to come.
@@ -1253,7 +1255,7 @@ DESCRIPTION = Description(..., reminders=REMINDERS)
 - **The medicine goes out as the doctor wrote it,** in every language. The rest needs its agreed Urdu like any other line (section 7).
 - **A tap on a reminder never reaches you,** nor does a typed answer that is one of its buttons. Everything else does.
 - **An answer of "reacted"** stops the reminders and alerts staff as urgent. "I stopped it" ends them too.
-- **One that falls due while staff have stopped the chatbot for the family, or a doctor is talking to them, is not sent, then or later.** During a pause for everyone they wait, and one more than `late_hours` late (2 unless you change it) is not sent. A tap that reports a reaction is still taken, answered and alerted.
+- **One that falls due while staff have stopped your chatbot for the family, or a doctor is talking to them, is not sent, then or later.** During a pause for everyone they wait, and one more than `late_hours` late (2 unless you change it) is not sent. A tap that reports a reaction is still taken, answered and alerted.
 - **After 24 hours of silence** WhatsApp lets a reminder through only with an approved template.
 - **`medicine_started(ref, until)`**, optional: move your own check-in to after the course, so that the family isn't asked twice. Return `True` if you moved one.
 - **`yes_or_no(text)`**, optional: `True`, `False` or `None`, to read a typed "yes" the way your conversation does.
@@ -1999,7 +2001,10 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **Sign-up hooks have no time limit**, except `emergency`. Keep them quick.
 - **A page or tab that crashes shows an error in its own box, but one that does not compile stops the whole staff portal from building.** GitHub's checks catch it before a merge.
 - **The platform checks who may open a chatbot's own page.** What the page then shows is up to that chatbot.
-- **One chatbot cannot be stopped on its own.** A stop for a family silences every chatbot it uses, and a pause stops all of them for everyone.
+- **A stop is for the chatbots a family has at that moment.** One it is registered for later runs, even after "Stop all".
+- **Staff can stop only the chatbots they work in**, and are not told that the family has others.
+- **After "Stop all" the family is told once**, in the words of the chatbot whose case was open. Each chatbot's own words follow if they write to it.
+- **On purpose:** a family with one chatbot stopped still gets hospital notices, and can type "menu" to use the other.
 - **The check that no chatbot is named in shared code** knows only the chatbots in `bots/`.
 
 ### Registering

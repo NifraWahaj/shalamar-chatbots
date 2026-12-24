@@ -28,6 +28,7 @@ export const handlers = [
     const { phone } = (await request.json()) as Schemas['PhoneIn'];
     return HttpResponse.json(families.find((f) => f.phone === phone));
   }),
+  http.get(`${V2}/cases/:id/chatbots`, () => HttpResponse.json<Schemas['FamilyChatbot'][]>([])),
   http.get(`${V2}/parts`, () => HttpResponse.json<Schemas['BotPart'][]>([])),
   http.get(`${V2}/programmes`, () => HttpResponse.json([paediatrics])),
 ];

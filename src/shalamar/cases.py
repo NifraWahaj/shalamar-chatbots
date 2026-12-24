@@ -300,7 +300,7 @@ def _row(store: Any, described: plug.Description, r: dict, number: str, logged: 
     else:
         channel, phone = store.household_contact(home) or ("", "")
     home = home or (store.family_of(channel, phone) if phone else "")
-    held = store.held(home) if home else None
+    held = store.held(home, described.programme) if home else None
     doctor = store.doctor_active(channel, phone) if phone and (first or r.get("phone")) else None
     return {
         "id": number,
@@ -365,7 +365,7 @@ def case_page(store: Any, calls: plug.Calls, case: Case) -> dict | None:
     checkins = _checkins(described, row)
     asked = {m["question"] for m in chat if m["question"]} | {s["sign"] for s in (route or {}).get("steps", [])}
     phone = str(row.get("phone") or "")
-    stopped = bool(store.held(store.family_of("whatsapp", phone))) if phone else False
+    stopped = bool(store.held(store.family_of("whatsapp", phone), case.programme)) if phone else False
     return {
         "id": case.number,
         "programme": case.programme,

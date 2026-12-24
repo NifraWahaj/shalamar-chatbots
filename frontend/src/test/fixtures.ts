@@ -166,6 +166,7 @@ export const healthy: Schemas['SystemStatus'] = {
   },
   pause: {
     paused: null,
+    chatbots: [{ programme: 'paediatrics', name: 'Paediatrics', paused: null }],
     reasons: [
       { id: 'maintenance', label: 'Planned update or maintenance', needs_note: false },
       { id: 'clinical_rules', label: 'Problem found in a rule or message', needs_note: false },

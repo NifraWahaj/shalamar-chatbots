@@ -70,6 +70,16 @@ export function useAssignment(id: string) {
   });
 }
 
+/** The family's chatbots that this account may stop, this case's own first. */
+export function useFamilyChatbots(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['cases', id, 'chatbots'],
+    queryFn: () => call(api.GET('/api/v2/cases/{case_id}/chatbots', path(id))),
+    refetchInterval: 15_000,
+    enabled,
+  });
+}
+
 /** Anything done to a case refreshes the list and everything about that case. */
 export function useCaseMutation<A, R>(id: string, fn: (args: A) => Promise<R>) {
   const qc = useQueryClient();
@@ -121,8 +131,8 @@ export const useSaveStudy = (id: string) =>
     call(api.POST('/api/v2/cases/{case_id}/study', { ...path(id), body })),
   );
 export const useStop = (id: string) =>
-  useCaseMutation(id, (message: string | null) =>
-    call(api.POST('/api/v2/cases/{case_id}/stop', { ...path(id), body: { message } })),
+  useCaseMutation(id, (every: boolean) =>
+    call(api.POST('/api/v2/cases/{case_id}/stop', { ...path(id), body: { every } })),
   );
 export const useSendMessage = (id: string) =>
   useCaseMutation(id, (message: string) =>
@@ -131,7 +141,9 @@ export const useSendMessage = (id: string) =>
 export const useWithdraw = (id: string) =>
   useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/withdraw', path(id))));
 export const useResume = (id: string) =>
-  useCaseMutation(id, () => call(api.POST('/api/v2/cases/{case_id}/resume', path(id))));
+  useCaseMutation(id, (every: boolean) =>
+    call(api.POST('/api/v2/cases/{case_id}/resume', { ...path(id), body: { every } })),
+  );
 export const useDoctorMessage = (id: string) =>
   useCaseMutation(id, (text: string) =>
     call(api.POST('/api/v2/cases/{case_id}/doctor-chat', { ...path(id), body: { text } })),

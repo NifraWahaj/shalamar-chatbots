@@ -79,7 +79,8 @@ def _route(store: Any, phone: str, now: datetime) -> tuple[str, str]:
         return "", "switched_off"
     if acc.state_of(e) != acc.ACTIVE:
         return "", "not_signed_in"
-    if store.held(store.household_for("phone", phone)):
+    home, theirs = store.household_for("phone", phone), store.programmes(phone)
+    if theirs and all(store.held(home, p) for p in theirs):  # every chatbot of theirs
         return "", "stopped"
     last = store.last_channel(phone)
     if last is None:
@@ -145,7 +146,7 @@ def send(
     problem = _check(kind, text, audience)
     if problem:
         return {"error": problem}
-    if store.paused_all():
+    if store.paused():
         return {"error": "The chatbot is paused for every family. Nothing can be sent until it is back on."}
     try:
         phones, label, child = _phones(store, audience, family, child_id, subjects)

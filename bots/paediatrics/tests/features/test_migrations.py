@@ -155,6 +155,19 @@ def _today() -> dict:
             "auto:programme,subject": [1, ["programme", "subject"]],
         },
     }
+    # pf0008: a stop and a pause are each one chatbot's.
+    hold, notice = t["hold"], t["unavailable_notice"]
+    hold["columns"] = [["household_id", "TEXT", 1, None, 1], ["programme", "TEXT", 1, None, 2], *hold["columns"][1:]]
+    hold["indexes"] = {"auto:household_id,programme": [1, ["household_id", "programme"]]}
+    pause = t.pop("pause_all")
+    t["pause"] = {
+        "columns": [["programme", "TEXT", 0, None, 1], *pause["columns"][1:]],
+        "foreign_keys": [],
+        "indexes": {"auto:programme": [1, ["programme"]]},
+    }
+    notice["columns"].insert(4, ["programme", "TEXT", 1, None, 5])
+    key = ["kind", "since", "channel", "sender_id", "programme"]
+    notice["indexes"] = {f"auto:{','.join(key)}": [1, key]}
     for table in t.values():
         table["indexes"] = dict(sorted(table["indexes"].items()))
     return t
@@ -163,7 +176,7 @@ def _today() -> dict:
 def test_a_new_database(check, tmp_path):
     path = tmp_path / "new.db"
     check("is created at the newest migration", (migrate.upgrade(path), migrate.current(path)), (None, migrate.head()))
-    check("with the platform's tables", {"household", "audit", "staff", "pause_all"} <= _tables(path), True)
+    check("with the platform's tables", {"household", "audit", "staff", "pause"} <= _tables(path), True)
     check("and none of a chatbot's", "child" in _tables(path), False)
     check("and opening it again changes nothing", migrate.upgrade(path), None)
     check("no backup of an empty database", (tmp_path / "backups").exists(), False)
@@ -227,6 +240,42 @@ def test_each_chain_goes_down_and_up_again(check, tmp_path):
     check("then the platform's", _tables(path) & {"household", "audit", "staff"}, set())
     SQLiteStore(path)
     check("and both come back as before", _schema(path), _today())
+
+
+def test_a_stop_and_a_pause_from_before_carry_over(check, tmp_path):
+    """pf0008: they were for every chatbot at once, and stay so, in either direction."""
+    from alembic import command
+
+    from shalamar.store import PlatformStore
+
+    path = tmp_path / "stops.db"
+    store = PlatformStore(path)
+    store.enrol("923000009901", "", "", "2099-01-01T00:00:00+00:00", by="test", programmes={"paediatrics", "other"})
+    home = store.household_for("whatsapp", "923000009901")
+    store.close()
+    command.downgrade(migrate._config(path), "pf0007")
+    _sql(
+        path,
+        ("INSERT INTO hold (household_id, at, by, after_id) VALUES (?, '2026-12-01', 'Dr A', 7)", (home,)),
+        "INSERT INTO pause_all (id, at, by, reason) VALUES (1, '2026-12-02', 'Admin', 'maintenance')",
+        "INSERT INTO unavailable_notice VALUES ('pause', '2026-12-02', 'whatsapp', '923000009901', '2026-12-03')",
+    )
+
+    def rows(query):
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            return db.execute(query).fetchall()
+
+    command.upgrade(migrate._config(path), "head")
+    check("stopped for each of the family's chatbots",
+          rows("SELECT household_id, programme, at, by, after_id FROM hold ORDER BY programme"),
+          [(home, "other", "2026-12-01", "Dr A", 7), (home, "paediatrics", "2026-12-01", "Dr A", 7)])  # fmt: skip
+    check("the pause is still for every chatbot", rows("SELECT programme, at, by, reason FROM pause"),
+          [("", "2026-12-02", "Admin", "maintenance")])  # fmt: skip
+    check("a family told of it is told when it ends",
+          rows("SELECT programme FROM unavailable_notice WHERE kind='pause' ORDER BY 1"), [("other",), ("paediatrics",)])  # fmt: skip
+    command.downgrade(migrate._config(path), "pf0007")
+    check("back: one stop, one pause", (rows("SELECT household_id, by FROM hold"), rows("SELECT by FROM pause_all")),
+          ([(home, "Dr A")], [("Admin",)]))  # fmt: skip
 
 
 @pytest.mark.parametrize("chain", [None, PAEDIATRIC], ids=["platform", "paediatrics"])

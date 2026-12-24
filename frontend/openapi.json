@@ -1847,6 +1847,36 @@
         "title": "ChatOption",
         "type": "object"
       },
+      "ChatbotPause": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "paused": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Paused"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own pause, whether or not every chatbot is paused."
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "programme",
+          "name",
+          "paused"
+        ],
+        "title": "ChatbotPause",
+        "type": "object"
+      },
       "Checkin": {
         "description": "One time a chatbot checks back on a family after a case.",
         "properties": {
@@ -2541,6 +2571,29 @@
           "children"
         ],
         "title": "Family",
+        "type": "object"
+      },
+      "FamilyChatbot": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "programme",
+          "name",
+          "stopped"
+        ],
+        "title": "FamilyChatbot",
         "type": "object"
       },
       "FamilyNumber": {
@@ -3944,6 +3997,13 @@
             "title": "Note",
             "type": "string"
           },
+          "programme": {
+            "default": "",
+            "description": "One chatbot, or every one when left out.",
+            "maxLength": 50,
+            "title": "Programme",
+            "type": "string"
+          },
           "reason": {
             "maxLength": 100,
             "title": "Reason",
@@ -3982,6 +4042,13 @@
       },
       "PauseState": {
         "properties": {
+          "chatbots": {
+            "items": {
+              "$ref": "#/components/schemas/ChatbotPause"
+            },
+            "title": "Chatbots",
+            "type": "array"
+          },
           "paused": {
             "anyOf": [
               {
@@ -3990,7 +4057,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Every chatbot paused at once."
           },
           "reasons": {
             "items": {
@@ -4002,6 +4070,7 @@
         },
         "required": [
           "paused",
+          "chatbots",
           "reasons"
         ],
         "title": "PauseState",
@@ -4911,6 +4980,19 @@
         "title": "RegisteredPerson",
         "type": "object"
       },
+      "ResumeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "every": {
+            "default": false,
+            "description": "Every chatbot of the family's that this staff member may resume.",
+            "title": "Every",
+            "type": "boolean"
+          }
+        },
+        "title": "ResumeIn",
+        "type": "object"
+      },
       "Resumed": {
         "properties": {
           "ok": {
@@ -5549,6 +5631,12 @@
       "StopIn": {
         "additionalProperties": false,
         "properties": {
+          "every": {
+            "default": false,
+            "description": "Every chatbot of the family's that this staff member may stop.",
+            "title": "Every",
+            "type": "boolean"
+          },
           "message": {
             "anyOf": [
               {
@@ -7546,6 +7634,93 @@
         ]
       }
     },
+    "/api/v2/cases/{case_id}/chatbots": {
+      "get": {
+        "description": "The chatbots staff may stop for this family from this case: its own first.",
+        "operationId": "case_chatbots_api_v2_cases__case_id__chatbots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FamilyChatbot"
+                  },
+                  "title": "Response Case Chatbots Api V2 Cases  Case Id  Chatbots Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Case Chatbots",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
     "/api/v2/cases/{case_id}/checkin-now": {
       "post": {
         "description": "Bring a waiting check-in forward to now: staff checking on a family early. The chatbot sends it\nin its next scheduled round.",
@@ -8546,6 +8721,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -8626,7 +8811,7 @@
     },
     "/api/v2/cases/{case_id}/stop": {
       "post": {
-        "description": "Stop the chatbot for this family: their later messages are kept, not answered\n(the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.",
+        "description": "Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered\n(the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.",
         "operationId": "case_stop_api_v2_cases__case_id__stop_post",
         "parameters": [
           {
@@ -11923,6 +12108,19 @@
     "/api/v2/system/pause": {
       "delete": {
         "operationId": "resume_api_v2_system_pause_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "programme",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 50,
+              "title": "Programme",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

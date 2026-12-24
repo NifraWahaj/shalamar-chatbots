@@ -236,7 +236,7 @@ class PaediatricBot:
         """The emergency reply alone, staff alerted; the check under way stays as it was while the
         chatbot is paused or stopped, as when it answers such a family itself."""
         conv = self.conv
-        held = bool(conv.paused_all() or conv.stopped(channel, number))
+        held = bool(conv.paused() or conv.stopped(channel, number))
         before = conv.store.get_conversation(channel, number)
         replies = conv._emergency_typed(channel, number, text.strip(), close=not held)
         if replies:
@@ -268,7 +268,7 @@ class PaediatricBot:
 def alert_quiet(conv: Conversation, now: datetime) -> list[str]:
     """Alert staff when a family goes quiet part-way through a check (no message for 30 minutes,
     within the last day): once per check, not while paused for everyone or stopped for them."""
-    if conv.paused_all():
+    if conv.paused():
         return []
     rows = conv.store.db.execute(
         """SELECT channel, sender_id, child_id, assessment_id FROM conversation

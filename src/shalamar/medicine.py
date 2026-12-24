@@ -229,9 +229,9 @@ def start(
     if not where.channel or not where.sender:
         return {"error": "There is no number on this case to send reminders to."}
     # Reminders are not sent while the chatbot is stopped or paused: do not promise them.
-    if store.held(where.household):
+    if store.held(where.household, case.programme):
         return {"error": "The chatbot is stopped for this family. Resume it first, then add the medicine."}
-    if store.paused_all():
+    if store.paused(case.programme):
         return {"error": "The chatbot is paused for all families. Add the medicine once it is back on."}
     if store.consent(where.sender, case.programme) == "withdrawn":
         return {"error": "This family has withdrawn from the study: no reminders can be sent."}

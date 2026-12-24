@@ -104,9 +104,9 @@ def test_a_chatbot_that_does_not_answer(check, phone, monkeypatch, how):
 def test_whatever_staff_or_the_family_have_done(check, phone, state):
     phone.ready({"sample"})
     if state == "stopped":
-        phone.store.hold(phone.store.household_for("phone", PHONE), by="x")
+        phone.store.hold(phone.store.household_for("phone", PHONE), "sample", by="x")
     elif state == "paused":
-        phone.store.pause_all(by="x", reason="maintenance")
+        phone.store.pause(by="x", reason="maintenance")
     elif state in ("withdrawn", "declined"):
         phone.store.set_consent(PHONE, "sample", state)
     elif state == "not asked":

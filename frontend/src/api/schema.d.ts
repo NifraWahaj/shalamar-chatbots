@@ -411,6 +411,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/cases/{case_id}/chatbots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Case Chatbots
+         * @description The chatbots staff may stop for this family from this case: its own first.
+         */
+        get: operations["case_chatbots_api_v2_cases__case_id__chatbots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/cases/{case_id}/checkin-now": {
         parameters: {
             query?: never;
@@ -596,7 +616,7 @@ export interface paths {
         put?: never;
         /**
          * Case Stop
-         * @description Stop the chatbot for this family: their later messages are kept, not answered
+         * @description Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered
          *     (the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.
          */
         post: operations["case_stop_api_v2_cases__case_id__stop_post"];
@@ -2153,6 +2173,15 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** ChatbotPause */
+        ChatbotPause: {
+            /** Name */
+            name: string;
+            /** @description Its own pause, whether or not every chatbot is paused. */
+            paused: components["schemas"]["Paused"] | null;
+            /** Programme */
+            programme: string;
+        };
         /**
          * Checkin
          * @description One time a chatbot checks back on a family after a case.
@@ -2436,6 +2465,15 @@ export interface components {
             state: string;
             /** State Text */
             state_text: string;
+        };
+        /** FamilyChatbot */
+        FamilyChatbot: {
+            /** Name */
+            name: string;
+            /** Programme */
+            programme: string;
+            /** Stopped */
+            stopped: boolean;
         };
         /** FamilyNumber */
         FamilyNumber: {
@@ -3035,6 +3073,12 @@ export interface components {
              * @default
              */
             note?: string;
+            /**
+             * Programme
+             * @description One chatbot, or every one when left out.
+             * @default
+             */
+            programme?: string;
             /** Reason */
             reason: string;
         };
@@ -3052,6 +3096,9 @@ export interface components {
         };
         /** PauseState */
         PauseState: {
+            /** Chatbots */
+            chatbots: components["schemas"]["ChatbotPause"][];
+            /** @description Every chatbot paused at once. */
             paused: components["schemas"]["Paused"] | null;
             /** Reasons */
             reasons: components["schemas"]["PauseReason"][];
@@ -3456,6 +3503,15 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** ResumeIn */
+        ResumeIn: {
+            /**
+             * Every
+             * @description Every chatbot of the family's that this staff member may resume.
+             * @default false
+             */
+            every?: boolean;
+        };
         /** Resumed */
         Resumed: {
             /**
@@ -3722,6 +3778,12 @@ export interface components {
         };
         /** StopIn */
         StopIn: {
+            /**
+             * Every
+             * @description Every chatbot of the family's that this staff member may stop.
+             * @default false
+             */
+            every?: boolean;
             /**
              * Message
              * @description An agreed message to send, or none.
@@ -5199,6 +5261,73 @@ export interface operations {
             };
         };
     };
+    case_chatbots_api_v2_cases__case_id__chatbots_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyChatbot"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     checkin_now_api_v2_cases__case_id__checkin_now_post: {
         parameters: {
             query?: never;
@@ -5979,7 +6108,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -8805,7 +8938,9 @@ export interface operations {
     };
     resume_api_v2_system_pause_delete: {
         parameters: {
-            query?: never;
+            query?: {
+                programme?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

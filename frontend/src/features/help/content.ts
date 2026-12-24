@@ -133,6 +133,7 @@ export const STAGES: Stage[] = [
         steps: [
           'Take the case so others know you are looking after it; mark it reviewed when done.',
           'Stop chatbot if a person should handle the family: choose a ready message (for example “A member of staff will contact you”).',
+          'If the family uses more than one chatbot, choose to stop only this one or all of them. You can only stop the chatbots you work in.',
           'While stopped, the family is told it is not available each time they write.',
           'Message the family directly from the case.',
         ],
@@ -159,6 +160,7 @@ export const STAGES: Stage[] = [
         needs: ['pause_chatbot'],
         steps: [
           'Chatbot availability pauses the chatbot for every family, with a reason (for example maintenance).',
+          'With more than one chatbot, choose one of them, or all.',
           'While paused, families are told it is not available.',
           'Turn it back on from the same page; families who wrote are told once it is back.',
         ],

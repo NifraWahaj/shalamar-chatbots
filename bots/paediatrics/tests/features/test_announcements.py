@@ -38,7 +38,7 @@ def test_announcements(check, tmp_path):
     family(store, OLD, "Bina", wrote_at="2000-01-01T00:00:00+00:00")
     family(store, NEW, "Chand", signed_in=False)
     family(store, STOPPED, "Dua", wrote_at="2099-01-01T00:00:00+00:00")
-    store.hold(store.household_for("phone", STOPPED), by="doctor", note="")
+    store.hold(store.household_for("phone", STOPPED), "paediatrics", by="doctor", note="")
 
     reach = announcements.preview(store, "all")
     check("all families are counted", reach["total"], 4)
@@ -75,7 +75,7 @@ def test_announcements(check, tmp_path):
     check("about one child: only their family", one["total"], 1)
 
     check("an empty message is refused", "error" in announcements.send(store, STAFF, "notice", " ", "all"), True)
-    store.pause_all(by="admin", reason="maintenance")
+    store.pause(by="admin", reason="maintenance")
     check(
         "nothing goes while paused for everyone",
         "error" in announcements.send(store, STAFF, "notice", "Closed Friday.", "all"),

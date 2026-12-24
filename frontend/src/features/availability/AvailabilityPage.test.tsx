@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
+import type { Schemas } from '@/api/client';
 import { doctorMe, healthy, paused } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -24,7 +25,63 @@ describe('Chatbot availability', () => {
     await user.click(screen.getByRole('button', { name: 'Pause for everyone' }));
     const confirm = await screen.findByRole('alertdialog', { name: 'Pause the chatbot for ALL families?' });
     await user.click(within(confirm).getByRole('button', { name: 'Pause for everyone' }));
-    await vi.waitFor(() => expect(body).toEqual({ reason: 'maintenance', note: 'new rules going in' }));
+    await vi.waitFor(() =>
+      expect(body).toEqual({ reason: 'maintenance', note: 'new rules going in', programme: '' }),
+    );
+    expect(screen.queryByRole('group', { name: 'Which chatbot' })).not.toBeInTheDocument();
+  });
+
+  it('with several chatbots, pauses one and shows it while the others run', async () => {
+    let body: unknown;
+    let resumed: string | null = null;
+    const two = (one: Schemas['Paused'] | null) => ({
+      ...healthy,
+      state: one ? 'fail' : 'ok',
+      pause: {
+        ...healthy.pause,
+        chatbots: [
+          { programme: 'one', name: 'One', paused: one },
+          { programme: 'two', name: 'Two', paused: null },
+        ],
+      },
+    });
+    let status = two(null);
+    server.use(
+      http.get('/api/v2/system/status', () => HttpResponse.json(status)),
+      http.post('/api/v2/system/pause', async ({ request }) => {
+        body = await request.json();
+        status = two(paused);
+        return HttpResponse.json(status.pause);
+      }),
+      http.delete('/api/v2/system/pause', ({ request }) => {
+        resumed = new URL(request.url).searchParams.get('programme');
+        return HttpResponse.json({ ok: true, told: 1 });
+      }),
+    );
+    const { user } = renderApp('/availability');
+    const which = await screen.findByRole('group', { name: 'Which chatbot' });
+    expect(within(which).getByRole('radio', { name: 'All chatbots' })).toBeChecked();
+    await user.click(within(which).getByRole('radio', { name: 'One' }));
+    await user.click(screen.getByRole('radio', { name: 'Planned update or maintenance' }));
+    await user.click(screen.getByRole('button', { name: 'Pause One for everyone' }));
+    const confirm = await screen.findByRole('alertdialog', {
+      name: 'Pause the One chatbot for ALL families?',
+    });
+    await user.click(within(confirm).getByRole('button', { name: 'Pause One' }));
+    await vi.waitFor(() => expect(body).toEqual({ reason: 'maintenance', note: '', programme: 'one' }));
+
+    expect(await screen.findByRole('heading', { name: 'One: paused for all families' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Running for all families: Two' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Chatbot paused' })).toHaveTextContent(
+      'The One chatbot is paused for all families',
+    );
+    expect(screen.queryByRole('radio', { name: 'One' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Turn One back on' }));
+    const back = await screen.findByRole('alertdialog', {
+      name: 'Turn the One chatbot back on for all families?',
+    });
+    await user.click(within(back).getByRole('button', { name: 'Turn back on' }));
+    await vi.waitFor(() => expect(resumed).toBe('one'));
   });
 
   it('needs a note for Other, and does not ask to confirm without one', async () => {

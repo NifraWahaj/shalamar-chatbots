@@ -124,7 +124,8 @@ minutes.
    the booklet rule behind the result.
 3. **Take this case** so others see you have it; **Reviewed** when done.
 4. To talk to the family yourself: **Stop chatbot** (with a ready message), then message them.
-   Emergencies are still answered while it is stopped.
+   Emergencies are still answered while it is stopped. If the family uses more than one chatbot, choose
+   to stop only this one or all of them; you can stop only those you work in.
 5. **Check in now** sends a waiting check-in early.
 6. **Medicine follow-up**: add a medicine you prescribed; the family gets dose reminders exactly
    as you wrote them. The family can also stop the reminders themselves; the Audit Log records
@@ -157,7 +158,7 @@ listed as not sent.
 |---|---|
 | Staff Accounts | Create, change and disable accounts; tick the programmes each person works in |
 | Roles and permissions | Who can do what |
-| Chatbot availability | Pause the chatbot for everyone (e.g. maintenance); families who have sent their code are told, and their emergencies still answered |
+| Chatbot availability | Pause the chatbot for everyone (e.g. maintenance), or one of them if there are several; families who have sent their code are told, and their emergencies still answered |
 | Audit Log | Who did what and when; **Export** → Audit log (CSV), or Case data, de-identified (CSV), one for each chatbot with a study |
 | Patient Registry → a family → Remove family | Delete a family's records on request (a safety copy is taken first and deleted after 14 days) |
 

@@ -44,12 +44,12 @@ COLUMNS = {
     "family_history": {"id", "household_id", "subject", "action", "words", "at"},
     "family_language": {"phone", "language", "chosen_at", "read_aloud"},
     "family_signin": {"phone", "failures", "locked_until"},
-    "hold": {"household_id", "at", "by", "note", "after_id"},
+    "hold": {"household_id", "programme", "at", "by", "note", "after_id"},
     "household": {"id", "channel", "sender_id", "created_at"},
     "household_phone": {"phone", "household_id", "relation", "created_at"},
     "message": {"id", "channel", "sender_id", "case_ref", "direction", "kind", "text", "data", "at", "programme"},  # pf0003
     "outbox": {"id", "channel", "sender_id", "text", "created_at", "sent_at"},
-    "pause_all": {"id", "at", "by", "reason", "note"},
+    "pause": {"programme", "at", "by", "reason", "note"},
     "person": {"id", "programme", "phone", "details", "added_by", "added_at"},  # pf0004
     "doctor_finding": {"programme", "case_ref", "household_id", "outcome", "findings", "hospital", "by_name", "at"},  # pf0007
     "study_code": {"programme", "number", "subject", "household_id"},  # pf0007
@@ -60,7 +60,7 @@ COLUMNS = {
     "session": {"token_hash", "staff_id", "created_at", "expires_at"},
     "signup": {"phone", "asking", "told", "at"},
     "staff": {"id", "username", "name", "role", "password_hash", "active", "failures", "locked_until", "created_at", "created_by", "last_login", "job_title", "programmes"},
-    "unavailable_notice": {"kind", "since", "channel", "sender_id", "at"},
+    "unavailable_notice": {"kind", "since", "channel", "sender_id", "programme", "at"},
 }  # fmt: skip
 
 

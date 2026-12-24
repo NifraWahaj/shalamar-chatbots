@@ -200,10 +200,7 @@ class Conversation:
             _READ_ALOUD.reset(aloud)
 
     def awaits_reply(self, channel: str, sender_id: str) -> bool:
-        """Whether this chatbot is waiting on this family whatever the menu says: a check-in it
-        sent, or staff have stopped it for them (or paused it for everyone), which it answers itself."""
-        if self.paused_all() or self.stopped(channel, sender_id):
-            return True
+        """Whether this chatbot is waiting on this family whatever the menu says: a check-in it sent."""
         state = self.store.get_conversation(channel, sender_id)
         return bool(state and state["stage"] in ("checkin", "checkin_wait"))
 
@@ -243,7 +240,7 @@ class Conversation:
     def _unavailable(self, channel: str, sender_id: str, text: str, before: dict | None) -> list[Reply] | None:
         """Paused for every family, or stopped by staff for this one: the notice (an emergency is
         still answered), kept and logged. None when neither."""
-        paused = self.paused_all()
+        paused = self.paused()
         if paused:
             # Paused for every family (System status). Kept, not answered; an emergency is
             # still answered, and each number is told once that the chatbot is not available.
@@ -251,7 +248,7 @@ class Conversation:
             if not replies:
                 # Told every time they write, never left without a reply (silence
                 # looked like a broken chatbot). Recorded so they are told when it is back on.
-                self.store.record_notice("all", paused["at"], channel, sender_id)
+                self.store.record_notice("all", paused["at"], channel, sender_id, PAEDIATRIC)
                 replies = [Reply("note", self.engine.rules["availability"]["paused_all"])]
                 self._alert(
                     "paused_writing",
@@ -273,7 +270,7 @@ class Conversation:
             if not replies:
                 # Told every time they write, never left without a reply (silence
                 # looked like a broken chatbot). Recorded so they are told when it resumes.
-                self.store.record_notice("family", hold["at"], channel, sender_id)
+                self.store.record_notice("family", hold["at"], channel, sender_id, PAEDIATRIC)
                 replies = [Reply("note", self.engine.rules["availability"]["stopped"])]
                 self._alert(
                     "stopped_writing",
@@ -296,7 +293,7 @@ class Conversation:
         emergency / 1122 line) under it the first time only in a check: a parent who sends three
         voice notes is told once, not three times."""
         note = f"({what})"
-        if self.paused_all() or self.stopped(channel, sender_id) or self._unregistered(sender_id):
+        if self.paused() or self.stopped(channel, sender_id) or self._unregistered(sender_id):
             # An unregistered number gets the same "please register" reply as for a written
             # message, without the 1122 line (Nifra, 22 Dec 2026).
             return self.handle(channel, sender_id, note)
@@ -420,10 +417,10 @@ class Conversation:
             **({"for_role": for_role} if for_role else {}),
         )
 
-    def paused_all(self) -> dict | None:
-        """Whether the chatbot is paused for every family (System status)."""
-        paused = getattr(self.store, "paused_all", None)
-        return paused() if paused else None
+    def paused(self) -> dict | None:
+        """Whether this chatbot is paused for every family, on its own or with all of them."""
+        paused = getattr(self.store, "paused", None)
+        return paused(PAEDIATRIC) if paused else None
 
     def _child(self, child_id: str) -> Child:
         """A child the conversation is already about: on record by this point."""
@@ -444,7 +441,7 @@ class Conversation:
         held = getattr(self.store, "held", None)
         if held is None:
             return None
-        return held(self.store.household_for(channel, sender_id))
+        return held(self.store.household_for(channel, sender_id), PAEDIATRIC)
 
     def _unregistered(self, sender_id: str) -> bool:
         """A number nobody has registered: what it writes is not kept (only that it wrote, and
@@ -1036,7 +1033,7 @@ class Conversation:
 
     def greeting(self, channel: str, sender_id: str) -> list[Reply]:
         """Opening lines plus whatever the first question turns out to be."""
-        if self.paused_all() or self.stopped(channel, sender_id):
+        if self.paused() or self.stopped(channel, sender_id):
             return []
         if self.require_enrolment:
             # A number that has not sent its code (or agreed) yet is not greeted: like on

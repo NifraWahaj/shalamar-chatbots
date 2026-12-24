@@ -740,8 +740,10 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
 
     stopped = Conversation(Engine(), SQLiteStore(tmp_path / "stopped.db"), require_enrolment=False)
     whatsapp.handle_message(router_for(stopped), message("my baby has a cough", "wamid.s1"))
-    stopped.store.hold(stopped.store.household_for(whatsapp.CHANNEL, PHONE), by="Dr. Sara")
-    stopped.store.record_notice("family", stopped.stopped(whatsapp.CHANNEL, PHONE)["at"], whatsapp.CHANNEL, PHONE)
+    stopped.store.hold(stopped.store.household_for(whatsapp.CHANNEL, PHONE), "paediatrics", by="Dr. Sara")
+    stopped.store.record_notice(
+        "family", stopped.stopped(whatsapp.CHANNEL, PHONE)["at"], whatsapp.CHANNEL, PHONE, "paediatrics"
+    )
     sent.clear()
     whatsapp.handle_message(
         router_for(stopped), {"from": PHONE, "id": "wamid.s2", "type": "image", "image": {"id": "m"}}
