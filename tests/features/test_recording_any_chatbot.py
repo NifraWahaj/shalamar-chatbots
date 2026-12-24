@@ -1,5 +1,5 @@
 """The recording tool lists any chatbot's lines, not only the platform's
-(tools/family_lines.py, tools/make_audio.py), each for its owner's own languages folder.
+(src/shalamar/family_lines.py, tools/make_audio.py), each for its owner's own languages folder.
 
     uv run pytest tests/features/test_recording_any_chatbot.py
 """
@@ -16,8 +16,8 @@ from shalamar.paths import ROOT
 from shalamar.router import NOT_AVAILABLE
 
 sys.path.insert(0, str(ROOT / "tools"))
-import family_lines
 import make_audio
+from shalamar import family_lines
 
 
 def test_its_lines_go_in_its_own_folder(check, tmp_path, monkeypatch):
@@ -37,7 +37,7 @@ def test_its_lines_go_in_its_own_folder(check, tmp_path, monkeypatch):
 
 
 def test_what_it_gives_itself(check, tmp_path, monkeypatch):
-    """Its own tools/recordings.py (tools/chatbot_tools.py)."""
+    """Its own tools/recordings.py (src/shalamar/chatbot_tools.py)."""
     (tmp_path / "tools").mkdir()
     (tmp_path / "languages").mkdir()
     (tmp_path / "tools" / "recordings.py").write_text(

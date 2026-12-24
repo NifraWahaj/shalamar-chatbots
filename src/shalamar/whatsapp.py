@@ -61,7 +61,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 
-from shalamar import health, logs, medicine, plug, settings, urdu, voice
+from shalamar import health, language_alert, logs, medicine, plug, settings, urdu, voice
 from shalamar.items import REPLY, from_json, split_tap, words_of
 from shalamar.logs import masked
 from shalamar.paths import ROOT
@@ -728,6 +728,7 @@ def main() -> None:
         log.error("not starting: CHATBOTS is empty. Name the chatbots this service runs in .env, as .env.example does.")
         raise SystemExit(1)
     store = PlatformStore()
+    language_alert.report(store, settings.get().chatbots)
     global ROUTER
     ROUTER = make_router(store)
     app = create_app(ROUTER)

@@ -4,7 +4,7 @@ with its slots. And every family line of the platform and the paediatric chatbot
 in each language it can be read in. (Another chatbot's lines go as words until they are recorded.)
 
 Checks the recordings index (each language folder's audio/index.yaml, written by
-tools/make_audio.py --every-message) against tools/family_lines.py.
+tools/make_audio.py --every-message) against src/shalamar/family_lines.py.
 
     uv run pytest tests/features/test_recordings_say_the_agreed_words.py
 """
@@ -18,7 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "tools"))
-from family_lines import family_lines
+from shalamar.family_lines import family_lines
 
 FOLDERS = {"platform": ROOT / "languages", "paediatrics": ROOT / "bots" / "paediatrics" / "languages"}
 

@@ -1,7 +1,7 @@
-"""What a chatbot adds to the platform's developer tools: files of its own in bots/<programme>/tools/,
+"""What a chatbot adds to the platform: files of its own in bots/<programme>/tools/,
 beside its `languages` folder, found by name. None is needed, and nothing in the service reads them.
 
-- `recordings.py`, for tools/family_lines.py and tools/make_audio.py, each function optional:
+- `recordings.py`, for src/shalamar/family_lines.py and tools/make_audio.py, each function optional:
   `messages() -> list[str]`, the lines it sends besides its description's, in place of every
   one in its languages/ur/lines.yaml; `english_only() -> list[str]`, those said in English to every family;
   `keyed(language) -> dict[str, str]`, the lines whose recording it plays by a key (`voice.recording`).

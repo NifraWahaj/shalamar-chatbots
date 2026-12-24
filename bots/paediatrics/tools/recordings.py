@@ -1,4 +1,4 @@
-"""The lines this chatbot's recordings read, for the platform's recording tool (tools/chatbot_tools.py):
+"""The lines this chatbot's recordings read, for the platform's recording tool (src/shalamar/chatbot_tools.py):
 those of its rulebook, and the questions, instructions and buttons it plays by key."""
 
 from __future__ import annotations

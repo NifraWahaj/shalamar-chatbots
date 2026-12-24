@@ -1,7 +1,7 @@
 """Every line a family can be sent, as tools/make_audio.py reads them aloud for --every-message:
 the platform's own (knowledge/platform.yaml, sign-up and the shared number's lines), and those of each
 chatbot listed in CHATBOTS: its description, and the lines of its languages/ur/lines.yaml, or those it gives in
-their place (its tools/recordings.py: tools/chatbot_tools.py). For each, by its English words: whose it is
+their place (its tools/recordings.py: src/shalamar/chatbot_tools.py). For each, by its English words: whose it is
 (where its recording goes), and the words to speak in English and in Urdu.
 
 - A line with a slot ("{name}") is spoken in its agreed spoken version (the owner's
@@ -18,9 +18,13 @@ from typing import NamedTuple
 
 import yaml
 
-from chatbot_tools import own
 from shalamar import access, plug, router, settings, signup, urdu
+from shalamar.chatbot_tools import own
 from shalamar.paths import ROOT
+from shalamar.router import spoken_menu
+
+PLATFORM = ROOT / "knowledge" / "platform.yaml"
+PLATFORM_URDU = ROOT / "languages" / "ur" / "lines.yaml"
 
 SLOT = re.compile(r"\{[a-z_]+\}")
 
@@ -89,8 +93,9 @@ def _lines_of(d: plug.Description, home: Path) -> list[str]:
     return [*_described(d), *(m for m in words.get("messages") or {} if " " in m.strip())]
 
 
-def family_lines() -> list[Line]:
+def family_lines(described: list[plug.Description] | None = None) -> list[Line]:
     """Every family line to read aloud, the platform's first, each once."""
+    listed = _listed() if described is None else described
     words = signup.WORDS
     platform = [*words["not_registered"], *words["codes"].values(), words["language"]["retry"],
                 words["language"]["switched"], words["availability"]["resumed_all"], router.NOT_AVAILABLE,
@@ -103,12 +108,12 @@ def family_lines() -> list[Line]:
                 out[words_] = Line("platform", words_, en, ur)
         else:
             platform.append(said)  # English only, its Urdu from languages/ur/lines.yaml
-    for d in _listed():
+    for d in listed:
         more = own(d, "recordings")
         for english in more.english_only() if more and hasattr(more, "english_only") else []:
             out[english] = Line(d.programme, english, english, None)
     owners = [("platform", platform, _spoken(ROOT / "languages")),
-              *((d.programme, _lines_of(d, d.languages), _spoken(d.languages)) for d in _listed() if d.languages)]  # fmt: skip
+              *((d.programme, _lines_of(d, d.languages), _spoken(d.languages)) for d in listed if d.languages)]  # fmt: skip
     for owner, texts, spoken in owners:
         for text in texts:
             if text and text.strip() not in out and (line := _line(owner, text, spoken)):
@@ -119,3 +124,42 @@ def family_lines() -> list[Line]:
             if english.strip() not in out and (line := _line(owner, english, spoken)):
                 out[line.english] = line
     return list(out.values())
+
+
+class Keyed(NamedTuple):
+    """A line whose recording is played by its key (src/shalamar/voice.py, `recording`)."""
+
+    owner: str  # "platform", or the chatbot's programme
+    key: str
+    text: str
+
+    @property
+    def name(self) -> str:
+        return f"{self.owner}/{self.key}"
+
+
+def _platform_keyed(language: str, described: tuple[plug.Description, ...]) -> dict[str, str]:
+    """The language question's spoken line, and the shared number's menu (src/shalamar/router.py), shown
+    only with two chatbots or more. Urdu only, where agreed: a family who chose English can read them."""
+    if language != "ur":
+        return {}
+    out = {}
+    spoken = yaml.safe_load(PLATFORM.read_text(encoding="utf-8"))["language"]["spoken"]
+    said = (yaml.safe_load(PLATFORM_URDU.read_text(encoding="utf-8")).get("messages") or {}).get(spoken) or {}
+    if said.get("agreed"):
+        out["voice.language"] = said["text"]
+    if len(described) > 1 and (menu := spoken_menu(described)):
+        out["voice.menu"] = menu
+    return out
+
+
+def keyed(language: str = "ur", described: tuple[plug.Description, ...] | None = None) -> list[Keyed]:
+    """Every line played by its key, the platform's first."""
+    if described is None:
+        described = tuple(plug.declared(plug.listed(settings.get().chatbots)))
+    out = [Keyed("platform", key, text) for key, text in _platform_keyed(language, described).items()]
+    for d in described:
+        more = own(d, "recordings")
+        if more and hasattr(more, "keyed"):
+            out += [Keyed(d.programme, key, text) for key, text in more.keyed(language).items()]
+    return out
