@@ -2008,6 +2008,9 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 
 ### Messages and voice
 
+- **A message that WhatsApp reports as failed raises an alert, whether it says so at once or later** (medicine reminders included, which are then not counted as sent). There is no alert while WhatsApp is still trying: a phone that is off or has no internet gets the message when it is back, and staff see nothing until then.
+- **Several failed messages to one family in the same hour raise one alert.**
+- **A check-in, announcement or doctor's message that fails later still shows as sent** where it was sent from. Only the alert, the Audit Log and System status say that it did not arrive.
 - **A family has one language at a time**, for every chatbot.
 - **The platform trusts the language a chatbot puts on a message (`lang`).** It cannot check it. A message without one is only logged today; it will be refused later.
 - **Text that staff or a doctor type** is not translated and has no voice note. The medicine goes out as the doctor wrote it.

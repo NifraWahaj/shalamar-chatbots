@@ -392,7 +392,7 @@ def run_due(
 ) -> list[str]:
     """Send this programme's reminders and daily checks that have fallen due on this channel, each
     under the number's own lock, so a message from the family waits for it. `deliver(course, replies)`
-    sends them, and is False if they did not go; `held(number)`: staff have the family. Returns what
+    sends them (the course with this reminder's `message_id`), and is False if they did not go; `held(number)`: staff have the family. Returns what
     was done, for the log."""
     late, done = timedelta(hours=words.late_hours), []
     for due in store.due_reminder_messages(programme, channel, _iso(now)):
@@ -410,7 +410,10 @@ def run_due(
             )  # fmt: skip
             if why_not:
                 store.update_reminder_message(message["id"], status="skipped", note=why_not)
-            elif deliver(course, [_question(words, _as_now(calls, course), message)]) is False:
+            elif (
+                deliver({**course, "message_id": message["id"]}, [_question(words, _as_now(calls, course), message)])
+                is False
+            ):
                 store.update_reminder_message(message["id"], status="failed", note="could not be delivered")
                 done.append(f"{course['id']} medicine {message['kind']} not delivered")
             else:
@@ -418,6 +421,17 @@ def run_due(
                 done.append(f"{message['id']} medicine {message['kind']} sent")
     store.finish_reminder_courses(programme, channel)
     return done
+
+
+def not_delivered(store: Any, message_id: str) -> dict | None:
+    """WhatsApp took this reminder and reported later that it never arrived: not shown as sent. The
+    reminder's course; None if it is no longer on record."""
+    message = store.reminder_message(message_id)
+    if message is None:
+        return None
+    if message["status"] == "sent":
+        store.update_reminder_message(message_id, status="failed", note="could not be delivered")
+    return store.reminder_course(message["course_id"])
 
 
 # ---- the family's answers ----------------------------------------------------------------------

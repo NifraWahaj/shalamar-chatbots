@@ -61,7 +61,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 
-from shalamar import health, logs, plug, settings, urdu, voice
+from shalamar import health, logs, medicine, plug, settings, urdu, voice
 from shalamar.items import split_tap
 from shalamar.logs import masked
 from shalamar.paths import ROOT
@@ -126,6 +126,17 @@ def messages_in(payload: dict) -> list[dict]:
             for message in value.get("messages", []):
                 out.append(message)
     return out
+
+
+def failures_in(payload: dict) -> list[dict]:
+    """The reports in Meta's envelope that a message it had accepted did not reach the family."""
+    return [
+        status
+        for entry in payload.get("entry", [])
+        for change in entry.get("changes", [])
+        for status in change.get("value", {}).get("statuses", [])
+        if status.get("status") == "failed" and status.get("id") and status.get("recipient_id")
+    ]
 
 
 # The state a tapped button was sent for (src/shalamar/items.py), or None.
@@ -302,16 +313,38 @@ def send(to: str, body: dict, store: PlatformStore | None = None) -> bool:
     return False
 
 
-def _record_failure(store: PlatformStore | None, to: str, why: str) -> None:
+# Meta's code for a message sent more than 24 hours after the family's last one, without a template.
+OVER_24_HOURS = 131047
+
+
+def failed_later(store: PlatformStore, status: dict) -> None:
+    """Meta accepted a message and reports now that it did not arrive: recorded and alerted as one it
+    refused. A medicine reminder (its id was sent with it, Router._items) is no longer shown as sent."""
+    to = status["recipient_id"]
+    code = next((e.get("code") for e in status.get("errors", [])), "unknown")
+    about = status.get("biz_opaque_callback_data", "")
+    # The round that sent it may still be writing it down as sent.
+    with _family_lock(to):
+        if store.seen_message(f"failed:{status['id']}"):
+            return  # Meta sends a report again when unsure it was received
+        log.error("a message did not arrive", extra={"family": masked(to), "error": code})
+        course = medicine.not_delivered(store, about) if about else None
+        what = "medicine reminder not delivered" if course else "not delivered"
+        why = "over 24 hours since their last message" if code == OVER_24_HOURS else f"WhatsApp error {code}"
+        _record_failure(store, to, f"{what} ({why})", [course["programme"]] if course else None)
+
+
+def _record_failure(store: PlatformStore | None, to: str, why: str, programmes: list[str] | None = None) -> None:
     """A message the family never got. Shown under System status (health.py),
-    so an administrator sees it and the family can be phoned."""
+    so an administrator sees it and the family can be phoned: by staff of `programmes`, or of every
+    one of the number's."""
     if store is None:
         return
     try:
         store.audit("send_failed", channel=CHANNEL, sender_id=to, detail=why)
         alert_programmes(
             store,
-            sorted(store.programmes(to)),
+            programmes or sorted(store.programmes(to)),
             "send_failed",
             "A WhatsApp message could not be delivered",
             level="bad",
@@ -556,6 +589,12 @@ def process(router: Router, raw: bytes) -> None:
         payload = json.loads(raw or b"{}")
     except json.JSONDecodeError:
         return
+
+    for status in failures_in(payload):
+        try:
+            failed_later(router.store, status)
+        except Exception:
+            log.exception("a report of a failed message could not be kept")
 
     found = messages_in(payload)
     if not found:

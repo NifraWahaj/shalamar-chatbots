@@ -388,7 +388,7 @@ class Router:
             return []
 
         def deliver(course: dict, replies: list[Reply]) -> bool:
-            went = self._items(course["sender_id"], bot, to_items(replies))
+            went = self._items(course["sender_id"], bot, to_items(replies), about=course["message_id"])
             if went:
                 self._keep_reminder(course, None, replies)
             return went
@@ -945,13 +945,16 @@ class Router:
         )
         self._tell(sender, NOT_AVAILABLE, bot, came)
 
-    def _items(self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None) -> bool:
+    def _items(
+        self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None, about: str = ""
+    ) -> bool:
         """A chatbot's messages in its order (items.render); False if any did not go. A picture,
         clip or voice note that cannot be uploaded is left out, never the words. A message that
         cannot be sent at all (an unknown kind, no words, a voice note with no file, words too long
         even as numbered text) is logged and staff of that programme are alerted, never dropped
         unnoticed; the rest still go. A choice sent as numbered text is remembered for the
-        family's next message, and staff are alerted."""
+        family's next message, and staff are alerted. `about`: the medicine reminder these are, which
+        WhatsApp gives back if it later reports that one did not arrive (whatsapp.failed_later)."""
         language = self.store.family_language(sender)
 
         def shown(words: str) -> str:
@@ -1004,6 +1007,8 @@ class Router:
             elif getattr(item, "kind", None) == "choice":
                 self.numbered.pop(sender, None)  # a newer question: its buttons answer it
             for body in out.bodies:
+                if about:
+                    body = {**body, "biz_opaque_callback_data": about}
                 ok = self._send(sender, body) is not False
                 went = (ok or body.get("type") == "audio") and went  # a voice note never decides it
                 if sent is not None and ok:
