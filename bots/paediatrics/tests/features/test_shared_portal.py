@@ -76,7 +76,10 @@ def client(staff_app):
 def test_the_staff_api(check, client, staff_conv):
     store, conv = staff_conv.store, staff_conv
     _family(store, conv)
-    for u, roles in [("ada", ["doctor", "front_desk", "system_admin"]), ("pam", ["doctor", "front_desk"])]:
+    for u, roles in [
+        ("ada", ["doctor", "registration_officer", "system_admin"]),
+        ("pam", ["doctor", "registration_officer"]),
+    ]:
         assert accounts.create(store, DESK, u, u.title(), roles, PASSWORD, works_in=["paediatrics"]).get("ok"), u
     pam, ada = client("pam"), client("ada")
 

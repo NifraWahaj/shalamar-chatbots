@@ -31,6 +31,8 @@ def portal(phone, tmp_path):
                               works_in=works)  # fmt: skip
         assert out.get("ok"), out
     accounts.create(phone.store, BOSS, "admin", "Admin", ["system_admin"], PW, works_in=["sample", "other"])
+    for username, works in (("lead.sample", ["sample"]), ("lead.both", ["sample", "other"])):
+        accounts.create(phone.store, BOSS, username, username, ["programme_lead"], PW, works_in=works)
     phone.ready({"sample", "other"})
     phone.say("hi")
     phone.say("1")
@@ -113,8 +115,28 @@ def test_system_alerts_go_to_administrators(check, portal):
     signed_in("admin").post(V2 + "/alerts/seen", json={})
     check("an administrator marks only the system's seen", signed_in("admin").get(V2 + "/alerts").json()["unseen"], 0)
     check("the clinical ones stay unseen", signed_in("dr.sample").get(V2 + "/alerts").json()["unseen"] > 0, True)
-    accounts.create(store, BOSS, "desk", "Desk", ["front_desk"], PW, works_in=["sample"])
-    check("the front desk gets none", signed_in("desk").get(V2 + "/alerts").status_code, 403)
+    accounts.create(store, BOSS, "desk", "Desk", ["registration_officer"], PW, works_in=["sample"])
+    check("registry staff get none of these", titles("desk"), set())
+
+
+def test_a_number_no_chatbot_is_known_for_goes_to_registry_staff(check, portal):
+    phone, _app, signed_in = portal
+    store = phone.store
+    accounts.create(store, BOSS, "desk", "Desk", ["registration_officer"], PW, works_in=["sample"])
+    stranger = "923000008888"
+    router.alert_programmes(store, [], "send_failed", "Not delivered", level="bad", sender_id=stranger, key="x")
+
+    def got(username: str) -> list[tuple[str, str]]:
+        alerts = signed_in(username).get(V2 + "/alerts").json()["alerts"]
+        return [(a["family"], a["phone"]) for a in alerts if a["kind"] == "send_failed"]
+
+    check("with the number, to phone it", got("desk"), [("•••8888", stranger)])
+    check("administrators too: they have the registry", got("admin"), [("•••8888", stranger)])
+    check("doctors and programme leads do not see it", (got("dr.sample"), got("lead.both")), ([], []))
+    signed_in("dr.sample").post(V2 + "/alerts/seen", json={})
+    check("nor mark it seen", signed_in("desk").get(V2 + "/alerts").json()["unseen"], 1)
+    others = [a["phone"] for a in signed_in("dr.sample").get(V2 + "/alerts").json()["alerts"]]
+    check("no other alert gives a number", set(others), {""})
 
 
 def test_pausing_for_everyone(check, portal):
@@ -198,7 +220,9 @@ def test_a_case_in_the_wrong_shape_still_lists_without_its_details(check, portal
 
 def test_withdrawing_a_family_from_the_study(check, portal):
     phone, app, signed_in = portal
-    c = signed_in("dr.sample")
+    refused = [signed_in(u).post(V2 + "/cases/S-0001/withdraw", json={}).status_code for u in ("dr.sample", "admin")]
+    check("not by a doctor or an administrator", refused, [403, 403])
+    c = signed_in("lead.sample")
     check("withdrawn", c.post(V2 + "/cases/S-0001/withdraw", json={}).status_code, 200)
     check("their consent is withdrawn", phone.store.consent(PHONE, "sample"), "withdrawn")
     check("the other programme's is not", phone.store.consent(PHONE, "other"), "agreed")
@@ -236,7 +260,7 @@ def test_a_withdrawal_is_recorded_even_when_the_chatbots_clean_up_fails(check, p
     check("recorded, saying the clean-up failed", "clean-up (its check-ins and reminders) failed" in entry[0], True)
 
 
-def test_removing_a_family_tells_each_chatbot_that_keeps_its_own_records(check, portal):
+def test_removing_a_family_tells_each_chatbot_that_keeps_its_own_records(check, portal, monkeypatch):
     """Review A9: a chatbot that keeps records outside the platform's store (made with
     `make(data_dir)`) is told to remove a removed family's (its `forget` hook); one that fails is
     named in the Audit Log, and the removal still goes ahead."""
@@ -248,6 +272,18 @@ def test_removing_a_family_tells_each_chatbot_that_keeps_its_own_records(check, 
         raise RuntimeError("its files are locked")
 
     phone.bots["other"].forget = broken
+    refused = [
+        signed_in(u).post(V2 + "/registry/families/remove", json={"phone": PHONE}).status_code
+        for u in ("dr.sample", "lead.both")
+    ]
+    check("not by a doctor or a programme lead", refused, [403, 403])
+    c = signed_in("dr.sample")
+    with monkeypatch.context() as patched:  # a role of the hospital's own, given the permission
+        patched.setattr("shalamar.accounts.allowed", lambda user, permission: permission == "remove_family")
+        res = c.post(V2 + "/registry/families/remove", json={"phone": PHONE})
+    check("nor by someone who works in only one of its chatbots, whatever their role", (res.status_code, res.json()["error"]),
+          (403, "This family uses a chatbot you do not work in."))  # fmt: skip
+    check("and nothing was removed", (told, phone.store.enrolment(PHONE) is not None), ([], True))
     c = signed_in("admin")
     check("removed", c.post(V2 + "/registry/families/remove", json={"phone": PHONE}).status_code, 200)
     check("the chatbot with the hook is told the family's numbers", told, [[PHONE]])

@@ -1,8 +1,9 @@
 import type { Alert } from './api';
 
-/** Where an alert takes you: its case, as its chatbot names it. Nowhere for someone who can't open cases. */
-export function alertLink(a: Pick<Alert, 'kind' | 'case'>, opensCases: boolean): string | null {
-  if (!opensCases) return null;
+/** Where an alert takes you: its case, as its chatbot names it. Nowhere for someone who can't open cases,
+ * or for a number no chatbot is known for: it is on no case. */
+export function alertLink(a: Pick<Alert, 'case' | 'phone'>, opensCases: boolean): string | null {
+  if (!opensCases || a.phone) return null;
   return a.case ? `/admin?id=${encodeURIComponent(a.case)}` : '/admin';
 }
 

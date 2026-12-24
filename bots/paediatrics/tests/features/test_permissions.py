@@ -38,7 +38,7 @@ def test_the_shipped_set(check):
     check(
         "the five roles",
         list(pol.roles),
-        ["doctor", "viewer", "front_desk", "communications", "system_admin"],
+        ["system_admin", "programme_lead", "doctor", "registration_officer", "viewer"],
     )
 
     def can(roles, p):
@@ -49,6 +49,15 @@ def test_the_shipped_set(check):
         [can(["doctor"], p) for p in ("view_cases", "act_on_cases", "prescribe_medicine")],
         [True, True, True],
     )
+    lead, doctor = pol.permissions(["programme_lead"]), pol.permissions(["doctor"])
+    check(
+        "a programme lead does all a doctor does, and runs the programme",
+        (doctor - lead, sorted(lead - doctor)),
+        (
+            set(),
+            ["export_study", "pause_chatbot", "send_announcements", "withdraw_family"],
+        ),
+    )
     check("a doctor does not manage accounts", can(["doctor"], "manage_staff"), False)
     check(
         "a viewer reads cases and acts on nothing",
@@ -57,14 +66,30 @@ def test_the_shipped_set(check):
     )
     check("a viewer does not read the Audit Log", can(["viewer"], "read_audit"), False)
     check(
-        "the front desk has the registry alone (and the staff training)",
-        sorted(pol.permissions(["front_desk"])),
-        ["use_registry", "view_training"],
+        "a registration officer has the registry alone (and Help)",
+        sorted(pol.permissions(["registration_officer"])),
+        ["correct_number", "use_registry", "view_training"],
     )
     check(
         "a system administrator sees no conversations (separation of duties)",
         can(["system_admin"], "view_cases"),
         False,
+    )
+    check(
+        "only they delete a family's records, on the registry",
+        [r for r in pol.roles if can([r], "remove_family") and can([r], "use_registry")],
+        ["system_admin"],
+    )
+    check("nor downloads case data", can(["system_admin"], "export_study"), False)
+    check(
+        "only they work in every programme",
+        [r for r in pol.roles if can([r], "all_programmes")],
+        ["system_admin"],
+    )
+    check(
+        "each permission is named in a few words",
+        [p.name for p in permissions.PERMISSIONS.values() if len(p.name) > 24 or p.name.endswith(".")],
+        [],
     )
     check(
         "and runs the accounts and the Audit Log",
@@ -85,11 +110,15 @@ def test_the_shipped_set(check):
         "ms",
     )
     check(
-        "MS and HOD start as Viewers, doctors as Doctors",
-        (titles["ms"].roles, titles["consultant"].roles),
-        (["viewer"], ["doctor"]),
+        "the MS starts as a Viewer, an HOD as a Programme Lead, a house officer as a Doctor",
+        [titles[j].roles for j in ("ms", "hod", "house_officer")],
+        [["viewer"], ["programme_lead"], ["doctor"]],
     )
-    check("the registration officer starts at the front desk", titles["registration_officer"].roles, ["front_desk"])
+    check(
+        "a registration officer starts as one",
+        titles["registration_officer"].roles,
+        ["registration_officer"],
+    )
     check("a job title on its own gives nothing", permissions.of({"role": "", "job_title": "consultant"}), frozenset())
 
 

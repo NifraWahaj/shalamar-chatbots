@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useAlerts, useMarkSeen } from '@/features/alerts/api';
 import { alertLink, countLabel } from '@/features/alerts/logic';
 import { useAlertNotifications } from '@/features/alerts/useAlertNotifications';
+import { fmtPhone } from '@/features/registry/logic';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -94,6 +95,7 @@ export function AlertsBell({ opensCases }: { opensCases: boolean }) {
                   <AlertBody href={alertLink(a, opensCases)} onOpen={() => setOpen(false)}>
                     <b>{a.title}</b>
                     <span className="text-muted-foreground text-[12.5px]">{a.detail}</span>
+                    {a.phone && <span className="text-[12.5px]">Number: {fmtPhone(a.phone)}</span>}
                     <small className="text-muted-foreground text-[11.5px]">
                       {when(a.at)}
                       {a.seen_at && ` · seen by ${a.seen_by}`}

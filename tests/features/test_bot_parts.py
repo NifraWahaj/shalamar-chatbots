@@ -31,7 +31,7 @@ def portal(phone, tmp_path):
         ("dr.sample", "doctor", ["sample"]),
         ("dr.other", "doctor", ["other"]),
         ("viewer", "viewer", ["sample"]),
-        ("desk", "front_desk", ["sample"]),
+        ("desk", "registration_officer", ["sample"]),
         ("admin", "system_admin", ["sample", "other"]),
     ):
         out = accounts.create(

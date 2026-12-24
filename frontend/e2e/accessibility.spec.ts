@@ -159,11 +159,11 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page.getByRole('button', { name: 'Send announcement' }).click();
       await expectAccessible(page, 'Announcement, nothing filled in');
 
-      // Audit Log: the Export menu.
-      await page.goto('/audit');
+      // Triage Cases: the study data menu.
+      await page.goto('/admin');
       await settle(page);
-      await page.getByRole('button', { name: /^Export/ }).click();
-      await expectAccessible(page, 'Audit Log: Export menu');
+      await page.getByRole('button', { name: 'Study data' }).click();
+      await expectAccessible(page, 'Triage Cases: study data menu');
       await close(page);
     });
 

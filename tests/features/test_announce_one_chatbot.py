@@ -38,8 +38,8 @@ def desk(phone, tmp_path):
     store = phone.store
     app = web.create_app(store, chatbots=phone.loaded, frontend_dist=dist)
     for username, works in (("sample", ["sample"]), ("other", ["other"]), ("both", ["sample", "other"])):
-        accounts.create(store, BOSS, username, username, ["communications"], PW, works_in=works)
-    accounts.create(store, BOSS, "admin", "Admin", ["system_admin", "communications"], PW, works_in=["sample"])
+        accounts.create(store, BOSS, username, username, ["programme_lead"], PW, works_in=works)
+    accounts.create(store, BOSS, "admin", "Admin", ["system_admin", "programme_lead"], PW, works_in=["sample"])
     family(store, BOTH, "sample", "other")
     family(store, SAMPLE_ONLY, "sample")
     family(store, OTHER_ONLY, "other")

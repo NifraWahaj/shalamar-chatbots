@@ -320,6 +320,12 @@
             "title": "Level",
             "type": "string"
           },
+          "phone": {
+            "default": "",
+            "description": "The number in full, for registry staff, when no chatbot is known for it: nothing else shows it.",
+            "title": "Phone",
+            "type": "string"
+          },
           "programme": {
             "description": "Empty, or an id no longer on the number, only in a system alert.",
             "title": "Programme",
@@ -366,6 +372,7 @@
           "detail",
           "subject",
           "family",
+          "phone",
           "seen_at",
           "seen_by",
           "programme",
@@ -1002,8 +1009,20 @@
             "title": "Act On Cases",
             "type": "boolean"
           },
+          "all_programmes": {
+            "title": "All Programmes",
+            "type": "boolean"
+          },
+          "correct_number": {
+            "title": "Correct Number",
+            "type": "boolean"
+          },
           "export_audit": {
             "title": "Export Audit",
+            "type": "boolean"
+          },
+          "export_study": {
+            "title": "Export Study",
             "type": "boolean"
           },
           "manage_access": {
@@ -1028,6 +1047,10 @@
           },
           "read_audit": {
             "title": "Read Audit",
+            "type": "boolean"
+          },
+          "record_findings": {
+            "title": "Record Findings",
             "type": "boolean"
           },
           "remove_family": {
@@ -1069,6 +1092,10 @@
           "view_training": {
             "title": "View Training",
             "type": "boolean"
+          },
+          "withdraw_family": {
+            "title": "Withdraw Family",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1076,15 +1103,20 @@
           "act_on_cases",
           "move_case",
           "use_registry",
+          "correct_number",
           "see_alerts",
           "see_admin_alerts",
           "take_cases",
           "review_cases",
+          "record_findings",
           "prescribe_medicine",
           "read_audit",
           "export_audit",
           "manage_staff",
           "pause_chatbot",
+          "withdraw_family",
+          "export_study",
+          "all_programmes",
           "manage_access",
           "see_system_details",
           "remove_family",
@@ -3313,6 +3345,11 @@
             "title": "Department",
             "type": "string"
           },
+          "every_programme": {
+            "description": "One of their roles gives them every programme.",
+            "title": "Every Programme",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -3349,7 +3386,7 @@
             "type": "string"
           },
           "programmes": {
-            "description": "The programmes they work in; administrators see every programme whatever this says.",
+            "description": "The programmes ticked for them; with every_programme they work in the others too.",
             "items": {
               "type": "string"
             },
@@ -3396,6 +3433,7 @@
           "created_at",
           "locked",
           "programmes",
+          "every_programme",
           "capabilities"
         ],
         "title": "Me",
@@ -4139,13 +4177,24 @@
             "title": "Description",
             "type": "string"
           },
+          "group": {
+            "description": "The heading it is listed under.",
+            "title": "Group",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
             "type": "string"
           }
         },
         "required": [
           "id",
+          "group",
+          "name",
           "description"
         ],
         "title": "PermissionInfo",
@@ -5498,6 +5547,11 @@
             "title": "Department",
             "type": "string"
           },
+          "every_programme": {
+            "description": "One of their roles gives them every programme.",
+            "title": "Every Programme",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -5534,7 +5588,7 @@
             "type": "string"
           },
           "programmes": {
-            "description": "The programmes they work in; administrators see every programme whatever this says.",
+            "description": "The programmes ticked for them; with every_programme they work in the others too.",
             "items": {
               "type": "string"
             },
@@ -5580,7 +5634,8 @@
           "last_login",
           "created_at",
           "locked",
-          "programmes"
+          "programmes",
+          "every_programme"
         ],
         "title": "StaffMember",
         "type": "object"
@@ -8975,7 +9030,7 @@
         ]
       },
       "post": {
-        "description": "The doctor's own triage and what they found (doctors only: review_cases).",
+        "description": "The doctor's own triage and what they found (the record_findings permission).",
         "operationId": "study_save_api_v2_cases__case_id__study_post",
         "parameters": [
           {
@@ -9794,7 +9849,7 @@
     },
     "/api/v2/programmes/{programme}/study.csv": {
       "get": {
-        "description": "One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or\nfamilies' own words, without the families who left the study. Administrators only, and recorded.",
+        "description": "One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or\nfamilies' own words, without the families who left the study. Recorded in the Audit Log.",
         "operationId": "study_export_api_v2_programmes__programme__study_csv_get",
         "parameters": [
           {
@@ -10713,7 +10768,7 @@
     },
     "/api/v2/registry/families/remove": {
       "post": {
-        "description": "The family and all their records, after a backup of the database; each chatbot that keeps\nrecords of its own is told to remove theirs (its `forget` hook).",
+        "description": "The family and all their records, after a backup of the database; each chatbot that keeps\nrecords of its own is told to remove theirs (its `forget` hook). Only by someone who works in\nevery chatbot the family uses, since all of their records go.",
         "operationId": "remove_family_api_v2_registry_families_remove_post",
         "requestBody": {
           "content": {
@@ -10958,7 +11013,7 @@
     },
     "/api/v2/registry/numbers/change": {
       "post": {
-        "description": "Correct a wrong digit in a family's number, keeping their children and their history.\n\nNeeds the same permission as removing a family: it moves every record the number holds,\nand getting it wrong a second time hands the family's codes to another stranger.",
+        "description": "Correct a wrong digit in a family's number, keeping their children and their history.\n\nHas a permission of its own (correct_number): it moves every record the number holds,\nand getting it wrong a second time hands the family's codes to another stranger.",
         "operationId": "change_number_api_v2_registry_numbers_change_post",
         "requestBody": {
           "content": {

@@ -51,7 +51,7 @@ export function NumberPanel({
   const actions = useNumberActions();
   const number = useNumber(phone);
   const [correcting, setCorrecting] = useState(false);
-  const canRemove = me.capabilities.remove_family;
+  const { correct_number: canCorrect, remove_family: canRemove } = me.capabilities;
   const n = number.data;
   const on = n?.programmes.filter((p) => p.on).length ?? 0;
 
@@ -94,7 +94,7 @@ export function NumberPanel({
                 <NumberMenu
                   n={n}
                   actions={actions}
-                  canCorrect={canRemove}
+                  canCorrect={canCorrect}
                   onCorrect={() => setCorrecting(true)}
                 />
               </div>
@@ -130,14 +130,20 @@ export function NumberPanel({
 
             {canRemove && (
               <div className="flex border-t pt-3">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-destructive ml-auto h-7"
-                  onClick={() => void actions.removeFamily(n.phone, onClose)}
-                >
-                  Remove family
-                </Button>
+                {n.elsewhere ? (
+                  <p className="text-muted-foreground text-xs">
+                    Only staff who work in every chatbot this family uses can remove it.
+                  </p>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-destructive ml-auto h-7"
+                    onClick={() => void actions.removeFamily(n.phone, onClose)}
+                  >
+                    Remove family
+                  </Button>
+                )}
               </div>
             )}
           </>

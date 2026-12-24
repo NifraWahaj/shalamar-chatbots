@@ -15,6 +15,7 @@ import { useAccess, usePreview, useResetAccess, type AccessPolicy, type AccessVi
 import { HistoryDialog } from './HistoryDialog';
 import { AddRoleDialog } from './AddRoleDialog';
 import { addRole, roleId, toggleGrant } from './logic';
+import { PermissionChecks } from './PermissionChecks';
 import { ReviewDialog } from './ReviewDialog';
 import { RolesOverview } from './RolesOverview';
 
@@ -213,7 +214,6 @@ function Permissions({
   onChange: (p: AccessPolicy) => void;
 }) {
   const r = policy.roles[role];
-  const own = new Set(r?.grants ?? []);
   return (
     <Card className="min-w-0 gap-3">
       <CardHeader>
@@ -225,23 +225,11 @@ function Permissions({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <fieldset className="grid gap-0.5">
-          <legend className="mb-1 text-sm font-semibold">Permissions</legend>
-          {permissions.map((p) => (
-            <label
-              key={p.id}
-              className="hover:bg-muted/60 flex items-start gap-2.5 rounded-md px-2 py-1.5 text-[13px]"
-            >
-              <input
-                type="checkbox"
-                className="accent-primary mt-0.5 size-4 shrink-0"
-                checked={own.has(p.id)}
-                onChange={(e) => onChange(toggleGrant(policy, role, p.id, e.target.checked))}
-              />
-              <span>{p.description}</span>
-            </label>
-          ))}
-        </fieldset>
+        <PermissionChecks
+          permissions={permissions}
+          granted={r?.grants ?? []}
+          onToggle={(id, on) => onChange(toggleGrant(policy, role, id, on))}
+        />
       </CardContent>
     </Card>
   );

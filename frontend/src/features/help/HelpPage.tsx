@@ -4,7 +4,7 @@ import { useLocation } from 'react-router';
 
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useProgrammes } from '@/features/staff/programmes';
+import { programmesOf, useProgrammes } from '@/features/staff/programmes';
 import { useCurrentUser } from '@/features/auth/current-user';
 import { LOOK } from '@/features/cases/colours';
 import { ownPages } from '@/features/parts/own';
@@ -15,7 +15,7 @@ import { STAGES, type Lesson, type Stage } from './content';
 /** Each chatbot's own lessons under its name, for the staff who work in it. One that fails is left out. */
 function useBotHelp(): Stage[] {
   const me = useCurrentUser();
-  const mine = useProgrammes().filter((p) => me.capabilities.manage_staff || me.programmes.includes(p.id));
+  const mine = programmesOf(me, useProgrammes());
   const loaded = useQueries({
     queries: mine.map((p) => ({
       queryKey: ['bot-help', p.id],

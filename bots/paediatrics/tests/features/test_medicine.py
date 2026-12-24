@@ -99,7 +99,10 @@ def test_medicine(check, tmp_path):
         )["staff"]
 
     pgr = person("dr.hina", ["doctor"], "medical_officer")
-    nurse, desk = person("dr.hod", ["viewer"], "hod"), person("front.desk", ["front_desk"], "registration_officer")
+    nurse, desk = (
+        person("dr.hod", ["viewer"], "hod"),
+        person("front.desk", ["registration_officer"], "registration_officer"),
+    )
     team = person("it.officer", ["system_admin"], "it_officer")
 
     today = datetime.now(PKT).date()

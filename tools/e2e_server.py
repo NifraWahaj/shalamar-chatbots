@@ -31,10 +31,11 @@ from test_families import ensure as add_test_families
 PASSWORD = os.environ.get("E2E_PASSWORD", "e2e test password")
 ACCOUNTS = [
     # username, name, roles, job title
-    ("admin", "Ayesha Admin", ["doctor", "front_desk", "communications", "system_admin"], "consultant"),
+    ("admin", "Ayesha Admin", ["doctor", "registration_officer", "programme_lead", "system_admin"], "consultant"),
+    ("lead", "Lubna Lead", ["programme_lead"], "hod"),
     ("doctor", "Dr Saad Consultant", ["doctor"], "consultant"),
-    ("viewer", "Vania Viewer", ["viewer"], "hod"),
-    ("frontdesk", "Fatima Front Desk", ["front_desk"], "registration_officer"),
+    ("viewer", "Vania Viewer", ["viewer"], "ms"),
+    ("frontdesk", "Fatima Front Desk", ["registration_officer"], "registration_officer"),
 ]
 # A conversation under way for each of the test families (frontend/e2e/cases.spec.ts, and
 # Zainab's for frontend/e2e/accessibility.spec.ts): the child picked, then the problem, so each

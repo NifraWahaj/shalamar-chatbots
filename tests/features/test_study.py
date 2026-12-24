@@ -1,5 +1,5 @@
 """The study of any chatbot (src/shalamar/study.py): doctors enter their own triage and findings on its
-cases, in its own results, and administrators download its de-identified case data. Made-up words.
+cases, in its own results, and programme leads download its de-identified case data. Made-up words.
 
     uv run pytest tests/features/test_study.py
 """
@@ -43,7 +43,7 @@ class Clinic:
         self.bot.study_rows = lambda: [self.row(n) for n in self.bot.seen]
         self.doctor = self.signed_in("dr.sample", ["sample"])
         self.doctor.get("/api/v2/cases")
-        self.admin = self.signed_in("ada", ["sample", "other"], "system_admin")
+        self.lead = self.signed_in("lead", ["sample", "other"], "programme_lead")
 
     def row(self, number: str, **values) -> dict:
         return {"ref": f"c-{number[-4:]}", "phone": number,
@@ -58,7 +58,7 @@ class Clinic:
         return c
 
     def file(self) -> list[dict]:
-        res = self.admin.get(FILE)
+        res = self.lead.get(FILE)
         assert res.status_code == 200, res.text
         return list(csv.DictReader(res.text.lstrip("\ufeff").splitlines()))
 
@@ -103,23 +103,23 @@ def test_who_may_and_for_which_chatbots(check, clinic):
     check("anyone who may read the case reads it", viewer.get(f"{CASE}/study").json()["can_enter"], False)
     check("only a doctor of that programme writes it",
           [c.post(f"{CASE}/study", json={"outcome": "soon"}).status_code for c in (viewer, other)], [403, 404])  # fmt: skip
-    check("only an administrator downloads the case data",
-          [c.get(FILE).status_code for c in (clinic.doctor, viewer, clinic.admin)], [403, 403, 200])  # fmt: skip
+    check("only a programme lead downloads the case data",
+          [c.get(FILE).status_code for c in (clinic.doctor, viewer, clinic.lead)], [403, 403, 200])  # fmt: skip
     clinic.phone.bots["other"].seen[PHONE] = ["hello"]
     other.get("/api/v2/cases")
     check("a chatbot that declares no study has neither",
           (other.get("/api/v2/cases/O-0001").json()["study"], other.get("/api/v2/cases/O-0001/study").status_code,
            other.post("/api/v2/cases/O-0001/study", json={"findings": "x"}).status_code,
-           clinic.admin.get("/api/v2/programmes/other/study.csv").status_code), (False, 404, 404, 404))  # fmt: skip
+           clinic.lead.get("/api/v2/programmes/other/study.csv").status_code), (False, 404, 404, 404))  # fmt: skip
     check("the pages know which have one",
-          {p["id"]: p["study"] for p in clinic.admin.get("/api/v2/programmes").json()}, {"sample": True, "other": False})  # fmt: skip
+          {p["id"]: p["study"] for p in clinic.lead.get("/api/v2/programmes").json()}, {"sample": True, "other": False})  # fmt: skip
 
     def broken(*_):
         raise RuntimeError("broke")
 
     clinic.bot.study_rows = clinic.bot.case = broken
     check("one that fails says so, and only there",
-          (clinic.admin.get(FILE).status_code, clinic.doctor.get(f"{CASE}/study").status_code,
+          (clinic.lead.get(FILE).status_code, clinic.doctor.get(f"{CASE}/study").status_code,
            other.get("/api/v2/cases/O-0001").status_code), (503, 503, 200))  # fmt: skip
 
 
@@ -143,7 +143,7 @@ def test_the_case_data(check, clinic):
         "a list": {"days": [1]},
     }.items():
         clinic.more = more
-        res = clinic.admin.get(FILE)
+        res = clinic.lead.get(FILE)
         check(f"nothing goes out with {what} in it", (res.status_code, "Not downloaded" in res.json()["error"]),
               (400, True))  # fmt: skip
 
@@ -152,7 +152,7 @@ def test_who_is_left_out(check, clinic):
     store = clinic.store
     codes = lambda: [r["study_code"] for r in clinic.file()]  # noqa: E731
     check("both are in it", codes(), ["K001", "K002"])
-    clinic.doctor.post(f"{CASE}/withdraw", json={})
+    clinic.lead.post(f"{CASE}/withdraw", json={})
     check("a withdrawn family is left out; the other keeps its code", codes(), ["K002"])
     store.set_consent(PHONE, "sample", "declined")
     check("and still, if they are asked again and say no", codes(), ["K002"])

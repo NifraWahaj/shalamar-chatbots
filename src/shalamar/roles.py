@@ -68,7 +68,7 @@ def overview(staff: list[dict]) -> dict[str, Any]:
                 "id": rid,
                 "title": r.title,
                 "description": r.description,
-                "can": [text for key, text in permissions.PERMISSIONS.items() if key in r.grants],
+                "can": [p.name for key, p in permissions.PERMISSIONS.items() if key in r.grants],
                 "people": [
                     {"name": s["name"], "job_title": describe(s.get("job_title", ""))["job_title_name"]}
                     for s in active

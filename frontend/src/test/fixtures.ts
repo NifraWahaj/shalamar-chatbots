@@ -9,15 +9,20 @@ const none: Caps = {
   act_on_cases: false,
   move_case: false,
   use_registry: false,
+  correct_number: false,
   see_alerts: false,
   see_admin_alerts: false,
   take_cases: false,
   review_cases: false,
+  record_findings: false,
   prescribe_medicine: false,
   read_audit: false,
   export_audit: false,
   manage_staff: false,
   pause_chatbot: false,
+  withdraw_family: false,
+  export_study: false,
+  all_programmes: false,
   manage_access: false,
   see_system_details: false,
   remove_family: false,
@@ -31,9 +36,18 @@ const DOCTOR_CAPS: Partial<Caps> = {
   see_alerts: true,
   take_cases: true,
   review_cases: true,
+  record_findings: true,
   prescribe_medicine: true,
 };
+const LEAD_CAPS: Partial<Caps> = {
+  ...DOCTOR_CAPS,
+  pause_chatbot: true,
+  send_announcements: true,
+  withdraw_family: true,
+  export_study: true,
+};
 const ADMIN_CAPS: Partial<Caps> = {
+  all_programmes: true,
   manage_staff: true,
   manage_access: true,
   pause_chatbot: true,
@@ -41,6 +55,7 @@ const ADMIN_CAPS: Partial<Caps> = {
   see_admin_alerts: true,
   read_audit: true,
   export_audit: true,
+  use_registry: true,
   remove_family: true,
 };
 const caps = (...parts: Partial<Caps>[]): Caps => Object.assign({ ...none }, ...parts) as Caps;
@@ -50,12 +65,13 @@ export const adminMe: Schemas['Me'] = {
   username: 'ayesha',
   name: 'Ayesha Admin',
   roles: ['doctor', 'system_admin'],
-  role_titles: ['Doctor', 'System administrator'],
+  role_titles: ['Doctor', 'System Administrator'],
   active: true,
   last_login: '2025-10-24T09:15:00+00:00',
   created_at: '2025-10-01T09:00:00+00:00',
   locked: false,
   programmes: ['paediatrics'],
+  every_programme: true,
   ...noJob,
   job_title: 'consultant',
   job_title_name: 'Consultant',
@@ -72,14 +88,25 @@ export const doctorMe: Schemas['Me'] = {
   name: 'Saad Consultant',
   roles: ['doctor'],
   role_titles: ['Doctor'],
+  every_programme: false,
   capabilities: caps(DOCTOR_CAPS),
+};
+
+export const leadMe: Schemas['Me'] = {
+  ...doctorMe,
+  id: 'l1',
+  username: 'lubna',
+  name: 'Lubna Lead',
+  roles: ['programme_lead'],
+  role_titles: ['Programme Lead'],
+  capabilities: caps(LEAD_CAPS),
 };
 
 /** An administrator alone, with no clinical role. */
 export const systemAdminMe: Schemas['Me'] = {
   ...adminMe,
   roles: ['system_admin'],
-  role_titles: ['System administrator'],
+  role_titles: ['System Administrator'],
   capabilities: caps(ADMIN_CAPS),
 };
 
@@ -89,6 +116,7 @@ export const viewerMe: Schemas['Me'] = {
   username: 'huma',
   name: 'Huma Head',
   roles: ['viewer'],
+  every_programme: false,
   role_titles: ['Viewer'],
   job_title: 'hod',
   job_title_name: 'Head of Department',
@@ -102,8 +130,9 @@ export const frontDeskMe: Schemas['Me'] = {
   id: 'f1',
   username: 'fatima',
   name: 'Fatima Front Desk',
-  roles: ['front_desk'],
-  role_titles: ['Front desk'],
+  roles: ['registration_officer'],
+  role_titles: ['Registration Officer'],
+  every_programme: false,
   ...noJob,
   job_title: 'registration_officer',
   job_title_name: 'Registration Officer',
@@ -129,9 +158,10 @@ export const staffList: Schemas['StaffMember'][] = [
 export const staffOptions: Schemas['StaffCatalogue'] = {
   roles: [
     { id: 'doctor', title: 'Doctor', description: 'Treats the children.' },
+    { id: 'programme_lead', title: 'Programme Lead', description: 'Heads a programme.' },
     { id: 'viewer', title: 'Viewer', description: 'Reads cases.' },
-    { id: 'front_desk', title: 'Front desk', description: 'Registers families.' },
-    { id: 'system_admin', title: 'System administrator', description: 'Runs the system.' },
+    { id: 'registration_officer', title: 'Registration Officer', description: 'Registers families.' },
+    { id: 'system_admin', title: 'System Administrator', description: 'Runs the system.' },
   ],
   job_titles: [
     {
@@ -140,7 +170,7 @@ export const staffOptions: Schemas['StaffCatalogue'] = {
       short: 'HOD',
       department: 'Paediatrics',
       rank: 2,
-      roles: ['viewer'],
+      roles: ['programme_lead'],
     },
     {
       id: 'consultant',
@@ -156,7 +186,7 @@ export const staffOptions: Schemas['StaffCatalogue'] = {
       short: 'Registration',
       department: 'Front desk',
       rank: 1,
-      roles: ['front_desk'],
+      roles: ['registration_officer'],
     },
   ],
 };

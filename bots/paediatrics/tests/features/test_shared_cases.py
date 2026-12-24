@@ -179,7 +179,7 @@ def test_one_admin_with_every_role_works_in_both(check, portal, staff_conv, staf
     staff_conv.greeting("web", child)
     for said in ("1", "he has a cough"):
         staff_conv.handle("web", child, said)
-    roles = ["doctor", "viewer", "front_desk", "communications", "system_admin"]
+    roles = ["doctor", "viewer", "registration_officer", "programme_lead", "system_admin"]
     made = accounts.create(
         store, BOSS, "all", "All", roles, PW, job_title="consultant", works_in=["paediatrics", SAMPLE]
     )

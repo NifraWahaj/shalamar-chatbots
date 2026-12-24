@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
 import { chart, detail, EMERGENCY, HOME_CARE, SEEN_TODAY, summary } from '@/test/cases-fixtures';
-import { doctorMe, viewerMe } from '@/test/fixtures';
+import { doctorMe, leadMe, viewerMe } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -58,6 +58,39 @@ function serve(cases: Schemas['CaseSummary'][] = [summary('k1', { outcome: SEEN_
 }
 
 describe('Triage Cases', () => {
+  it('offers a programme lead the case data of each of their chatbots with a study, and nobody else', async () => {
+    serve();
+    const programme = (id: string, name: string, study: boolean) => ({
+      id,
+      name,
+      case_prefix: id[0]!.toUpperCase(),
+      outcomes: [],
+      study,
+    });
+    const all = [
+      programme('one', 'One', true),
+      programme('two', 'Two', false),
+      programme('three', 'Three', true),
+    ];
+    server.use(
+      http.get('/api/v2/programmes', () => HttpResponse.json(all)),
+      http.get('/api/v2/auth/me', () => HttpResponse.json({ ...leadMe, programmes: ['one', 'two'] })),
+    );
+    const { user, unmount } = renderApp('/admin');
+    await user.click(await screen.findByRole('button', { name: 'Study data' }));
+    expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual([
+      'One: case data, de-identified (CSV)',
+    ]);
+    unmount();
+
+    server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json({ ...doctorMe, programmes: ['one', 'two'] })),
+    );
+    renderApp('/admin');
+    await screen.findByRole('heading', { name: 'Conversations' });
+    expect(screen.queryByRole('button', { name: 'Study data' })).not.toBeInTheDocument();
+  });
+
   it('adds a tab for each part the case’s own chatbot declares', async () => {
     serve();
     const readings = { programme_name: 'x', title: 'Readings', where: 'case', can_act: false } as const;

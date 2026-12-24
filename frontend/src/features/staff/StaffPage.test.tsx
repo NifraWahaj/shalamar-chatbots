@@ -20,7 +20,7 @@ describe('Staff Accounts', () => {
     const me = rows()[0]!;
     expect(within(me).getByText('you')).toBeInTheDocument();
     expect(within(me).getByText('Doctor')).toBeInTheDocument();
-    expect(within(me).getByText('System administrator')).toBeInTheDocument();
+    expect(within(me).getByText('System Administrator')).toBeInTheDocument();
     // Separation of duties: your own roles are changed by another administrator.
     expect(
       within(me).queryByRole('button', { name: 'Change roles for Ayesha Admin' }),
@@ -47,7 +47,7 @@ describe('Staff Accounts', () => {
     await user.click(screen.getByRole('button', { name: 'Adjust roles' }));
     const roles = screen.getByRole('group', { name: 'Roles' });
     expect(within(roles).getByRole('checkbox', { name: 'Doctor' })).toBeChecked();
-    await user.click(within(roles).getByRole('checkbox', { name: 'System administrator' }));
+    await user.click(within(roles).getByRole('checkbox', { name: 'System Administrator' }));
     // No programme is ticked to start: each account is given its own.
     const programme = await screen.findByRole('checkbox', { name: 'Paediatrics' });
     expect(programme).not.toBeChecked();

@@ -119,7 +119,7 @@ export function TopBar() {
             <CircleHelpIcon className="size-5" />
           </AppLink>
         )}
-        {(me.capabilities.see_alerts || me.capabilities.see_admin_alerts) && (
+        {(me.capabilities.see_alerts || me.capabilities.see_admin_alerts || me.capabilities.use_registry) && (
           <AlertsBell opensCases={me.capabilities.view_cases} />
         )}
         <AccountMenu status={summary} onOpenStatus={() => setStatusOpen(true)} />

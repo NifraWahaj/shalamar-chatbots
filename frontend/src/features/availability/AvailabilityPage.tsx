@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useConfirm } from '@/components/confirm-context';
 import { AppLink } from '@/components/layout/AppLink';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useCurrentUser } from '@/features/auth/current-user';
 import { StatusDot } from '@/components/StatusDot';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,12 +25,16 @@ const MAX_NOTE = 300;
 const showError = (e: Error) => toast.error(e.message);
 
 /**
- * Chatbot availability (administrators): pause the chatbot for every family, or turn it back on.
- * With several chatbots, each can be paused on its own.
+ * Chatbot availability: pause a chatbot for every family, or turn it back on. Staff see the chatbots
+ * they work in; only those who work in every one can pause or resume all of them at once.
  */
 export function AvailabilityPage() {
+  const me = useCurrentUser();
   const status = useSystemStatus();
   const pause = status.data?.pause;
+  const chatbots = pause?.chatbots ?? [];
+  const mine = chatbots.filter((one) => me.every_programme || me.programmes.includes(one.programme));
+  const every = mine.length === chatbots.length;
   return (
     <>
       <PageHeader title="Chatbot availability" />
@@ -42,18 +47,25 @@ export function AvailabilityPage() {
           </p>
         ) : (
           <>
-            {pause?.paused && <PausedCard paused={pause.paused} />}
-            {pause?.chatbots.map(
-              (one) => one.paused && <PausedCard key={one.programme} paused={one.paused} only={one} />,
+            {pause?.paused && <PausedCard paused={pause.paused} mayResume={every} />}
+            {mine.map(
+              (one) =>
+                one.paused && <PausedCard key={one.programme} paused={one.paused} only={one} mayResume />,
             )}
-            {!pause?.paused && <PauseForm reasons={pause?.reasons ?? []} chatbots={pause?.chatbots ?? []} />}
+            {!pause?.paused && (every || mine.some((one) => !one.paused)) && (
+              <PauseForm reasons={pause?.reasons ?? []} chatbots={mine} every={every} />
+            )}
           </>
         )}
         <p className="text-muted-foreground text-xs">
           Every pause and resume is recorded in the{' '}
-          <AppLink href="/audit" className="text-primary underline underline-offset-2 hover:no-underline">
-            Audit Log
-          </AppLink>
+          {me.capabilities.read_audit ? (
+            <AppLink href="/audit" className="text-primary underline underline-offset-2 hover:no-underline">
+              Audit Log
+            </AppLink>
+          ) : (
+            'Audit Log'
+          )}
           , with who did it and why.
         </p>
       </div>
@@ -62,7 +74,15 @@ export function AvailabilityPage() {
 }
 
 /** Every chatbot paused, or `only` this one. */
-function PausedCard({ paused, only }: { paused: Paused; only?: ChatbotPause }) {
+function PausedCard({
+  paused,
+  only,
+  mayResume,
+}: {
+  paused: Paused;
+  only?: ChatbotPause;
+  mayResume: boolean;
+}) {
   const resume = useResume();
   const confirm = useConfirm();
   return (
@@ -87,43 +107,52 @@ function PausedCard({ paused, only }: { paused: Paused; only?: ChatbotPause }) {
               : `${paused.wrote}: each is told it is not available whenever they write, and is told when it is back on.`}
           </dd>
         </dl>
-        <div>
-          <Button
-            disabled={resume.isPending}
-            onClick={async () => {
-              const ok = await confirm({
-                title: `Turn the ${only ? `${only.name} ` : ''}chatbot back on for all families?`,
-                description: 'Those who wrote while it was paused are told it is available again.',
-                confirmLabel: 'Turn back on',
-              });
-              if (ok) {
-                resume.mutate(only?.programme ?? '', {
-                  onSuccess: (r) =>
-                    toast.success(
-                      `The ${only ? `${only.name} ` : ''}chatbot is back on. ${r.told} ${r.told === 1 ? 'family was' : 'families were'} told.`,
-                    ),
-                  onError: showError,
+        {mayResume ? (
+          <div>
+            <Button
+              disabled={resume.isPending}
+              onClick={async () => {
+                const ok = await confirm({
+                  title: `Turn the ${only ? `${only.name} ` : ''}chatbot back on for all families?`,
+                  description: 'Those who wrote while it was paused are told it is available again.',
+                  confirmLabel: 'Turn back on',
                 });
-              }
-            }}
-          >
-            {only ? `Turn ${only.name} back on` : 'Turn back on for everyone'}
-          </Button>
-        </div>
+                if (ok) {
+                  resume.mutate(only?.programme ?? '', {
+                    onSuccess: (r) =>
+                      toast.success(
+                        `The ${only ? `${only.name} ` : ''}chatbot is back on. ${r.told} ${r.told === 1 ? 'family was' : 'families were'} told.`,
+                      ),
+                    onError: showError,
+                  });
+                }
+              }}
+            >
+              {only ? `Turn ${only.name} back on` : 'Turn back on for everyone'}
+            </Button>
+          </div>
+        ) : (
+          <p>Only staff who work in every chatbot can turn them all back on.</p>
+        )}
       </CardContent>
     </Card>
   );
 }
 
-type PauseFormProps = { reasons: SystemStatus['pause']['reasons']; chatbots: ChatbotPause[] };
+type PauseFormProps = {
+  reasons: SystemStatus['pause']['reasons'];
+  chatbots: ChatbotPause[];
+  /** Whether they may pause every chatbot at once. */
+  every: boolean;
+};
 
-function PauseForm({ reasons, chatbots }: PauseFormProps) {
+function PauseForm({ reasons, chatbots, every }: PauseFormProps) {
   const pause = usePause();
   const confirm = useConfirm();
   const running = chatbots.filter((one) => !one.paused);
   const several = chatbots.length > 1;
   const [which, setWhich] = useState('');
-  const only = several ? running.find((one) => one.programme === which) : undefined;
+  const only = running.find((one) => one.programme === which) ?? (every ? undefined : running[0]);
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -190,7 +219,7 @@ function PauseForm({ reasons, chatbots }: PauseFormProps) {
           {several && (
             <fieldset className="grid gap-1.5">
               <legend className="mb-1 text-sm font-medium">Which chatbot</legend>
-              {[{ programme: '', name: 'All chatbots' }, ...running].map((one) => (
+              {[...(every ? [{ programme: '', name: 'All chatbots' }] : []), ...running].map((one) => (
                 <label key={one.programme} className="flex items-center gap-2 text-[13px]">
                   <input
                     type="radio"

@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import type { AccessView } from './api';
+import { PermissionChecks } from './PermissionChecks';
 
 /** A new role: its name, one line on who it is for, and what it can do. Added to the draft only:
  * it is saved, like any change, after the review and a reason. */
@@ -92,25 +93,11 @@ export function AddRoleDialog({
               maxLength={200}
             />
           </div>
-          <fieldset className="grid gap-0.5">
-            <legend className="mb-1 text-sm font-semibold">Permissions</legend>
-            {permissions.map((p) => (
-              <label
-                key={p.id}
-                className="hover:bg-muted/60 flex items-start gap-2.5 rounded-md px-2 py-1.5 text-[13px]"
-              >
-                <input
-                  type="checkbox"
-                  className="accent-primary mt-0.5 size-4 shrink-0"
-                  checked={grants.includes(p.id)}
-                  onChange={(e) =>
-                    setGrants(e.target.checked ? [...grants, p.id] : grants.filter((g) => g !== p.id))
-                  }
-                />
-                <span>{p.description}</span>
-              </label>
-            ))}
-          </fieldset>
+          <PermissionChecks
+            permissions={permissions}
+            granted={grants}
+            onToggle={(id, on) => setGrants(on ? [...grants, id] : grants.filter((g) => g !== id))}
+          />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => close(false)}>
               Cancel

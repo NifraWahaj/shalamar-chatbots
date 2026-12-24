@@ -9,13 +9,16 @@ test('the Audit Log is intact, lists sign-ins, and an administrator exports it',
   await page.getByRole('combobox', { name: 'Kind of event' }).click();
   await page.getByRole('option', { name: 'Sign-ins' }).click();
   await expect(page.getByRole('cell', { name: 'Signed in' }).first()).toBeVisible();
-  let download = page.waitForEvent('download');
-  await page.getByRole('button', { name: /^Export/ }).click();
-  await page.getByRole('menuitem', { name: 'Audit log (CSV)' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export (CSV)' }).click();
   expect((await download).suggestedFilename()).toMatch(/^audit-log-\d{4}-\d{2}-\d{2}\.csv$/);
-  download = page.waitForEvent('download');
-  await page.getByRole('button', { name: /^Export/ }).click();
-  await page.getByRole('menuitem', { name: 'Case data, de-identified (CSV)' }).click();
+});
+
+test('a programme lead downloads the case data, de-identified, from Triage Cases', async ({ page }) => {
+  await signIn(page, 'lead', '/admin');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Study data' }).click();
+  await page.getByRole('menuitem', { name: 'Paediatrics: case data, de-identified (CSV)' }).click();
   expect((await download).suggestedFilename()).toMatch(
     /^case-data-deidentified-paediatrics-\d{4}-\d{2}-\d{2}\.csv$/,
   );

@@ -109,18 +109,12 @@ export function AccountMenu({
           </span>
         </DropdownMenuLabel>
 
-        {me.capabilities.manage_staff ? (
+        {ADMIN_LINKS.some((l) => me.capabilities[l.needs]) && (
           <DropdownMenuGroup>
             <div className={sectionClass}>Administration</div>
-            {ADMIN_LINKS.map(item)}
+            {ADMIN_LINKS.filter((l) => me.capabilities[l.needs]).map(item)}
           </DropdownMenuGroup>
-        ) : me.capabilities.read_audit ? (
-          // MS, Heads of Department and Director of Nursing: the Audit Log only, read-only.
-          <DropdownMenuGroup>
-            <div className={sectionClass}>Governance</div>
-            {ADMIN_LINKS.filter((l) => l.href === '/audit').map(item)}
-          </DropdownMenuGroup>
-        ) : null}
+        )}
 
         {MORE_LINKS.some((l) => me.capabilities[l.needs]) && (
           <DropdownMenuGroup>

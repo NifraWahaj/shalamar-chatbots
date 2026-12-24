@@ -30,7 +30,7 @@ test('an administrator pauses the chatbot for everyone, staff see the red strip,
   await expect(page.getByRole('region', { name: 'Chatbot paused' })).toHaveCount(0);
 });
 
-test('the page is for administrators only', async ({ page }) => {
+test('a doctor is refused the page', async ({ page }) => {
   await signIn(page, 'doctor', '/admin');
   const response = await page.goto('/availability');
   expect(response?.status()).toBe(403);

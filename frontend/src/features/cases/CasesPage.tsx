@@ -16,6 +16,7 @@ import { HomeView } from './HomeView';
 import { familyOf } from './logic';
 import type { CasePageProps } from './pages';
 import { SharedCaseView } from './SharedCaseView';
+import { StudyDownload } from './StudyDownload';
 
 /** The shared view of a case, for a chatbot with none of its own. */
 function SharedPage({ detail, ...page }: CasePageProps) {
@@ -139,16 +140,19 @@ export function CasesPage() {
         >
           <div className="flex items-center justify-between border-b px-3 py-2">
             <h2 className="font-semibold">Conversations</h2>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label="Collapse"
-              title="Collapse"
-              onClick={() => fold(true)}
-            >
-              <ChevronLeftIcon />
-            </Button>
+            <span className="flex items-center gap-1">
+              <StudyDownload />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label="Collapse"
+                title="Collapse"
+                onClick={() => fold(true)}
+              >
+                <ChevronLeftIcon />
+              </Button>
+            </span>
           </div>
           {cases.isPending ? (
             <p className="text-muted-foreground p-4 text-center text-[13px]">Loading…</p>

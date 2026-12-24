@@ -312,16 +312,16 @@ def test_a_hanging_chatbot_holds_up_only_itself(check, tmp_path, monkeypatch):
     )
 
 
-def test_a_failure_with_no_programme_known_goes_to_administrators(check, tmp_path):
+def test_a_number_with_no_programme_known_goes_to_registry_staff(check, tmp_path):
     from shalamar_paediatrics.store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "a.db")
     router.alert_programmes(store, [], "error", router.COULD_NOT_ANSWER, level="bad", sender_id="923001", key="k")
     rows = [a for a in store.alerts() if a["kind"] == "error"]
-    check("one alert, for administrators only", [(a["programme"], a["for_role"]) for a in rows], [("", "admin")])
+    check("one alert, for registry staff only", [(a["programme"], a["for_role"]) for a in rows], [("", "registry")])
     check(
-        "not shown to a programme's staff",
-        [a for a in store.alerts(admin=False, programmes={"paediatrics"}) if a["kind"] == "error"],
+        "not shown to a programme's doctors or administrators",
+        [a for a in store.alerts(admin=True, registry=False, programmes={"paediatrics"}) if a["kind"] == "error"],
         [],
     )
 

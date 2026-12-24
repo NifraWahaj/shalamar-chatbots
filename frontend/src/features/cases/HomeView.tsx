@@ -1,5 +1,5 @@
 import { useCurrentUser } from '@/features/auth/current-user';
-import { useProgrammes } from '@/features/staff/programmes';
+import { programmesOf, useProgrammes } from '@/features/staff/programmes';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -14,7 +14,6 @@ import {
   needsAttention,
   outcomeName,
   plural,
-  programmesOf,
   weekTally,
   type Tally,
 } from './logic';

@@ -59,7 +59,7 @@ def desk(tmp_path, monkeypatch):
     (dist / "index.html").write_text("<!doctype html>")
     app = web.create_app(phone.store, chatbots=phone.loaded, frontend_dist=dist)
 
-    def signed_in(username: str, works: list[str], role: str = "front_desk") -> TestClient:
+    def signed_in(username: str, works: list[str], role: str = "registration_officer") -> TestClient:
         out = accounts.create(phone.store, BOSS, username, username, [role], PW, works_in=works)
         assert out.get("ok"), out
         c = TestClient(app)

@@ -73,7 +73,7 @@ def view(store: Any, calls: plug.Calls, described: plug.Description, user: dict,
         else None,
         "outcomes": [sources.outcome(described, o.id) for o in described.outcomes],
         "hospital": hospital,
-        "can_enter": permissions.has(user, "review_cases"),
+        "can_enter": permissions.has(user, "record_findings"),
     }
 
 
@@ -89,7 +89,7 @@ def save(
     hospital: str | None,
 ) -> dict:
     study = _study(described)
-    if not permissions.has(user, "review_cases"):
+    if not permissions.has(user, "record_findings"):
         return {"error": "Only doctors can enter the doctor's triage and findings.", "refused": True}
     labels = {o.id: o.label for o in described.outcomes}
     outcome, hospital, findings = outcome or None, hospital or None, (findings or "").strip()

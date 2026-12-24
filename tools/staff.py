@@ -8,8 +8,8 @@ be done on the Staff page.
     python3 tools/staff.py password <username>
     python3 tools/staff.py disable <username>
 
-Roles (config/access.yaml): viewer, doctor, front_desk, communications,
-system_admin (also manages staff). Several can be given, comma-separated.
+Roles (config/access.yaml): system_admin (manages staff accounts), programme_lead, doctor,
+registration_officer, viewer. Several can be given, comma-separated.
 """
 
 import argparse
