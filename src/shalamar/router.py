@@ -49,7 +49,7 @@ import logging
 import threading
 import time
 from collections.abc import Callable, Iterable, Sequence
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as TookTooLong
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import replace
@@ -67,6 +67,7 @@ from shalamar.plug import Answer, Calls, Description, Exchange, LeftOut, Loaded
 from shalamar.replies import Reply
 from shalamar.reply_items import to_items
 from shalamar.signup import CONSENT, WORDS, Said, SignUp
+from shalamar.store.one_save import Save, urgent
 
 log = logging.getLogger("shalamar.router")
 
@@ -264,7 +265,9 @@ class Router:
         message, text = self._numbered_answer(sender, message, text)
         if self._emergency(sender, _came(text, message)):
             return
-        if (signing := self.signup.gate(self.channel, sender, text, chatlog.unread(message))) is not None:
+        with self.store.saving():
+            signing = self.signup.gate(self.channel, sender, text, chatlog.unread(message))
+        if signing is not None:
             self.send_replies(sender, signing)
             self._after_sign_up(sender)
             return
@@ -435,6 +438,41 @@ class Router:
             waiting.cancel()
             raise
 
+    def _saved(self, bot: str, call: Callable[..., Any], *args: Any, within: float | None = None) -> Any:
+        """One call to a chatbot that may change something, on its own threads within its time limit:
+        everything it changes is saved together when it ends (store/one_save.py). If it fails, or
+        takes too long, nothing of it is kept but its urgent alerts, and the error is raised: the
+        family is where it was before the message."""
+        save = Save()
+
+        def work() -> Any:
+            with self.store.saving(save):
+                return call(*args)
+
+        waiting = self._threads[bot].submit(work)
+        limit = self.described[bot].time_limit
+        try:
+            return waiting.result(timeout=min(limit, within) if within else limit)
+        except BaseException as failed:
+            if isinstance(failed, TookTooLong):
+                waiting.cancel()
+                if not save.drop():
+                    return waiting.result()  # it was saved just as the time ran out
+            self._keep_urgent(bot, save)
+            raise
+
+    def _keep_urgent(self, bot: str, save: Save) -> None:
+        """The urgent alerts of an answer that was not kept, without the case if that went with it."""
+        known = getattr(self.bots[bot], "has_case", None)
+        for alert in urgent(save.alerts):
+            ref = alert["case_ref"]
+            try:
+                if ref and callable(known) and not self._run(bot, known, ref):
+                    alert = {**alert, "case_ref": None}
+                self.store.add_alert(alert.pop("kind"), alert.pop("title"), **alert)
+            except Exception:
+                log.exception("an urgent alert could not be kept", extra={"bot": bot})
+
     def _asks(self, bot: str, hook: str, *args: Any) -> bool:
         """A chatbot's optional yes-or-no hook (awaits_reply, follows_outcome): no if it has none,
         or it is slow or fails (logged)."""
@@ -460,7 +498,8 @@ class Router:
     def _signing(self, sender: str, bot: str, text: str | None, what: str = "") -> bool:
         """This chatbot's consent still to be given (or the language): asked or answered here, and
         True. A plugged-in chatbot is opened once it is given."""
-        said = self.signup.pending(self.channel, sender, text, bot, what)
+        with self.store.saving():
+            said = self.signup.pending(self.channel, sender, text, bot, what)
         if said is None:
             return False
         self.send_replies(sender, said)
@@ -666,29 +705,33 @@ class Router:
         came: tuple[str | None, bool] = (None, False),
         **kwargs,
     ) -> None:
-        """A chatbot's answer, on its own threads and within its time limit, kept in the
-        conversation log and sent; then where the number stands. Slow or failing: the family gets
-        the platform's "not available" line and staff are alerted; a late answer is never sent.
+        """A chatbot's answer, on its own threads and within its time limit: what it changes, its
+        entry in the conversation log and where the number stands are saved together (`_saved`), then
+        it is sent. Slow or failing: nothing is kept but an urgent alert, the family gets the
+        platform's "not available" line and staff are alerted; a late answer is never sent.
         `call` gives the chatbot's answer and what came in, to keep (`came`, until it answers)."""
-        d, pool = self.described[bot], self._threads[bot]
-        waiting: Future[Any] | None = None
-        items: list
-        kept: tuple | None
-        try:
-            waiting = pool.submit(call, *args, **kwargs)
-            answer, came = waiting.result(timeout=d.time_limit)
-            waiting = pool.submit(self.bots[bot].finished, sender)
-            finished = bool(waiting.result(timeout=d.time_limit))
-            token = ""
-            if callable(state := getattr(self.bots[bot], "tap_state", None)):
-                waiting = pool.submit(state, sender)
-                token = str(waiting.result(timeout=d.time_limit) or "")
+        d = self.described[bot]
+
+        def work() -> tuple[list, str, tuple[str | None, bool]]:
+            """Its answer, and all there is to keep of it, on its own thread in one save."""
+            answer, told = call(*args)
+            finished = bool(self.bots[bot].finished(sender))
+            state = getattr(self.bots[bot], "tap_state", None)
+            token = str(state(sender) or "") if callable(state) else ""
             items, kept = unpack(self.bots[bot], answer)
+            if kept is None:  # it keeps nothing itself: what came in and its answer, under its case
+                case_of = getattr(self.bots[bot], "case_of", None)
+                case = case_of(sender) if callable(case_of) else None
+                kept = (Exchange(told[0], tuple(items), case=case, typed=told[1]),)
+            for exchange in kept:
+                chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
+                             require_enrolment=self.require_enrolment)  # fmt: skip
+            self._save(sender, bot, menu=False, finished=finished)
+            return items, token, told
+
+        try:
+            items, token, came = self._saved(bot, work)
         except TookTooLong:
-            # Not yet started (its threads all busy): it never runs, so the chatbot is not given a
-            # message the family was told could not be answered.
-            if waiting is not None:
-                waiting.cancel()
             log.error("a chatbot took too long", extra={"family": masked(sender), "bot": bot, "seconds": d.time_limit})
             self._failed(sender, bot, "bot_slow", TOO_SLOW.format(name=d.name), came)
             return
@@ -699,11 +742,6 @@ class Router:
             log.exception("a chatbot could not answer", extra={"family": masked(sender), "bot": bot})
             self._failed(sender, bot, "error", COULD_NOT_ANSWER, came)
             return
-        if kept is None:  # it keeps nothing itself: what came in and its answer, under its case
-            kept = (Exchange(came[0], tuple(items), case=self._case_of(bot, sender), typed=came[1]),)
-        for exchange in kept:
-            chatlog.keep(self.store, self.channel, sender, exchange, programme=bot,
-                         require_enrolment=self.require_enrolment)  # fmt: skip
         if bot not in self.untagged and any(not getattr(item, "lang", "") for item in items):
             self.untagged.add(bot)  # said once for each chatbot, not for every message
             log.info("a chatbot's messages do not say their language", extra={"bot": bot})
@@ -714,7 +752,6 @@ class Router:
             # not available and its staff are alerted, never silence.
             log.error("a chatbot answer could not be sent", extra={"family": masked(sender), "bot": bot})
             self._failed(sender, bot, "error", COULD_NOT_ANSWER)
-        self._save(sender, bot, menu=False, finished=finished)
         self._bot_alerts(sender, bot)
 
     def _needs_code(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
@@ -754,7 +791,7 @@ class Router:
             replies = None
             if callable(call):
                 try:
-                    replies = self._run(asked, call, self.channel, sender, text, within=EMERGENCY_WAIT)
+                    replies = self._saved(asked, call, self.channel, sender, text, within=EMERGENCY_WAIT)
                 except Exception:  # slow or failing: the platform's own reply and alert
                     log.exception("a chatbot's emergency reply failed", extra={"family": masked(sender), "bot": asked})
             if replies and self.send_replies(sender, Said(list(replies), asked)):
