@@ -24,7 +24,7 @@ Two ways to get the sound itself:
   build-time tool, not a dependency of the chatbot: it is not in pyproject.toml, and the voice
   notes it writes are what ships.
 
-      pip install piper-tts
+      pip install "piper-tts[alignment]"
       python -m piper.download_voices --download-dir voices ur_PK-aegis_female-medium
 
   On macOS the wheel looks for espeak-ng's data one directory above where it ships it, so the
@@ -41,6 +41,7 @@ Needs ffmpeg on the PATH (brew install ffmpeg).
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -70,6 +71,12 @@ PIPER_VOICES = {
     "ur_PK-aegis_female-medium": "ur",
     "en_GB-cori-high": "en",
 }
+# Words the voice cannot pronounce, by how they are written: the sounds the voice speaks in their
+# place, to find where the word falls, and the approved recording of the word that replaces them.
+# The Urdu voice has no short English "o", so "chatbot" came out as "cheet boat". Its recording is
+# the same voice with that one vowel corrected.
+WORDS = ROOT / "tools" / "words"
+RECORDED_WORDS = {"چیٹ بوٹ": ("cˈɛʈ bˈaːʈʰ", "chatbot.ur.wav")}
 # 24 kbps mono Opus: about 4.8 KB a second, so the longest line is well inside WhatsApp's 16 MB.
 BITRATE = "24k"
 SOURCES = (".wav", ".mp3", ".m4a", ".flac", ".ogg")
@@ -138,7 +145,7 @@ def piper_voice(model: Path):
         import piper  # type: ignore[import-not-found]  # a build-time tool, not a dependency
         from piper import PiperVoice
     except ImportError:
-        sys.exit("piper is not installed: pip install piper-tts (see this file's docstring)")
+        sys.exit("piper is not installed: pip install 'piper-tts[alignment]' (see this file's docstring)")
     data = Path(piper.__file__).parent / "espeak-ng-data"
     if data.is_dir():
         # The wheel passes this directory to espeak-ng, which then reads phontab from its
@@ -148,13 +155,75 @@ def piper_voice(model: Path):
             if not link.exists():
                 link.symlink_to(item)
     config = model.with_suffix(model.suffix + ".json")
-    return PiperVoice.load(str(model), config_path=str(config) if config.is_file() else None)
+    return PiperVoice.load(str(model), config_path=str(config) if config.is_file() else None, include_alignments=True)
 
 
 def speak(voice, text: str, out: Path) -> None:
     """One line read aloud, as a .wav for `package` to turn into a voice note."""
+    if any(word in text for word in RECORDED_WORDS):
+        _speak_with_recorded_words(voice, text, out)
+        return
     with wave.open(str(out), "wb") as handle:
         voice.synthesize_wav(text, handle)
+
+
+def _speak_with_recorded_words(voice, text: str, out: Path) -> None:
+    """`speak`, with the approved recording of each word in RECORDED_WORDS put in its place. The
+    voice still speaks the whole line, so the sentence keeps its melody; the voice's own timing of
+    each sound says where the word is."""
+    import numpy as np  # type: ignore[import-not-found]  # comes with Piper
+
+    names = {word: recording for word, (_, recording) in RECORDED_WORDS.items()}
+    order = [names[word] for word in re.findall("|".join(map(re.escape, names)), text)]
+    for word, (sounds, _) in RECORDED_WORDS.items():
+        text = text.replace(word, f"[[ {sounds}, ]]")
+    rate = voice.config.sample_rate
+    pieces = []
+    for chunk in voice.synthesize(text, include_alignments=True):
+        audio = np.array(chunk.audio_float_array)
+        if chunk.phoneme_alignments is None:
+            sys.exit("this voice gives no timing of its sounds: pip install 'piper-tts[alignment]'")
+        sounds_at = "".join(a.phoneme for a in chunk.phoneme_alignments)
+        starts = np.cumsum([0] + [a.num_samples for a in chunk.phoneme_alignments])
+        spans = sorted(
+            (starts[m.start()], starts[m.end()])
+            for sounds, _ in RECORDED_WORDS.values()
+            for m in re.finditer(re.escape(sounds + ","), sounds_at)
+        )
+        done, kept = 0, []
+        for start, end in spans:
+            start, end = _quietest(audio, start, rate), _quietest(audio, end, rate)
+            word = _recording(WORDS / order.pop(0), rate)
+            # As loud as the voice was for the same word, so that it does not stand out.
+            word *= np.sqrt(np.mean(audio[start:end] ** 2) / np.mean(word**2))
+            kept += [audio[done:start], word]
+            done = end
+        pieces.append(np.concatenate([*kept, audio[done:]]))
+    if order:
+        sys.exit(f"the voice did not speak {', '.join(order)} as expected, so nothing was recorded")
+    whole = np.clip(np.concatenate(pieces), -1, 1)
+    with wave.open(str(out), "wb") as handle:
+        handle.setparams((1, 2, rate, 0, "NONE", ""))
+        handle.writeframes((whole * 32767).astype("<i2").tobytes())
+
+
+def _quietest(audio, at: int, rate: int) -> int:
+    """The quietest moment within 40 ms: a cut there cannot be heard."""
+    import numpy as np
+
+    near, window = int(0.04 * rate), int(0.005 * rate)
+    first = max(0, at - near)
+    level = np.convolve(audio[first : at + near] ** 2, np.ones(window), "same")
+    return first + int(np.argmin(level))
+
+
+def _recording(path: Path, rate: int):
+    import numpy as np
+
+    with wave.open(str(path)) as handle:
+        if (handle.getframerate(), handle.getnchannels(), handle.getsampwidth()) != (rate, 1, 2):
+            sys.exit(f"{path.name} must be a mono 16-bit recording at {rate} Hz, like the voice")
+        return np.frombuffer(handle.readframes(handle.getnframes()), "<i2") / 32768
 
 
 def package(exe: str, source: Path, out: Path) -> None:

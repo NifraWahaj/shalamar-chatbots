@@ -2014,6 +2014,7 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **A family has one language at a time**, for every chatbot.
 - **The platform trusts the language a chatbot puts on a message (`lang`).** It cannot check it. A message without one is only logged today; it will be refused later.
 - **Text that staff or a doctor type** is not translated and has no voice note. The medicine goes out as the doctor wrote it.
+- **The Urdu voice cannot pronounce every English word.** `RECORDED_WORDS` in `tools/make_audio.py` puts an approved recording of "chatbot" in place of the voice's own. Listen to every new recording before it is used, and add an unclear word there.
 - **A line with no recording goes as words only.** No test fails, so list what is missing with `tools/make_audio.py --every-message --list`.
 - **A new or changed line goes in English** until its Urdu is agreed and recorded.
 - **The limit of one voice note a day for an unknown number** is counted in memory, so a restart resets it (`_unknown_heard`, `router.py`).
