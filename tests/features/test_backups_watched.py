@@ -6,12 +6,13 @@ one alert a day for administrators.
 """
 
 import json
+import sqlite3
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 import maintenance
-from shalamar import health, settings
+from shalamar import health, restore, settings
 from shalamar.store import PlatformStore
 
 
@@ -74,3 +75,18 @@ def test_a_server_that_sends_no_copies_is_not_asked_for_one(check, folder, monke
     monkeypatch.setenv("OFFSITE_BACKUPS", "")
     settings.get.cache_clear()
     check("not in System status", "Off-server backups" in dict(health.checks()), False)
+
+
+def test_a_chatbots_own_damaged_backup_fails_the_test_restore(check, tmp_path):
+    PlatformStore(tmp_path / "triage-2026-12-24.db").close()
+    with sqlite3.connect(tmp_path / "sample-2026-12-24.db") as own:
+        own.execute("CREATE TABLE x (y)")
+    whole = restore.check(tmp_path / "triage-2026-12-24.db")
+    check(
+        "whole, and it needs no table of any one chatbot",
+        (whole["ok"], whole["detail"][:19]),
+        (True, "Restored and opened"),
+    )
+    (tmp_path / "sample-2026-12-24.db").write_bytes(b"SQLite format 3\0" + b"x" * 5000)
+    broken = restore.check(tmp_path / "triage-2026-12-24.db")
+    check("named when damaged", broken["detail"], "A chatbot's own backup is damaged: sample-2026-12-24.db.")
