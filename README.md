@@ -10,6 +10,26 @@ Developed at LUMS with Shalamar Hospital.
 
 ## How it fits together
 
+```mermaid
+flowchart LR
+  family([Family on WhatsApp]) <--> meta[Meta]
+  meta <--> wa
+  subgraph server [One server]
+    wa[WhatsApp service] --> platform
+    web[Staff portal] --> platform
+    platform[Platform: codes, consent, menu,<br/>voice, reminders, Audit Log] <--> bots
+    subgraph bots [Chatbots]
+      child[Paediatrics]
+      next[The next chatbot]
+    end
+    platform <--> db[(Database)]
+    child <--> db
+    next <--> db
+    daily[Daily maintenance] --> db
+  end
+  staff([Hospital staff]) <--> web
+```
+
 | Part | What it does |
 |---|---|
 | **Platform** (`src/shalamar`, `frontend`) | Everything the chatbots share: codes, consent, the menu, sending and receiving, the staff portal, staff accounts and roles, the Audit Log. It names no chatbot |
@@ -37,7 +57,7 @@ A new one is added without changing the platform's code:
    Patient Registry then work for it.
 3. Run its tests, then `make check`.
 
-[Adding a chatbot](docs/adding-a-chatbot.md) has every step, with a small working example.
+[The developer guide](docs/developer-guide.md#adding-a-chatbot) has every step, with a small working example.
 
 ## Run it on a server
 
@@ -81,8 +101,7 @@ approval too.
 |---|---|
 | [User manual](docs/user-manual.md) | Shalamar staff: registering families, working with cases, administration, privacy |
 | [Installation guide](docs/installation-guide.md) | IT: the server, settings, WhatsApp, backups, updates |
-| [Code guide](docs/code-guide.md) | Developers: how the code is organised, data, APIs, tests, making changes |
-| [Adding a chatbot](docs/adding-a-chatbot.md) | Developers of a new chatbot, step by step |
+| [Developer guide](docs/developer-guide.md) | Developers: how the code is organised, setting up, tests, adding a chatbot, known limits |
 | [Paediatrics chatbot](bots/paediatrics/README.md) | What it decides, where its rules and words are |
 | [Staff portal code](frontend/README.md) | Developers of the staff pages |
 | [Database changes](migrations/README.md) | Developers changing a table |

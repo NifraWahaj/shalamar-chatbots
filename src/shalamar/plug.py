@@ -36,7 +36,7 @@ log = logging.getLogger("shalamar.plug")
 PATIENT_ARG = "923000000000"  # only to try each method's arguments
 # What an outcome can be shown in, most urgent first. Red is an emergency, and only that: the staff
 # pages count it, keep it under "Needs attention" and list it first. The only list of them here; how
-# each looks is in frontend/src/features/cases/colours.ts (docs/adding-a-chatbot.md says how to add one).
+# each looks is in frontend/src/features/cases/colours.ts (docs/developer-guide.md, "Its results", says how to add one).
 Colour = Literal["red", "orange", "yellow", "green", "blue"]
 OUTCOME_COLOURS: tuple[str, ...] = get_args(Colour)
 _ID = re.compile(r"^[a-z][a-z0-9_]*$")
