@@ -1,0 +1,105 @@
+> <code>
+< (audio voice.language.ogg)
+< Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+
+To change it later, type urdu or english.
+بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+    [1] English
+    [2] Urdu – اردو
+> [taps] English
+< (audio voice.on.ogg)
+< Questions will also come as voice notes. To stop them, write: voice off
+
+Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+    [1] I agree
+    [2] I don't agree
+> [taps] I agree
+< (audio line.4a6d56d5317c.ogg)
+< This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+
+Is this about Sana (2 years)?
+    [1] Yes
+    [2] No
+> [taps] Yes
+< (audio line.caeb2212daf3.ogg)
+< What has brought you here about Sana today?
+> my child is unwell
+< (audio line.504ef042790a.ogg)
+< Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?
+    [yes] Yes
+    [no] No
+> my child is unwell
+< (audio 92eed45b59f29b6a35b79400a2440ede.ogg)
+< Please tap Yes or No.
+
+Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?
+    [yes] Yes
+    [no] No
+-- 8 hours later
+> hello
+< You have an assessment already under way. Carry on with it, or start again?
+    [1] Carry on
+    [2] Start again
+> [taps] Carry on
+< (audio line.504ef042790a.ogg)
+< Carrying on.
+
+Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?
+    [yes] Yes
+    [no] No
+> no
+< (audio line.38ddfe9f451e.ogg)
+< If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.
+< (audio unable_to_drink.instruction.ogg)
+< (audio unable_to_drink.ogg)
+< Offer your child a drink, or breastfeed if they still do.
+
+In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
+    [yes] Yes
+    [no] No
+    [not sure] Not sure
+
+== place in the conversation
+   asking | unable_to_drink |  |  | ["harm:asked", "harm:retried"]
+== checks
+   <check 1> | active |  |  | 0 | my child is unwell
+== answers
+   <check 1> | age_months | 26.3 | carried | 
+== findings
+== check-ins
+== alerts
+== messages
+   in | text |  | paediatrics | (sent a code: accepted) | {}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/voice.language.ogg"}
+   in | text |  | paediatrics | 1 | {}
+   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/voice.on.ogg"}
+   out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
+   out | choice | <check 1> | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | question | <check 1> | paediatrics | What has brought you here about Sana today? | {}
+   in | text | <check 1> | paediatrics | my child is unwell | {}
+   out | question | <check 1> | paediatrics | Before the questions: has your child swallowed or drunk anyt | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}]}
+   in | text | <check 1> | paediatrics | my child is unwell | {}
+   out | note | <check 1> | paediatrics | Please tap Yes or No. | {}
+   out | question | <check 1> | paediatrics | Before the questions: has your child swallowed or drunk anyt | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}]}
+   in | text | <check 1> | paediatrics | hello | {}
+   out | choice | <check 1> | paediatrics | You have an assessment already under way. Carry on with it,  | {"options": [{"id": "continue", "label": "Carry on"}, {"id": "fresh", "label": "Start again"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | note | <check 1> | paediatrics | Carrying on. | {}
+   out | question | <check 1> | paediatrics | Before the questions: has your child swallowed or drunk anyt | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}]}
+   in | text | <check 1> | paediatrics | no | {}
+   out | section | <check 1> | paediatrics | If you tap a wrong answer, type 'go back'. To see a picture  | {}
+   out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"audio": "audio/en-female/unable_to_drink.instruction.ogg"}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/unable_to_drink.ogg"}
+== Audit Log
+   enrolled |  | 1 child history:1, 1 number by desk | desk
+   access_granted |  |  | 
+   child_code_accepted | <child 1> |  | 
+   language_chosen |  | en | 
+   consent_given |  | paediatrics | 
+   started_assessment | <child 1> | <check 1> | 
+   resume_offered |  | <time> | 
+   resumed |  |  | 

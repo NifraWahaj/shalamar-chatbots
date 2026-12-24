@@ -276,6 +276,7 @@ uv run pytest bots/paediatrics/tests/test_safety.py -q
 | `bots/paediatrics/tests/test_rules.py`, `bots/paediatrics/tests/data/vignettes.yaml` | Every rule at its cut-offs |
 | `bots/paediatrics/tests/test_snapshot.py` | Results for ~1,700 generated children; any change shows for review |
 | `bots/paediatrics/tests/test_family_messages.py` | Every message families can receive |
+| `bots/paediatrics/tests/test_recorded_conversations.py` | 20 whole conversations, in English and Urdu, word for word, with what is saved afterwards. After an intended change, save them again: `bots/paediatrics/tools/record_conversations.py --update` |
 | `bots/paediatrics/tests/features/` | One file per feature (consent, codes, check-ins, staff pages…) |
 | `tests/features/` | The platform on its own: settings, dependencies, media names, Urdu numbers, that it imports no chatbot |
 

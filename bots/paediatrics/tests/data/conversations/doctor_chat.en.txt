@@ -1,0 +1,134 @@
+> <code>
+< (audio voice.language.ogg)
+< Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+
+To change it later, type urdu or english.
+بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+    [1] English
+    [2] Urdu – اردو
+> [taps] English
+< (audio voice.on.ogg)
+< Questions will also come as voice notes. To stop them, write: voice off
+
+Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+    [1] I agree
+    [2] I don't agree
+> [taps] I agree
+< (audio line.4a6d56d5317c.ogg)
+< This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+
+Is this about Sana (2 years)?
+    [1] Yes
+    [2] No
+> [taps] Yes
+< (audio line.caeb2212daf3.ogg)
+< What has brought you here about Sana today?
+> she has a cough
+< (audio line.38ddfe9f451e.ogg)
+< If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.
+< (audio unable_to_drink.instruction.ogg)
+< (audio unable_to_drink.ogg)
+< Offer your child a drink, or breastfeed if they still do.
+
+In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
+    [yes] Yes
+    [no] No
+    [not sure] Not sure
+-- staff: a doctor writes
+< [from the staff pages] Shalamar Hospital: Is she feeding today?
+> yes
+< (audio line.3d894909eaa5.ogg)
+< Sent to Shalamar staff, who will reply here.
+> no
+< (audio line.b62c16d320e0.ogg)
+< Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.
+> (a voice note)
+< (audio unable_to_drink.ogg)
+< If your child is very unwell, take them to Shalamar emergency now or call 1122.
+
+I can only read written messages, not photos, voice notes or documents. Please answer this question:
+
+In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
+    [yes] Yes
+    [no] No
+    [not sure] Not sure
+> she is not breathing
+< (audio c0fc90f541e9e524bec30b425996aa0e.ogg)
+< *🔴 Emergency: Sana needs a doctor now.*
+Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.
+If they are not breathing and someone nearby knows rescue breathing, start it while you call.
+
+Shalamar (24/7): 042-111-205-205
+
+*On the way:* Keep Sana warm on the way.
+
+This is triage, not a diagnosis.
+< (location None)
+-- staff: the doctor ends the chat
+> yes
+< (audio line.caeb2212daf3.ogg)
+< I work out how urgently your child needs to be seen. I do not diagnose.
+
+What has brought you here about Sana today?
+> yes
+< (audio line.1617561cddb1.ogg)
+< I can only help with Sana's health. What is worrying you about Sana today? For example: fever, cough, loose motions, ear pain, or not feeding well.
+
+== place in the conversation
+   opening |  |  |  | ["opening:asked"]
+== checks
+   <check 1> | complete | pink | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000 / https://share.google/bXdQycIbHPGZ53SRE | 0 | she has a cough
+   <check 2> | active |  |  | 0 | yes
+== answers
+   <check 1> | age_months | 26.3 | carried | 
+   <check 2> | age_months | 26.3 | carried | 
+== findings
+== check-ins
+== alerts
+   doctor_reply | info | The family replied to Dr. Test | Sana (...5150) | paediatrics | <check 1> | doctor_reply:923000005150:<time>
+   error | bad | The chatbot could not answer a family's message: please phone them |  | paediatrics | P-0001 | error:923000005150:<time>paediatrics
+   emergency | bad | Emergency: the family wrote an emergency in the chat | Sana (...5150) | paediatrics | <check 1> | emergency:<check 1>
+== messages
+   in | text |  | paediatrics | (sent a code: accepted) | {}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/voice.language.ogg"}
+   in | text |  | paediatrics | 1 | {}
+   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/voice.on.ogg"}
+   out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
+   out | choice | <check 1> | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | question | <check 1> | paediatrics | What has brought you here about Sana today? | {}
+   in | text | <check 1> | paediatrics | she has a cough | {}
+   out | section | <check 1> | paediatrics | If you tap a wrong answer, type 'go back'. To see a picture  | {}
+   out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"audio": "audio/en-female/unable_to_drink.instruction.ogg"}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/unable_to_drink.ogg"}
+   out | doctor | <check 1> | paediatrics | Shalamar Hospital: Is she feeding today? | {"by": "Dr. Test"}
+   in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink", "to_doctor": "Dr. Test"}
+   out | note | <check 1> | paediatrics | Sent to Shalamar staff, who will reply here. | {}
+   in | text | <check 1> | paediatrics | no | {"pending": "unable_to_drink", "to_doctor": "Dr. Test"}
+   out | note | <check 1> | paediatrics | Sorry, the Shalamar Hospital chatbot is not available at the | {}
+   in | text | <check 1> | paediatrics | (sent a voice note) | {"pending": "unable_to_drink"}
+   out | note | <check 1> | paediatrics | If your child is very unwell, take them to Shalamar emergenc | {}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/unable_to_drink.ogg"}
+   in | text |  | paediatrics | she is not breathing | {"pending": "unable_to_drink"}
+   out | result |  | paediatrics |  | {"colour": "pink", "header": "Emergency: Sana needs a doctor now.", "emoji": "\ud83d\udd34", "todo": ["Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.", "If they are not breathing and someone nearby knows rescue breathing, start it while you call."], "why": null, "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "On the way:", "steps": ["Keep Sana warm on the way."]}, "footer": "This is triage, not a diagnosis.", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"}}
+   out | note | <check 2> | paediatrics | I work out how urgently your child needs to be seen. I do no | {}
+   out | choice | <check 2> | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
+   in | text | <check 2> | paediatrics | yes | {}
+   out | question | <check 2> | paediatrics | What has brought you here about Sana today? | {}
+   in | text | <check 2> | paediatrics | yes | {}
+   out | question | <check 2> | paediatrics | I can only help with Sana's health. What is worrying you abo | {}
+== Audit Log
+   enrolled |  | 1 child history:1, 1 number by desk | desk
+   access_granted |  |  | 
+   child_code_accepted | <child 1> |  | 
+   language_chosen |  | en | 
+   consent_given |  | paediatrics | 
+   started_assessment | <child 1> | <check 1> | 
+   doctor_message |  | <check 1> by Dr. Test | Dr. Test
+   emergency_bypass |  | history:2 | 
+   doctor_ended |  | <check 1> by Dr. Test | Dr. Test
+   started_assessment | <child 1> | <check 2> | 
+   off_topic |  | <check 2> | 
