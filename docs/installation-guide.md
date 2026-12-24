@@ -213,9 +213,12 @@ Everything entered after that backup is lost; tell staff and contact the familie
 ## 8. Updating
 
 A release is a version tag (`v1.2.0`). Tagging it builds the image once, after the checks pass,
-and stores it in the private registry (`.github/workflows/image.yml`). On the server:
+and stores it in the private registry (`.github/workflows/image.yml`).
+
+**Choose a quiet hour**, late at night, and allow an hour. On the server:
 
 ```bash
+dc exec web python tools/update.py prepare          # stop new checks, let families finish theirs
 dc stop web whatsapp maintenance                    # Meta holds new messages and sends them again
 dc run --rm --no-deps web python tools/maintenance.py --backup
 dc run --rm --no-deps web sh -c 'cp /data/backups/triage-<today>.db /data/backups/before-update-<release>.db'
@@ -223,7 +226,24 @@ dc run --rm --no-deps web sh -c 'cp /data/backups/triage-<today>.db /data/backup
 docker login ghcr.io -u <github user> && dc pull && docker logout ghcr.io
 dc up -d --no-build
 deploy/server-check.sh                              # OK, and not only /health
+dc exec web python tools/update.py finish           # new checks again
 ```
+
+`prepare` waits until no family is in the middle of a check, for up to 30 minutes (`--wait 60` for
+longer), and says how many are left. While it waits:
+
+- A family in the middle of a check can finish it. Emergencies are answered as usual.
+- Anyone else who writes is told that the chatbot is not available, with Shalamar's number and what to
+  do in an emergency. An emergency they write is not detected.
+- The staff pages show the chatbots as paused.
+- A family that has not answered for 30 minutes is not waited for.
+
+`finish` tells everyone who was turned away that the chatbot is available again. **Until it is run, no
+family can start a check**, so run it as soon as `server-check.sh` says OK.
+
+**A family still in the middle of a check** carries on after the update. If the update changed the
+questions or the rules, its next message is answered with a request to start again, and its earlier
+answers are not used. A result it was already given stands.
 
 The database is brought to the new version as the services start. **To go back**, set `IMAGE_TAG` to
 the previous release and, if the newer one changed the database, restore

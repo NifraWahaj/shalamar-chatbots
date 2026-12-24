@@ -173,6 +173,7 @@ class Paused(Model):
     reason_label: str
     note: str = ""
     wrote: int = Field(description="Families who wrote while it was paused (told when it resumes).")
+    finishing: bool = Field(description="Families in the middle of a check may finish it (before an update).")
 
 
 class ChatbotPause(Model):

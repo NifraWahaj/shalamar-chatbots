@@ -227,6 +227,7 @@ export const paused: Schemas['Paused'] = {
   reason_label: 'Planned update or maintenance',
   note: 'new rules going in',
   wrote: 1,
+  finishing: false,
 };
 
 /** What two made-up chatbots declare for the registry; neither has a folder of its own in src/bots. */

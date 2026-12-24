@@ -159,6 +159,8 @@ WhatsApp only allows a free message within 24 hours of a family's last message; 
 listed as not sent.
 
 **Chatbot availability** (account menu): pause a chatbot you work in for every family, and turn it back on.
+Before an update, the server pauses all of them itself: the page then says "Families in the middle of a
+check can finish it". Leave it on; it ends with the update.
 
 **Withdraw from study**: in a case's ⋮ menu, when a family asks to stop taking part.
 
@@ -263,7 +265,10 @@ send it before they leave the desk.
 
 - **WhatsApp allows a free message only within 24 hours of the family's last one.** After that, a check-in goes only
   if Meta has approved a template for it; if it cannot be sent, staff get an alert. Medicine reminders and doctors' messages
-  do not go at all. Phone the family, and do not count on an alert for a medicine reminder.
+  do not go at all. Phone the family.
+- **When WhatsApp reports that a message did not arrive, staff get an alert to phone the family**, for medicine
+  reminders too. Do not count on it: while a phone is off or has no internet, WhatsApp keeps trying and
+  nobody is told.
 - **A medicine reminder due while the chatbot is stopped or paused is skipped.** It is not
   sent later and there is no alert, so tell the family about that dose.
 

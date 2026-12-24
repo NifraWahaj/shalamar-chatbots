@@ -28,6 +28,9 @@ That code didn't work. Check it or call 042-111-205-205.:
 The Shalamar Hospital chatbot is available again. You can send a message at any time.:
   file: line.0f2714757c68.ogg
   says: The Shalamar Hospital chatbot is available again. You can send a message at any time.
+? This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
+: file: line.06a84a29a0f3.ogg
+  says: This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
 This chatbot is currently available only to Shalamar patients who have been registered for it.:
   file: line.828e701e48eb.ogg
   says: This chatbot is currently available only to Shalamar patients who have been registered for it.

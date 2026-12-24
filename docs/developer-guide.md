@@ -718,6 +718,13 @@ It writes `ap0002_add_a_note.py` for you to fill in.
 
 **No tables?** A chatbot that remembers nothing about a family may use `make(data_dir)` with no store. Anything it writes in `data_dir` is **not** removed with the family.
 
+**When an update changes your questions.** Save with each check which version of the questions it was
+started with. When a message arrives for a check started with another version, close that check, reply
+with the platform's agreed words (`signup.WORDS["updated"]`, which have their Urdu and voice notes) and
+begin again at the next message. Leave a finished check, and a result already given, as they are.
+Paediatrics does this in `Conversation._questions_changed`, with a fingerprint of its rulebook
+(`Engine.questions_version`). Without it, a family can be left on a question that is no longer there.
+
 ### 5. The conversation
 
 #### What happens to one message
@@ -2001,9 +2008,13 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 
 ### Messages and voice
 
+- **A message that WhatsApp reports as failed raises an alert, whether it says so at once or later** (medicine reminders included, which are then not counted as sent). There is no alert while WhatsApp is still trying: a phone that is off or has no internet gets the message when it is back, and staff see nothing until then.
+- **Several failed messages to one family in the same hour raise one alert.**
+- **A check-in, announcement or doctor's message that fails later still shows as sent** where it was sent from. Only the alert, the Audit Log and System status say that it did not arrive.
 - **A family has one language at a time**, for every chatbot.
 - **The platform trusts the language a chatbot puts on a message (`lang`).** It cannot check it. A message without one is only logged today; it will be refused later.
 - **Text that staff or a doctor type** is not translated and has no voice note. The medicine goes out as the doctor wrote it.
+- **The Urdu voice cannot pronounce every English word.** `RECORDED_WORDS` in `tools/make_audio.py` puts an approved recording of "chatbot" in place of the voice's own. Listen to every new recording before it is used, and add an unclear word there.
 - **A line with no recording goes as words only.** No test fails, so list what is missing with `tools/make_audio.py --every-message --list`.
 - **A new or changed line goes in English** until its Urdu is agreed and recorded.
 - **The limit of one voice note a day for an unknown number** is counted in memory, so a restart resets it (`_unknown_heard`, `router.py`).
@@ -2089,8 +2100,11 @@ something, plan a feature or report a bug. Checked against the code on 24 Decemb
 - **One server and one SQLite file.** Fine for the pilot (300 families); more than one server would need another database.
 - **`/health` fails under 200 MB of free disk.** The number is our own choice (`MIN_FREE_BYTES`, `health.py`).
 - **Older code refuses a newer database.** Going back means restoring the backup from before the update, and losing what was entered since ([installation guide](installation-guide.md), section 8).
-- **An update that renames or removes a question** leaves any family that is on it stuck: the Paediatrics chatbot says it is not available, and alerts staff, at every message until they type "start again". Keep the old question's id, or update when no check is half done.
-- **A half-finished check carries on under the new rules** after an update. Its earlier answers are kept, and only the new rules version is recorded.
+- **A family in the middle of a check when the questions change must start again.** It learns this only when it next writes. Any change to a question or rule counts, even a corrected word or a question it has not reached.
+- **A change to the Paediatrics code, not its rulebook, is not noticed.** When it changes what is asked or how an answer is read, raise `CODE_VERSION` (`engine.py`) by hand.
+- **Each chatbot looks after its own unfinished checks** ([Its tables](#4-its-tables)). The platform does not know when a chatbot's questions have changed.
+- **Before an update, "in the middle of a check" means answered within the last 6 hours.** A number that has just signed up also counts, so it can still start a check.
+- **Someone with access to the server has to run the update** ([installation guide](installation-guide.md), section 8). It is not on the staff pages, and nothing reminds them to turn new checks back on except the red strip on every page.
 - **A message staff send is marked sent just before it goes.** If the service is killed at that moment it is lost, without an alert.
 - **All chatbots are updated, and restart, together.**
 - **Databases from before 23 December 2026 do not open.** They held test data only.

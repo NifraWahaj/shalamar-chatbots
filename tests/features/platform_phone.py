@@ -52,8 +52,9 @@ class Phone:
 
     def unlock(self, programme: str, phone: str = PHONE) -> None:
         """One of this programme's codes accepted on the number (as if the family had sent it)."""
-        codes.issue(self.store, programme, f"s-{programme}", phone, by="desk")
-        self.store.accept_code(programme, f"s-{programme}")
+        subject = f"s-{programme}" if phone == PHONE else f"s-{programme}-{phone}"  # a code is one number's
+        codes.issue(self.store, programme, subject, phone, by="desk")
+        self.store.accept_code(programme, subject)
 
     def later(self, hours: float) -> None:
         self.clock += timedelta(hours=hours)

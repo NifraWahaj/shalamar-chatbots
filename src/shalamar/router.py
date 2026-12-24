@@ -388,7 +388,7 @@ class Router:
             return []
 
         def deliver(course: dict, replies: list[Reply]) -> bool:
-            went = self._items(course["sender_id"], bot, to_items(replies))
+            went = self._items(course["sender_id"], bot, to_items(replies), about=course["message_id"])
             if went:
                 self._keep_reminder(course, None, replies)
             return went
@@ -553,7 +553,7 @@ class Router:
             return
         self.store.audit("menu_choice", channel=self.channel, sender_id=sender, detail=bot)
         self.answering[sender] = bot
-        if paused := self.store.paused(bot):  # not opened while paused, or stopped for them
+        if paused := self._paused_for(sender, bot):  # not opened while paused, or stopped for them
             self._paused(sender, bot, paused)
             return
         if self._stopped(sender, bot):
@@ -603,7 +603,7 @@ class Router:
             return False
         held = self._stopped(sender, bot)
         doctor = self.store.doctor_active(self.channel, sender)
-        paused = self.store.paused(bot)
+        paused = self._paused_for(sender, bot)
         if not held and not doctor and not paused:
             return False
         said = text if text is not None else f"({chatlog.unread(message)})"
@@ -642,7 +642,15 @@ class Router:
 
     def _off(self, sender: str, bot: str) -> bool:
         """This chatbot is stopped for this number's family, or paused for every family."""
-        return bool(self._stopped(sender, bot) or self.store.paused(bot))
+        return bool(self._stopped(sender, bot) or self._paused_for(sender, bot))
+
+    def _paused_for(self, sender: str, bot: str) -> dict | None:
+        """The pause of this chatbot that holds this number: before an update, not a family in the
+        middle of a check, or one answering what the chatbot asked them (a check-in)."""
+        paused = self.store.paused_for(bot, sender)
+        if paused and paused["finishing"] and self._asks(bot, "awaits_reply", sender):
+            return None
+        return paused
 
     def _stopped(self, sender: str, bot: str) -> bool:
         """Staff have stopped this chatbot for this number's family."""
@@ -937,13 +945,16 @@ class Router:
         )
         self._tell(sender, NOT_AVAILABLE, bot, came)
 
-    def _items(self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None) -> bool:
+    def _items(
+        self, sender: str, bot: str, items: list, token: str = "", sent: list[int] | None = None, about: str = ""
+    ) -> bool:
         """A chatbot's messages in its order (items.render); False if any did not go. A picture,
         clip or voice note that cannot be uploaded is left out, never the words. A message that
         cannot be sent at all (an unknown kind, no words, a voice note with no file, words too long
         even as numbered text) is logged and staff of that programme are alerted, never dropped
         unnoticed; the rest still go. A choice sent as numbered text is remembered for the
-        family's next message, and staff are alerted."""
+        family's next message, and staff are alerted. `about`: the medicine reminder these are, which
+        WhatsApp gives back if it later reports that one did not arrive (whatsapp.failed_later)."""
         language = self.store.family_language(sender)
 
         def shown(words: str) -> str:
@@ -996,6 +1007,8 @@ class Router:
             elif getattr(item, "kind", None) == "choice":
                 self.numbered.pop(sender, None)  # a newer question: its buttons answer it
             for body in out.bodies:
+                if about:
+                    body = {**body, "biz_opaque_callback_data": about}
                 ok = self._send(sender, body) is not False
                 went = (ok or body.get("type") == "audio") and went  # a voice note never decides it
                 if sent is not None and ok:

@@ -26,8 +26,11 @@ export function PauseBanner() {
     >
       {lines.map(({ what, paused: p }) => (
         <span key={what}>
-          <b>{what}</b> since {when(p.at)} by {p.by}: {pauseReason(p)}. Families who write are told it is not
-          available, with Shalamar&apos;s number and what to do in an emergency.
+          <b>{what}</b> since {when(p.at)} by {p.by}: {pauseReason(p)}.{' '}
+          {p.finishing
+            ? 'Families in the middle of a check can finish it. Others who write'
+            : 'Families who write'}{' '}
+          are told it is not available, with Shalamar&apos;s number and what to do in an emergency.
         </span>
       ))}
       {me.capabilities.pause_chatbot && (

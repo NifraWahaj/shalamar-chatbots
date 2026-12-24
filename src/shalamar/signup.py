@@ -237,7 +237,7 @@ class SignUp:
     def _answer_first(self, channel: str, number: str, text: str) -> list[Reply] | None:
         mine = [p for p in self._programmes(number) if self.store.programme_unlocked(number, p)]
         household = self.store.family_of(channel, number)
-        off = [p for p in mine if self.store.paused(p) or (household and self.store.held(household, p))]
+        off = [p for p in mine if self.store.paused_for(p, number) or (household and self.store.held(household, p))]
         for programme in mine:
             if programme in off and not (self.described[programme].answers_while_held and off == mine):
                 continue

@@ -6,6 +6,7 @@ page, the platform sends the reminders in that chatbot's own words, and records 
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
@@ -15,7 +16,7 @@ from fastapi.testclient import TestClient
 from platform_phone import PHONE, Phone
 from standin import OTHER, SAMPLE
 
-from shalamar import accounts, audit_log, numbers, plug, web
+from shalamar import accounts, audit_log, numbers, plug, web, whatsapp
 from shalamar.plug import Reminders, description_problem
 
 PASSWORD = "a-long-test-password"
@@ -308,3 +309,49 @@ def test_words_that_cannot_be_used_leave_the_chatbot_out(check):
     }
     for what, (more, said) in wrong.items():
         check(what, said in problem(**more), True)
+
+
+def _report(message_id: str, **more) -> dict:
+    """Meta's report that a message did not arrive, as it reaches the webhook."""
+    status = {"id": message_id, "status": "failed", "recipient_id": PHONE, "errors": [{"code": 131026}], **more}
+    return {"entry": [{"changes": [{"value": {"statuses": [status]}}]}]}
+
+
+def test_a_reminder_whatsapp_reports_later_as_failed(check, clinic):
+    phone, store = clinic.phone, clinic.phone.store
+    clinic.add()
+    clinic.round(_at(1, "09:01"))
+    (reminder,) = [m for m in store.reminder_messages(clinic.doctor.get(CASE).json()["courses"][0]["id"])
+                   if m["status"] == "sent"]  # fmt: skip
+    about = phone.got[-1]["biz_opaque_callback_data"]
+    check("the reminder goes with its id", about, reminder["id"])
+
+    def alerts():
+        return [(a["programme"], a["level"], a["detail"]) for a in store.alerts() if a["kind"] == "send_failed"]
+
+    def report(payload):
+        whatsapp.process(phone.router, json.dumps(payload).encode())
+
+    report(_report("m1", status="delivered", biz_opaque_callback_data=about))
+    check("one that arrived says nothing", (alerts(), store.reminder_message(about)["status"]), ([], "sent"))
+    report(_report("m1", biz_opaque_callback_data=about))
+    told = [("sample", "bad", "...7901: medicine reminder not delivered (WhatsApp error 131026). Phone the family.")]
+    check("staff of its programme are alerted", alerts(), told)
+    check("and it is no longer shown as sent", store.reminder_message(about)["status"], "failed")
+    before = len(store.recent_audit(50))
+    report(_report("m1", biz_opaque_callback_data=about))
+    check("the same report again changes nothing", (alerts(), len(store.recent_audit(50))), (told, before))
+
+
+def test_any_other_message_whatsapp_reports_later_as_failed(check, clinic):
+    store = clinic.phone.store
+    whatsapp.process(clinic.phone.router, json.dumps(_report("m2", errors=[])).encode())
+    check("staff of every programme of the number are alerted",
+          sorted((a["programme"], a["detail"]) for a in store.alerts() if a["kind"] == "send_failed"),
+          [(p, "...7901: not delivered (WhatsApp error unknown). Phone the family.") for p in ("other", "sample")])  # fmt: skip
+    store.db.execute("DELETE FROM alert")
+    late = _report("m3", errors=[{"code": 131047}])
+    whatsapp.process(clinic.phone.router, json.dumps(late).encode())
+    check("one sent too long after the family last wrote says so", {a["detail"] for a in store.alerts()},
+          {"...7901: not delivered (over 24 hours since their last message). Phone the family."})  # fmt: skip
+    check("and System status counts it", store.recent_audit(1)[0]["action"], "send_failed")
