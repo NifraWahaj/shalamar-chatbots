@@ -13,6 +13,7 @@ from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.reading.answers import parse_answer
 from shalamar_paediatrics.reading.commands import _is_greeting
 from shalamar_paediatrics.store import Child, Place
+from shalamar_paediatrics.words import say
 
 # Upper bound of the guideline. Below 2 months the rules route the child out themselves; above 5 years
 # there is nothing to assess against, so the conversation says so rather than pretending to triage.
@@ -35,7 +36,7 @@ _SOMEONE_ELSE_WORDS = {
 def opening_lines(turn: Turn) -> list[Reply]:
     """The greeting without recording it: for replies that handle() records itself (after a
     code), so the record does not hold it twice."""
-    intro = Reply("note", "I work out how urgently your child needs to be seen. I do not diagnose.")
+    intro = Reply("note", say("identify.intro"))
     return [intro, *begin(turn)]
 
 
@@ -44,7 +45,7 @@ def opening_for(turn: Turn, child_id: str) -> list[Reply]:
     turn.store.discard_unattached(turn.channel, turn.sender_id)
     turn.clear()
     return [
-        Reply("note", "I work out how urgently your child needs to be seen. I do not diagnose."),
+        Reply("note", say("identify.intro")),
         *start_for(turn, child_id),
     ]
 
@@ -58,7 +59,7 @@ def begin(turn: Turn) -> list[Reply]:
 
     if not kids and turn.store.children(turn.household()):
         # Every child on the list still has a code waiting: the code names the child.
-        return [Reply("question", "Send the code Shalamar gave you for your child to start.")]
+        return [Reply("question", say("identify.send_code"))]
 
     if not kids:
         # A number with no child on the list: only Shalamar adds children.
@@ -78,9 +79,7 @@ def not_on_record(turn: Turn) -> list[Reply]:
     return [
         Reply(
             "note",
-            "This chatbot can only check children Shalamar has registered. "
-            "Please bring them to Shalamar to be seen today, or call "
-            "042-111-205-205 to have them added.",
+            say("identify.not_registered"),
         )
     ]
 
@@ -101,7 +100,7 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
         if codes.codes_in(text):
             # A six-digit code that is no child's (a right one was taken before this).
             return [Reply("note", acc.WRONG_CODE), prompts.who_prompt(kids)]
-        return [Reply("note", "Sorry, I did not catch which child that was."), prompts.who_prompt(kids)]
+        return [Reply("note", say("identify.not_caught")), prompts.who_prompt(kids)]
 
     return start_for(turn, picked)
 
@@ -162,14 +161,11 @@ def too_old(turn: Turn, child: Child) -> list[Reply]:
     return [
         Reply(
             "note",
-            f"This assessment follows a guideline written for "
-            f"children under 5, and {child.label} is older than "
-            f"that, so it would not be the right tool here.",
+            say("identify.too_old").format(name=child.label),
         ),
         Reply(
             "note",
-            f"Please bring {child.label} to Shalamar to be seen. If something seems urgent, go to Shalamar "
-            "emergency now or call 1122.",
+            say("identify.too_old_bring").format(name=child.label),
         ),
     ]
 
@@ -196,7 +192,7 @@ def start_for(turn: Turn, child_id: str) -> list[Reply]:
             turn.move(stage="asking")
             return next_question.next_step(turn)
 
-    return [Reply("question", f"What has brought you here about {child.label} today?")]
+    return [Reply("question", say("opening.what_brought").format(name=child.label))]
 
 
 def fifth_birthday_passed(dob: str | None) -> bool:

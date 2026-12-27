@@ -11,6 +11,7 @@ from shalamar_paediatrics.conversation.steps import identify, locked, next_quest
 from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.reading.commands import RESUME_OPTIONS, _resume_choice
 from shalamar_paediatrics.store import Place, Stage, in_check
+from shalamar_paediatrics.words import say
 
 
 def questions_changed(turn: Turn, state: Place | None) -> bool:
@@ -79,12 +80,12 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
         turn.audit("resumed")
         back: Stage = state.get("paused_stage") or "asking"
         turn.move(stage=back, paused_stage=None)
-        return [Reply("note", "Carrying on."), *ask_again(turn, {**state, "stage": back})]
+        return [Reply("note", say("resume.carrying_on")), *ask_again(turn, {**state, "stage": back})]
 
     return [
         Reply(
             "choice",
-            "Carry on with the assessment already under way, or start again?",
+            say("resume.ask"),
             {"options": list(RESUME_OPTIONS)},
         )
     ]
@@ -99,8 +100,8 @@ def ask_again(turn: Turn, state: Place) -> list[Reply]:
     if stage == "opening" and "opening:confirm" in state["retried"]:
         return [prompts.who_prompt([turn.child(in_check(state)[0])])]
     if stage == "opening":
-        name = turn.name_now() or "your child"
-        return [Reply("question", f"What has brought you here about {name} today?")]
+        name = turn.name_now() or say("child.unnamed")
+        return [Reply("question", say("opening.what_brought").format(name=name))]
     if stage == "harm_check":
         return [prompts.harm_question(turn.engine)]
     if stage == "asking" and (pending := state.get("pending")):
@@ -124,6 +125,6 @@ def carry_on(turn: Turn, state: Place | None) -> list[Reply]:
     if stage == "harm_check":
         return [prompts.harm_question(turn.engine)]
     if stage == "opening":
-        name = turn.name_now() or "your child"
-        return [Reply("question", f"What has brought you here about {name} today?")]
+        name = turn.name_now() or say("child.unnamed")
+        return [Reply("question", say("opening.what_brought").format(name=name))]
     return []

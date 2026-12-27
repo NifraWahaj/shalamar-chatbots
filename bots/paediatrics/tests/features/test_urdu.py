@@ -21,7 +21,8 @@ PARTS = ("question", "instruction", "retry")
 
 def test_every_question_has_its_urdu(check):
     asked = {k: s for k, s in e.signs.items() if s.get("question")}
-    missing = [f"{k}.{p}" for k, s in asked.items() for p in PARTS if s.get(p) and p not in URDU["signs"].get(k, {})]
+    missing = [f"{k}.{p}" for k, s in asked.items() for p in PARTS
+               if s.get(p) and urdu.sign(k, p, " ".join(s[p].split()), "ur") == " ".join(s[p].split())]  # fmt: skip
     check("every question, instruction and retry", missing, [])
     check("nothing for a question that is gone", sorted(set(URDU["signs"]) - set(asked)), [])
     intros = {m["id"] for m in e.modules if m.get("intro")}

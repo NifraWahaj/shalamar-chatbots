@@ -1,22 +1,26 @@
 """
 Turn the chatbots' lines into voice notes, for a parent who cannot read.
 
-    uv run python tools/make_audio.py --list                  what would be made, and how long
-    uv run python tools/make_audio.py --list --language en    the English lines instead
-    uv run python tools/make_audio.py --from recordings/      package .wav/.mp3 into voice notes
-    uv run python tools/make_audio.py --piper <voice>.onnx    speak them with a Piper voice
-    uv run python tools/make_audio.py --every-message --piper <voice>.onnx    every other line families are sent
+    uv run python tools/make_audio.py --every-message --piper <voice>.onnx    every line not yet recorded, or reworded
+    uv run python tools/make_audio.py --every-message --list                  what that would record
+    uv run python tools/make_audio.py --every-message --again --piper ...     every line again
+    uv run python tools/make_audio.py --list                  the lines played by a key, and how long
+    uv run python tools/make_audio.py --from recordings/      package .wav/.mp3 of those into voice notes
+    uv run python tools/make_audio.py --piper <voice>.onnx    speak those with a Piper voice
 
-The lines are the platform's own and those of each chatbot listed in CHATBOTS. Without --every-message,
-only those played by a key: the language question, the menu, and what each chatbot gives (`keyed` in its
-tools/recordings.py: src/shalamar/chatbot_tools.py). Each goes in its owner's folder for the language, as
-languages/<language>/audio/<key>.ogg: mono OGG with the Opus codec, which is the only format WhatsApp
-shows as a voice note with a waveform. Anything else arrives as a file attachment.
+The lines are the platform's own and those of each chatbot listed in CHATBOTS. An owner with a
+catalogue of its lines (languages/lines.yaml, src/shalamar/lines.py) has each line read aloud as
+languages/<language>/audio/<id>.ogg, listed in audio/index.yaml with the words it says; a line is
+recorded again only once those words change (src/shalamar/voice.py, `to_record`). Played by a key
+instead: the shared number's spoken menu, and the lines of a chatbot without a catalogue (`keyed` in
+its tools/recordings.py: src/shalamar/chatbot_tools.py). Each recording is mono OGG with the Opus
+codec, which is the only format WhatsApp shows as a voice note with a waveform. Anything else arrives
+as a file attachment.
 
 Two ways to get the sound itself:
 
 - **A person reads them.** Put one file per line in a folder, named after the line's owner and key
-  (paediatrics/chest_indrawing.wav, platform/voice.language.wav), and pass --from. --list writes
+  (platform/voice.menu.wav), and pass --from. --list writes
   keys.txt there, so whoever records knows the list and the wording.
 - **A Piper voice speaks them** (--piper). Piper runs on this machine, needs no account and no
   network once the voice is downloaded, and the voices used (PIPER_VOICES below) have free licences,
@@ -51,7 +55,7 @@ from pathlib import Path
 
 import yaml
 
-from shalamar import urdu
+from shalamar import urdu, voice
 from shalamar.family_lines import Keyed as _Keyed
 from shalamar.family_lines import family_lines, homes
 from shalamar.family_lines import keyed as _keyed
@@ -210,10 +214,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--language", default="ur", choices=("ur", "en"), help="which lines to list or package")
     ap.add_argument("--list", action="store_true", help="list the lines and write keys.txt, make nothing")
     ap.add_argument("--every-message", action="store_true",
-                    help="every other line a family is sent (src/shalamar/family_lines.py), with audio/index.yaml")  # fmt: skip
+                    help="every other line a family is sent (voice.to_record, family_lines.py), with audio/index.yaml")  # fmt: skip
+    ap.add_argument(
+        "--again", action="store_true", help="with --every-message: speak every line again, not only changed ones"
+    )
     args = ap.parse_args(argv)
     if args.every_message:
-        return every_message(args.piper, args.list)
+        return every_message(args.piper, args.list, args.again)
 
     language = PIPER_VOICES.get(args.piper.stem, args.language) if args.piper else args.language
     want = keyed(language)
@@ -264,39 +271,71 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def every_message(model: Path | None, listing: bool) -> int:
-    """Every line a family is sent besides the questions, read aloud with this Piper voice into its
-    owner's folder for the language (the platform's, or the chatbot's), and listed by its English
-    words in its audio/index.yaml, which is how the platform finds a message's recordings
-    (src/shalamar/voice.py, `for_text`). Urdu only where agreed; a line with a slot only in its
-    agreed spoken version (spoken.yaml there)."""
-    import hashlib
+def every_message(model: Path | None, listing: bool, again: bool = False) -> int:
+    """Every other line a family is sent, read aloud with this Piper voice into its owner's folder for
+    the language (the platform's, or the chatbot's). Urdu only where agreed.
 
+    - An owner with a catalogue (src/shalamar/lines.py): each line read aloud (voice.to_record) as
+      audio/<id>.ogg, listed in audio/index.yaml as `<id>: <the words it says>`. Only lines never
+      recorded, or reworded since, are spoken again, unless `again`. A recording of a line no longer
+      read aloud is removed.
+    - Any other chatbot: its lines (src/shalamar/family_lines.py), by their English words."""
     language = PIPER_VOICES.get(model.stem, "en") if model else "en"
-    lines = [ln for ln in family_lines() if (ln.ur if language == "ur" else ln.en)]
-    print(f"{len(lines)} lines in {language}")
+    catalogued = voice.to_record(language)
+    todo = [one for one in catalogued if again or not one[3]]
+    others = [ln for ln in family_lines() if (ln.ur if language == "ur" else ln.en)]
+    print(f"{len(catalogued)} catalogue lines in {language}, {len(todo)} to record; {len(others)} other lines")
     if listing or model is None:
-        for ln in lines:
+        for home, line_id, says, _ in todo:
+            print(f"{home.relative_to(ROOT)}\t{line_id}\t{says}")
+        for ln in others:
             print(f"{ln.owner}\t{ln.ur if language == 'ur' else ln.en}")
         return 0
-    voice, exe = piper_voice(model), ffmpeg()
-    index: dict[Path, dict] = {}
+    spoken, exe = piper_voice(model), ffmpeg()
     with tempfile.TemporaryDirectory() as scratch:
-        for ln in lines:
-            words = (ln.ur if language == "ur" else ln.en) or ""
-            folder = homes()[ln.owner] / language / "audio"
-            name = f"line.{hashlib.sha256(ln.english.encode()).hexdigest()[:12]}.ogg"
+        wav = Path(scratch) / "line.wav"
+        for home, line_id, says, _ in todo:
+            folder = home / language / "audio"
             folder.mkdir(parents=True, exist_ok=True)
-            wav = Path(scratch) / "line.wav"
-            speak(voice, words, wav)
-            package(exe, wav, folder / name)
-            # What the recording says: the agreed spoken version, never the template with its slots.
-            entry = {"file": name, "says": words}
-            if language != "en":
-                # The agreed text it was made against: how the platform finds it in a message already
-                # in that language, and knows it is stale if the text is reworded (src/shalamar/voice.py).
-                entry["text"] = urdu.template(ln.english, language)
-            index.setdefault(folder, {})[ln.english] = entry
+            speak(spoken, says, wav)
+            package(exe, wav, folder / f"{line_id}.ogg")
+        keep = {line.key for line in _keyed(language)}  # played by a key: not a catalogue line
+        for home in {one[0] for one in catalogued}:
+            folder = home / language / "audio"
+            index = {line_id: says for where, line_id, says, _ in catalogued if where == home}
+            for old in folder.glob("*.ogg"):
+                if old.stem not in index and old.stem not in keep:
+                    old.unlink()  # a recording of a line no longer read aloud
+            path = folder / "index.yaml"
+            path.write_text(yaml.safe_dump(index, allow_unicode=True, sort_keys=True, width=1000), encoding="utf-8")
+            print(f"wrote {path.relative_to(ROOT)}")
+        if others:
+            _every_other(spoken, exe, others, language, Path(scratch))
+    print(f"voice: {model.name}. Listen before this goes anywhere near a family.")
+    return 0
+
+
+def _every_other(spoken, exe: str, lines: list, language: str, scratch: Path) -> None:
+    """The lines of chatbots without a catalogue, each named after its English words, and listed
+    by them in its audio/index.yaml (src/shalamar/voice.py, `for_text`)."""
+    import hashlib
+
+    index: dict[Path, dict] = {}
+    for ln in lines:
+        words = (ln.ur if language == "ur" else ln.en) or ""
+        folder = homes()[ln.owner] / language / "audio"
+        name = f"line.{hashlib.sha256(ln.english.encode()).hexdigest()[:12]}.ogg"
+        folder.mkdir(parents=True, exist_ok=True)
+        wav = scratch / "line.wav"
+        speak(spoken, words, wav)
+        package(exe, wav, folder / name)
+        # What the recording says: the agreed spoken version, never the template with its slots.
+        entry = {"file": name, "says": words}
+        if language != "en":
+            # The agreed text it was made against: how the platform finds it in a message already
+            # in that language, and knows it is stale if the text is reworded (src/shalamar/voice.py).
+            entry["text"] = urdu.template(ln.english, language)
+        index.setdefault(folder, {})[ln.english] = entry
     for folder, made in index.items():
         path = folder / "index.yaml"  # exactly the lines made now: a retired line is not read aloud
         listed = {e["file"] for e in made.values()}
@@ -305,8 +344,6 @@ def every_message(model: Path | None, listing: bool) -> int:
                 old.unlink()  # a recording of words no longer sent
         path.write_text(yaml.safe_dump(made, allow_unicode=True, sort_keys=True, width=1000), encoding="utf-8")
         print(f"wrote {path.relative_to(ROOT)}")
-    print(f"voice: {model.name}. Listen before this goes anywhere near a family.")
-    return 0
 
 
 if __name__ == "__main__":

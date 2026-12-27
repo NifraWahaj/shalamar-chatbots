@@ -9,6 +9,7 @@ import re
 
 from shalamar.typed import _tidy
 from shalamar_paediatrics.reading.answers import _squash
+from shalamar_paediatrics.words import say
 
 _CANT = r"(can ?not|cant|can't|unable to|not able to|no way to|won'?t be able to)"
 
@@ -62,8 +63,8 @@ _SWITCH_WORDS = {"switch", "switch now", "2", "ابھی بدلیں", "badlein", 
 
 
 RESUME_OPTIONS = (
-    {"id": "continue", "label": "Carry on"},
-    {"id": "fresh", "label": "Start again"},
+    {"id": "continue", "label": say("resume.carry_on")},
+    {"id": "fresh", "label": say("resume.start_again")},
 )
 
 

@@ -20,8 +20,6 @@ from shalamar_paediatrics.wording import items as paediatric_items
 CH = "whatsapp"
 FULL = "Shalamar Hospital is not responsible for decisions made on its advice alone"
 SHORT = e.rules["result"]["footer"]
-# An emergency already says to come now: its footer is the first sentence only.
-SHORT_EMERGENCY = e.rules["result"]["footer_emergency"]
 
 
 def text(replies) -> str:
@@ -56,13 +54,11 @@ def test_on_a_result(check, tmp_path):
 def test_on_an_emergency_told_at_once(check, tmp_path):
     store = SQLiteStore(tmp_path / "e.db")
     conv = Conversation(e, store, require_enrolment=False)
-    check(
-        "emergency words", text(conv.handle(CH, "923000000102", "she is not breathing")).endswith(SHORT_EMERGENCY), True
-    )
+    check("emergency words", text(conv.handle(CH, "923000000102", "she is not breathing")).endswith(SHORT), True)
     store.register_child(store.household_for(CH, "923000000103"), "Sana", dob="2023-01-01")
     conv.greeting(CH, "923000000103")
     conv.handle(CH, "923000000103", "yes")
-    check("an injury", text(conv.handle(CH, "923000000103", "she fell off the bed")).endswith(SHORT_EMERGENCY), True)
+    check("an injury", text(conv.handle(CH, "923000000103", "she fell off the bed")).endswith(SHORT), True)
 
 
 def test_on_a_checkin_outcome(check, tmp_path):

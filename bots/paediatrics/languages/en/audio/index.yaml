@@ -1,450 +1,223 @@
-2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000:
-  file: line.8451a63442fc.ogg
-  says: 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000
-A member of Shalamar staff will contact you shortly.:
-  file: line.3d2d5770bebd.ogg
-  says: A member of Shalamar staff will contact you shortly.
-? 'After each loose stool give extra: 50 to 100 ml if under 2 years, 100 to 200 ml if 2 years or older. Give small sips from a cup; if your child vomits, wait 10 minutes, then go on more slowly.'
-: file: line.2e2b834b695e.ogg
-  says: 'After each loose stool give extra: 50 to 100 ml if under 2 years, 100 to 200 ml if 2 years or older. Give small sips from a cup; if your child vomits, wait 10 minutes, then go on more slowly.'
-Are the mouth ulcers worse, or is there a very bad smell from the mouth?:
-  file: line.fd79ba7f08ef.ogg
-  says: Are the mouth ulcers worse, or is there a very bad smell from the mouth?
-'At home:':
-  file: line.75bdb09bcf69.ogg
-  says: 'At home:'
-Back to the questions about your child.:
-  file: line.819eac85daa1.ogg
-  says: Back to the questions about your child.
-? 'Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?'
-: file: line.504ef042790a.ogg
-  says: 'Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?'
-? 'Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Apart from the ORS or water for the diarrhoea, give only breast milk: no other food. Do not use bottles or pacifiers.'
-: file: line.afd0c275faad.ogg
-  says: 'Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Apart from the ORS or water for the diarrhoea, give only breast milk: no other food. Do not use bottles or pacifiers.'
-? 'Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Give only breast milk: no other food or water. Do not use bottles or pacifiers.'
-: file: line.01ee0215a668.ogg
-  says: 'Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Give only breast milk: no other food or water. Do not use bottles or pacifiers.'
-Breastfeed more often and for longer. Give extra fluids such as soup, rice water, yoghurt drinks or clean water.:
-  file: line.23e075ffe630.ogg
-  says: Breastfeed more often and for longer. Give extra fluids such as soup, rice water, yoghurt drinks or clean water.
-'Breastfeed often. Give only breast milk: no other food or water.':
-  file: line.7e51d1a12f53.ogg
-  says: 'Breastfeed often. Give only breast milk: no other food or water.'
-Carrying on with {current}. When this check is done, send any message to check {new}.:
-  file: line.d30eb98cee1b.ogg
-  says: Carrying on with this check. When it is done, send any message to check the other child.
-Checking on {name}, as we said we would. A few quick questions - just yes or no.:
-  file: line.a5cacbc4ecd2.ogg
-  says: Checking on your child, as we said we would. A few quick questions - just yes or no.
-'Clinic visit today: bring {name} to Shalamar OPD.':
-  file: line.1ad4d3bb62cd.ogg
-  says: 'Clinic visit today: bring your child to Shalamar OPD.'
-'Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?':
-  file: line.637de865f4df.ogg
-  says: 'Code accepted: another child can now be checked too. Finish this check first, or switch now?'
-'Come back straight away if your child:':
-  file: line.6aebcdb5268c.ogg
-  says: 'Come back straight away if your child:'
-? Dear parent, the Shalamar Hospital chatbot is available to you again. You may send a message at any time about your child's health.
-: file: line.a725316fa3ac.ogg
-  says: Dear parent, the Shalamar Hospital chatbot is available to you again. You may send a message at any time about your child's health.
-? Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.
-: file: line.0dc3c2312f5d.ogg
-  says: Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.
-? Dear parent, the Shalamar Hospital chatbot is not available to you at the moment. A member of our staff may contact you. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.
-: file: line.4b64f852981b.ogg
-  says: Dear parent, the Shalamar Hospital chatbot is not available to you at the moment. A member of our staff may contact you. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.
-Do not give this medicine to anyone else, and do not keep it for later.:
-  file: line.f7ad311856a6.ogg
-  says: Do not give this medicine to anyone else, and do not keep it for later.
-Does the lower chest still pull in when {name} breathes in?:
-  file: line.b665013e3787.ogg
-  says: Does the lower chest still pull in when your child breathes in?
-Does {name} have a high fever (101.3 °F or above, or feels very hot)?:
-  file: line.51abc057d93f.ogg
-  says: Does your child have a high fever (101.3 °F or above, or feels very hot)?
-Does {name} have a stiff neck?:
-  file: line.a72ad50ed8f1.ogg
-  says: Does your child have a stiff neck?
-Does {name} have problems swallowing?:
-  file: line.31bac056916e.ogg
-  says: Does your child have problems swallowing?
-Does {name} vomit up everything, even water?:
-  file: line.a69bcd9ffcd9.ogg
-  says: Does your child vomit up everything, even water?
-? 'Dry the ear at least 3 times a day: roll a clean cloth or soft, strong tissue into a wick, place it in the ear, and take it out when wet.'
-: file: line.cbe05903ce80.ogg
-  says: 'Dry the ear at least 3 times a day: roll a clean cloth or soft, strong tissue into a wick, place it in the ear, and take it out when wet.'
-'Emergency: {name} needs a doctor now.':
-  file: line.792e67d58943.ogg
-  says: 'Emergency: your child needs a doctor now.'
-? Every child needs a dose of vitamin A every 6 months from 6 months of age. If {name} has not had one in the last 6 months, ask for it at Shalamar.
-: file: line.b192c518d8e7.ogg
-  says: Every child needs a dose of vitamin A every 6 months from 6 months of age. If your child has not had one in the last 6 months, ask for it at Shalamar.
-? Every child needs vitamin A and a deworming medicine every 6 months. If {name} has not had them in the last 6 months, ask for them at Shalamar.
-: file: line.09f041b49a19.ogg
-  says: Every child needs vitamin A and a deworming medicine every 6 months. If your child has not had them in the last 6 months, ask for them at Shalamar.
-Give all the doses and finish the course, even if {name} seems better.:
-  file: line.db071612bd92.ogg
-  says: Give all the doses and finish the course, even if your child seems better.
-'Give extra fluid, as much as your child will take: breastfeed more often and for longer at each feed.':
-  file: line.88698af0e972.ogg
-  says: 'Give extra fluid, as much as your child will take: breastfeed more often and for longer at each feed.'
-Give extra fluids such as soup, rice water, yoghurt drinks or clean water.:
-  file: line.bd0a5306bfba.ogg
-  says: Give extra fluids such as soup, rice water, yoghurt drinks or clean water.
-'Give it exactly as the doctor said: the same amount, at the same times.':
-  file: line.62487fa2fba2.ogg
-  says: 'Give it exactly as the doctor said: the same amount, at the same times.'
-'Go to Shalamar Emergency at once if {name}:':
-  file: line.47392b4386c2.ogg
-  says: 'Go to Shalamar Emergency at once if your child:'
-? Good - {name} is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.
-: file: line.d4c55e2a6278.ogg
-  says: Good - your child is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.
-Good. That is every vaccine the chatbot checks for.:
-  file: line.4e2c4ab15ca4.ogg
-  says: Good. That is every vaccine the chatbot checks for.
-Good. The next ones are due at {next}.:
-  file: line.b500bf8a2903.ogg
-  says: Good. The next vaccines are due at the age written in this message.
-Has the diarrhoea stopped (fewer than 3 loose stools a day)?:
-  file: line.0f53894ef670.ogg
-  says: Has the diarrhoea stopped (fewer than 3 loose stools a day)?
-Has the fever gone?:
-  file: line.52e4ca0b5ee0.ogg
-  says: Has the fever gone?
-Has {name} had a fit or convulsion since we last spoke?:
-  file: line.e6a69543123d.ogg
-  says: Has your child had a fit or convulsion since we last spoke?
-Have a look at this picture, then answer again.:
-  file: line.1fe182c937b0.ogg
-  says: Have a look at this picture, then answer again.
-Have a look at this video, then answer again.:
-  file: line.a3f8fe94a901.ogg
-  says: Have a look at this video, then answer again.
-Here is a picture to help.:
-  file: line.e0223d3e45c4.ogg
-  says: Here is a picture to help.
-'Home care: you can look after {name} at home.':
-  file: line.ec0ef52057de.ogg
-  says: 'Home care: you can look after your child at home.'
-I agree:
-  file: line.99955b75e054.ogg
-  says: I agree
-? 'I can only help with {name}''s health. What is worrying you about {name} today? For example: fever, cough, loose motions, ear pain, or not feeding well.'
-: file: line.1617561cddb1.ogg
-  says: 'I can only help with your child''s health. What is worrying you about your child today? For example: fever, cough, loose motions, ear pain, or not feeding well.'
-I don't agree:
-  file: line.65d810837eac.ogg
-  says: I don't agree
-If they are not breathing and someone nearby knows rescue breathing, start it while you call.:
-  file: line.71b830b71676.ogg
-  says: If they are not breathing and someone nearby knows rescue breathing, start it while you call.
-'If you breastfeed, keep breastfeeding often: breast milk soothes the throat.':
-  file: line.207097a479c2.ogg
-  says: 'If you breastfeed, keep breastfeeding often: breast milk soothes the throat.'
-If you can't get there, call 1122 for an ambulance.:
-  file: line.4d870e1b6d1e.ogg
-  says: If you can't get there, call 1122 for an ambulance.
-? If you miss a dose, give it as soon as you remember. If it is nearly time for the next dose, skip the missed one. Never give two doses together.
-: file: line.c27e3791579d.ogg
-  says: If you miss a dose, give it as soon as you remember. If it is nearly time for the next dose, skip the missed one. Never give two doses together.
-? If you remember soon, give it now. If it is nearly time for the next dose, skip the missed one. Never give two doses together.
-: file: line.f7b04443143d.ogg
-  says: If you remember soon, give it now. If it is nearly time for the next dose, skip the missed one. Never give two doses together.
-If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.:
-  file: line.38ddfe9f451e.ogg
-  says: If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.
-? If your child has only breast milk, also give ORS or clean water. Otherwise give ORS, soup, rice water, yoghurt drinks or clean water.
-: file: line.3cc874298b48.ogg
-  says: If your child has only breast milk, also give ORS or clean water. Otherwise give ORS, soup, rice water, yoghurt drinks or clean water.
-If your child is not better within 72 hours, bring them to Shalamar to be seen.:
-  file: line.afd01cb38872.ogg
-  says: If your child is not better within 72 hours, bring them to Shalamar to be seen.
-? If {name} gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take {name} to Shalamar emergency now or call 1122.
-: file: line.0008799ed171.ogg
-  says: If your child gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take your child to Shalamar emergency now or call 1122.
-If {name} is not better within 72 hours, bring them to Shalamar to be seen.:
-  file: line.fbce851df0b7.ogg
-  says: If your child is not better within 72 hours, bring them to Shalamar to be seen.
-In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?:
-  file: line.acd43d58035d.ogg
-  says: In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
-Is there a painful swelling behind {name}'s ear?:
-  file: line.ebbebaff5269.ogg
-  says: Is there a painful swelling behind your child's ear?
-Is there less blood in the stool?:
-  file: line.308a49fa7331.ogg
-  says: Is there less blood in the stool?
-Is there less fever (or no fever)?:
-  file: line.56eef8c9d262.ogg
-  says: Is there less fever (or no fever)?
-Is there less tummy pain?:
-  file: line.1ca24a7b5468.ogg
-  says: Is there less tummy pain?
-Is there still ear pain or pus from the ear?:
-  file: line.5d85246b5d35.ogg
-  says: Is there still ear pain or pus from the ear?
-Is there still pus coming from {name}'s eye?:
-  file: line.3a678f278e89.ogg
-  says: Is there still pus coming from your child's eye?
-Is {name} better than when we last spoke?:
-  file: line.e26d7ae0b964.ogg
-  says: Is your child better than when we last spoke?
-Is {name} breathing slower than before?:
-  file: line.4271c6995c27.ogg
-  says: Is your child breathing slower than before?
-Is {name} eating better?:
-  file: line.ec458c05cf85.ogg
-  says: Is your child eating better?
-Is {name} passing fewer stools?:
-  file: line.35d4448d778a.ogg
-  says: Is your child passing fewer stools?
-Is {name} unusually sleepy or hard to wake?:
-  file: line.a23f8de601c1.ogg
-  says: Is your child unusually sleepy or hard to wake?
-Keep breastfeeding as often as your child wants, up to 2 years, and keep giving their usual food.:
-  file: line.505ca2f4a9ad.ogg
-  says: Keep breastfeeding as often as your child wants, up to 2 years, and keep giving their usual food.
-Keep feeding {name}.:
-  file: line.45e49c33c237.ogg
-  says: Keep feeding your child.
-Keep giving extra fluid until the diarrhoea stops, and keep feeding your child.:
-  file: line.be4334a45fd2.ogg
-  says: Keep giving extra fluid until the diarrhoea stops, and keep feeding your child.
-Keep giving it until the course finishes on {end}, even if {name} seems better.:
-  file: line.e4abddbb0e99.ogg
-  says: Keep giving it until the course finishes, even if your child seems better.
-Keep giving the medicine exactly as the doctor told you, until it is finished.:
-  file: line.3d250682f343.ogg
-  says: Keep giving the medicine exactly as the doctor told you, until it is finished.
-Keep {name} warm on the way.:
-  file: line.04ff83c03e3a.ogg
-  says: Keep your child warm on the way.
-Measure it with the syringe or cup that came with it, not a kitchen spoon.:
-  file: line.352eaf095972.ogg
-  says: Measure it with the syringe or cup that came with it, not a kitchen spoon.
-? 'Medicine check for {name}, day {day} of {days}:
+answer.no: 'No'
+answer.not_sure: Not sure
+answer.yes: 'Yes'
+availability.paused_all: Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on zero four two, one one one, two zero five, two zero five. If your child is very unwell, please take them to Shalamar emergency now or call one one two two.
+availability.resumed: Dear parent, the Shalamar Hospital chatbot is available to you again. You may send a message at any time about your child's health.
+availability.stopped: Dear parent, the Shalamar Hospital chatbot is not available to you at the moment. A member of our staff may contact you. For help, please call Shalamar on zero four two, one one one, two zero five, two zero five. If your child is very unwell, please take them to Shalamar emergency now or call one one two two.
+back.nothing: There is no earlier answer to go back to.
+back.redo: No problem, let's redo that one.
+buttons.stale: That button belongs to a question you have already answered. Please answer the latest question.
+buttons.stale_done: That button is from a check that has finished. To start a new check, send Hi.
+cannot_attend.pink: If you can't get there, call one one two two for an ambulance.
+checkins.by_classification.DYSENTERY.questions.fewer_stools.text: Is your child passing fewer stools?
+checkins.by_classification.DYSENTERY.questions.less_abdominal_pain.text: Is there less tummy pain?
+checkins.by_classification.DYSENTERY.questions.less_blood.text: Is there less blood in the stool?
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.mouth_worse_or_smell.text: Are the mouth ulcers worse, or is there a very bad smell from the mouth?
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.problems_swallowing.text: Does your child have problems swallowing?
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.pus_from_eye_now.text: Is there still pus coming from your child's eye?
+checkins.by_classification.PERSISTENT_DIARRHOEA.questions.diarrhoea_stopped.text: Has the diarrhoea stopped, fewer than 3 loose stools a day?
+checkins.by_classification.PNEUMONIA.improved_text: Keep giving the medicine exactly as the doctor told you, until it is finished.
+checkins.by_classification.PNEUMONIA.questions.breathing_slower.text: Is your child breathing slower than before?
+checkins.by_classification.PNEUMONIA.questions.chest_indrawing_now.text: Does the lower chest still pull in when your child breathes in?
+checkins.by_classification.PNEUMONIA.questions.stridor_now.text: When your child is calm, is there a harsh noise when breathing in?
+checkins.default.questions.better_now.text: Is your child better than when we last spoke?
+checkins.fever_questions.fever_gone.text: Has the fever gone?
+checkins.fever_questions.stiff_neck_now.text: Does your child have a stiff neck?
+checkins.general.able_to_drink_now.text: In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
+checkins.general.fit_since_now.text: Has your child had a fit or convulsion since we last spoke?
+checkins.general.sleepy_now.text: Is your child unusually sleepy or hard to wake?
+checkins.general.vomits_everything_now.text: Does your child vomit up everything, even water?
+checkins.improved: Good. your child is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.
+checkins.not_improved.pink: Take your child to Shalamar emergency now. If you cannot get there, call one one two two.
+checkins.not_improved.yellow: Your child should be seen at Shalamar O P D today. Please bring them in.
+checkins.opening: Checking on your child, as we said we would. A few quick questions. just yes or no.
+checkins.retry: Sorry. yes, no, or not sure?
+checkins.scheduled: Shalamar will check on your child in the time written in this message.
+checkins.shared.ear_pain_or_discharge_now.text: Is there still ear pain or pus from the ear?
+checkins.shared.eating_better.text: Is your child eating better?
+checkins.shared.high_fever_now.text: Does your child have a high fever, 101.3 degrees Fahrenheit or above, or feels very hot?
+checkins.shared.less_fever.text: Is there less fever, or no fever?
+checkins.shared.swelling_behind_ear_now.text: Is there a painful swelling behind your child's ear?
+child_codes.finishing: Carrying on with this check. When it is done, send Hi to check the other child.
+child_codes.locked_many: These children cannot be checked here yet. Send each child's code from Shalamar to start. If you do not have them, call Shalamar on zero four two, one one one, two zero five, two zero five for new ones.
+child_codes.locked_one: This child cannot be checked here yet. Send the child's code from Shalamar to start. If you do not have it, call Shalamar on zero four two, one one one, two zero five, two zero five for a new one.
+child_codes.mid_check: Code accepted. another child can now be checked too. Finish this check first, or switch now?
+child_codes.switching: Switching to the other child. What you told us about the first child stays on the record.
+consent.agree: I agree
+consent.decline: I don't agree
+consent.declined: No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on zero four two, one one one, two zero five, two zero five or come to Shalamar emergency. If you change your mind, send Hi.
+consent.text: Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+consent.thanks: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+conversation.closing: You're welcome. If you are worried about your child again, send Hi to start a new check.
+description.menu_line: Paediatrics, 2 months to 5 years,
+description.register_line: Please register at Shalamar's paediatrics desk first.
+doctor_chat.back: Back to the questions about your child.
+doctor_chat.ended: Shalamar staff have finished. Send Hi to carry on with the questions about your child.
+emergency.extra.0: If they are not breathing and someone nearby knows rescue breathing, start it while you call.
+harm_check.question: Before the questions. has your child swallowed or drunk anything harmful, medicine, kerosene, a cleaning liquid, a battery, or been hurt or burnt?
+harm_check.retry: Please tap Yes or No.
+harm_check.why: Your child may have swallowed something harmful, or been hurt
+home_care.by_classification.COUGH_OR_COLD.steps.0.text: If you breastfeed, keep breastfeeding often. breast milk soothes the throat.
+home_care.by_classification.NO_DEHYDRATION.steps.0: Give extra fluid, as much as your child will take. breastfeed more often and for longer at each feed.
+home_care.by_classification.NO_DEHYDRATION.steps.1: If your child has only breast milk, also give O R S or clean water. Otherwise give O R S, soup, rice water, yoghurt drinks or clean water.
+home_care.by_classification.NO_DEHYDRATION.steps.2: After each loose stool give extra. 50 to 100 ml if under 2 years, 100 to 200 ml if 2 years or older. Give small sips from a cup; if your child vomits, wait 10 minutes, then go on more slowly.
+home_care.by_classification.NO_DEHYDRATION.steps.3: Keep giving extra fluid until the diarrhoea stops, and keep feeding your child.
+home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0: Keep breastfeeding as often as your child wants, up to 2 years, and keep giving their usual food.
+home_care.by_classification.breastfeeding_under_6_months.steps.0: Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Give only breast milk. no other food or water. Do not use bottles or pacifiers.
+home_care.by_classification.breastfeeding_under_6_months_with_diarrhoea.steps.0: Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Apart from the O R S or water for the diarrhoea, give only breast milk. no other food. Do not use bottles or pacifiers.
+home_care.by_classification.ear_discharge.steps.0: Dry the ear at least 3 times a day. roll a clean cloth or soft, strong tissue into a wick, place it in the ear, and take it out when wet.
+home_care.by_classification.ear_discharge.steps.1: Replace it with a clean wick and repeat until the ear is dry.
+home_care.heading: 'What to do at home:'
+identify.intro: I work out how urgently your child needs to be seen. I do not diagnose.
+identify.not_caught: Sorry, I did not catch which child that was.
+identify.not_registered: This chatbot can only check children Shalamar has registered. Please bring them to Shalamar to be seen today, or call zero four two, one one one, two zero five, two zero five to have them added.
+identify.send_code: Send the code Shalamar gave you for your child to start.
+identify.who: Who is this about?
+immunisation.behind: Please bring your child's vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and those already given do not need repeating.
+immunisation.complete: Good. That is every vaccine the chatbot checks for.
+immunisation.question: One more thing. By now your child should have had the vaccines for their age, written in this message. Have they had all of them?
+immunisation.up_to_date: Good. The next vaccines are due at the age written in this message.
+medicine.all: Keep giving it until the course finishes, even if your child seems better.
+medicine.already: That is already recorded.
+medicine.daily: Medicine check for your child. Has your child had all of today's doses?
+medicine.dose: Medicine time for your child. The medicine is written in this message. Have you given this dose?
+medicine.how.both: Shalamar will remind you at each dose and check with you once a day.
+medicine.how.daily: Shalamar will check with you once a day.
+medicine.how.dose: Shalamar will remind you at each dose.
+medicine.missed: If you remember soon, give it now. If it is nearly time for the next dose, skip the missed one. Never give two doses together.
+medicine.missed_dose: If you miss a dose, give it as soon as you remember. If it is nearly time for the next dose, skip the missed one. Never give two doses together.
+medicine.noted: Noted.
+medicine.precautions.0: Give it exactly as the doctor said. the same amount, at the same times.
+medicine.precautions.1: Give all the doses and finish the course, even if your child seems better.
+medicine.precautions.3: Measure it with the syringe or cup that came with it, not a kitchen spoon.
+medicine.precautions.4: Do not give this medicine to anyone else, and do not keep it for later.
+medicine.precautions.5: If your child gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take your child to Shalamar emergency now or call one one two two.
+medicine.precautions_heading: 'Please remember:'
+medicine.reaction: Stop giving the medicine. Take your child to Shalamar emergency now, or call one one two two.
+medicine.side: Since starting the medicine, has your child had a rash, swelling of the face or lips, or difficulty breathing?
+medicine.started: Shalamar has prescribed a medicine for your child. Its name, and the days to give it, are written in this message.
+medicine.stop_ask: Stop the reminders for your child's medicine?
+medicine.stop_done: Reminders stopped. Please still give the medicine for all the days the doctor said.
+medicine.stop_kept: The reminders will carry on.
+medicine.stopped: Please keep giving it for all the days the doctor said, even if your child seems better. If you are worried about the medicine, call Shalamar on zero four two, one one one, two zero five, two zero five.
+medicine.stopped_by_doctor: The doctor has stopped the reminders for your child's medicine.
+modules.danger_signs.intro: If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.
+not_covered.action: This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain.
+not_covered.action_named: This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess what you wrote, so please bring your child to Shalamar to be seen today.
+not_covered.header: No danger signs found
+opening.not_about_health: I can only help with your child's health. What is worrying you about your child today? For example. fever, cough, loose motions, ear pain, or not feeding well.
+opening.what_brought: What has brought you here about your child today?
+out_of_scope.now: This chatbot cannot assess what you wrote. Please bring your child to Shalamar to be seen today. I will still check for danger signs and what I can assess.
+picture.here: Here is a picture to help.
+picture.unsure: Have a look at this picture, then answer again.
+picture.video_unsure: Have a look at this video, then answer again.
+read_aloud.on_by_default: Questions will also come as voice notes. To stop them, write. voice off
+result.care_heading.green: 'At home:'
+result.care_heading.yellow: 'Until you are seen:'
+result.cautious: Some questions could not be answered, so this advice is cautious on purpose.
+result.changed: Updated recommendation, based on your change. If you are still worried, take your child to Shalamar emergency anyway.
+result.come_at_once: 'Go to Shalamar Emergency at once if your child:'
+result.footer: This is triage, not a diagnosis.
+result.headline.green: Home care. you can look after your child at home.
+result.headline.pink: Emergency. your child needs a doctor now.
+result.headline.yellow: Clinic visit today. bring your child to Shalamar O P D.
+result.on_the_way.heading: 'On the way:'
+result.on_the_way.steps.0: Keep your child warm on the way.
+result.timing: If your child is not better within 72 hours, bring them to Shalamar to be seen.
+result.todo.pink: Take your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call one one two two for an ambulance.
+result.too_few_breaths: Your child is breathing very slowly
+result.unnamed.headline: Emergency. your child needs a doctor now.
+result.unnamed.keep_warm: Keep your child warm on the way.
+result.unnamed.todo: Take your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call one one two two for an ambulance.
+result.until_seen.0.text: Breastfeed often. Give only breast milk. no other food or water.
+result.until_seen.1.text: Breastfeed more often and for longer. Give extra fluids such as soup, rice water, yoghurt drinks or clean water.
+result.until_seen.2.text: Give extra fluids such as soup, rice water, yoghurt drinks or clean water.
+result.until_seen.3.text: Keep feeding your child.
+result.why: 'Why:'
+result.you_told_us: You told us what is written in this message.
+resume.ask: Carry on with the assessment already under way, or start again?
+resume.ask_new: You have an assessment already under way. Carry on with it, or start again?
+resume.carrying_on: Carrying on.
+resume.restarted: Starting again. Nothing you told me is lost. it stays on the record for the clinic.
+retry.need_number: Sorry, I need a number for that one. or just say you are not sure.
+retry.not_right: That does not look right for this question. Please check again or say you are not sure.
+retry.tap_option: Sorry, I did not follow. Please tap an option. Yes, No or Not sure.
+return_advice.check_up_later: Please also bring your child to Shalamar for a check-up on the day written in this message.
+return_advice.check_up_soon: Please bring your child back to Shalamar for a check-up after the time written in this message, even if they are better.
+return_advice.immediately.by_module.cough.0: has fast breathing
+return_advice.immediately.by_module.cough.1: has difficult breathing
+return_advice.immediately.by_module.diarrhoea_dehydration.0: has blood in the stool
+return_advice.immediately.by_module.diarrhoea_dehydration.1: is drinking poorly
+return_advice.immediately.heading: 'Come back straight away if your child:'
+return_advice.immediately.signs.0: is not able to drink or breastfeed
+return_advice.immediately.signs.1: becomes sicker
+return_advice.immediately.signs.2: develops a fever
+return_advice.no_better: If your child is not better within 72 hours, bring them to Shalamar to be seen.
+signs.age_months.question: How old is your child? You can say it in weeks, months or years.
+signs.blood_in_stool.question: Is there blood in your child's stool?
+signs.breaths_per_minute.question: When your child is calm, watch their chest or tummy and count the breaths for one minute. How many breaths did you count?
+signs.breaths_per_minute.retry: This one matters a lot, so please try if you can. Use the clock on your phone. Watch their tummy rise and fall. each rise is one breath. Count for one full minute while they are calm, not crying.
+signs.chest_indrawing.question: Look at your child's chest while they breathe in. Does the skin just below the ribs pull inwards?
+signs.chest_indrawing.retry: Please try once more if you can. lift or open their shirt and watch the area just below the ribs as they breathe in. You are looking for the skin being sucked inwards, not moving out.
+signs.clouding_of_cornea.question: Does the clear front of either eye look cloudy or hazy?
+signs.convulsions.question: Has your child had a fit or convulsion during this illness?
+signs.cough_duration_days.question: How many days has the cough been going on?
+signs.cough_or_difficult_breathing.question: Does your child have a cough, or trouble breathing?
+signs.dengue_black_stool_vomit.question: Is your child's stool or vomit black?
+signs.dengue_bleeding_nose_gums.question: Any bleeding from your child's nose or gums?
+signs.dengue_blood_stool_vomit.question: Any blood in your child's stool or vomit?
+signs.dengue_keeps_vomiting.question: Does your child keep vomiting?
+signs.dengue_skin_spots.question: Are there tiny red or purple spots on your child's skin?
+signs.dengue_tummy_pain.question: Does your child have tummy pain that does not go away?
+signs.diarrhoea.question: Does your child have diarrhoea, loose or watery stools?
+signs.diarrhoea_duration_days.question: How many days has the diarrhoea been going on?
+signs.drinking_eagerly_thirsty.question: Do they drink eagerly, as if very thirsty?
+signs.ear_discharge.question: Is there pus or fluid draining from your child's ear?
+signs.ear_discharge_days.question: How many days has fluid been draining from the ear?
+signs.ear_pain.question: Is your child complaining of ear pain, or pulling at their ear?
+signs.ear_problem.question: Does your child have ear pain, or fluid coming from the ear?
+signs.fever.question: Does your child have a fever, feels hot to touch, or a temperature of 99.5 degrees Fahrenheit or above?
+signs.fever_cause_hot_swelling.question: Is there a hot, painful swelling anywhere on your child's body?
+signs.fever_cause_limb.question: Does your child have a painful arm or leg, or refuse to use it?
+signs.fever_cause_lower_tummy.question: Does your child have pain low in the tummy?
+signs.fever_cause_skin.question: Is there red, painful skin or a boil anywhere on your child's body?
+signs.fever_cause_urine.question: Does your child cry or complain of pain when passing urine?
+signs.fever_duration_days.question: How many days has the fever been going on?
+signs.fever_every_day.question: Has your child had the fever every day?
+signs.lethargic_or_unconscious.question: Is your child unusually sleepy or hard to wake?
+signs.measles_rash.question: Does your child have a rash all over the body?
+signs.measles_within_3_months.question: Has your child had measles in the last 3 months?
+signs.mouth_ulcers.question: Are there sores, ulcers, in your child's mouth?
+signs.mouth_ulcers_deep.question: Are the mouth sores deep, or are there many of them?
+signs.not_drinking_or_drinking_poorly.question: Offer your child some water. Do they refuse it, or drink only a little?
+signs.oedema_both_feet.question: Are both of your child's feet swollen?
+signs.other_worry.question: Is anything else worrying you about your child?
+signs.palms_pale.question: Look at the skin of your child's palm and compare it with your own. Is your child's palm paler than yours?
+signs.palms_very_pale.question: Is it very pale, almost white?
+signs.pus_from_eye.question: Is pus coming from your child's eye?
+signs.recurrent_wheeze.question: Does your child often get a whistling sound when breathing out, again and again?
+signs.red_eyes.question: Are your child's eyes red?
+signs.restless_irritable.question: Is your child restless or irritable, and hard to settle?
+signs.runny_nose.question: Does your child have a runny nose?
+signs.skin_pinch_slow.question: Was it slow to go flat, but quicker than 2 seconds?
+signs.skin_pinch_very_slow.question: Gently pinch the skin on your child's tummy between two fingers, then let go. Does it take longer than 2 seconds to go flat again?
+signs.stiff_neck.question: Ask your child to look down at their tummy, or gently bend their head forward. Can they touch their chin to their chest?
+signs.stridor.question: Listen to your child while they are calm. Do you hear a harsh or noisy sound when they breathe in?
+signs.stridor.retry: Please try once more if you can. somewhere quiet, hold your ear close to their mouth and nose. You are listening for a rough or whistling sound as they breathe IN, not out.
+signs.sunken_eyes.question: Do your child's eyes look sunken?
+signs.temperature_f.question: If you have a thermometer, put it under your child's arm for a minute. What is the temperature in degrees Fahrenheit? If you cannot measure it now, type no.
+signs.tender_swelling_behind_ear.question: Gently press the bone just behind your child's ear. Is it swollen, or painful when you press it?
+signs.unable_to_drink.question: Offer your child a drink, or breastfeed if they still do. In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
+signs.vomits_everything.question: Does your child vomit up everything, even water?
+staff_messages.call_us.text: Please call Shalamar on zero four two, one one one, two zero five, two zero five to speak to a member of staff.
+staff_messages.come_today.text: Please bring your child to Shalamar to be seen today.
+staff_messages.emergency.text: Please take your child to Shalamar emergency now. If you cannot get there, call one one two two.
+staff_messages.will_contact.text: A member of Shalamar staff will contact you shortly.
+supplements.both: Every child needs vitamin A, and a dee-worming medicine every 6 months. If your child has not had them in the last 6 months, ask for them at Shalamar.
+supplements.vitamin_a: Every child needs a dose of vitamin A every 6 months from 6 months of age. If your child has not had one in the last 6 months, ask for it at Shalamar.
+tiers.contact: 'Shalamar, 24 hours. zero four two, one one one, two zero five, two zero five
 
-  {medicine}
-
-  Has {name} had all of today''s doses?'
-: file: line.50048a133af9.ogg
-  says: Medicine check for your child. Has your child had all of today's doses?
-? 'Medicine time for {name} ({time}):
-
-  {medicine}
-
-  Have you given this dose?'
-: file: line.1d2e08a496f1.ogg
-  says: Medicine time for your child. The medicine is written in this message. Have you given this dose?
-No danger signs found:
-  file: line.7375acf3659d.ogg
-  says: No danger signs found
-? No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send any message.
-: file: line.55c67486aaef.ogg
-  says: No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send any message.
-Noted.:
-  file: line.ad49d1a5366d.ogg
-  says: Noted.
-'On the way:':
-  file: line.553787bbb0c4.ogg
-  says: 'On the way:'
-One more thing. By now {name} should have had the vaccines given at {due}. Have they had all of them?:
-  file: line.4c9fe246667f.ogg
-  says: One more thing. By now your child should have had the vaccines for their age, written in this message. Have they had all of them?
-Paediatrics (2 months to 5 years):
-  file: line.058bbee8b3d9.ogg
-  says: Paediatrics (2 months to 5 years)
-Please also bring your child to Shalamar for a check-up on day {days}.:
-  file: line.954d31f80063.ogg
-  says: Please also bring your child to Shalamar for a check-up on the day written in this message.
-Please bring your child back to Shalamar for a check-up after {days}, even if they are better.:
-  file: line.99a25914812c.ogg
-  says: Please bring your child back to Shalamar for a check-up after the time written in this message, even if they are better.
-Please bring your child to Shalamar to be seen today.:
-  file: line.6d11ba6cfd68.ogg
-  says: Please bring your child to Shalamar to be seen today.
-? Please bring {name}'s vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and none already given needs repeating.
-: file: line.6e99a99ba746.ogg
-  says: Please bring your child's vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and those already given do not need repeating.
-Please call Shalamar on 042-111-205-205 to speak to a member of staff.:
-  file: line.7a2d2c87d030.ogg
-  says: Please call Shalamar on 042-111-205-205 to speak to a member of staff.
-? Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205.
-: file: line.902ab568b910.ogg
-  says: Please keep giving it for all the days the doctor said, even if your child seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205.
-Please register at Shalamar's paediatrics desk first.:
-  file: line.27fd8e2312fc.ogg
-  says: Please register at Shalamar's paediatrics desk first.
-'Please remember:':
-  file: line.6e8d44a88ada.ogg
-  says: 'Please remember:'
-Please take your child to Shalamar emergency now. If you cannot get there, call 1122.:
-  file: line.7532185cb747.ogg
-  says: Please take your child to Shalamar emergency now. If you cannot get there, call 1122.
-Please tap Yes or No.:
-  file: line.43a8b7bb9d24.ogg
-  says: Please tap Yes or No.
-'Questions will also come as voice notes. To stop them, write: voice off':
-  file: line.f77bc5bc9b29.ogg
-  says: 'Questions will also come as voice notes. To stop them, write: voice off'
-? Reminders stopped. Please still give the medicine for all {days} days, as the doctor said. If you are worried about it, call Shalamar on 042-111-205-205.
-: file: line.51e503512e86.ogg
-  says: Reminders stopped. Please still give the medicine for all the days the doctor said. If you are worried about it, call Shalamar on 042-111-205-205.
-Replace it with a clean wick and repeat until the ear is dry.:
-  file: line.3bccb6661940.ogg
-  says: Replace it with a clean wick and repeat until the ear is dry.
-? 'Shalamar (24/7): 042-111-205-205
-
-  Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000
-
-  https://share.google/bXdQycIbHPGZ53SRE'
-: file: line.e897a7d78578.ogg
-  says: 'Shalamar (24/7): 042-111-205-205
-
-    Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000
-
-    https://share.google/bXdQycIbHPGZ53SRE'
-Shalamar Hospital:
-  file: line.c4cad4abcf71.ogg
-  says: Shalamar Hospital
-? 'Shalamar has prescribed this medicine for {name}:
-
-  {medicine}
-
-  For {days} days, {start} to {end}.'
-: file: line.f27d5da233ee.ogg
-  says: Shalamar has prescribed a medicine for your child. Its name, and the days to give it, are written in this message.
-? Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
-: file: line.b4b561cc53a1.ogg
-  says: Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
-Shalamar staff have finished. Send any message to carry on with the questions about your child.:
-  file: line.b00bfd5ee4c6.ogg
-  says: Shalamar staff have finished. Send any message to carry on with the questions about your child.
-Shalamar will check on {name} in {days}.:
-  file: line.05b02a6c32ec.ogg
-  says: Shalamar will check on your child in the time written in this message.
-Shalamar will check with you once a day.:
-  file: line.88bf7fd4d910.ogg
-  says: Shalamar will check with you once a day.
-Shalamar will remind you at each dose ({times}) and check with you once a day.:
-  file: line.9251f0418b8f.ogg
-  says: Shalamar will remind you at each dose and check with you once a day.
-Shalamar will remind you at each dose ({times}).:
-  file: line.ed7239eb5ed9.ogg
-  says: Shalamar will remind you at each dose.
-Since starting the medicine, has {name} had a rash, swelling of the face or lips, or difficulty breathing?:
-  file: line.35297f01adaa.ogg
-  says: Since starting the medicine, has your child had a rash, swelling of the face or lips, or difficulty breathing?
-Stop giving the medicine. Take {name} to Shalamar emergency now, or call 1122.:
-  file: line.aa48199d710c.ogg
-  says: Stop giving the medicine. Take your child to Shalamar emergency now, or call 1122.
-? 'Stop the reminders for {name}''s medicine?
-
-  {medicine}'
-: file: line.73b6ab19044b.ogg
-  says: Stop the reminders for your child's medicine?
-Switching to {new}. What you told us about {current} stays on the record.:
-  file: line.3514427a896b.ogg
-  says: Switching to the other child. What you told us about the first child stays on the record.
-? Take {name} to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.
-: file: line.26cf43adc52a.ogg
-  says: Take your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.
-Take {name} to Shalamar emergency now. If you cannot get there, call 1122.:
-  file: line.d06afc2e313d.ogg
-  says: Take your child to Shalamar emergency now. If you cannot get there, call 1122.
-That button belongs to a question you have already answered. Please answer the last question I sent.:
-  file: line.5591ad9648dc.ogg
-  says: That button belongs to a question you have already answered. Please answer the last question I sent.
-That button is from a check that has finished. To start a new check, just send a message.:
-  file: line.90e4598acfbb.ogg
-  says: That button is from a check that has finished. To start a new check, just send a message.
-That is already recorded.:
-  file: line.573f10b6e225.ogg
-  says: That is already recorded.
-? 'The doctor has stopped the reminders for {name}''s medicine:
-
-  {medicine}'
-: file: line.1594cef530e7.ogg
-  says: The doctor has stopped the reminders for your child's medicine.
-The reminders will carry on.:
-  file: line.f7b4b6e4c931.ogg
-  says: The reminders will carry on.
-? This chatbot cannot assess "{quote}". Please bring your child to Shalamar to be seen today. I will still check for danger signs and the illnesses I can.
-: file: line.6d54164a09e5.ogg
-  says: This chatbot cannot assess what you wrote. Please bring your child to Shalamar to be seen today. I will still check for danger signs and what I can assess.
-This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain.:
-  file: line.10df33a51bff.ogg
-  says: This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain.
-? This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess "{quote}", so please bring your child to Shalamar to be seen today.
-: file: line.b6ac005f740d.ogg
-  says: This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess what you wrote, so please bring your child to Shalamar to be seen today.
-? This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
-: file: line.4a6d56d5317c.ogg
-  says: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
-This is triage, not a diagnosis.:
-  file: line.ece825817b5a.ogg
-  says: This is triage, not a diagnosis.
-'Until you are seen:':
-  file: line.4eb8841bd34f.ogg
-  says: 'Until you are seen:'
-What has brought you here about {name} today?:
-  file: line.caeb2212daf3.ogg
-  says: What has brought you here about your child today?
-'What to do at home:':
-  file: line.11fc11078958.ogg
-  says: 'What to do at home:'
-When {name} is calm, is there a harsh noise when breathing in?:
-  file: line.16f9c999ecb8.ogg
-  says: When your child is calm, is there a harsh noise when breathing in?
-'Why:':
-  file: line.ad389aa4c08e.ogg
-  says: 'Why:'
-You can care for your child at home. Watch for warning signs.:
-  file: line.287b457b2145.ogg
-  says: You can care for your child at home. Watch for warning signs.
-'You told us: "{quote}"':
-  file: line.641175e5c7a4.ogg
-  says: You told us what is written in this message.
-You're welcome. If you are worried about {name} again, send any message to start a new check.:
-  file: line.cc4e94694611.ogg
-  says: You're welcome. If you are worried about your child again, send any message to start a new check.
-becomes sicker:
-  file: line.99ed9a789379.ogg
-  says: becomes sicker
-develops a fever:
-  file: line.1214ce6f7043.ogg
-  says: develops a fever
-has blood in the stool:
-  file: line.a0a429fbaae2.ogg
-  says: has blood in the stool
-has difficult breathing:
-  file: line.b40ee694f7bb.ogg
-  says: has difficult breathing
-has fast breathing:
-  file: line.a7aa15833a97.ogg
-  says: has fast breathing
-is drinking poorly:
-  file: line.6e0890a169dd.ogg
-  says: is drinking poorly
-is not able to drink or breastfeed:
-  file: line.5eccde4a7395.ogg
-  says: is not able to drink or breastfeed
-? '{names} cannot be checked here yet. Send each child''s code from Shalamar to start. If you do not have them, call Shalamar on 042-111-205-205 for new ones.'
-: file: line.1f25a550d4fc.ogg
-  says: These children cannot be checked here yet. Send each child's code from Shalamar to start. If you do not have them, call Shalamar on 042-111-205-205 for new ones.
-? '{name} cannot be checked here yet. Send {name}''s code from Shalamar to start. If you do not have it, call Shalamar on 042-111-205-205 for a new one.'
-: file: line.6818315245fe.ogg
-  says: This child cannot be checked here yet. Send the child's code from Shalamar to start. If you do not have it, call Shalamar on 042-111-205-205 for a new one.
-'{name} is breathing very slowly':
-  file: line.efd0bfb1cbc3.ogg
-  says: Your child is breathing very slowly
-'{name} may have swallowed something harmful, or been hurt':
-  file: line.712d1e0ac469.ogg
-  says: Your child may have swallowed something harmful, or been hurt
-'{name} should be seen at Shalamar OPD today. Please bring them in.':
-  file: line.39161df17708.ogg
-  says: Your child should be seen at Shalamar OPD today. Please bring them in.
+  Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore'
+tiers.green.action: You can care for your child at home. Watch for warning signs.
+unreadable.ask: I can only read written messages at the moment. I cannot open photos, voice notes or documents. Please type what is worrying you about your child.
+unreadable.urgent: If your child is very unwell, take them to Shalamar emergency now or call one one two two.

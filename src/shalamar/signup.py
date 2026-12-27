@@ -31,24 +31,20 @@ from collections.abc import Callable, Mapping
 from contextvars import ContextVar
 from typing import Any, NamedTuple
 
-import yaml
-
 from shalamar import access as acc
-from shalamar import auth, chatlog, codes, programmes, urdu, voice
+from shalamar import auth, chatlog, codes, lines, programmes, urdu, voice
 from shalamar.codes import codes_in
 from shalamar.paths import ROOT
 from shalamar.plug import Description
 from shalamar.replies import _LANGUAGE, _READ_ALOUD, Reply
 from shalamar.typed import _tidy, _wants_language
 
-WORDS = yaml.safe_load((ROOT / "knowledge" / "platform.yaml").read_text(encoding="utf-8"))
+WORDS = lines.load((ROOT / "knowledge" / "platform.yaml").read_text(encoding="utf-8"), ROOT / "languages")
 LANGUAGE = "language"
 CONSENT = "consent:"  # + the programme
 # A message the chatbot cannot open (a voice note, a photo) while a sign-up question waits: said
 # above the question, asked again.
-UNREADABLE_MID_CHECK = (
-    "I can only read written messages, not photos, voice notes or documents. Please answer this question:"
-)
+UNREADABLE_MID_CHECK = lines.line(ROOT / "languages", "signup.unreadable")
 
 _AGREE_WORDS = (
     "1",
@@ -401,7 +397,7 @@ class SignUp:
             question = self._ask_next(channel, number, programme)
         else:
             question = [self._ask_language(number, programme)]
-        note = UNREADABLE_MID_CHECK
+        note: str = str(UNREADABLE_MID_CHECK)
         urgent = getattr(self._hooks(programme), "unreadable_urgent", "") if programme else ""
         if urgent and not self.store.signup_told(number):
             note = f"{urgent}\n\n{UNREADABLE_MID_CHECK}"
@@ -439,7 +435,7 @@ class SignUp:
             question = f"{question}\n{in_urdu}"
         data: dict = {"options": options}
         # Read aloud in Urdu with it, for a parent who cannot read the question.
-        if sound := voice.recording("voice.language", "ur"):
+        if sound := voice.recording(WORDS["language"]["spoken"].id, "ur"):
             data["audio"] = sound
         return Reply("choice", f"{question}\n\n{block['explain']}", data)
 

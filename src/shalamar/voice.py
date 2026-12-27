@@ -21,7 +21,7 @@ from typing import NamedTuple
 
 import yaml
 
-from shalamar import languages, urdu
+from shalamar import languages, lines, urdu
 
 
 def voice() -> str:
@@ -50,10 +50,14 @@ def spoken(language: str | None) -> bool:
 def recording(key: str, language: str | None) -> str | None:
     """The recording for one line, as a name media.find knows, or None.
 
-    `key` is the key the file is named after: a sign id for its question,
-    "<sign>.instruction" or "<sign>.retry", "button.<id>", "module.<id>".
+    `key` is the line's id in its owner's catalogue (src/shalamar/lines.py), which the file is named
+    after, or for an owner without a catalogue the key it plays by. A recording of words since
+    changed is never played.
     """
     if not spoken(language) or key not in _have(language):
+        return None
+    one = _by_id(language).get(key)
+    if one is not None and not _current(one, str(language)):
         return None
     return f"audio/{folder(language)}/{key}.ogg"
 
@@ -99,6 +103,94 @@ class _Recorded(NamedTuple):
     english: str  # the line as the chatbot writes it in English, with any slots
     text: str | None  # Urdu: the agreed Urdu text it was recorded against (None in an older index)
     says: str
+    entry: dict | None = None  # its catalogue entry, for an owner with a catalogue
+
+
+def words_for(entry: dict, language: str, entries: dict | None = None) -> str | None:
+    """What a catalogue line's voice note says in this language: its `voice` words if it has them,
+    else the line itself; in Urdu only once agreed. None for a line that is not read aloud in this
+    language (its `aloud`, src/shalamar/lines.py), or one with a slot ("{name}") and no spoken version.
+    A line with `voice_first` (a question after its instruction) says that line of `entries` first,
+    so the two make one voice note."""
+    aloud = entry.get("aloud", True)
+    if aloud is False or (isinstance(aloud, list) and language not in aloud):
+        return None
+    said = _said(entry, language)
+    if said and entry.get("voice_first"):
+        first = _said((entries or {}).get(entry["voice_first"]) or {}, language)
+        said = f"{first} {said}" if first else None
+    return said
+
+
+def _said(entry: dict, language: str) -> str | None:
+    if not entry:
+        return None
+    spoken_words = entry.get("voice") or {}
+    if entry.get("one_language"):
+        # Written in both languages at once (or a language's own name): each voice note says
+        # only its own half, and a line with no such half is not read aloud.
+        said = spoken_words.get(language)
+    elif language == "en":
+        said = spoken_words.get("en") or entry["en"]
+    elif entry.get("agreed") and entry.get(language):
+        said = spoken_words.get(language) or entry[language]
+    else:
+        return None
+    return None if not said or _SLOT_WORDS.search(said) else said
+
+
+_SLOT_WORDS = re.compile(r"\{[a-z_]+\}")
+
+
+def _catalogued(home: Path, language: str) -> tuple[dict[str, _Recorded], list[tuple[str, _Recorded]]]:
+    """An owner's recordings, named by line id, each with the words it says (audio/index.yaml:
+    `<id>: <words>`), and the words a family is sent that find it (`[(words, recording)]`)."""
+    entries = lines.catalogue(home)
+    index = home / language / "audio" / "index.yaml"
+    listed = (yaml.safe_load(index.read_text(encoding="utf-8")) or {}) if index.is_file() else {}
+    by_id: dict[str, _Recorded] = {}
+    found: list[tuple[str, _Recorded]] = []
+    for line_id, says in listed.items():
+        entry = entries.get(line_id)
+        path = home / language / "audio" / f"{line_id}.ogg"
+        if entry is None or not path.is_file():
+            continue
+        text = entry.get(language) if language != "en" and entry.get("agreed") else None
+        one = _Recorded(path, entry["en"], text, says or "", entry)
+        by_id[line_id] = one
+        if entry.get("one_language"):
+            # Sent in both languages at once: found by its own half, a line of the message.
+            mine = (entry.get("voice") or {}).get(language)
+            found += [(mine, one)] if mine else []
+            continue
+        found += [(words, one) for words in dict.fromkeys(w for w in (entry["en"], text) if w)]
+    return by_id, found
+
+
+def to_record(language: str, homes: list[Path] | None = None) -> list[tuple[Path, str, str, bool]]:
+    """Every catalogue line read aloud in this language, for tools/make_audio.py: the owner's
+    folder of languages, the line's id, the words its recording says, and whether the recording
+    there now says them (a line reworded since, or never recorded, is not)."""
+    out = []
+    for home in languages.homes() if homes is None else homes:
+        recorded = _catalogued(home, language)[0]
+        for line_id, entry in lines.catalogue(home).items():
+            words = words_for(entry, language, lines.catalogue(home))
+            if words is None:
+                continue
+            says = spoken_form(words, language)
+            one = recorded.get(line_id)
+            out.append((home, line_id, says, one is not None and _plain(one.says) == _plain(says)))
+    return out
+
+
+@cache
+def _by_id(language: str) -> dict[str, _Recorded]:
+    out: dict[str, _Recorded] = {}
+    for home in languages.homes():
+        if lines.catalogue(home):
+            out.update(_catalogued(home, language)[0])
+    return out
 
 
 @cache
@@ -107,8 +199,16 @@ def _lines(language: str) -> tuple[dict[str, _Recorded], list[tuple[re.Pattern, 
     words a family in that language is sent: exact words, and words with slots as patterns."""
     exact: dict[str, _Recorded] = {}
     patterns: list[tuple[re.Pattern, _Recorded]] = []
-    for where in languages.folders(language):
+    for home in languages.homes():
+        where = home / language
         index = where / "audio" / "index.yaml"
+        if lines.catalogue(home):
+            for words, one in _catalogued(home, language)[1]:
+                if "{" in words:
+                    patterns.append((_pattern(words), one))
+                else:
+                    exact.setdefault(_plain(words), one)
+            continue
         if not index.is_file():
             continue
         for words, entry in (yaml.safe_load(index.read_text(encoding="utf-8")) or {}).items():
@@ -128,6 +228,9 @@ def _lines(language: str) -> tuple[dict[str, _Recorded], list[tuple[re.Pattern, 
 
 def _current(one: _Recorded, language: str) -> bool:
     """Whether a recording still reads what is agreed: never old words aloud."""
+    if one.entry is not None:
+        expected = words_for(one.entry, language, lines.catalogue(one.path.parents[2]))
+        return expected is not None and _plain(spoken_form(expected, language)) == _plain(one.says)
     if language == "en":
         return True
     if one.text is not None:
@@ -166,3 +269,52 @@ def for_text(words: str, language: str | None) -> list[Path]:
 
 
 _HEADED = re.compile(r"^\s*(\*[^*]+\*|[^:*]{1,40}:)\s+(.+)$")
+
+
+def spoken_form(words: str, language: str) -> str:
+    """The words as the voice reads them aloud (tools/make_audio.py), made easy for it to say; the
+    message itself is unchanged. A phone number is read digit by digit, with no "dash"; a dash,
+    bracket or colon becomes a pause (the voice runs straight on otherwise); °F is said in full; a
+    web address is left out;
+    and words the voice gets wrong are spelt the way it says them right (checked against the sounds
+    it makes of them, by `PiperVoice.phonemize`)."""
+    said = _LINK.sub("", words)  # a web address is for tapping, not for hearing
+    digits = _DIGITS[language]
+    said = _PHONE.sub(lambda m: ", ".join(" ".join(digits[d] for d in part) for part in m[0].split("-")), said)
+    said = said.replace(" °F", " °F").replace("°F", _FAHRENHEIT[language])
+    for wrong, right in _SAID[language]:
+        said = re.sub(rf"(?<!\w){re.escape(wrong)}(?!\w)", right, said)
+    stop = "۔" if language == "ur" else "."
+    comma = "،" if language == "ur" else ","
+    said = re.sub(r"\s+[—–-]\s+", f"{stop} ", said)  # a dash between words, not in a number
+    said = re.sub(r"\s*\(\s*", f"{comma} ", said)
+    said = re.sub(r"\s*\)", comma, said)
+    said = re.sub(r":(\s)", rf"{stop}\1", said)
+    # A pause just made, then the sentence's own mark: the mark alone.
+    said = re.sub(rf"[{comma}{stop}]\s*([?؟.۔!,،])", r"\1", said)
+    return re.sub(r"[ \t]+", " ", said).strip()
+
+
+_LINK = re.compile(r"\s*https?://\S+")
+_PHONE = re.compile(r"(?<![\d-])(?:\d{3}-\d{3}-\d{3}-\d{3}|1122)(?![\d-])")
+_DIGITS = {
+    "en": dict(
+        zip("0123456789", ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], strict=True)
+    ),
+    "ur": dict(zip("0123456789", ["صفر", "ایک", "دو", "تین", "چار", "پانچ", "چھ", "سات", "آٹھ", "نو"], strict=True)),
+}
+_FAHRENHEIT = {"en": "degrees Fahrenheit", "ur": "ڈگری فارن ہائیٹ"}
+# Spelt as the voice says them right. Urdu: the short vowels it cannot guess from the letters
+# (مدت came out as مدد, گنے as ganay, منہ as moon, then with too strong an n), پتلے said apart
+# (it ran together), and "tap" said as دبائیں.
+_SAID = {
+    "en": [("24/7", "24 hours"), ("deworming", "dee-worming"), ("ORS", "O R S"), ("OPD", "O P D"),
+           ("vitamin A and", "vitamin A, and")],  # A ran into "and"
+    "ur": [
+        ("پر ٹیپ کریں", "دبائیں"), ("ٹیپ کریں", "دبائیں"), ("مدت", "مُدّت"), ("الٹی", "اُلٹی"), ("گنے", "گِنے"),
+        ("گنیں", "گِنیں"), ("منہ", "مُں"), ("بے چین", "بے چَین"),
+        ("جلد یاد", "جَلد یاد"), ("عملہ جلد", "عملہ جَلد"), ("جلد", "جِلد"), ("معائنہ", "مُعاینہ"),  # جلد: soon, then skin
+        ("معائنے", "مُعائِنے"), ("رکیں", "رُکیں"), ("رک گئے", "رُک گئے"), ("پتلے", "پت لے"), ("بری", "بُری"), ("پھیکی", "پھِیکی"), ("سوپ", "سُوپ"),
+        ("ٹشو", "ٹِشُو"), ("پیپ", "پِیپ"), ("8", "آٹھ"),
+    ],
+}  # fmt: skip

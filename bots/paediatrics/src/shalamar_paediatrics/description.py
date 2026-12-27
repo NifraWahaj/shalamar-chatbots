@@ -7,6 +7,7 @@ from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Sou
 from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
 from shalamar_paediatrics.rules import guideline
 from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.words import pair, say
 
 PROGRAMME = "paediatrics"
 # The booklet the rules come from, opened at a page from the "?" beside a question.
@@ -79,10 +80,10 @@ def _study_columns(sign_names: list[str]) -> tuple[str, ...]:
 DESCRIPTION = Description(
     programme=PROGRAMME,
     name="Paediatrics",
-    menu_line="Paediatrics (2 months to 5 years)",
-    button="Paediatrics",
+    menu_line=say("description.menu_line"),
+    button=say("description.button"),
     pick_words=frozenset({"child", "child's illness", "pediatrics"}),
-    register_line="Please register at Shalamar's paediatrics desk first.",
+    register_line=say("description.register_line"),
     case_prefix="P",
     consent=_CONSENT["text"],
     consent_agree=_CONSENT["agree"],
@@ -146,13 +147,8 @@ DESCRIPTION = Description(
             Field("dob", "Date of birth", "date"),
             Field("mr", "MR number", "mr", required=False),
         ),
-        ask_first=(
-            "Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your "
-            "child's name, date of birth and your phone number so the chatbot can be used. Do you agree?",
-            "شالامار بچوں کے لیے ایک واٹس ایپ چیٹ بوٹ جانچ رہا ہے۔ آپ کی اجازت سے ہم آپ کے بچے کا نام، تاریخِ "
-            "پیدائش اور آپ کا فون نمبر محفوظ کریں گے تاکہ چیٹ بوٹ استعمال ہو سکے۔ کیا آپ متفق ہیں؟",
-        ),
-        slip_line=("Paediatrics chatbot on WhatsApp", "بچوں کا واٹس ایپ چیٹ بوٹ"),
+        ask_first=pair("desk.ask_first"),
+        slip_line=pair("desk.slip_line"),
     ),
     # Its own agreed Urdu, and its pictures, clips and voice notes.
     languages=LANGUAGES,

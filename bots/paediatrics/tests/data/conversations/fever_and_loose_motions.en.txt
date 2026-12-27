@@ -1,5 +1,5 @@
 > <code>
-< (audio voice.language.ogg)
+< (audio language.spoken.ogg)
 < Which language would you like to use?
 آپ کون سی زبان استعمال کرنا چاہیں گے؟
 
@@ -8,27 +8,26 @@ To change it later, type urdu or english.
     [1] English
     [2] Urdu – اردو
 > [taps] English
-< (audio voice.on.ogg)
+< (audio read_aloud.on_by_default.ogg)
 < Questions will also come as voice notes. To stop them, write: voice off
 
 Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
-< (audio line.4a6d56d5317c.ogg)
+< (audio consent.thanks.ogg)
 < This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
 
 Is this about Sana (2 years)?
     [1] Yes
     [2] No
 > [taps] Yes
-< (audio line.caeb2212daf3.ogg)
+< (audio opening.what_brought.ogg)
 < What has brought you here about Sana today?
 > she has had fever for 2 days
-< (audio line.38ddfe9f451e.ogg)
+< (audio modules.danger_signs.intro.ogg)
 < If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.
-< (audio unable_to_drink.instruction.ogg)
-< (audio unable_to_drink.ogg)
+< (audio signs.unable_to_drink.question.ogg)
 < Offer your child a drink, or breastfeed if they still do.
 
 In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
@@ -36,19 +35,19 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [no] No
     [not sure] Not sure
 > yes
-< (audio vomits_everything.ogg)
+< (audio signs.vomits_everything.question.ogg)
 < Does your child vomit up everything, even water?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio convulsions.ogg)
+< (audio signs.convulsions.question.ogg)
 < Has your child had a fit or convulsion during this illness?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio lethargic_or_unconscious.ogg)
+< (audio signs.lethargic_or_unconscious.question.ogg)
 < Is your child unusually sleepy or hard to wake?
     [yes] Yes
     [no] No
@@ -56,19 +55,19 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
 < 🎥
     [show picture] Watch video
 > no
-< (audio cough_or_difficult_breathing.ogg)
+< (audio signs.cough_or_difficult_breathing.question.ogg)
 < Does your child have a cough, or trouble breathing?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio diarrhoea.ogg)
+< (audio signs.diarrhoea.question.ogg)
 < Does your child have diarrhoea (loose or watery stools)?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > yes
-< (audio sunken_eyes.ogg)
+< (audio signs.sunken_eyes.question.ogg)
 < Do your child's eyes look sunken?
     [yes] Yes
     [no] No
@@ -76,8 +75,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
 < 🎥
     [show picture] Watch video
 > no
-< (audio not_drinking_or_drinking_poorly.instruction.ogg)
-< (audio not_drinking_or_drinking_poorly.ogg)
+< (audio signs.not_drinking_or_drinking_poorly.question.ogg)
 < Offer your child some water.
 
 Do they refuse it, or drink only a little?
@@ -85,7 +83,7 @@ Do they refuse it, or drink only a little?
     [no] No
     [not sure] Not sure
 > no
-< (audio restless_irritable.ogg)
+< (audio signs.restless_irritable.question.ogg)
 < Is your child restless or irritable, and hard to settle?
     [yes] Yes
     [no] No
@@ -93,34 +91,33 @@ Do they refuse it, or drink only a little?
 < 🎥
     [show picture] Watch video
 > yes
-< (audio drinking_eagerly_thirsty.ogg)
+< (audio signs.drinking_eagerly_thirsty.question.ogg)
 < Do they drink eagerly, as if very thirsty?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > yes
-< (audio diarrhoea_duration_days.ogg)
+< (audio signs.diarrhoea_duration_days.question.ogg)
 < How many days has the diarrhoea been going on?
 > 2
-< (audio blood_in_stool.ogg)
+< (audio signs.blood_in_stool.question.ogg)
 < Is there blood in your child's stool?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio fever.ogg)
+< (audio signs.fever.question.ogg)
 < Does your child have a fever (feels hot to touch, or a temperature of 99.5 °F or above)?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > yes
-< (audio temperature_f.instruction.ogg)
+< (audio signs.temperature_f.question.ogg)
 < If you have a thermometer, put it under your child's arm for a minute.
-< (audio temperature_f.ogg)
-< What is the temperature in °F? If you cannot measure it now, type no.
+
+What is the temperature in °F? If you cannot measure it now, type no.
 > no
-< (audio stiff_neck.instruction.ogg)
-< (audio stiff_neck.ogg)
+< (audio signs.stiff_neck.question.ogg)
 < Ask your child to look down at their tummy, or gently bend their head forward.
 
 Can they touch their chin to their chest?
@@ -130,25 +127,25 @@ Can they touch their chin to their chest?
 < 🎥
     [show picture] Watch video
 > yes
-< (audio dengue_bleeding_nose_gums.ogg)
+< (audio signs.dengue_bleeding_nose_gums.question.ogg)
 < Any bleeding from your child's nose or gums?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio dengue_blood_stool_vomit.ogg)
+< (audio signs.dengue_blood_stool_vomit.question.ogg)
 < Any blood in your child's stool or vomit?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio dengue_black_stool_vomit.ogg)
+< (audio signs.dengue_black_stool_vomit.question.ogg)
 < Is your child's stool or vomit black?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio dengue_skin_spots.ogg)
+< (audio signs.dengue_skin_spots.question.ogg)
 < Are there tiny red or purple spots on your child's skin?
     [yes] Yes
     [no] No
@@ -156,25 +153,25 @@ Can they touch their chin to their chest?
 < 🖼️
     [show picture] Show picture
 > no
-< (audio dengue_tummy_pain.ogg)
+< (audio signs.dengue_tummy_pain.question.ogg)
 < Does your child have tummy pain that does not go away?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio dengue_keeps_vomiting.ogg)
+< (audio signs.dengue_keeps_vomiting.question.ogg)
 < Does your child keep vomiting?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio fever_cause_limb.ogg)
+< (audio signs.fever_cause_limb.question.ogg)
 < Does your child have a painful arm or leg, or refuse to use it?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio fever_cause_hot_swelling.ogg)
+< (audio signs.fever_cause_hot_swelling.question.ogg)
 < Is there a hot, painful swelling anywhere on your child's body?
     [yes] Yes
     [no] No
@@ -182,25 +179,25 @@ Can they touch their chin to their chest?
 < 🖼️
     [show picture] Show picture
 > no
-< (audio fever_cause_skin.ogg)
+< (audio signs.fever_cause_skin.question.ogg)
 < Is there red, painful skin or a boil anywhere on your child's body?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio fever_cause_urine.ogg)
+< (audio signs.fever_cause_urine.question.ogg)
 < Does your child cry or complain of pain when passing urine?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio fever_cause_lower_tummy.ogg)
+< (audio signs.fever_cause_lower_tummy.question.ogg)
 < Does your child have pain low in the tummy?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio mouth_ulcers.ogg)
+< (audio signs.mouth_ulcers.question.ogg)
 < Are there sores (ulcers) in your child's mouth?
     [yes] Yes
     [no] No
@@ -208,28 +205,28 @@ Can they touch their chin to their chest?
 < 🖼️
     [show picture] Show picture
 > no
-< (audio fever_duration_days.ogg)
+< (audio signs.fever_duration_days.question.ogg)
 < How many days has the fever been going on?
 > 2
-< (audio measles_within_3_months.ogg)
+< (audio signs.measles_within_3_months.question.ogg)
 < Has your child had measles in the last 3 months?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio measles_rash.ogg)
+< (audio signs.measles_rash.question.ogg)
 < Does your child have a rash all over the body?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio ear_problem.ogg)
+< (audio signs.ear_problem.question.ogg)
 < Does your child have ear pain, or fluid coming from the ear?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > no
-< (audio oedema_both_feet.ogg)
+< (audio signs.oedema_both_feet.question.ogg)
 < Are both of your child's feet swollen?
     [yes] Yes
     [no] No
@@ -237,8 +234,7 @@ Can they touch their chin to their chest?
 < 🖼️
     [show picture] Show picture
 > no
-< (audio palms_pale.instruction.ogg)
-< (audio palms_pale.ogg)
+< (audio signs.palms_pale.question.ogg)
 < Look at the skin of your child's palm and compare it with your own.
 
 Is your child's palm paler than yours?
@@ -248,18 +244,18 @@ Is your child's palm paler than yours?
 < 🖼️
     [show picture] Show picture
 > no
-< (audio other_worry.ogg)
+< (audio signs.other_worry.question.ogg)
 < Is anything else worrying you about your child?
     [yes] Yes
     [no] No
 > no
-< (audio line.4c9fe246667f.ogg)
+< (audio immunisation.question.ogg)
 < One more thing. By now Sana should have had the vaccines given at birth, 6 weeks, 10 weeks, 14 weeks, 9 months and 15 months. Have they had all of them?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > [taps] Yes
-< (audio 60226d17ae48e59967d931a794b561b6.ogg)
+< (audio b03350c4f490fc8041a513dd95215825.ogg)
 < *🟡 Clinic visit today: bring Sana to Shalamar OPD.*
 
 *Until you are seen:*
@@ -277,7 +273,7 @@ Shalamar (24/7): 042-111-205-205
 
 This is triage, not a diagnosis.
 < (location None)
-< (audio f28bc4d9957fe5efb447a22a44efd796.ogg)
+< (audio 73762038c0465ef7843fb8217d0f3b9b.ogg)
 < Good. That is every vaccine the chatbot checks for.
 
 Every child needs vitamin A and a deworming medicine every 6 months. If Sana has not had them in the last 6 months, ask for them at Shalamar.
@@ -285,7 +281,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
 == place in the conversation
    done |  |  |  | ["pre:immunisation", "temperature_f"]
 == checks
-   <check 1> | complete | yellow | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000 / https://share.google/bXdQycIbHPGZ53SRE | 0 | she has had fever for 2 days
+   <check 1> | complete | yellow | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore / https://share.google/bXdQycIbHPGZ53SRE | 0 | she has had fever for 2 days
 == answers
    <check 1> | age_months | 26.3 | carried | 
    <check 1> | unable_to_drink | false | asked_parent | 
@@ -332,9 +328,9 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/voice.language.ogg"}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
    in | text |  | paediatrics | 1 | {}
-   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/voice.on.ogg"}
+   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/read_aloud.on_by_default.ogg"}
    out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
@@ -343,82 +339,82 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    out | question | <check 1> | paediatrics | What has brought you here about Sana today? | {}
    in | text | <check 1> | paediatrics | she has had fever for 2 days | {}
    out | section | <check 1> | paediatrics | If you tap a wrong answer, type 'go back'. To see a picture  | {}
-   out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"audio": "audio/en-female/unable_to_drink.instruction.ogg"}
-   out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/unable_to_drink.ogg"}
+   out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/vomits_everything.ogg"}
+   out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "vomits_everything"}
-   out | question | <check 1> | paediatrics | Has your child had a fit or convulsion during this illness? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/convulsions.ogg"}
+   out | question | <check 1> | paediatrics | Has your child had a fit or convulsion during this illness? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "convulsions"}
-   out | question | <check 1> | paediatrics | Is your child unusually sleepy or hard to wake? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/lethargic_or_unconscious.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
+   out | question | <check 1> | paediatrics | Is your child unusually sleepy or hard to wake? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.lethargic_or_unconscious.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "lethargic_or_unconscious"}
-   out | question | <check 1> | paediatrics | Does your child have a cough, or trouble breathing? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/cough_or_difficult_breathing.ogg"}
+   out | question | <check 1> | paediatrics | Does your child have a cough, or trouble breathing? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.cough_or_difficult_breathing.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "cough_or_difficult_breathing"}
-   out | question | <check 1> | paediatrics | Does your child have diarrhoea (loose or watery stools)? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/diarrhoea.ogg"}
+   out | question | <check 1> | paediatrics | Does your child have diarrhoea (loose or watery stools)? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "diarrhoea"}
-   out | question | <check 1> | paediatrics | Do your child's eyes look sunken? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/sunken_eyes.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
+   out | question | <check 1> | paediatrics | Do your child's eyes look sunken? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.sunken_eyes.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "sunken_eyes"}
-   out | instruction | <check 1> | paediatrics | Offer your child some water. | {"audio": "audio/en-female/not_drinking_or_drinking_poorly.instruction.ogg"}
-   out | question | <check 1> | paediatrics | Do they refuse it, or drink only a little? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/not_drinking_or_drinking_poorly.ogg"}
+   out | instruction | <check 1> | paediatrics | Offer your child some water. | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | Do they refuse it, or drink only a little? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.not_drinking_or_drinking_poorly.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "not_drinking_or_drinking_poorly"}
-   out | question | <check 1> | paediatrics | Is your child restless or irritable, and hard to settle? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/restless_irritable.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
+   out | question | <check 1> | paediatrics | Is your child restless or irritable, and hard to settle? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.restless_irritable.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | yes | {"pending": "restless_irritable"}
-   out | question | <check 1> | paediatrics | Do they drink eagerly, as if very thirsty? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/drinking_eagerly_thirsty.ogg"}
+   out | question | <check 1> | paediatrics | Do they drink eagerly, as if very thirsty? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.drinking_eagerly_thirsty.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "drinking_eagerly_thirsty"}
-   out | question | <check 1> | paediatrics | How many days has the diarrhoea been going on? | {"audio": "audio/en-female/diarrhoea_duration_days.ogg"}
+   out | question | <check 1> | paediatrics | How many days has the diarrhoea been going on? | {"audio": "audio/en-female/signs.diarrhoea_duration_days.question.ogg"}
    in | text | <check 1> | paediatrics | 2 | {"pending": "diarrhoea_duration_days"}
-   out | question | <check 1> | paediatrics | Is there blood in your child's stool? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/blood_in_stool.ogg"}
+   out | question | <check 1> | paediatrics | Is there blood in your child's stool? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.blood_in_stool.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "blood_in_stool"}
-   out | question | <check 1> | paediatrics | Does your child have a fever (feels hot to touch, or a tempe | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/fever.ogg"}
+   out | question | <check 1> | paediatrics | Does your child have a fever (feels hot to touch, or a tempe | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "fever"}
-   out | instruction | <check 1> | paediatrics | If you have a thermometer, put it under your child's arm for | {"audio": "audio/en-female/temperature_f.instruction.ogg"}
-   out | question | <check 1> | paediatrics | What is the temperature in °F? If you cannot measure it now, | {"audio": "audio/en-female/temperature_f.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   out | instruction | <check 1> | paediatrics | If you have a thermometer, put it under your child's arm for | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | What is the temperature in °F? If you cannot measure it now, | {"audio": "audio/en-female/signs.temperature_f.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "temperature_f"}
-   out | instruction | <check 1> | paediatrics | Ask your child to look down at their tummy, or gently bend t | {"audio": "audio/en-female/stiff_neck.instruction.ogg"}
-   out | question | <check 1> | paediatrics | Can they touch their chin to their chest? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/stiff_neck.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
+   out | instruction | <check 1> | paediatrics | Ask your child to look down at their tummy, or gently bend t | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | Can they touch their chin to their chest? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.stiff_neck.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | yes | {"pending": "stiff_neck"}
-   out | question | <check 1> | paediatrics | Any bleeding from your child's nose or gums? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/dengue_bleeding_nose_gums.ogg"}
+   out | question | <check 1> | paediatrics | Any bleeding from your child's nose or gums? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.dengue_bleeding_nose_gums.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "dengue_bleeding_nose_gums"}
-   out | question | <check 1> | paediatrics | Any blood in your child's stool or vomit? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/dengue_blood_stool_vomit.ogg"}
+   out | question | <check 1> | paediatrics | Any blood in your child's stool or vomit? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.dengue_blood_stool_vomit.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "dengue_blood_stool_vomit"}
-   out | question | <check 1> | paediatrics | Is your child's stool or vomit black? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/dengue_black_stool_vomit.ogg"}
+   out | question | <check 1> | paediatrics | Is your child's stool or vomit black? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.dengue_black_stool_vomit.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "dengue_black_stool_vomit"}
-   out | question | <check 1> | paediatrics | Are there tiny red or purple spots on your child's skin? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/dengue_skin_spots.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   out | question | <check 1> | paediatrics | Are there tiny red or purple spots on your child's skin? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.dengue_skin_spots.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "dengue_skin_spots"}
-   out | question | <check 1> | paediatrics | Does your child have tummy pain that does not go away? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/dengue_tummy_pain.ogg"}
+   out | question | <check 1> | paediatrics | Does your child have tummy pain that does not go away? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.dengue_tummy_pain.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "dengue_tummy_pain"}
-   out | question | <check 1> | paediatrics | Does your child keep vomiting? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/dengue_keeps_vomiting.ogg"}
+   out | question | <check 1> | paediatrics | Does your child keep vomiting? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.dengue_keeps_vomiting.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "dengue_keeps_vomiting"}
-   out | question | <check 1> | paediatrics | Does your child have a painful arm or leg, or refuse to use  | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/fever_cause_limb.ogg"}
+   out | question | <check 1> | paediatrics | Does your child have a painful arm or leg, or refuse to use  | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever_cause_limb.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "fever_cause_limb"}
-   out | question | <check 1> | paediatrics | Is there a hot, painful swelling anywhere on your child's bo | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/fever_cause_hot_swelling.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   out | question | <check 1> | paediatrics | Is there a hot, painful swelling anywhere on your child's bo | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever_cause_hot_swelling.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "fever_cause_hot_swelling"}
-   out | question | <check 1> | paediatrics | Is there red, painful skin or a boil anywhere on your child' | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/fever_cause_skin.ogg"}
+   out | question | <check 1> | paediatrics | Is there red, painful skin or a boil anywhere on your child' | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever_cause_skin.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "fever_cause_skin"}
-   out | question | <check 1> | paediatrics | Does your child cry or complain of pain when passing urine? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/fever_cause_urine.ogg"}
+   out | question | <check 1> | paediatrics | Does your child cry or complain of pain when passing urine? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever_cause_urine.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "fever_cause_urine"}
-   out | question | <check 1> | paediatrics | Does your child have pain low in the tummy? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/fever_cause_lower_tummy.ogg"}
+   out | question | <check 1> | paediatrics | Does your child have pain low in the tummy? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever_cause_lower_tummy.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "fever_cause_lower_tummy"}
-   out | question | <check 1> | paediatrics | Are there sores (ulcers) in your child's mouth? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/mouth_ulcers.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   out | question | <check 1> | paediatrics | Are there sores (ulcers) in your child's mouth? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.mouth_ulcers.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "mouth_ulcers"}
-   out | question | <check 1> | paediatrics | How many days has the fever been going on? | {"audio": "audio/en-female/fever_duration_days.ogg"}
+   out | question | <check 1> | paediatrics | How many days has the fever been going on? | {"audio": "audio/en-female/signs.fever_duration_days.question.ogg"}
    in | text | <check 1> | paediatrics | 2 | {"pending": "fever_duration_days"}
-   out | question | <check 1> | paediatrics | Has your child had measles in the last 3 months? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/measles_within_3_months.ogg"}
+   out | question | <check 1> | paediatrics | Has your child had measles in the last 3 months? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.measles_within_3_months.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "measles_within_3_months"}
-   out | question | <check 1> | paediatrics | Does your child have a rash all over the body? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/measles_rash.ogg"}
+   out | question | <check 1> | paediatrics | Does your child have a rash all over the body? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.measles_rash.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "measles_rash"}
-   out | question | <check 1> | paediatrics | Does your child have ear pain, or fluid coming from the ear? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/ear_problem.ogg"}
+   out | question | <check 1> | paediatrics | Does your child have ear pain, or fluid coming from the ear? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.ear_problem.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "ear_problem"}
-   out | question | <check 1> | paediatrics | Are both of your child's feet swollen? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/oedema_both_feet.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   out | question | <check 1> | paediatrics | Are both of your child's feet swollen? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.oedema_both_feet.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "oedema_both_feet"}
-   out | instruction | <check 1> | paediatrics | Look at the skin of your child's palm and compare it with yo | {"audio": "audio/en-female/palms_pale.instruction.ogg"}
-   out | question | <check 1> | paediatrics | Is your child's palm paler than yours? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/palms_pale.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   out | instruction | <check 1> | paediatrics | Look at the skin of your child's palm and compare it with yo | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | Is your child's palm paler than yours? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.palms_pale.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "palms_pale"}
-   out | question | <check 1> | paediatrics | Is anything else worrying you about your child? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}], "audio": "audio/en-female/other_worry.ogg"}
+   out | question | <check 1> | paediatrics | Is anything else worrying you about your child? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}], "audio": "audio/en-female/signs.other_worry.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "other_worry"}
    out | question | <check 1> | paediatrics | One more thing. By now Sana should have had the vaccines giv | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | yes | {}
-   out | result | <check 1> | paediatrics |  | {"colour": "yellow", "header": "Clinic visit today: bring Sana to Shalamar OPD.", "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "some dehydration", "certain": true, "detail": "", "confidence": 0.7, "low_confidence": true, "confidence_note": "This rests on drinking eagerly thirsty, which asks you to check something yourself. If you were unsure, it is worth checking again."}, {"name": "malaria suspected", "certain": true, "detail": "", "confidence": 1.0, "low_confidence": false, "confidence_note": ""}], "notes": ["This rests on drinking eagerly thirsty, which asks you to check something yourself. If you were unsure, it is worth checking again."], "escalated": false, "cautious": false, "home_care": {"heading": "Until you are seen:", "steps": ["Give extra fluids such as soup, rice water, yoghurt drinks or clean water.", "Keep feeding Sana."]}, "advice": {"heading": "Go to Shalamar Emergency at once if Sana:", "signs": ["is not able to drink or breastfeed", "becomes sicker", "has blood in the stool", "is drinking poorly"]}, "follow_up": {"lines": ["Shalamar will check on Sana in 3 days. If Sana is not better within 72 hours, bring them to Shalamar to be seen."]}, "emoji": "\ud83d\udfe1", "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"}, "footer": "This is triage, not a diagnosis.", "why": null}
+   out | result | <check 1> | paediatrics |  | {"colour": "yellow", "header": "Clinic visit today: bring Sana to Shalamar OPD.", "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "some dehydration", "certain": true, "detail": "", "confidence": 0.7, "low_confidence": true, "confidence_note": "This rests on drinking eagerly thirsty, which asks you to check something yourself. If you were unsure, it is worth checking again."}, {"name": "malaria suspected", "certain": true, "detail": "", "confidence": 1.0, "low_confidence": false, "confidence_note": ""}], "notes": ["This rests on drinking eagerly thirsty, which asks you to check something yourself. If you were unsure, it is worth checking again."], "escalated": false, "cautious": false, "home_care": {"heading": "Until you are seen:", "steps": ["Give extra fluids such as soup, rice water, yoghurt drinks or clean water.", "Keep feeding Sana."]}, "advice": {"heading": "Go to Shalamar Emergency at once if Sana:", "signs": ["is not able to drink or breastfeed", "becomes sicker", "has blood in the stool", "is drinking poorly"]}, "follow_up": {"lines": ["Shalamar will check on Sana in 3 days. If Sana is not better within 72 hours, bring them to Shalamar to be seen."]}, "emoji": "\ud83d\udfe1", "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}, "footer": "This is triage, not a diagnosis.", "why": null}
    out | advice | <check 1> | paediatrics | Good. That is every vaccine the chatbot checks for. | {}
    out | advice | <check 1> | paediatrics | Every child needs vitamin A and a deworming medicine every 6 | {}
 == Audit Log

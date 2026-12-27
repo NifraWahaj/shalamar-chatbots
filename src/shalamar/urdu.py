@@ -16,7 +16,7 @@ from functools import cache
 
 import yaml
 
-from shalamar import languages
+from shalamar import languages, lines
 from shalamar.media import find as find_media
 
 # Parts of a message that are not words for the family: ids, file names, colours.
@@ -68,14 +68,27 @@ _LEAD = re.compile(r"^[\s•\-*•🔴🟡🟢]*")
 
 @cache
 def _words() -> dict:
-    """The platform's agreed Urdu (languages/ur/lines.yaml) and each chatbot's own, read together: their messages in one table, and each section a chatbot's file has."""
-    words: dict = {}
-    for folder in reversed(languages.folders("ur")):  # the platform's last: its own lines are its own
-        path = folder / "lines.yaml"
-        if not path.is_file():
-            continue
-        for section, entries in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items():
-            words[section] = {**words.get(section, {}), **(entries or {})}
+    """The agreed Urdu of the platform and each chatbot, read together: every line in one table of
+    messages by its English, and each sign's, module's and answer button's by its id. From each
+    owner's catalogue (src/shalamar/lines.py), or from its languages/ur/lines.yaml where it has none."""
+    words: dict = {"messages": {}, "signs": {}, "modules": {}, "buttons": {}}
+    for home in reversed(languages.homes()):  # the platform's last: its own lines are its own
+        path = home / "ur" / "lines.yaml"
+        if path.is_file() and not lines.catalogue(home):
+            for section, entries in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items():
+                words[section] = {**words.get(section, {}), **(entries or {})}
+        for line_id, entry in lines.catalogue(home).items():
+            if "ur" not in entry:
+                continue
+            said = {"text": entry["ur"], "agreed": bool(entry.get("agreed"))}
+            part = line_id.split(".")
+            if part[0] == "signs" and len(part) == 3:
+                words["signs"].setdefault(part[1], {})[part[2]] = said
+            elif part[0] == "modules" and part[-1] == "intro":
+                words["modules"].setdefault(part[1], {})["intro"] = said
+            elif part[0] == "answer":
+                words["buttons"][entry["en"].lower()] = said
+            words["messages"][entry["en"]] = said
     return words
 
 
@@ -117,7 +130,14 @@ def sign(sign_id: str, part: str, english: str, language: str | None) -> str:
     """A sign's `question`, `instruction` or `retry`."""
     if language != "ur":
         return english
-    return _agreed(_words().get("signs", {}).get(sign_id, {}).get(part)) or english
+    words = _words()
+    # A line two signs share (the skin pinch) has one id of its own: found by its words.
+    by_words = {" ".join(k.split()): v for k, v in words["messages"].items()}
+    return (
+        _agreed(words["signs"].get(sign_id, {}).get(part))
+        or _agreed(by_words.get(" ".join(english.split())))
+        or english
+    )
 
 
 def intro(module_id: str, english: str, language: str | None) -> str:
@@ -166,8 +186,9 @@ def _table(drafts: bool) -> tuple[dict, list]:
         urdu = _agreed(entry, drafts)
         if not urdu:
             continue
+        english = " ".join(english.split())  # matched as a message's words are: spaces made one
         if "{" not in english:
-            exact[" ".join(english.split())] = urdu
+            exact[english] = urdu
             continue
         pattern, names = "", []
         for literal, name in re.findall(r"([^{]*)(?:\{(\w+)\})?", english):
@@ -201,6 +222,8 @@ def _value(text: str, name: str, drafts: bool) -> str:
     """What fills a placeholder: a known phrase, a list of them ("becomes sicker or develops a
     fever"), or numbers with their units ("6 weeks and 10 weeks"). A name, or someone's own
     words, is kept."""
+    if name == "medicine":
+        return _medicine(text, drafts)
     if name in _AS_SAID:
         return text
     exact, _ = _table(drafts)
@@ -215,6 +238,16 @@ def _value(text: str, name: str, drafts: bool) -> str:
 
     parts = re.split(r"(, | or | and )", text)
     return _runs(parts[::2], parts[1::2], piece, lambda sep: _JOINS[sep])
+
+
+def _medicine(text: str, drafts: bool) -> str:
+    """A medicine as the doctor wrote it ("Amoxicillin syrup 250 mg / 5 ml: 5 ml, 3 times a day,
+    after food"): its name and dose kept, how often and when in Urdu (src/shalamar/medicine.py)."""
+    name, colon, rest = text.partition(": ")
+    if not colon:
+        return text
+    dose, *how = rest.split(", ")
+    return f"{name}: " + "، ".join([dose, *(_line(part, drafts) or part for part in how)])
 
 
 def _line(text: str, drafts: bool) -> str | None:

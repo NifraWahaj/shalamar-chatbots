@@ -19,7 +19,8 @@ from shalamar_paediatrics.reading.symptoms import _mentioned
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.rules.questions import collect_signs
 from shalamar_paediatrics.store import Place, in_check
-from shalamar_paediatrics.wording.question_replies import _aloud, _picture
+from shalamar_paediatrics.wording.question_replies import _aloud, _key, _picture
+from shalamar_paediatrics.words import say
 
 # "in 30 seconds", "half a minute", "15 sec", "آدھا منٹ": a count over part of a minute.
 _PART_OF_MINUTE = re.compile(
@@ -92,7 +93,7 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
 def how_to(sign: str, spec: dict[str, Any]) -> Reply:
     """How to do the check this question asks for, in the rulebook's words, with its recording."""
     said: dict[str, Any] = {}
-    _aloud(said, f"{sign}.retry")
+    _aloud(said, _key(spec["retry"], f"{sign}.retry"))
     return Reply("instruction", urdu.sign(sign, "retry", " ".join(spec["retry"].split()), _LANGUAGE.get()), said)
 
 
@@ -153,7 +154,7 @@ def denied_after_mentioning(turn: Turn, state: Place, read: Reading) -> list[Rep
     turn.move(retried=read.retried | {key})
     turn.audit("rechecked_mention", detail=f"{read.where} {{words}}", words=f"'{word}'")
     return [
-        Reply("note", f'Earlier you mentioned "{word}". Just to confirm:'),
+        Reply("note", say("asking.confirm_mention").format(word=word)),
         *prompts.ask(turn.engine, read.sign, None),
     ]
 
@@ -199,11 +200,11 @@ def not_understood(turn: Turn, state: Place, read: Reading) -> list[Reply] | Non
         # They did send a number; it is just not one this question can take. The reply does NOT
         # quote the range: the bottom of the breath count is 10, and a parent whose child is not
         # breathing types 0.
-        hint = "That does not look right for this question. Please check and send it again, or say you are not sure."
+        hint = say("retry.not_right")
     elif read.spec["type"] == "number":
-        hint = "Sorry, I need a number for that one - or just say you are not sure."
+        hint = say("retry.need_number")
     else:
-        hint = "Sorry, I did not follow. Please tap an option: Yes, No or Not sure."
+        hint = say("retry.tap_option")
     return [Reply("note", hint), prompts.question(turn.engine, read.sign)]
 
 

@@ -92,10 +92,11 @@ flowchart LR
 | `src/shalamar/` | The platform (one module per area, described below) |
 | `src/shalamar/store/` | The platform's database access, one file per area (households, sign-up, messages, staff, audit…) |
 | `knowledge/platform.yaml` | What the platform itself says to families, in English |
-| `languages/<code>/` | A folder for each language: the platform's agreed words (`lines.yaml`), what is read aloud in place of a line with a name in it (`spoken.yaml`), and its voice notes (`audio/`) |
+| `languages/lines.yaml` | The platform's catalogue of lines: each line by its id, in English and Urdu, with what its voice note says |
+| `languages/<code>/` | A folder for each language: the shared emergency words (`emergencies.yaml`) and the voice notes (`audio/`) |
 | `bots/paediatrics/src/shalamar_paediatrics/` | The Paediatrics chatbot (described below), with its store (`store/`, on the platform's connection) and its own migrations (`store/migrations/`) |
 | `bots/paediatrics/knowledge/imci_rules.yaml` | The rulebook: signs (questions), modules, classifications, results, check-ins, every text families see |
-| `bots/paediatrics/languages/<code>/` | The same for the chatbot's own lines; `agreed: false` lines are sent in English |
+| `bots/paediatrics/languages/` | The same for the chatbot's own lines (`lines.yaml`); `agreed: false` lines are sent in English |
 | `bots/paediatrics/media/` | Its pictures and clips |
 | `bots/paediatrics/tests/` | Its tests: clinical, safety, snapshot and feature tests, played through the platform |
 | `config/access.yaml` | Roles, the permissions each grants, job titles |
@@ -381,8 +382,7 @@ The layout:
 ```
 bots/appointments/
   pyproject.toml
-  languages/ur/lines.yaml               its words in Urdu
-  languages/en, ur/spoken.yaml          what is spoken in place of a line that changes
+  languages/lines.yaml                  its lines, by id, in English and Urdu
   languages/en, ur/audio/               its recordings, once made
   src/shalamar_appointments/
     __init__.py                         empty
@@ -1420,85 +1420,83 @@ Every emergency word needs two tests: a message that sets it off, and a close on
 - **While a doctor is talking with a family**, the platform keeps what they type for the doctor and your chatbot is not given it. An emergency is still answered: the platform asks your `emergency` about every typed message then, so look for your own words in it as well as the shared ones, and return `None` for anything else. A photo or voice note still goes to your chatbot, which asks the family to type.
 - **A stopped or paused chatbot, and a doctor's chat, are the platform's work.** Your chatbot needs no code for them. During a pause before an update, families part-way through a check may finish it. If something a family writes would start their check again, say so with `starts_again(number, text)`, and they get the "not available" line instead.
 
-### 7. Its Urdu
+### 7. Its lines and their Urdu
 
-Each language has its own folder. The platform stores its words in `languages/`. Each chatbot
-stores its words in `bots/<programme>/languages/`.
+Each owner keeps one catalogue of every line it sends families: the platform in
+`languages/lines.yaml`, each chatbot in `bots/<programme>/languages/lines.yaml`
+(`src/shalamar/lines.py`). Each line has one id, and its English, its Urdu and what its voice note
+says are kept together under that id. Code names a line by its id (`lines.line(folder, id)`, or a
+`say` made with `lines.lookup`); a rulebook or settings file names it with the `!line` tag. A
+chatbot names one of the platform's lines as `platform:<id>`, for example the hospital's address.
 
-Run `uv run tools/check_languages.py` to identify lines without agreed Urdu or a recording.
-The check excludes only the gaps recorded in `languages/allowed-gaps.yaml`.
-
-Write each English line exactly as it is sent, with its Urdu. **Only the project lead sets `agreed: true`**, one line at a time. A line that is not agreed goes out in English, with two exceptions:
-
-- If the whole line has no agreed Urdu, each of its sentences is tried on its own, so a message can come out half in Urdu.
-- If another chatbot already has the same line agreed ("Yes", "I agree"), that Urdu is used.
-
-The lines in `description.py` (menu line, button, consent, stopped line) go under `messages` too.
-
-File: `bots/appointments/languages/ur/lines.yaml`
+File: `bots/appointments/languages/lines.yaml`
 
 ```yaml
-# Urdu for what the appointments chatbot says. Drafts: only the project lead sets agreed: true.
-# A line not agreed goes out in English.
-
-messages:
-  "What would you like to do?": {text: "آپ کیا کرنا چاہتے ہیں؟", agreed: false}
-  "Book a visit": {text: "وقت لینا", agreed: false}
-  "Thank you. We have noted: {quote}. The appointments desk will reply.": {text: "شکریہ۔ ہم نے لکھ لیا ہے: {quote}۔ اپائنٹمنٹ ڈیسک جواب دے گا۔", agreed: false}
+# Every line the appointments chatbot sends a family. Only the project lead sets agreed: true.
+menu.ask:
+  en: "What would you like to do?"
+  ur: "آپ کیا کرنا چاہتے ہیں؟"
+  agreed: false
+menu.book:
+  en: "Book a visit"
+  ur: "وقت لینا"
+  agreed: false
+  aloud: false  # a button
+noted:
+  en: "Thank you. We have noted: {quote}. The appointments desk will reply."
+  ur: "شکریہ۔ ہم نے لکھ لیا ہے: {quote}۔ اپائنٹمنٹ ڈیسک جواب دے گا۔"
+  agreed: false
+  voice: {en: "Thank you. We have noted your day. The appointments desk will reply.", ur: "شکریہ۔ ہم نے آپ کا دن لکھ لیا ہے۔ اپائنٹمنٹ ڈیسک جواب دے گا۔"}
 ```
 
-- Buttons go under `messages` too, at most 20 characters in Urdu.
+| Key | Meaning |
+|---|---|
+| `en` | The line as it is sent in English |
+| `ur` | Its Urdu. **Only the project lead sets `agreed: true`**, one line at a time; a line not agreed goes out in English |
+| `voice` | What the voice note says where it differs from the line: "your child" in place of a name, the time "written in this message" in place of a date |
+| `aloud` | `false` for a line never read aloud on its own (a button, a piece of other lines); `[ur]` for one read aloud in Urdu only |
+| `voice_first` | The id of a line its voice note says first (a question and the instruction sent before it make one voice note) |
+| `one_language` | A line written in both languages at once, with no Urdu of its own; its `voice` gives each language's half |
+
+The Urdu is still matched to a message by its words when the message is sent, so a line in code
+must be sent exactly as its catalogue entry reads. Where a whole line has no agreed Urdu, each of
+its sentences is tried on its own, so a message can come out partly in Urdu.
+
 - **The name of a slot matters.** The platform matches the filled-in sentence to the line, and each name allows only certain contents (`_FILLS` in `src/shalamar/urdu.py`). If they do not match, the line goes out in English even when agreed:
 
   | Slot names | May hold |
   |---|---|
-  | `quote`, `word`, `by`, `doctor`, `medicine`, `code` | Anything, kept as it is. Use `quote` for a family's own words |
+  | `quote`, `word`, `by`, `doctor`, `code` | Anything, kept as it is. Use `quote` for a family's own words |
+  | `medicine` | A medicine as the doctor wrote it: its name and dose are kept, how often and when are translated |
   | `name`, `child`, `new`, `current` | Up to 40 characters, no comma, full stop, `!` or `?` |
   | `day`, `days`, `age`, `time`, `n`, `hours`, `due` and others | Must hold a number: "3 days", not "Monday" |
   | Any other name | Anything without a full stop, `!` or `?` |
-- All chatbots' Urdu is read as one table. If two have the same English line, the first in `CHATBOTS` wins.
+- All catalogues' Urdu is read as one table. If two have the same English line, the first in `CHATBOTS` wins.
 
-**It worked if** the chatbot loads, and a family in Urdu gets English for every line still `false`, apart from the two exceptions above.
+Two checks keep a catalogue whole:
+
+- `uv run tools/check_languages.py` lists every line without agreed Urdu, and every line read aloud whose recording is missing or says other words. It excludes only the gaps recorded in `languages/allowed-gaps.yaml`.
+- `lines.problems(folder, sources)`, run by each owner's `test_line_catalogue.py`, fails on a line nothing names, a name with no line, and two entries with the same words.
+
+**It worked if** the chatbot loads, both checks pass, and a family in Urdu gets English for every line still `false`.
 
 ### 8. Its voice notes
 
-The platform reads a message aloud if it finds a recording of its words. The chatbot needs no
-additional action. The following items are required.
-
-| File | Holds |
-|---|---|
-| `languages/en/spoken.yaml`, `languages/ur/spoken.yaml` | For a line with a slot, the words to speak instead ("your day" for `{quote}`). Same rule: `agreed: true` only by the project lead |
-| `languages/en/audio/`, `languages/ur/audio/` | The recordings: mono OGG with Opus |
-| `languages/<code>/audio/index.yaml` | Which recording reads which line, by its English words. The tool writes it |
-
-File: `bots/appointments/languages/en/spoken.yaml`
-
-```yaml
-# What is spoken in place of a line that changes per family.
-"Thank you. We have noted: {quote}. The appointments desk will reply.": {text: "Thank you. We have noted your day. The appointments desk will reply."}
-```
-
-File: `bots/appointments/languages/ur/spoken.yaml`
-
-```yaml
-# The same in Urdu. Drafts: only the project lead sets agreed: true.
-"Thank you. We have noted: {quote}. The appointments desk will reply.": {text: "شکریہ۔ ہم نے آپ کا دن لکھ لیا ہے۔ اپائنٹمنٹ ڈیسک جواب دے گا۔", agreed: false}
-```
-
-The example shows an entry in `index.yaml` for the English recordings folder:
-
-```yaml
-"You are welcome.": {file: line.0123456789ab.ogg, says: "You are welcome."}
-```
-
-To see and make recordings:
+The platform reads a message aloud when it finds a current recording of its words. The chatbot
+needs no additional code. Each line read aloud has one recording per language, named by its id:
+`languages/<code>/audio/<id>.ogg`, mono OGG with Opus. `audio/index.yaml` lists each recording with
+the words it says (`<id>: <words>`); the tool writes it, and a recording whose words no longer match
+its line is not played.
 
 ```bash
-uv run python tools/make_audio.py --every-message --list            # what would be recorded
-uv run python tools/make_audio.py --every-message --piper <voice>.onnx   # record it (needs Piper and ffmpeg)
+uv run python tools/make_audio.py --every-message --list                   # what would be recorded
+uv run python tools/make_audio.py --every-message --piper <voice>.onnx    # record it (needs Piper and ffmpeg)
 ```
 
-The tool records the lines of every chatbot listed in `CHATBOTS`: what `description.py` says to families, and every line under `messages` in `languages/ur/lines.yaml`. **So a line you want read aloud must be in that file**, even while its Urdu is not agreed. A lone word ("Yes") is taken for a button and is not recorded. If your chatbot keeps its lines elsewhere, such as in a rulebook, give them yourself in `bots/<programme>/tools/recordings.py` (`src/shalamar/chatbot_tools.py` says how; Paediatrics does). Each recording goes in its owner's folder. Until a line is recorded, it goes as words only, which is safe. Do not write `index.yaml` by hand.
+The tool records only the lines never recorded or reworded since, unless given `--again`. Before
+speaking a line it applies `voice.spoken_form`: phone numbers are read digit by digit, dashes,
+brackets and colons become pauses, °F is said in full, and words the voice mispronounces are
+respelt. Until a line is recorded, it goes as words only, which is safe.
 
 ### 9. Install it and list it
 

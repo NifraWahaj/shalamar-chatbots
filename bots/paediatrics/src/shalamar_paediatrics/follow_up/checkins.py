@@ -26,6 +26,7 @@ from shalamar.replies import Reply
 from shalamar_paediatrics.description import PROGRAMME as PAEDIATRIC
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import PaediatricStore
+from shalamar_paediatrics.words import say
 
 
 def _iso(dt: datetime) -> str:
@@ -157,7 +158,7 @@ def _send_template(store: PaediatricStore, conv: Conversation, template: Templat
     """More than 24 hours since the family wrote: only a template Meta has approved may be sent."""
     child = store.get_child(c["child_id"])
     try:
-        template(c["sender_id"], child.label if child else "your child")
+        template(c["sender_id"], child.label if child else say("child.unnamed"))
     except Exception as exc:
         _call(store, conv, c, f"template failed: {exc}"[:200], "Check-in could not be sent: phone the family")
         return f"{c['id']} staff_call (template failed)"

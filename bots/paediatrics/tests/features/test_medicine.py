@@ -486,13 +486,17 @@ def test_the_family_can_stop_the_reminders(check, tmp_path):
 
 
 def test_the_medicine_line_stays_whole_in_urdu(check):
-    """The doctor's own line has a colon and numbers in it; the numbers before it take none of it."""
+    """The doctor's own line has a colon and numbers in it; the numbers before it take none of it.
+    Its name and dose stay as the doctor wrote them; how often and when are in Urdu."""
     from shalamar import urdu
 
     line = "Amoxicillin syrup 250 mg / 5 ml: 5 ml, 3 times a day"
     daily = urdu.say(f"Medicine check for Ali, day 2 of 5:\n{line}\nHas Ali had all of today's doses?", "ur")
     dose = urdu.say(f"Medicine time for Ali (08:00):\n{line}\nHave you given this dose?", "ur")
+    said = "Amoxicillin syrup 250 mg / 5 ml: 5 ml، دن میں 3 بار"
     check(
-        "the daily check", (daily.split("\n")[0], daily.split("\n")[1]), ("Ali کی دوا کی جانچ، 5 دن میں سے دن 2:", line)
+        "the daily check", (daily.split("\n")[0], daily.split("\n")[1]), ("Ali کی دوا کی جانچ، 5 دن میں سے دن 2:", said)
     )
-    check("the reminder", (dose.split("\n")[0], dose.split("\n")[1]), ("Ali کی دوا کا وقت (08:00):", line))
+    check("the reminder", (dose.split("\n")[0], dose.split("\n")[1]), ("Ali کی دوا کا وقت (08:00):", said))
+    food = urdu.say(f"Medicine time for Ali (08:00):\n{line}, before food\nHave you given this dose?", "ur")
+    check("before food", food.split("\n")[1], said + "، کھانے سے پہلے")

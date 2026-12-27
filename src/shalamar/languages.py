@@ -17,11 +17,15 @@ its folders have no `lines.yaml`.
 from pathlib import Path
 
 
-def folders(language: str) -> list[Path]:
-    """This language's folders, in order: the platform's own, then each chatbot's."""
+def homes() -> list[Path]:
+    """Each owner's `languages` folder, in order: the platform's own, then each chatbot's. Each holds
+    that owner's catalogue of lines (`lines.yaml`, src/shalamar/lines.py)."""
     from shalamar import programmes
     from shalamar.paths import ROOT
 
-    return [
-        home / language for home in (ROOT / "languages", *(d.languages for d in programmes.declared() if d.languages))
-    ]
+    return [ROOT / "languages", *(d.languages for d in programmes.declared() if d.languages)]
+
+
+def folders(language: str) -> list[Path]:
+    """This language's folders, in order: the platform's own, then each chatbot's."""
+    return [home / language for home in homes()]

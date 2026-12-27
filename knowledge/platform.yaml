@@ -4,74 +4,74 @@
 
 # A number that is not registered, or is switched off: these and nothing else, whatever it sends.
 not_registered:
-  - "This chatbot is currently available only to Shalamar patients who have been registered for it."
+  - !line not_registered.0
   # Agreed 22 Dec 2026; in English (the number has no language).
-  - "If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
+  - !line not_registered.1
 
 # Codes sent in one message (src/shalamar/codes.py), for any programme.
 codes:
-  accepted_many: "Codes accepted: {names}."
-  wrong_one: "One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one."
-  wrong_many: "{n} codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones."
+  accepted_many: !line codes.accepted_many
+  wrong_one: !line codes.wrong_one
+  wrong_many: !line codes.wrong_many
 
 # The family's language, asked once, after the opening line and before the first check
 # (families should use the chatbot in the language they prefer).
 language:
-  question: "Which language would you like to use?"
+  question: !line language.question
   # WhatsApp has no settings screen, so the words are the switch, as they are for the voice
   # notes. Said here because this is the only moment a family is certain to be reading English.
-  explain: "To change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔"
+  explain: !line language.explain
   options:
-    - {id: en, label: "English", name: "English", in_this: "English", words: [english, eng, "انگریزی", "انگلش", "1"]}
-    - {id: ur, label: "Urdu – اردو", name: "Urdu", in_this: "اردو", words: [urdu, "اردو", "2"]}
+    - {id: en, label: !line language.options.en.label, name: "English", in_this: "English", words: [english, eng, "انگریزی", "انگلش", "1"]}
+    - {id: ur, label: !line language.options.ur.label, name: "Urdu", in_this: "اردو", words: [urdu, "اردو", "2"]}
   # A language is offered once all of it is ready, or not shown at all. The reply to anything
   # but a tap names no language, so it never needs changing when one is added.
-  retry: "Please tap your language."
+  retry: !line language.retry
   # Said after "urdu" or "english" written on its own, at any point, whether or not a check is
   # under way (answers._wants_language). Always rendered in the language just chosen, so
   # {language} is that language's own word for itself.
-  switched: "We will carry on in {language}."
+  switched: !line language.switched
   # Said with the question as an Urdu voice note (languages/ur/audio/voice.language.ogg), for
   # a parent who cannot read the question. Only the Urdu is spoken.
-  spoken: "Tap English or Urdu to choose the language."
+  spoken: !line language.spoken
 
 # What a family is told when a message could not be answered: a chatbot failed or took too long,
 # or the platform itself failed. One line for every chatbot (agreed in English and Urdu,
 # 23 Dec 2026); staff are alerted to phone the family. Not the staff pause (below).
-not_available: "Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122."
+not_available: !line not_available
 
 # What a family in the middle of a check is told when the chatbot has been updated since and its
 # questions or rules have changed (agreed in English and Urdu, 24 Dec 2026).
-updated: "This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin."
+updated: !line updated
 
 # What a family is told when they type a shared emergency (src/shalamar/emergencies.py) and no chatbot
 # has its own reply to give: at the menu, during sign-up, or with a chatbot that has none (agreed in
 # English and Urdu, 23 Dec 2026). The place follows it as a map pin; the paediatric rulebook
 # has the same one for its own results (result.location).
 emergency:
-  reply: "*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don't wait for a reply here."
+  reply: !line emergency.reply
   place:
     latitude: 31.5752544
     longitude: 74.379832
-    name: "Shalamar Hospital"
-    address: "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"
+    name: !line emergency.place.name
+    address: !line emergency.place.address
 
 # The voice notes, for every chatbot: said after "voice off" or "voice on" written on its own
 # (src/shalamar/typed.py), each naming the words that change it back.
 read_aloud:
-  turned_on: "The questions will be read out loud too. Write \"voice off\" to stop them."
-  turned_off: "The questions will not be read out loud. Write \"voice on\" if you would like them."
+  turned_on: !line read_aloud.turned_on
+  turned_off: !line read_aloud.turned_off
 
 # A doctor talking with a family: said after the family's first message following each of the
 # doctor's, so that they are never left wondering whether it arrived.
 doctor_chat:
-  sent: "Sent to Shalamar staff, who will reply here."
+  sent: !line doctor_chat.sent
 
 # Pausing the chatbot for every family (System status): the platform's, moved word for word from
 # the paediatric rulebook. Families who wrote while it was paused are told once, when it
 # is back on.
 availability:
-  resumed_all: "The Shalamar Hospital chatbot is available again. You can send a message at any time."
+  resumed_all: !line availability.resumed_all
   # Why it was paused for everyone: shown to staff only, never to families. The ids are
   # stored with each pause, so keep them when a label is reworded; `needs_note` means the
   # administrator must say why in their own words.

@@ -25,9 +25,8 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-import yaml
-
-from shalamar_paediatrics.paths import KNOWLEDGE
+from shalamar import lines
+from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES
 from shalamar_paediatrics.rules.confidence import Confidence
 from shalamar_paediatrics.rules.logic import FALSE, TRUE, UNKNOWN, Condition, Facts, Rules, Sources
 
@@ -102,10 +101,17 @@ def _questions_version(rules: Rules) -> str:
     return hashlib.sha256(written.encode()).hexdigest()[:12]
 
 
+def rulebook(rules_path: Path = RULES_PATH) -> Rules:
+    """The rulebook, its words (`!line`) from this chatbot's catalogue (languages/lines.yaml)."""
+    rules: Rules = lines.load(Path(rules_path).read_text(encoding="utf-8"), LANGUAGES)
+    return rules
+
+
 class Engine:
     def __init__(self, rules_path: Path = RULES_PATH) -> None:
-        raw = Path(rules_path).read_bytes()
-        self.rules: Rules = yaml.safe_load(raw.decode("utf-8"))
+        # The rulebook names its words by id (`!line`); they are in this chatbot's catalogue.
+        raw = Path(rules_path).read_bytes() + (LANGUAGES / lines.FILE).read_bytes()
+        self.rules: Rules = rulebook(rules_path)
         # Stamped on every outcome (assessment.rules_version), so an outcome can always be traced
         # to the rules it was decided under, and a later rule change shows as a difference.
         self.version = f"{_app_version()}+{hashlib.sha256(raw).hexdigest()[:8]}"

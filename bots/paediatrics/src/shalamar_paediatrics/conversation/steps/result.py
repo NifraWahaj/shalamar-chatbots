@@ -15,6 +15,7 @@ from shalamar_paediatrics.rules import checkin_plan
 from shalamar_paediatrics.rules.engine import Result
 from shalamar_paediatrics.store import Place, in_check
 from shalamar_paediatrics.wording.results import format_result, not_covered, personal_result
+from shalamar_paediatrics.words import say
 
 
 def finish(turn: Turn, state: Place, facts: dict[str, Any], sources: dict[str, str]) -> list[Reply]:
@@ -82,9 +83,7 @@ def changed(turn: Turn, state: Place, before: str | None, now: str) -> list[Repl
     return [
         Reply(
             "note",
-            "Updated recommendation, based on your change. "
-            "If you are still worried, take your child to Shalamar "
-            "emergency anyway.",
+            say("result.changed"),
         )
     ]
 
@@ -111,7 +110,7 @@ def immunisation_advice(turn: Turn, child_id: str, facts: dict[str, Any]) -> lis
         return []
     if answer is False:
         child = turn.store.get_child(child_id)
-        return [Reply("advice", block["behind"].format(name=child.label if child else "your child"))]
+        return [Reply("advice", block["behind"].format(name=child.label if child else say("child.unnamed")))]
     through = facts.get("immunisation_through") or 0
     later = [d for d in block["schedule"] if d["age_months"] > through]
     return [Reply("advice", block["up_to_date"].format(next=later[0]["when"]) if later else block["complete"])]
@@ -125,7 +124,7 @@ def supplements(turn: Turn, child_id: str, facts: dict[str, Any]) -> list[Reply]
     if not block or age is None or age < block["vitamin_a_from_months"]:
         return []
     child = turn.store.get_child(child_id)
-    name = child.label if child else "your child"
+    name = child.label if child else say("child.unnamed")
     key = "both" if age >= block["deworming_from_months"] else "vitamin_a"
     return [Reply("advice", block[key].format(name=name))]
 
@@ -143,6 +142,6 @@ def schedule_checkin(turn: Turn, state: Place, outcome: Result, covered: bool) -
     turn.store.add_checkin(check, turn.channel, turn.sender_id, child_id, due.isoformat(timespec="seconds"), questions)
     child = turn.store.get_child(child_id)
     text = turn.engine.rules["checkins"]["scheduled"].format(
-        name=child.label if child else "your child", days=checkin_plan.days_text(days)
+        name=child.label if child else say("child.unnamed"), days=checkin_plan.days_text(days)
     )
     return Reply("note", text)

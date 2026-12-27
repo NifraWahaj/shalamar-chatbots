@@ -41,15 +41,13 @@ from shalamar_paediatrics.reading.commands import _cannot_attend, _is_acknowledg
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.rules.questions import state_token
 from shalamar_paediatrics.store import PaediatricStore, Place
+from shalamar_paediatrics.words import say
 
 # Said under the "I can only read written messages" line the first time only in a check, and in
 # sign-up (src/shalamar/signup.py): this chatbot's own words.
-UNSUPPORTED_URGENT = "If your child is very unwell, take them to Shalamar emergency now or call 1122."
+UNSUPPORTED_URGENT = say("unreadable.urgent")
 # What a family is told when they send a photo, voice note or document (Conversation.unreadable).
-UNSUPPORTED_ASK = (
-    "I can only read written messages at the moment - I cannot open photos, "
-    "voice notes or documents. Please type what is worrying you about your child."
-)
+UNSUPPORTED_ASK = say("unreadable.ask")
 UNREADABLE_MID_CHECK = signup.UNREADABLE_MID_CHECK
 
 
@@ -232,7 +230,7 @@ class Conversation:
         if not self.turn(channel, sender_id).reads_aloud():
             return []
         said: dict[str, Any] = {}
-        if sound := voice.recording("voice.on", language):
+        if sound := voice.recording(self.engine.rules["read_aloud"]["on_by_default"].id, language):
             said["audio"] = sound
         return [Reply("note", self.engine.rules["read_aloud"]["on_by_default"], said)]
 

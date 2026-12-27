@@ -99,12 +99,16 @@ _UNSURE = {
     "malum nahi",
     "nahi maloom",
     "ho sakta hai",
+    "ho sakti hai",
+    "ho sakte hain",
     "پتہ نہیں",
     "پتا نہیں",
     "نہیں پتہ",
     "معلوم نہیں",
     "شاید",
     "ہو سکتا ہے",
+    "ہو سکتی ہے",
+    "ہو سکتے ہیں",
 }
 
 
@@ -127,6 +131,7 @@ _YES = {
     "yes she is",
     "yes it is",
     "yes they are",
+    "yes they do",
     # Roman Urdu and Urdu
     "haan",
     "han",
@@ -168,6 +173,9 @@ _NO = {
     "no she isnt",
     "no its not",
     "no they arent",
+    "no they dont",
+    "no they are fine",
+    "no theyre fine",
     "no shes fine",
     "no hes fine",
     "no she is fine",

@@ -7,15 +7,16 @@ from typing import Any
 
 from shalamar import urdu, voice
 from shalamar.replies import _LANGUAGE, _READ_ALOUD
+from shalamar_paediatrics.words import say
 
 # Ids are the plain words, not positions. A button pressed long after the
 # question has moved on then reads as an answer to the wrong question rather
 # than as a position in some other list - WhatsApp leaves old buttons
 # tappable forever, and "3" means nothing once the list is gone.
 BOOL_OPTIONS = (
-    {"id": "yes", "label": "Yes"},
-    {"id": "no", "label": "No"},
-    {"id": "not sure", "label": "Not sure"},
+    {"id": "yes", "label": say("answer.yes")},
+    {"id": "no", "label": say("answer.no")},
+    {"id": "not sure", "label": say("answer.not_sure")},
 )
 
 
@@ -24,6 +25,11 @@ def _bool_options(spec: dict[str, Any]) -> list[dict[str, Any]]:
     In Urdu for a family who chose it."""
     shown = [o for o in BOOL_OPTIONS if spec.get("unsure_button", True) or o["id"] != "not sure"]
     return [urdu.button(o, _LANGUAGE.get()) for o in shown]
+
+
+def _key(words: str, fallback: str) -> str:
+    """The id a line's recording is named after: its catalogue id (src/shalamar/lines.py)."""
+    return getattr(words, "id", fallback)
 
 
 def _aloud(data: dict[str, Any], key: str) -> None:

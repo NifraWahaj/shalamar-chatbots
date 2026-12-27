@@ -23,7 +23,10 @@ import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from shalamar import auth
+from shalamar import auth, lines
+from shalamar.paths import ROOT
+
+_say = lines.lookup(ROOT / "languages")
 
 OTP_DIGITS = 6
 OTP_VALID_HOURS = 24  # how long a code may be used for
@@ -34,10 +37,7 @@ UNKNOWN, AWAITING_OTP, ACTIVE, DISABLED = ("unknown", "awaiting_otp", "active", 
 # numbers since the beginning (src/shalamar/auth.py).
 MAX_CODE_TRIES = auth.MAX_FAILURES  # wrong codes before this number cannot try again...
 CODE_LOCK_MINUTES = auth.LOCK_MINUTES  # ...for this long
-TOO_MANY_TRIES = (
-    f"Too many tries. Please wait {CODE_LOCK_MINUTES} minutes and try again, "
-    "or call Shalamar on 042-111-205-205 for help."
-)
+TOO_MANY_TRIES = _say("codes.too_many_tries").format(minutes=CODE_LOCK_MINUTES)
 
 
 def _now() -> datetime:
@@ -80,11 +80,8 @@ def state_of(enrolment: dict | None) -> str:
 
 
 # Said before the family has chosen a language, so in English and Urdu in one message.
-SEND_CODE = "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
-WRONG_CODE = (
-    "That code didn't work. Check it or call 042-111-205-205.\n"
-    "یہ کوڈ درست نہیں تھا۔ اسے چیک کریں یا 042-111-205-205 پر کال کریں۔"
-)
+SEND_CODE = _say("codes.send")
+WRONG_CODE = _say("codes.wrong")
 
 
 def looks_like_code(text: str) -> bool:

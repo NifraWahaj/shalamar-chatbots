@@ -12,6 +12,7 @@ from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.reading.symptoms import _out_of_scope_quote
 from shalamar_paediatrics.store import Place
 from shalamar_paediatrics.wording.results import _emergency_result
+from shalamar_paediatrics.words import say
 
 
 def typed(turn: Turn, text: str) -> list[Reply] | None:
@@ -108,7 +109,7 @@ def too_few_breaths(turn: Turn, state: Place, pending: str, counted: float) -> l
         key=f"emergency:{state.get('assessment_id')}",
     )
     name = turn.name_now()
-    why = turn.engine.rules["result"]["too_few_breaths"].format(name=name or "your child")
+    why = turn.engine.rules["result"]["too_few_breaths"].format(name=name or say("child.unnamed"))
     return end(turn, why, list(block.get("extra", [])))
 
 

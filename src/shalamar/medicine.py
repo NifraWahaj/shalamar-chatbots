@@ -33,7 +33,8 @@ from contextlib import AbstractContextManager
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from shalamar import cases, chatlog, clock, permissions, plug, roles
+from shalamar import cases, chatlog, clock, lines, permissions, plug, roles
+from shalamar.paths import ROOT
 from shalamar.plug import Exchange, Reminders
 from shalamar.replies import Reply
 
@@ -44,6 +45,9 @@ TAP = "med:"  # what the id of a reminder's button starts with
 OPEN_HOURS = 24  # a typed "Given" answers a reminder sent within this long
 MAX_TEXT = {"medicine": 80, "strength": 40, "dose": 40, "prescribed_by": 80}
 WITHDRAWN = "withdrawn from the study"
+
+
+_say = lines.lookup(ROOT / "languages")
 
 
 def _now() -> datetime:
@@ -80,7 +84,11 @@ def _day(d: date) -> str:
 
 def describe(words: Reminders, course: Mapping[str, Any]) -> str:
     """ "Amoxicillin syrup 250 mg / 5 ml: 5 ml, 3 times a day, after food" - as the doctor wrote it."""
-    how_often = "once a day" if course["per_day"] == 1 else f"{course['per_day']} times a day"
+    how_often = (
+        _say("medicine.once_a_day")
+        if course["per_day"] == 1
+        else _say("medicine.times_a_day").format(n=course["per_day"])
+    )
     food = words.food.get(course["food"], "")
     name = " ".join(x for x in (course["medicine"], course["strength"]) if x)
     return f"{name}: {course['dose']}, {how_often}" + (f", {food}" if food else "")

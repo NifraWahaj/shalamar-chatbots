@@ -7,12 +7,11 @@ uv run pytest bots/paediatrics/tests/features/test_after_an_update.py
 import copy
 
 import pytest
-import yaml
 from helpers import OnWhatsApp
 
-from shalamar import signup, staff_actions
+from shalamar import lines, signup, staff_actions
 from shalamar_paediatrics.conversation.flow import Conversation
-from shalamar_paediatrics.rules.engine import RULES_PATH, Engine
+from shalamar_paediatrics.rules.engine import Engine, rulebook
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, MUM = "whatsapp", "923000006001"
@@ -24,10 +23,10 @@ def updated(tmp_path):
     """The chatbot as it is after an update that made this change to the rulebook."""
 
     def with_change(change):
-        rules = copy.deepcopy(yaml.safe_load(RULES_PATH.read_text(encoding="utf-8")))
+        rules = copy.deepcopy(rulebook())
         change(rules)
         path = tmp_path / "changed.yaml"
-        path.write_text(yaml.safe_dump(rules, allow_unicode=True), encoding="utf-8")
+        path.write_text(lines.dump(rules, allow_unicode=True), encoding="utf-8")
         return Engine(path)
 
     return with_change

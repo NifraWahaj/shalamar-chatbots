@@ -7,6 +7,7 @@ from shalamar_paediatrics.conversation.steps import identify
 from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.reading.commands import _cannot_attend, _is_acknowledgement
 from shalamar_paediatrics.store import Place
+from shalamar_paediatrics.words import say
 
 
 def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
@@ -21,7 +22,7 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
     # it is just an acknowledgement. "ok" is how a person closes a
     # conversation, not how they ask for another assessment.
     if _is_acknowledgement(text):
-        name = turn.name_now() or "your child"
+        name = turn.name_now() or say("child.unnamed")
         return [Reply("note", turn.engine.rules["conversation"]["closing"].format(name=name))]
     return identify.begin(turn)
 

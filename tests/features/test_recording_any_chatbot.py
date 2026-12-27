@@ -1,5 +1,6 @@
-"""The recording tool lists any chatbot's lines, not only the platform's
-(src/shalamar/family_lines.py, tools/make_audio.py), each for its owner's own languages folder.
+"""The recording tool lists the lines of any chatbot without a catalogue of its lines
+(src/shalamar/family_lines.py, tools/make_audio.py), each for its owner's own languages folder;
+those of the platform and of a chatbot with a catalogue are named by line id (voice.to_record).
 
     uv run pytest tests/features/test_recording_any_chatbot.py
 """
@@ -11,7 +12,7 @@ from dataclasses import replace
 
 from standin import SAMPLE
 
-from shalamar import plug
+from shalamar import plug, voice
 from shalamar.paths import ROOT
 from shalamar.router import NOT_AVAILABLE
 
@@ -47,7 +48,7 @@ def test_what_it_gives_itself(check, tmp_path, monkeypatch):
     monkeypatch.setattr(plug, "declared", lambda modules: [replace(SAMPLE, languages=tmp_path / "languages")])
     said = {line.english: line.owner for line in family_lines.family_lines()}
     check("a line of its own", said.get("Drink water."), "sample")
-    check("the platform's stay the platform's", said[NOT_AVAILABLE], "platform")
+    check("the platform's are not here: they are named by id", NOT_AVAILABLE in said, False)
     check("one played by its key", make_audio.keyed("en"), [make_audio.Keyed("sample", "days", "How many days?")])
     check("in its own folder", make_audio.keyed("en")[0].target("en"),
           tmp_path / "languages" / "en" / "audio" / "days.ogg")  # fmt: skip
@@ -55,5 +56,20 @@ def test_what_it_gives_itself(check, tmp_path, monkeypatch):
 
 def test_with_no_chatbot(check, monkeypatch):
     monkeypatch.setattr(plug, "declared", lambda modules: [])
-    check("the platform's lines alone", {line.owner for line in family_lines.family_lines()}, {"platform"})
-    check("and its spoken language question", [k.name for k in make_audio.keyed("ur")], ["platform/voice.language"])
+    check("no lines by their words", family_lines.family_lines(), [])
+    check("none played by a key", make_audio.keyed("ur"), [])
+
+
+def test_a_catalogue_is_recorded_by_id(check, tmp_path):
+    (tmp_path / "lines.yaml").write_text(
+        'a.said: {en: "Drink water.", ur: "پانی پیئیں۔", agreed: true}\n'
+        'a.button: {en: "Yes", ur: "ہاں", agreed: true, aloud: false}\n'
+        'a.draft: {en: "Rest.", ur: "آرام کریں۔", agreed: false}\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "en" / "audio").mkdir(parents=True)
+    (tmp_path / "en" / "audio" / "a.said.ogg").write_bytes(b"")
+    (tmp_path / "en" / "audio" / "index.yaml").write_text("a.said: Drink water.\n", encoding="utf-8")
+    check("English", voice.to_record("en", [tmp_path]),
+          [(tmp_path, "a.said", "Drink water.", True), (tmp_path, "a.draft", "Rest.", False)])  # fmt: skip
+    check("Urdu, only where agreed", voice.to_record("ur", [tmp_path]), [(tmp_path, "a.said", "پانی پیئیں۔", False)])

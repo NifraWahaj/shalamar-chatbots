@@ -84,13 +84,17 @@ def test_the_recordings_are_actually_there(check):
     sets = {v: sorted(p.stem for p in (LANGUAGES / v / "audio").glob("*.ogg")) for v in FOLDERS}
     for name, keys in sets.items():
         check(f"{name} is recorded", len(keys) > 60, True)
-    check("the breath count question is among them", "breaths_per_minute" in sets["ur"], True)
-    check("and its instruction", "breaths_per_minute.instruction" in sets["ur"], True)
+    check("the breath count question is among them", "signs.breaths_per_minute.question" in sets["ur"], True)
+    check(
+        "its instruction is in its voice note, not one of its own",
+        "signs.breaths_per_minute.instruction" in sets["ur"],
+        False,
+    )
     for language in ("ur", "en"):
         check(
-            f"{language} is found by key",
-            voice.recording("breaths_per_minute", language),
-            f"audio/{language}-{voice.voice()}/breaths_per_minute.ogg",
+            f"{language} is found by its line id",
+            voice.recording("signs.breaths_per_minute.question", language),
+            f"audio/{language}-{voice.voice()}/signs.breaths_per_minute.question.ogg",
         )
         check(f"{language} can be read aloud", voice.spoken(language), True)
     check("a language we have not recorded is never offered it", voice.spoken("pa"), False)
@@ -106,7 +110,7 @@ def test_the_path_on_a_question_is_one_that_really_resolves(check):
     from shalamar.whatsapp import _MEDIA_TYPES
 
     for language in ("ur", "en"):
-        name = voice.recording("breaths_per_minute", language)
+        name = voice.recording("signs.breaths_per_minute.question", language)
         check(f"{language}: there is a path", bool(name), True)
         path = find(name or "")
         check(f"{language}: it is a real file", path.is_file(), True)
@@ -121,7 +125,11 @@ def test_on_by_default_after_either_language(check, tmp_path):
     check("an Urdu family is told, in Urdu", "سوال آواز میں بھی سنائے جائیں گے" in words(after), True)
     check("with how to stop them, since WhatsApp has no settings", says_how_to_stop(after), True)
     note = next(r for r in after if "سوال آواز میں بھی" in (r.text or ""))
-    check("the note is read aloud itself", note.data.get("audio"), f"audio/ur-{voice.voice()}/voice.on.ogg")
+    check(
+        "the note is read aloud itself",
+        note.data.get("audio"),
+        f"audio/ur-{voice.voice()}/read_aloud.on_by_default.ogg",
+    )
     check("then the consent, as before", "agree" in [o["id"] for o in after[-1].data.get("options", [])], True)
     check("nothing stored: on is the default", store.family_read_aloud(PHONE), None)
 
@@ -134,7 +142,7 @@ def test_on_by_default_after_either_language(check, tmp_path):
     check(
         "their questions carry the English recording",
         question.data.get("audio"),
-        f"audio/en-{voice.voice()}/{sign}.ogg",
+        f"audio/en-{voice.voice()}/signs.{sign}.question.ogg",
     )
 
 
@@ -146,7 +154,7 @@ def test_a_voice_note_with_every_question(check, tmp_path):
     check(
         "the question carries its recording",
         question.data.get("audio"),
-        f"audio/ur-{voice.voice()}/{sign}.ogg",
+        f"audio/ur-{voice.voice()}/signs.{sign}.question.ogg",
     )
 
     real = whatsapp.upload_file
@@ -165,7 +173,7 @@ def test_a_voice_note_with_every_question(check, tmp_path):
 def test_the_language_question_is_read_aloud_in_urdu(check, tmp_path):
     _store, conv, code = registered(tmp_path)
     asked = next(r for r in conv.handle(CH, PHONE, code) if r.kind == "choice")
-    check("its Urdu voice note", asked.data.get("audio"), f"audio/ur-{voice.voice()}/voice.language.ogg")
+    check("its Urdu voice note", asked.data.get("audio"), f"audio/ur-{voice.voice()}/language.spoken.ogg")
     real = whatsapp.upload_file
     whatsapp.upload_file = lambda path: "MEDIA-1"
     check("sent on WhatsApp before the question", next(m["type"] for m in as_messages([asked])), "audio")

@@ -9,35 +9,35 @@ tiers:
   # the message stays short).
   pink:
     id: URGENT_REFERRAL
-    action: "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000\nhttps://share.google/bXdQycIbHPGZ53SRE"
+    action: !line tiers.contact
   yellow:
     id: FACILITY
-    action: "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000\nhttps://share.google/bXdQycIbHPGZ53SRE"
+    action: !line tiers.contact
   green:
     id: HOME
-    action: "You can care for your child at home. Watch for warning signs."
+    action: !line tiers.green.action
 
 return_advice:
   source: "IMNCI p.29 - When to return immediately"
   immediately:
-    heading: "Come back straight away if your child:"
+    heading: !line return_advice.immediately.heading
     signs:
-      - "is not able to drink or breastfeed"
-      - "becomes sicker"
-      - "develops a fever"
+      - !line return_advice.immediately.signs.0
+      - !line return_advice.immediately.signs.1
+      - !line return_advice.immediately.signs.2
     # Added only when the child has that problem, as the booklet lists them.
     by_module:
       cough:
-        - "has fast breathing"
-        - "has difficult breathing"
+        - !line return_advice.immediately.by_module.cough.0
+        - !line return_advice.immediately.by_module.cough.1
       diarrhoea_dehydration:
-        - "has blood in the stool"
-        - "is drinking poorly"
+        - !line return_advice.immediately.by_module.diarrhoea_dehydration.0
+        - !line return_advice.immediately.by_module.diarrhoea_dehydration.1
   # Shalamar: return if no improvement within 72 hours. Planned check-ups
   # from the booklet (checkins: visit: always) are added to this.
-  no_better: "If your child is not better within 72 hours, bring them to Shalamar to be seen."
-  check_up_soon: "Please bring your child back to Shalamar for a check-up after {days}, even if they are better."
-  check_up_later: "Please also bring your child to Shalamar for a check-up on day {days}."
+  no_better: !line return_advice.no_better
+  check_up_soon: !line return_advice.check_up_soon
+  check_up_later: !line return_advice.check_up_later
 
 # The result message, in the agreed order: headline with the child's name, what to do, why (only the signs found, in plain words,
 # never a condition name), the steps until seen or at home, when to go to emergency at once,
@@ -49,34 +49,34 @@ result:
   location:
     latitude: 31.5752544
     longitude: 74.379832
-    name: "Shalamar Hospital"
-    address: "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"
+    name: !line platform:emergency.place.name
+    address: !line platform:emergency.place.address
   headline:
-    pink: "Emergency: {name} needs a doctor now."
-    yellow: "Clinic visit today: bring {name} to Shalamar OPD."
-    green: "Home care: you can look after {name} at home."
+    pink: !line result.headline.pink
+    yellow: !line result.headline.yellow
+    green: !line result.headline.green
   todo:
     # 1122 said once, here, as the fallback; "go now" is part of this line, not a line of its own.
-    pink: "Take {name} to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance."
-  why: "Why:"
+    pink: !line result.todo.pink
+  why: !line result.why
   # The "Why" of an emergency told at once: the parent's own words, or a count too low.
-  you_told_us: "You told us: \"{quote}\""
-  too_few_breaths: "{name} is breathing very slowly"
+  you_told_us: !line result.you_told_us
+  too_few_breaths: !line result.too_few_breaths
   care_heading:
-    yellow: "Until you are seen:"
-    green: "At home:"
+    yellow: !line result.care_heading.yellow
+    green: !line result.care_heading.green
   # Until a child sent to be seen today is seen (IMNCI p.28: increase fluid, continue feeding).
   until_seen:
-    - text: "Breastfeed often. Give only breast milk: no other food or water."
+    - text: !line result.until_seen.0.text
       under_months: 6
-    - text: "Breastfeed more often and for longer. Give extra fluids such as soup, rice water, yoghurt drinks or clean water."
+    - text: !line result.until_seen.1.text
       from_months: 6
       under_months: 24
-    - text: "Give extra fluids such as soup, rice water, yoghurt drinks or clean water."
+    - text: !line result.until_seen.2.text
       from_months: 24
-    - text: "Keep feeding {name}."
+    - text: !line result.until_seen.3.text
       from_months: 6
-  come_at_once: "Go to Shalamar Emergency at once if {name}:"
+  come_at_once: !line result.come_at_once
   # A warning sign the child already has is left out of that list: a child with a fever is not
   # told to come if they "develop a fever". Sign text -> the answer it means.
   already_has:
@@ -86,37 +86,38 @@ result:
     "has blood in the stool": blood_in_stool
     "is drinking poorly": not_drinking_or_drinking_poorly
   # Said only when the booklet gives no check-up day; otherwise that day is the timing line.
-  timing: "If {name} is not better within 72 hours, bring them to Shalamar to be seen."
+  timing: !line result.timing
   on_the_way:
-    heading: "On the way:"
-    steps: ["Keep {name} warm on the way."]
+    heading: !line result.on_the_way.heading
+    steps: [!line result.on_the_way.steps.0]
   # The liability line, short, on every result: this one, the emergency told at
   # once (emergency words, an injury) and the check-in outcomes.
   # Every result already says when to come to Shalamar, so the footer is this one sentence.
-  footer: "This is triage, not a diagnosis."
-  footer_emergency: "This is triage, not a diagnosis."
+  footer: !line result.footer
   emoji: {pink: "🔴", yellow: "🟡", green: "🟢"}   # WhatsApp only; the web app colours the card
 
 not_covered:
-  header: "No danger signs found"
-  action: "This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain."
+  header: !line not_covered.header
+  action: !line not_covered.action
   # When the parent named a problem this chatbot cannot assess (out_of_scope below), it was told
   # at once to come in today; the result keeps saying so rather than "if you are worried".
-  action_named: "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess \"{quote}\", so please bring your child to Shalamar to be seen today."
+  action_named: !line not_covered.action_named
 
 # Something the parent described in their first message that the guideline does not cover.
 # Named back at once and at the end of a non-emergency result; it never
 # changes the result itself (the opening words are kept for the study, not used to decide).
 out_of_scope:
   # Said at once, after the first message; the check still goes on.
-  now: "This chatbot cannot assess \"{quote}\". Please bring your child to Shalamar to be seen today. I will still check for danger signs and the illnesses I can."
+  now: !line out_of_scope.now
   max_quote: 80
   # Only words for problems the guideline does not assess. Left out on purpose because the
   # chatbot does ask about them: pain (ear, tummy, passing urine), eyes (red, sunken), bleeding
   # and nosebleeds (dengue), swelling (hot swelling, behind the ear), swallow (danger sign).
   # Injuries are not here: they are an emergency (`injury`, below).
   words: [bruise, bruised, lump, headache, jaundice, yellow eyes, yellow skin, constipation,
-          constipated, toothache, itching, itchy, allergy, allergic]
+          constipated, toothache, itching, itchy, allergy, allergic,
+          peela pan, peelapan, pila pan, yarqan, yarkan, یرقان, پیلا پن, daant dard, dant dard,
+          دانت درد, دانت میں درد, khujli, kharish, خارش, کھجلی]
 
 # An injury, burn, bite, poisoning or swallowed object in the first message: an emergency at once,
 # with no questions (it was "seen today"). Whole words or phrases, in English,
@@ -142,6 +143,9 @@ injury:
     - bit her
     - bit my
     - bit the
+    - bit them
+    - dog bite
+    - dog bit
     - sting
     - stung
     - poison
@@ -192,6 +196,24 @@ injury:
     - saanp
     - bichhu
     - bichu
+    - bichoo
+    - gir gaye
+    - gir pare
+    - jal gaye
+    - kat gaye
+    - doob gaye
+    - zehreele
+    - zehr
+    - kutta kata
+    - kutte ne kata
+    - kutte ne kaat liya
+    - bandar kata
+    - bandar ne kata
+    - bandar ne kaat liya
+    - current mar gaya
+    - current mar gayi
+    - current lag gaya
+    - current lag gayi
     # Urdu
     - گر گیا
     - گر گئی
@@ -222,6 +244,18 @@ injury:
     - سانپ
     - بچھو
     - حادثہ
+    - گر گئے
+    - گر پڑے
+    - جل گئے
+    - کٹ گئے
+    - ڈوب گئے
+    - زہریلے
+    - کتے نے کاٹا
+    - کتے نے کاٹ لیا
+    - بندر نے کاٹا
+    - بندر نے کاٹ لیا
+    - کرنٹ مار گیا
+    - کرنٹ لگ گیا
     # Poisoning: what children actually swallow ("drank kerosene" was missed before).
     # Not "tablets" or "dawai" alone: "he took his medicine" is not a poisoning.
     - kerosene
@@ -287,22 +321,26 @@ injury:
     - زیادہ گولیاں
     - ساری گولیاں
     - غلطی سے دوائی
+    # Washing powder and dish soap (27 Dec)
+    - surf
+    - vim
+    - سرف
 
 # Asked once, before the questions, when the parent's words name nothing the chatbot knows (no
 # symptom it asks about, no problem it knows it cannot assess): a danger nobody listed is not
 # then triaged as an ordinary illness. Yes is an emergency; unclear twice counts as yes.
 harm_check:
-  question: "Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?"
-  option_yes: "Yes"
-  option_no: "No"
-  retry: "Please tap Yes or No."
-  why: "{name} may have swallowed something harmful, or been hurt"
+  question: !line harm_check.question
+  option_yes: !line answer.yes
+  option_no: !line answer.no
+  retry: !line harm_check.retry
+  why: !line harm_check.why
 
 # After an emergency result, a family that writes that it cannot get there (no button is offered):
 # one line, and staff are alerted to phone them. No care advice: what to do on the way depends on
 # the condition, and is left to the clinicians.
 cannot_attend:
-  pink: "If you can't get there, call 1122 for an ambulance."
+  pink: !line cannot_attend.pink
 
 immunisation:
   # Visit ages follow the booklet (IMNCI p.11); vaccine names follow the newer national schedule:
@@ -310,47 +348,47 @@ immunisation:
   # (knowledge/guideline/national_immunization_policy_pakistan_2022.pdf).
   source: "National Immunization Policy Pakistan 2022, Annexure I pp.35-36; visit ages as IMNCI p.11"
   schedule:
-    - {age_months: 0, when: "birth", vaccines: "BCG, OPV-0, Hepatitis B"}
-    - {age_months: 1.4, when: "6 weeks", vaccines: "OPV-I, Rota-I, PCV-I, Pentavalent-I"}
-    - {age_months: 2.3, when: "10 weeks", vaccines: "OPV-II, Rota-II, PCV-II, Pentavalent-II"}
-    - {age_months: 3.2, when: "14 weeks", vaccines: "OPV-III, IPV-I, PCV-III, Pentavalent-III"}
-    - {age_months: 9, when: "9 months", vaccines: "TCV (typhoid), MR-I (measles and rubella), IPV-II"}
-    - {age_months: 15, when: "15 months", vaccines: "MR-II (measles and rubella)"}
-  question: "One more thing. By now {name} should have had the vaccines given at {due}. Have they had all of them?"
-  up_to_date: "Good. The next ones are due at {next}."
+    - {age_months: 0, when: !line immunisation.schedule.birth, vaccines: "BCG, OPV-0, Hepatitis B"}
+    - {age_months: 1.4, when: !line immunisation.schedule.6_weeks, vaccines: "OPV-I, Rota-I, PCV-I, Pentavalent-I"}
+    - {age_months: 2.3, when: !line immunisation.schedule.10_weeks, vaccines: "OPV-II, Rota-II, PCV-II, Pentavalent-II"}
+    - {age_months: 3.2, when: !line immunisation.schedule.14_weeks, vaccines: "OPV-III, IPV-I, PCV-III, Pentavalent-III"}
+    - {age_months: 9, when: !line immunisation.schedule.9_months, vaccines: "TCV (typhoid), MR-I (measles and rubella), IPV-II"}
+    - {age_months: 15, when: !line immunisation.schedule.15_months, vaccines: "MR-II (measles and rubella)"}
+  question: !line immunisation.question
+  up_to_date: !line immunisation.up_to_date
   # Only the doses the chatbot asks about: the policy also lists a DPT booster at 4-5 years in
   # Punjab (Annexure I p.36), which it does not ask about.
-  complete: "Good. That is every vaccine the chatbot checks for."
-  behind: "Please bring {name}'s vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and none already given needs repeating."
+  complete: !line immunisation.complete
+  behind: !line immunisation.behind
   behind_source: "IMNCI p.11 - never repeat the earlier dose of vaccine irrespective of the duration"
 
 home_care:
-  heading: "What to do at home:"
+  heading: !line home_care.heading
   # Steps a parent can do, from the booklet's treatment pages. Shown with
   # any outcome other than emergency, for the classification named.
   by_classification:
     NO_DEHYDRATION:
       source: "IMNCI p.18 - Plan A: treat diarrhoea at home"
       steps:
-        - "Give extra fluid, as much as your child will take: breastfeed more often and for longer at each feed."
-        - "If your child has only breast milk, also give ORS or clean water. Otherwise give ORS, soup, rice water, yoghurt drinks or clean water."
-        - "After each loose stool give extra: 50 to 100 ml if under 2 years, 100 to 200 ml if 2 years or older. Give small sips from a cup; if your child vomits, wait 10 minutes, then go on more slowly."
-        - "Keep giving extra fluid until the diarrhoea stops, and keep feeding your child."
+        - !line home_care.by_classification.NO_DEHYDRATION.steps.0
+        - !line home_care.by_classification.NO_DEHYDRATION.steps.1
+        - !line home_care.by_classification.NO_DEHYDRATION.steps.2
+        - !line home_care.by_classification.NO_DEHYDRATION.steps.3
     COUGH_OR_COLD:
       source: "IMNCI p.15 - soothe the throat with a safe remedy (breast milk for a breastfed infant)"
       # By age: the booklet lists breastfeeding up to 2 years (p.26). Its only
       # safe remedy is breast milk (p.15, the rest left blank for local use), so from 2 years
       # there is no step.
       steps:
-        - text: "If you breastfeed, keep breastfeeding often: breast milk soothes the throat."
+        - text: !line home_care.by_classification.COUGH_OR_COLD.steps.0.text
           under_months: 24
     ear_discharge:
       when: ear_discharge
       classifications: [ACUTE_EAR_INFECTION, CHRONIC_EAR_INFECTION]
       source: "IMNCI p.15 - dry the ear by wicking"
       steps:
-        - "Dry the ear at least 3 times a day: roll a clean cloth or soft, strong tissue into a wick, place it in the ear, and take it out when wet."
-        - "Replace it with a clean wick and repeat until the ear is dry."
+        - !line home_care.by_classification.ear_discharge.steps.0
+        - !line home_care.by_classification.ear_discharge.steps.1
     # Feeding by age, with any outcome other than emergency.
     breastfeeding_under_6_months:
       any_outcome: true
@@ -360,30 +398,30 @@ home_care:
       not_with: &diarrhoea [SEVERE_DEHYDRATION, SOME_DEHYDRATION, NO_DEHYDRATION, SEVERE_PERSISTENT_DIARRHOEA, PERSISTENT_DIARRHOEA, DYSENTERY]
       source: "IMNCI p.26 - feeding recommendations, up to 6 months"
       steps:
-        - "Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Give only breast milk: no other food or water. Do not use bottles or pacifiers."
+        - !line home_care.by_classification.breastfeeding_under_6_months.steps.0
     breastfeeding_under_6_months_with_diarrhoea:
       any_outcome: true
       when: {lt: [age_months, 6]}
       only_with: *diarrhoea
       source: "IMNCI p.26 - feeding up to 6 months; p.18 - Plan A, ORS or clean water for a breastfed child"
       steps:
-        - "Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Apart from the ORS or water for the diarrhoea, give only breast milk: no other food. Do not use bottles or pacifiers."
+        - !line home_care.by_classification.breastfeeding_under_6_months_with_diarrhoea.steps.0
     breastfeeding_6_months_to_2_years:
       any_outcome: true
       when: {all_of: [{gte: [age_months, 6]}, {lt: [age_months, 24]}]}
       source: "IMNCI p.26 - feeding recommendations, 6 months up to 2 years"
       steps:
-        - "Keep breastfeeding as often as your child wants, up to 2 years, and keep giving their usual food."
+        - !line home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0
 
 consent:
   # Asked once, the first time a family uses the chatbot (after their code).
   # The liability line  is in the middle; the result footer is its short form.
   # Short, in the family's own language (asked first). The liability line is in the thanks.
-  text: "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?"
-  agree: "I agree"
-  decline: "I don't agree"
-  thanks: "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone."
-  declined: "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send any message."
+  text: !line consent.text
+  agree: !line consent.agree
+  decline: !line consent.decline
+  thanks: !line consent.thanks
+  declined: !line consent.declined
 
 # The questions read aloud, as voice notes, for a parent who cannot read
 # (media/README.md). On from the start for every family whose language has recordings,
@@ -391,50 +429,50 @@ consent:
 # the language is chosen (`on_by_default`, itself read aloud). A parent can change their mind at
 # any time by writing "voice off" or "voice on": WhatsApp has no settings screen to find.
 read_aloud:
-  on_by_default: "Questions will also come as voice notes. To stop them, write: voice off"
+  on_by_default: !line read_aloud.on_by_default
 
 # Children's own codes (bots/paediatrics/src/shalamar_paediatrics/child_codes.py): one sent in the middle of another child's
 # check, and the children still locked at the end. Codes themselves are the platform's
 # (knowledge/platform.yaml).
 child_codes:
-  mid_check: "Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?"
-  finish: "Finish first"
-  switch: "Switch now"
-  finishing: "Carrying on with {current}. When this check is done, send any message to check {new}."
-  switching: "Switching to {new}. What you told us about {current} stays on the record."
-  locked_one: "{name} cannot be checked here yet. Send {name}'s code from Shalamar to start. If you do not have it, call Shalamar on 042-111-205-205 for a new one."
-  locked_many: "{names} cannot be checked here yet. Send each child's code from Shalamar to start. If you do not have them, call Shalamar on 042-111-205-205 for new ones."
+  mid_check: !line child_codes.mid_check
+  finish: !line child_codes.finish
+  switch: !line child_codes.switch
+  finishing: !line child_codes.finishing
+  switching: !line child_codes.switching
+  locked_one: !line child_codes.locked_one
+  locked_many: !line child_codes.locked_many
 
 # A button tapped on a question the family has already moved past. WhatsApp leaves every
 # button tappable for ever, so a parent who scrolls up can answer a question that is long
 # finished; without this, that answer would be taken as the answer to the question on screen.
 # Deliberately does not repeat the question: it is the message directly above this one.
 buttons:
-  stale: "That button belongs to a question you have already answered. Please answer the last question I sent."
+  stale: !line buttons.stale
   # The same, once the check has finished and no question is waiting.
-  stale_done: "That button is from a check that has finished. To start a new check, just send a message."
+  stale_done: !line buttons.stale_done
 
 # "Show picture": a picture for a question that does not show one already (Shalamar's
 # decision). A near-empty message with one button sits just under the
 # question; the question and its Yes / No / Not sure buttons are unchanged.
 picture:
   offer: "🖼️"
-  option: "Show picture"
-  here: "Here is a picture to help."
-  unsure: "Have a look at this picture, then answer again."
+  option: !line picture.option
+  here: !line picture.here
+  unsure: !line picture.unsure
   # A short clip where a sign has `video:` (a file in media/): our photograph animated,
   # then measured and smoothed (media/README.md). Offered with its own
   # button, like a picture; it replaces the sign's picture when there is one.
   video_offer: "🎥"
-  video_option: "Watch video"
-  video_unsure: "Have a look at this video, then answer again."
+  video_option: !line picture.video_option
+  video_unsure: !line picture.video_unsure
 
 supplements:
   source: "IMNCI p.11 - Vitamin A every 6 months from 6 months; deworming every 6 months from 1 year"
   vitamin_a_from_months: 6
   deworming_from_months: 12
-  vitamin_a: "Every child needs a dose of vitamin A every 6 months from 6 months of age. If {name} has not had one in the last 6 months, ask for it at Shalamar."
-  both: "Every child needs vitamin A and a deworming medicine every 6 months. If {name} has not had them in the last 6 months, ask for them at Shalamar."
+  vitamin_a: !line supplements.vitamin_a
+  both: !line supplements.both
 
 # When the chatbot is not available: the family is never left
 # without a reply. Told once when staff stop it for them (or, when it is paused for
@@ -445,13 +483,13 @@ supplements:
 # chatbot asks its last question again rather than taking the next message as an answer
 # (otherwise a "yes" to the doctor could be taken as a danger-sign answer).
 doctor_chat:
-  ended: "Shalamar staff have finished. Send any message to carry on with the questions about your child."
-  back: "Back to the questions about your child."
+  ended: !line doctor_chat.ended
+  back: !line doctor_chat.back
 
 availability:
-  stopped: "Dear parent, the Shalamar Hospital chatbot is not available to you at the moment. A member of our staff may contact you. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
-  resumed: "Dear parent, the Shalamar Hospital chatbot is available to you again. You may send a message at any time about your child's health."
-  paused_all: "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
+  stopped: !line availability.stopped
+  resumed: !line availability.resumed
+  paused_all: !line availability.paused_all
 
 # Medicine follow-up: after the child is seen, a doctor
 # (Medical Officer or PG Trainee and above) adds the medicine they prescribed on the case.
@@ -476,68 +514,68 @@ medicine:
     5: ["06:00", "10:00", "14:00", "18:00", "22:00"]
     6: ["02:00", "06:00", "10:00", "14:00", "18:00", "22:00"]
   food:
-    before: "before food"
-    after: "after food"
-  started: "Shalamar has prescribed this medicine for {name}:\n{medicine}\nFor {days} days, {start} to {end}."
+    before: !line medicine.food.before
+    after: !line medicine.food.after
+  started: !line medicine.started
   how:
-    dose: "Shalamar will remind you at each dose ({times})."
-    daily: "Shalamar will check with you once a day."
-    both: "Shalamar will remind you at each dose ({times}) and check with you once a day."
-  precautions_heading: "Please remember:"
+    dose: !line medicine.how.dose
+    daily: !line medicine.how.daily
+    both: !line medicine.how.both
+  precautions_heading: !line medicine.precautions_heading
   precautions:
-    - "Give it exactly as the doctor said: the same amount, at the same times."
-    - "Give all the doses and finish the course, even if {name} seems better."
-    - "If you miss a dose, give it as soon as you remember. If it is nearly time for the next dose, skip the missed one. Never give two doses together."
-    - "Measure it with the syringe or cup that came with it, not a kitchen spoon."
-    - "Do not give this medicine to anyone else, and do not keep it for later."
-    - "If {name} gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take {name} to Shalamar emergency now or call 1122."
-  dose: "Medicine time for {name} ({time}):\n{medicine}\nHave you given this dose?"
+    - !line medicine.precautions.0
+    - !line medicine.precautions.1
+    - !line medicine.missed_dose
+    - !line medicine.precautions.3
+    - !line medicine.precautions.4
+    - !line medicine.precautions.5
+  dose: !line medicine.dose
   dose_options:
-    given: "Given"
-    missed: "Missed"
-    stop: "Stop reminders"
-  given: "Noted."
-  missed: "If you remember soon, give it now. If it is nearly time for the next dose, skip the missed one. Never give two doses together."
-  daily: "Medicine check for {name}, day {day} of {days}:\n{medicine}\nHas {name} had all of today's doses?"
+    given: !line medicine.dose_options.given
+    missed: !line medicine.dose_options.missed
+    stop: !line medicine.stop_reminders
+  given: !line medicine.noted
+  missed: !line medicine.missed
+  daily: !line medicine.daily
   daily_options:
-    all: "All doses given"
-    some: "Missed some"
-    stopped: "Stopped giving"
-  all: "Keep giving it until the course finishes on {end}, even if {name} seems better."
-  some: "If you miss a dose, give it as soon as you remember. If it is nearly time for the next dose, skip the missed one. Never give two doses together."
-  stopped: "Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205."
-  side: "Since starting the medicine, has {name} had a rash, swelling of the face or lips, or difficulty breathing?"
+    all: !line medicine.daily_options.all
+    some: !line medicine.daily_options.some
+    stopped: !line medicine.daily_options.stopped
+  all: !line medicine.all
+  some: !line medicine.missed_dose
+  stopped: !line medicine.stopped
+  side: !line medicine.side
   side_options:
-    reacted: "Yes, a reaction"
-    not_reacted: "No reaction"
-    stop: "Stop reminders"
+    reacted: !line medicine.side_options.reacted
+    not_reacted: !line medicine.side_options.not_reacted
+    stop: !line medicine.stop_reminders
   # A parent can stop the reminders themselves, as a doctor can. Asked once more first, so a
   # stray tap does not end them; the case then shows "Stopped by the family". Stopping the
   # reminders does not stop the medicine.
-  stop_ask: "Stop the reminders for {name}'s medicine?\n{medicine}"
+  stop_ask: !line medicine.stop_ask
   stop_options:
-    confirm: "Yes, stop"
-    keep: "Keep reminders"
-  stop_done: "Reminders stopped. Please still give the medicine for all {days} days, as the doctor said. If you are worried about it, call Shalamar on 042-111-205-205."
-  stop_kept: "The reminders will carry on."
-  reaction: "Stop giving the medicine. Take {name} to Shalamar emergency now, or call 1122."
-  no_reaction: "Noted."
-  already: "That is already recorded."
-  stopped_by_doctor: "The doctor has stopped the reminders for {name}'s medicine:\n{medicine}"
+    confirm: !line medicine.stop_options.confirm
+    keep: !line medicine.stop_options.keep
+  stop_done: !line medicine.stop_done
+  stop_kept: !line medicine.stop_kept
+  reaction: !line medicine.reaction
+  no_reaction: !line medicine.noted
+  already: !line medicine.already
+  stopped_by_doctor: !line medicine.stopped_by_doctor
 
 staff_messages:
   - id: come_today
     label: "Bring to Shalamar today"
-    text: "Please bring your child to Shalamar to be seen today."
+    text: !line staff_messages.come_today.text
   - id: emergency
     label: "Go to emergency now"
-    text: "Please take your child to Shalamar emergency now. If you cannot get there, call 1122."
+    text: !line staff_messages.emergency.text
   - id: will_contact
     label: "Staff will contact you"
-    text: "A member of Shalamar staff will contact you shortly."
+    text: !line staff_messages.will_contact.text
   - id: call_us
     label: "Call Shalamar"
-    text: "Please call Shalamar on 042-111-205-205 to speak to a member of staff."
+    text: !line staff_messages.call_us.text
 
 emergency:
   phrases:
@@ -609,6 +647,14 @@ emergency:
     - "fit aa rahay"
     - "fit par raha"
     - "fit pad raha"
+    # The same, said of a child as "they" (27 Dec)
+    - "saans nahi le rahe"
+    - "saans nahin le rahe"
+    - "sans nahi le rahe"
+    - "nahi uth rahe"
+    - "nahi jaag rahe"
+    - "neele ho gaye"
+    - "neele par gaye"
     - "dam ghut"
     - "dum ghut"
     - "gale mein phans"
@@ -627,6 +673,9 @@ emergency:
     - "نہیں جاگ رہی"
     - "نیلا ہو گیا"
     - "نیلی ہو گئی"
+    - "نہیں اٹھ رہے"
+    - "نہیں جاگ رہے"
+    - "نیلے ہو گئے"
     - "ہونٹ نیلے"
     - "دورہ پڑ رہا"
     - "جھٹکے لگ رہے"
@@ -646,12 +695,12 @@ emergency:
     - "ایمرجنسی ہے"
   # Said after "what to do", in the same layout as every emergency (results._emergency_result).
   extra:
-    - "If they are not breathing and someone nearby knows rescue breathing, start it while you call."
+    - !line emergency.extra.0
 
 conversation:
   ask_after_hours: 6
   # "ok", "thanks" after a result or a check-in: a closing line, not silence (and not a new check).
-  closing: "You're welcome. If you are worried about {name} again, send any message to start a new check."
+  closing: !line conversation.closing
 
 confidence:
   asked_parent: 0.95     # they looked and told us
@@ -671,7 +720,7 @@ signs:
     parser: age
     range: [0, 216]
     means: "The child's age in months."
-    question: "How old is your child? You can say it in weeks, months or years."
+    question: !line signs.age_months.question
     reportable: parent
 
   unable_to_drink:
@@ -680,9 +729,9 @@ signs:
     type: bool
     polarity: "no"
     present_words: ["can't drink", cant drink, cannot drink, not drinking, nothing, nothing at all, kuch nahi]
-    absent_words: [drinking, drinks, a little, drank, drank a little, pee raha, pee rahi]
-    instruction: "Offer your child a drink, or breastfeed if they still do."
-    question: "In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?"
+    absent_words: [drinking, drinks, a little, drank, drank a little, pee raha, pee rahi, pee rahe]
+    instruction: !line signs.unable_to_drink.instruction
+    question: !line signs.unable_to_drink.question
     question_note: >-
       IMCI's own wording combines drinking and breastfeeding into one
       danger sign, asked as one question. The physical step is an
@@ -702,7 +751,7 @@ signs:
     means: >-
       TRUE if the child vomits back everything they take, including water or
       milk. Occasional vomiting while still keeping some fluids down is FALSE.
-    question: "Does your child vomit up everything, even water?"
+    question: !line signs.vomits_everything.question
     question_note: >-
       One question, and yes is an emergency. As two questions (the second asking whether
       anything was kept down in the last 6 hours), a parent who answered yes to the first
@@ -717,7 +766,7 @@ signs:
     means: >-
       TRUE if the child has had a fit, seizure, convulsion or shaking
       episode during this illness.
-    question: "Has your child had a fit or convulsion during this illness?"
+    question: !line signs.convulsions.question
     reportable: parent
 
   lethargic_or_unconscious:
@@ -731,7 +780,7 @@ signs:
     means: >-
       TRUE if the child is unusually drowsy, floppy, hard to wake, not
       responding normally, or unconscious. Ordinary tiredness is FALSE.
-    question: "Is your child unusually sleepy or hard to wake?"
+    question: !line signs.lethargic_or_unconscious.question
     reportable: parent
 
   cough_or_difficult_breathing:
@@ -739,7 +788,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if the child has a cough OR any difficulty breathing."
-    question: "Does your child have a cough, or trouble breathing?"
+    question: !line signs.cough_or_difficult_breathing.question
     reportable: parent
     gates: cough
 
@@ -747,7 +796,7 @@ signs:
     type: number
     range: [0, 60]
     means: "Number of days the cough or breathing difficulty has lasted."
-    question: "How many days has the cough been going on?"
+    question: !line signs.cough_duration_days.question
     reportable: parent
 
   breaths_per_minute:
@@ -767,14 +816,9 @@ signs:
     means: >-
       A counted breathing rate, breaths per minute. Only set this if an
       actual count is given. Do not guess it from words like "fast".
-    instruction: >-
-      When your child is calm, watch their chest or tummy and count the
-      breaths for one minute.
-    question: "How many breaths did you count?"
-    retry: >-
-      This one matters a lot, so please try if you can. Use the clock on
-      your phone. Watch their tummy rise and fall - each rise is one breath.
-      Count for one full minute while they are calm, not crying.
+    instruction: !line signs.breaths_per_minute.instruction
+    question: !line signs.breaths_per_minute.question
+    retry: !line signs.breaths_per_minute.retry
     reportable: coached
 
   chest_indrawing:
@@ -784,12 +828,9 @@ signs:
     means: >-
       TRUE if the skin or ribs pull inward when the child breathes in
       (the chest sucking in below the ribs).
-    instruction: "Look at your child's chest while they breathe in."
-    question: "Does the skin just below the ribs pull inwards?"
-    retry: >-
-      Please try once more if you can - lift or open their shirt and watch
-      the area just below the ribs as they breathe in. You are looking for
-      the skin being sucked inwards, not moving out.
+    instruction: !line signs.chest_indrawing.instruction
+    question: !line signs.chest_indrawing.question
+    retry: !line signs.chest_indrawing.retry
     reportable: coached
 
   stridor:
@@ -799,12 +840,9 @@ signs:
     means: >-
       TRUE if there is a harsh or noisy sound when the child breathes IN
       while calm. A wheeze on breathing out is not stridor.
-    instruction: "Listen to your child while they are calm."
-    question: "Do you hear a harsh or noisy sound when they breathe in?"
-    retry: >-
-      Please try once more if you can - somewhere quiet, hold your ear close
-      to their mouth and nose. You are listening for a rough or whistling
-      sound as they breathe IN, not out.
+    instruction: !line signs.stridor.instruction
+    question: !line signs.stridor.question
+    retry: !line signs.stridor.retry
     reportable: coached
 
   diarrhoea:
@@ -814,7 +852,7 @@ signs:
     means: >-
       TRUE if the child has loose, watery or frequent stools. Also called
       loose motions.
-    question: "Does your child have diarrhoea (loose or watery stools)?"
+    question: !line signs.diarrhoea.question
     reportable: parent
     gates: diarrhoea
 
@@ -822,26 +860,26 @@ signs:
     type: number
     range: [0, 60]
     means: "Number of days the diarrhoea has lasted."
-    question: "How many days has the diarrhoea been going on?"
+    question: !line signs.diarrhoea_duration_days.question
     reportable: parent
 
   blood_in_stool:
     type: bool
     polarity: "yes"
     means: "TRUE if there is visible blood in the child's stool."
-    question: "Is there blood in your child's stool?"
+    question: !line signs.blood_in_stool.question
     reportable: parent
 
   restless_irritable:
     video: restless_irritable.mp4   # clip made from our photograph
     type: bool
     polarity: "yes"
-    present_words: [restless, irritable, cranky, fussy, chirchira, chirchiri]
+    present_words: [restless, irritable, cranky, fussy, chirchira, chirchiri, chirchire]
     absent_words: [calm, settled]
     means: >-
       TRUE if the child is restless, irritable, unsettled or crying
       persistently and hard to console.
-    question: "Is your child restless or irritable, and hard to settle?"
+    question: !line signs.restless_irritable.question
     reportable: parent
 
   sunken_eyes:
@@ -851,7 +889,7 @@ signs:
     present_words: [sunken]
     absent_words: ["normal"]
     means: "TRUE if the child's eyes look sunken or hollow."
-    question: "Do your child's eyes look sunken?"
+    question: !line signs.sunken_eyes.question
     reportable: parent
 
   not_drinking_or_drinking_poorly:
@@ -859,24 +897,24 @@ signs:
     polarity: "yes"
     # Typed answers that mean the sign (answers.parse_answer, whole answer only).
     present_words: [refuse, refuses, refused, refusing, little, a little, only a little, drinks a little, very little, thora, thoda, thori, kam, bohat kam]
-    absent_words: [drinks well, drinking well, drinks normally, normal, normally, theek, theek peeta hai, theek peeti hai]
+    absent_words: [drinks well, drinking well, drinks normally, normal, normally, theek, theek peeta hai, theek peeti hai, theek peete hain]
     means: >-
       TRUE if, when offered water, the child cannot drink or drinks only
       very little.
-    instruction: "Offer your child some water."
-    question: "Do they refuse it, or drink only a little?"
+    instruction: !line instructions.offer_water
+    question: !line signs.not_drinking_or_drinking_poorly.question
     reportable: coached
 
   drinking_eagerly_thirsty:
     type: bool
     polarity: "yes"
-    present_words: [thirsty, very thirsty, eagerly, drinks eagerly, pyasa, pyasi, pyaasa, pyaasi, jaldi jaldi]
+    present_words: [thirsty, very thirsty, eagerly, drinks eagerly, pyasa, pyasi, pyase, pyaasa, pyaasi, pyaase, jaldi jaldi]
     absent_words: ["normal", normally, drinks normally]
     means: >-
       TRUE if the child drinks eagerly or seems very thirsty when offered
       water.
-    instruction: "Offer your child some water."
-    question: "Do they drink eagerly, as if very thirsty?"
+    instruction: !line instructions.offer_water
+    question: !line signs.drinking_eagerly_thirsty.question
     reportable: coached
 
   skin_pinch_very_slow:
@@ -888,23 +926,19 @@ signs:
     means: >-
       TRUE only if a skin pinch on the abdomen takes LONGER THAN 2 SECONDS
       to flatten. Only set this if the pinch test was actually done.
-    instruction: >-
-      Gently pinch the skin on your child's tummy between two fingers,
-      then let go.
-    question: "Does it take longer than 2 seconds to go flat again?"
+    instruction: !line instructions.skin_pinch
+    question: !line signs.skin_pinch_very_slow.question
     reportable: coached
 
   skin_pinch_slow:
-    video: skin_pinch.mp4   # clip made from our photograph
+    video: skin_pinch_slow.mp4   # clip made from our photograph
     type: bool
     polarity: "yes"
     means: >-
       TRUE only if a skin pinch on the abdomen is slow to flatten but takes
       LESS THAN 2 SECONDS. Only set this if the pinch test was actually done.
-    instruction: >-
-      Gently pinch the skin on your child's tummy between two fingers,
-      then let go.
-    question: "Was it slow to go flat, but quicker than 2 seconds?"
+    instruction: !line instructions.skin_pinch
+    question: !line signs.skin_pinch_slow.question
     reportable: coached
 
   fever:
@@ -914,7 +948,7 @@ signs:
     means: >-
       TRUE if the child has a fever, feels hot to touch, or a temperature
       of 99.5 F (37.5 C) or above was measured.
-    question: "Does your child have a fever (feels hot to touch, or a temperature of 99.5 °F or above)?"
+    question: !line signs.fever.question
     reportable: parent
     gates: fever
 
@@ -922,29 +956,27 @@ signs:
     type: number
     range: [0, 60]
     means: "Number of days the fever has lasted."
-    question: "How many days has the fever been going on?"
+    question: !line signs.fever_duration_days.question
     reportable: parent
 
   fever_every_day:
     type: bool
     polarity: "yes"
     means: "TRUE if the fever has been there every day (asked only when it has lasted more than 7 days)."
-    question: "Has your child had the fever every day?"
+    question: !line signs.fever_every_day.question
     reportable: parent
 
   stiff_neck:
     video: stiff_neck.mp4   # clip made from our photograph
     type: bool
     polarity: "no"
-    present_words: ["can't", cant, cannot, can not, stiff, stiff neck, nahi kar sakta, nahi kar sakti, nahi kar pata, nahi kar pati]
-    absent_words: [can, they can, he can, she can, haan kar sakta, haan kar sakti, kar sakta, kar sakti]
+    present_words: ["can't", cant, cannot, can not, stiff, stiff neck, nahi kar sakta, nahi kar sakti, nahi kar sakte, nahi kar pata, nahi kar pati, nahi kar pate]
+    absent_words: [can, they can, he can, she can, haan kar sakta, haan kar sakti, haan kar sakte, kar sakta, kar sakti, kar sakte]
     means: >-
       TRUE if the child CANNOT bend their neck forward to touch chin to
       chest, or their neck is stiff or painful to move.
-    instruction: >-
-      Ask your child to look down at their tummy, or gently bend their head
-      forward.
-    question: "Can they touch their chin to their chest?"
+    instruction: !line signs.stiff_neck.instruction
+    question: !line signs.stiff_neck.question
     polarity_note: >-
       Polarity is "no": a child who CANNOT do this has a stiff neck, so
       answering NO to the question sets this sign TRUE.
@@ -955,7 +987,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if the child has any ear pain or discharge from the ear."
-    question: "Does your child have ear pain, or fluid coming from the ear?"
+    question: !line signs.ear_problem.question
     reportable: parent
     gates: ear
 
@@ -965,7 +997,7 @@ signs:
     means: >-
       TRUE if the child complains of ear pain or keeps pulling/tugging at
       their ear.
-    question: "Is your child complaining of ear pain, or pulling at their ear?"
+    question: !line signs.ear_pain.question
     reportable: parent
 
   ear_discharge:
@@ -973,14 +1005,14 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if pus or fluid is draining from the ear."
-    question: "Is there pus or fluid draining from your child's ear?"
+    question: !line signs.ear_discharge.question
     reportable: parent
 
   ear_discharge_days:
     type: number
     range: [0, 60]
     means: "Number of days the ear discharge has been present."
-    question: "How many days has fluid been draining from the ear?"
+    question: !line signs.ear_discharge_days.question
     reportable: parent
 
   tender_swelling_behind_ear:
@@ -990,8 +1022,8 @@ signs:
     means: >-
       TRUE if there is a tender or painful swelling on the bone directly
       behind the ear.
-    instruction: "Gently press the bone just behind your child's ear."
-    question: "Is it swollen, or painful when you press it?"
+    instruction: !line signs.tender_swelling_behind_ear.instruction
+    question: !line signs.tender_swelling_behind_ear.question
     reportable: coached
 
   recurrent_wheeze:
@@ -999,7 +1031,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if the child often gets a whistling sound when breathing OUT (wheeze), again and again."
-    question: "Does your child often get a whistling sound when breathing out (wheeze), again and again?"
+    question: !line signs.recurrent_wheeze.question
     reportable: parent
 
   temperature_f:
@@ -1013,8 +1045,8 @@ signs:
     means: >-
       A thermometer reading in degrees F. Only set this if an actual reading
       is given; a Celsius reading is converted.
-    instruction: "If you have a thermometer, put it under your child's arm for a minute."
-    question: "What is the temperature in °F? If you cannot measure it now, type no."
+    instruction: !line signs.temperature_f.instruction
+    question: !line signs.temperature_f.question
     # "no" (or "no thermometer"...) means not measured: taken as not known and never asked again.
     # "Not sure" is asked once more, with the thermometer picture.
     reportable: coached
@@ -1023,7 +1055,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if the child has a runny nose."
-    question: "Does your child have a runny nose?"
+    question: !line signs.runny_nose.question
     reportable: parent
 
   mouth_ulcers:
@@ -1031,7 +1063,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if there are sores (ulcers) in the child's mouth."
-    question: "Are there sores (ulcers) in your child's mouth?"
+    question: !line signs.mouth_ulcers.question
     reportable: parent
 
   mouth_ulcers_deep:
@@ -1039,14 +1071,14 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if the mouth sores are deep, or there are many of them."
-    question: "Are the mouth sores deep, or are there many of them?"
+    question: !line signs.mouth_ulcers_deep.question
     reportable: parent
 
   fever_cause_limb:
     type: bool
     polarity: "yes"
     means: "TRUE if the child has a painful arm or leg, or refuses to use it."
-    question: "Does your child have a painful arm or leg, or refuse to use it?"
+    question: !line signs.fever_cause_limb.question
     reportable: parent
 
   fever_cause_hot_swelling:
@@ -1054,49 +1086,49 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if there is a hot, painful swelling anywhere on the body."
-    question: "Is there a hot, painful swelling anywhere on your child's body?"
+    question: !line signs.fever_cause_hot_swelling.question
     reportable: parent
 
   fever_cause_skin:
     type: bool
     polarity: "yes"
     means: "TRUE if there is red, painful skin or a boil anywhere on the body."
-    question: "Is there red, painful skin or a boil anywhere on your child's body?"
+    question: !line signs.fever_cause_skin.question
     reportable: parent
 
   fever_cause_urine:
     type: bool
     polarity: "yes"
     means: "TRUE if the child cries or complains of pain when passing urine."
-    question: "Does your child cry or complain of pain when passing urine?"
+    question: !line signs.fever_cause_urine.question
     reportable: parent
 
   fever_cause_lower_tummy:
     type: bool
     polarity: "yes"
     means: "TRUE if the child has pain low in the tummy."
-    question: "Does your child have pain low in the tummy?"
+    question: !line signs.fever_cause_lower_tummy.question
     reportable: parent
 
   measles_within_3_months:
     type: bool
     polarity: "yes"
     means: "TRUE if the child has had measles in the last 3 months."
-    question: "Has your child had measles in the last 3 months?"
+    question: !line signs.measles_within_3_months.question
     reportable: parent
 
   measles_rash:
     type: bool
     polarity: "yes"
     means: "TRUE if the child has a rash all over the body."
-    question: "Does your child have a rash all over the body?"
+    question: !line signs.measles_rash.question
     reportable: parent
 
   red_eyes:
     type: bool
     polarity: "yes"
     means: "TRUE if the child's eyes are red."
-    question: "Are your child's eyes red?"
+    question: !line signs.red_eyes.question
     reportable: parent
 
   pus_from_eye:
@@ -1104,7 +1136,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if pus is coming from the child's eye."
-    question: "Is pus coming from your child's eye?"
+    question: !line signs.pus_from_eye.question
     reportable: parent
 
   clouding_of_cornea:
@@ -1112,28 +1144,28 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if the clear front of either eye looks cloudy or hazy."
-    question: "Does the clear front of either eye look cloudy or hazy?"
+    question: !line signs.clouding_of_cornea.question
     reportable: coached
 
   dengue_bleeding_nose_gums:
     type: bool
     polarity: "yes"
     means: "TRUE if there is bleeding from the nose or gums."
-    question: "Any bleeding from your child's nose or gums?"
+    question: !line signs.dengue_bleeding_nose_gums.question
     reportable: parent
 
   dengue_blood_stool_vomit:
     type: bool
     polarity: "yes"
     means: "TRUE if there is blood in the stool or vomit."
-    question: "Any blood in your child's stool or vomit?"
+    question: !line signs.dengue_blood_stool_vomit.question
     reportable: parent
 
   dengue_black_stool_vomit:
     type: bool
     polarity: "yes"
     means: "TRUE if the stool or vomit is black."
-    question: "Is your child's stool or vomit black?"
+    question: !line signs.dengue_black_stool_vomit.question
     reportable: parent
 
   dengue_skin_spots:
@@ -1141,21 +1173,21 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if there are tiny red or purple spots on the skin."
-    question: "Are there tiny red or purple spots on your child's skin?"
+    question: !line signs.dengue_skin_spots.question
     reportable: coached
 
   dengue_tummy_pain:
     type: bool
     polarity: "yes"
     means: "TRUE if the child has tummy pain that does not go away."
-    question: "Does your child have tummy pain that does not go away?"
+    question: !line signs.dengue_tummy_pain.question
     reportable: parent
 
   dengue_keeps_vomiting:
     type: bool
     polarity: "yes"
     means: "TRUE if the child keeps vomiting."
-    question: "Does your child keep vomiting?"
+    question: !line signs.dengue_keeps_vomiting.question
     reportable: parent
 
   oedema_both_feet:
@@ -1163,7 +1195,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if both of the child's feet are swollen."
-    question: "Are both of your child's feet swollen?"
+    question: !line signs.oedema_both_feet.question
     reportable: coached
 
   palms_pale:
@@ -1173,8 +1205,8 @@ signs:
     present_words: [pale, paler, white, very pale]
     absent_words: [same, "normal", not pale]
     means: "TRUE if the child's palm is paler than an adult's when compared side by side."
-    instruction: "Look at the skin of your child's palm and compare it with your own."
-    question: "Is your child's palm paler than yours?"
+    instruction: !line signs.palms_pale.instruction
+    question: !line signs.palms_pale.question
     reportable: coached
 
   palms_very_pale:
@@ -1182,7 +1214,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if the child's palm is very pale, almost white."
-    question: "Is it very pale, almost white?"
+    question: !line signs.palms_very_pale.question
     reportable: coached
 
   other_worry:
@@ -1190,7 +1222,7 @@ signs:
     type: bool
     polarity: "yes"
     means: "TRUE if the parent says something else is worrying them about the child."
-    question: "Is anything else worrying you about your child?"
+    question: !line signs.other_worry.question
     unsure_button: false   # Yes and No only
     if_unknown: absent   # not answered, or "not sure" typed: taken as no, so the result stands
     question_note: >-
@@ -1250,7 +1282,7 @@ modules:
         when: {lt: [age_months, 2]}
 
   - id: danger_signs
-    intro: "If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question."
+    intro: !line modules.danger_signs.intro
     always: true
     source: "IMNCI p.4 - Check for general danger signs"
     classifications:
@@ -1455,39 +1487,39 @@ checkins:
   source: "IMNCI p.29 - Follow-up visit; Shalamar - return within 72 hours if no improvement"
   max_days: 3
   no_reply_hours: 24
-  scheduled: "Shalamar will check on {name} in {days}."
-  opening: "Checking on {name}, as we said we would. A few quick questions - just yes or no."
+  scheduled: !line checkins.scheduled
+  opening: !line checkins.opening
   # The general danger signs, checked at every follow-up (IMNCI p.29), one question each and
   # worded as in the check itself; `sign` is that question's, for its picture or clip. Any
   # yes, or not sure, is an emergency, as in the check (an unsure danger sign is never less).
   # `skip_if: <key>`: not asked when that earlier question was answered yes, and counted as fine.
   general:
-    - {key: able_to_drink_now, sign: unable_to_drink, text: "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", improved_if: "yes", if_not: pink, if_unsure: pink}
-    - {key: vomits_everything_now, sign: vomits_everything, text: "Does {name} vomit up everything, even water?", improved_if: "no", if_not: pink, if_unsure: pink}
-    - {key: fit_since_now, sign: convulsions, text: "Has {name} had a fit or convulsion since we last spoke?", improved_if: "no", if_not: pink, if_unsure: pink}
-    - {key: sleepy_now, sign: lethargic_or_unconscious, text: "Is {name} unusually sleepy or hard to wake?", improved_if: "no", if_not: pink, if_unsure: pink}
+    - {key: able_to_drink_now, sign: unable_to_drink, text: !line checkins.general.able_to_drink_now.text, improved_if: "yes", if_not: pink, if_unsure: pink}
+    - {key: vomits_everything_now, sign: vomits_everything, text: !line checkins.general.vomits_everything_now.text, improved_if: "no", if_not: pink, if_unsure: pink}
+    - {key: fit_since_now, sign: convulsions, text: !line checkins.general.fit_since_now.text, improved_if: "no", if_not: pink, if_unsure: pink}
+    - {key: sleepy_now, sign: lethargic_or_unconscious, text: !line checkins.general.sleepy_now.text, improved_if: "no", if_not: pink, if_unsure: pink}
   default:
     days: 3            # 72 hours, when the booklet gives no follow-up time
     questions:
-      - {key: better_now, text: "Is {name} better than when we last spoke?", improved_if: "yes", if_not: yellow}
-  improved: "Good - {name} is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse."
+      - {key: better_now, text: !line checkins.default.questions.better_now.text, improved_if: "yes", if_not: yellow}
+  improved: !line checkins.improved
   not_improved:
-    yellow: "{name} should be seen at Shalamar OPD today. Please bring them in."
-    pink: "Take {name} to Shalamar emergency now. If you cannot get there, call 1122."
+    yellow: !line checkins.not_improved.yellow
+    pink: !line checkins.not_improved.pink
   fever_questions: &fever
-    - {key: stiff_neck_now, text: "Does {name} have a stiff neck?", improved_if: "no", if_not: pink}
-    - {key: fever_gone, text: "Has the fever gone?", improved_if: "yes", if_not: yellow}
+    - {key: stiff_neck_now, text: !line checkins.fever_questions.stiff_neck_now.text, improved_if: "no", if_not: pink}
+    - {key: fever_gone, text: !line checkins.fever_questions.fever_gone.text, improved_if: "yes", if_not: yellow}
   by_classification:
     PNEUMONIA:
       days: 3
       visit: always
       questions:
-        - {key: stridor_now, text: "When {name} is calm, is there a harsh noise when breathing in?", improved_if: "no", if_not: pink}
-        - {key: breathing_slower, text: "Is {name} breathing slower than before?", improved_if: "yes", if_not: pink}
-        - {key: chest_indrawing_now, text: "Does the lower chest still pull in when {name} breathes in?", improved_if: "no", if_not: pink}
-        - {key: less_fever, text: "Is there less fever (or no fever)?", improved_if: "yes", if_not: pink}
-        - {key: eating_better, text: "Is {name} eating better?", improved_if: "yes", if_not: pink}
-      improved_text: "Keep giving the medicine exactly as the doctor told you, until it is finished."
+        - {key: stridor_now, text: !line checkins.by_classification.PNEUMONIA.questions.stridor_now.text, improved_if: "no", if_not: pink}
+        - {key: breathing_slower, text: !line checkins.by_classification.PNEUMONIA.questions.breathing_slower.text, improved_if: "yes", if_not: pink}
+        - {key: chest_indrawing_now, text: !line checkins.by_classification.PNEUMONIA.questions.chest_indrawing_now.text, improved_if: "no", if_not: pink}
+        - {key: less_fever, text: !line checkins.shared.less_fever.text, improved_if: "yes", if_not: pink}
+        - {key: eating_better, text: !line checkins.shared.eating_better.text, improved_if: "yes", if_not: pink}
+      improved_text: !line checkins.by_classification.PNEUMONIA.improved_text
     COUGH_OR_COLD: {days: 5, visit: if_not_improving}
     COUGH_OVER_14_DAYS: {days: 5, visit: if_not_improving}
     RECURRENT_WHEEZE: {days: 5, visit: if_not_improving}
@@ -1497,16 +1529,16 @@ checkins:
       days: 5
       visit: always
       questions:
-        - {key: diarrhoea_stopped, text: "Has the diarrhoea stopped (fewer than 3 loose stools a day)?", improved_if: "yes", if_not: yellow}
+        - {key: diarrhoea_stopped, text: !line checkins.by_classification.PERSISTENT_DIARRHOEA.questions.diarrhoea_stopped.text, improved_if: "yes", if_not: yellow}
     DYSENTERY:
       days: 3
       visit: always
       questions:
-        - {key: fewer_stools, text: "Is {name} passing fewer stools?", improved_if: "yes", if_not: yellow}
-        - {key: less_blood, text: "Is there less blood in the stool?", improved_if: "yes", if_not: yellow}
-        - {key: less_fever, text: "Is there less fever (or no fever)?", improved_if: "yes", if_not: yellow}
-        - {key: less_abdominal_pain, text: "Is there less tummy pain?", improved_if: "yes", if_not: yellow}
-        - {key: eating_better, text: "Is {name} eating better?", improved_if: "yes", if_not: yellow}
+        - {key: fewer_stools, text: !line checkins.by_classification.DYSENTERY.questions.fewer_stools.text, improved_if: "yes", if_not: yellow}
+        - {key: less_blood, text: !line checkins.by_classification.DYSENTERY.questions.less_blood.text, improved_if: "yes", if_not: yellow}
+        - {key: less_fever, text: !line checkins.shared.less_fever.text, improved_if: "yes", if_not: yellow}
+        - {key: less_abdominal_pain, text: !line checkins.by_classification.DYSENTERY.questions.less_abdominal_pain.text, improved_if: "yes", if_not: yellow}
+        - {key: eating_better, text: !line checkins.shared.eating_better.text, improved_if: "yes", if_not: yellow}
     MALARIA_SUSPECTED: {days: 3, visit: if_fever_persists, questions: *fever}
     FEVER_BACTERIAL_CAUSE: {days: 3, visit: if_fever_persists, questions: *fever}
     FEVER_PROLONGED: {days: 3, visit: if_fever_persists, questions: *fever}
@@ -1514,25 +1546,25 @@ checkins:
       days: 3
       visit: always
       questions:
-        - {key: pus_from_eye_now, text: "Is there still pus coming from {name}'s eye?", improved_if: "no", if_not: yellow}
-        - {key: mouth_worse_or_smell, text: "Are the mouth ulcers worse, or is there a very bad smell from the mouth?", improved_if: "no", if_not: yellow}
-        - {key: problems_swallowing, text: "Does {name} have problems swallowing?", improved_if: "no", if_not: yellow}
+        - {key: pus_from_eye_now, text: !line checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.pus_from_eye_now.text, improved_if: "no", if_not: yellow}
+        - {key: mouth_worse_or_smell, text: !line checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.mouth_worse_or_smell.text, improved_if: "no", if_not: yellow}
+        - {key: problems_swallowing, text: !line checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.problems_swallowing.text, improved_if: "no", if_not: yellow}
     ACUTE_EAR_INFECTION:
       days: 5
       visit: always
       questions:
-        - {key: swelling_behind_ear_now, text: "Is there a painful swelling behind {name}'s ear?", improved_if: "no", if_not: pink}
+        - {key: swelling_behind_ear_now, text: !line checkins.shared.swelling_behind_ear_now.text, improved_if: "no", if_not: pink}
         # IMNCI p.22: tender swelling behind the ear OR high fever (38.5 C = 101.3 F) - refer urgently.
-        - {key: high_fever_now, text: "Does {name} have a high fever (101.3 °F or above, or feels very hot)?", improved_if: "no", if_not: pink}
-        - {key: ear_pain_or_discharge_now, text: "Is there still ear pain or pus from the ear?", improved_if: "no", if_not: yellow}
+        - {key: high_fever_now, text: !line checkins.shared.high_fever_now.text, improved_if: "no", if_not: pink}
+        - {key: ear_pain_or_discharge_now, text: !line checkins.shared.ear_pain_or_discharge_now.text, improved_if: "no", if_not: yellow}
     CHRONIC_EAR_INFECTION:
       days: 5
       visit: always
       questions:
-        - {key: swelling_behind_ear_now, text: "Is there a painful swelling behind {name}'s ear?", improved_if: "no", if_not: pink}
+        - {key: swelling_behind_ear_now, text: !line checkins.shared.swelling_behind_ear_now.text, improved_if: "no", if_not: pink}
         # IMNCI p.22: tender swelling behind the ear OR high fever (38.5 C = 101.3 F) - refer urgently.
-        - {key: high_fever_now, text: "Does {name} have a high fever (101.3 °F or above, or feels very hot)?", improved_if: "no", if_not: pink}
-        - {key: ear_pain_or_discharge_now, text: "Is there still ear pain or pus from the ear?", improved_if: "no", if_not: yellow}
+        - {key: high_fever_now, text: !line checkins.shared.high_fever_now.text, improved_if: "no", if_not: pink}
+        - {key: ear_pain_or_discharge_now, text: !line checkins.shared.ear_pain_or_discharge_now.text, improved_if: "no", if_not: yellow}
     ANAEMIA: {days: 14, visit: always}
 
 display:
