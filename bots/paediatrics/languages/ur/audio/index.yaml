@@ -12,7 +12,7 @@ cannot_attend.pink: اگر وہاں نہیں پہنچ سکتے تو ایمبول
 checkins.by_classification.DYSENTERY.questions.fewer_stools.text: کیا آپ کے بچے کو اب کم پاخانے آ رہے ہیں؟
 checkins.by_classification.DYSENTERY.questions.less_abdominal_pain.text: کیا پیٹ کا درد کم ہوا ہے؟
 checkins.by_classification.DYSENTERY.questions.less_blood.text: کیا پاخانے میں خون کم ہوا ہے؟
-checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.mouth_worse_or_smell.text: کیا مُں کے چھالے بڑھ گئے ہیں، یا مُں سے بہت بُری بو آتی ہے؟
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.mouth_worse_or_smell.text: کیا مُو کے چھالے بڑھ گئے ہیں، یا مُو سے بہت بُری بو آتی ہے؟
 checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.problems_swallowing.text: کیا آپ کے بچے کو نگلنے میں مشکل ہوتی ہے؟
 checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.pus_from_eye_now.text: کیا آپ کے بچے کی آنکھ سے اب بھی پِیپ آ رہی ہے؟
 checkins.by_classification.PERSISTENT_DIARRHOEA.questions.diarrhoea_stopped.text: کیا دست رُک گئے ہیں، دن میں 3 سے کم پت لے پاخانے؟
@@ -186,8 +186,8 @@ signs.fever_every_day.question: کیا آپ کے بچے کو ہر روز بخا�
 signs.lethargic_or_unconscious.question: کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
 signs.measles_rash.question: کیا آپ کے بچے کے پورے جسم پر دانے ہیں؟
 signs.measles_within_3_months.question: کیا پچھلے 3 مہینوں میں آپ کے بچے کو خسرہ ہوا ہے؟
-signs.mouth_ulcers.question: کیا آپ کے بچے کے مُں میں چھالے ہیں؟
-signs.mouth_ulcers_deep.question: کیا مُں کے چھالے گہرے ہیں، یا بہت زیادہ ہیں؟
+signs.mouth_ulcers.question: کیا آپ کے بچے کے مُو میں چھالے ہیں؟
+signs.mouth_ulcers_deep.question: کیا مُو کے چھالے گہرے ہیں، یا بہت زیادہ ہیں؟
 signs.not_drinking_or_drinking_poorly.question: اپنے بچے کو تھوڑا پانی پینے کو دیں۔ کیا بچے نے پینے سے انکار کیا، یا صرف تھوڑا سا پیا؟
 signs.oedema_both_feet.question: کیا آپ کے بچے کے دونوں پاؤں سوجے ہوئے ہیں؟
 signs.other_worry.question: کیا آپ کو اپنے بچے کے بارے میں کوئی اور بات پریشان کر رہی ہے؟
@@ -202,7 +202,7 @@ signs.skin_pinch_slow.question: کیا جِلد آہستہ آہستہ برابر
 signs.skin_pinch_very_slow.question: اپنے بچے کے پیٹ کی جِلد کو دو انگلیوں سے آہستہ سے چٹکی میں پکڑیں، پھر چھوڑ دیں۔ کیا جِلد کو واپس برابر ہونے میں 2 سیکنڈ سے زیادہ لگتے ہیں؟
 signs.stiff_neck.question: اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا سر آگے کی طرف جھکائیں۔ کیا بچے کی ٹھوڑی سینے کو چھو جاتی ہے؟
 signs.stridor.question: جب آپ کا بچہ آرام سے ہو تو اس کی سانس کو غور سے سنیں۔ کیا سانس اندر لیتے وقت آپ کو سخت یا شور والی آواز سنائی دیتی ہے؟
-signs.stridor.retry: اگر ہو سکے تو ایک بار پھر کوشش کریں۔ کسی خاموش جگہ پر اپنا کان بچے کے مُں اور ناک کے قریب رکھیں۔ سانس اندر لیتے وقت کھردری یا سیٹی جیسی آواز سنیں، باہر نکالتے وقت نہیں۔
+signs.stridor.retry: اگر ہو سکے تو ایک بار پھر کوشش کریں۔ کسی خاموش جگہ پر اپنا کان بچے کے مُو اور ناک کے قریب رکھیں۔ سانس اندر لیتے وقت کھردری یا سیٹی جیسی آواز سنیں، باہر نکالتے وقت نہیں۔
 signs.sunken_eyes.question: کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟
 signs.temperature_f.question: اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔ درجہ حرارت ڈگری فارن ہائیٹ میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں' لکھیں۔
 signs.tender_swelling_behind_ear.question: اپنے بچے کے کان کے بالکل پیچھے والی ہڈی کو آہستہ سے دبائیں۔ کیا وہاں سوجن ہے، یا دبانے پر درد ہوتا ہے؟

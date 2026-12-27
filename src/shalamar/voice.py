@@ -305,14 +305,14 @@ _DIGITS = {
 }
 _FAHRENHEIT = {"en": "degrees Fahrenheit", "ur": "ڈگری فارن ہائیٹ"}
 # Spelt as the voice says them right. Urdu: the short vowels it cannot guess from the letters
-# (مدت came out as مدد, گنے as ganay, منہ as moon, then with too strong an n), پتلے said apart
+# (مدت came out as مدد, گنے as ganay, منہ as moon, then with too strong an n, so مُو), پتلے said apart
 # (it ran together), and "tap" said as دبائیں.
 _SAID = {
     "en": [("24/7", "24 hours"), ("deworming", "dee-worming"), ("ORS", "O R S"), ("OPD", "O P D"),
            ("vitamin A and", "vitamin A, and")],  # A ran into "and"
     "ur": [
         ("پر ٹیپ کریں", "دبائیں"), ("ٹیپ کریں", "دبائیں"), ("مدت", "مُدّت"), ("الٹی", "اُلٹی"), ("گنے", "گِنے"),
-        ("گنیں", "گِنیں"), ("منہ", "مُں"), ("بے چین", "بے چَین"),
+        ("گنیں", "گِنیں"), ("منہ", "مُو"), ("بے چین", "بے چَین"),
         ("جلد یاد", "جَلد یاد"), ("عملہ جلد", "عملہ جَلد"), ("جلد", "جِلد"), ("معائنہ", "مُعاینہ"),  # جلد: soon, then skin
         ("معائنے", "مُعائِنے"), ("رکیں", "رُکیں"), ("رک گئے", "رُک گئے"), ("پتلے", "پت لے"), ("بری", "بُری"), ("پھیکی", "پھِیکی"), ("سوپ", "سُوپ"),
         ("ٹشو", "ٹِشُو"), ("پیپ", "پِیپ"), ("8", "آٹھ"),
