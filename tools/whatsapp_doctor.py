@@ -130,6 +130,10 @@ def main() -> int:
         )
         return 1
 
+    # The app the token was made in: another app subscribed to the same account does not reach us.
+    ours, _err = get("app", token)
+    app_id = (ours or {}).get("id", "")
+
     for wid in targets:
         subs, err = get(f"{wid}/subscribed_apps", token)
         if err:
@@ -140,15 +144,16 @@ def main() -> int:
                 print("         it lacks whatsapp_business_management scope, or it was")
                 print("         issued for a different business than this WABA.")
         else:
-            apps = subs.get("data", [])
-            if apps:
-                names = ", ".join(a.get("whatsapp_business_api_data", {}).get("name", a.get("id", "?")) for a in apps)
+            apps = [a.get("whatsapp_business_api_data", {}) for a in subs.get("data", [])]
+            names = ", ".join(a.get("name", a.get("id", "?")) for a in apps)
+            if any(a.get("id") == app_id for a in apps) or (apps and not app_id):
                 line(True, f"App subscribed to WABA {wid}", names)
             else:
                 line(
                     False,
                     f"App subscribed to WABA {wid}",
-                    "No app is subscribed. Real inbound messages have nowhere to go,\n"
+                    f"This token's app is not subscribed (subscribed: {names or 'none'}).\n"
+                    "Real inbound messages have nowhere to go,\n"
                     "which is why dashboard test webhooks arrive but real ones do not.\n"
                     f"Fix:  curl -X POST 'https://graph.facebook.com/{V}/{wid}/subscribed_apps' \\\n"
                     f'        -H "Authorization: Bearer $WHATSAPP_TOKEN"',
