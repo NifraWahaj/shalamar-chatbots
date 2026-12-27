@@ -995,7 +995,7 @@ child.other:
   en: "your other child"
   aloud: false  # a piece of other lines
   ur: "دوسرے بچے"
-  agreed: false
+  agreed: true
 resume.ask_new:
   en: "You have an assessment already under way. Carry on with it, or start again?"
   ur: "آپ کی ایک جانچ پہلے سے جاری ہے۔ اسے جاری رکھیں، یا دوبارہ شروع کریں؟"
@@ -1053,7 +1053,7 @@ identify.send_code:
 identify.not_registered:
   en: "This chatbot can only check children Shalamar has registered. Please bring them to Shalamar to be seen today, or call 042-111-205-205 to have them added."
   ur: "یہ چیٹ بوٹ صرف اُن بچوں کی جانچ کر سکتا ہے جنہیں شالامار نے رجسٹر کیا ہے۔ براہِ کرم آج ہی بچے کو دکھانے کے لیے شالامار لائیں، یا رجسٹر کروانے کے لیے 042-111-205-205 پر کال کریں۔"
-  agreed: false
+  agreed: true
 identify.not_caught:
   en: "Sorry, I did not catch which child that was."
   ur: "معذرت، سمجھ نہیں آیا کہ کون سا بچہ ہے۔"
