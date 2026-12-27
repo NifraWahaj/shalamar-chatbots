@@ -17,11 +17,9 @@ from shalamar_paediatrics.reading.symptoms import (
 )
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import Child, Place, in_check
+from shalamar_paediatrics.words import say
 
-NOT_ABOUT_HEALTH = (
-    "I can only help with {name}'s health. What is worrying you about {name} today? "
-    "For example: fever, cough, loose motions, ear pain, or not feeding well."
-)
+NOT_ABOUT_HEALTH = say("opening.not_about_health")
 
 
 def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
@@ -75,7 +73,7 @@ def which_child(turn: Turn, state: Place, child: Child, text: str) -> list[Reply
         if picked == prompts.SOMEONE_ELSE:
             return identify.someone_else(turn)
         if picked == child.id:
-            return [Reply("question", f"What has brought you here about {child.label} today?")]
+            return [Reply("question", say("opening.what_brought").format(name=child.label))]
         return None
     if (
         turn.store.parent_words(check)
@@ -110,7 +108,7 @@ def harm_answer(turn: Turn, state: Place, text: str) -> list[Reply]:
         turn.alert(
             "emergency", "Emergency: swallowed something harmful or hurt", state, level="bad", key=f"emergency:{check}"
         )
-        return emergency.end(turn, harm["why"].format(name=turn.name_now() or "your child"))
+        return emergency.end(turn, harm["why"].format(name=turn.name_now() or say("child.unnamed")))
     return begin_questions(turn, check)
 
 

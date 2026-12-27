@@ -153,7 +153,7 @@ def test_a_count_above_the_range_is_still_asked_about_again(check, tmp_path):
     check(
         "they are told the answer does not fit, not that a number is needed",
         out[0].text,
-        "That does not look right for this question. Please check and send it again, or say you are not sure.",
+        "That does not look right for this question. Please check again or say you are not sure.",
     )
     check("and the question comes again", out[-1].kind, "question")
     aid = conv.store.get_conversation(CH, "a")["assessment_id"]
@@ -175,7 +175,7 @@ def test_words_instead_of_a_number_are_unchanged(check, tmp_path):
     check(
         "no number at all still asks for a number",
         out[0].text,
-        "Sorry, I need a number for that one - or just say you are not sure.",
+        "Sorry, I need a number for that one — or just say you are not sure.",
     )
 
 
@@ -186,12 +186,12 @@ def test_an_urdu_family_is_told_in_urdu(check):
     from shalamar import urdu
 
     book = urdu_words()
-    english = "That does not look right for this question. Please check and send it again, or say you are not sure."
+    english = "That does not look right for this question. Please check again or say you are not sure."
     check("it is in the book", english in book["messages"], True)
     check("and agreed", book["messages"][english]["agreed"], True)
     check(
         "so an Urdu family hears it in Urdu",
         urdu.say(english, "ur"),
-        "یہ اس سوال کے لیے ٹھیک نہیں لگتا۔ دوبارہ دیکھ کر بھیج دیں، یا بتا دیں کہ آپ کو پتہ نہیں۔",
+        "یہ اس سوال کے لیے ٹھیک نہیں لگتا۔ براہِ کرم دوبارہ دیکھیں یا بتا دیں کہ آپ کو پتہ نہیں۔",
     )
     check("an English family is unchanged", urdu.say(english, "en"), english)

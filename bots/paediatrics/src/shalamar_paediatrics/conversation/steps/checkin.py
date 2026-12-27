@@ -16,6 +16,7 @@ from shalamar_paediatrics.reading.commands import _PICTURE_WORDS
 from shalamar_paediatrics.rules import checkin_plan
 from shalamar_paediatrics.store import Place
 from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS, _picture
+from shalamar_paediatrics.words import say
 
 
 def checkin_id(pending: str | None) -> str:
@@ -28,7 +29,7 @@ def checkin_id(pending: str | None) -> str:
 def name_of(turn: Turn, checkin: dict[str, Any]) -> str:
     """The child the check-in is about, for the family."""
     child = turn.store.get_child(checkin["child_id"])
-    return child.label if child else "your child"
+    return child.label if child else say("child.unnamed")
 
 
 def close_unfinished(turn: Turn, checkin: dict[str, Any]) -> None:
@@ -161,10 +162,10 @@ def read(turn: Turn, state: Place, checkin: dict[str, Any], text: str) -> tuple[
             turn.audit("unclear_danger_sign", detail=f"checkin {asked['key']}")
             return None, ""
         turn.move(retried=state["retried"] | {unclear})
-        return None, "Sorry, I did not follow. Please tap an option: Yes, No or Not sure."
+        return None, say("retry.tap_option")
     said = _yes_no(text)
     if said is _NEITHER:
-        return None, "Sorry - yes, no, or not sure?"
+        return None, say("checkins.retry")
     return (said if isinstance(said, bool) else None), ""
 
 

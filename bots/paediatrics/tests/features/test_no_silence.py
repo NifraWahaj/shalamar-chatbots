@@ -189,6 +189,6 @@ def test_thanks_after_a_result(check, tmp_path):
     check(
         "a closing line",
         out[0].text,
-        "You're welcome. If you are worried about Sana again, send any message to start a new check.",
+        "You're welcome. If you are worried about Sana again, send Hi to start a new check.",
     )
     check("and no new check started", store.get_conversation(CH, p)["stage"], "done")

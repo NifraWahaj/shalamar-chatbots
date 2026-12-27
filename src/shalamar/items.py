@@ -43,6 +43,11 @@ from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any
 
+from shalamar import lines
+from shalamar.paths import ROOT
+
+_say = lines.lookup(ROOT / "languages")
+
 KINDS = {"text", "voice", "video", "image", "choice", "location"}
 MEDIA_KINDS = {"voice": "audio", "video": "video", "image": "image"}
 
@@ -59,9 +64,9 @@ LIST_BUTTON_MAX = 20
 SECTION_MAX = 24
 ID_MAX = 200
 
-LIST_BUTTON = "Choose"
-# Under a choice sent as numbered text (its Urdu agreed in languages/ur/lines.yaml).
-NUMBER_LINE = "Reply with the number of your answer."
+LIST_BUTTON = _say("choice.list_button")
+# Under a choice sent as numbered text.
+NUMBER_LINE = _say("choice.number_line")
 PLACE_KEYS = ("latitude", "longitude", "name", "address")
 
 # A state put in front of an option's id: eight hexadecimal characters (questions.state_token).

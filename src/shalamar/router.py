@@ -60,16 +60,19 @@ from typing import Any, NamedTuple, Protocol
 from zoneinfo import ZoneInfo
 
 from shalamar import access as acc
-from shalamar import chatlog, emergencies, medicine, oggjoin, settings, staff_actions, urdu, voice
+from shalamar import chatlog, emergencies, lines, medicine, oggjoin, settings, staff_actions, urdu, voice
 from shalamar.items import REPLY, Item, from_json, render, split_tap, to_json, words_of
 from shalamar.logs import masked
 from shalamar.media import find as find_media
+from shalamar.paths import ROOT
 from shalamar.plug import Answer, Calls, Description, Exchange, LeftOut, Loaded
 from shalamar.replies import Reply
 from shalamar.reply_items import to_items
 from shalamar.signup import CONSENT, WORDS, Said, SignUp
 from shalamar.store.one_save import Save, urgent
 from shalamar.typed import wants_voice
+
+_catalogue = lines.lookup(ROOT / "languages")
 
 log = logging.getLogger("shalamar.router")
 
@@ -83,10 +86,12 @@ THREADS = 2  # per plugged-in chatbot: one that hangs uses up only its own
 # further down still is picked by its number (every one is numbered in the message).
 BUTTONS_MAX = 3
 ROWS_MAX = 10
-LIST_BUTTON = "Choose"  # the word on the button that opens the list (a chatbot's own lists may use it too)
+LIST_BUTTON = _catalogue(
+    "choice.list_button"
+)  # the word on the button that opens the list (a chatbot's own lists may use it too)
 
-MENU = "Shalamar Hospital. What would you like help with? Tap one, or reply with its number."
-BACK = "Type menu at any time to come back to this list."
+MENU = _catalogue("menu.question")
+BACK = _catalogue("menu.back")
 MENU_WORDS = {"menu", "main menu", "مینو"}
 
 

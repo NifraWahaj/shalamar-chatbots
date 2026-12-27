@@ -11,8 +11,9 @@ from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.rules.questions import question_text
 from shalamar_paediatrics.store import Child
-from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS, _aloud, _bool_options
+from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS, _aloud, _bool_options, _key
 from shalamar_paediatrics.wording.results import _join, _vaccines_due
+from shalamar_paediatrics.words import say
 
 # The answer that a check is about none of the children offered.
 SOMEONE_ELSE = "__other__"
@@ -34,10 +35,10 @@ def who_prompt(kids: list[Child]) -> Reply:
         k = kids[0]
         return Reply(
             "choice",
-            f"Is this about {describe(k)}?",
-            {"options": [{"id": k.id, "label": "Yes"}, {"id": SOMEONE_ELSE, "label": "No"}]},
+            say("identify.is_this").format(child=describe(k)),
+            {"options": [{"id": k.id, "label": say("answer.yes")}, {"id": SOMEONE_ELSE, "label": say("answer.no")}]},
         )
-    return Reply("choice", "Who is this about?", child_options(kids))
+    return Reply("choice", say("identify.who"), child_options(kids))
 
 
 def child_options(kids: list[Child]) -> dict[str, Any]:
@@ -72,7 +73,7 @@ def child_options(kids: list[Child]) -> dict[str, Any]:
 def describe(child: Child) -> str:
     """ "Ali (8 months)"."""
     age = age_words(child)
-    return f"{child.label} ({age})" if age else child.label
+    return say("child.with_age").format(name=child.label, age=age) if age else child.label
 
 
 def age_words(child: Child) -> str | None:
@@ -120,7 +121,9 @@ def immunisation_question(turn: Turn, child_id: str, facts: dict[str, Any]) -> R
     child = turn.store.get_child(child_id)
     return Reply(
         "question",
-        block["question"].format(name=child.label if child else "your child", due=_join([d["when"] for d in due])),
+        block["question"].format(
+            name=child.label if child else say("child.unnamed"), due=_join([d["when"] for d in due])
+        ),
         {"options": list(BOOL_OPTIONS)},
     )
 
@@ -135,13 +138,17 @@ def ask(engine: Engine, sign_id: str, module_id: str | None) -> list[Reply]:
             replies.append(Reply("section", urdu.intro(module_id, module["intro"], _LANGUAGE.get())))
     spec = engine.signs[sign_id]
     block = engine.rules["picture"]
+    # With a clip, the picture always shown with the question gives way to it.
+    asked = question(engine, sign_id, image=None if spec.get("video") else spec.get("image"))
     if spec.get("instruction"):
         english = " ".join(spec["instruction"].split())
         said: dict[str, Any] = {}
-        _aloud(said, f"{sign_id}.instruction")
+        _aloud(said, _key(spec["instruction"], f"{sign_id}.instruction"))
+        if asked.data.get("audio"):
+            # The question's voice note says the instruction first (voice_first): it goes before
+            # the instruction (reply_items.to_items), and a section heading stays apart.
+            said["voiced_by_next"] = True
         replies.append(Reply("instruction", urdu.sign(sign_id, "instruction", english, _LANGUAGE.get()), said))
-    # With a clip, the picture always shown with the question gives way to it.
-    asked = question(engine, sign_id, image=None if spec.get("video") else spec.get("image"))
     # A picture or clip offered rather than shown: a near-empty message with one button, sent
     # just under the question (reply_items.to_items), so an offer does not come before every
     # question. It rides on the question, which stays the last reply.
@@ -170,6 +177,6 @@ def question(engine: Engine, sign_id: str, image: str | None = None) -> Reply:
         data["image"] = image
     # The same question read aloud, for a family who asked for that. It rides beside the
     # picture rather than replacing it, and a missing recording costs nothing.
-    _aloud(data, sign_id)
+    _aloud(data, _key(spec["question"], sign_id))
     text = urdu.sign(sign_id, "question", question_text(engine, sign_id), _LANGUAGE.get())
     return Reply("question", text, data)

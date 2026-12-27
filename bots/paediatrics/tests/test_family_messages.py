@@ -14,14 +14,13 @@ from shalamar.replies import Reply
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.conversation.steps import identify
-from shalamar_paediatrics.paths import KNOWLEDGE
 from shalamar_paediatrics.rules import checkin_plan
-from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.rules.engine import Engine, rulebook
 from shalamar_paediatrics.wording import items as paediatric_items
 from shalamar_paediatrics.wording.results import format_result
 
 ROOT = Path(__file__).resolve().parents[3]  # the project folder
-RULES = yaml.safe_load((KNOWLEDGE / "imci_rules.yaml").read_text(encoding="utf-8"))
+RULES = rulebook()
 ENGINE = Engine()
 CASES = yaml.safe_load((Path(__file__).parent / "data" / "vignettes.yaml").read_text(encoding="utf-8"))
 

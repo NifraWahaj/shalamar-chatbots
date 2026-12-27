@@ -1,5 +1,5 @@
 > <code>
-< (audio voice.language.ogg)
+< (audio language.spoken.ogg)
 < Which language would you like to use?
 آپ کون سی زبان استعمال کرنا چاہیں گے؟
 
@@ -8,7 +8,7 @@ To change it later, type urdu or english.
     [1] English
     [2] Urdu – اردو
 > <code>
-< (audio voice.language.ogg)
+< (audio language.spoken.ogg)
 < Which language would you like to use?
 آپ کون سی زبان استعمال کرنا چاہیں گے؟
 
@@ -17,14 +17,14 @@ To change it later, type urdu or english.
     [1] English
     [2] Urdu – اردو
 > [taps] English
-< (audio voice.on.ogg)
+< (audio read_aloud.on_by_default.ogg)
 < Questions will also come as voice notes. To stop them, write: voice off
 
 Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
-< (audio line.4a6d56d5317c.ogg)
+< (audio 3d09f9413d457595180b1f98f3b7f17e.ogg)
 < This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
 
 Who is this about?
@@ -32,21 +32,24 @@ Who is this about?
     [2] Ali (2 years)
 -- 8 hours later
 > hello
+< (audio resume.ask_new.ogg)
 < You have an assessment already under way. Carry on with it, or start again?
     [1] Carry on
     [2] Start again
 > purple bicycle
+< (audio resume.ask.ogg)
 < Carry on with the assessment already under way, or start again?
     [1] Carry on
     [2] Start again
 > [taps] Carry on
+< (audio 9d984842a19ab4af79b06f823bbab351.ogg)
 < Carrying on.
 
 Who is this about?
     [1] Sana (2 years)
     [2] Ali (2 years)
 > [taps] Sana (2 years)
-< (audio line.caeb2212daf3.ogg)
+< (audio opening.what_brought.ogg)
 < What has brought you here about Sana today?
 
 == place in the conversation
@@ -60,11 +63,11 @@ Who is this about?
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/voice.language.ogg"}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/voice.language.ogg"}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
    in | text |  | paediatrics | 1 | {}
-   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/voice.on.ogg"}
+   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/read_aloud.on_by_default.ogg"}
    out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}

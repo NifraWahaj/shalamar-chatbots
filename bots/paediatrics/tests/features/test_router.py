@@ -271,7 +271,7 @@ def test_an_urdu_family_gets_the_menu_in_urdu_with_its_voice_note(check, tmp_pat
     words = phone.say("salam")
     kinds = [b["type"] for b in phone.got[start:]]
     check("the voice note, then the menu", kinds, ["audio", "interactive"])
-    check("in Urdu", words[-1].startswith("شالامار ہسپتال"), True)
+    check("in Urdu", words[-1].startswith("آپ کو کس چیز میں مدد چاہیے؟"), True)
     check("Urdu buttons, English where its Urdu is not agreed",
           [b["reply"]["title"] for b in phone.got[-1]["interactive"]["action"]["buttons"]],
           ["پیڈیاٹرکس", "Sample"])  # fmt: skip

@@ -8,8 +8,9 @@ from typing import Any
 from shalamar.items import Item
 from shalamar.replies import Reply
 from shalamar.reply_items import to_items
+from shalamar_paediatrics.words import say
 
-SECTION = "Children"  # the heading above its lists (a family's children)
+SECTION = say("children.heading")  # the heading above its lists (a family's children)
 
 
 def items(replies: list[Reply]) -> list[Item]:
@@ -47,7 +48,7 @@ def result_text(data: dict[str, Any]) -> str:
         return _agreed_result_text(data)
     lines = [_bold(header)] if action.lower().startswith(header.lower()) else [_bold(header), "", action]
     if data.get("cautious"):
-        lines += ["", "Some questions could not be answered, so this advice is cautious on purpose."]
+        lines += ["", say("result.cautious")]
 
     care = data.get("home_care")
     if care and care.get("steps"):
@@ -84,7 +85,7 @@ def _agreed_result_text(data: dict[str, Any]) -> str:
     if why and why.get("items"):
         lines += ["", *_section(_bold(why["heading"]), why["items"])]
     if data.get("cautious"):
-        lines += ["", "Some questions could not be answered, so this advice is cautious on purpose."]
+        lines += ["", say("result.cautious")]
     care = data.get("home_care")
     if care and care.get("steps"):
         # One step goes on the heading's own line ("*At home:* ...").

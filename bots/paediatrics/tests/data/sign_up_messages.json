@@ -202,7 +202,7 @@
    [
     [
      "interactive",
-     "One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
      [
       "English",
       "Urdu – اردو"
@@ -243,7 +243,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ اسے چیک کریں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -252,7 +252,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ اسے چیک کریں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -261,7 +261,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ اسے چیک کریں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -270,7 +270,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ اسے چیک کریں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -299,7 +299,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ اسے چیک کریں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -308,7 +308,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ اسے چیک کریں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ]
@@ -423,7 +423,7 @@
    [
     [
      "text",
-     "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send any message."
+     "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send Hi."
     ]
    ]
   ],

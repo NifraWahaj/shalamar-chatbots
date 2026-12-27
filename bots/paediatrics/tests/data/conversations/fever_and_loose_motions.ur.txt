@@ -1,5 +1,5 @@
 > <code>
-< (audio voice.language.ogg)
+< (audio language.spoken.ogg)
 < Which language would you like to use?
 آپ کون سی زبان استعمال کرنا چاہیں گے؟
 
@@ -8,26 +8,26 @@ To change it later, type urdu or english.
     [1] English
     [2] Urdu – اردو
 > [taps] Urdu – اردو
-< (audio voice.on.ogg)
+< (audio read_aloud.on_by_default.ogg)
 < سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
 
 یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
     [1] میں متفق ہوں
     [2] میں متفق نہیں ہوں
 > [taps] میں متفق ہوں
-< (audio line.4a6d56d5317c.ogg)
+< (audio consent.thanks.ogg)
 < یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔
 
 کیا یہ Sana (2 سال) کے بارے میں ہے؟
     [1] ہاں
     [2] نہیں
 > [taps] ہاں
-< (audio line.caeb2212daf3.ogg)
+< (audio opening.what_brought.ogg)
 < آج Sana کے بارے میں کیا پریشانی ہے؟
 > اسے 2 دن سے بخار ہے
+< (audio modules.danger_signs.intro.ogg)
 < اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔
-< (audio unable_to_drink.instruction.ogg)
-< (audio unable_to_drink.ogg)
+< (audio signs.unable_to_drink.question.ogg)
 < اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔
 
 پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
@@ -35,19 +35,19 @@ To change it later, type urdu or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > جی ہاں
-< (audio vomits_everything.ogg)
+< (audio signs.vomits_everything.question.ogg)
 < کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio convulsions.ogg)
+< (audio signs.convulsions.question.ogg)
 < کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio lethargic_or_unconscious.ogg)
+< (audio signs.lethargic_or_unconscious.question.ogg)
 < کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
     [yes] ہاں
     [no] نہیں
@@ -55,19 +55,19 @@ To change it later, type urdu or english.
 < 🎥
     [show picture] ویڈیو دیکھیں
 > نہیں
-< (audio cough_or_difficult_breathing.ogg)
+< (audio signs.cough_or_difficult_breathing.question.ogg)
 < کیا آپ کے بچے کو کھانسی ہے، یا سانس لینے میں مشکل ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio diarrhoea.ogg)
+< (audio signs.diarrhoea.question.ogg)
 < کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > جی ہاں
-< (audio sunken_eyes.ogg)
+< (audio signs.sunken_eyes.question.ogg)
 < کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟
     [yes] ہاں
     [no] نہیں
@@ -75,8 +75,7 @@ To change it later, type urdu or english.
 < 🎥
     [show picture] ویڈیو دیکھیں
 > نہیں
-< (audio not_drinking_or_drinking_poorly.instruction.ogg)
-< (audio not_drinking_or_drinking_poorly.ogg)
+< (audio signs.not_drinking_or_drinking_poorly.question.ogg)
 < اپنے بچے کو تھوڑا پانی پینے کو دیں۔
 
 کیا بچے نے پینے سے انکار کیا، یا صرف تھوڑا سا پیا؟
@@ -84,7 +83,7 @@ To change it later, type urdu or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio restless_irritable.ogg)
+< (audio signs.restless_irritable.question.ogg)
 < کیا آپ کا بچہ بے چین یا چڑچڑا ہے، اور اسے چپ کرانا مشکل ہے؟
     [yes] ہاں
     [no] نہیں
@@ -92,34 +91,33 @@ To change it later, type urdu or english.
 < 🎥
     [show picture] ویڈیو دیکھیں
 > جی ہاں
-< (audio drinking_eagerly_thirsty.ogg)
+< (audio signs.drinking_eagerly_thirsty.question.ogg)
 < کیا بچے نے بہت شوق سے پیا، جیسے بہت پیاس لگی ہو؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > جی ہاں
-< (audio diarrhoea_duration_days.ogg)
+< (audio signs.diarrhoea_duration_days.question.ogg)
 < دست کتنے دنوں سے ہیں؟
 > 2
-< (audio blood_in_stool.ogg)
+< (audio signs.blood_in_stool.question.ogg)
 < کیا آپ کے بچے کے پاخانے میں خون ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio fever.ogg)
+< (audio signs.fever.question.ogg)
 < کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ حرارت 99.5 °F یا اس سے زیادہ ہے)؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > جی ہاں
-< (audio temperature_f.instruction.ogg)
+< (audio signs.temperature_f.question.ogg)
 < اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔
-< (audio temperature_f.ogg)
-< درجہ حرارت °F میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں' لکھیں۔
+
+درجہ حرارت °F میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں' لکھیں۔
 > نہیں
-< (audio stiff_neck.instruction.ogg)
-< (audio stiff_neck.ogg)
+< (audio signs.stiff_neck.question.ogg)
 < اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا سر آگے کی طرف جھکائیں۔
 
 کیا بچے کی ٹھوڑی سینے کو چھو جاتی ہے؟
@@ -129,25 +127,25 @@ To change it later, type urdu or english.
 < 🎥
     [show picture] ویڈیو دیکھیں
 > جی ہاں
-< (audio dengue_bleeding_nose_gums.ogg)
+< (audio signs.dengue_bleeding_nose_gums.question.ogg)
 < کیا آپ کے بچے کی ناک یا مسوڑھوں سے خون آ رہا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio dengue_blood_stool_vomit.ogg)
+< (audio signs.dengue_blood_stool_vomit.question.ogg)
 < کیا آپ کے بچے کے پاخانے یا الٹی میں خون ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio dengue_black_stool_vomit.ogg)
+< (audio signs.dengue_black_stool_vomit.question.ogg)
 < کیا آپ کے بچے کا پاخانہ یا الٹی کالے رنگ کی ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio dengue_skin_spots.ogg)
+< (audio signs.dengue_skin_spots.question.ogg)
 < کیا آپ کے بچے کی جلد پر چھوٹے چھوٹے سرخ یا جامنی دھبے ہیں؟
     [yes] ہاں
     [no] نہیں
@@ -155,25 +153,25 @@ To change it later, type urdu or english.
 < 🖼️
     [show picture] تصویر دکھائیں
 > نہیں
-< (audio dengue_tummy_pain.ogg)
+< (audio signs.dengue_tummy_pain.question.ogg)
 < کیا آپ کے بچے کے پیٹ میں ایسا درد ہے جو ٹھیک نہیں ہو رہا؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio dengue_keeps_vomiting.ogg)
+< (audio signs.dengue_keeps_vomiting.question.ogg)
 < کیا آپ کے بچے کو بار بار الٹی ہو رہی ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio fever_cause_limb.ogg)
+< (audio signs.fever_cause_limb.question.ogg)
 < کیا آپ کے بچے کے بازو یا ٹانگ میں درد ہے، یا وہ اسے ہلانے سے انکار کرتا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio fever_cause_hot_swelling.ogg)
+< (audio signs.fever_cause_hot_swelling.question.ogg)
 < کیا آپ کے بچے کے جسم پر کہیں گرم اور درد والی سوجن ہے؟
     [yes] ہاں
     [no] نہیں
@@ -181,25 +179,25 @@ To change it later, type urdu or english.
 < 🖼️
     [show picture] تصویر دکھائیں
 > نہیں
-< (audio fever_cause_skin.ogg)
+< (audio signs.fever_cause_skin.question.ogg)
 < کیا آپ کے بچے کے جسم پر کہیں سرخ اور درد والی جلد یا پھوڑا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio fever_cause_urine.ogg)
+< (audio signs.fever_cause_urine.question.ogg)
 < کیا پیشاب کرتے وقت آپ کے بچے کو درد ہوتا ہے یا رونا آتا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio fever_cause_lower_tummy.ogg)
+< (audio signs.fever_cause_lower_tummy.question.ogg)
 < کیا آپ کے بچے کے پیٹ کے نچلے حصے میں درد ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio mouth_ulcers.ogg)
+< (audio signs.mouth_ulcers.question.ogg)
 < کیا آپ کے بچے کے منہ میں چھالے ہیں؟
     [yes] ہاں
     [no] نہیں
@@ -207,28 +205,28 @@ To change it later, type urdu or english.
 < 🖼️
     [show picture] تصویر دکھائیں
 > نہیں
-< (audio fever_duration_days.ogg)
+< (audio signs.fever_duration_days.question.ogg)
 < بخار کتنے دنوں سے ہے؟
 > 2
-< (audio measles_within_3_months.ogg)
+< (audio signs.measles_within_3_months.question.ogg)
 < کیا پچھلے 3 مہینوں میں آپ کے بچے کو خسرہ ہوا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio measles_rash.ogg)
+< (audio signs.measles_rash.question.ogg)
 < کیا آپ کے بچے کے پورے جسم پر دانے ہیں؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio ear_problem.ogg)
+< (audio signs.ear_problem.question.ogg)
 < کیا آپ کے بچے کے کان میں درد ہے، یا کان سے پانی بہہ رہا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio oedema_both_feet.ogg)
+< (audio signs.oedema_both_feet.question.ogg)
 < کیا آپ کے بچے کے دونوں پاؤں سوجے ہوئے ہیں؟
     [yes] ہاں
     [no] نہیں
@@ -236,8 +234,7 @@ To change it later, type urdu or english.
 < 🖼️
     [show picture] تصویر دکھائیں
 > نہیں
-< (audio palms_pale.instruction.ogg)
-< (audio palms_pale.ogg)
+< (audio signs.palms_pale.question.ogg)
 < اپنے بچے کی ہتھیلی کی جلد کو دیکھیں اور اپنی ہتھیلی سے ملا کر دیکھیں۔
 
 کیا آپ کے بچے کی ہتھیلی آپ کی ہتھیلی سے زیادہ پھیکی ہے؟
@@ -247,18 +244,18 @@ To change it later, type urdu or english.
 < 🖼️
     [show picture] تصویر دکھائیں
 > نہیں
-< (audio other_worry.ogg)
+< (audio signs.other_worry.question.ogg)
 < کیا آپ کو اپنے بچے کے بارے میں کوئی اور بات پریشان کر رہی ہے؟
     [yes] ہاں
     [no] نہیں
 > نہیں
-< (audio line.4c9fe246667f.ogg)
+< (audio immunisation.question.ogg)
 < ایک اور بات۔ اب تک Sana کو پیدائش، 6 ہفتے، 10 ہفتے، 14 ہفتے، 9 مہینے اور 15 مہینے پر لگنے والے ٹیکے لگ جانے چاہییں تھے۔ کیا سب لگ چکے ہیں؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > [taps] ہاں
-< (audio 1119809b4bcd4118cd8320ed8f321a39.ogg)
+< (audio 2d8616f2cb4a291ff066aebc698d1a3c.ogg)
 < *🟡 آج ہی معائنہ: Sana کو شالامار او پی ڈی لائیں۔*
 
 *ڈاکٹر کو دکھانے تک:*
@@ -273,7 +270,7 @@ To change it later, type urdu or english.
 شالامار 3 دن بعد Sana کی خیریت معلوم کرے گا۔ اگر 72 گھنٹوں میں Sana کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔
 
 شالامار (24 گھنٹے): ‎042-111-205-205
-شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور 54000
+شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور
 
 یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔
 < (location None)
@@ -285,7 +282,7 @@ To change it later, type urdu or english.
 == place in the conversation
    done |  |  |  | ["pre:immunisation", "temperature_f"]
 == checks
-   <check 1> | complete | yellow | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000 / https://share.google/bXdQycIbHPGZ53SRE | 0 | اسے 2 دن سے بخار ہے
+   <check 1> | complete | yellow | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore / https://share.google/bXdQycIbHPGZ53SRE | 0 | اسے 2 دن سے بخار ہے
 == answers
    <check 1> | age_months | 26.3 | carried | 
    <check 1> | unable_to_drink | false | asked_parent | 
@@ -332,9 +329,9 @@ To change it later, type urdu or english.
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/voice.language.ogg"}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
    in | text |  | paediatrics | 2 | {}
-   out | note |  | paediatrics | سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز ب | {"audio": "audio/ur-female/voice.on.ogg"}
+   out | note |  | paediatrics | سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز ب | {"audio": "audio/ur-female/read_aloud.on_by_default.ogg"}
    out | choice |  | paediatrics | یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جواب | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {}
@@ -343,82 +340,82 @@ To change it later, type urdu or english.
    out | question | <check 1> | paediatrics | آج Sana کے بارے میں کیا پریشانی ہے؟ | {}
    in | text | <check 1> | paediatrics | اسے 2 دن سے بخار ہے | {}
    out | section | <check 1> | paediatrics | اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھی | {}
-   out | instruction | <check 1> | paediatrics | اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ | {"audio": "audio/ur-female/unable_to_drink.instruction.ogg"}
-   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/unable_to_drink.ogg"}
+   out | instruction | <check 1> | paediatrics | اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/vomits_everything.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "vomits_everything"}
-   out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/convulsions.ogg"}
+   out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "convulsions"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا م | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/lethargic_or_unconscious.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا م | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.lethargic_or_unconscious.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "lethargic_or_unconscious"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو کھانسی ہے، یا سانس لینے میں مشکل ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/cough_or_difficult_breathing.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو کھانسی ہے، یا سانس لینے میں مشکل ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.cough_or_difficult_breathing.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "cough_or_difficult_breathing"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/diarrhoea.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "diarrhoea"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/sunken_eyes.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.sunken_eyes.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "sunken_eyes"}
-   out | instruction | <check 1> | paediatrics | اپنے بچے کو تھوڑا پانی پینے کو دیں۔ | {"audio": "audio/ur-female/not_drinking_or_drinking_poorly.instruction.ogg"}
-   out | question | <check 1> | paediatrics | کیا بچے نے پینے سے انکار کیا، یا صرف تھوڑا سا پیا؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/not_drinking_or_drinking_poorly.ogg"}
+   out | instruction | <check 1> | paediatrics | اپنے بچے کو تھوڑا پانی پینے کو دیں۔ | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | کیا بچے نے پینے سے انکار کیا، یا صرف تھوڑا سا پیا؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.not_drinking_or_drinking_poorly.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "not_drinking_or_drinking_poorly"}
-   out | question | <check 1> | paediatrics | کیا آپ کا بچہ بے چین یا چڑچڑا ہے، اور اسے چپ کرانا مشکل ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/restless_irritable.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
+   out | question | <check 1> | paediatrics | کیا آپ کا بچہ بے چین یا چڑچڑا ہے، اور اسے چپ کرانا مشکل ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.restless_irritable.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "restless_irritable"}
-   out | question | <check 1> | paediatrics | کیا بچے نے بہت شوق سے پیا، جیسے بہت پیاس لگی ہو؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/drinking_eagerly_thirsty.ogg"}
+   out | question | <check 1> | paediatrics | کیا بچے نے بہت شوق سے پیا، جیسے بہت پیاس لگی ہو؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.drinking_eagerly_thirsty.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "drinking_eagerly_thirsty"}
-   out | question | <check 1> | paediatrics | دست کتنے دنوں سے ہیں؟ | {"audio": "audio/ur-female/diarrhoea_duration_days.ogg"}
+   out | question | <check 1> | paediatrics | دست کتنے دنوں سے ہیں؟ | {"audio": "audio/ur-female/signs.diarrhoea_duration_days.question.ogg"}
    in | text | <check 1> | paediatrics | 2 | {"pending": "diarrhoea_duration_days"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پاخانے میں خون ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/blood_in_stool.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پاخانے میں خون ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.blood_in_stool.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "blood_in_stool"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ  | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/fever.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ  | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "fever"}
-   out | instruction | <check 1> | paediatrics | اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل  | {"audio": "audio/ur-female/temperature_f.instruction.ogg"}
-   out | question | <check 1> | paediatrics | درجہ حرارت °F میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں'  | {"audio": "audio/ur-female/temperature_f.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   out | instruction | <check 1> | paediatrics | اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل  | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | درجہ حرارت °F میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں'  | {"audio": "audio/ur-female/signs.temperature_f.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "temperature_f"}
-   out | instruction | <check 1> | paediatrics | اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا | {"audio": "audio/ur-female/stiff_neck.instruction.ogg"}
-   out | question | <check 1> | paediatrics | کیا بچے کی ٹھوڑی سینے کو چھو جاتی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/stiff_neck.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
+   out | instruction | <check 1> | paediatrics | اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | کیا بچے کی ٹھوڑی سینے کو چھو جاتی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.stiff_neck.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "stiff_neck"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کی ناک یا مسوڑھوں سے خون آ رہا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/dengue_bleeding_nose_gums.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کی ناک یا مسوڑھوں سے خون آ رہا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.dengue_bleeding_nose_gums.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "dengue_bleeding_nose_gums"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پاخانے یا الٹی میں خون ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/dengue_blood_stool_vomit.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پاخانے یا الٹی میں خون ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.dengue_blood_stool_vomit.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "dengue_blood_stool_vomit"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کا پاخانہ یا الٹی کالے رنگ کی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/dengue_black_stool_vomit.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کا پاخانہ یا الٹی کالے رنگ کی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.dengue_black_stool_vomit.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "dengue_black_stool_vomit"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کی جلد پر چھوٹے چھوٹے سرخ یا جامنی دھبے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/dengue_skin_spots.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کی جلد پر چھوٹے چھوٹے سرخ یا جامنی دھبے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.dengue_skin_spots.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "dengue_skin_spots"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پیٹ میں ایسا درد ہے جو ٹھیک نہیں ہو رہا؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/dengue_tummy_pain.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پیٹ میں ایسا درد ہے جو ٹھیک نہیں ہو رہا؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.dengue_tummy_pain.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "dengue_tummy_pain"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو بار بار الٹی ہو رہی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/dengue_keeps_vomiting.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو بار بار الٹی ہو رہی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.dengue_keeps_vomiting.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "dengue_keeps_vomiting"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے بازو یا ٹانگ میں درد ہے، یا وہ اسے ہلانے سے | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/fever_cause_limb.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے بازو یا ٹانگ میں درد ہے، یا وہ اسے ہلانے سے | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever_cause_limb.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "fever_cause_limb"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے جسم پر کہیں گرم اور درد والی سوجن ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/fever_cause_hot_swelling.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے جسم پر کہیں گرم اور درد والی سوجن ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever_cause_hot_swelling.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "fever_cause_hot_swelling"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے جسم پر کہیں سرخ اور درد والی جلد یا پھوڑا ہ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/fever_cause_skin.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے جسم پر کہیں سرخ اور درد والی جلد یا پھوڑا ہ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever_cause_skin.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "fever_cause_skin"}
-   out | question | <check 1> | paediatrics | کیا پیشاب کرتے وقت آپ کے بچے کو درد ہوتا ہے یا رونا آتا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/fever_cause_urine.ogg"}
+   out | question | <check 1> | paediatrics | کیا پیشاب کرتے وقت آپ کے بچے کو درد ہوتا ہے یا رونا آتا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever_cause_urine.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "fever_cause_urine"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پیٹ کے نچلے حصے میں درد ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/fever_cause_lower_tummy.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پیٹ کے نچلے حصے میں درد ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever_cause_lower_tummy.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "fever_cause_lower_tummy"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے منہ میں چھالے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/mouth_ulcers.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے منہ میں چھالے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.mouth_ulcers.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "mouth_ulcers"}
-   out | question | <check 1> | paediatrics | بخار کتنے دنوں سے ہے؟ | {"audio": "audio/ur-female/fever_duration_days.ogg"}
+   out | question | <check 1> | paediatrics | بخار کتنے دنوں سے ہے؟ | {"audio": "audio/ur-female/signs.fever_duration_days.question.ogg"}
    in | text | <check 1> | paediatrics | 2 | {"pending": "fever_duration_days"}
-   out | question | <check 1> | paediatrics | کیا پچھلے 3 مہینوں میں آپ کے بچے کو خسرہ ہوا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/measles_within_3_months.ogg"}
+   out | question | <check 1> | paediatrics | کیا پچھلے 3 مہینوں میں آپ کے بچے کو خسرہ ہوا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.measles_within_3_months.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "measles_within_3_months"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پورے جسم پر دانے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/measles_rash.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پورے جسم پر دانے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.measles_rash.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "measles_rash"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے کان میں درد ہے، یا کان سے پانی بہہ رہا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/ear_problem.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے کان میں درد ہے، یا کان سے پانی بہہ رہا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.ear_problem.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "ear_problem"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے دونوں پاؤں سوجے ہوئے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/oedema_both_feet.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کے دونوں پاؤں سوجے ہوئے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.oedema_both_feet.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "oedema_both_feet"}
-   out | instruction | <check 1> | paediatrics | اپنے بچے کی ہتھیلی کی جلد کو دیکھیں اور اپنی ہتھیلی سے ملا ک | {"audio": "audio/ur-female/palms_pale.instruction.ogg"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کی ہتھیلی آپ کی ہتھیلی سے زیادہ پھیکی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/palms_pale.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   out | instruction | <check 1> | paediatrics | اپنے بچے کی ہتھیلی کی جلد کو دیکھیں اور اپنی ہتھیلی سے ملا ک | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کی ہتھیلی آپ کی ہتھیلی سے زیادہ پھیکی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.palms_pale.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "palms_pale"}
-   out | question | <check 1> | paediatrics | کیا آپ کو اپنے بچے کے بارے میں کوئی اور بات پریشان کر رہی ہے | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/other_worry.ogg"}
+   out | question | <check 1> | paediatrics | کیا آپ کو اپنے بچے کے بارے میں کوئی اور بات پریشان کر رہی ہے | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.other_worry.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "other_worry"}
    out | question | <check 1> | paediatrics | ایک اور بات۔ اب تک Sana کو پیدائش، 6 ہفتے، 10 ہفتے، 14 ہفتے، | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}]}
    in | text | <check 1> | paediatrics | yes | {}
-   out | result | <check 1> | paediatrics |  | {"colour": "yellow", "header": "\u0622\u062c \u06c1\u06cc \u0645\u0639\u0627\u0626\u0646\u06c1: Sana \u06a9\u0648 \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u0648 \u067e\u06cc \u0688\u06cc \u0644\u0627\u0626\u06cc\u06ba\u06d4", "action": "\u0634\u0627\u0644\u0627\u0645\u0627\u0631 (24 \u06af\u06be\u0646\u0679\u06d2): \u200e042-111-205-205\n\u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u06c1\u0633\u067e\u062a\u0627\u0644\u060c 2 \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0646\u06a9 \u0631\u0648\u0688\u060c \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0627\u0631\u06cc\u06a9\u0633 \u06a9\u0627\u0644\u0648\u0646\u06cc\u060c \u0644\u0627\u06c1\u0648\u0631 54000\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "some dehydration", "certain": true, "detail": "", "confidence": 0.7, "low_confidence": true, "confidence_note": "This rests on drinking eagerly thirsty, which asks you to check something yourself. If you were unsure, it is worth checking again."}, {"name": "malaria suspected", "certain": true, "detail": "", "confidence": 1.0, "low_confidence": false, "confidence_note": ""}], "notes": ["This rests on drinking eagerly thirsty, which asks you to check something yourself. If you were unsure, it is worth checking again."], "escalated": false, "cautious": false, "home_care": {"heading": "\u0688\u0627\u06a9\u0679\u0631 \u06a9\u0648 \u062f\u06a9\u06be\u0627\u0646\u06d2 \u062a\u06a9:", "steps": ["\u0627\u0636\u0627\u0641\u06cc \u0645\u0634\u0631\u0648\u0628\u0627\u062a \u062f\u06cc\u06ba\u060c \u062c\u06cc\u0633\u06d2 \u0633\u0648\u067e\u060c \u0686\u0627\u0648\u0644 \u06a9\u0627 \u067e\u0627\u0646\u06cc\u060c \u0644\u0633\u06cc \u06cc\u0627 \u0635\u0627\u0641 \u067e\u0627\u0646\u06cc\u06d4", "\u200fSana \u06a9\u0648 \u06a9\u06be\u0644\u0627\u062a\u06d2 \u0631\u06c1\u06cc\u06ba\u06d4"]}, "advice": {"heading": "\u0641\u0648\u0631\u0627\u064b \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc \u062c\u0627\u0626\u06cc\u06ba \u0627\u06af\u0631 Sana:", "signs": ["\u06a9\u0686\u06be \u067e\u06cc \u0646\u06c1 \u0633\u06a9\u06d2 \u06cc\u0627 \u0645\u0627\u06ba \u06a9\u0627 \u062f\u0648\u062f\u06be \u0646\u06c1 \u067e\u06cc \u0633\u06a9\u06d2", "\u0632\u06cc\u0627\u062f\u06c1 \u0628\u06cc\u0645\u0627\u0631 \u06c1\u0648 \u062c\u0627\u0626\u06d2", "\u062e\u0648\u0646 \u0648\u0627\u0644\u0627 \u067e\u0627\u062e\u0627\u0646\u06c1 \u06a9\u0631\u06d2", "\u0628\u06c1\u062a \u06a9\u0645 \u067e\u06cc\u0646\u06d2 \u0644\u06af\u06d2"]}, "follow_up": {"lines": ["\u0634\u0627\u0644\u0627\u0645\u0627\u0631 3 \u062f\u0646 \u0628\u0639\u062f Sana \u06a9\u06cc \u062e\u06cc\u0631\u06cc\u062a \u0645\u0639\u0644\u0648\u0645 \u06a9\u0631\u06d2 \u06af\u0627\u06d4 \u0627\u06af\u0631 72 \u06af\u06be\u0646\u0679\u0648\u06ba \u0645\u06cc\u06ba Sana \u06a9\u06cc \u0637\u0628\u06cc\u0639\u062a \u0628\u06c1\u062a\u0631 \u0646\u06c1 \u06c1\u0648 \u062a\u0648 \u062f\u06a9\u06be\u0627\u0646\u06d2 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0644\u0627\u0626\u06cc\u06ba\u06d4"]}, "emoji": "\ud83d\udfe1", "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000"}, "footer": "\u06cc\u06c1 \u0635\u0631\u0641 \u0627\u0633 \u0628\u0627\u062a \u06a9\u0627 \u0627\u0646\u062f\u0627\u0632\u06c1 \u06c1\u06d2 \u06a9\u06c1 \u0628\u0686\u06d2 \u06a9\u0648 \u06a9\u062a\u0646\u06cc \u062c\u0644\u062f\u06cc \u062f\u06a9\u06be\u0627\u0646\u0627 \u06c1\u06d2\u060c \u062a\u0634\u062e\u06cc\u0635 \u0646\u06c1\u06cc\u06ba\u06d4", "why": null}
+   out | result | <check 1> | paediatrics |  | {"colour": "yellow", "header": "\u0622\u062c \u06c1\u06cc \u0645\u0639\u0627\u0626\u0646\u06c1: Sana \u06a9\u0648 \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u0648 \u067e\u06cc \u0688\u06cc \u0644\u0627\u0626\u06cc\u06ba\u06d4", "action": "\u0634\u0627\u0644\u0627\u0645\u0627\u0631 (24 \u06af\u06be\u0646\u0679\u06d2): \u200e042-111-205-205\n\u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u06c1\u0633\u067e\u062a\u0627\u0644\u060c 2 \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0646\u06a9 \u0631\u0648\u0688\u060c \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0627\u0631\u06cc\u06a9\u0633 \u06a9\u0627\u0644\u0648\u0646\u06cc\u060c \u0644\u0627\u06c1\u0648\u0631\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "some dehydration", "certain": true, "detail": "", "confidence": 0.7, "low_confidence": true, "confidence_note": "This rests on drinking eagerly thirsty, which asks you to check something yourself. If you were unsure, it is worth checking again."}, {"name": "malaria suspected", "certain": true, "detail": "", "confidence": 1.0, "low_confidence": false, "confidence_note": ""}], "notes": ["This rests on drinking eagerly thirsty, which asks you to check something yourself. If you were unsure, it is worth checking again."], "escalated": false, "cautious": false, "home_care": {"heading": "\u0688\u0627\u06a9\u0679\u0631 \u06a9\u0648 \u062f\u06a9\u06be\u0627\u0646\u06d2 \u062a\u06a9:", "steps": ["\u0627\u0636\u0627\u0641\u06cc \u0645\u0634\u0631\u0648\u0628\u0627\u062a \u062f\u06cc\u06ba\u060c \u062c\u06cc\u0633\u06d2 \u0633\u0648\u067e\u060c \u0686\u0627\u0648\u0644 \u06a9\u0627 \u067e\u0627\u0646\u06cc\u060c \u0644\u0633\u06cc \u06cc\u0627 \u0635\u0627\u0641 \u067e\u0627\u0646\u06cc\u06d4", "\u200fSana \u06a9\u0648 \u06a9\u06be\u0644\u0627\u062a\u06d2 \u0631\u06c1\u06cc\u06ba\u06d4"]}, "advice": {"heading": "\u0641\u0648\u0631\u0627\u064b \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc \u062c\u0627\u0626\u06cc\u06ba \u0627\u06af\u0631 Sana:", "signs": ["\u06a9\u0686\u06be \u067e\u06cc \u0646\u06c1 \u0633\u06a9\u06d2 \u06cc\u0627 \u0645\u0627\u06ba \u06a9\u0627 \u062f\u0648\u062f\u06be \u0646\u06c1 \u067e\u06cc \u0633\u06a9\u06d2", "\u0632\u06cc\u0627\u062f\u06c1 \u0628\u06cc\u0645\u0627\u0631 \u06c1\u0648 \u062c\u0627\u0626\u06d2", "\u062e\u0648\u0646 \u0648\u0627\u0644\u0627 \u067e\u0627\u062e\u0627\u0646\u06c1 \u06a9\u0631\u06d2", "\u0628\u06c1\u062a \u06a9\u0645 \u067e\u06cc\u0646\u06d2 \u0644\u06af\u06d2"]}, "follow_up": {"lines": ["\u0634\u0627\u0644\u0627\u0645\u0627\u0631 3 \u062f\u0646 \u0628\u0639\u062f Sana \u06a9\u06cc \u062e\u06cc\u0631\u06cc\u062a \u0645\u0639\u0644\u0648\u0645 \u06a9\u0631\u06d2 \u06af\u0627\u06d4 \u0627\u06af\u0631 72 \u06af\u06be\u0646\u0679\u0648\u06ba \u0645\u06cc\u06ba Sana \u06a9\u06cc \u0637\u0628\u06cc\u0639\u062a \u0628\u06c1\u062a\u0631 \u0646\u06c1 \u06c1\u0648 \u062a\u0648 \u062f\u06a9\u06be\u0627\u0646\u06d2 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0644\u0627\u0626\u06cc\u06ba\u06d4"]}, "emoji": "\ud83d\udfe1", "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}, "footer": "\u06cc\u06c1 \u0635\u0631\u0641 \u0627\u0633 \u0628\u0627\u062a \u06a9\u0627 \u0627\u0646\u062f\u0627\u0632\u06c1 \u06c1\u06d2 \u06a9\u06c1 \u0628\u0686\u06d2 \u06a9\u0648 \u06a9\u062a\u0646\u06cc \u062c\u0644\u062f\u06cc \u062f\u06a9\u06be\u0627\u0646\u0627 \u06c1\u06d2\u060c \u062a\u0634\u062e\u06cc\u0635 \u0646\u06c1\u06cc\u06ba\u06d4", "why": null}
    out | advice | <check 1> | paediatrics | اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہ | {}
    out | advice | <check 1> | paediatrics | ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہی | {}
 == Audit Log

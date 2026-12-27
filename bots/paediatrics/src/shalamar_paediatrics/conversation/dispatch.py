@@ -24,6 +24,7 @@ from shalamar_paediatrics.conversation.steps import (
 from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.reading.commands import RESUME_OPTIONS, _wants_back, _wants_restart
 from shalamar_paediatrics.store import Place
+from shalamar_paediatrics.words import say
 
 # The step that takes the answer at each stage. Any other stage is a check that is over (finished).
 STEPS: dict[str, Callable[[Turn, Place, str], list[Reply]]] = {
@@ -80,7 +81,7 @@ def before_reading(turn: Turn, state: Place | None, text: str) -> list[Reply] | 
     if resume.long_gap(turn, state) and not _wants_restart(text) and not _wants_back(text):
         turn.audit("resume_offered", detail=state.get("updated_at", ""))
         turn.move(stage="resuming", paused_stage=state["stage"])
-        asked = "You have an assessment already under way. Carry on with it, or start again?"
+        asked = say("resume.ask_new")
         return [Reply("choice", asked, {"options": list(RESUME_OPTIONS)})]
     return None
 
@@ -120,7 +121,7 @@ def asked_for(turn: Turn, state: Place | None, text: str) -> list[Reply] | None:
         if check := state.get("assessment_id"):
             turn.store.abandon_assessment(check)
         turn.clear()
-        lost = "Starting again. Nothing you told me is lost - it stays on the record for the clinic."
+        lost = say("resume.restarted")
         return [Reply("note", lost), *identify.begin(turn)]
     if _wants_back(text):
         return back.go_back(turn, state)

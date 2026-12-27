@@ -1,69 +1,58 @@
 """Every recording a family can hear says exactly the agreed words: the line itself, or for a line
 that changes per family its agreed spoken version ("your child" for the name), never a template
-with its slots. And every family line of the platform and the paediatric chatbot has its recording,
-in each language it can be read in. (Another chatbot's lines go as words until they are recorded.)
+with its slots. And every line of the platform and the paediatric chatbot that is read aloud has
+its recording, in each language it can be read in.
 
-Checks the recordings index (each language folder's audio/index.yaml, written by
-tools/make_audio.py --every-message) against src/shalamar/family_lines.py.
+Checks each language folder's audio/index.yaml (`<line id>: <the words it says>`, written by
+tools/make_audio.py --every-message) against the catalogues of lines (src/shalamar/lines.py,
+voice.to_record).
 
     uv run pytest tests/features/test_recordings_say_the_agreed_words.py
 """
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import yaml
 
+from shalamar import voice
+
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "tools"))
-from shalamar.family_lines import family_lines
-
-FOLDERS = {"platform": ROOT / "languages", "paediatrics": ROOT / "bots" / "paediatrics" / "languages"}
+FOLDERS = [ROOT / "languages", ROOT / "bots" / "paediatrics" / "languages"]
 
 
-def _index() -> dict[tuple[str, str], dict[str, dict]]:
-    out = {}
-    for owner, folder in FOLDERS.items():
-        for language in ("en", "ur"):
-            index = folder / language / "audio" / "index.yaml"
-            out[(owner, language)] = yaml.safe_load(index.read_text(encoding="utf-8"))
-    return out
+def _index() -> dict[tuple[Path, str], dict[str, str]]:
+    return {
+        (folder, language): yaml.safe_load((folder / language / "audio" / "index.yaml").read_text(encoding="utf-8"))
+        for folder in FOLDERS for language in ("en", "ur")
+    }  # fmt: skip
 
 
 def test_no_recording_says_a_slot(check):
-    slots = [
-        (lang, words, e["says"]) for (_, lang), entries in _index().items() for words, e in entries.items()
-        if "{" in e["says"] or "}" in e["says"]
-    ]  # fmt: skip
+    slots = [(said, words) for said in _index().values() for words in said.values() if "{" in words or "}" in words]
     check("no recording's words have { or }", slots, [])
 
 
 def test_each_recording_says_the_agreed_words(check):
-    lines = {(ln.owner, ln.english): ln for ln in family_lines()}
     wrong = []
-    for (owner, language), entries in _index().items():
-        for words, e in entries.items():
-            ln = lines.get((owner, words))
-            agreed = None if ln is None else (ln.ur if language == "ur" else ln.en)
-            if e["says"] != agreed:
-                wrong.append((owner, language, words, e["says"], agreed))
-    check("every recording says its agreed words (and no retired line is listed)", wrong, [])
+    for (folder, language), said in _index().items():
+        current = {line_id: now for home, line_id, _, now in voice.to_record(language, [folder])}
+        wrong += [(str(folder.relative_to(ROOT)), language, line_id) for line_id in said if not current.get(line_id)]
+    check("every recording says its line's words now (and no retired line is listed)", wrong, [])
 
 
-def test_every_family_line_is_recorded(check):
-    index = _index()
+def test_every_line_read_aloud_is_recorded(check):
     missing = [
-        (ln.owner, lang, ln.english) for ln in family_lines() for lang, said in (("en", ln.en), ("ur", ln.ur))
-        if ln.owner in FOLDERS and said and ln.english not in index.get((ln.owner, lang), {})
+        (str(folder.relative_to(ROOT)), language, line_id)
+        for language in ("en", "ur") for folder, line_id, _, now in voice.to_record(language, FOLDERS) if not now
     ]  # fmt: skip
-    check("each line, in each language it has agreed words in", missing, [])
+    check("each line, in each language it is read aloud in", missing, [])
 
 
 def test_every_listed_recording_is_there(check):
     gone = [
-        (owner, e["file"]) for (owner, language), entries in _index().items() for e in entries.values()
-        if not (FOLDERS[owner] / language / "audio" / e["file"]).is_file()
+        (str(folder.relative_to(ROOT)), line_id) for (folder, language), said in _index().items() for line_id in said
+        if not (folder / language / "audio" / f"{line_id}.ogg").is_file()
     ]  # fmt: skip
     check("no listed file is missing", gone, [])

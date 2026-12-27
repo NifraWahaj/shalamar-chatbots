@@ -1,0 +1,1192 @@
+# Every line the Paediatrics chatbot can send a family, one entry per line (src/shalamar/lines.py says
+# how an entry is written). The rulebook and the code name a line by its id; its words are only here.
+#
+# Urdu: plain spoken Urdu, as a parent would say it: دست (diarrhoea), الٹی (vomit), دورہ / جھٹکے (fit),
+# ماں کا دودھ (breastfeed). Gender-neutral: the child's sex is not known during a check, so no verb or
+# adjective agrees with the child. Sentences are built so the verb agrees with something else: نے
+# (بچے نے کچھ پیا), کو (بچے کو دورہ پڑا), a body part (ٹھوڑی چھو جاتی ہے), or a subjunctive (جب بچہ آرام سے
+# ہو). Never وہ for the child with a masculine verb (پیتا ہے، کرتا ہے). The noun بچہ itself is fine: it
+# means "child", for a boy or a girl. Agreed exceptions: چڑچڑا (irritable) on restless_irritable,
+# انکار کرتا ہے (refuses) on fever_cause_limb, and شکایت کرتا ہے / کھینچتا ہے on ear_pain, as no neutral
+# wording says them as well.
+#
+# The Urdu is said only where `agreed: true`; until then an Urdu family gets the English.
+
+tiers.contact:
+  en: "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE"
+  ur: "شالامار (24 گھنٹے): 042-111-205-205\nشالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور\nhttps://share.google/bXdQycIbHPGZ53SRE"
+  agreed: true
+tiers.green.action:
+  en: "You can care for your child at home. Watch for warning signs."
+  ur: "آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔ خطرے کی علامات پر نظر رکھیں۔"
+  agreed: true
+return_advice.immediately.heading:
+  en: "Come back straight away if your child:"
+  ur: "فوراً واپس آئیں اگر آپ کا بچہ:"
+  agreed: true
+return_advice.immediately.signs.0:
+  en: "is not able to drink or breastfeed"
+  ur: "کچھ پی نہ سکے یا ماں کا دودھ نہ پی سکے"
+  agreed: true
+return_advice.immediately.signs.1:
+  en: "becomes sicker"
+  ur: "زیادہ بیمار ہو جائے"
+  agreed: true
+return_advice.immediately.signs.2:
+  en: "develops a fever"
+  ur: "بخار میں مبتلا ہو جائے"
+  agreed: true
+return_advice.immediately.by_module.cough.0:
+  en: "has fast breathing"
+  ur: "تیز تیز سانس لینے لگے"
+  agreed: true
+return_advice.immediately.by_module.cough.1:
+  en: "has difficult breathing"
+  ur: "مشکل سے سانس لینے لگے"
+  agreed: true
+return_advice.immediately.by_module.diarrhoea_dehydration.0:
+  en: "has blood in the stool"
+  ur: "خون والا پاخانہ کرے"
+  agreed: true
+return_advice.immediately.by_module.diarrhoea_dehydration.1:
+  en: "is drinking poorly"
+  ur: "بہت کم پینے لگے"
+  agreed: true
+return_advice.no_better:
+  en: "If your child is not better within 72 hours, bring them to Shalamar to be seen."
+  ur: "اگر 72 گھنٹوں میں آپ کے بچے کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔"
+  agreed: true
+return_advice.check_up_soon:
+  en: "Please bring {name} back to Shalamar for a check-up after {days}, even if they are better."
+  ur: "براہِ کرم {days} بعد {name} کو معائنے کے لیے دوبارہ شالامار لائیں، چاہے طبیعت بہتر ہو۔"
+  agreed: true
+  voice: {en: "Please bring your child back to Shalamar for a check-up after the time written in this message, even if they are better.", ur: "براہِ کرم اس پیغام میں لکھے وقت کے بعد اپنے بچے کو معائنے کے لیے دوبارہ شالامار لائیں، چاہے اس کی طبیعت بہتر ہو جائے۔"}
+return_advice.check_up_later:
+  en: "Please also bring {name} to Shalamar for a check-up on day {days}."
+  ur: "براہِ کرم {days}ویں دن بھی {name} کو معائنے کے لیے شالامار لائیں۔"
+  agreed: true
+  voice: {en: "Please also bring your child to Shalamar for a check-up on the day written in this message.", ur: "براہِ کرم اس پیغام میں لکھے دن اپنے بچے کو معائنے کے لیے شالامار بھی لائیں۔"}
+result.headline.pink:
+  en: "Emergency: {name} needs a doctor now."
+  ur: "ایمرجنسی: {name} کو ابھی ڈاکٹر کی ضرورت ہے۔"
+  agreed: true
+  voice: {en: "Emergency: your child needs a doctor now.", ur: "ایمرجنسی: آپ کے بچے کو ابھی ڈاکٹر کی ضرورت ہے۔"}
+result.headline.yellow:
+  en: "Clinic visit today: bring {name} to Shalamar OPD."
+  ur: "آج ہی معائنہ: {name} کو شالامار او پی ڈی لائیں۔"
+  agreed: true
+  voice: {en: "Clinic visit today: bring your child to Shalamar OPD.", ur: "آج ہی معائنہ: اپنے بچے کو شالامار او پی ڈی لائیں۔"}
+result.headline.green:
+  en: "Home care: you can look after {name} at home."
+  ur: "گھر پر دیکھ بھال: آپ {name} کی دیکھ بھال گھر پر کر سکتے ہیں۔"
+  agreed: true
+  voice: {en: "Home care: you can look after your child at home.", ur: "گھر پر دیکھ بھال: آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔"}
+result.todo.pink:
+  en: "Take {name} to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance."
+  ur: "{name} کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔"
+  agreed: true
+  voice: {en: "Take your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.", ur: "اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔"}
+result.why:
+  en: "Why:"
+  ur: "وجہ:"
+  agreed: true
+result.you_told_us:
+  en: "You told us: \"{quote}\""
+  ur: "آپ نے بتایا: \"{quote}\""
+  agreed: true
+  voice: {en: "You told us what is written in this message.", ur: "آپ نے جو بتایا، وہ اس پیغام میں لکھا ہے۔"}
+result.too_few_breaths:
+  en: "{name} is breathing very slowly"
+  ur: "{name} کی سانس بہت آہستہ چل رہی ہے"
+  agreed: true
+  voice: {en: "Your child is breathing very slowly", ur: "آپ کے بچے کی سانس بہت آہستہ چل رہی ہے"}
+result.care_heading.yellow:
+  en: "Until you are seen:"
+  ur: "ڈاکٹر کو دکھانے تک:"
+  agreed: true
+result.care_heading.green:
+  en: "At home:"
+  ur: "گھر پر:"
+  agreed: true
+result.until_seen.0.text:
+  en: "Breastfeed often. Give only breast milk: no other food or water."
+  ur: "بار بار ماں کا دودھ پلائیں۔ صرف ماں کا دودھ دیں: کوئی اور غذا یا پانی نہیں۔"
+  agreed: true
+result.until_seen.1.text:
+  en: "Breastfeed more often and for longer. Give extra fluids such as soup, rice water, yoghurt drinks or clean water."
+  ur: "ماں کا دودھ زیادہ بار اور زیادہ دیر تک پلائیں۔ اضافی مشروبات دیں، جیسے سوپ، چاول کا پانی، لسی یا صاف پانی۔"
+  agreed: true
+result.until_seen.2.text:
+  en: "Give extra fluids such as soup, rice water, yoghurt drinks or clean water."
+  ur: "اضافی مشروبات دیں، جیسے سوپ، چاول کا پانی، لسی یا صاف پانی۔"
+  agreed: true
+result.until_seen.3.text:
+  en: "Keep feeding {name}."
+  ur: "{name} کو کھلاتے رہیں۔"
+  agreed: true
+  voice: {en: "Keep feeding your child.", ur: "اپنے بچے کو کھلاتے رہیں۔"}
+result.come_at_once:
+  en: "Go to Shalamar Emergency at once if {name}:"
+  ur: "فوراً شالامار ایمرجنسی جائیں اگر {name}:"
+  agreed: true
+  voice: {en: "Go to Shalamar Emergency at once if your child:", ur: "فوراً شالامار ایمرجنسی جائیں اگر آپ کا بچہ:"}
+result.timing:
+  en: "If {name} is not better within 72 hours, bring them to Shalamar to be seen."
+  ur: "اگر 72 گھنٹوں میں {name} کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔"
+  agreed: true
+  voice: {en: "If your child is not better within 72 hours, bring them to Shalamar to be seen.", ur: "اگر 72 گھنٹوں میں آپ کے بچے کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔"}
+result.on_the_way.heading:
+  en: "On the way:"
+  ur: "راستے میں:"
+  agreed: true
+result.on_the_way.steps.0:
+  en: "Keep {name} warm on the way."
+  ur: "راستے میں {name} کو گرم رکھیں۔"
+  agreed: true
+  voice: {en: "Keep your child warm on the way.", ur: "راستے میں اپنے بچے کو گرم رکھیں۔"}
+result.footer:
+  en: "This is triage, not a diagnosis."
+  ur: "یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔"
+  agreed: true
+not_covered.header:
+  en: "No danger signs found"
+  ur: "خطرے کی کوئی علامت نہیں ملی"
+  agreed: true
+not_covered.action:
+  en: "This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain."
+  ur: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے، چوٹ، دانے یا درد نہیں۔"
+  agreed: true
+not_covered.action_named:
+  en: "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess \"{quote}\", so please bring your child to Shalamar to be seen today."
+  ur: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ یہ \"{quote}\" کا جائزہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔"
+  agreed: true
+  voice: {en: "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess what you wrote, so please bring your child to Shalamar to be seen today.", ur: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ آپ نے جو لکھا ہے، اس کا جائزہ یہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔"}
+out_of_scope.now:
+  en: "This chatbot cannot assess \"{quote}\". Please bring your child to Shalamar to be seen today. I will still check for danger signs and the illnesses I can."
+  ur: "یہ چیٹ بوٹ \"{quote}\" کی جانچ نہیں کر سکتا۔ براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔ خطرے کی علامات اور جن بیماریوں کی جانچ ہو سکتی ہے، وہ پھر بھی کی جائے گی۔"
+  agreed: true
+  voice: {en: "This chatbot cannot assess what you wrote. Please bring your child to Shalamar to be seen today. I will still check for danger signs and what I can assess.", ur: "یہ چیٹ بوٹ آپ کی لکھی ہوئی بات کی جانچ نہیں کر سکتا۔ براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔ خطرے کی علامات اور جن بیماریوں کی جانچ ہو سکتی ہے، وہ پھر بھی کی جائے گی۔"}
+harm_check.question:
+  en: "Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?"
+  ur: "سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟"
+  agreed: true
+harm_check.retry:
+  en: "Please tap Yes or No."
+  ur: "براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔"
+  agreed: true
+harm_check.why:
+  en: "{name} may have swallowed something harmful, or been hurt"
+  ur: "ہو سکتا ہے {name} نے کوئی نقصان دہ چیز نگل یا پی لی ہو، یا اسے چوٹ لگی ہو"
+  agreed: true
+  voice: {en: "Your child may have swallowed something harmful, or been hurt", ur: "ہو سکتا ہے آپ کے بچے نے کوئی نقصان دہ چیز نگل یا پی لی ہو، یا اسے چوٹ لگی ہو"}
+cannot_attend.pink:
+  en: "If you can't get there, call 1122 for an ambulance."
+  ur: "اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔"
+  agreed: true
+immunisation.question:
+  en: "One more thing. By now {name} should have had the vaccines given at {due}. Have they had all of them?"
+  ur: "ایک اور بات۔ اب تک {name} کو {due} پر لگنے والے ٹیکے لگ جانے چاہییں تھے۔ کیا سب لگ چکے ہیں؟"
+  agreed: true
+  voice: {en: "One more thing. By now your child should have had the vaccines for their age, written in this message. Have they had all of them?", ur: "ایک اور بات۔ اب تک آپ کے بچے کو اپنی عمر کے ٹیکے لگ جانے چاہئیں تھے، جو اس پیغام میں لکھے ہیں۔ کیا یہ سب لگ چکے ہیں؟"}
+immunisation.up_to_date:
+  en: "Good. The next ones are due at {next}."
+  ur: "اچھا۔ اگلے ٹیکے {next} پر لگنے ہیں۔"
+  agreed: true
+  voice: {en: "Good. The next vaccines are due at the age written in this message.", ur: "اچھا۔ اگلے ٹیکے اس پیغام میں لکھی عمر پر لگنے ہیں۔"}
+immunisation.complete:
+  en: "Good. That is every vaccine the chatbot checks for."
+  ur: "اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہیں۔"
+  agreed: true
+immunisation.behind:
+  en: "Please bring {name}'s vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and none already given needs repeating."
+  ur: "براہِ کرم {name} کا ٹیکوں کا کارڈ شالامار لائیں تاکہ اسے دیکھا جا سکے۔ رہ جانے والے ٹیکے بعد میں لگ سکتے ہیں، اور جو لگ چکے ہیں انہیں دوبارہ لگانے کی ضرورت نہیں۔"
+  agreed: true
+  voice: {en: "Please bring your child's vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and those already given do not need repeating.", ur: "براہِ کرم اپنے بچے کا ٹیکوں کا کارڈ شالامار لائیں تاکہ اسے دیکھا جا سکے۔ رہ جانے والے ٹیکے بعد میں لگ سکتے ہیں، اور جو لگ چکے ہیں انہیں دوبارہ لگانے کی ضرورت نہیں۔"}
+home_care.heading:
+  en: "What to do at home:"
+  ur: "گھر پر کیا کریں:"
+  agreed: true
+home_care.by_classification.NO_DEHYDRATION.steps.0:
+  en: "Give extra fluid, as much as your child will take: breastfeed more often and for longer at each feed."
+  ur: "جتنا بچہ لے سکے، اتنا اضافی مشروب دیں: ماں کا دودھ زیادہ بار اور ہر بار زیادہ دیر تک پلائیں۔"
+  agreed: true
+home_care.by_classification.NO_DEHYDRATION.steps.1:
+  en: "If your child has only breast milk, also give ORS or clean water. Otherwise give ORS, soup, rice water, yoghurt drinks or clean water."
+  ur: "اگر بچے کی غذا صرف ماں کا دودھ ہے تو ساتھ او آر ایس یا صاف پانی بھی دیں۔ ورنہ او آر ایس، سوپ، چاول کا پانی، لسی یا صاف پانی دیں۔"
+  agreed: true
+home_care.by_classification.NO_DEHYDRATION.steps.2:
+  en: "After each loose stool give extra: 50 to 100 ml if under 2 years, 100 to 200 ml if 2 years or older. Give small sips from a cup; if your child vomits, wait 10 minutes, then go on more slowly."
+  ur: "ہر پتلے پاخانے کے بعد اضافی دیں: 2 سال سے کم عمر ہو تو 50 سے 100 ملی لیٹر، 2 سال یا زیادہ ہو تو 100 سے 200 ملی لیٹر۔ کپ سے چھوٹے گھونٹ دیں؛ اگر بچے کو الٹی ہو تو 10 منٹ رکیں، پھر آہستہ آہستہ جاری رکھیں۔"
+  agreed: true
+home_care.by_classification.NO_DEHYDRATION.steps.3:
+  en: "Keep giving extra fluid until the diarrhoea stops, and keep feeding your child."
+  ur: "دست رکنے تک اضافی مشروب دیتے رہیں، اور بچے کو کھلاتے رہیں۔"
+  agreed: true
+home_care.by_classification.COUGH_OR_COLD.steps.0.text:
+  en: "If you breastfeed, keep breastfeeding often: breast milk soothes the throat."
+  ur: "اگر آپ دودھ پلاتی ہیں تو بار بار پلاتی رہیں: ماں کا دودھ گلے کو آرام دیتا ہے۔"
+  agreed: true
+home_care.by_classification.ear_discharge.steps.0:
+  en: "Dry the ear at least 3 times a day: roll a clean cloth or soft, strong tissue into a wick, place it in the ear, and take it out when wet."
+  ur: "دن میں کم از کم 3 بار کان خشک کریں: صاف کپڑے یا نرم مگر مضبوط ٹشو کی بتی بنائیں، کان میں رکھیں، اور گیلی ہونے پر نکال لیں۔"
+  agreed: true
+home_care.by_classification.ear_discharge.steps.1:
+  en: "Replace it with a clean wick and repeat until the ear is dry."
+  ur: "اس کی جگہ نئی صاف بتی رکھیں اور کان خشک ہونے تک ایسا کرتے رہیں۔"
+  agreed: true
+home_care.by_classification.breastfeeding_under_6_months.steps.0:
+  en: "Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Give only breast milk: no other food or water. Do not use bottles or pacifiers."
+  ur: "جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم 8 بار ماں کا دودھ پلائیں۔ صرف ماں کا دودھ دیں: کوئی اور غذا یا پانی نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔"
+  agreed: true
+home_care.by_classification.breastfeeding_under_6_months_with_diarrhoea.steps.0:
+  en: "Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Apart from the ORS or water for the diarrhoea, give only breast milk: no other food. Do not use bottles or pacifiers."
+  ur: "جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم 8 بار ماں کا دودھ پلائیں۔ دست کے لیے او آر ایس یا پانی کے علاوہ صرف ماں کا دودھ دیں: کوئی اور غذا نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔"
+  agreed: true
+home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0:
+  en: "Keep breastfeeding as often as your child wants, up to 2 years, and keep giving their usual food."
+  ur: "2 سال کی عمر تک، جتنی بار بچہ چاہے ماں کا دودھ پلاتے رہیں، اور معمول کی غذا بھی دیتے رہیں۔"
+  agreed: true
+consent.text:
+  en: "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?"
+  ur: "یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟"
+  agreed: true
+consent.agree:
+  en: "I agree"
+  ur: "میں متفق ہوں"
+  agreed: true
+consent.decline:
+  en: "I don't agree"
+  ur: "میں متفق نہیں ہوں"
+  agreed: true
+consent.thanks:
+  en: "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone."
+  ur: "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔"
+  agreed: true
+consent.declined:
+  en: "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send Hi."
+  ur: "کوئی بات نہیں، چیٹ بوٹ کوئی سوال نہیں پوچھے گا۔ اگر آپ کا بچہ بیمار ہو تو شالامار کو 042-111-205-205 پر کال کریں یا شالامار ایمرجنسی آئیں۔ اگر آپ کا ارادہ بدل جائے تو Hi بھیجیں۔"
+  agreed: true
+read_aloud.on_by_default:
+  en: "Questions will also come as voice notes. To stop them, write: voice off"
+  ur: "سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے \"آواز بند\" لکھیں۔"
+  agreed: true
+child_codes.mid_check:
+  en: "Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?"
+  ur: "کوڈ درست ہے: اب {new} کی جانچ بھی ہو سکتی ہے۔ پہلے {current} کی جانچ مکمل کریں، یا ابھی {new} کی جانچ شروع کریں؟"
+  agreed: true
+  voice: {en: "Code accepted: another child can now be checked too. Finish this check first, or switch now?", ur: "کوڈ درست ہے: اب ایک اور بچے کی جانچ بھی ہو سکتی ہے۔ پہلے یہ جانچ مکمل کریں، یا ابھی دوسرے بچے کی جانچ شروع کریں؟"}
+child_codes.finish:
+  en: "Finish first"
+  ur: "پہلے یہ مکمل کریں"
+  agreed: true
+  aloud: false  # a button
+child_codes.switch:
+  en: "Switch now"
+  ur: "ابھی بدلیں"
+  agreed: true
+  aloud: false  # a button
+child_codes.finishing:
+  en: "Carrying on with {current}. When this check is done, send Hi to check {new}."
+  ur: "{current} کی جانچ جاری ہے۔ یہ مکمل ہونے کے بعد {new} کی جانچ کے لیے Hi بھیجیں۔"
+  agreed: true
+  voice: {en: "Carrying on with this check. When it is done, send Hi to check the other child.", ur: "یہی جانچ جاری ہے۔ یہ مکمل ہونے کے بعد دوسرے بچے کی جانچ کے لیے Hi بھیجیں۔"}
+child_codes.switching:
+  en: "Switching to {new}. What you told us about {current} stays on the record."
+  ur: "{new} کی جانچ شروع کر رہے ہیں۔ {current} کے بارے میں آپ کی بتائی ہوئی باتیں ریکارڈ میں رہیں گی۔"
+  agreed: true
+  voice: {en: "Switching to the other child. What you told us about the first child stays on the record.", ur: "دوسرے بچے کی جانچ شروع کر رہے ہیں۔ پہلے بچے کے بارے میں آپ کی بتائی ہوئی باتیں ریکارڈ میں رہیں گی۔"}
+child_codes.locked_one:
+  en: "{name} cannot be checked here yet. Send {name}'s code from Shalamar to start. If you do not have it, call Shalamar on 042-111-205-205 for a new one."
+  ur: "{name} کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا {name} کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہے تو نئے کوڈ کے لیے شالامار کو 042-111-205-205 پر کال کریں۔"
+  agreed: true
+  voice: {en: "This child cannot be checked here yet. Send the child's code from Shalamar to start. If you do not have it, call Shalamar on 042-111-205-205 for a new one.", ur: "آپ کے بچے کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا اپنے بچے کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہے تو نئے کوڈ کے لیے شالامار کو 042-111-205-205 پر کال کریں۔"}
+child_codes.locked_many:
+  en: "{names} cannot be checked here yet. Send each child's code from Shalamar to start. If you do not have them, call Shalamar on 042-111-205-205 for new ones."
+  ur: "{names} کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا ہر بچے کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہیں تو نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔"
+  agreed: true
+  voice: {en: "These children cannot be checked here yet. Send each child's code from Shalamar to start. If you do not have them, call Shalamar on 042-111-205-205 for new ones.", ur: "ان بچوں کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا ہر بچے کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہیں تو نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔"}
+buttons.stale:
+  en: "That button belongs to a question you have already answered. Please answer the latest question."
+  ur: "یہ بٹن اُس سوال کا ہے جس کا جواب آپ پہلے دے چکے ہیں۔ براہِ کرم آخری سوال کا جواب دیں۔"
+  agreed: true
+buttons.stale_done:
+  en: "That button is from a check that has finished. To start a new check, send Hi."
+  ur: "یہ بٹن ایک مکمل ہو چکی جانچ کا ہے۔ نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔"
+  agreed: true
+picture.option:
+  en: "Show picture"
+  ur: "تصویر دکھائیں"
+  agreed: true
+  aloud: false  # a button
+picture.here:
+  en: "Here is a picture to help."
+  ur: "مدد کے لیے یہ تصویر دیکھیں۔"
+  agreed: true
+picture.unsure:
+  en: "Have a look at this picture, then answer again."
+  ur: "یہ تصویر دیکھیں، پھر دوبارہ جواب دیں۔"
+  agreed: true
+picture.video_option:
+  en: "Watch video"
+  ur: "ویڈیو دیکھیں"
+  agreed: true
+  aloud: false  # a button
+picture.video_unsure:
+  en: "Have a look at this video, then answer again."
+  ur: "یہ ویڈیو دیکھیں، پھر دوبارہ جواب دیں۔"
+  agreed: true
+supplements.vitamin_a:
+  en: "Every child needs a dose of vitamin A every 6 months from 6 months of age. If {name} has not had one in the last 6 months, ask for it at Shalamar."
+  ur: "6 ماہ کی عمر سے ہر بچے کو ہر 6 ماہ بعد وٹامن اے کی خوراک چاہیے۔ اگر پچھلے 6 ماہ میں {name} کو یہ نہیں ملی تو شالامار میں مانگیں۔"
+  agreed: true
+  voice: {en: "Every child needs a dose of vitamin A every 6 months from 6 months of age. If your child has not had one in the last 6 months, ask for it at Shalamar.", ur: "6 ماہ کی عمر سے ہر بچے کو ہر 6 ماہ بعد وٹامن اے کی خوراک چاہیے۔ اگر پچھلے 6 ماہ میں آپ کے بچے کو یہ نہیں ملی تو شالامار میں مانگیں۔"}
+supplements.both:
+  en: "Every child needs vitamin A and a deworming medicine every 6 months. If {name} has not had them in the last 6 months, ask for them at Shalamar."
+  ur: "ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں {name} کو یہ نہیں ملیں تو شالامار میں مانگیں۔"
+  agreed: true
+  voice: {en: "Every child needs vitamin A and a deworming medicine every 6 months. If your child has not had them in the last 6 months, ask for them at Shalamar.", ur: "ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں آپ کے بچے کو یہ نہیں ملیں تو شالامار میں مانگیں۔"}
+doctor_chat.ended:
+  en: "Shalamar staff have finished. Send Hi to carry on with the questions about your child."
+  ur: "شالامار کے عملے نے بات مکمل کر لی ہے۔ اپنے بچے کے بارے میں سوالات جاری رکھنے کے لیے Hi بھیجیں۔"
+  agreed: true
+doctor_chat.back:
+  en: "Back to the questions about your child."
+  ur: "واپس آپ کے بچے کے بارے میں سوالات کی طرف۔"
+  agreed: true
+availability.stopped:
+  en: "Dear parent, the Shalamar Hospital chatbot is not available to you at the moment. A member of our staff may contact you. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
+  ur: "محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت آپ کے لیے دستیاب نہیں۔ ہمارا عملہ آپ سے رابطہ کر سکتا ہے۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+  agreed: true
+availability.resumed:
+  en: "Dear parent, the Shalamar Hospital chatbot is available to you again. You may send a message at any time about your child's health."
+  ur: "محترم والدین، شالامار ہسپتال کا چیٹ بوٹ دوبارہ آپ کے لیے دستیاب ہے۔ آپ اپنے بچے کی صحت کے بارے میں کسی بھی وقت پیغام بھیج سکتے ہیں۔"
+  agreed: true
+availability.paused_all:
+  en: "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122."
+  ur: "محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+  agreed: true
+medicine.food.before:
+  en: "before food"
+  ur: "کھانے سے پہلے"
+  agreed: true
+  aloud: false  # a piece of the medicine line
+medicine.food.after:
+  en: "after food"
+  ur: "کھانے کے بعد"
+  agreed: true
+  aloud: false  # a piece of the medicine line
+medicine.started:
+  en: "Shalamar has prescribed this medicine for {name}:\n{medicine}\nFor {days} days, {start} to {end}."
+  ur: "شالامار نے {name} کے لیے یہ دوا تجویز کی ہے:\n{medicine}\n{days} دن کے لیے، {start} سے {end} تک۔"
+  agreed: true
+  voice: {en: "Shalamar has prescribed a medicine for your child. Its name, and the days to give it, are written in this message.", ur: "شالامار نے آپ کے بچے کے لیے ایک دوا تجویز کی ہے۔ اس کا نام اور اسے دینے کے دن اس پیغام میں لکھے ہیں۔"}
+medicine.how.dose:
+  en: "Shalamar will remind you at each dose ({times})."
+  ur: "شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا ({times})۔"
+  agreed: true
+  voice: {en: "Shalamar will remind you at each dose.", ur: "شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا۔"}
+medicine.how.daily:
+  en: "Shalamar will check with you once a day."
+  ur: "شالامار دن میں ایک بار آپ سے پوچھے گا۔"
+  agreed: true
+medicine.how.both:
+  en: "Shalamar will remind you at each dose ({times}) and check with you once a day."
+  ur: "شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا ({times}) اور دن میں ایک بار آپ سے پوچھے گا۔"
+  agreed: true
+  voice: {en: "Shalamar will remind you at each dose and check with you once a day.", ur: "شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا اور دن میں ایک بار آپ سے پوچھے گا۔"}
+medicine.precautions_heading:
+  en: "Please remember:"
+  ur: "براہِ کرم یاد رکھیں:"
+  agreed: true
+medicine.precautions.0:
+  en: "Give it exactly as the doctor said: the same amount, at the same times."
+  ur: "دوا بالکل ویسے دیں جیسے ڈاکٹر نے بتایا: اتنی ہی مقدار، انہی اوقات پر۔"
+  agreed: true
+medicine.precautions.1:
+  en: "Give all the doses and finish the course, even if {name} seems better."
+  ur: "تمام خوراکیں دیں اور کورس مکمل کریں، چاہے {name} کی طبیعت بہتر لگے۔"
+  agreed: true
+  voice: {en: "Give all the doses and finish the course, even if your child seems better.", ur: "تمام خوراکیں دیں اور کورس مکمل کریں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔"}
+medicine.missed_dose:
+  en: "If you miss a dose, give it as soon as you remember. If it is nearly time for the next dose, skip the missed one. Never give two doses together."
+  ur: "اگر کوئی خوراک رہ جائے تو یاد آتے ہی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔"
+  agreed: true
+medicine.precautions.3:
+  en: "Measure it with the syringe or cup that came with it, not a kitchen spoon."
+  ur: "دوا کے ساتھ آنے والی سرنج یا کپ سے ناپیں، باورچی خانے کے چمچ سے نہیں۔"
+  agreed: true
+medicine.precautions.4:
+  en: "Do not give this medicine to anyone else, and do not keep it for later."
+  ur: "یہ دوا کسی اور کو نہ دیں، اور بعد کے لیے نہ رکھیں۔"
+  agreed: true
+medicine.precautions.5:
+  en: "If {name} gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take {name} to Shalamar emergency now or call 1122."
+  ur: "اگر {name} کو دانے نکلیں اور چہرے یا ہونٹوں پر سوجن ہو، یا سانس لینے میں مشکل ہو، تو دوا بند کر دیں اور {name} کو ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+  agreed: true
+  voice: {en: "If your child gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take your child to Shalamar emergency now or call 1122.", ur: "اگر آپ کے بچے کو دانے نکلیں اور چہرے یا ہونٹوں پر سوجن ہو، یا سانس لینے میں مشکل ہو، تو دوا بند کر دیں اور اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"}
+medicine.dose:
+  en: "Medicine time for {name} ({time}):\n{medicine}\nHave you given this dose?"
+  ur: "{name} کی دوا کا وقت ({time}):\n{medicine}\nکیا آپ نے یہ خوراک دے دی ہے؟"
+  agreed: true
+  voice: {en: "Medicine time for your child. The medicine is written in this message. Have you given this dose?", ur: "آپ کے بچے کی دوا کا وقت ہو گیا ہے۔ دوا اس پیغام میں لکھی ہے۔ کیا آپ نے یہ خوراک دے دی ہے؟"}
+medicine.dose_options.given:
+  en: "Given"
+  ur: "دے دی"
+  agreed: true
+  aloud: false  # a button
+medicine.dose_options.missed:
+  en: "Missed"
+  ur: "رہ گئی"
+  agreed: true
+  aloud: false  # a button
+medicine.stop_reminders:
+  en: "Stop reminders"
+  ur: "ریمائنڈر بند کریں"
+  agreed: true
+  aloud: false  # a button
+medicine.noted:
+  en: "Noted."
+  ur: "نوٹ کر لیا گیا۔"
+  agreed: true
+medicine.missed:
+  en: "If you remember soon, give it now. If it is nearly time for the next dose, skip the missed one. Never give two doses together."
+  ur: "اگر جلد یاد آ جائے تو ابھی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔"
+  agreed: true
+medicine.daily:
+  en: "Medicine check for {name}, day {day} of {days}:\n{medicine}\nHas {name} had all of today's doses?"
+  ur: "{name} کی دوا کی جانچ، {days} دن میں سے دن {day}:\n{medicine}\nکیا {name} کو آج کی تمام خوراکیں مل گئی ہیں؟"
+  agreed: true
+  voice: {en: "Medicine check for your child. Has your child had all of today's doses?", ur: "آپ کے بچے کی دوا کی جانچ۔ کیا آپ کے بچے کو آج کی تمام خوراکیں مل گئی ہیں؟"}
+medicine.daily_options.all:
+  en: "All doses given"
+  ur: "تمام خوراکیں دے دیں"
+  agreed: true
+  aloud: false  # a button
+medicine.daily_options.some:
+  en: "Missed some"
+  ur: "کچھ رہ گئیں"
+  agreed: true
+  aloud: false  # a button
+medicine.daily_options.stopped:
+  en: "Stopped giving"
+  ur: "دینا بند کر دیا"
+  agreed: true
+  aloud: false  # a button
+medicine.all:
+  en: "Keep giving it until the course finishes on {end}, even if {name} seems better."
+  ur: "{end} کو کورس ختم ہونے تک دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔"
+  agreed: true
+  voice: {en: "Keep giving it until the course finishes, even if your child seems better.", ur: "کورس ختم ہونے تک دوا دیتے رہیں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔"}
+medicine.stopped:
+  en: "Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205."
+  ur: "براہِ کرم ڈاکٹر کے کہنے کے مطابق پورے {days} دن دوا دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔ اگر آپ دوا کے بارے میں پریشان ہیں تو شالامار کو 042-111-205-205 پر کال کریں۔"
+  agreed: true
+  voice: {en: "Please keep giving it for all the days the doctor said, even if your child seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205.", ur: "براہِ کرم ڈاکٹر کے کہنے کے مطابق تمام دن دوا دیتے رہیں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔ اگر آپ دوا کے بارے میں پریشان ہیں تو شالامار کو 042-111-205-205 پر کال کریں۔"}
+medicine.side:
+  en: "Since starting the medicine, has {name} had a rash, swelling of the face or lips, or difficulty breathing?"
+  ur: "دوا شروع کرنے کے بعد سے کیا {name} کو دانے، چہرے یا ہونٹوں پر سوجن، یا سانس لینے میں مشکل ہوئی ہے؟"
+  agreed: true
+  voice: {en: "Since starting the medicine, has your child had a rash, swelling of the face or lips, or difficulty breathing?", ur: "دوا شروع کرنے کے بعد سے کیا آپ کے بچے کو دانے، چہرے یا ہونٹوں پر سوجن، یا سانس لینے میں مشکل ہوئی ہے؟"}
+medicine.side_options.reacted:
+  en: "Yes, a reaction"
+  ur: "ہاں، ری ایکشن ہوا"
+  agreed: true
+  aloud: false  # a button
+medicine.side_options.not_reacted:
+  en: "No reaction"
+  ur: "کوئی ری ایکشن نہیں"
+  agreed: true
+  aloud: false  # a button
+medicine.stop_ask:
+  en: "Stop the reminders for {name}'s medicine?\n{medicine}"
+  ur: "کیا {name} کی دوا کے ریمائنڈر بند کر دیں؟\n{medicine}"
+  agreed: true
+  voice: {en: "Stop the reminders for your child's medicine?", ur: "کیا آپ کے بچے کی دوا کے ریمائنڈر بند کر دیں؟"}
+medicine.stop_options.confirm:
+  en: "Yes, stop"
+  ur: "ہاں، بند کریں"
+  agreed: true
+  aloud: false  # a button
+medicine.stop_options.keep:
+  en: "Keep reminders"
+  ur: "جاری رکھیں"
+  agreed: true
+  aloud: false  # a button
+medicine.stop_done:
+  en: "Reminders stopped. Please still give the medicine for all {days} days, as the doctor said."
+  ur: "ریمائنڈر بند کر دیے گئے ہیں۔ دوا پھر بھی ڈاکٹر کے کہنے کے مطابق پورے {days} دن دیتے رہیں۔"
+  agreed: true
+  voice: {en: "Reminders stopped. Please still give the medicine for all the days the doctor said.", ur: "ریمائنڈر بند کر دیے گئے ہیں۔ دوا پھر بھی ڈاکٹر کے کہنے کے مطابق تمام دن دیتے رہیں۔"}
+medicine.stop_kept:
+  en: "The reminders will carry on."
+  ur: "ریمائنڈر جاری رہیں گے۔"
+  agreed: true
+medicine.reaction:
+  en: "Stop giving the medicine. Take {name} to Shalamar emergency now, or call 1122."
+  ur: "دوا دینا بند کر دیں۔ {name} کو ابھی شالامار ایمرجنسی لے جائیں، یا 1122 پر کال کریں۔"
+  agreed: true
+  voice: {en: "Stop giving the medicine. Take your child to Shalamar emergency now, or call 1122.", ur: "دوا دینا بند کر دیں۔ اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں، یا 1122 پر کال کریں۔"}
+medicine.already:
+  en: "That is already recorded."
+  ur: "یہ پہلے ہی درج ہو چکا ہے۔"
+  agreed: true
+medicine.stopped_by_doctor:
+  en: "The doctor has stopped the reminders for {name}'s medicine:\n{medicine}"
+  ur: "ڈاکٹر نے {name} کی دوا کے ریمائنڈر بند کر دیے ہیں: {medicine}"
+  agreed: true
+  voice: {en: "The doctor has stopped the reminders for your child's medicine.", ur: "ڈاکٹر نے آپ کے بچے کی دوا کے ریمائنڈر بند کر دیے ہیں۔"}
+staff_messages.come_today.text:
+  en: "Please bring your child to Shalamar to be seen today."
+  ur: "براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔"
+  agreed: true
+staff_messages.emergency.text:
+  en: "Please take your child to Shalamar emergency now. If you cannot get there, call 1122."
+  ur: "براہِ کرم اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو 1122 پر کال کریں۔"
+  agreed: true
+staff_messages.will_contact.text:
+  en: "A member of Shalamar staff will contact you shortly."
+  ur: "شالامار کا عملہ جلد آپ سے رابطہ کرے گا۔"
+  agreed: true
+staff_messages.call_us.text:
+  en: "Please call Shalamar on 042-111-205-205 to speak to a member of staff."
+  ur: "عملے سے بات کرنے کے لیے براہِ کرم شالامار کو 042-111-205-205 پر کال کریں۔"
+  agreed: true
+emergency.extra.0:
+  en: "If they are not breathing and someone nearby knows rescue breathing, start it while you call."
+  ur: "اگر بچے کی سانس نہیں چل رہی اور قریب کوئی مصنوعی سانس دینا جانتا ہو تو کال کرتے ہوئے شروع کر دیں۔"
+  agreed: true
+conversation.closing:
+  en: "You're welcome. If you are worried about {name} again, send Hi to start a new check."
+  ur: "کوئی بات نہیں۔ اگر آپ کو دوبارہ {name} کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔"
+  agreed: true
+  voice: {en: "You're welcome. If you are worried about your child again, send Hi to start a new check.", ur: "کوئی بات نہیں۔ اگر آپ کو دوبارہ اپنے بچے کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔"}
+signs.age_months.question:
+  en: "How old is your child? You can say it in weeks, months or years."
+  ur: "آپ کے بچے کی عمر کتنی ہے؟ آپ ہفتوں، مہینوں یا سالوں میں بتا سکتے ہیں۔"
+  agreed: true
+signs.unable_to_drink.instruction:
+  en: "Offer your child a drink, or breastfeed if they still do."
+  ur: "اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.unable_to_drink.question:
+  en: "In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?"
+  ur: "پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟"
+  agreed: true
+  voice_first: "signs.unable_to_drink.instruction"
+signs.vomits_everything.question:
+  en: "Does your child vomit up everything, even water?"
+  ur: "کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟"
+  agreed: true
+signs.convulsions.question:
+  en: "Has your child had a fit or convulsion during this illness?"
+  ur: "کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟"
+  agreed: true
+signs.lethargic_or_unconscious.question:
+  en: "Is your child unusually sleepy or hard to wake?"
+  ur: "کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟"
+  agreed: true
+signs.cough_or_difficult_breathing.question:
+  en: "Does your child have a cough, or trouble breathing?"
+  ur: "کیا آپ کے بچے کو کھانسی ہے، یا سانس لینے میں مشکل ہے؟"
+  agreed: true
+signs.cough_duration_days.question:
+  en: "How many days has the cough been going on?"
+  ur: "کھانسی کتنے دنوں سے ہے؟"
+  agreed: true
+signs.breaths_per_minute.instruction:
+  en: "When your child is calm, watch their chest or tummy and count the breaths for one minute."
+  ur: "جب آپ کا بچہ آرام سے ہو تو اس کے سینے یا پیٹ کو دیکھیں اور ایک منٹ تک سانس گنیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.breaths_per_minute.question:
+  en: "How many breaths did you count?"
+  ur: "آپ نے کتنے سانس گنے؟"
+  agreed: true
+  voice_first: "signs.breaths_per_minute.instruction"
+signs.breaths_per_minute.retry:
+  en: "This one matters a lot, so please try if you can. Use the clock on your phone. Watch their tummy rise and fall — each rise is one breath. Count for one full minute while they are calm, not crying."
+  ur: "یہ بہت اہم ہے، اس لیے اگر ہو سکے تو دوبارہ کوشش کریں۔ اپنے فون کی گھڑی استعمال کریں۔ بچے کا پیٹ اوپر نیچے ہوتا دیکھیں — ہر بار اوپر اٹھنا ایک سانس ہے۔ جب بچہ آرام سے ہو، روتے ہوئے نہیں، تو پورا ایک منٹ گنیں۔"
+  agreed: true
+signs.chest_indrawing.instruction:
+  en: "Look at your child's chest while they breathe in."
+  ur: "جب آپ کا بچہ سانس اندر لے تو اس کے سینے کو دیکھیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.chest_indrawing.question:
+  en: "Does the skin just below the ribs pull inwards?"
+  ur: "کیا پسلیوں کے بالکل نیچے کی جلد اندر کی طرف کھنچتی ہے؟"
+  agreed: true
+  voice_first: "signs.chest_indrawing.instruction"
+signs.chest_indrawing.retry:
+  en: "Please try once more if you can — lift or open their shirt and watch the area just below the ribs as they breathe in. You are looking for the skin being sucked inwards, not moving out."
+  ur: "اگر ہو سکے تو ایک بار پھر کوشش کریں — بچے کی قمیض اٹھائیں اور سانس اندر لیتے وقت پسلیوں کے بالکل نیچے کی جگہ دیکھیں۔ دیکھیں کہ کیا جلد اندر کی طرف کھنچتی ہے، باہر نہیں آتی۔"
+  agreed: true
+signs.stridor.instruction:
+  en: "Listen to your child while they are calm."
+  ur: "جب آپ کا بچہ آرام سے ہو تو اس کی سانس کو غور سے سنیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.stridor.question:
+  en: "Do you hear a harsh or noisy sound when they breathe in?"
+  ur: "کیا سانس اندر لیتے وقت آپ کو سخت یا شور والی آواز سنائی دیتی ہے؟"
+  agreed: true
+  voice_first: "signs.stridor.instruction"
+signs.stridor.retry:
+  en: "Please try once more if you can — somewhere quiet, hold your ear close to their mouth and nose. You are listening for a rough or whistling sound as they breathe IN, not out."
+  ur: "اگر ہو سکے تو ایک بار پھر کوشش کریں — کسی خاموش جگہ پر اپنا کان بچے کے منہ اور ناک کے قریب رکھیں۔ سانس اندر لیتے وقت کھردری یا سیٹی جیسی آواز سنیں، باہر نکالتے وقت نہیں۔"
+  agreed: true
+signs.diarrhoea.question:
+  en: "Does your child have diarrhoea (loose or watery stools)?"
+  ur: "کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟"
+  agreed: true
+signs.diarrhoea_duration_days.question:
+  en: "How many days has the diarrhoea been going on?"
+  ur: "دست کتنے دنوں سے ہیں؟"
+  agreed: true
+signs.blood_in_stool.question:
+  en: "Is there blood in your child's stool?"
+  ur: "کیا آپ کے بچے کے پاخانے میں خون ہے؟"
+  agreed: true
+signs.restless_irritable.question:
+  en: "Is your child restless or irritable, and hard to settle?"
+  ur: "کیا آپ کا بچہ بے چین یا چڑچڑا ہے، اور اسے چپ کرانا مشکل ہے؟"
+  agreed: true
+signs.sunken_eyes.question:
+  en: "Do your child's eyes look sunken?"
+  ur: "کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟"
+  agreed: true
+instructions.offer_water:
+  en: "Offer your child some water."
+  ur: "اپنے بچے کو تھوڑا پانی پینے کو دیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.not_drinking_or_drinking_poorly.question:
+  en: "Do they refuse it, or drink only a little?"
+  ur: "کیا بچے نے پینے سے انکار کیا، یا صرف تھوڑا سا پیا؟"
+  agreed: true
+  voice_first: "instructions.offer_water"
+signs.drinking_eagerly_thirsty.question:
+  en: "Do they drink eagerly, as if very thirsty?"
+  ur: "کیا بچے نے بہت شوق سے پیا، جیسے بہت پیاس لگی ہو؟"
+  agreed: true
+instructions.skin_pinch:
+  en: "Gently pinch the skin on your child's tummy between two fingers, then let go."
+  ur: "اپنے بچے کے پیٹ کی جلد کو دو انگلیوں سے آہستہ سے چٹکی میں پکڑیں، پھر چھوڑ دیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.skin_pinch_very_slow.question:
+  en: "Does it take longer than 2 seconds to go flat again?"
+  ur: "کیا جلد کو واپس برابر ہونے میں 2 سیکنڈ سے زیادہ لگتے ہیں؟"
+  agreed: true
+  voice_first: "instructions.skin_pinch"
+signs.skin_pinch_slow.question:
+  en: "Was it slow to go flat, but quicker than 2 seconds?"
+  ur: "کیا جلد آہستہ آہستہ برابر ہوئی، لیکن 2 سیکنڈ سے کم میں؟"
+  agreed: true
+signs.fever.question:
+  en: "Does your child have a fever (feels hot to touch, or a temperature of 99.5 °F or above)?"
+  ur: "کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ حرارت 99.5 °F یا اس سے زیادہ ہے)؟"
+  agreed: true
+signs.fever_duration_days.question:
+  en: "How many days has the fever been going on?"
+  ur: "بخار کتنے دنوں سے ہے؟"
+  agreed: true
+signs.fever_every_day.question:
+  en: "Has your child had the fever every day?"
+  ur: "کیا آپ کے بچے کو ہر روز بخار ہوا ہے؟"
+  agreed: true
+signs.stiff_neck.instruction:
+  en: "Ask your child to look down at their tummy, or gently bend their head forward."
+  ur: "اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا سر آگے کی طرف جھکائیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.stiff_neck.question:
+  en: "Can they touch their chin to their chest?"
+  ur: "کیا بچے کی ٹھوڑی سینے کو چھو جاتی ہے؟"
+  agreed: true
+  voice_first: "signs.stiff_neck.instruction"
+signs.ear_problem.question:
+  en: "Does your child have ear pain, or fluid coming from the ear?"
+  ur: "کیا آپ کے بچے کے کان میں درد ہے، یا کان سے پانی بہہ رہا ہے؟"
+  agreed: true
+signs.ear_pain.question:
+  en: "Is your child complaining of ear pain, or pulling at their ear?"
+  ur: "کیا آپ کا بچہ کان میں درد کی شکایت کرتا ہے، یا اپنا کان کھینچتا ہے؟"
+  agreed: true
+signs.ear_discharge.question:
+  en: "Is there pus or fluid draining from your child's ear?"
+  ur: "کیا آپ کے بچے کے کان سے پیپ یا پانی بہہ رہا ہے؟"
+  agreed: true
+signs.ear_discharge_days.question:
+  en: "How many days has fluid been draining from the ear?"
+  ur: "کان سے پانی کتنے دنوں سے بہہ رہا ہے؟"
+  agreed: true
+signs.tender_swelling_behind_ear.instruction:
+  en: "Gently press the bone just behind your child's ear."
+  ur: "اپنے بچے کے کان کے بالکل پیچھے والی ہڈی کو آہستہ سے دبائیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.tender_swelling_behind_ear.question:
+  en: "Is it swollen, or painful when you press it?"
+  ur: "کیا وہاں سوجن ہے، یا دبانے پر درد ہوتا ہے؟"
+  agreed: true
+  voice_first: "signs.tender_swelling_behind_ear.instruction"
+signs.recurrent_wheeze.question:
+  en: "Does your child often get a whistling sound when breathing out (wheeze), again and again?"
+  ur: "کیا آپ کے بچے کو سانس باہر نکالتے وقت بار بار سیٹی جیسی آواز آتی ہے؟"
+  agreed: true
+  voice: {en: "Does your child often get a whistling sound when breathing out, again and again?", ur: "کیا آپ کے بچے کو سانس باہر نکالتے وقت بار بار سیٹی جیسی آواز آتی ہے؟"}
+signs.temperature_f.instruction:
+  en: "If you have a thermometer, put it under your child's arm for a minute."
+  ur: "اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.temperature_f.question:
+  en: "What is the temperature in °F? If you cannot measure it now, type no."
+  ur: "درجہ حرارت °F میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں' لکھیں۔"
+  agreed: true
+  voice_first: "signs.temperature_f.instruction"
+signs.runny_nose.question:
+  en: "Does your child have a runny nose?"
+  ur: "کیا آپ کے بچے کی ناک بہہ رہی ہے؟"
+  agreed: true
+signs.mouth_ulcers.question:
+  en: "Are there sores (ulcers) in your child's mouth?"
+  ur: "کیا آپ کے بچے کے منہ میں چھالے ہیں؟"
+  agreed: true
+signs.mouth_ulcers_deep.question:
+  en: "Are the mouth sores deep, or are there many of them?"
+  ur: "کیا منہ کے چھالے گہرے ہیں، یا بہت زیادہ ہیں؟"
+  agreed: true
+signs.fever_cause_limb.question:
+  en: "Does your child have a painful arm or leg, or refuse to use it?"
+  ur: "کیا آپ کے بچے کے بازو یا ٹانگ میں درد ہے، یا وہ اسے ہلانے سے انکار کرتا ہے؟"
+  agreed: true
+signs.fever_cause_hot_swelling.question:
+  en: "Is there a hot, painful swelling anywhere on your child's body?"
+  ur: "کیا آپ کے بچے کے جسم پر کہیں گرم اور درد والی سوجن ہے؟"
+  agreed: true
+signs.fever_cause_skin.question:
+  en: "Is there red, painful skin or a boil anywhere on your child's body?"
+  ur: "کیا آپ کے بچے کے جسم پر کہیں سرخ اور درد والی جلد یا پھوڑا ہے؟"
+  agreed: true
+signs.fever_cause_urine.question:
+  en: "Does your child cry or complain of pain when passing urine?"
+  ur: "کیا پیشاب کرتے وقت آپ کے بچے کو درد ہوتا ہے یا رونا آتا ہے؟"
+  agreed: true
+signs.fever_cause_lower_tummy.question:
+  en: "Does your child have pain low in the tummy?"
+  ur: "کیا آپ کے بچے کے پیٹ کے نچلے حصے میں درد ہے؟"
+  agreed: true
+signs.measles_within_3_months.question:
+  en: "Has your child had measles in the last 3 months?"
+  ur: "کیا پچھلے 3 مہینوں میں آپ کے بچے کو خسرہ ہوا ہے؟"
+  agreed: true
+signs.measles_rash.question:
+  en: "Does your child have a rash all over the body?"
+  ur: "کیا آپ کے بچے کے پورے جسم پر دانے ہیں؟"
+  agreed: true
+signs.red_eyes.question:
+  en: "Are your child's eyes red?"
+  ur: "کیا آپ کے بچے کی آنکھیں سرخ ہیں؟"
+  agreed: true
+signs.pus_from_eye.question:
+  en: "Is pus coming from your child's eye?"
+  ur: "کیا آپ کے بچے کی آنکھ سے پیپ آ رہی ہے؟"
+  agreed: true
+signs.clouding_of_cornea.question:
+  en: "Does the clear front of either eye look cloudy or hazy?"
+  ur: "کیا کسی آنکھ کا سامنے والا صاف حصہ دھندلا یا دودھیا لگتا ہے؟"
+  agreed: true
+signs.dengue_bleeding_nose_gums.question:
+  en: "Any bleeding from your child's nose or gums?"
+  ur: "کیا آپ کے بچے کی ناک یا مسوڑھوں سے خون آ رہا ہے؟"
+  agreed: true
+signs.dengue_blood_stool_vomit.question:
+  en: "Any blood in your child's stool or vomit?"
+  ur: "کیا آپ کے بچے کے پاخانے یا الٹی میں خون ہے؟"
+  agreed: true
+signs.dengue_black_stool_vomit.question:
+  en: "Is your child's stool or vomit black?"
+  ur: "کیا آپ کے بچے کا پاخانہ یا الٹی کالے رنگ کی ہے؟"
+  agreed: true
+signs.dengue_skin_spots.question:
+  en: "Are there tiny red or purple spots on your child's skin?"
+  ur: "کیا آپ کے بچے کی جلد پر چھوٹے چھوٹے سرخ یا جامنی دھبے ہیں؟"
+  agreed: true
+signs.dengue_tummy_pain.question:
+  en: "Does your child have tummy pain that does not go away?"
+  ur: "کیا آپ کے بچے کے پیٹ میں ایسا درد ہے جو ٹھیک نہیں ہو رہا؟"
+  agreed: true
+signs.dengue_keeps_vomiting.question:
+  en: "Does your child keep vomiting?"
+  ur: "کیا آپ کے بچے کو بار بار الٹی ہو رہی ہے؟"
+  agreed: true
+signs.oedema_both_feet.question:
+  en: "Are both of your child's feet swollen?"
+  ur: "کیا آپ کے بچے کے دونوں پاؤں سوجے ہوئے ہیں؟"
+  agreed: true
+signs.palms_pale.instruction:
+  en: "Look at the skin of your child's palm and compare it with your own."
+  ur: "اپنے بچے کی ہتھیلی کی جلد کو دیکھیں اور اپنی ہتھیلی سے ملا کر دیکھیں۔"
+  agreed: true
+  aloud: false  # said in its question's voice note (voice_first)
+signs.palms_pale.question:
+  en: "Is your child's palm paler than yours?"
+  ur: "کیا آپ کے بچے کی ہتھیلی آپ کی ہتھیلی سے زیادہ پھیکی ہے؟"
+  agreed: true
+  voice_first: "signs.palms_pale.instruction"
+signs.palms_very_pale.question:
+  en: "Is it very pale, almost white?"
+  ur: "کیا وہ بہت زیادہ پھیکی ہے، تقریباً سفید؟"
+  agreed: true
+signs.other_worry.question:
+  en: "Is anything else worrying you about your child?"
+  ur: "کیا آپ کو اپنے بچے کے بارے میں کوئی اور بات پریشان کر رہی ہے؟"
+  agreed: true
+modules.danger_signs.intro:
+  en: "If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question."
+  ur: "اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔"
+  agreed: true
+checkins.scheduled:
+  en: "Shalamar will check on {name} in {days}."
+  ur: "شالامار {days} بعد {name} کی خیریت معلوم کرے گا۔"
+  agreed: true
+  voice: {en: "Shalamar will check on your child in the time written in this message.", ur: "شالامار اس پیغام میں لکھے وقت کے بعد آپ کے بچے کی خیریت معلوم کرے گا۔"}
+checkins.opening:
+  en: "Checking on {name}, as we said we would. A few quick questions — just yes or no."
+  ur: "جیسا کہ ہم نے کہا تھا، {name} کی خیریت معلوم کر رہے ہیں۔ چند مختصر سوال — صرف ہاں یا نہیں۔"
+  agreed: true
+  voice: {en: "Checking on your child, as we said we would. A few quick questions — just yes or no.", ur: "جیسا کہ ہم نے کہا تھا، آپ کے بچے کی خیریت معلوم کر رہے ہیں۔ چند مختصر سوال — صرف ہاں یا نہیں۔"}
+checkins.general.able_to_drink_now.text:
+  en: "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?"
+  ur: "پچھلے 6 گھنٹوں میں کیا {name} نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟"
+  agreed: true
+  voice: {en: "In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?", ur: "پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟"}
+checkins.general.vomits_everything_now.text:
+  en: "Does {name} vomit up everything, even water?"
+  ur: "کیا {name} کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟"
+  agreed: true
+  voice: {en: "Does your child vomit up everything, even water?", ur: "کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟"}
+checkins.general.fit_since_now.text:
+  en: "Has {name} had a fit or convulsion since we last spoke?"
+  ur: "پچھلی بات کے بعد سے کیا {name} کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟"
+  agreed: true
+  voice: {en: "Has your child had a fit or convulsion since we last spoke?", ur: "پچھلی بات کے بعد سے کیا آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟"}
+checkins.general.sleepy_now.text:
+  en: "Is {name} unusually sleepy or hard to wake?"
+  ur: "کیا {name} کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟"
+  agreed: true
+  voice: {en: "Is your child unusually sleepy or hard to wake?", ur: "کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟"}
+checkins.default.questions.better_now.text:
+  en: "Is {name} better than when we last spoke?"
+  ur: "کیا پچھلی بات کے بعد سے {name} کی طبیعت بہتر ہے؟"
+  agreed: true
+  voice: {en: "Is your child better than when we last spoke?", ur: "کیا پچھلی بات کے بعد سے آپ کے بچے کی طبیعت بہتر ہے؟"}
+checkins.improved:
+  en: "Good — {name} is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse."
+  ur: "اچھا — {name} کی طبیعت بہتر ہو رہی ہے۔ اسی طرح جاری رکھیں، اور ہماری بھیجی ہوئی فہرست میں سے کوئی بھی بات بگڑے تو فوراً واپس آئیں۔"
+  agreed: true
+  voice: {en: "Good — your child is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.", ur: "اچھا — آپ کے بچے کی طبیعت بہتر ہو رہی ہے۔ اسی طرح جاری رکھیں، اور ہماری بھیجی ہوئی فہرست میں سے کوئی بھی بات بگڑے تو فوراً واپس آئیں۔"}
+checkins.not_improved.yellow:
+  en: "{name} should be seen at Shalamar OPD today. Please bring them in."
+  ur: "{name} کو آج ہی شالامار او پی ڈی میں دکھانا چاہیے۔ براہِ کرم لے آئیں۔"
+  agreed: true
+  voice: {en: "Your child should be seen at Shalamar OPD today. Please bring them in.", ur: "آپ کے بچے کو آج ہی شالامار او پی ڈی میں دکھانا چاہیے۔ براہِ کرم لے آئیں۔"}
+checkins.not_improved.pink:
+  en: "Take {name} to Shalamar emergency now. If you cannot get there, call 1122."
+  ur: "{name} کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو 1122 پر کال کریں۔"
+  agreed: true
+  voice: {en: "Take your child to Shalamar emergency now. If you cannot get there, call 1122.", ur: "اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو 1122 پر کال کریں۔"}
+checkins.fever_questions.stiff_neck_now.text:
+  en: "Does {name} have a stiff neck?"
+  ur: "کیا {name} کی گردن اکڑی ہوئی ہے؟"
+  agreed: true
+  voice: {en: "Does your child have a stiff neck?", ur: "کیا آپ کے بچے کی گردن اکڑی ہوئی ہے؟"}
+checkins.fever_questions.fever_gone.text:
+  en: "Has the fever gone?"
+  ur: "کیا بخار اتر گیا ہے؟"
+  agreed: true
+checkins.by_classification.PNEUMONIA.questions.stridor_now.text:
+  en: "When {name} is calm, is there a harsh noise when breathing in?"
+  ur: "جب {name} آرام سے ہو، کیا سانس اندر لیتے وقت سخت آواز آتی ہے؟"
+  agreed: true
+  voice: {en: "When your child is calm, is there a harsh noise when breathing in?", ur: "جب آپ کا بچہ آرام سے ہو، کیا سانس اندر لیتے وقت سخت آواز آتی ہے؟"}
+checkins.by_classification.PNEUMONIA.questions.breathing_slower.text:
+  en: "Is {name} breathing slower than before?"
+  ur: "کیا {name} کی سانس پہلے سے آہستہ چل رہی ہے؟"
+  agreed: true
+  voice: {en: "Is your child breathing slower than before?", ur: "کیا آپ کے بچے کی سانس پہلے سے آہستہ چل رہی ہے؟"}
+checkins.by_classification.PNEUMONIA.questions.chest_indrawing_now.text:
+  en: "Does the lower chest still pull in when {name} breathes in?"
+  ur: "کیا سانس اندر لیتے وقت {name} کے سینے کا نچلا حصہ اب بھی اندر کھنچتا ہے؟"
+  agreed: true
+  voice: {en: "Does the lower chest still pull in when your child breathes in?", ur: "کیا سانس اندر لیتے وقت آپ کے بچے کے سینے کا نچلا حصہ اب بھی اندر کھنچتا ہے؟"}
+checkins.shared.less_fever.text:
+  en: "Is there less fever (or no fever)?"
+  ur: "کیا بخار کم ہوا ہے (یا بخار نہیں رہا)؟"
+  agreed: true
+checkins.shared.eating_better.text:
+  en: "Is {name} eating better?"
+  ur: "کیا {name} کا کھانا پینا پہلے سے بہتر ہوا ہے؟"
+  agreed: true
+  voice: {en: "Is your child eating better?", ur: "کیا آپ کے بچے کا کھانا پینا پہلے سے بہتر ہوا ہے؟"}
+checkins.by_classification.PNEUMONIA.improved_text:
+  en: "Keep giving the medicine exactly as the doctor told you, until it is finished."
+  ur: "دوا بالکل ویسے دیتے رہیں جیسے ڈاکٹر نے بتایا، جب تک ختم نہ ہو جائے۔"
+  agreed: true
+checkins.by_classification.PERSISTENT_DIARRHOEA.questions.diarrhoea_stopped.text:
+  en: "Has the diarrhoea stopped (fewer than 3 loose stools a day)?"
+  ur: "کیا دست رک گئے ہیں (دن میں 3 سے کم پتلے پاخانے)؟"
+  agreed: true
+checkins.by_classification.DYSENTERY.questions.fewer_stools.text:
+  en: "Is {name} passing fewer stools?"
+  ur: "کیا {name} کو اب کم پاخانے آ رہے ہیں؟"
+  agreed: true
+  voice: {en: "Is your child passing fewer stools?", ur: "کیا آپ کے بچے کو اب کم پاخانے آ رہے ہیں؟"}
+checkins.by_classification.DYSENTERY.questions.less_blood.text:
+  en: "Is there less blood in the stool?"
+  ur: "کیا پاخانے میں خون کم ہوا ہے؟"
+  agreed: true
+checkins.by_classification.DYSENTERY.questions.less_abdominal_pain.text:
+  en: "Is there less tummy pain?"
+  ur: "کیا پیٹ کا درد کم ہوا ہے؟"
+  agreed: true
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.pus_from_eye_now.text:
+  en: "Is there still pus coming from {name}'s eye?"
+  ur: "کیا {name} کی آنکھ سے اب بھی پیپ آ رہی ہے؟"
+  agreed: true
+  voice: {en: "Is there still pus coming from your child's eye?", ur: "کیا آپ کے بچے کی آنکھ سے اب بھی پیپ آ رہی ہے؟"}
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.mouth_worse_or_smell.text:
+  en: "Are the mouth ulcers worse, or is there a very bad smell from the mouth?"
+  ur: "کیا منہ کے چھالے بڑھ گئے ہیں، یا منہ سے بہت بری بو آتی ہے؟"
+  agreed: true
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.problems_swallowing.text:
+  en: "Does {name} have problems swallowing?"
+  ur: "کیا {name} کو نگلنے میں مشکل ہوتی ہے؟"
+  agreed: true
+  voice: {en: "Does your child have problems swallowing?", ur: "کیا آپ کے بچے کو نگلنے میں مشکل ہوتی ہے؟"}
+checkins.shared.swelling_behind_ear_now.text:
+  en: "Is there a painful swelling behind {name}'s ear?"
+  ur: "کیا {name} کے کان کے پیچھے سوجن ہے، اور وہاں درد بھی ہوتا ہے؟"
+  agreed: true
+  voice: {en: "Is there a painful swelling behind your child's ear?", ur: "کیا آپ کے بچے کے کان کے پیچھے سوجن ہے، اور وہاں درد بھی ہوتا ہے؟"}
+checkins.shared.high_fever_now.text:
+  en: "Does {name} have a high fever (101.3 °F or above, or feels very hot)?"
+  ur: "کیا {name} کو تیز بخار ہے (101.3 °F یا اس سے زیادہ، یا جسم بہت گرم لگتا ہے)؟"
+  agreed: true
+  voice: {en: "Does your child have a high fever (101.3 °F or above, or feels very hot)?", ur: "کیا آپ کے بچے کو تیز بخار ہے (101.3 °F یا اس سے زیادہ، یا جسم بہت گرم لگتا ہے)؟"}
+checkins.shared.ear_pain_or_discharge_now.text:
+  en: "Is there still ear pain or pus from the ear?"
+  ur: "کیا اب بھی کان میں درد ہے یا کان سے پیپ آ رہی ہے؟"
+  agreed: true
+child.unnamed:
+  en: "your child"
+  ur: "اپنے بچے"
+  agreed: true
+  aloud: false  # a piece of other lines
+child.with_age:
+  en: "{name} ({age})"
+  ur: "{name} ({age})"
+  agreed: true
+  aloud: false  # a child's button: no words of its own, only the age's units
+child.other:
+  en: "your other child"
+  aloud: false  # a piece of other lines
+  ur: "دوسرے بچے"
+  agreed: true
+resume.ask_new:
+  en: "You have an assessment already under way. Carry on with it, or start again?"
+  ur: "آپ کی ایک جانچ پہلے سے جاری ہے۔ اسے جاری رکھیں، یا دوبارہ شروع کریں؟"
+  agreed: true
+resume.restarted:
+  en: "Starting again. Nothing you told me is lost — it stays on the record for the clinic."
+  ur: "دوبارہ شروع کر رہے ہیں۔ آپ کی بتائی ہوئی کوئی بات ضائع نہیں ہوئی — یہ کلینک کے ریکارڈ میں رہتی ہے۔"
+  agreed: true
+unreadable.urgent:
+  en: "If your child is very unwell, take them to Shalamar emergency now or call 1122."
+  ur: "اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+  agreed: true
+unreadable.ask:
+  en: "I can only read written messages at the moment — I cannot open photos, voice notes or documents. Please type what is worrying you about your child."
+  ur: "یہ چیٹ بوٹ فی الحال صرف لکھے ہوئے پیغامات پڑھ سکتا ہے — تصویریں، وائس نوٹ یا دستاویزات نہیں کھول سکتا۔ براہِ کرم لکھ کر بتائیں کہ آپ کو اپنے بچے کے بارے میں کیا پریشانی ہے۔"
+  agreed: true
+identify.is_this:
+  en: "Is this about {child}?"
+  ur: "کیا یہ {child} کے بارے میں ہے؟"
+  agreed: true
+identify.who:
+  en: "Who is this about?"
+  ur: "یہ کس کے بارے میں ہے؟"
+  agreed: true
+answer.yes:
+  en: "Yes"
+  ur: "ہاں"
+  agreed: true
+answer.no:
+  en: "No"
+  ur: "نہیں"
+  agreed: true
+answer.not_sure:
+  en: "Not sure"
+  ur: "پتہ نہیں"
+  agreed: true
+opening.not_about_health:
+  en: "I can only help with {name}'s health. What is worrying you about {name} today? For example: fever, cough, loose motions, ear pain, or not feeding well."
+  ur: "یہ چیٹ بوٹ صرف {name} کی صحت کے بارے میں مدد کر سکتا ہے۔ آج {name} کے بارے میں کیا پریشانی ہے؟ مثلاً: بخار، کھانسی، دست، کان میں درد، یا ٹھیک سے نہ کھانا پینا۔"
+  agreed: true
+  voice: {en: "I can only help with your child's health. What is worrying you about your child today? For example: fever, cough, loose motions, ear pain, or not feeding well.", ur: "یہ چیٹ بوٹ صرف آپ کے بچے کی صحت کے بارے میں مدد کر سکتا ہے۔ آج آپ کے بچے کے بارے میں کیا پریشانی ہے؟ مثلاً: بخار، کھانسی، دست، کان میں درد، یا ٹھیک سے نہ کھانا پینا۔"}
+opening.what_brought:
+  en: "What has brought you here about {name} today?"
+  ur: "آج {name} کے بارے میں کیا پریشانی ہے؟"
+  agreed: true
+  voice: {en: "What has brought you here about your child today?", ur: "آج آپ کے بچے کے بارے میں کیا پریشانی ہے؟"}
+identify.intro:
+  en: "I work out how urgently your child needs to be seen. I do not diagnose."
+  ur: "یہ چیٹ بوٹ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا۔"
+  agreed: true
+identify.send_code:
+  en: "Send the code Shalamar gave you for your child to start."
+  ur: "شروع کرنے کے لیے شالامار کی طرف سے اپنے بچے کا ملا ہوا کوڈ بھیجیں۔"
+  agreed: true
+identify.not_registered:
+  en: "This chatbot can only check children Shalamar has registered. Please bring them to Shalamar to be seen today, or call 042-111-205-205 to have them added."
+  ur: "یہ چیٹ بوٹ صرف اُن بچوں کی جانچ کر سکتا ہے جنہیں شالامار نے رجسٹر کیا ہے۔ براہِ کرم آج ہی بچے کو دکھانے کے لیے شالامار لائیں، یا رجسٹر کروانے کے لیے 042-111-205-205 پر کال کریں۔"
+  agreed: true
+identify.not_caught:
+  en: "Sorry, I did not catch which child that was."
+  ur: "معذرت، سمجھ نہیں آیا کہ کون سا بچہ ہے۔"
+  agreed: true
+identify.too_old:
+  en: "This assessment follows a guideline written for children under 5, and {name} is older than that, so it would not be the right tool here."
+  ur: "یہ جانچ 5 سال سے کم عمر بچوں کے لیے بنائی گئی ہدایات پر مبنی ہے، اور {name} کی عمر اس سے زیادہ ہے، اس لیے یہ یہاں مناسب نہیں۔"
+  agreed: true
+identify.too_old_bring:
+  en: "Please bring {name} to Shalamar to be seen. If something seems urgent, go to Shalamar emergency now or call 1122."
+  ur: "براہِ کرم {name} کو دکھانے کے لیے شالامار لائیں۔ اگر کوئی بات فوری لگے تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔"
+  agreed: true
+result.changed:
+  en: "Updated recommendation, based on your change. If you are still worried, take your child to Shalamar emergency anyway."
+  ur: "آپ کی تبدیلی کے مطابق نیا مشورہ۔ اگر آپ پھر بھی پریشان ہیں تو اپنے بچے کو پھر بھی شالامار ایمرجنسی لے جائیں۔"
+  agreed: true
+resume.carrying_on:
+  en: "Carrying on."
+  ur: "جاری رکھتے ہیں۔"
+  agreed: true
+resume.ask:
+  en: "Carry on with the assessment already under way, or start again?"
+  ur: "جاری جانچ کو آگے بڑھائیں، یا دوبارہ شروع کریں؟"
+  agreed: true
+resume.carry_on:
+  en: "Carry on"
+  ur: "جاری رکھیں"
+  agreed: true
+  aloud: false  # a button
+resume.start_again:
+  en: "Start again"
+  ur: "دوبارہ شروع کریں"
+  agreed: true
+  aloud: false  # a button
+back.nothing:
+  en: "There is no earlier answer to go back to."
+  ur: "واپس جانے کے لیے کوئی پچھلا جواب نہیں ہے۔"
+  agreed: true
+back.redo:
+  en: "No problem, let's redo that one."
+  ur: "کوئی بات نہیں، وہ سوال دوبارہ کرتے ہیں۔"
+  agreed: true
+retry.not_right:
+  en: "That does not look right for this question. Please check again or say you are not sure."
+  ur: "یہ اس سوال کے لیے ٹھیک نہیں لگتا۔ براہِ کرم دوبارہ دیکھیں یا بتا دیں کہ آپ کو پتہ نہیں۔"
+  agreed: true
+retry.need_number:
+  en: "Sorry, I need a number for that one — or just say you are not sure."
+  ur: "معذرت، اس کے لیے ایک عدد چاہیے — یا بس بتا دیں کہ آپ کو پتہ نہیں۔"
+  agreed: true
+retry.tap_option:
+  en: "Sorry, I did not follow. Please tap an option: Yes, No or Not sure."
+  ur: "معذرت، سمجھ نہیں آیا۔ براہِ کرم ایک آپشن پر ٹیپ کریں: ہاں، نہیں یا پتہ نہیں۔"
+  agreed: true
+checkins.retry:
+  en: "Sorry — yes, no, or not sure?"
+  ur: "معذرت — ہاں، نہیں، یا پتہ نہیں؟"
+  agreed: true
+result.cautious:
+  en: "Some questions could not be answered, so this advice is cautious on purpose."
+  ur: "کچھ سوالوں کے جواب نہیں مل سکے، اس لیے یہ احتیاطی مشورہ ہے۔"
+  agreed: true
+children.heading:
+  en: "Children"
+  ur: "بچے"
+  agreed: true
+  aloud: false  # a piece of other lines
+description.menu_line:
+  en: "Paediatrics (2 months to 5 years)"
+  ur: "پیڈیاٹرکس (2 ماہ سے 5 سال)"
+  agreed: true
+description.button:
+  en: "Paediatrics"
+  ur: "پیڈیاٹرکس"
+  agreed: true
+  aloud: false  # a button
+description.register_line:
+  en: "Please register at Shalamar's paediatrics desk first."
+  ur: "براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔"
+  agreed: true
+desk.ask_first:
+  en: "Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your child's name, date of birth and your phone number so the chatbot can be used. Do you agree?"
+  ur: "شالامار بچوں کے لیے ایک واٹس ایپ چیٹ بوٹ جانچ رہا ہے۔ آپ کی اجازت سے ہم آپ کے بچے کا نام، تاریخِ پیدائش اور آپ کا فون نمبر محفوظ کریں گے تاکہ چیٹ بوٹ استعمال ہو سکے۔ کیا آپ متفق ہیں؟"
+  agreed: true
+  aloud: false  # said by the desk, not sent
+desk.slip_line:
+  en: "Paediatrics chatbot on WhatsApp"
+  ur: "پیڈیاٹرکس واٹس ایپ چیٹ بوٹ"
+  agreed: true
+  aloud: false  # printed on the slip, not sent
+immunisation.schedule.birth:
+  en: "birth"
+  ur: "پیدائش"
+  agreed: true
+  aloud: false  # a piece of other lines
+immunisation.schedule.6_weeks:
+  en: "6 weeks"
+  ur: "6 ہفتے"
+  agreed: true
+  aloud: false  # a piece of other lines
+immunisation.schedule.10_weeks:
+  en: "10 weeks"
+  ur: "10 ہفتے"
+  agreed: true
+  aloud: false  # a piece of other lines
+immunisation.schedule.14_weeks:
+  en: "14 weeks"
+  ur: "14 ہفتے"
+  agreed: true
+  aloud: false  # a piece of other lines
+immunisation.schedule.9_months:
+  en: "9 months"
+  ur: "9 مہینے"
+  agreed: true
+  aloud: false  # a piece of other lines
+immunisation.schedule.15_months:
+  en: "15 months"
+  ur: "15 مہینے"
+  agreed: true
+  aloud: false  # a piece of other lines
+asking.confirm_mention:
+  en: "Earlier you mentioned \"{word}\". Just to confirm:"
+  ur: "آپ نے پہلے \"{word}\" کا ذکر کیا تھا۔ تصدیق کے لیے:"
+  agreed: true
+result.unnamed.headline:
+  en: "Emergency: your child needs a doctor now."
+  ur: "ایمرجنسی: آپ کے بچے کو ابھی ڈاکٹر کی ضرورت ہے۔"
+  agreed: true
+result.unnamed.todo:
+  en: "Take your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance."
+  ur: "اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔"
+  agreed: true
+result.unnamed.keep_warm:
+  en: "Keep your child warm on the way."
+  ur: "راستے میں اپنے بچے کو گرم رکھیں۔"
+  agreed: true

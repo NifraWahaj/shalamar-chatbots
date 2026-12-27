@@ -1,606 +1,223 @@
-2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000:
-  file: line.8451a63442fc.ogg
-  says: ۲ شالیمار لنک روڈ، شالیمار لاریچز کالونی، لاہور ۵۴۰۰۰
-  text: ۲ شالیمار لنک روڈ، شالیمار لاریچز کالونی، لاہور ۵۴۰۰۰
-A member of Shalamar staff will contact you shortly.:
-  file: line.3d2d5770bebd.ogg
-  says: شالامار کا عملہ جلد آپ سے رابطہ کرے گا۔
-  text: شالامار کا عملہ جلد آپ سے رابطہ کرے گا۔
-? 'After each loose stool give extra: 50 to 100 ml if under 2 years, 100 to 200 ml if 2 years or older. Give small sips from a cup; if your child vomits, wait 10 minutes, then go on more slowly.'
-: file: line.2e2b834b695e.ogg
-  says: 'ہر پتلے پاخانے کے بعد اضافی دیں: 2 سال سے کم عمر ہو تو 50 سے 100 ملی لیٹر، 2 سال یا زیادہ ہو تو 100 سے 200 ملی لیٹر۔ کپ سے چھوٹے گھونٹ دیں؛ اگر بچے کو الٹی ہو تو 10 منٹ رکیں، پھر آہستہ آہستہ جاری رکھیں۔'
-  text: 'ہر پتلے پاخانے کے بعد اضافی دیں: 2 سال سے کم عمر ہو تو 50 سے 100 ملی لیٹر، 2 سال یا زیادہ ہو تو 100 سے 200 ملی لیٹر۔ کپ سے چھوٹے گھونٹ دیں؛ اگر بچے کو الٹی ہو تو 10 منٹ رکیں، پھر آہستہ آہستہ جاری رکھیں۔'
-Are the mouth ulcers worse, or is there a very bad smell from the mouth?:
-  file: line.fd79ba7f08ef.ogg
-  says: کیا منہ کے چھالے بڑھ گئے ہیں، یا منہ سے بہت بری بو آتی ہے؟
-  text: کیا منہ کے چھالے بڑھ گئے ہیں، یا منہ سے بہت بری بو آتی ہے؟
-'At home:':
-  file: line.75bdb09bcf69.ogg
-  says: 'گھر پر:'
-  text: 'گھر پر:'
-Back to the questions about your child.:
-  file: line.819eac85daa1.ogg
-  says: واپس آپ کے بچے کے بارے میں سوالات کی طرف۔
-  text: واپس آپ کے بچے کے بارے میں سوالات کی طرف۔
-? 'Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?'
-: file: line.504ef042790a.ogg
-  says: 'سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟'
-  text: 'سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟'
-? 'Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Apart from the ORS or water for the diarrhoea, give only breast milk: no other food. Do not use bottles or pacifiers.'
-: file: line.afd0c275faad.ogg
-  says: 'جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم 8 بار ماں کا دودھ پلائیں۔ دست کے لیے او آر ایس یا پانی کے علاوہ صرف ماں کا دودھ دیں: کوئی اور غذا نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔'
-  text: 'جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم 8 بار ماں کا دودھ پلائیں۔ دست کے لیے او آر ایس یا پانی کے علاوہ صرف ماں کا دودھ دیں: کوئی اور غذا نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔'
-? 'Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Give only breast milk: no other food or water. Do not use bottles or pacifiers.'
-: file: line.01ee0215a668.ogg
-  says: 'جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم 8 بار ماں کا دودھ پلائیں۔ صرف ماں کا دودھ دیں: کوئی اور غذا یا پانی نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔'
-  text: 'جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم 8 بار ماں کا دودھ پلائیں۔ صرف ماں کا دودھ دیں: کوئی اور غذا یا پانی نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔'
-Breastfeed more often and for longer. Give extra fluids such as soup, rice water, yoghurt drinks or clean water.:
-  file: line.23e075ffe630.ogg
-  says: ماں کا دودھ زیادہ بار اور زیادہ دیر تک پلائیں۔ اضافی مشروبات دیں، جیسے سوپ، چاول کا پانی، لسی یا صاف پانی۔
-  text: ماں کا دودھ زیادہ بار اور زیادہ دیر تک پلائیں۔ اضافی مشروبات دیں، جیسے سوپ، چاول کا پانی، لسی یا صاف پانی۔
-'Breastfeed often. Give only breast milk: no other food or water.':
-  file: line.7e51d1a12f53.ogg
-  says: 'بار بار ماں کا دودھ پلائیں۔ صرف ماں کا دودھ دیں: کوئی اور غذا یا پانی نہیں۔'
-  text: 'بار بار ماں کا دودھ پلائیں۔ صرف ماں کا دودھ دیں: کوئی اور غذا یا پانی نہیں۔'
-Carrying on with {current}. When this check is done, send any message to check {new}.:
-  file: line.d30eb98cee1b.ogg
-  says: یہی جانچ جاری ہے۔ یہ مکمل ہونے کے بعد دوسرے بچے کی جانچ کے لیے کوئی بھی پیغام بھیجیں۔
-  text: '{current} کی جانچ جاری ہے۔ یہ مکمل ہونے کے بعد {new} کی جانچ کے لیے کوئی بھی پیغام بھیجیں۔'
-Checking on {name}, as we said we would. A few quick questions - just yes or no.:
-  file: line.a5cacbc4ecd2.ogg
-  says: جیسا کہ ہم نے کہا تھا، آپ کے بچے کی خیریت معلوم کر رہے ہیں۔ چند مختصر سوال - صرف ہاں یا نہیں۔
-  text: جیسا کہ ہم نے کہا تھا، {name} کی خیریت معلوم کر رہے ہیں۔ چند مختصر سوال - صرف ہاں یا نہیں۔
-'Clinic visit today: bring {name} to Shalamar OPD.':
-  file: line.1ad4d3bb62cd.ogg
-  says: 'آج ہی معائنہ: اپنے بچے کو شالامار او پی ڈی لائیں۔'
-  text: 'آج ہی معائنہ: {name} کو شالامار او پی ڈی لائیں۔'
-'Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?':
-  file: line.637de865f4df.ogg
-  says: 'کوڈ قبول ہو گیا: اب ایک اور بچے کی جانچ بھی ہو سکتی ہے۔ پہلے یہ جانچ مکمل کریں، یا ابھی دوسرے بچے کی جانچ شروع کریں؟'
-  text: 'کوڈ قبول ہو گیا: اب {new} کی جانچ بھی ہو سکتی ہے۔ پہلے {current} کی جانچ مکمل کریں، یا ابھی {new} کی جانچ شروع کریں؟'
-'Come back straight away if your child:':
-  file: line.6aebcdb5268c.ogg
-  says: 'فوراً واپس آئیں اگر آپ کا بچہ:'
-  text: 'فوراً واپس آئیں اگر آپ کا بچہ:'
-? Dear parent, the Shalamar Hospital chatbot is available to you again. You may send a message at any time about your child's health.
-: file: line.a725316fa3ac.ogg
-  says: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ دوبارہ آپ کے لیے دستیاب ہے۔ آپ اپنے بچے کی صحت کے بارے میں کسی بھی وقت پیغام بھیج سکتے ہیں۔
-  text: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ دوبارہ آپ کے لیے دستیاب ہے۔ آپ اپنے بچے کی صحت کے بارے میں کسی بھی وقت پیغام بھیج سکتے ہیں۔
-? Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.
-: file: line.0dc3c2312f5d.ogg
-  says: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔
-  text: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔
-? Dear parent, the Shalamar Hospital chatbot is not available to you at the moment. A member of our staff may contact you. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.
-: file: line.4b64f852981b.ogg
-  says: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت آپ کے لیے دستیاب نہیں۔ ہمارا عملہ آپ سے رابطہ کر سکتا ہے۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔
-  text: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت آپ کے لیے دستیاب نہیں۔ ہمارا عملہ آپ سے رابطہ کر سکتا ہے۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔
-Do not give this medicine to anyone else, and do not keep it for later.:
-  file: line.f7ad311856a6.ogg
-  says: یہ دوا کسی اور کو نہ دیں، اور بعد کے لیے نہ رکھیں۔
-  text: یہ دوا کسی اور کو نہ دیں، اور بعد کے لیے نہ رکھیں۔
-Does the lower chest still pull in when {name} breathes in?:
-  file: line.b665013e3787.ogg
-  says: کیا سانس اندر لیتے وقت آپ کے بچے کے سینے کا نچلا حصہ اب بھی اندر کھنچتا ہے؟
-  text: کیا سانس اندر لیتے وقت {name} کے سینے کا نچلا حصہ اب بھی اندر کھنچتا ہے؟
-Does {name} have a high fever (101.3 °F or above, or feels very hot)?:
-  file: line.51abc057d93f.ogg
-  says: کیا آپ کے بچے کو تیز بخار ہے (101.3 °F یا اس سے زیادہ، یا جسم بہت گرم لگتا ہے)؟
-  text: کیا {name} کو تیز بخار ہے (101.3 °F یا اس سے زیادہ، یا جسم بہت گرم لگتا ہے)؟
-Does {name} have a stiff neck?:
-  file: line.a72ad50ed8f1.ogg
-  says: کیا آپ کے بچے کی گردن اکڑی ہوئی ہے؟
-  text: کیا {name} کی گردن اکڑی ہوئی ہے؟
-Does {name} have problems swallowing?:
-  file: line.31bac056916e.ogg
-  says: کیا آپ کے بچے کو نگلنے میں مشکل ہوتی ہے؟
-  text: کیا {name} کو نگلنے میں مشکل ہوتی ہے؟
-Does {name} vomit up everything, even water?:
-  file: line.a69bcd9ffcd9.ogg
-  says: کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟
-  text: کیا {name} کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟
-? 'Dry the ear at least 3 times a day: roll a clean cloth or soft, strong tissue into a wick, place it in the ear, and take it out when wet.'
-: file: line.cbe05903ce80.ogg
-  says: 'دن میں کم از کم 3 بار کان خشک کریں: صاف کپڑے یا نرم مگر مضبوط ٹشو کی بتی بنائیں، کان میں رکھیں، اور گیلی ہونے پر نکال لیں۔'
-  text: 'دن میں کم از کم 3 بار کان خشک کریں: صاف کپڑے یا نرم مگر مضبوط ٹشو کی بتی بنائیں، کان میں رکھیں، اور گیلی ہونے پر نکال لیں۔'
-'Emergency: {name} needs a doctor now.':
-  file: line.792e67d58943.ogg
-  says: 'ایمرجنسی: آپ کے بچے کو ابھی ڈاکٹر کی ضرورت ہے۔'
-  text: 'ایمرجنسی: {name} کو ابھی ڈاکٹر کی ضرورت ہے۔'
-? Every child needs a dose of vitamin A every 6 months from 6 months of age. If {name} has not had one in the last 6 months, ask for it at Shalamar.
-: file: line.b192c518d8e7.ogg
-  says: 6 ماہ کی عمر سے ہر بچے کو ہر 6 ماہ بعد وٹامن اے کی خوراک چاہیے۔ اگر پچھلے 6 ماہ میں آپ کے بچے کو یہ نہیں ملی تو شالامار میں مانگیں۔
-  text: 6 ماہ کی عمر سے ہر بچے کو ہر 6 ماہ بعد وٹامن اے کی خوراک چاہیے۔ اگر پچھلے 6 ماہ میں {name} کو یہ نہیں ملی تو شالامار میں مانگیں۔
-? Every child needs vitamin A and a deworming medicine every 6 months. If {name} has not had them in the last 6 months, ask for them at Shalamar.
-: file: line.09f041b49a19.ogg
-  says: ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں آپ کے بچے کو یہ نہیں ملیں تو شالامار میں مانگیں۔
-  text: ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں {name} کو یہ نہیں ملیں تو شالامار میں مانگیں۔
-Give all the doses and finish the course, even if {name} seems better.:
-  file: line.db071612bd92.ogg
-  says: تمام خوراکیں دیں اور کورس مکمل کریں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔
-  text: تمام خوراکیں دیں اور کورس مکمل کریں، چاہے {name} کی طبیعت بہتر لگے۔
-'Give extra fluid, as much as your child will take: breastfeed more often and for longer at each feed.':
-  file: line.88698af0e972.ogg
-  says: 'جتنا بچہ لے سکے، اتنا اضافی مشروب دیں: ماں کا دودھ زیادہ بار اور ہر بار زیادہ دیر تک پلائیں۔'
-  text: 'جتنا بچہ لے سکے، اتنا اضافی مشروب دیں: ماں کا دودھ زیادہ بار اور ہر بار زیادہ دیر تک پلائیں۔'
-Give extra fluids such as soup, rice water, yoghurt drinks or clean water.:
-  file: line.bd0a5306bfba.ogg
-  says: اضافی مشروبات دیں، جیسے سوپ، چاول کا پانی، لسی یا صاف پانی۔
-  text: اضافی مشروبات دیں، جیسے سوپ، چاول کا پانی، لسی یا صاف پانی۔
-'Give it exactly as the doctor said: the same amount, at the same times.':
-  file: line.62487fa2fba2.ogg
-  says: 'دوا بالکل ویسے دیں جیسے ڈاکٹر نے بتایا: اتنی ہی مقدار، انہی اوقات پر۔'
-  text: 'دوا بالکل ویسے دیں جیسے ڈاکٹر نے بتایا: اتنی ہی مقدار، انہی اوقات پر۔'
-'Go to Shalamar Emergency at once if {name}:':
-  file: line.47392b4386c2.ogg
-  says: 'فوراً شالامار ایمرجنسی جائیں اگر آپ کا بچہ:'
-  text: 'فوراً شالامار ایمرجنسی جائیں اگر {name}:'
-? Good - {name} is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.
-: file: line.d4c55e2a6278.ogg
-  says: اچھا - آپ کے بچے کی طبیعت بہتر ہو رہی ہے۔ اسی طرح جاری رکھیں، اور ہماری بھیجی ہوئی فہرست میں سے کوئی بھی بات بگڑے تو فوراً واپس آئیں۔
-  text: اچھا - {name} کی طبیعت بہتر ہو رہی ہے۔ اسی طرح جاری رکھیں، اور ہماری بھیجی ہوئی فہرست میں سے کوئی بھی بات بگڑے تو فوراً واپس آئیں۔
-Good. That is every vaccine the chatbot checks for.:
-  file: line.4e2c4ab15ca4.ogg
-  says: اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہیں۔
-  text: اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہیں۔
-Good. The next ones are due at {next}.:
-  file: line.b500bf8a2903.ogg
-  says: اچھا۔ اگلے ٹیکے اس پیغام میں لکھی عمر پر لگنے ہیں۔
-  text: اچھا۔ اگلے ٹیکے {next} پر لگنے ہیں۔
-Has the diarrhoea stopped (fewer than 3 loose stools a day)?:
-  file: line.0f53894ef670.ogg
-  says: کیا دست رک گئے ہیں (دن میں 3 سے کم پتلے پاخانے)؟
-  text: کیا دست رک گئے ہیں (دن میں 3 سے کم پتلے پاخانے)؟
-Has the fever gone?:
-  file: line.52e4ca0b5ee0.ogg
-  says: کیا بخار اتر گیا ہے؟
-  text: کیا بخار اتر گیا ہے؟
-Has {name} had a fit or convulsion since we last spoke?:
-  file: line.e6a69543123d.ogg
-  says: پچھلی بات کے بعد سے کیا آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟
-  text: پچھلی بات کے بعد سے کیا {name} کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟
-Have a look at this picture, then answer again.:
-  file: line.1fe182c937b0.ogg
-  says: یہ تصویر دیکھیں، پھر دوبارہ جواب دیں۔
-  text: یہ تصویر دیکھیں، پھر دوبارہ جواب دیں۔
-Have a look at this video, then answer again.:
-  file: line.a3f8fe94a901.ogg
-  says: یہ ویڈیو دیکھیں، پھر دوبارہ جواب دیں۔
-  text: یہ ویڈیو دیکھیں، پھر دوبارہ جواب دیں۔
-Here is a picture to help.:
-  file: line.e0223d3e45c4.ogg
-  says: مدد کے لیے یہ تصویر دیکھیں۔
-  text: مدد کے لیے یہ تصویر دیکھیں۔
-'Home care: you can look after {name} at home.':
-  file: line.ec0ef52057de.ogg
-  says: 'گھر پر دیکھ بھال: آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔'
-  text: 'گھر پر دیکھ بھال: آپ {name} کی دیکھ بھال گھر پر کر سکتے ہیں۔'
-I agree:
-  file: line.99955b75e054.ogg
-  says: میں متفق ہوں
-  text: میں متفق ہوں
-? 'I can only help with {name}''s health. What is worrying you about {name} today? For example: fever, cough, loose motions, ear pain, or not feeding well.'
-: file: line.1617561cddb1.ogg
-  says: 'یہ چیٹ بوٹ صرف آپ کے بچے کی صحت کے بارے میں مدد کر سکتا ہے۔ آج آپ کے بچے کے بارے میں کیا پریشانی ہے؟ مثلاً: بخار، کھانسی، دست، کان میں درد، یا ٹھیک سے نہ کھانا پینا۔'
-  text: 'یہ چیٹ بوٹ صرف {name} کی صحت کے بارے میں مدد کر سکتا ہے۔ آج {name} کے بارے میں کیا پریشانی ہے؟ مثلاً: بخار، کھانسی، دست، کان میں درد، یا ٹھیک سے نہ کھانا پینا۔'
-I don't agree:
-  file: line.65d810837eac.ogg
-  says: میں متفق نہیں ہوں
-  text: میں متفق نہیں ہوں
-If they are not breathing and someone nearby knows rescue breathing, start it while you call.:
-  file: line.71b830b71676.ogg
-  says: اگر بچے کی سانس نہیں چل رہی اور قریب کوئی مصنوعی سانس دینا جانتا ہو تو کال کرتے ہوئے شروع کر دیں۔
-  text: اگر بچے کی سانس نہیں چل رہی اور قریب کوئی مصنوعی سانس دینا جانتا ہو تو کال کرتے ہوئے شروع کر دیں۔
-'If you breastfeed, keep breastfeeding often: breast milk soothes the throat.':
-  file: line.207097a479c2.ogg
-  says: 'اگر آپ دودھ پلاتی ہیں تو بار بار پلاتی رہیں: ماں کا دودھ گلے کو آرام دیتا ہے۔'
-  text: 'اگر آپ دودھ پلاتی ہیں تو بار بار پلاتی رہیں: ماں کا دودھ گلے کو آرام دیتا ہے۔'
-If you can't get there, call 1122 for an ambulance.:
-  file: line.4d870e1b6d1e.ogg
-  says: اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔
-  text: اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔
-? If you miss a dose, give it as soon as you remember. If it is nearly time for the next dose, skip the missed one. Never give two doses together.
-: file: line.c27e3791579d.ogg
-  says: اگر کوئی خوراک رہ جائے تو یاد آتے ہی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔
-  text: اگر کوئی خوراک رہ جائے تو یاد آتے ہی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔
-? If you remember soon, give it now. If it is nearly time for the next dose, skip the missed one. Never give two doses together.
-: file: line.f7b04443143d.ogg
-  says: اگر جلد یاد آ جائے تو ابھی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔
-  text: اگر جلد یاد آ جائے تو ابھی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔
-? If your child has only breast milk, also give ORS or clean water. Otherwise give ORS, soup, rice water, yoghurt drinks or clean water.
-: file: line.3cc874298b48.ogg
-  says: اگر بچے کی غذا صرف ماں کا دودھ ہے تو ساتھ او آر ایس یا صاف پانی بھی دیں۔ ورنہ او آر ایس، سوپ، چاول کا پانی، لسی یا صاف پانی دیں۔
-  text: اگر بچے کی غذا صرف ماں کا دودھ ہے تو ساتھ او آر ایس یا صاف پانی بھی دیں۔ ورنہ او آر ایس، سوپ، چاول کا پانی، لسی یا صاف پانی دیں۔
-If your child is not better within 72 hours, bring them to Shalamar to be seen.:
-  file: line.afd01cb38872.ogg
-  says: اگر 72 گھنٹوں میں آپ کے بچے کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔
-  text: اگر 72 گھنٹوں میں آپ کے بچے کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔
-? If {name} gets a rash with swelling of the face or lips, or difficulty breathing, stop the medicine and take {name} to Shalamar emergency now or call 1122.
-: file: line.0008799ed171.ogg
-  says: اگر آپ کے بچے کو دانے نکلیں اور چہرے یا ہونٹوں پر سوجن ہو، یا سانس لینے میں مشکل ہو، تو دوا بند کر دیں اور اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔
-  text: اگر {name} کو دانے نکلیں اور چہرے یا ہونٹوں پر سوجن ہو، یا سانس لینے میں مشکل ہو، تو دوا بند کر دیں اور {name} کو ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔
-If {name} is not better within 72 hours, bring them to Shalamar to be seen.:
-  file: line.fbce851df0b7.ogg
-  says: اگر 72 گھنٹوں میں آپ کے بچے کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔
-  text: اگر 72 گھنٹوں میں {name} کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔
-In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?:
-  file: line.acd43d58035d.ogg
-  says: پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
-  text: پچھلے 6 گھنٹوں میں کیا {name} نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
-Is there a painful swelling behind {name}'s ear?:
-  file: line.ebbebaff5269.ogg
-  says: کیا آپ کے بچے کے کان کے پیچھے درد والی سوجن ہے؟
-  text: کیا {name} کے کان کے پیچھے درد والی سوجن ہے؟
-Is there less blood in the stool?:
-  file: line.308a49fa7331.ogg
-  says: کیا پاخانے میں خون کم ہوا ہے؟
-  text: کیا پاخانے میں خون کم ہوا ہے؟
-Is there less fever (or no fever)?:
-  file: line.56eef8c9d262.ogg
-  says: کیا بخار کم ہوا ہے (یا بخار نہیں رہا)؟
-  text: کیا بخار کم ہوا ہے (یا بخار نہیں رہا)؟
-Is there less tummy pain?:
-  file: line.1ca24a7b5468.ogg
-  says: کیا پیٹ کا درد کم ہوا ہے؟
-  text: کیا پیٹ کا درد کم ہوا ہے؟
-Is there still ear pain or pus from the ear?:
-  file: line.5d85246b5d35.ogg
-  says: کیا اب بھی کان میں درد ہے یا کان سے پیپ آ رہی ہے؟
-  text: کیا اب بھی کان میں درد ہے یا کان سے پیپ آ رہی ہے؟
-Is there still pus coming from {name}'s eye?:
-  file: line.3a678f278e89.ogg
-  says: کیا آپ کے بچے کی آنکھ سے اب بھی پیپ آ رہی ہے؟
-  text: کیا {name} کی آنکھ سے اب بھی پیپ آ رہی ہے؟
-Is {name} better than when we last spoke?:
-  file: line.e26d7ae0b964.ogg
-  says: کیا پچھلی بات کے بعد سے آپ کے بچے کی طبیعت بہتر ہے؟
-  text: کیا پچھلی بات کے بعد سے {name} کی طبیعت بہتر ہے؟
-Is {name} breathing slower than before?:
-  file: line.4271c6995c27.ogg
-  says: کیا آپ کے بچے کی سانس پہلے سے آہستہ چل رہی ہے؟
-  text: کیا {name} کی سانس پہلے سے آہستہ چل رہی ہے؟
-Is {name} eating better?:
-  file: line.ec458c05cf85.ogg
-  says: کیا آپ کے بچے کا کھانا پینا پہلے سے بہتر ہوا ہے؟
-  text: کیا {name} کا کھانا پینا پہلے سے بہتر ہوا ہے؟
-Is {name} passing fewer stools?:
-  file: line.35d4448d778a.ogg
-  says: کیا آپ کے بچے کو اب کم پاخانے آ رہے ہیں؟
-  text: کیا {name} کو اب کم پاخانے آ رہے ہیں؟
-Is {name} unusually sleepy or hard to wake?:
-  file: line.a23f8de601c1.ogg
-  says: کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
-  text: کیا {name} کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
-Keep breastfeeding as often as your child wants, up to 2 years, and keep giving their usual food.:
-  file: line.505ca2f4a9ad.ogg
-  says: 2 سال کی عمر تک، جتنی بار بچہ چاہے ماں کا دودھ پلاتے رہیں، اور معمول کی غذا بھی دیتے رہیں۔
-  text: 2 سال کی عمر تک، جتنی بار بچہ چاہے ماں کا دودھ پلاتے رہیں، اور معمول کی غذا بھی دیتے رہیں۔
-Keep feeding {name}.:
-  file: line.45e49c33c237.ogg
-  says: اپنے بچے کو کھلاتے رہیں۔
-  text: '{name} کو کھلاتے رہیں۔'
-Keep giving extra fluid until the diarrhoea stops, and keep feeding your child.:
-  file: line.be4334a45fd2.ogg
-  says: دست رکنے تک اضافی مشروب دیتے رہیں، اور بچے کو کھلاتے رہیں۔
-  text: دست رکنے تک اضافی مشروب دیتے رہیں، اور بچے کو کھلاتے رہیں۔
-Keep giving it until the course finishes on {end}, even if {name} seems better.:
-  file: line.e4abddbb0e99.ogg
-  says: کورس ختم ہونے تک دوا دیتے رہیں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔
-  text: '{end} کو کورس ختم ہونے تک دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔'
-Keep giving the medicine exactly as the doctor told you, until it is finished.:
-  file: line.3d250682f343.ogg
-  says: دوا بالکل ویسے دیتے رہیں جیسے ڈاکٹر نے بتایا، جب تک ختم نہ ہو جائے۔
-  text: دوا بالکل ویسے دیتے رہیں جیسے ڈاکٹر نے بتایا، جب تک ختم نہ ہو جائے۔
-Keep {name} warm on the way.:
-  file: line.04ff83c03e3a.ogg
-  says: راستے میں اپنے بچے کو گرم رکھیں۔
-  text: راستے میں {name} کو گرم رکھیں۔
-Measure it with the syringe or cup that came with it, not a kitchen spoon.:
-  file: line.352eaf095972.ogg
-  says: دوا کے ساتھ آنے والی سرنج یا کپ سے ناپیں، باورچی خانے کے چمچ سے نہیں۔
-  text: دوا کے ساتھ آنے والی سرنج یا کپ سے ناپیں، باورچی خانے کے چمچ سے نہیں۔
-? 'Medicine check for {name}, day {day} of {days}:
+answer.no: نہیں
+answer.not_sure: پتہ نہیں
+answer.yes: ہاں
+availability.paused_all: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا ایک ایک دو دو پر کال کریں۔
+availability.resumed: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ دوبارہ آپ کے لیے دستیاب ہے۔ آپ اپنے بچے کی صحت کے بارے میں کسی بھی وقت پیغام بھیج سکتے ہیں۔
+availability.stopped: محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت آپ کے لیے دستیاب نہیں۔ ہمارا عملہ آپ سے رابطہ کر سکتا ہے۔ مدد کے لیے شالامار کو صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا ایک ایک دو دو پر کال کریں۔
+back.nothing: واپس جانے کے لیے کوئی پچھلا جواب نہیں ہے۔
+back.redo: کوئی بات نہیں، وہ سوال دوبارہ کرتے ہیں۔
+buttons.stale: یہ بٹن اُس سوال کا ہے جس کا جواب آپ پہلے دے چکے ہیں۔ براہِ کرم آخری سوال کا جواب دیں۔
+buttons.stale_done: یہ بٹن ایک مکمل ہو چکی جانچ کا ہے۔ نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔
+cannot_attend.pink: اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے ایک ایک دو دو پر کال کریں۔
+checkins.by_classification.DYSENTERY.questions.fewer_stools.text: کیا آپ کے بچے کو اب کم پاخانے آ رہے ہیں؟
+checkins.by_classification.DYSENTERY.questions.less_abdominal_pain.text: کیا پیٹ کا درد کم ہوا ہے؟
+checkins.by_classification.DYSENTERY.questions.less_blood.text: کیا پاخانے میں خون کم ہوا ہے؟
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.mouth_worse_or_smell.text: کیا مُو کے چھالے بڑھ گئے ہیں، یا مُو سے بہت بُری بو آتی ہے؟
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.problems_swallowing.text: کیا آپ کے بچے کو نگلنے میں مشکل ہوتی ہے؟
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.pus_from_eye_now.text: کیا آپ کے بچے کی آنکھ سے اب بھی پِیپ آ رہی ہے؟
+checkins.by_classification.PERSISTENT_DIARRHOEA.questions.diarrhoea_stopped.text: کیا دست رُک گئے ہیں، دن میں 3 سے کم پت لے پاخانے؟
+checkins.by_classification.PNEUMONIA.improved_text: دوا بالکل ویسے دیتے رہیں جیسے ڈاکٹر نے بتایا، جب تک ختم نہ ہو جائے۔
+checkins.by_classification.PNEUMONIA.questions.breathing_slower.text: کیا آپ کے بچے کی سانس پہلے سے آہستہ چل رہی ہے؟
+checkins.by_classification.PNEUMONIA.questions.chest_indrawing_now.text: کیا سانس اندر لیتے وقت آپ کے بچے کے سینے کا نچلا حصہ اب بھی اندر کھنچتا ہے؟
+checkins.by_classification.PNEUMONIA.questions.stridor_now.text: جب آپ کا بچہ آرام سے ہو، کیا سانس اندر لیتے وقت سخت آواز آتی ہے؟
+checkins.default.questions.better_now.text: کیا پچھلی بات کے بعد سے آپ کے بچے کی طبیعت بہتر ہے؟
+checkins.fever_questions.fever_gone.text: کیا بخار اتر گیا ہے؟
+checkins.fever_questions.stiff_neck_now.text: کیا آپ کے بچے کی گردن اکڑی ہوئی ہے؟
+checkins.general.able_to_drink_now.text: پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
+checkins.general.fit_since_now.text: پچھلی بات کے بعد سے کیا آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟
+checkins.general.sleepy_now.text: کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
+checkins.general.vomits_everything_now.text: کیا آپ کے بچے کو جو کچھ بھی دیں، سب اُلٹی میں نکل جاتا ہے، پانی بھی؟
+checkins.improved: اچھا۔ آپ کے بچے کی طبیعت بہتر ہو رہی ہے۔ اسی طرح جاری رکھیں، اور ہماری بھیجی ہوئی فہرست میں سے کوئی بھی بات بگڑے تو فوراً واپس آئیں۔
+checkins.not_improved.pink: اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو ایک ایک دو دو پر کال کریں۔
+checkins.not_improved.yellow: آپ کے بچے کو آج ہی شالامار او پی ڈی میں دکھانا چاہیے۔ براہِ کرم لے آئیں۔
+checkins.opening: جیسا کہ ہم نے کہا تھا، آپ کے بچے کی خیریت معلوم کر رہے ہیں۔ چند مختصر سوال۔ صرف ہاں یا نہیں۔
+checkins.retry: معذرت۔ ہاں، نہیں، یا پتہ نہیں؟
+checkins.scheduled: شالامار اس پیغام میں لکھے وقت کے بعد آپ کے بچے کی خیریت معلوم کرے گا۔
+checkins.shared.ear_pain_or_discharge_now.text: کیا اب بھی کان میں درد ہے یا کان سے پِیپ آ رہی ہے؟
+checkins.shared.eating_better.text: کیا آپ کے بچے کا کھانا پینا پہلے سے بہتر ہوا ہے؟
+checkins.shared.high_fever_now.text: کیا آپ کے بچے کو تیز بخار ہے، 101.3 ڈگری فارن ہائیٹ یا اس سے زیادہ، یا جسم بہت گرم لگتا ہے؟
+checkins.shared.less_fever.text: کیا بخار کم ہوا ہے، یا بخار نہیں رہا؟
+checkins.shared.swelling_behind_ear_now.text: کیا آپ کے بچے کے کان کے پیچھے سوجن ہے، اور وہاں درد بھی ہوتا ہے؟
+child_codes.finishing: یہی جانچ جاری ہے۔ یہ مکمل ہونے کے بعد دوسرے بچے کی جانچ کے لیے Hi بھیجیں۔
+child_codes.locked_many: ان بچوں کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا ہر بچے کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہیں تو نئے کوڈز کے لیے شالامار کو صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ پر کال کریں۔
+child_codes.locked_one: آپ کے بچے کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا اپنے بچے کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہے تو نئے کوڈ کے لیے شالامار کو صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ پر کال کریں۔
+child_codes.mid_check: کوڈ درست ہے۔ اب ایک اور بچے کی جانچ بھی ہو سکتی ہے۔ پہلے یہ جانچ مکمل کریں، یا ابھی دوسرے بچے کی جانچ شروع کریں؟
+child_codes.switching: دوسرے بچے کی جانچ شروع کر رہے ہیں۔ پہلے بچے کے بارے میں آپ کی بتائی ہوئی باتیں ریکارڈ میں رہیں گی۔
+consent.agree: میں متفق ہوں
+consent.decline: میں متفق نہیں ہوں
+consent.declined: کوئی بات نہیں، چیٹ بوٹ کوئی سوال نہیں پوچھے گا۔ اگر آپ کا بچہ بیمار ہو تو شالامار کو صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ پر کال کریں یا شالامار ایمرجنسی آئیں۔ اگر آپ کا ارادہ بدل جائے تو Hi بھیجیں۔
+consent.text: یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
+consent.thanks: یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔
+conversation.closing: کوئی بات نہیں۔ اگر آپ کو دوبارہ اپنے بچے کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔
+description.menu_line: پیڈیاٹرکس، 2 ماہ سے 5 سال،
+description.register_line: براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔
+doctor_chat.back: واپس آپ کے بچے کے بارے میں سوالات کی طرف۔
+doctor_chat.ended: شالامار کے عملے نے بات مکمل کر لی ہے۔ اپنے بچے کے بارے میں سوالات جاری رکھنے کے لیے Hi بھیجیں۔
+emergency.extra.0: اگر بچے کی سانس نہیں چل رہی اور قریب کوئی مصنوعی سانس دینا جانتا ہو تو کال کرتے ہوئے شروع کر دیں۔
+harm_check.question: سوالوں سے پہلے۔ کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے، دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟
+harm_check.retry: براہِ کرم ہاں یا نہیں دبائیں۔
+harm_check.why: ہو سکتا ہے آپ کے بچے نے کوئی نقصان دہ چیز نگل یا پی لی ہو، یا اسے چوٹ لگی ہو
+home_care.by_classification.COUGH_OR_COLD.steps.0.text: اگر آپ دودھ پلاتی ہیں تو بار بار پلاتی رہیں۔ ماں کا دودھ گلے کو آرام دیتا ہے۔
+home_care.by_classification.NO_DEHYDRATION.steps.0: جتنا بچہ لے سکے، اتنا اضافی مشروب دیں۔ ماں کا دودھ زیادہ بار اور ہر بار زیادہ دیر تک پلائیں۔
+home_care.by_classification.NO_DEHYDRATION.steps.1: اگر بچے کی غذا صرف ماں کا دودھ ہے تو ساتھ او آر ایس یا صاف پانی بھی دیں۔ ورنہ او آر ایس، سُوپ، چاول کا پانی، لسی یا صاف پانی دیں۔
+home_care.by_classification.NO_DEHYDRATION.steps.2: ہر پت لے پاخانے کے بعد اضافی دیں۔ 2 سال سے کم عمر ہو تو 50 سے 100 ملی لیٹر، 2 سال یا زیادہ ہو تو 100 سے 200 ملی لیٹر۔ کپ سے چھوٹے گھونٹ دیں؛ اگر بچے کو اُلٹی ہو تو 10 منٹ رُکیں، پھر آہستہ آہستہ جاری رکھیں۔
+home_care.by_classification.NO_DEHYDRATION.steps.3: دست رکنے تک اضافی مشروب دیتے رہیں، اور بچے کو کھلاتے رہیں۔
+home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0: 2 سال کی عمر تک، جتنی بار بچہ چاہے ماں کا دودھ پلاتے رہیں، اور معمول کی غذا بھی دیتے رہیں۔
+home_care.by_classification.breastfeeding_under_6_months.steps.0: جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم آٹھ بار ماں کا دودھ پلائیں۔ صرف ماں کا دودھ دیں۔ کوئی اور غذا یا پانی نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔
+home_care.by_classification.breastfeeding_under_6_months_with_diarrhoea.steps.0: جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم آٹھ بار ماں کا دودھ پلائیں۔ دست کے لیے او آر ایس یا پانی کے علاوہ صرف ماں کا دودھ دیں۔ کوئی اور غذا نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔
+home_care.by_classification.ear_discharge.steps.0: دن میں کم از کم 3 بار کان خشک کریں۔ صاف کپڑے یا نرم مگر مضبوط ٹِشُو کی بتی بنائیں، کان میں رکھیں، اور گیلی ہونے پر نکال لیں۔
+home_care.by_classification.ear_discharge.steps.1: اس کی جگہ نئی صاف بتی رکھیں اور کان خشک ہونے تک ایسا کرتے رہیں۔
+home_care.heading: 'گھر پر کیا کریں:'
+identify.intro: یہ چیٹ بوٹ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا۔
+identify.not_caught: معذرت، سمجھ نہیں آیا کہ کون سا بچہ ہے۔
+identify.not_registered: یہ چیٹ بوٹ صرف اُن بچوں کی جانچ کر سکتا ہے جنہیں شالامار نے رجسٹر کیا ہے۔ براہِ کرم آج ہی بچے کو دکھانے کے لیے شالامار لائیں، یا رجسٹر کروانے کے لیے صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ پر کال کریں۔
+identify.send_code: شروع کرنے کے لیے شالامار کی طرف سے اپنے بچے کا ملا ہوا کوڈ بھیجیں۔
+identify.who: یہ کس کے بارے میں ہے؟
+immunisation.behind: براہِ کرم اپنے بچے کا ٹیکوں کا کارڈ شالامار لائیں تاکہ اسے دیکھا جا سکے۔ رہ جانے والے ٹیکے بعد میں لگ سکتے ہیں، اور جو لگ چکے ہیں انہیں دوبارہ لگانے کی ضرورت نہیں۔
+immunisation.complete: اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہیں۔
+immunisation.question: ایک اور بات۔ اب تک آپ کے بچے کو اپنی عمر کے ٹیکے لگ جانے چاہئیں تھے، جو اس پیغام میں لکھے ہیں۔ کیا یہ سب لگ چکے ہیں؟
+immunisation.up_to_date: اچھا۔ اگلے ٹیکے اس پیغام میں لکھی عمر پر لگنے ہیں۔
+medicine.all: کورس ختم ہونے تک دوا دیتے رہیں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔
+medicine.already: یہ پہلے ہی درج ہو چکا ہے۔
+medicine.daily: آپ کے بچے کی دوا کی جانچ۔ کیا آپ کے بچے کو آج کی تمام خوراکیں مل گئی ہیں؟
+medicine.dose: آپ کے بچے کی دوا کا وقت ہو گیا ہے۔ دوا اس پیغام میں لکھی ہے۔ کیا آپ نے یہ خوراک دے دی ہے؟
+medicine.how.both: شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا اور دن میں ایک بار آپ سے پوچھے گا۔
+medicine.how.daily: شالامار دن میں ایک بار آپ سے پوچھے گا۔
+medicine.how.dose: شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا۔
+medicine.missed: اگر جَلد یاد آ جائے تو ابھی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔
+medicine.missed_dose: اگر کوئی خوراک رہ جائے تو یاد آتے ہی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔
+medicine.noted: نوٹ کر لیا گیا۔
+medicine.precautions.0: دوا بالکل ویسے دیں جیسے ڈاکٹر نے بتایا۔ اتنی ہی مقدار، انہی اوقات پر۔
+medicine.precautions.1: تمام خوراکیں دیں اور کورس مکمل کریں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔
+medicine.precautions.3: دوا کے ساتھ آنے والی سرنج یا کپ سے ناپیں، باورچی خانے کے چمچ سے نہیں۔
+medicine.precautions.4: یہ دوا کسی اور کو نہ دیں، اور بعد کے لیے نہ رکھیں۔
+medicine.precautions.5: اگر آپ کے بچے کو دانے نکلیں اور چہرے یا ہونٹوں پر سوجن ہو، یا سانس لینے میں مشکل ہو، تو دوا بند کر دیں اور اسے ابھی شالامار ایمرجنسی لے جائیں یا ایک ایک دو دو پر کال کریں۔
+medicine.precautions_heading: 'براہِ کرم یاد رکھیں:'
+medicine.reaction: دوا دینا بند کر دیں۔ اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں، یا ایک ایک دو دو پر کال کریں۔
+medicine.side: دوا شروع کرنے کے بعد سے کیا آپ کے بچے کو دانے، چہرے یا ہونٹوں پر سوجن، یا سانس لینے میں مشکل ہوئی ہے؟
+medicine.started: شالامار نے آپ کے بچے کے لیے ایک دوا تجویز کی ہے۔ اس کا نام اور اسے دینے کے دن اس پیغام میں لکھے ہیں۔
+medicine.stop_ask: کیا آپ کے بچے کی دوا کے ریمائنڈر بند کر دیں؟
+medicine.stop_done: ریمائنڈر بند کر دیے گئے ہیں۔ دوا پھر بھی ڈاکٹر کے کہنے کے مطابق تمام دن دیتے رہیں۔
+medicine.stop_kept: ریمائنڈر جاری رہیں گے۔
+medicine.stopped: براہِ کرم ڈاکٹر کے کہنے کے مطابق تمام دن دوا دیتے رہیں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔ اگر آپ دوا کے بارے میں پریشان ہیں تو شالامار کو صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ پر کال کریں۔
+medicine.stopped_by_doctor: ڈاکٹر نے آپ کے بچے کی دوا کے ریمائنڈر بند کر دیے ہیں۔
+modules.danger_signs.intro: اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔
+not_covered.action: یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے، چوٹ، دانے یا درد نہیں۔
+not_covered.action_named: یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ آپ نے جو لکھا ہے، اس کا جائزہ یہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔
+not_covered.header: خطرے کی کوئی علامت نہیں ملی
+opening.not_about_health: یہ چیٹ بوٹ صرف آپ کے بچے کی صحت کے بارے میں مدد کر سکتا ہے۔ آج آپ کے بچے کے بارے میں کیا پریشانی ہے؟ مثلاً۔ بخار، کھانسی، دست، کان میں درد، یا ٹھیک سے نہ کھانا پینا۔
+opening.what_brought: آج آپ کے بچے کے بارے میں کیا پریشانی ہے؟
+out_of_scope.now: یہ چیٹ بوٹ آپ کی لکھی ہوئی بات کی جانچ نہیں کر سکتا۔ براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔ خطرے کی علامات اور جن بیماریوں کی جانچ ہو سکتی ہے، وہ پھر بھی کی جائے گی۔
+picture.here: مدد کے لیے یہ تصویر دیکھیں۔
+picture.unsure: یہ تصویر دیکھیں، پھر دوبارہ جواب دیں۔
+picture.video_unsure: یہ ویڈیو دیکھیں، پھر دوبارہ جواب دیں۔
+read_aloud.on_by_default: سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
+result.care_heading.green: 'گھر پر:'
+result.care_heading.yellow: 'ڈاکٹر کو دکھانے تک:'
+result.cautious: کچھ سوالوں کے جواب نہیں مل سکے، اس لیے یہ احتیاطی مشورہ ہے۔
+result.changed: آپ کی تبدیلی کے مطابق نیا مشورہ۔ اگر آپ پھر بھی پریشان ہیں تو اپنے بچے کو پھر بھی شالامار ایمرجنسی لے جائیں۔
+result.come_at_once: 'فوراً شالامار ایمرجنسی جائیں اگر آپ کا بچہ:'
+result.footer: یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔
+result.headline.green: گھر پر دیکھ بھال۔ آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔
+result.headline.pink: ایمرجنسی۔ آپ کے بچے کو ابھی ڈاکٹر کی ضرورت ہے۔
+result.headline.yellow: آج ہی مُعاینہ۔ اپنے بچے کو شالامار او پی ڈی لائیں۔
+result.on_the_way.heading: 'راستے میں:'
+result.on_the_way.steps.0: راستے میں اپنے بچے کو گرم رکھیں۔
+result.timing: اگر 72 گھنٹوں میں آپ کے بچے کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔
+result.todo.pink: اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے ایک ایک دو دو پر کال کریں۔
+result.too_few_breaths: آپ کے بچے کی سانس بہت آہستہ چل رہی ہے
+result.unnamed.headline: ایمرجنسی۔ آپ کے بچے کو ابھی ڈاکٹر کی ضرورت ہے۔
+result.unnamed.keep_warm: راستے میں اپنے بچے کو گرم رکھیں۔
+result.unnamed.todo: اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے ایک ایک دو دو پر کال کریں۔
+result.until_seen.0.text: بار بار ماں کا دودھ پلائیں۔ صرف ماں کا دودھ دیں۔ کوئی اور غذا یا پانی نہیں۔
+result.until_seen.1.text: ماں کا دودھ زیادہ بار اور زیادہ دیر تک پلائیں۔ اضافی مشروبات دیں، جیسے سُوپ، چاول کا پانی، لسی یا صاف پانی۔
+result.until_seen.2.text: اضافی مشروبات دیں، جیسے سُوپ، چاول کا پانی، لسی یا صاف پانی۔
+result.until_seen.3.text: اپنے بچے کو کھلاتے رہیں۔
+result.why: 'وجہ:'
+result.you_told_us: آپ نے جو بتایا، وہ اس پیغام میں لکھا ہے۔
+resume.ask: جاری جانچ کو آگے بڑھائیں، یا دوبارہ شروع کریں؟
+resume.ask_new: آپ کی ایک جانچ پہلے سے جاری ہے۔ اسے جاری رکھیں، یا دوبارہ شروع کریں؟
+resume.carrying_on: جاری رکھتے ہیں۔
+resume.restarted: دوبارہ شروع کر رہے ہیں۔ آپ کی بتائی ہوئی کوئی بات ضائع نہیں ہوئی۔ یہ کلینک کے ریکارڈ میں رہتی ہے۔
+retry.need_number: معذرت، اس کے لیے ایک عدد چاہیے۔ یا بس بتا دیں کہ آپ کو پتہ نہیں۔
+retry.not_right: یہ اس سوال کے لیے ٹھیک نہیں لگتا۔ براہِ کرم دوبارہ دیکھیں یا بتا دیں کہ آپ کو پتہ نہیں۔
+retry.tap_option: معذرت، سمجھ نہیں آیا۔ براہِ کرم ایک آپشن دبائیں۔ ہاں، نہیں یا پتہ نہیں۔
+return_advice.check_up_later: براہِ کرم اس پیغام میں لکھے دن اپنے بچے کو مُعائِنے کے لیے شالامار بھی لائیں۔
+return_advice.check_up_soon: براہِ کرم اس پیغام میں لکھے وقت کے بعد اپنے بچے کو مُعائِنے کے لیے دوبارہ شالامار لائیں، چاہے اس کی طبیعت بہتر ہو جائے۔
+return_advice.immediately.by_module.cough.0: تیز تیز سانس لینے لگے
+return_advice.immediately.by_module.cough.1: مشکل سے سانس لینے لگے
+return_advice.immediately.by_module.diarrhoea_dehydration.0: خون والا پاخانہ کرے
+return_advice.immediately.by_module.diarrhoea_dehydration.1: بہت کم پینے لگے
+return_advice.immediately.heading: 'فوراً واپس آئیں اگر آپ کا بچہ:'
+return_advice.immediately.signs.0: کچھ پی نہ سکے یا ماں کا دودھ نہ پی سکے
+return_advice.immediately.signs.1: زیادہ بیمار ہو جائے
+return_advice.immediately.signs.2: بخار میں مبتلا ہو جائے
+return_advice.no_better: اگر 72 گھنٹوں میں آپ کے بچے کی طبیعت بہتر نہ ہو تو دکھانے کے لیے شالامار لائیں۔
+signs.age_months.question: آپ کے بچے کی عمر کتنی ہے؟ آپ ہفتوں، مہینوں یا سالوں میں بتا سکتے ہیں۔
+signs.blood_in_stool.question: کیا آپ کے بچے کے پاخانے میں خون ہے؟
+signs.breaths_per_minute.question: جب آپ کا بچہ آرام سے ہو تو اس کے سینے یا پیٹ کو دیکھیں اور ایک منٹ تک سانس گِنیں۔ آپ نے کتنے سانس گِنے؟
+signs.breaths_per_minute.retry: یہ بہت اہم ہے، اس لیے اگر ہو سکے تو دوبارہ کوشش کریں۔ اپنے فون کی گھڑی استعمال کریں۔ بچے کا پیٹ اوپر نیچے ہوتا دیکھیں۔ ہر بار اوپر اٹھنا ایک سانس ہے۔ جب بچہ آرام سے ہو، روتے ہوئے نہیں، تو پورا ایک منٹ گِنیں۔
+signs.chest_indrawing.question: جب آپ کا بچہ سانس اندر لے تو اس کے سینے کو دیکھیں۔ کیا پسلیوں کے بالکل نیچے کی جِلد اندر کی طرف کھنچتی ہے؟
+signs.chest_indrawing.retry: اگر ہو سکے تو ایک بار پھر کوشش کریں۔ بچے کی قمیض اٹھائیں اور سانس اندر لیتے وقت پسلیوں کے بالکل نیچے کی جگہ دیکھیں۔ دیکھیں کہ کیا جِلد اندر کی طرف کھنچتی ہے، باہر نہیں آتی۔
+signs.clouding_of_cornea.question: کیا کسی آنکھ کا سامنے والا صاف حصہ دھندلا یا دودھیا لگتا ہے؟
+signs.convulsions.question: کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟
+signs.cough_duration_days.question: کھانسی کتنے دنوں سے ہے؟
+signs.cough_or_difficult_breathing.question: کیا آپ کے بچے کو کھانسی ہے، یا سانس لینے میں مشکل ہے؟
+signs.dengue_black_stool_vomit.question: کیا آپ کے بچے کا پاخانہ یا اُلٹی کالے رنگ کی ہے؟
+signs.dengue_bleeding_nose_gums.question: کیا آپ کے بچے کی ناک یا مسوڑھوں سے خون آ رہا ہے؟
+signs.dengue_blood_stool_vomit.question: کیا آپ کے بچے کے پاخانے یا اُلٹی میں خون ہے؟
+signs.dengue_keeps_vomiting.question: کیا آپ کے بچے کو بار بار اُلٹی ہو رہی ہے؟
+signs.dengue_skin_spots.question: کیا آپ کے بچے کی جِلد پر چھوٹے چھوٹے سرخ یا جامنی دھبے ہیں؟
+signs.dengue_tummy_pain.question: کیا آپ کے بچے کے پیٹ میں ایسا درد ہے جو ٹھیک نہیں ہو رہا؟
+signs.diarrhoea.question: کیا آپ کے بچے کو دست لگے ہیں، پتلا یا پانی جیسا پاخانہ؟
+signs.diarrhoea_duration_days.question: دست کتنے دنوں سے ہیں؟
+signs.drinking_eagerly_thirsty.question: کیا بچے نے بہت شوق سے پیا، جیسے بہت پیاس لگی ہو؟
+signs.ear_discharge.question: کیا آپ کے بچے کے کان سے پِیپ یا پانی بہہ رہا ہے؟
+signs.ear_discharge_days.question: کان سے پانی کتنے دنوں سے بہہ رہا ہے؟
+signs.ear_pain.question: کیا آپ کا بچہ کان میں درد کی شکایت کرتا ہے، یا اپنا کان کھینچتا ہے؟
+signs.ear_problem.question: کیا آپ کے بچے کے کان میں درد ہے، یا کان سے پانی بہہ رہا ہے؟
+signs.fever.question: کیا آپ کے بچے کو بخار ہے، چھونے پر جسم گرم لگتا ہے، یا درجہ حرارت 99.5 ڈگری فارن ہائیٹ یا اس سے زیادہ ہے؟
+signs.fever_cause_hot_swelling.question: کیا آپ کے بچے کے جسم پر کہیں گرم اور درد والی سوجن ہے؟
+signs.fever_cause_limb.question: کیا آپ کے بچے کے بازو یا ٹانگ میں درد ہے، یا وہ اسے ہلانے سے انکار کرتا ہے؟
+signs.fever_cause_lower_tummy.question: کیا آپ کے بچے کے پیٹ کے نچلے حصے میں درد ہے؟
+signs.fever_cause_skin.question: کیا آپ کے بچے کے جسم پر کہیں سرخ اور درد والی جِلد یا پھوڑا ہے؟
+signs.fever_cause_urine.question: کیا پیشاب کرتے وقت آپ کے بچے کو درد ہوتا ہے یا رونا آتا ہے؟
+signs.fever_duration_days.question: بخار کتنے دنوں سے ہے؟
+signs.fever_every_day.question: کیا آپ کے بچے کو ہر روز بخار ہوا ہے؟
+signs.lethargic_or_unconscious.question: کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
+signs.measles_rash.question: کیا آپ کے بچے کے پورے جسم پر دانے ہیں؟
+signs.measles_within_3_months.question: کیا پچھلے 3 مہینوں میں آپ کے بچے کو خسرہ ہوا ہے؟
+signs.mouth_ulcers.question: کیا آپ کے بچے کے مُو میں چھالے ہیں؟
+signs.mouth_ulcers_deep.question: کیا مُو کے چھالے گہرے ہیں، یا بہت زیادہ ہیں؟
+signs.not_drinking_or_drinking_poorly.question: اپنے بچے کو تھوڑا پانی پینے کو دیں۔ کیا بچے نے پینے سے انکار کیا، یا صرف تھوڑا سا پیا؟
+signs.oedema_both_feet.question: کیا آپ کے بچے کے دونوں پاؤں سوجے ہوئے ہیں؟
+signs.other_worry.question: کیا آپ کو اپنے بچے کے بارے میں کوئی اور بات پریشان کر رہی ہے؟
+signs.palms_pale.question: اپنے بچے کی ہتھیلی کی جِلد کو دیکھیں اور اپنی ہتھیلی سے ملا کر دیکھیں۔ کیا آپ کے بچے کی ہتھیلی آپ کی ہتھیلی سے زیادہ پھِیکی ہے؟
+signs.palms_very_pale.question: کیا وہ بہت زیادہ پھِیکی ہے، تقریباً سفید؟
+signs.pus_from_eye.question: کیا آپ کے بچے کی آنکھ سے پِیپ آ رہی ہے؟
+signs.recurrent_wheeze.question: کیا آپ کے بچے کو سانس باہر نکالتے وقت بار بار سیٹی جیسی آواز آتی ہے؟
+signs.red_eyes.question: کیا آپ کے بچے کی آنکھیں سرخ ہیں؟
+signs.restless_irritable.question: کیا آپ کا بچہ بے چَین یا چڑچڑا ہے، اور اسے چپ کرانا مشکل ہے؟
+signs.runny_nose.question: کیا آپ کے بچے کی ناک بہہ رہی ہے؟
+signs.skin_pinch_slow.question: کیا جِلد آہستہ آہستہ برابر ہوئی، لیکن 2 سیکنڈ سے کم میں؟
+signs.skin_pinch_very_slow.question: اپنے بچے کے پیٹ کی جِلد کو دو انگلیوں سے آہستہ سے چٹکی میں پکڑیں، پھر چھوڑ دیں۔ کیا جِلد کو واپس برابر ہونے میں 2 سیکنڈ سے زیادہ لگتے ہیں؟
+signs.stiff_neck.question: اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا سر آگے کی طرف جھکائیں۔ کیا بچے کی ٹھوڑی سینے کو چھو جاتی ہے؟
+signs.stridor.question: جب آپ کا بچہ آرام سے ہو تو اس کی سانس کو غور سے سنیں۔ کیا سانس اندر لیتے وقت آپ کو سخت یا شور والی آواز سنائی دیتی ہے؟
+signs.stridor.retry: اگر ہو سکے تو ایک بار پھر کوشش کریں۔ کسی خاموش جگہ پر اپنا کان بچے کے مُو اور ناک کے قریب رکھیں۔ سانس اندر لیتے وقت کھردری یا سیٹی جیسی آواز سنیں، باہر نکالتے وقت نہیں۔
+signs.sunken_eyes.question: کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟
+signs.temperature_f.question: اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔ درجہ حرارت ڈگری فارن ہائیٹ میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں' لکھیں۔
+signs.tender_swelling_behind_ear.question: اپنے بچے کے کان کے بالکل پیچھے والی ہڈی کو آہستہ سے دبائیں۔ کیا وہاں سوجن ہے، یا دبانے پر درد ہوتا ہے؟
+signs.unable_to_drink.question: اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
+signs.vomits_everything.question: کیا آپ کے بچے کو جو کچھ بھی دیں، سب اُلٹی میں نکل جاتا ہے، پانی بھی؟
+staff_messages.call_us.text: عملے سے بات کرنے کے لیے براہِ کرم شالامار کو صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ پر کال کریں۔
+staff_messages.come_today.text: براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔
+staff_messages.emergency.text: براہِ کرم اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو ایک ایک دو دو پر کال کریں۔
+staff_messages.will_contact.text: شالامار کا عملہ جَلد آپ سے رابطہ کرے گا۔
+supplements.both: ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں آپ کے بچے کو یہ نہیں ملیں تو شالامار میں مانگیں۔
+supplements.vitamin_a: 6 ماہ کی عمر سے ہر بچے کو ہر 6 ماہ بعد وٹامن اے کی خوراک چاہیے۔ اگر پچھلے 6 ماہ میں آپ کے بچے کو یہ نہیں ملی تو شالامار میں مانگیں۔
+tiers.contact: 'شالامار، 24 گھنٹے۔ صفر چار دو, ایک ایک ایک, دو صفر پانچ, دو صفر پانچ
 
-  {medicine}
-
-  Has {name} had all of today''s doses?'
-: file: line.50048a133af9.ogg
-  says: آپ کے بچے کی دوا کی جانچ۔ کیا آپ کے بچے کو آج کی تمام خوراکیں مل گئی ہیں؟
-  text: '{name} کی دوا کی جانچ، {days} دن میں سے دن {day}:
-
-    {medicine}
-
-    کیا {name} کو آج کی تمام خوراکیں مل گئی ہیں؟'
-? 'Medicine time for {name} ({time}):
-
-  {medicine}
-
-  Have you given this dose?'
-: file: line.1d2e08a496f1.ogg
-  says: آپ کے بچے کی دوا کا وقت ہو گیا ہے۔ دوا اس پیغام میں لکھی ہے۔ کیا آپ نے یہ خوراک دے دی ہے؟
-  text: '{name} کی دوا کا وقت ({time}):
-
-    {medicine}
-
-    کیا آپ نے یہ خوراک دے دی ہے؟'
-No danger signs found:
-  file: line.7375acf3659d.ogg
-  says: خطرے کی کوئی علامت نہیں ملی
-  text: خطرے کی کوئی علامت نہیں ملی
-? No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send any message.
-: file: line.55c67486aaef.ogg
-  says: کوئی بات نہیں، چیٹ بوٹ کوئی سوال نہیں پوچھے گا۔ اگر آپ کا بچہ بیمار ہو تو شالامار کو 042-111-205-205 پر کال کریں یا شالامار ایمرجنسی آئیں۔ اگر آپ کا ارادہ بدل جائے تو کوئی بھی پیغام بھیجیں۔
-  text: کوئی بات نہیں، چیٹ بوٹ کوئی سوال نہیں پوچھے گا۔ اگر آپ کا بچہ بیمار ہو تو شالامار کو 042-111-205-205 پر کال کریں یا شالامار ایمرجنسی آئیں۔ اگر آپ کا ارادہ بدل جائے تو کوئی بھی پیغام بھیجیں۔
-Noted.:
-  file: line.ad49d1a5366d.ogg
-  says: نوٹ کر لیا گیا۔
-  text: نوٹ کر لیا گیا۔
-'On the way:':
-  file: line.553787bbb0c4.ogg
-  says: 'راستے میں:'
-  text: 'راستے میں:'
-One more thing. By now {name} should have had the vaccines given at {due}. Have they had all of them?:
-  file: line.4c9fe246667f.ogg
-  says: ایک اور بات۔ اب تک آپ کے بچے کو اپنی عمر کے ٹیکے لگ جانے چاہئیں تھے، جو اس پیغام میں لکھے ہیں۔ کیا یہ سب لگ چکے ہیں؟
-  text: ایک اور بات۔ اب تک {name} کو {due} پر لگنے والے ٹیکے لگ جانے چاہییں تھے۔ کیا سب لگ چکے ہیں؟
-Paediatrics (2 months to 5 years):
-  file: line.058bbee8b3d9.ogg
-  says: پیڈیاٹرکس (2 ماہ سے 5 سال)
-  text: پیڈیاٹرکس (2 ماہ سے 5 سال)
-Please also bring your child to Shalamar for a check-up on day {days}.:
-  file: line.954d31f80063.ogg
-  says: براہِ کرم اس پیغام میں لکھے دن اپنے بچے کو معائنے کے لیے شالامار بھی لائیں۔
-  text: براہِ کرم {days}ویں دن بھی اپنے بچے کو معائنے کے لیے شالامار لائیں۔
-Please bring your child back to Shalamar for a check-up after {days}, even if they are better.:
-  file: line.99a25914812c.ogg
-  says: براہِ کرم اس پیغام میں لکھے وقت کے بعد اپنے بچے کو معائنے کے لیے دوبارہ شالامار لائیں، چاہے اس کی طبیعت بہتر ہو جائے۔
-  text: براہِ کرم {days} بعد اپنے بچے کو معائنے کے لیے دوبارہ شالامار لائیں، چاہے طبیعت بہتر ہو۔
-Please bring your child to Shalamar to be seen today.:
-  file: line.6d11ba6cfd68.ogg
-  says: براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔
-  text: براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔
-? Please bring {name}'s vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and none already given needs repeating.
-: file: line.6e99a99ba746.ogg
-  says: براہِ کرم اپنے بچے کا ٹیکوں کا کارڈ شالامار لائیں تاکہ اسے دیکھا جا سکے۔ رہ جانے والے ٹیکے بعد میں لگ سکتے ہیں، اور جو لگ چکے ہیں انہیں دوبارہ لگانے کی ضرورت نہیں۔
-  text: براہِ کرم {name} کا ٹیکوں کا کارڈ شالامار لائیں تاکہ اسے دیکھا جا سکے۔ رہ جانے والے ٹیکے بعد میں لگ سکتے ہیں، اور جو لگ چکے ہیں انہیں دوبارہ لگانے کی ضرورت نہیں۔
-Please call Shalamar on 042-111-205-205 to speak to a member of staff.:
-  file: line.7a2d2c87d030.ogg
-  says: عملے سے بات کرنے کے لیے براہِ کرم شالامار کو 042-111-205-205 پر کال کریں۔
-  text: عملے سے بات کرنے کے لیے براہِ کرم شالامار کو 042-111-205-205 پر کال کریں۔
-? Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205.
-: file: line.902ab568b910.ogg
-  says: براہِ کرم ڈاکٹر کے کہنے کے مطابق تمام دن دوا دیتے رہیں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔ اگر آپ دوا کے بارے میں پریشان ہیں تو شالامار کو 042-111-205-205 پر کال کریں۔
-  text: براہِ کرم ڈاکٹر کے کہنے کے مطابق پورے {days} دن دوا دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔ اگر آپ دوا کے بارے میں پریشان ہیں تو شالامار کو 042-111-205-205 پر کال کریں۔
-Please register at Shalamar's paediatrics desk first.:
-  file: line.27fd8e2312fc.ogg
-  says: براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔
-  text: براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔
-'Please remember:':
-  file: line.6e8d44a88ada.ogg
-  says: 'براہِ کرم یاد رکھیں:'
-  text: 'براہِ کرم یاد رکھیں:'
-Please take your child to Shalamar emergency now. If you cannot get there, call 1122.:
-  file: line.7532185cb747.ogg
-  says: براہِ کرم اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو 1122 پر کال کریں۔
-  text: براہِ کرم اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو 1122 پر کال کریں۔
-Please tap Yes or No.:
-  file: line.43a8b7bb9d24.ogg
-  says: براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔
-  text: براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔
-'Questions will also come as voice notes. To stop them, write: voice off':
-  file: line.f77bc5bc9b29.ogg
-  says: سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
-  text: سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
-? Reminders stopped. Please still give the medicine for all {days} days, as the doctor said. If you are worried about it, call Shalamar on 042-111-205-205.
-: file: line.51e503512e86.ogg
-  says: ریمائنڈر بند کر دیے گئے ہیں۔ دوا پھر بھی ڈاکٹر کے کہنے کے مطابق تمام دن دیتے رہیں۔ اگر آپ کو اس بارے میں فکر ہو تو شالامار کو 042-111-205-205 پر کال کریں۔
-  text: ریمائنڈر بند کر دیے گئے ہیں۔ دوا پھر بھی ڈاکٹر کے کہنے کے مطابق پورے {days} دن دیتے رہیں۔ اگر آپ کو اس بارے میں فکر ہو تو شالامار کو 042-111-205-205 پر کال کریں۔
-Replace it with a clean wick and repeat until the ear is dry.:
-  file: line.3bccb6661940.ogg
-  says: اس کی جگہ نئی صاف بتی رکھیں اور کان خشک ہونے تک ایسا کرتے رہیں۔
-  text: اس کی جگہ نئی صاف بتی رکھیں اور کان خشک ہونے تک ایسا کرتے رہیں۔
-? 'Shalamar (24/7): 042-111-205-205
-
-  Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore 54000
-
-  https://share.google/bXdQycIbHPGZ53SRE'
-: file: line.e897a7d78578.ogg
-  says: 'شالامار (24 گھنٹے): 042-111-205-205
-
-    شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور 54000
-
-    https://share.google/bXdQycIbHPGZ53SRE'
-  text: 'شالامار (24 گھنٹے): 042-111-205-205
-
-    شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور 54000
-
-    https://share.google/bXdQycIbHPGZ53SRE'
-Shalamar Hospital:
-  file: line.c4cad4abcf71.ogg
-  says: شالامار ہسپتال
-  text: شالامار ہسپتال
-? 'Shalamar has prescribed this medicine for {name}:
-
-  {medicine}
-
-  For {days} days, {start} to {end}.'
-: file: line.f27d5da233ee.ogg
-  says: شالامار نے آپ کے بچے کے لیے ایک دوا تجویز کی ہے۔ اس کا نام اور اسے دینے کے دن اس پیغام میں لکھے ہیں۔
-  text: 'شالامار نے {name} کے لیے یہ دوا تجویز کی ہے:
-
-    {medicine}
-
-    {days} دن کے لیے، {start} سے {end} تک۔'
-? Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
-: file: line.b4b561cc53a1.ogg
-  says: یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
-  text: یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
-Shalamar staff have finished. Send any message to carry on with the questions about your child.:
-  file: line.b00bfd5ee4c6.ogg
-  says: شالامار کے عملے نے بات مکمل کر لی ہے۔ اپنے بچے کے بارے میں سوالات جاری رکھنے کے لیے کوئی بھی پیغام بھیجیں۔
-  text: شالامار کے عملے نے بات مکمل کر لی ہے۔ اپنے بچے کے بارے میں سوالات جاری رکھنے کے لیے کوئی بھی پیغام بھیجیں۔
-Shalamar will check on {name} in {days}.:
-  file: line.05b02a6c32ec.ogg
-  says: شالامار اس پیغام میں لکھے وقت کے بعد آپ کے بچے کی خیریت معلوم کرے گا۔
-  text: شالامار {days} بعد {name} کی خیریت معلوم کرے گا۔
-Shalamar will check with you once a day.:
-  file: line.88bf7fd4d910.ogg
-  says: شالامار دن میں ایک بار آپ سے پوچھے گا۔
-  text: شالامار دن میں ایک بار آپ سے پوچھے گا۔
-Shalamar will remind you at each dose ({times}) and check with you once a day.:
-  file: line.9251f0418b8f.ogg
-  says: شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا اور دن میں ایک بار آپ سے پوچھے گا۔
-  text: شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا ({times}) اور دن میں ایک بار آپ سے پوچھے گا۔
-Shalamar will remind you at each dose ({times}).:
-  file: line.ed7239eb5ed9.ogg
-  says: شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا۔
-  text: شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا ({times})۔
-Since starting the medicine, has {name} had a rash, swelling of the face or lips, or difficulty breathing?:
-  file: line.35297f01adaa.ogg
-  says: دوا شروع کرنے کے بعد سے کیا آپ کے بچے کو دانے، چہرے یا ہونٹوں پر سوجن، یا سانس لینے میں مشکل ہوئی ہے؟
-  text: دوا شروع کرنے کے بعد سے کیا {name} کو دانے، چہرے یا ہونٹوں پر سوجن، یا سانس لینے میں مشکل ہوئی ہے؟
-Stop giving the medicine. Take {name} to Shalamar emergency now, or call 1122.:
-  file: line.aa48199d710c.ogg
-  says: دوا دینا بند کر دیں۔ اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں، یا 1122 پر کال کریں۔
-  text: دوا دینا بند کر دیں۔ {name} کو ابھی شالامار ایمرجنسی لے جائیں، یا 1122 پر کال کریں۔
-? 'Stop the reminders for {name}''s medicine?
-
-  {medicine}'
-: file: line.73b6ab19044b.ogg
-  says: کیا آپ کے بچے کی دوا کے ریمائنڈر بند کر دیں؟
-  text: 'کیا {name} کی دوا کے ریمائنڈر بند کر دیں؟
-
-    {medicine}'
-Switching to {new}. What you told us about {current} stays on the record.:
-  file: line.3514427a896b.ogg
-  says: دوسرے بچے کی جانچ شروع کر رہے ہیں۔ پہلے بچے کے بارے میں آپ کی بتائی ہوئی باتیں ریکارڈ میں رہیں گی۔
-  text: '{new} کی جانچ شروع کر رہے ہیں۔ {current} کے بارے میں آپ کی بتائی ہوئی باتیں ریکارڈ میں رہیں گی۔'
-? Take {name} to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.
-: file: line.26cf43adc52a.ogg
-  says: اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔
-  text: '{name} کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔'
-Take {name} to Shalamar emergency now. If you cannot get there, call 1122.:
-  file: line.d06afc2e313d.ogg
-  says: اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو 1122 پر کال کریں۔
-  text: '{name} کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو 1122 پر کال کریں۔'
-That button belongs to a question you have already answered. Please answer the last question I sent.:
-  file: line.5591ad9648dc.ogg
-  says: یہ بٹن اُس سوال کا ہے جس کا جواب آپ پہلے دے چکے ہیں۔ براہِ کرم آخری سوال کا جواب دیں۔
-  text: یہ بٹن اُس سوال کا ہے جس کا جواب آپ پہلے دے چکے ہیں۔ براہِ کرم آخری سوال کا جواب دیں۔
-That button is from a check that has finished. To start a new check, just send a message.:
-  file: line.90e4598acfbb.ogg
-  says: یہ بٹن ایک مکمل ہو چکی جانچ کا ہے۔ نئی جانچ شروع کرنے کے لیے بس کوئی بھی پیغام بھیجیں۔
-  text: یہ بٹن ایک مکمل ہو چکی جانچ کا ہے۔ نئی جانچ شروع کرنے کے لیے بس کوئی بھی پیغام بھیجیں۔
-That is already recorded.:
-  file: line.573f10b6e225.ogg
-  says: یہ پہلے ہی درج ہو چکا ہے۔
-  text: یہ پہلے ہی درج ہو چکا ہے۔
-? 'The doctor has stopped the reminders for {name}''s medicine:
-
-  {medicine}'
-: file: line.1594cef530e7.ogg
-  says: ڈاکٹر نے آپ کے بچے کی دوا کے ریمائنڈر بند کر دیے ہیں۔
-  text: 'ڈاکٹر نے {name} کی دوا کے ریمائنڈر بند کر دیے ہیں: {medicine}'
-The reminders will carry on.:
-  file: line.f7b4b6e4c931.ogg
-  says: ریمائنڈر جاری رہیں گے۔
-  text: ریمائنڈر جاری رہیں گے۔
-? This chatbot cannot assess "{quote}". Please bring your child to Shalamar to be seen today. I will still check for danger signs and the illnesses I can.
-: file: line.6d54164a09e5.ogg
-  says: یہ چیٹ بوٹ آپ کی لکھی ہوئی بات کی جانچ نہیں کر سکتا۔ براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔ خطرے کی علامات اور جن بیماریوں کی جانچ ہو سکتی ہے، وہ پھر بھی کی جائے گی۔
-  text: یہ چیٹ بوٹ "{quote}" کی جانچ نہیں کر سکتا۔ براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔ خطرے کی علامات اور جن بیماریوں کی جانچ ہو سکتی ہے، وہ پھر بھی کی جائے گی۔
-This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain.:
-  file: line.10df33a51bff.ogg
-  says: یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے، چوٹ، دانے یا درد نہیں۔
-  text: یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے، چوٹ، دانے یا درد نہیں۔
-? This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess "{quote}", so please bring your child to Shalamar to be seen today.
-: file: line.b6ac005f740d.ogg
-  says: یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ آپ نے جو لکھا ہے، اس کا جائزہ یہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔
-  text: یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ یہ "{quote}" کا جائزہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔
-? This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
-: file: line.4a6d56d5317c.ogg
-  says: یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔
-  text: یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔
-This is triage, not a diagnosis.:
-  file: line.ece825817b5a.ogg
-  says: یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔
-  text: یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔
-'Until you are seen:':
-  file: line.4eb8841bd34f.ogg
-  says: 'ڈاکٹر کو دکھانے تک:'
-  text: 'ڈاکٹر کو دکھانے تک:'
-What has brought you here about {name} today?:
-  file: line.caeb2212daf3.ogg
-  says: آج آپ کے بچے کے بارے میں کیا پریشانی ہے؟
-  text: آج {name} کے بارے میں کیا پریشانی ہے؟
-'What to do at home:':
-  file: line.11fc11078958.ogg
-  says: 'گھر پر کیا کریں:'
-  text: 'گھر پر کیا کریں:'
-When {name} is calm, is there a harsh noise when breathing in?:
-  file: line.16f9c999ecb8.ogg
-  says: جب آپ کا بچہ آرام سے ہو، کیا سانس اندر لیتے وقت سخت آواز آتی ہے؟
-  text: جب {name} آرام سے ہو، کیا سانس اندر لیتے وقت سخت آواز آتی ہے؟
-'Why:':
-  file: line.ad389aa4c08e.ogg
-  says: 'وجہ:'
-  text: 'وجہ:'
-You can care for your child at home. Watch for warning signs.:
-  file: line.287b457b2145.ogg
-  says: آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔ خطرے کی علامات پر نظر رکھیں۔
-  text: آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔ خطرے کی علامات پر نظر رکھیں۔
-'You told us: "{quote}"':
-  file: line.641175e5c7a4.ogg
-  says: آپ نے جو بتایا، وہ اس پیغام میں لکھا ہے۔
-  text: 'آپ نے بتایا: "{quote}"'
-You're welcome. If you are worried about {name} again, send any message to start a new check.:
-  file: line.cc4e94694611.ogg
-  says: کوئی بات نہیں۔ اگر آپ کو دوبارہ اپنے بچے کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے کوئی بھی پیغام بھیجیں۔
-  text: کوئی بات نہیں۔ اگر آپ کو دوبارہ {name} کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے کوئی بھی پیغام بھیجیں۔
-becomes sicker:
-  file: line.99ed9a789379.ogg
-  says: زیادہ بیمار ہو جائے
-  text: زیادہ بیمار ہو جائے
-develops a fever:
-  file: line.1214ce6f7043.ogg
-  says: بخار میں مبتلا ہو جائے
-  text: بخار میں مبتلا ہو جائے
-has blood in the stool:
-  file: line.a0a429fbaae2.ogg
-  says: خون والا پاخانہ کرے
-  text: خون والا پاخانہ کرے
-has difficult breathing:
-  file: line.b40ee694f7bb.ogg
-  says: مشکل سے سانس لینے لگے
-  text: مشکل سے سانس لینے لگے
-has fast breathing:
-  file: line.a7aa15833a97.ogg
-  says: تیز تیز سانس لینے لگے
-  text: تیز تیز سانس لینے لگے
-is drinking poorly:
-  file: line.6e0890a169dd.ogg
-  says: بہت کم پینے لگے
-  text: بہت کم پینے لگے
-is not able to drink or breastfeed:
-  file: line.5eccde4a7395.ogg
-  says: کچھ پی نہ سکے یا ماں کا دودھ نہ پی سکے
-  text: کچھ پی نہ سکے یا ماں کا دودھ نہ پی سکے
-? '{names} cannot be checked here yet. Send each child''s code from Shalamar to start. If you do not have them, call Shalamar on 042-111-205-205 for new ones.'
-: file: line.1f25a550d4fc.ogg
-  says: ان بچوں کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا ہر بچے کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہیں تو نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔
-  text: '{names} کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا ہر بچے کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہیں تو نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔'
-? '{name} cannot be checked here yet. Send {name}''s code from Shalamar to start. If you do not have it, call Shalamar on 042-111-205-205 for a new one.'
-: file: line.6818315245fe.ogg
-  says: آپ کے بچے کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا اپنے بچے کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہے تو نئے کوڈ کے لیے شالامار کو 042-111-205-205 پر کال کریں۔
-  text: '{name} کی جانچ ابھی یہاں نہیں ہو سکتی۔ شروع کرنے کے لیے شالامار سے ملا ہوا {name} کا کوڈ بھیجیں۔ اگر آپ کے پاس نہیں ہے تو نئے کوڈ کے لیے شالامار کو 042-111-205-205 پر کال کریں۔'
-'{name} is breathing very slowly':
-  file: line.efd0bfb1cbc3.ogg
-  says: آپ کے بچے کی سانس بہت آہستہ چل رہی ہے
-  text: '{name} کی سانس بہت آہستہ چل رہی ہے'
-'{name} may have swallowed something harmful, or been hurt':
-  file: line.712d1e0ac469.ogg
-  says: ہو سکتا ہے آپ کے بچے نے کوئی نقصان دہ چیز نگل یا پی لی ہو، یا اسے چوٹ لگی ہو
-  text: ہو سکتا ہے {name} نے کوئی نقصان دہ چیز نگل یا پی لی ہو، یا اسے چوٹ لگی ہو
-'{name} should be seen at Shalamar OPD today. Please bring them in.':
-  file: line.39161df17708.ogg
-  says: آپ کے بچے کو آج ہی شالامار او پی ڈی میں دکھانا چاہیے۔ براہِ کرم لے آئیں۔
-  text: '{name} کو آج ہی شالامار او پی ڈی میں دکھانا چاہیے۔ براہِ کرم لے آئیں۔'
+  شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور'
+tiers.green.action: آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔ خطرے کی علامات پر نظر رکھیں۔
+unreadable.ask: یہ چیٹ بوٹ فی الحال صرف لکھے ہوئے پیغامات پڑھ سکتا ہے۔ تصویریں، وائس نوٹ یا دستاویزات نہیں کھول سکتا۔ براہِ کرم لکھ کر بتائیں کہ آپ کو اپنے بچے کے بارے میں کیا پریشانی ہے۔
+unreadable.urgent: اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا ایک ایک دو دو پر کال کریں۔

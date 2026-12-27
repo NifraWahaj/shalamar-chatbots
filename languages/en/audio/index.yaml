@@ -1,60 +1,21 @@
-'*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don''t wait for a reply here.':
-  file: line.c7fccd9179ce.ogg
-  says: '*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don''t wait for a reply here.'
-'Codes accepted: {names}.':
-  file: line.0f252622b853.ogg
-  says: Codes accepted.
-'I can only read written messages, not photos, voice notes or documents. Please answer this question:':
-  file: line.0f68741b4577.ogg
-  says: 'I can only read written messages, not photos, voice notes or documents. Please answer this question:'
-? 'If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.'
-: file: line.7096b3dab3e6.ogg
-  says: 'If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.'
-One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.:
-  file: line.81be28c7b938.ogg
-  says: One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.
-Please send your Shalamar code.:
-  file: line.c16c9bcfefc1.ogg
-  says: Please send your Shalamar code.
-Please tap your language.:
-  file: line.be206e508b8a.ogg
-  says: Please tap your language.
-Sent to Shalamar staff, who will reply here.:
-  file: line.3d894909eaa5.ogg
-  says: Sent to Shalamar staff, who will reply here.
-Shalamar Hospital. What would you like help with? Tap one, or reply with its number.:
-  file: line.af145c02ba4e.ogg
-  says: Shalamar Hospital. What would you like help with? Tap one, or reply with its number.
-? Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.
-: file: line.b62c16d320e0.ogg
-  says: Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.
-That code didn't work. Check it or call 042-111-205-205.:
-  file: line.ee168cf16b32.ogg
-  says: That code didn't work. Check it or call 042-111-205-205.
-The Shalamar Hospital chatbot is available again. You can send a message at any time.:
-  file: line.0f2714757c68.ogg
-  says: The Shalamar Hospital chatbot is available again. You can send a message at any time.
-The questions will be read out loud too. Write "voice off" to stop them.:
-  file: line.8df72cc26dd4.ogg
-  says: The questions will be read out loud too. Write "voice off" to stop them.
-The questions will not be read out loud. Write "voice on" if you would like them.:
-  file: line.66c8e25a0846.ogg
-  says: The questions will not be read out loud. Write "voice on" if you would like them.
-? This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
-: file: line.06a84a29a0f3.ogg
-  says: This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
-This chatbot is currently available only to Shalamar patients who have been registered for it.:
-  file: line.828e701e48eb.ogg
-  says: This chatbot is currently available only to Shalamar patients who have been registered for it.
-Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.:
-  file: line.52d3833772d8.ogg
-  says: Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.
-Type menu at any time to come back to this list.:
-  file: line.ba9bcb2fea5a.ogg
-  says: Type menu at any time to come back to this list.
-We will carry on in {language}.:
-  file: line.77114b9aa40b.ogg
-  says: We will carry on in the language you chose.
-'{n} codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones.':
-  file: line.6de09c563210.ogg
-  says: Some codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones.
+availability.resumed_all: The Shalamar Hospital chatbot is available again. You can send a message at any time.
+choice.number_line: Reply with the number of your answer.
+codes.accepted_many: Codes accepted.
+codes.send: Please send your Shalamar code.
+codes.too_many_tries: Too many tries. Please wait 15 minutes and try again, or call Shalamar on zero four two, one one one, two zero five, two zero five for help.
+codes.wrong: That code didn't work. Try again or call zero four two, one one one, two zero five, two zero five.
+codes.wrong_many: Some codes were not right or have expired. Try again, or call Shalamar on zero four two, one one one, two zero five, two zero five for new ones.
+codes.wrong_one: One code was not right or has expired. Try again, or call Shalamar on zero four two, one one one, two zero five, two zero five for a new one.
+doctor_chat.sent: Sent to Shalamar staff, who will reply here.
+emergency.reply: '*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call one one two two. Don''t wait for a reply here.'
+language.retry: Please tap your language.
+language.switched: We will carry on in the language you chose.
+menu.back: Type menu at any time to come back to this list.
+menu.question: What would you like help with? Choose below.
+not_available: Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on zero four two, one one one, two zero five, two zero five. If this is an emergency, go to Shalamar emergency now or call one one two two.
+not_registered.0: This chatbot is currently available only to Shalamar patients who have been registered for it.
+not_registered.1: If you or your child are unwell, please call Shalamar on zero four two, one one one, two zero five, two zero five or come in to be seen. Shalimar Link Road, Lahore.
+read_aloud.turned_off: The questions will not be read out loud. Write "voice on" if you would like them.
+read_aloud.turned_on: The questions will be read out loud too. Write "voice off" to stop them.
+signup.unreadable: 'I can only read written messages, not photos, voice notes or documents. Please answer this question:'
+updated: This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.

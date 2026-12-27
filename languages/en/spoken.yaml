@@ -1,8 +1,0 @@
-# What is spoken in place of a line that changes per family (a child's name, a date, a number):
-# the voice note says "your child" or "written in this message" instead, so one recording serves
-# every family (tools/family_lines.py, tools/make_audio.py --every-message). Keyed by the line as
-# the chatbot sends it. The same lines in Urdu: languages/ur/spoken.yaml.
-
-"Codes accepted: {names}.": {text: "Codes accepted."}
-"{n} codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones.": {text: "Some codes were not right or have expired. Please check them, or call Shalamar on 042-111-205-205 for new ones."}
-"We will carry on in {language}.": {text: "We will carry on in the language you chose."}

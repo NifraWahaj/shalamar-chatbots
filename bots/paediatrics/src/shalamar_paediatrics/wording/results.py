@@ -11,6 +11,7 @@ from shalamar.replies import Reply
 from shalamar_paediatrics.rules import checkin_plan
 from shalamar_paediatrics.rules.engine import Engine, Finding, Result
 from shalamar_paediatrics.rules.logic import TRUE, Facts, Rules
+from shalamar_paediatrics.words import say
 
 
 def _vaccines_due(block: Rules, age_months: float | None) -> list[Rules]:
@@ -30,19 +31,20 @@ def _emergency_result(engine: Engine, name: str | None, why: list[str], extra: l
     the child's name, what to do, why, the contacts with the map pin, on the way, and the
     liability line. Before the child is named it says "your child"."""
     block = engine.rules["result"]
-    who = name or "your child"
     data: dict[str, Any] = {
         "colour": "pink",
-        "header": block["headline"]["pink"].format(name=who),
+        "header": block["headline"]["pink"].format(name=name) if name else say("result.unnamed.headline"),
         "emoji": block.get("emoji", {}).get("pink", ""),
-        "todo": [block["todo"]["pink"].format(name=who), *(extra or [])],
+        "todo": [block["todo"]["pink"].format(name=name) if name else say("result.unnamed.todo"), *(extra or [])],
         "why": None,  # families are not told why; the case records it for staff
         "action": engine.tiers["pink"]["action"],
         "on_the_way": {
             "heading": block["on_the_way"]["heading"],
-            "steps": [s.format(name=who) for s in block["on_the_way"]["steps"]],
+            "steps": [s.format(name=name) for s in block["on_the_way"]["steps"]]
+            if name
+            else [say("result.unnamed.keep_warm")],
         },
-        "footer": block.get("footer_emergency", block["footer"]),
+        "footer": block["footer"],
         "reasons": [],
         "escalated": False,
         "emergency": True,
@@ -173,7 +175,7 @@ def personal_result(
     data["emoji"] = block.get("emoji", {}).get(colour, "")
     if colour in ("pink", "yellow") and block.get("location"):
         data["location"] = dict(block["location"])
-    data["footer"] = block.get("footer_emergency", block["footer"]) if colour == "pink" else block["footer"]
+    data["footer"] = block["footer"]
     # Families are not told why: staff see the reasons on the case.
     data["why"] = None
     if colour == "pink":
@@ -193,7 +195,7 @@ def personal_result(
     follow = data.get("follow_up")
     if follow and follow.get("lines"):
         # One timing line: the booklet's check-up day if it gives one, else the 72 hours.
-        booked = [ln.replace("your child", name) for ln in follow["lines"][1:]]
+        booked = return_advice(result, engine, name)["follow_up"]["lines"][1:]
         follow["lines"] = [" ".join(booked) if booked else block["timing"].format(name=name)]
     return data
 
@@ -222,7 +224,7 @@ def _until_seen(block: Rules, result: Result, engine: Engine, facts: Facts, name
     return {"heading": block["care_heading"]["yellow"], "steps": steps} if steps else None
 
 
-def return_advice(result: Result, engine: Engine) -> dict[str, Any]:
+def return_advice(result: Result, engine: Engine, name: str | None = None) -> dict[str, Any]:
     """What should bring the family back, and when.
 
     Not given with an immediate referral: a family being told to go to
@@ -247,12 +249,13 @@ def return_advice(result: Result, engine: Engine) -> dict[str, Any]:
     # Shalamar's 72 hours, then any planned check-up the booklet gives
     # (a day-14 anaemia check is still told, though the chatbot itself
     # checks in within 72 hours).
+    who = name or say("child.unnamed")
     lines = [block["no_better"]] if block.get("no_better") else []
     for days in checkin_plan.planned_visits(engine, result):
         if days > 3:
-            lines.append(block["check_up_later"].format(days=days))
+            lines.append(block["check_up_later"].format(name=who, days=days))
         else:
-            lines.append(block["check_up_soon"].format(days=checkin_plan.days_text(days)))
+            lines.append(block["check_up_soon"].format(name=who, days=checkin_plan.days_text(days)))
     follow_up = {"lines": lines} if lines else None
 
     return {"advice": advice, "follow_up": follow_up}
