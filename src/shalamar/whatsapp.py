@@ -128,15 +128,20 @@ def messages_in(payload: dict) -> list[dict]:
     return out
 
 
-def failures_in(payload: dict) -> list[dict]:
-    """The reports in Meta's envelope that a message it had accepted did not reach the family."""
+def statuses_in(payload: dict) -> list[dict]:
+    """The reports in Meta's envelope on messages it had accepted: sent, delivered, read or failed."""
     return [
         status
         for entry in payload.get("entry", [])
         for change in entry.get("changes", [])
         for status in change.get("value", {}).get("statuses", [])
-        if status.get("status") == "failed" and status.get("id") and status.get("recipient_id")
+        if status.get("id") and status.get("recipient_id")
     ]
+
+
+def failures_in(payload: dict) -> list[dict]:
+    """The reports in Meta's envelope that a message it had accepted did not reach the family."""
+    return [status for status in statuses_in(payload) if status.get("status") == "failed"]
 
 
 def text_of(message: dict) -> str | None:
@@ -608,6 +613,9 @@ def process(router: Router, raw: bytes) -> None:
     except json.JSONDecodeError:
         return
 
+    for status in statuses_in(payload):
+        if status.get("status") == "delivered":
+            log.info("a message was delivered", extra={"family": masked(status["recipient_id"])})
     for status in failures_in(payload):
         try:
             failed_later(router.store, status)
@@ -709,6 +717,14 @@ def main() -> None:
             "show_messages": "on" if VERBOSE else "off",
         },
     )
+    if bool(TOKEN) != bool(PHONE_NUMBER_ID):
+        # One without the other is a setting lost from .env, never meant: the service would run in
+        # test mode, and families would hear nothing.
+        missing = "WHATSAPP_PHONE_NUMBER_ID" if TOKEN else "WHATSAPP_TOKEN"
+        log.error(
+            f"not starting: {missing} is not set. Set WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID, or leave both blank."
+        )
+        raise SystemExit(1)
     if LIVE and not APP_SECRET:
         # Sending to families with no signature check means anyone who finds the webhook address
         # can post messages into a family's chat. Refused rather than
