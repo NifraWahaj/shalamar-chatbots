@@ -55,10 +55,6 @@ EVENTS: dict[str, tuple[Any, ...]] = {
     "resume_declined": ("Parent chose to start again", "assess"),
     "ended_by_update": ("Unfinished check closed after an update", "assess"),
     "out_of_scope_adult": ("Adult asking about themselves", "assess", "warn"),
-    "app_signin_locked": ("Web app sign-in locked after wrong codes", "families", "bad"),
-    "app_signed_out": ("Family signed out of the web app", "families"),
-    "app_notifications_on": ("Family turned on the web app's notifications", "families"),
-    "app_notifications_off": ("Family turned off the web app's notifications", "families"),
 }
 # Its events a family's own messages cause (as opposed to staff, or the chatbot itself).
 FAMILY_EVENTS = frozenset(
@@ -84,10 +80,6 @@ FAMILY_EVENTS = frozenset(
         "checkin_answered",
         "child_not_on_record",
         "rechecked_mention",
-        "app_signin_locked",
-        "app_signed_out",
-        "app_notifications_on",
-        "app_notifications_off",
     }
 )
 WORDS = Words(events=EVENTS, family_events=FAMILY_EVENTS)
@@ -121,10 +113,6 @@ DETAILS = {
     "picture_shown": "picture sent on WhatsApp",
     "picture_after_unsure": "picture sent after \u201cnot sure\u201d",
     "not_measured": "temperature could not be measured",
-    "app_signin_locked": "5 wrong codes: this number's web app sign-in locked for 15 minutes",
-    "app_signed_out": "signed out of the web app",
-    "app_notifications_on": "notifications allowed on a phone or computer",
-    "app_notifications_off": "notifications turned off on a phone or computer",
 }
 
 

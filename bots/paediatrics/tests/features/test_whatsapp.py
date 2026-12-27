@@ -845,7 +845,7 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
     monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: sent.append((to, body["text"]["body"])))
     conv = Conversation(Engine(), SQLiteStore(tmp_path / "outbox.db"), require_enrolment=False)
     conv.store.queue_out(whatsapp.CHANNEL, PHONE, "Dr. Ali will call you at 4 pm.")
-    conv.store.queue_out("app", PHONE, "For the web app, not WhatsApp.")
+    conv.store.queue_out("other", PHONE, "For another channel, not WhatsApp.")
 
     stop_after(monkeypatch, rounds=2)
     with contextlib.suppress(Stop):

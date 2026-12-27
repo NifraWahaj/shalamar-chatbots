@@ -45,7 +45,7 @@ return_advice:
 result:
   # Sent on WhatsApp as a location pin after an emergency or clinic-today result: a small map
   # titled with the hospital's name that opens directions. The address and map link lines are
-  # then left out of the message itself (the web app shows them as they are).
+  # then left out of the message itself.
   location:
     latitude: 31.5752544
     longitude: 74.379832
@@ -94,7 +94,7 @@ result:
   # once (emergency words, an injury) and the check-in outcomes.
   # Every result already says when to come to Shalamar, so the footer is this one sentence.
   footer: !line result.footer
-  emoji: {pink: "🔴", yellow: "🟡", green: "🟢"}   # WhatsApp only; the web app colours the card
+  emoji: {pink: "🔴", yellow: "🟡", green: "🟢"}
 
 not_covered:
   header: !line not_covered.header

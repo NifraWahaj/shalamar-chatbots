@@ -206,10 +206,6 @@ DEFAULT_DETAIL = {
     "access_code_locked": "5 wrong codes: this number cannot send another code for 15 minutes",
 }
 
-# The details above say "on WhatsApp"; an entry from the families' web app (channel "app") says
-# where it really happened.
-_CHANNEL_WORDS = {"app": (("on WhatsApp", "in the web app"), ("WhatsApp number", "Number"))}
-
 
 def _readable(action: str, text: str, child: str, staff_messages: Mapping[str, str]) -> str:
     """A platform entry's detail in plain words: no internal ids, no repeats of the other columns.
@@ -392,8 +388,7 @@ def rows(
             theirs.setdefault(owner[r["action"]], []).append((len(out), (r["action"], text.strip(), child)))
         else:
             text = _readable(r["action"], text.strip(), child, staff_messages)
-        chatbot = "Web app chatbot" if r["channel"] == "app" else "WhatsApp chatbot"
-        who = names.get(actor, actor) if actor else ("Family" if r["action"] in family_events else chatbot)
+        who = names.get(actor, actor) if actor else ("Family" if r["action"] in family_events else "WhatsApp chatbot")
         by = "staff" if actor else ("family" if r["action"] in family_events else "system")
         if r["action"] == "login_failed" and not actor:
             who, by = "Unknown", "staff"  # a sign-in attempt is a staff-side security event
@@ -418,9 +413,6 @@ def rows(
             out[i]["detail"] = _readable("", words, named, {}) if given is None else given
     for i in blank:
         out[i]["detail"] = out[i]["detail"] or WITHHELD
-    for (r, *_), e in zip(staged, out, strict=True):
-        for said, meant in _CHANNEL_WORDS.get(r["channel"] or "", ()):
-            e["detail"] = e["detail"].replace(said, meant)
     return out
 
 

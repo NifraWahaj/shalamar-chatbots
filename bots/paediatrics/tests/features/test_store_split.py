@@ -24,9 +24,7 @@ PAEDIATRIC_TABLES = {
     "child_mr",
     "conversation",
     "fact",
-    "family_session",
     "finding",
-    "push_subscription",
 }
 _TABLE = re.compile(r"\b(?:FROM|JOIN|INTO|UPDATE|TABLE)\s+([a-z_]+)\b")
 

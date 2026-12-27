@@ -184,6 +184,8 @@ def _today() -> dict:
     # words waiting for a name are kept with a conversation.
     kept = [c for c in t["conversation"]["columns"] if c[0] not in ("pending_age", "speaker", "opening_text")]
     t["conversation"]["columns"] = kept
+    # pd0006: the families' web app is not part of this system.
+    del t["family_session"], t["push_subscription"]
     notice["columns"].insert(4, ["programme", "TEXT", 1, None, 5])
     key = ["kind", "since", "channel", "sender_id", "programme"]
     notice["indexes"] = {f"auto:{','.join(key)}": [1, key]}
@@ -245,7 +247,7 @@ def test_a_database_with_rows_is_copied_before_it_changes(check, tmp_path):
     SQLiteStore(path)
     copies = [p.name for p in (tmp_path / "backups").glob("before-migration-*.db")]
     check("one copy, named for the chain and the step", [c.split("-2")[0] for c in copies],
-          ["before-migration-paediatrics-none-to-pd0005"])  # fmt: skip
+          ["before-migration-paediatrics-none-to-pd0006"])  # fmt: skip
 
 
 def test_each_chain_goes_down_and_up_again(check, tmp_path):
