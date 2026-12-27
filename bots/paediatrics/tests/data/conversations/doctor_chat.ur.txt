@@ -1,0 +1,131 @@
+> <code>
+< (audio language.spoken.ogg)
+< Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+
+To change it later, type urdu or english.
+بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+    [1] English
+    [2] Urdu – اردو
+> [taps] Urdu – اردو
+< (audio read_aloud.on_by_default.ogg)
+< سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
+
+یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
+    [1] میں متفق ہوں
+    [2] میں متفق نہیں ہوں
+> [taps] میں متفق ہوں
+< (audio consent.thanks.ogg)
+< یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔
+
+کیا یہ Sana (2 سال) کے بارے میں ہے؟
+    [1] ہاں
+    [2] نہیں
+> [taps] ہاں
+< (audio opening.what_brought.ogg)
+< آج Sana کے بارے میں کیا پریشانی ہے؟
+> اسے کھانسی ہے
+< (audio modules.danger_signs.intro.ogg)
+< اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔
+< (audio signs.unable_to_drink.question.ogg)
+< اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔
+
+پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
+    [yes] ہاں
+    [no] نہیں
+    [not sure] پتہ نہیں
+-- staff: a doctor writes
+< [from the staff pages] شالامار ہسپتال: Is she feeding today?
+> جی ہاں
+< (audio doctor_chat.sent.ogg)
+< شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔
+> نہیں
+> (a voice note)
+< (audio signs.unable_to_drink.question.ogg)
+< اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔
+
+یہ چیٹ بوٹ صرف لکھے ہوئے پیغامات پڑھ سکتا ہے، تصویریں، وائس نوٹ یا دستاویزات نہیں۔ براہِ کرم اس سوال کا جواب دیں:
+
+پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
+    [yes] ہاں
+    [no] نہیں
+    [not sure] پتہ نہیں
+> وہ سانس نہیں لے رہی
+< (audio fedd28eba3dcc996500091e44f7751cc.ogg)
+< *🔴 ایمرجنسی: Sana کو ابھی ڈاکٹر کی ضرورت ہے۔*
+‏Sana کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔
+اگر بچے کی سانس نہیں چل رہی اور قریب کوئی مصنوعی سانس دینا جانتا ہو تو کال کرتے ہوئے شروع کر دیں۔
+
+شالامار (24 گھنٹے): ‎042-111-205-205
+شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور
+
+*راستے میں:* راستے میں Sana کو گرم رکھیں۔
+
+یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔
+< (location None)
+-- staff: the doctor ends the chat
+> جی ہاں
+< (audio c17036e7f198fb2b24e756ffd9114539.ogg)
+< یہ چیٹ بوٹ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا۔
+
+آج Sana کے بارے میں کیا پریشانی ہے؟
+> جی ہاں
+< (audio opening.not_about_health.ogg)
+< یہ چیٹ بوٹ صرف Sana کی صحت کے بارے میں مدد کر سکتا ہے۔ آج Sana کے بارے میں کیا پریشانی ہے؟ مثلاً: بخار، کھانسی، دست، کان میں درد، یا ٹھیک سے نہ کھانا پینا۔
+
+== place in the conversation
+   opening |  |  |  | ["opening:asked"]
+== checks
+   <check 1> | complete | pink | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore / https://share.google/bXdQycIbHPGZ53SRE | 0 | اسے کھانسی ہے
+   <check 2> | active |  |  | 0 | جی ہاں
+== answers
+   <check 1> | age_months | 26.3 | carried | 
+   <check 2> | age_months | 26.3 | carried | 
+== findings
+== check-ins
+== alerts
+   doctor_reply | info | The family replied to Dr. Test | Sana (•••5150) | paediatrics | P-0001 | doctor_reply:923000005150:<time>
+   emergency | bad | Emergency: the family wrote an emergency in the chat | Sana (...5150) | paediatrics | <check 1> | emergency:<check 1>
+== messages
+   in | text |  | paediatrics | (sent a code: accepted) | {}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   in | text |  | paediatrics | 2 | {}
+   out | note |  | paediatrics | سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز ب | {"audio": "audio/ur-female/read_aloud.on_by_default.ogg"}
+   out | choice |  | paediatrics | یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جواب | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | note | <check 1> | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {}
+   out | choice | <check 1> | paediatrics | کیا یہ Sana (2 سال) کے بارے میں ہے؟ | {"options": [{"id": "<child 1>", "label": "\u06c1\u0627\u06ba"}, {"id": "__other__", "label": "\u0646\u06c1\u06cc\u06ba"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | question | <check 1> | paediatrics | آج Sana کے بارے میں کیا پریشانی ہے؟ | {}
+   in | text | <check 1> | paediatrics | اسے کھانسی ہے | {}
+   out | section | <check 1> | paediatrics | اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھی | {}
+   out | instruction | <check 1> | paediatrics | اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.unable_to_drink.question.ogg"}
+   out | doctor | <check 1> | paediatrics | شالامار ہسپتال: Is she feeding today? | {"by": "Dr. Test"}
+   in | text | <check 1> | paediatrics | جی ہاں | {"to_doctor": "Dr. Test"}
+   out | note | <check 1> | paediatrics | شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔ | {}
+   in | text | <check 1> | paediatrics | نہیں | {"to_doctor": "Dr. Test"}
+   in | text | <check 1> | paediatrics | (sent a voice note) | {"pending": "unable_to_drink"}
+   out | note | <check 1> | paediatrics | اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے ج | {}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.unable_to_drink.question.ogg"}
+   in | text | <check 1> | paediatrics | وہ سانس نہیں لے رہی | {}
+   out | result | <check 1> | paediatrics |  | {"colour": "pink", "header": "\u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc: Sana \u06a9\u0648 \u0627\u0628\u06be\u06cc \u0688\u0627\u06a9\u0679\u0631 \u06a9\u06cc \u0636\u0631\u0648\u0631\u062a \u06c1\u06d2\u06d4", "emoji": "\ud83d\udd34", "todo": ["\u200fSana \u06a9\u0648 \u0627\u0628\u06be\u06cc \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc \u0644\u06d2 \u062c\u0627\u0626\u06cc\u06ba\u06d4 \u06cc\u06c1\u0627\u06ba \u0645\u0632\u06cc\u062f \u067e\u06cc\u063a\u0627\u0645\u0627\u062a \u06a9\u0627 \u0627\u0646\u062a\u0638\u0627\u0631 \u0646\u06c1 \u06a9\u0631\u06cc\u06ba\u06d4 \u0627\u06af\u0631 \u0648\u06c1\u0627\u06ba \u0646\u06c1\u06cc\u06ba \u067e\u06c1\u0646\u0686 \u0633\u06a9\u062a\u06d2 \u062a\u0648 \u0627\u06cc\u0645\u0628\u0648\u0644\u06cc\u0646\u0633 \u06a9\u06d2 \u0644\u06cc\u06d2 1122 \u067e\u0631 \u06a9\u0627\u0644 \u06a9\u0631\u06cc\u06ba\u06d4", "\u0627\u06af\u0631 \u0628\u0686\u06d2 \u06a9\u06cc \u0633\u0627\u0646\u0633 \u0646\u06c1\u06cc\u06ba \u0686\u0644 \u0631\u06c1\u06cc \u0627\u0648\u0631 \u0642\u0631\u06cc\u0628 \u06a9\u0648\u0626\u06cc \u0645\u0635\u0646\u0648\u0639\u06cc \u0633\u0627\u0646\u0633 \u062f\u06cc\u0646\u0627 \u062c\u0627\u0646\u062a\u0627 \u06c1\u0648 \u062a\u0648 \u06a9\u0627\u0644 \u06a9\u0631\u062a\u06d2 \u06c1\u0648\u0626\u06d2 \u0634\u0631\u0648\u0639 \u06a9\u0631 \u062f\u06cc\u06ba\u06d4"], "why": null, "action": "\u0634\u0627\u0644\u0627\u0645\u0627\u0631 (24 \u06af\u06be\u0646\u0679\u06d2): \u200e042-111-205-205\n\u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u06c1\u0633\u067e\u062a\u0627\u0644\u060c 2 \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0646\u06a9 \u0631\u0648\u0688\u060c \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0627\u0631\u06cc\u06a9\u0633 \u06a9\u0627\u0644\u0648\u0646\u06cc\u060c \u0644\u0627\u06c1\u0648\u0631\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "\u0631\u0627\u0633\u062a\u06d2 \u0645\u06cc\u06ba:", "steps": ["\u0631\u0627\u0633\u062a\u06d2 \u0645\u06cc\u06ba Sana \u06a9\u0648 \u06af\u0631\u0645 \u0631\u06a9\u06be\u06cc\u06ba\u06d4"]}, "footer": "\u06cc\u06c1 \u0635\u0631\u0641 \u0627\u0633 \u0628\u0627\u062a \u06a9\u0627 \u0627\u0646\u062f\u0627\u0632\u06c1 \u06c1\u06d2 \u06a9\u06c1 \u0628\u0686\u06d2 \u06a9\u0648 \u06a9\u062a\u0646\u06cc \u062c\u0644\u062f\u06cc \u062f\u06a9\u06be\u0627\u0646\u0627 \u06c1\u06d2\u060c \u062a\u0634\u062e\u06cc\u0635 \u0646\u06c1\u06cc\u06ba\u06d4", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}}
+   out | note | <check 2> | paediatrics | یہ چیٹ بوٹ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہ | {}
+   out | choice | <check 2> | paediatrics | کیا یہ Sana (2 سال) کے بارے میں ہے؟ | {"options": [{"id": "<child 1>", "label": "\u06c1\u0627\u06ba"}, {"id": "__other__", "label": "\u0646\u06c1\u06cc\u06ba"}]}
+   in | text | <check 2> | paediatrics | جی ہاں | {}
+   out | question | <check 2> | paediatrics | آج Sana کے بارے میں کیا پریشانی ہے؟ | {}
+   in | text | <check 2> | paediatrics | جی ہاں | {}
+   out | question | <check 2> | paediatrics | یہ چیٹ بوٹ صرف Sana کی صحت کے بارے میں مدد کر سکتا ہے۔ آج Sa | {}
+== Audit Log
+   enrolled |  | 1 child history:1, 1 number by desk | desk
+   access_granted |  |  | 
+   child_code_accepted | <child 1> |  | 
+   language_chosen |  | ur | 
+   consent_given |  | paediatrics | 
+   started_assessment | <child 1> | <check 1> | 
+   doctor_message |  | <check 1> by Dr. Test | Dr. Test
+   emergency_typed |  | paediatrics | 
+   emergency_bypass |  | history:2 | 
+   doctor_ended |  | <check 1> by Dr. Test | Dr. Test
+   started_assessment | <child 1> | <check 2> | 
+   off_topic |  | <check 2> | 

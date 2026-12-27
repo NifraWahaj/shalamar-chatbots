@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { api, ApiError, call, type Schemas } from '@/api/client';
+import { api, call, type Schemas } from '@/api/client';
+import { saveFile } from '@/lib/save-file';
 
 export type AuditEntry = Schemas['AuditEntry'];
 export type AuditFilters = {
@@ -38,35 +39,13 @@ export function useAuditSeal() {
   return useQuery({ queryKey: ['audit', 'verify'], queryFn: () => call(api.GET('/api/v2/audit/verify')) });
 }
 
-/** The entries the page shows, as a CSV file (administrators; the server records it). */
+/** The entries the page shows, as a CSV file (the server records it). */
 export async function downloadCsv(filters: AuditFilters): Promise<void> {
   const res = await api.GET('/api/v2/audit/export.csv', {
     params: { query: query(filters) },
     parseAs: 'blob',
   });
-  if (!res.response.ok || !(res.data instanceof Blob)) throw new ApiError(res.response.status, res.error);
-  const name =
-    /filename="([^"]+)"/.exec(res.response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'audit-log.csv';
-  const url = URL.createObjectURL(res.data);
-  const link = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
-/** Case data, de-identified: one row per check (administrators; recorded). */
-export async function downloadCaseDataCsv(): Promise<void> {
-  const res = await api.GET('/api/v2/study/export.csv', { parseAs: 'blob' });
-  if (!res.response.ok || !(res.data instanceof Blob)) throw new ApiError(res.response.status, res.error);
-  const name =
-    /filename="([^"]+)"/.exec(res.response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'case-data.csv';
-  const url = URL.createObjectURL(res.data);
-  const link = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  saveFile(res, 'audit-log.csv');
 }
 
 /** A date picked on the page, as the moment its day starts (and the day after ends) in UTC. */

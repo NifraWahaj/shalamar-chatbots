@@ -103,7 +103,7 @@ export function RegistryPage() {
                 setQuery(e.target.value);
                 setNotice(null);
               }}
-              placeholder="Search number, name or MR"
+              placeholder="Search by number, name or MR"
               aria-label="Search families"
               autoComplete="off"
               className="pl-8"
@@ -114,7 +114,7 @@ export function RegistryPage() {
           <p className="text-muted-foreground mb-1 text-xs">
             {words
               ? 'Matching your search'
-              : 'Code waiting or expired, or registered today. Search for anyone else.'}
+              : 'Code waiting or expired, or registered today. Search to find other families.'}
           </p>
           {found.isPending ? (
             <p className="text-muted-foreground text-xs">Loading…</p>
@@ -126,12 +126,12 @@ export function RegistryPage() {
             <NumbersList numbers={found.data.numbers} selected={selected} onSelect={select} />
           ) : (
             <p className="text-muted-foreground py-3 text-xs">
-              {words ? 'No families match.' : 'Nothing needs doing.'}
+              {words ? 'No families match.' : 'No action needed.'}
             </p>
           )}
           {found.data?.more && (
             <p className="text-muted-foreground mt-2 text-xs">
-              There are more. Search to find the right one.
+              More families match. Refine the search to find the right one.
             </p>
           )}
         </CardContent>

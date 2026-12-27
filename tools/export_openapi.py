@@ -4,7 +4,7 @@ Write the staff API's contract to frontend/, from which the front end generates 
 
     frontend/openapi.json          the staff API (src/shalamar/api_v2.py, src/shalamar/api_models.py),
                                    with each chatbot's own routes and shapes as the staff pages' server
-                                   mounts them (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/api.py)
+                                   mounts them (the paediatric chatbot's: bots/paediatrics/src/shalamar_paediatrics/staff/api.py)
 
     python3 tools/export_openapi.py           write them
     python3 tools/export_openapi.py --check   fail if it is out of date (make check runs this)

@@ -7,7 +7,7 @@ milk under 6 months, keep breastfeeding up to 2 years. Never with an emergency.
 
 from helpers import e
 
-from shalamar_paediatrics.conversation import home_care
+from shalamar_paediatrics.wording.results import home_care
 
 
 def steps(facts):

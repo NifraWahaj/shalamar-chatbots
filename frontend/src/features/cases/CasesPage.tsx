@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
-import { casePages } from '@/bots/cases';
-
-import { isShared, recordView, useCase, useCases } from './api';
+import { recordView, useCase, useCases } from './api';
 import { CaseList, type ListOptions } from './CaseList';
+import { CaseTabs } from './CaseTabs';
 import { HomeView } from './HomeView';
-import { SharedCaseView } from './SharedCaseView';
+import { familyOf } from './logic';
+import { CaseView } from './CaseView';
+import { StudyDownload } from './StudyDownload';
 
 const FOLD_KEY = 'fold-left';
 
@@ -56,11 +57,20 @@ export function CasesPage() {
       setParams((p) => {
         const next = new URLSearchParams(p);
         next.set('id', id);
+        next.delete('part');
         return next;
       });
     },
     [setParams],
   );
+
+  const setParam = (name: string, value: string) =>
+    setParams((p) => {
+      const next = new URLSearchParams(p);
+      if (value) next.set(name, value);
+      else next.delete(name);
+      return next;
+    });
 
   // Opening a case is recorded once per case opened (not on every refresh).
   useEffect(() => {
@@ -75,7 +85,7 @@ export function CasesPage() {
   const list = cases.data;
   const picked = list?.find((c) => c.id === selected);
   useEffect(() => {
-    if (picked && list && list.filter((x) => x.family === picked.family).length > 1) {
+    if (picked && list && list.filter((x) => familyOf(x) === familyOf(picked)).length > 1) {
       setExpanded((e) => (e.has(picked.family) ? e : new Set(e).add(picked.family)));
     }
   }, [picked, list]);
@@ -120,16 +130,19 @@ export function CasesPage() {
         >
           <div className="flex items-center justify-between border-b px-3 py-2">
             <h2 className="font-semibold">Conversations</h2>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label="Collapse"
-              title="Collapse"
-              onClick={() => fold(true)}
-            >
-              <ChevronLeftIcon />
-            </Button>
+            <span className="flex items-center gap-1">
+              <StudyDownload />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label="Collapse conversations"
+                title="Collapse conversations"
+                onClick={() => fold(true)}
+              >
+                <ChevronLeftIcon />
+              </Button>
+            </span>
           </div>
           {cases.isPending ? (
             <p className="text-muted-foreground p-4 text-center text-[13px]">Loading…</p>
@@ -173,35 +186,21 @@ export function CasesPage() {
         ) : !detail.data || !picked ? (
           <p className="text-muted-foreground">Loading…</p>
         ) : (
-          (() => {
-            // The chatbot's own view of its cases, by programme; the shared one otherwise.
-            const Own = casePages[picked.programme];
-            if (!Own) {
-              return isShared(detail.data) ? (
-                <SharedCaseView key={picked.id} c={picked} detail={detail.data} />
-              ) : (
-                <FullPageMessage title="Could not open this case" />
-              );
-            }
-            return (
-              <Own
-                key={picked.id}
-                c={picked}
-                detail={detail.data}
-                family={(list ?? []).filter((x) => x.family === picked.family)}
-                tab={tab}
-                onTab={(t) =>
-                  setParams((p) => {
-                    const next = new URLSearchParams(p);
-                    if (t) next.set('tab', t);
-                    else next.delete('tab');
-                    return next;
-                  })
-                }
-                onOpen={(id) => open(id)}
-              />
-            );
-          })()
+          <CaseTabs
+            key={picked.id}
+            c={picked}
+            part={params.get('part') ?? ''}
+            onPart={(id) => setParam('part', id)}
+          >
+            <CaseView
+              c={picked}
+              detail={detail.data}
+              family={(list ?? []).filter((x) => familyOf(x) === familyOf(picked))}
+              tab={tab}
+              onTab={(t) => setParam('tab', t)}
+              onOpen={(id) => open(id)}
+            />
+          </CaseTabs>
         )}
       </div>
     </div>

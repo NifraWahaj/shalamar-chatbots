@@ -1,14 +1,13 @@
-# Staff pages (React)
+# Staff portal (React)
 
-A single-page app: React 19 and TypeScript, built with Vite, served by the staff server
-(`src/shalamar/web.py`) from `frontend/dist`.
+The staff portal is a single-page application written in React 19 and TypeScript and built with Vite. The
+staff server (`src/shalamar/web.py`) serves the built files from `frontend/dist`. Node is required to build
+the portal, but not to run it.
 
-Node is needed to build it, not to run it: the server sends the built files.
-
-Every staff page is part of it: **Sign in**, **Triage Cases**, **Patient Registry**, **Staff
+The portal contains every staff page: **Sign in**, **Triage Cases**, **Patient Registry**, **Staff
 Accounts**, **Roles and permissions**, **Hospital announcements**, **Chatbot availability**,
 **Help** and the **Audit Log**, with the shared app bar (pages, alerts, system status, account
-menu). It talks only to the typed API, `/api/v2`.
+menu). It uses only the typed API, `/api/v2`.
 
 ## Stack
 
@@ -37,13 +36,13 @@ npm run test:coverage
 npm run e2e                 # build, then Playwright against a throwaway server (see below)
 ```
 
-`npm run dev` needs the FastAPI server running (`uv run python -m shalamar.web`); set `BACKEND_URL` if it
-is not on `http://127.0.0.1:8000`.
+`npm run dev` requires the FastAPI server (`uv run python -m shalamar.web`). Set `BACKEND_URL` if the server
+does not run on `http://127.0.0.1:8000`.
 
 ## The API contract
 
-The pages talk only to the typed API, `/api/v2` (`src/shalamar/api_v2.py`, models in `src/shalamar/api_models.py`).
-Its contract is generated, never written by hand:
+The pages use only the typed API, `/api/v2` (`src/shalamar/api_v2.py`, models in `src/shalamar/api_models.py`).
+The contract is generated and must not be edited manually:
 
 ```
 src/shalamar/api_models.py ──tools/export_openapi.py──> frontend/openapi.json ──npm run api:types──> src/api/schema.d.ts
@@ -85,6 +84,7 @@ src/
     system/       system status
     alerts/       the bell, pop-ups, sound and desktop notifications
   lib/            formatting, roles, small helpers
+  bots/<programme>/ one chatbot's own pages, its tests (`e2e/` for the browser ones) and its test data
   test/           fixtures and factories (typed from the contract), MSW server, render helper
 e2e/              Playwright tests and the fixture accounts
 ```
@@ -99,13 +99,14 @@ apart from the components.
 2. Add the page under `src/features/<name>/`, with a `route.tsx` that checks the capability.
 3. Add its path to `routes.tsx`, `SPA_PATHS` (`src/app/paths.ts`) and `PAGES` in `src/shalamar/web.py`
    (with the level the server checks before sending the app).
-4. Component tests beside it; an end-to-end test in `e2e/` for its main path.
+4. Component tests beside it; an end-to-end test in `e2e/` for its main path. A test that needs one chatbot goes in that
+   chatbot's folder: the shared tests pass with any chatbots, or none.
 
 ## Build modes
 
-There is one environment today. These modes only change how the pages are built; a separate
-staging environment (its own server, database, settings and WhatsApp test number) does not
-exist yet, and the staging mode is ready for when it does.
+At present there is one environment. The modes change only how the pages are built. A separate staging
+environment, with its own server, database, settings and WhatsApp test number, does not exist yet. The
+staging mode is prepared for it.
 
 | Mode        | Command                 | Banner                  | Source maps |
 | ----------- | ----------------------- | ----------------------- | ----------- |
@@ -113,26 +114,27 @@ exist yet, and the staging mode is ready for when it does.
 | Staging     | `npm run build:staging` | Staging: test data only | yes         |
 | Production  | `npm run build`         | none                    | no          |
 
-The settings are in `.env.development`, `.env.staging` and `.env.production` (nothing secret:
-everything here ends up in the browser). The Docker image builds production (`npm run build`).
+The settings are in `.env.development`, `.env.staging` and `.env.production` (they contain
+no secrets, because the browser receives all of these values). The Docker image builds production (`npm run build`).
 
 ## End-to-end tests
 
 `npm run e2e` builds the pages and starts `tools/e2e_server.py`: the real FastAPI server (the
-staff pages on port 8766, on a throwaway database), the test families and one fixture account per kind of user
-(`e2e/accounts.ts`). Nothing touches the real database, WhatsApp or the running services. It
-needs the Python with the server's requirements; if that is not `python3`, say which:
+staff pages on port 8766, on a throwaway database), one fixture account per kind of user
+(`e2e/accounts.ts`), and the chatbots listed in `CHATBOTS`, each with the test families it brings
+(`bots/<programme>/tools/e2e.py`). The tests do not use the real database, WhatsApp or the running services. They
+require a Python installation with the server's dependencies. If this is not `python3`, specify it:
 
 ```bash
 PYTHON=../.venv/bin/python npm run e2e
 npx playwright install chromium     # once, on a new machine
 ```
 
-To try the pages by hand against the same throwaway server: `python3 tools/e2e_server.py` (port 8765) and sign in as `admin`, `doctor`, `viewer`, `nurse` or `hod` with the password in `e2e/accounts.ts`.
+To use the pages manually on the same temporary server, run `python3 tools/e2e_server.py` (port 8765) and sign in as `admin`, `lead`, `doctor`, `viewer` or `frontdesk` with the password in `e2e/accounts.ts`.
 
 ## Security
 
-- The session is the server's `HttpOnly`, `SameSite=Strict` cookie; the pages never see it.
+- The session is the server's `HttpOnly`, `SameSite=Strict` cookie; the pages cannot read it.
 - Every request with a body is JSON, which a form on another site cannot send.
 - The pages are sent with a content security policy (only this server's scripts, no framing).
 - After signing in, only a page on this site is followed (`safeNext`), never another site.

@@ -1,0 +1,153 @@
+"""
+The paediatric chatbot's shapes in the staff API (bots/paediatrics/src/shalamar_paediatrics/staff/api.py): its case page,
+the IMNCI chart and help, clinician triage, medicine, and the children in the Patient Registry. Part of
+the same contract with the front end as src/shalamar/api_models.py.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from shalamar.api_models import Input, Model, Ok
+
+
+class FamilyNumber(Model):
+    phone: str
+    relation: str
+    state: str
+    state_text: str
+    code_expired: bool
+    consent: str | None
+
+
+class RegisteredChild(Model):
+    id: str
+    name: str
+    dob: str | None
+    mr: str | None
+    months: int | None
+    on_record: bool
+    code_state: Literal["waiting", "active", "expired"] = Field(
+        description="The child's own sign-in code (bots/paediatrics/src/shalamar_paediatrics/child_codes.py): waiting, active or expired "
+        "(or never given)."
+    )
+    code_state_text: str
+    more_mrs: list[str] = Field(description="Further MR numbers; the first is `mr`.")
+    same_as: str | None = Field(description="Another record staff marked as the same child.")
+    same_as_name: str | None
+
+
+class Family(Model):
+    phone: str
+    mr: str | None
+    state: str
+    state_text: str
+    numbers: list[FamilyNumber]
+    # "en" / "ur", or null for a family who has not been asked yet.
+    language: str | None = None
+    registered_by: str
+    registered_at: str | None
+    children: list[RegisteredChild]
+
+
+class NumberIn(Input):
+    phone: str = Field(max_length=30)
+    relation: str = Field(default="", max_length=20)
+
+
+class ChildIn(Input):
+    name: str = Field(max_length=200)
+    dob: str = Field(max_length=10, description="YYYY-MM-DD")
+    mr: str = Field(default="", max_length=50)
+
+
+class RegisterIn(Input):
+    numbers: list[NumberIn] = Field(min_length=1, max_length=3)
+    children: list[ChildIn] = Field(max_length=20)
+    mr: str = Field(default="", max_length=50)
+    confirm_duplicate: bool = False
+    parent_agreed: bool = Field(
+        default=False,
+        description="The front desk told the parent about the study and they agreed to their details being "
+        "stored. Required: nothing is stored without it.",
+    )
+
+
+class IssuedCode(Model):
+    phone: str
+    relation: str
+    code: str
+    child: str = Field(default="", description="The child this code is for.")
+    child_id: str = Field(default="", description="That child's id.")
+    qr_url: str = Field(
+        default="", description="What this code's QR code opens: WhatsApp with the code typed in; blank: no QR."
+    )
+
+
+class CodesIssued(Ok):
+    """One-time codes, shown once to staff to give to the family; never stored as themselves."""
+
+    phone: str
+    code: str
+    codes: list[IssuedCode]
+    code_hours: int
+    warnings: list[str] = []
+
+
+class AddChildIn(Input):
+    family: str = Field(max_length=30, description="Any number in the family.")
+    child: ChildIn
+    confirm_duplicate: bool = False
+
+
+class EditChildIn(AddChildIn):
+    pass
+
+
+class ChildAdded(Ok):
+    warnings: list[str] = []
+    # The new child's own sign-in code, shown once (bots/paediatrics/src/shalamar_paediatrics/child_codes.py).
+    phone: str | None = None
+    code: str | None = None
+    codes: list[IssuedCode] = []
+    code_hours: int | None = None
+
+
+class ChildIdIn(Input):
+    family: str = Field(max_length=30, description="Any number in the family.")
+
+
+class ChildMrIn(ChildIdIn):
+    mr: str = Field(max_length=50)
+
+
+class ChildLinkIn(ChildIdIn):
+    same_as: str = Field(max_length=50, description="The other record's MR number (or its id).")
+
+
+class CaseMove(Model):
+    """A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/staff/movecase.py)."""
+
+    at: str
+    by: str = Field(description="The username of the staff member who moved it.")
+    was: str = Field(description="The child it was on.")
+    now: str = Field(description="The child it was moved to.")
+
+
+class Sibling(Model):
+    """Another child in the same family, that a check may be moved to."""
+
+    id: str
+    name: str
+    dob: str
+
+
+class MoveIn(Model):
+    child_id: str = Field(description="The child in the same family to move this check to.")
+
+
+class MoveView(Model):
+    moves: list[CaseMove]
+    siblings: list[Sibling]

@@ -10,11 +10,18 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { when } from '@/lib/format';
 
-import { useAnnouncements, usePreview, useSend, type AudienceIn } from './api';
+import {
+  useAnnouncements,
+  usePreview,
+  useRecipients,
+  useSend,
+  type AudienceIn,
+  type Recipients,
+} from './api';
 
 const MAX_TEXT = 600;
 
-/** Hospital announcements: a notice to every registered family. */
+/** Hospital announcements: a notice to every registered family, or to one chatbot's. */
 export function AnnouncementsPage() {
   return (
     <>
@@ -27,14 +34,44 @@ export function AnnouncementsPage() {
   );
 }
 
+const to = (programme = ''): AudienceIn => ({
+  audience: programme ? 'programme' : 'all',
+  programme,
+  family: '',
+  child_id: '',
+});
+
+/** Whom this person can write to: every family, the families of one chatbot, or a choice. */
+function choicesOf(r: Recipients) {
+  const each = r.programmes.map((p) => ({ name: `Families of ${p.name}`, target: to(p.id) }));
+  if (!r.all_families) return each;
+  const all = { name: 'All families', target: to() };
+  return each.length > 1 ? [all, ...each] : [all];
+}
+
 function Compose() {
+  const recipients = useRecipients();
+  if (recipients.isError) {
+    return (
+      <p role="alert" className="text-destructive text-[13px]">
+        {recipients.error.message}
+      </p>
+    );
+  }
+  if (!recipients.data) return <p className="text-muted-foreground text-xs">Loading…</p>;
+  return <ComposeForm choices={choicesOf(recipients.data)} />;
+}
+
+function ComposeForm({ choices }: { choices: ReturnType<typeof choicesOf> }) {
   const send = useSend();
   const confirm = useConfirm();
   const [kind, setKind] = useState('');
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const target: AudienceIn = { audience: 'all', family: '', child_id: '' };
-  const reach = usePreview(target);
+  // Nothing is chosen at first where there is a choice: a notice cannot be taken back.
+  const [picked, setPicked] = useState(choices.length === 1 ? 0 : -1);
+  const chosen = choices[picked];
+  const reach = usePreview(chosen?.target ?? null);
 
   const submit: SubmitEventHandler = (e) => {
     e.preventDefault();
@@ -43,18 +80,22 @@ function Compose() {
 
   const sendNow = async () => {
     setError(null);
+    if (!chosen) {
+      setError('Choose the recipients.');
+      return;
+    }
     if (!text.trim()) {
-      setError('Write the message.');
+      setError('Enter a message.');
       return;
     }
     const ok = await confirm({
-      title: 'Send this announcement now?',
-      description: `It goes to ${reach.data?.sent ?? 0} of ${reach.data?.total ?? 0} families now. It cannot be taken back.`,
+      title: `Send this announcement to ${chosen.name.replace(/^A/, 'a').replace(/^F/, 'the f')} now?`,
+      description: `It goes to ${reach.data?.sent ?? 0} of ${reach.data?.total ?? 0} families now. It cannot be recalled.`,
       confirmLabel: 'Send',
     });
     if (!ok) return;
     send.mutate(
-      { ...target, kind, text },
+      { ...chosen.target, kind, text },
       {
         onSuccess: (out) => {
           toast.success(`Sent to ${out.sent} of ${out.total} families.`);
@@ -68,13 +109,35 @@ function Compose() {
   return (
     <Card className="gap-3">
       <CardHeader>
-        <CardTitle className="text-[15px]">Send a hospital notice</CardTitle>
+        <CardTitle className="text-[15px]">New announcement</CardTitle>
         <CardDescription className="text-[13px]">
-          Goes to every registered family, marked as a Shalamar Hospital notice.
+          {chosen?.target.audience === 'all'
+            ? 'Sent to every registered family'
+            : chosen
+              ? `Sent to the ${chosen.name.replace(/^F/, 'f')}`
+              : 'Sent to the families you choose'}
+          , marked as a Shalamar Hospital notice.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="grid gap-4 text-[13px]">
+          {choices.length > 1 && (
+            <fieldset className="grid gap-1.5">
+              <legend className="mb-1 text-sm font-medium">Recipients</legend>
+              {choices.map((one, i) => (
+                <label key={one.name} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="audience"
+                    checked={picked === i}
+                    onChange={() => setPicked(i)}
+                    className="accent-primary"
+                  />
+                  {one.name}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="grid gap-1.5">
             <Label htmlFor="announcement-heading">Heading (optional)</Label>
             <Input
@@ -136,7 +199,7 @@ function History() {
       <CardHeader>
         <CardTitle className="text-[15px]">Sent announcements</CardTitle>
         <CardDescription className="text-[13px]">
-          Every notice is also recorded in the Audit Log.
+          Each announcement is also recorded in the Audit Log.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-2.5 text-[13px]">

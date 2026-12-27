@@ -1,4 +1,4 @@
-"""Wrong sign-in codes, counted per number, so a code cannot be guessed (conversation.py)."""
+"""Wrong sign-in codes, counted per number, so a code cannot be guessed (src/shalamar/signup.py)."""
 
 from __future__ import annotations
 

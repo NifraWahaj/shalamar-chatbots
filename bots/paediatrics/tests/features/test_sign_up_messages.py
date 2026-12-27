@@ -1,5 +1,5 @@
 """What a family is told while signing up, message for message, as it was before sign-up moved
-into the platform (src/shalamar/signup.py, 23 Dec 2026), except three changes Nifra decided:
+into the platform (src/shalamar/signup.py), except three agreed changes:
 
 - a number that is not registered is told "If you or your child are unwell..." (was "If your child");
 - a registered number whose code has not been accepted gets only "Please send your Shalamar code",
@@ -25,9 +25,9 @@ import pytest
 from helpers import router_for
 
 from shalamar import whatsapp
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 RECORDED = json.loads((Path(__file__).resolve().parents[1] / "data" / "sign_up_messages.json").read_text())
@@ -128,11 +128,11 @@ def run(steps):
 
 
 def pause(conv):
-    conv.store.pause_all(by="test", reason="maintenance")
+    conv.store.pause(by="test", reason="maintenance")
 
 
 def unpause(conv):
-    conv.store.resume_all(by="test") if hasattr(conv.store, "resume_all") else None
+    conv.store.end_pause()
 
 
 def switch_off(conv):

@@ -135,11 +135,11 @@ export function RegisterForm({ forms, onClose, onCodes, onOpenNumber, checked }:
   const close = async () => {
     if (filled || unfinished) {
       const ok = await confirm({
-        title: unfinished ? 'Leave the rest unregistered?' : 'Discard this family?',
+        title: unfinished ? 'Close without registering the rest?' : 'Discard this family?',
         description: unfinished
-          ? 'What was saved stays registered. The rest is lost.'
-          : 'What you have typed will be lost. The family is not registered.',
-        confirmLabel: unfinished ? 'Leave it' : 'Discard',
+          ? 'Saved registrations are kept. Unsaved details are lost.'
+          : 'Unsaved details are lost, and the family is not registered.',
+        confirmLabel: unfinished ? 'Close' : 'Discard',
         cancelLabel: 'Keep editing',
         destructive: true,
       });
@@ -201,8 +201,7 @@ export function RegisterForm({ forms, onClose, onCodes, onOpenNumber, checked }:
               )}
               {known === 'elsewhere' && (
                 <p className="mt-1.5">
-                  This number already uses another Shalamar chatbot. Check it is the right number before going
-                  on.
+                  This number already uses another Shalamar chatbot. Confirm the number before continuing.
                 </p>
               )}
             </div>
@@ -239,7 +238,7 @@ export function RegisterForm({ forms, onClose, onCodes, onOpenNumber, checked }:
           ))}
 
           <Button type="submit" className="w-full" disabled={busy || !ready}>
-            {saved ? 'Try the rest again' : 'Register and issue code'}
+            {saved ? 'Retry unsaved registrations' : 'Register and issue code'}
           </Button>
           <div role="alert" className="text-destructive text-[13px] empty:hidden">
             {error}

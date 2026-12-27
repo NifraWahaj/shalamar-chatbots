@@ -15,8 +15,10 @@ the check again either, so the two faults compounded.
 
 from helpers import Chat, e
 
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation, _wants_language, _wants_restart
+from shalamar.typed import _wants_language
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.commands import _wants_restart
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 MOTHER = "923000009101"

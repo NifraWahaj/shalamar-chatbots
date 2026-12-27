@@ -1,5 +1,5 @@
-"""What the conversation log keeps before a number has agreed to a chatbot's consent (Nifra,
-23 Dec 2026): none of the words it types, codes included. Kept: that it wrote, whether a code was
+"""What the conversation log keeps before a number has agreed to a chatbot's consent:
+none of the words it types, codes included. Kept: that it wrote, whether a code was
 right, a message it cannot open as what it was, its language and its answer to the consent, and
 every reply it was sent. Played through the platform alone with the stand-in chatbots.
 
@@ -93,8 +93,8 @@ def test_a_paused_stopped_or_doctors_family_who_has_not_agreed_keeps_no_words(ch
     home = phone.store.family_of("whatsapp", PHONE)
     until = (datetime.now(UTC) + timedelta(hours=1)).isoformat(timespec="seconds")
     states = {
-        "stopped": (lambda: phone.store.hold(home, by="desk"), lambda: phone.store.release(home)),
-        "paused": (lambda: phone.store.pause_all(by="admin", reason="maintenance"), phone.store.resume_all),
+        "stopped": (lambda: phone.store.hold(home, "sample", by="desk"), lambda: phone.store.release(home, "sample")),
+        "paused": (lambda: phone.store.pause(by="admin", reason="maintenance"), phone.store.end_pause),
         "doctor": (lambda: phone.store.set_doctor("whatsapp", PHONE, "dr", until),
                    lambda: phone.store.finish_doctor("whatsapp", PHONE)),
     }  # fmt: skip

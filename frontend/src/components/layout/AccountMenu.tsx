@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useLogout } from '@/features/auth/api';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { partHref, useBotParts } from '@/features/parts/api';
 import type { Summary } from '@/features/system/summary';
 import { initials } from '@/lib/format';
 import { roleColour } from '@/lib/role-colours';
@@ -52,6 +53,8 @@ export function AccountMenu({
   const me = useCurrentUser();
   const logout = useLogout();
   const here = useLocation().pathname;
+  const parts = useBotParts().data?.filter((p) => p.where === 'menu') ?? [];
+  const chatbots = [...new Map(parts.map((p) => [p.programme, p.programme_name]))];
 
   const item = (l: NavLink) => {
     const Icon = ICON[l.href];
@@ -106,18 +109,12 @@ export function AccountMenu({
           </span>
         </DropdownMenuLabel>
 
-        {me.capabilities.manage_staff ? (
+        {ADMIN_LINKS.some((l) => me.capabilities[l.needs]) && (
           <DropdownMenuGroup>
             <div className={sectionClass}>Administration</div>
-            {ADMIN_LINKS.map(item)}
+            {ADMIN_LINKS.filter((l) => me.capabilities[l.needs]).map(item)}
           </DropdownMenuGroup>
-        ) : me.capabilities.read_audit ? (
-          // MS, Heads of Department and Director of Nursing: the Audit Log only, read-only.
-          <DropdownMenuGroup>
-            <div className={sectionClass}>Governance</div>
-            {ADMIN_LINKS.filter((l) => l.href === '/audit').map(item)}
-          </DropdownMenuGroup>
-        ) : null}
+        )}
 
         {MORE_LINKS.some((l) => me.capabilities[l.needs]) && (
           <DropdownMenuGroup>
@@ -125,6 +122,16 @@ export function AccountMenu({
             {MORE_LINKS.filter((l) => me.capabilities[l.needs]).map(item)}
           </DropdownMenuGroup>
         )}
+
+        {/* Pages of a chatbot's own, under its name. */}
+        {chatbots.map(([programme, name]) => (
+          <DropdownMenuGroup key={programme}>
+            <div className={sectionClass}>{name}</div>
+            {parts
+              .filter((p) => p.programme === programme)
+              .map((p) => item({ href: partHref(p), label: p.title }))}
+          </DropdownMenuGroup>
+        ))}
 
         <DropdownMenuSeparator />
         <DropdownMenuGroup>

@@ -1,4 +1,4 @@
-"""The Audit Log keeps IDs only (Nifra, 22 Dec 2026): no phone numbers, names, MR numbers, parents'
+"""The Audit Log keeps IDs only: no phone numbers, names, MR numbers, parents'
 words, medicines or notes in what it stores. What staff read is looked up as the page is shown, so
 it reads as it did; what an entry said in words is in the family's own history, deleted with the
 family, and a removed family shows as such.
@@ -16,10 +16,10 @@ import pytest
 from helpers import paediatric_calls, router_for
 
 import maintenance
-from shalamar import accounts, assign, audit_log, cases, clock, numbers, whatsapp
-from shalamar_paediatrics import medicine, movecase, registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar import accounts, assign, audit_log, cases, clock, medicine, numbers, whatsapp
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import child_records, movecase, registration
 
 A, B = "923000004501", "923000004502"
 BOSS = {"id": "x", "username": "boss", "name": "Boss"}
@@ -62,25 +62,23 @@ def played(tmp_path, monkeypatch):
     registration.register(store, staff, B, "", [{"name": "Zaynab Testname", "dob": dob(14)}], confirm_duplicate=True)
     z, b = store.children(store.household_for("phone", A))
     registration.add_child(store, staff, A, {"name": "Noor Testname", "dob": dob(8)})
-    registration.edit_child(store, staff, A, b.id, {"name": "Bilal Testname Khan", "dob": dob(41), "mr": "MR-B1"})
-    registration.add_child_mr(store, staff, A, z.id, "MR-Z2")
-    registration.remove_child_mr(store, staff, A, z.id, "MR-Z2")
+    child_records.edit_child(store, staff, A, b.id, {"name": "Bilal Testname Khan", "dob": dob(41), "mr": "MR-B1"})
+    child_records.add_child_mr(store, staff, A, z.id, "MR-Z2")
+    child_records.remove_child_mr(store, staff, A, z.id, "MR-Z2")
     other = store.children(store.household_for("phone", B))[0]
-    registration.link_child(store, staff, A, z.id, other.id)
-    registration.unlink_child(store, staff, A, z.id)
+    child_records.link_child(store, staff, A, z.id, other.id)
+    child_records.unlink_child(store, staff, A, z.id)
     for text in (out["codes"][0]["code"], "English", "I agree", "yes", "cough and fever", "no", "no"):
         say(A, text)
-    store.pause_all(by="boss", reason="maintenance")
-    say(A, "my child is not breathing")
-    store.resume_all()
     aid = store.db.execute("SELECT id FROM assessment ORDER BY started_at").fetchone()[0]
+    say(A, "my child is not breathing")
     store.audit_viewed("dr.hina", aid, channel="whatsapp", sender_id=A, subject=z.id)
     calls = paediatric_calls(store)
     case = cases.resolve(store, calls, aid)
     # As the staff pages do (src/shalamar/api_v2.py): filed under who the case is about.
     assign.take(store, staff, case, subject=cases.subject(calls, case))
     assign.review(store, staff, case, "Spoke to the mother; Zainab is better.", subject=cases.subject(calls, case))
-    medicine.start(store, engine, staff, aid, {
+    medicine.start(store, calls, staff, case, {
         "medicine": "Amoxicillin syrup", "strength": "250 mg / 5 ml", "dose": "5 ml", "per_day": 2,
         "times": ["08:00", "20:00"], "food": "after", "days": 2,
         "start_date": (datetime.now(UTC).date() + timedelta(days=1)).isoformat(), "reminder": "both",
@@ -124,7 +122,7 @@ def test_the_page_reads_as_before(check, played):
     check(
         "the doctor's note",
         _said(rows, "case_reviewed"),
-        ["Marked case P-0001 reviewed (Child's illness): Spoke to the mother; Zainab is better."],
+        ["Marked case P-0001 reviewed (Paediatrics): Spoke to the mother; Zainab is better."],
     )
     check("the parent's words", _said(rows, "emergency_bypass"), ["My child is not breathing"])
     check("the medicine", _said(rows, "medicine_started")[0].startswith("Amoxicillin syrup 250 mg / 5 ml"), True)
@@ -137,6 +135,36 @@ def test_the_page_reads_as_before(check, played):
         [(m["was"], m["now"]) for m in movecase.moves(store, aid)],
         [("Zainab Testname", "Bilal Testname Khan")],
     )
+
+
+def test_patient_details_are_hidden(check, played):
+    """Without the permission, or for another programme's patients: who did what, when and to which case
+    or family, and nothing of who the patient is or what was said about them, on the page and exported."""
+    store, *_ = played
+    calls = paediatric_calls(store)
+    store.audit("too_new_to_name", detail="Zainab Testname")  # an event the platform does not know
+    store.audit("staff_changed", detail="dr.hina: name by boss", actor="boss")
+    rows = audit_log.rows(store, calls, patients_of=set())
+    full = audit_log.rows(store, calls, patients_of={"paediatrics"})
+    said = audit_log.to_csv(rows)
+    check("no name, MR number, medicine, note or parent's words", [s for s in SECRETS if s.lower() in said.lower()], [])
+    check("no digits of a phone number", [d for d in ("4501", "4502", "4503") if d in said], [])
+    check("no clinical result", [w for w in ("OPD", "care at home", "findings") if w in said], [])
+    check("every entry is still there, by the same people, at the same time",
+          [(r["id"], r["who"], r["at"], r["label"]) for r in rows],
+          [(r["id"], r["who"], r["at"], r["label"]) for r in full])  # fmt: skip
+    check("a review: the case, and no note", [(r["case"], r["detail"]) for r in rows if r["action"] == "case_reviewed"],
+          [("P-0001", "Marked case P-0001 reviewed (Paediatrics)")])  # fmt: skip
+    check("the chatbot's own entries give the case number", {r["case"] for r in rows if r["action"] == "case_moved"},
+          {"P-0001"})  # fmt: skip
+    check("a correction", _said(rows, "child_edited"), [audit_log.WITHHELD])
+    references = [{r["reference"] for r in found if r["action"] == "enrolled"} for found in (rows, full)]
+    check("two families, by the same references in both views", (len(references[0]), references[0]),
+          (2, references[1]))  # fmt: skip
+    check("staff accounts in full", _said(rows, "staff_changed"), _said(full, "staff_changed"))
+    check("a hidden name cannot be found by searching", audit_log.matching(rows, q="Zainab"), [])
+    check("the details are still kept", "Spoke to the mother" in audit_log.to_csv(full), True)
+    check("the programme's own patients are shown", full, audit_log.rows(store, calls))
 
 
 def test_a_removed_family(check, played):

@@ -4,24 +4,24 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCurrentUser } from '@/features/auth/current-user';
-import { programmeName, useProgrammes } from '@/features/staff/programmes';
+import { programmeName, programmesOf, useProgrammes } from '@/features/staff/programmes';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import type { CaseSummary } from './api';
-import { groupByFamily, matches, recentEmergency, sortCases, tagOf, type Filters } from './logic';
+import {
+  dotOf,
+  groupByFamily,
+  isEmergency,
+  matches,
+  outcomeOptions,
+  recentEmergency,
+  sortCases,
+  tagOf,
+  type Filters,
+} from './logic';
 
 const ANY = '__any__';
-const DOT: Record<string, string> = { pink: 'bg-[#d92d20]', yellow: 'bg-[#f79009]', green: 'bg-[#12b76a]' };
-const TAG: Record<string, string> = {
-  stop: 'bg-danger-bg text-destructive',
-  live: 'bg-secondary text-primary',
-  other: 'bg-muted text-muted-foreground',
-  pink: 'bg-[#fdecec] text-[#c62828]',
-  yellow: 'bg-[#fff6db] text-[#9a6b00]',
-  green: 'bg-[#e8f5e9] text-[#2e7d32]',
-};
-const TODAY: Record<string, string> = { pink: 'Emergency', yellow: 'Seen today', green: 'Home care' };
 const STATUSES = [
   ['', 'Any status'],
   ['attention', 'Needs attention'],
@@ -29,15 +29,8 @@ const STATUSES = [
   ['complete', 'Finished'],
   ['stopped', 'Stopped'],
   ['mine', 'My cases'],
-  ['unassigned', 'Not taken yet'],
+  ['unassigned', 'Unassigned'],
   ['differs', 'Would differ today'],
-] as const;
-const OUTCOMES = [
-  ['', 'Any outcome'],
-  ['pink', 'Emergency'],
-  ['yellow', 'Seen today'],
-  ['green', 'Home care'],
-  ['not_covered', 'Not covered'],
 ] as const;
 
 export type ListOptions = Filters & {
@@ -57,13 +50,10 @@ type Props = {
   onToggleFamily: (family: string) => void;
 };
 
-const dot = (c: CaseSummary) =>
-  c.state === 'complete' ? (DOT[c.colour ?? ''] ?? 'bg-gray-300') : 'bg-gray-300';
-
 function Tag({ c }: { c: CaseSummary }) {
   const t = tagOf(c);
   return (
-    <span className={cn('rounded-full px-2 py-px text-[11px] font-semibold whitespace-nowrap', TAG[t.tone])}>
+    <span className={cn('rounded-full px-2 py-px text-[11px] font-semibold whitespace-nowrap', t.look)}>
       {t.label}
     </span>
   );
@@ -116,12 +106,14 @@ export function CaseList({
 }: Props) {
   const me = useCurrentUser();
   const shown = cases.filter((c) => matches(c, o, me.id));
-  // "Would differ today" is for the doctors who would phone a family, and administrators.
-  const reviews = me.roles.some((r) => r === 'doctor' || r === 'system_admin');
+  // "Would differ today" is for those who would phone a family.
+  const reviews = me.capabilities.review_cases;
   const statuses = STATUSES.filter(([v]) => v !== 'differs' || reviews);
   // A staff member who works in more than one programme can narrow the list to one.
-  const many = me.programmes.length > 1 || me.roles.includes('system_admin');
   const all = useProgrammes();
+  const mine = programmesOf(me, all);
+  const many = mine.length > 1;
+  const offered = mine.filter((p) => !o.programme || p.id === o.programme);
   const nFilters = Number(Boolean(o.status)) + Number(Boolean(o.outcome)) + Number(Boolean(o.programme));
 
   const row = (c: CaseSummary, nested: boolean) => (
@@ -136,7 +128,7 @@ export function CaseList({
         c.id === selected && 'bg-secondary',
       )}
     >
-      <i aria-hidden="true" className={cn('size-2 rounded-full', dot(c))} />
+      <i aria-hidden="true" className={cn('size-2 rounded-full', dotOf(c))} />
       <b className="truncate">
         {nested ? (
           when(c.last_at)
@@ -158,7 +150,7 @@ export function CaseList({
             {c.progress && ` · ${c.progress}`}
             <Assignee c={c} />
             {o.status === 'differs' && c.differs_today && (
-              <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
+              <span className="text-destructive"> · Today's rules: {c.differs_today.label}</span>
             )}
           </>
         )}
@@ -176,7 +168,7 @@ export function CaseList({
               type="search"
               value={o.q}
               onChange={(e) => onOptions({ q: e.target.value })}
-              placeholder="Search case number, initials or last 4 digits"
+              placeholder="Search by case number, initials or last 4 digits"
               aria-label="Search conversations"
               className="h-8 pl-8"
             />
@@ -202,7 +194,7 @@ export function CaseList({
               <Simple
                 label="Outcome"
                 value={o.outcome}
-                options={OUTCOMES}
+                options={outcomeOptions(offered)}
                 onChange={(outcome) => onOptions({ outcome })}
               />
               {many && (
@@ -210,10 +202,13 @@ export function CaseList({
                   label="Programme"
                   value={o.programme ?? ''}
                   options={[
-                    ['', 'Every programme'],
-                    ...all.map((p): readonly [string, string] => [p.id, p.name]),
+                    ['', 'All programmes'],
+                    ...mine.map((p): readonly [string, string] => [p.id, p.name]),
                   ]}
-                  onChange={(programme) => onOptions({ programme })}
+                  onChange={(programme) =>
+                    // An outcome of one programme means nothing in another's list.
+                    onOptions({ programme, outcome: o.outcome.includes(':') ? '' : o.outcome })
+                  }
                 />
               )}
               <Simple
@@ -230,7 +225,7 @@ export function CaseList({
                 value={o.byFamily ? 'family' : 'all'}
                 options={[
                   ['family', 'By family'],
-                  ['all', 'Every conversation'],
+                  ['all', 'All conversations'],
                 ]}
                 onChange={(v) => onOptions({ byFamily: v === 'family' })}
               />
@@ -241,13 +236,13 @@ export function CaseList({
                 checked={o.follow}
                 onChange={(e) => onOptions({ follow: e.target.checked })}
               />
-              Follow live (open each new conversation)
+              Open new conversations automatically
             </label>
           </div>
         )}
       </div>
       {shown.length === 0 ? (
-        <p className="text-muted-foreground p-4 text-center text-[13px]">No conversations match.</p>
+        <p className="text-muted-foreground p-4 text-center text-[13px]">No matching conversations.</p>
       ) : !o.byFamily ? (
         sortCases(shown, o.urgent).map((c) => row(c, false))
       ) : (
@@ -274,7 +269,7 @@ export function CaseList({
                   current && 'bg-secondary',
                 )}
               >
-                <i aria-hidden="true" className={cn('size-2 rounded-full', dot(c))} />
+                <i aria-hidden="true" className={cn('size-2 rounded-full', dotOf(c))} />
                 <span className="truncate">
                   <span className="text-muted-foreground">{c.case_number} · </span>
                   {people.map((k, i) => (
@@ -287,12 +282,12 @@ export function CaseList({
                     </span>
                   ))}
                 </span>
-                <span className="text-muted-foreground text-xs">{when(c.last_at)}</span>
+                <span className="text-muted-foreground justify-self-end text-xs">{when(c.last_at)}</span>
                 <span className="text-muted-foreground col-start-2 truncate text-xs">
                   {c.who}
                   <Assignee c={c} />
                   {o.status === 'differs' && c.differs_today && (
-                    <span className="text-destructive"> · Today's rules: {TODAY[c.differs_today]}</span>
+                    <span className="text-destructive"> · Today's rules: {c.differs_today.label}</span>
                   )}
                   {many && (
                     <span className="text-primary">
@@ -304,7 +299,7 @@ export function CaseList({
                       )}
                     </span>
                   )}
-                  {recentEmergency(g.all) && !(c.state === 'complete' && c.colour === 'pink') && (
+                  {recentEmergency(g.all) && !isEmergency(c) && (
                     <span className="text-destructive" title="An emergency outcome in the last 7 days">
                       {' · '}Recent emergency
                     </span>

@@ -18,5 +18,5 @@ it('offers job titles by department, most senior first', () => {
     ['Front desk', ['registration_officer']],
   ]);
   expect(jobTitleName(staffOptions, '')).toBe('No job title');
-  expect(roleTitles(staffOptions, ['doctor', 'system_admin'])).toBe('Doctor, System administrator');
+  expect(roleTitles(staffOptions, ['doctor', 'system_admin'])).toBe('Doctor, System Administrator');
 });

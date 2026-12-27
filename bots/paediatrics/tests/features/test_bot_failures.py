@@ -113,9 +113,13 @@ def test_the_service_starts_without_the_ones_that_fail(check, tmp_path, monkeypa
     )
 
 
-def test_the_service_is_built_with_no_other_chatbot_today(check, tmp_path):
+def test_the_service_is_built_with_every_chatbot_listed(check, tmp_path):
+    from shalamar import plug, programmes, settings
+
     built = whatsapp.make_router(PlatformStore(tmp_path / "triage.db"))
-    check("the paediatric chatbot alone", (list(built.described), list(built.bots)), (["paediatrics"], ["paediatrics"]))
+    check("none is left out", len(built.bots), len(plug.listed(settings.get().chatbots)))
+    known = list(programmes.known())
+    check("each described and running, in the listed order", (list(built.described), list(built.bots)), (known, known))
 
 
 # ---------------------------------------------------------------- a reply that cannot be sent
@@ -308,16 +312,16 @@ def test_a_hanging_chatbot_holds_up_only_itself(check, tmp_path, monkeypatch):
     )
 
 
-def test_a_failure_with_no_programme_known_goes_to_administrators(check, tmp_path):
+def test_a_number_with_no_programme_known_goes_to_registry_staff(check, tmp_path):
     from shalamar_paediatrics.store import SQLiteStore
 
     store = SQLiteStore(tmp_path / "a.db")
     router.alert_programmes(store, [], "error", router.COULD_NOT_ANSWER, level="bad", sender_id="923001", key="k")
     rows = [a for a in store.alerts() if a["kind"] == "error"]
-    check("one alert, for administrators only", [(a["programme"], a["for_role"]) for a in rows], [("", "admin")])
+    check("one alert, for registry staff only", [(a["programme"], a["for_role"]) for a in rows], [("", "registry")])
     check(
-        "not shown to a programme's staff",
-        [a for a in store.alerts(admin=False, programmes={"paediatrics"}) if a["kind"] == "error"],
+        "not shown to a programme's doctors or administrators",
+        [a for a in store.alerts(admin=True, registry=False, programmes={"paediatrics"}) if a["kind"] == "error"],
         [],
     )
 
@@ -330,7 +334,7 @@ def test_the_paediatric_description_fits_whatsapp(check):
     check("no problem", plug.description_problem(DESCRIPTION), None)
 
 
-# ------------------------------------------- nothing of the answer can go (Nifra, 23 Dec 2026; H4, H5)
+# ------------------------------------------- nothing of the answer can go
 @pytest.mark.parametrize(
     "items",
     [[], [Item("text", "x" * 5000)], [Item("sticker", "hi")]],

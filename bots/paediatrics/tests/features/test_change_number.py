@@ -18,8 +18,8 @@ went. Anything that lets the wrong phone back in is deleted, not moved.
 from helpers import Chat, e, paediatric_calls
 
 from shalamar import audit_log, numbers
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 WRONG = "923000007777"  # the digit staff typed

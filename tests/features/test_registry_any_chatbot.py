@@ -59,7 +59,7 @@ def desk(tmp_path, monkeypatch):
     (dist / "index.html").write_text("<!doctype html>")
     app = web.create_app(phone.store, chatbots=phone.loaded, frontend_dist=dist)
 
-    def signed_in(username: str, works: list[str], role: str = "front_desk") -> TestClient:
+    def signed_in(username: str, works: list[str], role: str = "registration_officer") -> TestClient:
         out = accounts.create(phone.store, BOSS, username, username, [role], PW, works_in=works)
         assert out.get("ok"), out
         c = TestClient(app)
@@ -248,7 +248,7 @@ def test_the_audit_log_keeps_ids_and_shows_names(check, desk):
 def test_who_may(check, desk):
     _phone, _app, signed_in = desk
     c = signed_in("dr", ["sample"], "doctor")
-    check("only staff who use the registry", _open(c).get("error"), "Your account does not allow this.")
+    check("only staff who use the registry", _open(c).get("error"), "You do not have permission to do this.")
 
 
 def test_a_chatbot_keeps_its_own_people_wholly_or_not(check, desk):

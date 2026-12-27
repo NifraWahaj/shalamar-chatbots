@@ -8,7 +8,8 @@ emergency, recorded as outside the guideline (OTHER_WORRY); no leaves the result
 
 from helpers import e
 
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation import prompts
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"
@@ -65,6 +66,6 @@ def test_anything_else(check, tmp_path):
 
 def test_yes_and_no_only(check, tmp_path):
     conv = Conversation(e, SQLiteStore(tmp_path / "b.db"), require_enrolment=False)
-    reply = conv._question("other_worry")
+    reply = prompts.question(conv.engine, "other_worry")
     check("Yes and No, no Not sure", [o["label"] for o in reply.data["options"]], ["Yes", "No"])
-    check("other questions keep Not sure", len(conv._question("convulsions").data["options"]), 3)
+    check("other questions keep Not sure", len(prompts.question(conv.engine, "convulsions").data["options"]), 3)

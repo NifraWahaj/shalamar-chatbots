@@ -1,40 +1,119 @@
 """What the platform says and shows about the paediatric chatbot (src/shalamar/plug.py): its own
-words, kept with it rather than in the platform. Its Urdu is in its own languages/ur/lines.yaml."""
+words, kept with it rather than in the platform. Its lines, in every language, are in its own languages/lines.yaml."""
 
 from __future__ import annotations
 
-import yaml
-
-from shalamar.plug import Description, Field, Registers
-from shalamar_paediatrics.engine import RULES_PATH
-from shalamar_paediatrics.paths import LANGUAGES, MEDIA
+from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Source, Study
+from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
+from shalamar_paediatrics.rules import guideline
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.words import pair, say
 
 PROGRAMME = "paediatrics"
+# The booklet the rules come from, opened at a page from the "?" beside a question.
+BOOKLET = Source(
+    guideline.BOOKLET, "Pakistan IMNCI chart booklet (2019)", KNOWLEDGE / "guideline" / "pak_imnci_chartbook_2019.pdf"
+)
 
 
-_RULES = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+_ENGINE = Engine()
+_RULES = _ENGINE.rules
 _CONSENT = _RULES["consent"]
+_MEDICINE = _RULES["medicine"]
+
+# Its medicine reminders (src/shalamar/medicine.py), in the rulebook's words.
+REMINDERS = Reminders(
+    started=_MEDICINE["started"],
+    how=_MEDICINE["how"],
+    remember_heading=_MEDICINE["precautions_heading"],
+    remember=tuple(_MEDICINE["precautions"]),
+    dose=_MEDICINE["dose"],
+    dose_buttons=_MEDICINE["dose_options"],
+    daily=_MEDICINE["daily"],
+    daily_buttons=_MEDICINE["daily_options"],
+    side=_MEDICINE["side"],
+    side_buttons=_MEDICINE["side_options"],
+    stop_question=_MEDICINE["stop_ask"],
+    stop_buttons=_MEDICINE["stop_options"],
+    replies={
+        **{k: _MEDICINE[k] for k in ("given", "missed", "all", "some", "stopped")},
+        "reacted": _MEDICINE["reaction"],
+        "not_reacted": _MEDICINE["no_reaction"],
+        "confirm": _MEDICINE["stop_done"],
+        "keep": _MEDICINE["stop_kept"],
+    },
+    already=_MEDICINE["already"],
+    stopped_by_doctor=_MEDICINE["stopped_by_doctor"],
+    reaction_signs="Rash, swelling of the face or lips, or difficulty breathing",
+    reaction_told="told to stop it and come to emergency",
+    food=_MEDICINE["food"],
+    times={n: tuple(times) for n, times in _MEDICINE["default_times"].items()},
+    max_days=_MEDICINE["max_days"],
+    late_hours=_MEDICINE["late_hours"],
+    daily_after_minutes=_MEDICINE["daily_after_minutes"],
+)
+
+
+def _study_columns(sign_names: list[str]) -> tuple[str, ...]:
+    """The file's columns, the doctor's (the platform's) among them, then the questions in rulebook order."""
+    return (
+        "age_months",
+        "channel",
+        "language",
+        "read_aloud",
+        "finished",
+        "minutes",
+        "chatbot_result",
+        "rules_version",
+        "findings",
+        "doctor_result",
+        "doctor_findings",
+        "hospital_outcome",
+        "checkin_status",
+        "checkin_outcome",
+        *(s for s in sign_names if s != "age_months"),
+        "immunisation_through",
+        "immunisation_up_to_date",
+    )
 
 
 DESCRIPTION = Description(
     programme=PROGRAMME,
-    name="Child's illness",
-    menu_line="Child's illness (2 months to 5 years)",
-    button="Child's illness",
-    pick_words=frozenset({"child", "child's illness"}),
-    register_line="Please register at Shalamar's paediatrics desk first.",
+    name="Paediatrics",
+    menu_line=say("description.menu_line"),
+    button=say("description.button"),
+    pick_words=frozenset({"child", "child's illness", "pediatrics"}),
+    register_line=say("description.register_line"),
     case_prefix="P",
     consent=_CONSENT["text"],
     consent_agree=_CONSENT["agree"],
     consent_decline=_CONSENT["decline"],
     consent_thanks=_CONSENT["thanks"],
     consent_declined=_CONSENT["declined"],
-    # Its case list shows its own colours and words (bots/paediatrics/src/shalamar_paediatrics/admin.py), so none are needed here.
+    outcomes=(
+        Outcome(
+            "emergency",
+            "Emergency",
+            "red",
+            "The patient needs to be seen now, and the family is told to come straight in or call 1122.",
+        ),
+        Outcome(
+            "seen_today",
+            "Seen today",
+            "yellow",
+            "The patient should be seen at Shalamar today, and the family is told when.",
+        ),
+        Outcome(
+            "home_care",
+            "Home care",
+            "green",
+            "The family can manage at home, and is told the signs that mean come back.",
+        ),
+    ),
     stopped_line=str(_RULES["availability"]["stopped"]),
+    paused_line=str(_RULES["availability"]["paused_all"]),
     resumed_line=str(_RULES["availability"]["resumed"]),
     staff_messages=tuple(dict(m) for m in _RULES.get("staff_messages", [])),
-    # It still answers an emergency from a family staff have stopped, and keeps the rest itself.
-    answers_while_held=True,
     # Its case list's words (src/shalamar/cases.py): the answers a check has, and why to look now.
     steps_word=("answer", "answers"),
     attention_reasons={
@@ -43,6 +122,21 @@ DESCRIPTION = Description(
         "checkin_unanswered": "Check-in not answered",
         "checkin_worse": "Check-in: not improving",
     },
+    reminders=REMINDERS,
+    # Its case page's Path tab, and the "?" beside each question.
+    path=guideline.path(_ENGINE),
+    questions=guideline.questions(_ENGINE),
+    # Its case data (staff/study_export.py); the file keeps the booklet's colours.
+    study=Study(
+        columns=_study_columns(list(_RULES["signs"])),
+        hospital={"admitted": "Admitted", "sent_home": "Treated and sent home", "referred": "Referred elsewhere"},
+        written={outcome: colour for colour, outcome in guideline.OUTCOME_OF.items()},
+    ),
+    checkin_results=(
+        Outcome("emergency", "Emergency now", "red"),
+        Outcome("seen_today", "Not improving: seen today", "yellow"),
+        Outcome("home_care", "Improving", "green"),
+    ),
     # Who staff register for it: children, kept in its own records (registration.py).
     registers=Registers(
         one="child",
@@ -53,15 +147,11 @@ DESCRIPTION = Description(
             Field("dob", "Date of birth", "date"),
             Field("mr", "MR number", "mr", required=False),
         ),
-        ask_first=(
-            "Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your "
-            "child's name, date of birth and your phone number so the chatbot can be used. Do you agree?",
-            "شالامار بچوں کے لیے ایک واٹس ایپ چیٹ بوٹ جانچ رہا ہے۔ آپ کی اجازت سے ہم آپ کے بچے کا نام، تاریخِ "
-            "پیدائش اور آپ کا فون نمبر محفوظ کریں گے تاکہ چیٹ بوٹ استعمال ہو سکے۔ کیا آپ متفق ہیں؟",
-        ),
-        slip_line=("Children's chatbot on WhatsApp", "بچوں کا واٹس ایپ چیٹ بوٹ"),
+        ask_first=pair("desk.ask_first"),
+        slip_line=pair("desk.slip_line"),
     ),
-    # Its own agreed Urdu, and its pictures, clips and voice notes.
+    # Its own lines in every language, and its pictures, clips and voice notes.
     languages=LANGUAGES,
     media=MEDIA,
+    sources=(BOOKLET,),
 )

@@ -1,4 +1,4 @@
-import { ChevronDownIcon, DownloadIcon, SearchIcon, ShieldCheckIcon } from 'lucide-react';
+import { DownloadIcon, SearchIcon, ShieldCheckIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -6,12 +6,6 @@ import { AppLink } from '@/components/layout/AppLink';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -22,15 +16,7 @@ import { whenFull } from '@/lib/format';
 import { useDebounced } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
 
-import {
-  dayAfter,
-  dayStart,
-  downloadCsv,
-  downloadCaseDataCsv,
-  useAudit,
-  useAuditSeal,
-  type AuditFilters,
-} from './api';
+import { dayAfter, dayStart, downloadCsv, useAudit, useAuditSeal, type AuditFilters } from './api';
 
 // A select item cannot be empty; "everyone" and "all events" are '' everywhere else.
 const ALL = '__all__';
@@ -46,7 +32,7 @@ function Seal() {
   if (!seal.data) {
     return (
       <span role="status" className="text-muted-foreground text-[12.5px]">
-        Checking the log…
+        Verifying the log…
       </span>
     );
   }
@@ -55,7 +41,7 @@ function Seal() {
     return (
       <span
         role="status"
-        title="Each entry is sealed to the one before it, so an entry changed or removed afterwards would show here."
+        title="Each entry is linked to the one before it, so a later change or removal is detected here."
         className="inline-flex items-center gap-1.5 rounded-full bg-[#ecfdf3] px-2.5 py-1 text-[12.5px] font-medium text-[#067647]"
       >
         <ShieldCheckIcon aria-hidden="true" className="size-3.5" />
@@ -68,12 +54,12 @@ function Seal() {
       role="alert"
       className="bg-danger-bg text-destructive mb-3 rounded-lg px-3 py-2 text-[12.5px] font-semibold"
     >
-      {`Warning: entry #${String(s.broken_at)} (${s.at ? whenFull(s.at) : ''}) does not match what was written. The log may have been changed after the fact. Tell an administrator.`}
+      {`Warning: entry #${String(s.broken_at)} (${s.at ? whenFull(s.at) : ''}) does not match its original record. The log may have been altered. Contact the system administrator.`}
     </p>
   );
 }
 
-/** The Audit Log: administrators, and read-only for the MS, Heads of Department and Director of Nursing. */
+/** The Audit Log, and its export for the accounts that may download it. */
 export function AuditPage() {
   const me = useCurrentUser();
   const [tab, setTab] = useState<AuditFilters['tab']>('staff');
@@ -86,6 +72,7 @@ export function AuditPage() {
   const filters: AuditFilters = { tab, category, who, q, start: dayStart(from), end: dayAfter(to) };
   const audit = useAudit(filters);
   const data = audit.data;
+  const named = me.capabilities.read_audit_patients;
   const n = data?.entries.length ?? 0;
 
   return (
@@ -119,7 +106,11 @@ export function AuditPage() {
                         type="search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search a child, family number (last 4 digits), staff member or detail"
+                        placeholder={
+                          named
+                            ? 'Search by patient, case, family, staff member or detail'
+                            : 'Search by case, family reference, staff member or detail'
+                        }
                         aria-label="Search the log"
                         className="pl-8"
                       />
@@ -174,31 +165,15 @@ export function AuditPage() {
                         className="w-auto"
                       />
                     </div>
-                    {/* Read-only for the MS, Heads of Department and Director of Nursing: no export. */}
-                    {me.capabilities.manage_staff && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline">
-                            <DownloadIcon /> Export <ChevronDownIcon />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onSelect={() =>
-                              downloadCsv(filters).catch((e: unknown) => toast.error((e as Error).message))
-                            }
-                          >
-                            Audit log (CSV)
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() =>
-                              downloadCaseDataCsv().catch((e: unknown) => toast.error((e as Error).message))
-                            }
-                          >
-                            Case data, de-identified (CSV)
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                    {me.capabilities.export_audit && (
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          downloadCsv(filters).catch((e: unknown) => toast.error((e as Error).message))
+                        }
+                      >
+                        <DownloadIcon /> Export (CSV)
+                      </Button>
                     )}
                   </div>
 
@@ -206,6 +181,11 @@ export function AuditPage() {
                     {data &&
                       `${n} event${n === 1 ? '' : 's'}${from || to ? ` between ${from || 'the start'} and ${to || 'today'}` : ' (most recent first)'}`}
                   </p>
+                  {!named && (
+                    <p className="text-muted-foreground mb-2 text-[12.5px]">
+                      Patient details are hidden. Cases and families are shown by reference.
+                    </p>
+                  )}
 
                   <Card className="gap-0 overflow-hidden py-0">
                     <Table className="table-fixed" label="Audit Log entries">
@@ -214,7 +194,7 @@ export function AuditPage() {
                           <TableHead className="w-[150px]">When</TableHead>
                           <TableHead className="w-[160px]">Who</TableHead>
                           <TableHead className="w-[250px]">What</TableHead>
-                          <TableHead className="w-[160px]">Child / family</TableHead>
+                          <TableHead className="w-[160px]">Patient / family</TableHead>
                           <TableHead>Details</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -261,23 +241,22 @@ export function AuditPage() {
                                 {e.label}
                               </TableCell>
                               <TableCell className="whitespace-normal">
-                                {e.child &&
-                                  (e.case ? (
-                                    <AppLink
-                                      href={`/admin?id=${encodeURIComponent(e.case)}`}
-                                      className="text-primary underline underline-offset-2 hover:no-underline"
-                                      title="Open this case"
-                                    >
-                                      {e.child}
-                                    </AppLink>
-                                  ) : (
-                                    e.child
-                                  ))}
-                                {e.family && (
-                                  <small className="text-muted-foreground block text-[11.5px]">
-                                    {e.family}
-                                  </small>
+                                {e.case && me.capabilities.view_cases ? (
+                                  <AppLink
+                                    href={`/admin?id=${encodeURIComponent(e.case)}`}
+                                    className="text-primary underline underline-offset-2 hover:no-underline"
+                                    title="Open this case"
+                                  >
+                                    {e.child || e.case}
+                                  </AppLink>
+                                ) : (
+                                  e.child || e.case
                                 )}
+                                {[e.child && e.case, e.family, e.reference].filter(Boolean).map((line) => (
+                                  <small key={line} className="text-muted-foreground block text-[11.5px]">
+                                    {line}
+                                  </small>
+                                ))}
                               </TableCell>
                               <TableCell className="whitespace-normal break-words">{e.detail}</TableCell>
                             </TableRow>

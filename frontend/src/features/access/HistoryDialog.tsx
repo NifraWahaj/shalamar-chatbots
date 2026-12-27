@@ -12,7 +12,7 @@ export function HistoryDialog({ open, onOpenChange }: { open: boolean; onOpenCha
         <DialogHeader>
           <DialogTitle>History</DialogTitle>
           <DialogDescription>
-            Every saved version. What each changed, role by role, is in the Audit Log.
+            All saved versions. The Audit Log records what changed for each role.
           </DialogDescription>
         </DialogHeader>
         {history.isPending ? (

@@ -18,40 +18,72 @@ import json
 import re
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from shalamar import settings
-from shalamar.paths import ROOT
 
-DEFAULT_FILE = ROOT / "config" / "access.yaml"
 
-# Every permission the code checks, and what it allows, in staff's words. A new page or action
-# adds its permission here, then the file gives it to whoever should have it.
-PERMISSIONS: dict[str, str] = {
-    "view_cases": "View triage cases",
-    "act_on_cases": "Manage the chatbot for a family (stop, resume, message, send check-in)",
-    "move_case": "Move a completed check to a different child in the same family",
-    "use_registry": "Register patients and issue access codes",
-    "see_alerts": "Receive clinical alerts",
-    "see_admin_alerts": "Receive system alerts",
-    "take_cases": "Take ownership of a case",
-    "review_cases": "Mark a case as reviewed",
-    "prescribe_medicine": "Record prescribed medication and send dose reminders",
-    "read_audit": "View the audit log",
-    "export_audit": "Export the audit log",
-    "manage_staff": "Manage staff accounts",
-    "pause_chatbot": "Pause and resume the chatbot service",
-    "manage_access": "Manage roles and permissions",
-    "see_system_details": "View system health details",
-    "remove_family": "Delete patient records on request",
-    "send_announcements": "Send hospital announcements to families",
-    "view_training": "Open Help (how to use the staff pages)",
+class Permission(NamedTuple):
+    """One thing an account may do, as Roles and permissions shows it."""
+
+    group: str
+    name: str
+    description: str
+
+
+CASES, REGISTRY, PROGRAMME, ADMINISTRATION, GENERAL = (
+    "Triage Cases",
+    "Patient Registry",
+    "Programme",
+    "Administration",
+    "General",
+)
+
+# Every permission the code checks, in the order the page lists them. A new page or action adds its
+# permission here, then config/access.yaml gives it to whoever should have it.
+PERMISSIONS: dict[str, Permission] = {
+    "view_cases": Permission(CASES, "View Cases", "Open triage cases and their conversations."),
+    "act_on_cases": Permission(
+        CASES, "Manage Cases", "Stop or resume the chatbot for a family, message them, and send a check-in early."
+    ),
+    "take_cases": Permission(CASES, "Take Case", "Take responsibility for a case."),
+    "review_cases": Permission(CASES, "Review Case", "Mark a case as reviewed."),
+    "record_findings": Permission(CASES, "Record Findings", "Enter the doctor's own triage and findings."),
+    "move_case": Permission(CASES, "Reassign Case", "Move a completed case to another child in the same family."),
+    "prescribe_medicine": Permission(
+        CASES, "Manage Medication", "Record prescribed medication and send dose reminders."
+    ),
+    "see_alerts": Permission(CASES, "Clinical Alerts", "Receive alerts about families and their cases."),
+    "use_registry": Permission(
+        REGISTRY, "Register Families", "Register families, correct their details, and issue access codes."
+    ),
+    "correct_number": Permission(REGISTRY, "Correct Phone Number", "Change a family's registered phone number."),
+    "remove_family": Permission(REGISTRY, "Delete Family Records", "Delete a family and all its records on request."),
+    "pause_chatbot": Permission(PROGRAMME, "Pause Chatbot", "Pause or resume a chatbot for all families."),
+    "send_announcements": Permission(PROGRAMME, "Send Announcements", "Send hospital announcements to families."),
+    "withdraw_family": Permission(
+        PROGRAMME, "Withdraw from Study", "Withdraw a family from the study at their request."
+    ),
+    "export_study": Permission(PROGRAMME, "Export Study Data", "Download de-identified case data."),
+    "all_programmes": Permission(
+        ADMINISTRATION, "Access All Programmes", "Work in every programme, including any added later."
+    ),
+    "manage_staff": Permission(ADMINISTRATION, "Manage Staff Accounts", "Create, change, and disable accounts."),
+    "manage_access": Permission(ADMINISTRATION, "Manage Roles", "Add roles and change their permissions."),
+    "see_system_details": Permission(ADMINISTRATION, "View System Health", "See the result of each system check."),
+    "see_admin_alerts": Permission(ADMINISTRATION, "System Alerts", "Receive alerts about the chatbot service."),
+    "read_audit": Permission(ADMINISTRATION, "View Audit Log", "See who did what, and when."),
+    "export_audit": Permission(ADMINISTRATION, "Export Audit Log", "Download the Audit Log."),
+    "read_audit_patients": Permission(
+        ADMINISTRATION,
+        "Audit Patient Details",
+        "See names, phone numbers and notes in the Audit Log, for patients in their own programmes.",
+    ),
+    "view_training": Permission(GENERAL, "View Help", "Open the staff guide."),
 }
-
-Permission = str
 
 
 class _Strict(BaseModel):
@@ -174,13 +206,6 @@ def unbind() -> None:
     _store, _live = None, None
 
 
-def reload() -> None:
-    """Read everything again: the file and the saved versions."""
-    global _live
-    agreed.cache_clear()
-    _live = None
-
-
 def policy() -> Policy:
     """The set in use: the latest saved version, or the agreed file if none was ever saved."""
     global _live
@@ -191,29 +216,8 @@ def policy() -> Policy:
         return agreed()
     if _live is None or _live[0] != version:
         row = _store.access_policy()
-        _live = (version, Policy.model_validate(_without_retired(json.loads(row["policy"]))))
+        _live = (version, Policy.model_validate(json.loads(row["policy"])))
     return _live[1]
-
-
-# Permissions that no longer exist, left out of a set saved before they were removed rather than
-# stopping the staff pages from loading it.
-RETIRED = {"export_fhir"}
-
-
-def _without_retired(data: Any) -> Any:
-    if isinstance(data, dict):
-        return {
-            k: [g for g in v if g not in RETIRED] if k == "grants" and isinstance(v, list) else _without_retired(v)
-            for k, v in data.items()
-        }
-    if isinstance(data, list):
-        return [_without_retired(v) for v in data]
-    return data
-
-
-def current_version() -> int:
-    """0 while the agreed file is in use."""
-    return _store.access_policy_version() if _store is not None else 0
 
 
 # ---- changing it (the Roles and permissions page) -----------------------------------------
@@ -231,11 +235,12 @@ def parse(data: dict) -> Policy:
 def problems(new: Policy, staff: list[dict], editor: dict) -> list[str]:
     """Why a proposed set may not be saved: what would lock people out or orphan an account."""
     out = []
+    keep = PERMISSIONS["manage_access"].name
     if "manage_access" not in new.permissions(roles_of(editor)):
-        out.append("You would lose access to this page: keep Change what each role can do for one of your roles.")
+        out.append(f"You would lose access to this page: keep {keep} for one of your roles.")
     active = [s for s in staff if s.get("active")]
     if not any("manage_access" in new.permissions(s["role"]) for s in active):
-        out.append("At least one active account must keep Change what each role can do.")
+        out.append(f"At least one active account must keep {keep}.")
     for s in active:
         if missing := [r for r in role_list(s["role"]) if r not in new.roles]:
             out.append(f"{s['name']} holds the role {', '.join(missing)}: give them another role before removing it.")
@@ -273,7 +278,7 @@ def of(user: dict) -> frozenset[str]:
     return policy().permissions(roles_of(user))
 
 
-def has(user: dict, permission: Permission) -> bool:
+def has(user: dict, permission: str) -> bool:
     if permission not in PERMISSIONS:
         raise KeyError(f"no such permission: {permission}")  # a typo in the code, not a refusal
     return permission in of(user)

@@ -5,9 +5,9 @@ uv run pytest tests/features/test_registered.py
 
 from helpers import Chat
 
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, PHONE = "whatsapp", "923000004333"
@@ -50,10 +50,10 @@ def test_registered(check, tmp_path):
     labels = [o["label"] for o in out[-1].data.get("options", [])]
     check("two on record: both offered", labels == ["Ayesha (2 years)", "Ali (4 years)"], True)
 
-    conv.handle(CH, PHONE, "Someone else")
+    out = conv.handle(CH, PHONE, "Someone else")
+    check("someone else: told only registered children can be checked", "has registered" in out[-1].text, True)
     conv.handle(CH, PHONE, "Zara")
-    added = [k for k in store.children(home) if k.label == "Zara"]
-    check("a child added in chat is not marked as on record", added[0].source if added else None, "parent")
+    check("and no child is added by the chat", sorted(k.label for k in store.children(home)), ["Ali", "Ayesha"])
 
     # Starting twice (page load, then a family picked) must not carry the
     # first greeting into the assessment.
@@ -88,7 +88,7 @@ def test_registered(check, tmp_path):
     out = conv.handle(CH, phone2, "maybe")
     check("'maybe' on a physical check gets the instruction again", out[0].kind, "instruction")
     conv.handle(CH, phone2, "maybe")
-    check("then it is recorded as not sure, not yes", conv._facts(aid).get("chest_indrawing", "missing"), None)
+    check("then it is recorded as not sure, not yes", conv.store.facts(aid).get("chest_indrawing", "missing"), None)
 
 
 def test_a_late_no_to_is_this_about(check, tmp_path):

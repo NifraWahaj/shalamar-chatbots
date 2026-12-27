@@ -61,7 +61,6 @@ def take(store, user: dict, case, family: str = "", subject: str = "") -> dict:
         status="assigned",
         assigned_by=user["name"],
         assigned_at=_now(),
-        escalated_from="",
         reviewed_by="",
         reviewed_at=None,
         note="",
@@ -76,9 +75,9 @@ def take(store, user: dict, case, family: str = "", subject: str = "") -> dict:
     return {"ok": True, **view(store, user, case)}
 
 
-def review(store, user: dict, case, note: str = "", family: str = "", subject: str = "") -> dict:
-    """Filed as `take` is; the note is kept in the family's history, found from the `subject` (a
-    child) or the `family` (its household)."""
+def review(store, user: dict, case, note: str = "", family: str = "", subject: str = "", home: str = "") -> dict:
+    """Filed as `take` is; the note is kept in the history of the family, or of `home` (its household)
+    when the entry names only the `subject`."""
     if not view(store, user, case)["can"]["review"]:
         return {"error": "Only the doctor looking after this case can mark it reviewed."}
     note = " ".join((note or "").split())[:300]
@@ -95,6 +94,7 @@ def review(store, user: dict, case, note: str = "", family: str = "", subject: s
         subject=subject,
         detail=f"{case.number} {case.programme} by {user['name']}" + (" {words}" if note else ""),
         words=note,
+        home=home,
         actor=user["username"],
     )
     return {"ok": True, **view(store, user, case)}

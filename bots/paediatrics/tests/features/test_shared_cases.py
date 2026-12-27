@@ -1,4 +1,4 @@
-"""Every programme's cases on the staff pages (step 5, src/shalamar/cases.py): a plugged-in chatbot
+"""Every programme's cases on the staff pages (src/shalamar/cases.py): a plugged-in chatbot
 lists its cases, shows one and raises alerts through hooks in one shared shape; the case list, the
 case page and the shared actions (stop, message, resume, doctor chat, take, review) serve it as they
 serve paediatrics; cases are named by their case number; the Audit Log names them by number and
@@ -20,15 +20,15 @@ from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
 from shalamar import accounts, audit_log, cases, plug, programmes, staff_actions
 from shalamar_paediatrics import description as paediatric_description
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import registration
 
 V2 = "/api/v2"
 PW = "a-long-test-password"
 BOSS = {"id": "x", "username": "boss", "name": "Boss"}
 DESCRIBED = replace(
     SAMPLE_DESCRIPTION,
-    outcome_labels={"red": "Go to emergency", "green": "Fine at home"},
-    stopped_line="The sample chatbot is not available to you just now.",
+    outcomes=(plug.Outcome("emergency", "Go to emergency", "red"), plug.Outcome("home", "Fine at home", "green")),
+    stopped_line="The sample chatbot is not available to you just now. In an emergency, call 1122.",
     resumed_line="The sample chatbot is available to you again.",
     staff_messages=({"id": "call", "label": "We will call", "text": "Shalamar staff will call you."},),
 )
@@ -50,7 +50,7 @@ class WithCases(FakeBot):
             "started_at": "2026-12-22T09:00:00+00:00",
             "last_at": "2026-12-22T09:05:00+00:00",
             "state": "finished",
-            "urgency": "red",
+            "outcome": "emergency",
         }
 
     rows_extra: ClassVar[dict] = {}
@@ -116,9 +116,9 @@ def test_the_list_shows_only_what_the_platform_makes(check, portal):
     check("its case, by its own prefix", [r["id"] for r in rows], ["S-0001"])
     row = rows[0]
     check(
-        "initials, last four digits, colour and its declared outcome label",
-        (row["patient"], row["who"], row["colour"], row["outcome_label"]),
-        ("Z.T.", "•••" + PHONE[-4:], "pink", "Go to emergency"),
+        "initials, last four digits and the outcome its chatbot declared",
+        (row["patient"], row["who"], row["outcome"]),
+        ("Z.T.", "•••" + PHONE[-4:], {"id": "emergency", "label": "Go to emergency", "colour": "red"}),
     )
     shown = " ".join(str(v) for v in row.values())
     check("no words of the chatbot's in the list", ("chest pain" in shown, "Zara" in shown), (False, False))
@@ -138,7 +138,7 @@ def test_its_case_page(check, portal):
     c = signed_in("dr.both")
     got = c.get(V2 + "/cases/S-0001")
     check("opens, in the shared shape", (got.status_code, got.json()["sections"][0]["heading"]), (200, "Why"))
-    check("its conversation", [m["who"] for m in got.json()["conversation"]], ["family", "chatbot"])
+    check("its conversation", [m["direction"] for m in got.json()["conversation"]], ["in", "out"])
     check(
         "its own agreed messages",
         [m["id"] for m in c.get(V2 + "/staff-messages", params={"programme": SAMPLE}).json()],
@@ -169,6 +169,54 @@ def test_the_shared_actions(check, portal):
     ]
     check("in the Audit Log by number and programme", sorted(words),
           ["Marked case S-0001 reviewed (Sample): seen", "Took case S-0001 (Sample)"])  # fmt: skip
+
+
+def test_one_admin_with_every_role_works_in_both(check, portal, staff_conv, staff_app):
+    """Someone who works in every programme sees one portal: both chatbots' cases in one list, each
+    opening its own page, and one chatbot failing leaves the other's, and the rest, as they were."""
+    store, bot, _signed_in = portal
+    child = "923000000101"  # one of the test families
+    staff_conv.greeting("web", child)
+    for said in ("1", "he has a cough"):
+        staff_conv.handle("web", child, said)
+    roles = ["doctor", "viewer", "registration_officer", "programme_lead", "system_admin"]
+    made = accounts.create(
+        store, BOSS, "all", "All", roles, PW, job_title="consultant", works_in=["paediatrics", SAMPLE]
+    )
+    assert made.get("ok"), made
+    c = TestClient(staff_app)
+    assert c.post(V2 + "/auth/login", json={"username": "all", "password": PW}).status_code == 200
+
+    def by_programme() -> dict:
+        return {r["programme"]: r["id"] for r in c.get(V2 + "/cases").json()}
+
+    mine = by_programme()
+    check("one list, both chatbots", sorted(mine), ["paediatrics", SAMPLE])
+    pages = {p: c.get(V2 + f"/cases/{number}").json() for p, number in mine.items()}
+    check("each in the shape every case has", set(pages["paediatrics"]), set(pages[SAMPLE]))
+    check("and its own", {p: page["programme"] for p, page in pages.items()}, {p: p for p in mine})
+
+    def broken(*_args):
+        raise RuntimeError("broken")
+
+    bot.case = broken
+    check("one that fails says so", c.get(V2 + f"/cases/{mine[SAMPLE]}").status_code, 503)
+    check("the other's case opens", c.get(V2 + f"/cases/{mine['paediatrics']}").status_code, 200)
+    check("both are still listed", by_programme(), mine)
+    bot.cases = broken
+    check("its list failing hides only its own", list(by_programme()), ["paediatrics"])
+    rest = (
+        "/staff",
+        "/access",
+        "/audit",
+        "/announcements",
+        "/alerts",
+        "/parts",
+        "/system/status",
+        "/registry/programmes",
+    )
+    codes = {p: c.get(V2 + p).status_code for p in rest}
+    check("the rest of the portal answers", {p: s for p, s in codes.items() if s != 200}, {})
 
 
 def test_a_slow_chatbot_does_not_hold_up_the_list(check, staff_app, staff_conv, sample):

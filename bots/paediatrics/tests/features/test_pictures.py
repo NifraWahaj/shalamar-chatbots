@@ -14,11 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
 
 
-from helpers import CH, as_messages, e
+from helpers import CH, as_messages, begin_check, e
 
-from shalamar_paediatrics.conversation import BOOL_OPTIONS, Conversation, collect_signs
+from shalamar_paediatrics.conversation import prompts
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import MEDIA
+from shalamar_paediatrics.rules.questions import collect_signs
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS
 
 DANGER = set(collect_signs(e.derived["any_danger_sign"], e))
 
@@ -44,12 +47,9 @@ def test_pictures(check, tmp_path):
 
     store = SQLiteStore(tmp_path / "pic.db")
     conv = Conversation(e, store, require_enrolment=False)
-    conv.greeting(CH, "p")
-    conv.handle(CH, "p", "my child has a cough")
-    conv.handle(CH, "p", "Sara")
-    conv.handle(CH, "p", "3 years")
+    begin_check(conv, "p", "my child has a cough")
 
-    asked = conv._ask("palms_pale", None)
+    asked = prompts.ask(conv.engine, "palms_pale", None)
     check(
         "a question with a picture: the instruction, then the question carrying its picture's button",
         [(x.kind, x.data.get("options"), x.data.get("offer")) for x in asked],
@@ -67,7 +67,7 @@ def test_pictures(check, tmp_path):
         (asked[-1].text, asked[-1].data.get("options"), asked[-1].data.get("image")),
         (e.signs["palms_pale"]["question"], list(BOOL_OPTIONS), None),
     )
-    plain = conv._ask("tender_swelling_behind_ear", None)
+    plain = prompts.ask(conv.engine, "tender_swelling_behind_ear", None)
     check(
         "a picture that used to be shown is offered with a button instead",
         (bool(plain[-1].data.get("offer")), plain[-1].data.get("image")),
@@ -115,7 +115,7 @@ def test_pictures(check, tmp_path):
     aid = store.get_conversation(CH, "p")["assessment_id"]
     check(
         "a second Not sure is accepted as not sure",
-        conv._facts(aid).get("palms_pale", "missing"),
+        conv.store.facts(aid).get("palms_pale", "missing"),
         None,
     )
 
@@ -126,7 +126,7 @@ def test_pictures(check, tmp_path):
         "temperature: no = not measured, moves on",
         (
             store.get_conversation(CH, "p")["pending"] != "temperature_f",
-            conv._facts(store.get_conversation(CH, "p")["assessment_id"]).get("temperature_f", "missing"),
+            conv.store.facts(store.get_conversation(CH, "p")["assessment_id"]).get("temperature_f", "missing"),
         ),
         (True, None),
     )
@@ -157,11 +157,17 @@ def test_labelled_pictures(check):
     """A comparison picture goes out with its labels in the family's language; English while the
     Urdu labels are not agreed (no Urdu file is made until they are); a
     picture with no labels, or a clip, as it is."""
-    from shalamar import urdu
+    from shalamar import translation
 
-    check("English", urdu.labelled("palm_pallor.jpg", None), "palm_pallor-en.jpg")
-    check("Urdu, once its labels are agreed", urdu.labelled("palm_pallor.jpg", "ur"), "palm_pallor-ur.jpg")
-    check("no labels: as it is", urdu.labelled("fever_feels_hot.jpg", None), "fever_feels_hot.jpg")
-    check("a clip comes with its line spoken in English", urdu.labelled("skin_pinch.mp4", None), "skin_pinch-en.mp4")
-    check("and in Urdu for an Urdu family", urdu.labelled("skin_pinch.mp4", "ur"), "skin_pinch-ur.mp4")
-    check("a clip with no recording: silent, as it is", urdu.labelled("no_such_clip.mp4", "ur"), "no_such_clip.mp4")
+    check("English", translation.labelled("palm_pallor.jpg", None), "palm_pallor-en.jpg")
+    check("Urdu, once its labels are agreed", translation.labelled("palm_pallor.jpg", "ur"), "palm_pallor-ur.jpg")
+    check("no labels: as it is", translation.labelled("fever_feels_hot.jpg", None), "fever_feels_hot.jpg")
+    check(
+        "a clip comes with its line spoken in English",
+        translation.labelled("skin_pinch.mp4", None),
+        "skin_pinch-en.mp4",
+    )
+    check("and in Urdu for an Urdu family", translation.labelled("skin_pinch.mp4", "ur"), "skin_pinch-ur.mp4")
+    check(
+        "a clip with no recording: silent, as it is", translation.labelled("no_such_clip.mp4", "ur"), "no_such_clip.mp4"
+    )

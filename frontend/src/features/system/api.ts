@@ -4,6 +4,7 @@ import { api, call, type Schemas } from '@/api/client';
 
 export type SystemStatus = Schemas['SystemStatus'];
 export type Paused = NonNullable<SystemStatus['pause']['paused']>;
+export type ChatbotPause = SystemStatus['pause']['chatbots'][number];
 export type PauseIn = Schemas['PauseIn'];
 
 export const statusKey = ['system', 'status'] as const;
@@ -38,10 +39,12 @@ export function usePause() {
   });
 }
 
+/** Turns every chatbot back on, or one that was paused on its own. */
 export function useResume() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => call(api.DELETE('/api/v2/system/pause')),
+    mutationFn: (programme: string) =>
+      call(api.DELETE('/api/v2/system/pause', { params: { query: { programme } } })),
     onSettled: () => qc.invalidateQueries({ queryKey: statusKey }),
   });
 }

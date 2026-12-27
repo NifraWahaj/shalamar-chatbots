@@ -4,13 +4,18 @@ everyone, and a doctor talking with a family."""
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 
-from shalamar import urdu
+from shalamar import translation
 from shalamar.store.base import (
     Connection,
     _now,
     _written,
+    normalise_phone,
 )
+
+# A family last answered longer ago than this has left its check: before an update it is not waited for.
+IN_A_CHECK = 6 * 60
 
 # A chatbot's case by its own id for it: two chatbots may use the same id. Messages kept before
 # they named their chatbot ("") count for any; no programme given, every chatbot's.
@@ -48,6 +53,14 @@ class Messages(Connection):
         )
         self.db.commit()
 
+    def log_not_sent(
+        self, channel: str, sender_id: str, text: str, why: str, *, case_ref: str | None = None, programme: str = ""
+    ) -> None:
+        """Words that never reached the family, for the case page. In no direction of its own ("none"), so
+        nothing that reads what the family was sent, or wrote, takes it for either."""
+        self.log_message(channel, sender_id, "none", kind="not_sent", text=text, data={"why": why},
+                         case_ref=case_ref, programme=programme)  # fmt: skip
+
     def attach_messages(self, channel: str, sender_id: str, case_ref: str, programme: str) -> None:
         """Messages exchanged before an assessment existed (what is wrong,
         the name, the age) belong to it once it starts: this chatbot's and
@@ -60,27 +73,31 @@ class Messages(Connection):
         )
         self.db.commit()
 
-    def hold(self, household_id: str, *, by: str = "", note: str = "") -> None:
+    def hold(self, household_id: str, programme: str, *, by: str = "", note: str = "") -> None:
+        """Staff have stopped this programme's chatbot for the family."""
         self.db.execute(
-            """INSERT INTO hold (household_id, at, by, note, after_id) VALUES (?,?,?,?,?)
-               ON CONFLICT(household_id) DO UPDATE SET at=excluded.at, by=excluded.by,
+            """INSERT INTO hold (household_id, programme, at, by, note, after_id) VALUES (?,?,?,?,?,?)
+               ON CONFLICT(household_id, programme) DO UPDATE SET at=excluded.at, by=excluded.by,
                  note=excluded.note, after_id=excluded.after_id""",
-            (household_id, _now(), by, note, self._last_message_id()),
+            (household_id, programme, _now(), by, note, self._last_message_id()),
         )
         self.db.commit()
 
-    def mark_seen(self, household_id: str) -> None:
+    def mark_seen(self, household_id: str, programme: str) -> None:
         """Staff have acted (sent a message): count new messages from here.
         By message order, not time - times are to the second, so a message
         in the same second as the stop was being counted as after it."""
-        self.db.execute("UPDATE hold SET after_id=? WHERE household_id=?", (self._last_message_id(), household_id))
+        self.db.execute(
+            "UPDATE hold SET after_id=? WHERE household_id=? AND programme=?",
+            (self._last_message_id(), household_id, programme),
+        )
         self.db.commit()
 
     def _last_message_id(self) -> int:
         return self.db.execute("SELECT COALESCE(MAX(id), 0) FROM message").fetchone()[0]
 
-    def release(self, household_id: str) -> None:
-        self.db.execute("DELETE FROM hold WHERE household_id=?", (household_id,))
+    def release(self, household_id: str, programme: str) -> None:
+        self.db.execute("DELETE FROM hold WHERE household_id=? AND programme=?", (household_id, programme))
         self.db.commit()
 
     def first_contact(
@@ -114,62 +131,99 @@ class Messages(Connection):
     def last_message_at(self, case_ref: str, programme: str | None = None) -> str | None:
         """When a case's latest message was."""
         return self.db.execute(
-            f"SELECT MAX(at) FROM message WHERE {_OF_CASE}", {"ref": case_ref, "programme": programme}
+            f"SELECT MAX(at) FROM message WHERE {_OF_CASE} AND direction != 'none'",
+            {"ref": case_ref, "programme": programme},
         ).fetchone()[0]
 
-    def written_since_hold(self, household_id: str, case_ref: str, programme: str | None = None) -> int:
-        """How many messages the family wrote on this case since staff stopped the chatbot for them."""
+    def written_since_hold(self, household_id: str, case_ref: str, programme: str) -> int:
+        """How many messages the family wrote on this case since staff stopped its chatbot for them."""
         return self.db.execute(
-            f"""SELECT COUNT(*) FROM message m, hold h WHERE h.household_id=:home AND {_OF_CASE}
-                AND m.direction='in' AND m.id > h.after_id""",
+            f"""SELECT COUNT(*) FROM message WHERE {_OF_CASE} AND direction='in' AND id >
+                  (SELECT after_id FROM hold h WHERE h.household_id=:home AND h.programme=:programme)""",
             {"home": household_id, "ref": case_ref, "programme": programme},
         ).fetchone()[0]
 
-    def held(self, household_id: str) -> dict | None:
-        r = self.db.execute("SELECT * FROM hold WHERE household_id=?", (household_id,)).fetchone()
+    def held(self, household_id: str, programme: str = "") -> dict | None:
+        """The stop of this programme's chatbot for a family; without a programme, of any of theirs."""
+        r = self.db.execute(
+            "SELECT * FROM hold WHERE household_id=? AND ? IN ('', programme) ORDER BY at LIMIT 1",
+            (household_id, programme),
+        ).fetchone()
         return dict(r) if r else None
 
-    def paused_all(self) -> dict | None:
-        r = self.db.execute("SELECT * FROM pause_all WHERE id = 1").fetchone()
+    def paused(self, programme: str = "") -> dict | None:
+        """The pause that holds this programme's chatbot for every family: of every chatbot
+        (`programme` "") if there is one, else its own; one that lets families finish only when no
+        other holds it. Without a programme, only the first."""
+        r = self.db.execute(
+            "SELECT * FROM pause WHERE programme IN ('', ?) ORDER BY finishing, programme LIMIT 1", (programme,)
+        ).fetchone()
         return dict(r) if r else None
 
-    def pause_all(self, *, by: str, reason: str, note: str = "") -> dict:
+    def paused_for(self, programme: str, phone: str) -> dict | None:
+        """The pause that holds this programme's chatbot for this number: none when the pause lets
+        families finish (`finishing`) and this one is in the middle of a check with it."""
+        pause = self.paused(programme)
+        if pause and pause["finishing"] and normalise_phone(phone) in self.in_a_check(IN_A_CHECK, programme):
+            return None
+        return pause
+
+    def in_a_check(self, minutes: int, programme: str = "") -> set[str]:
+        """The numbers in the middle of a check, with this programme's chatbot or any (""), that were
+        last answered within this many minutes."""
+        since = datetime.now(UTC) - timedelta(minutes=minutes)
+        rows = self.db.execute(
+            """SELECT phone, last_at FROM route
+                WHERE finished=0 AND bot IS NOT NULL AND ? IN ('', bot) AND last_at IS NOT NULL""",
+            (programme,),
+        )
+        return {r["phone"] for r in rows if datetime.fromisoformat(r["last_at"]) >= since}
+
+    def pause(self, programme: str = "", *, by: str, reason: str, note: str = "", finishing: bool = False) -> dict:
+        """Pause one programme's chatbot for every family, or every chatbot (""). `finishing`: families
+        in the middle of a check may finish it."""
         self.db.execute(
-            "INSERT OR IGNORE INTO pause_all (id, at, by, reason, note) VALUES (1,?,?,?,?)", (_now(), by, reason, note)
+            "INSERT OR IGNORE INTO pause (programme, at, by, reason, note, finishing) VALUES (?,?,?,?,?,?)",
+            (programme, _now(), by, reason, note, int(finishing)),
         )
         self.db.commit()
-        return _written(self.paused_all())
+        return _written(self.paused(programme))
 
-    def resume_all(self) -> dict | None:
-        """Ends the pause; returns it (None if it was not paused)."""
-        was = self.paused_all()
-        self.db.execute("DELETE FROM pause_all WHERE id = 1")
+    def end_pause(self, programme: str = "") -> dict | None:
+        """Ends that pause; returns it (None if there was none)."""
+        r = self.db.execute("SELECT * FROM pause WHERE programme=?", (programme,)).fetchone()
+        self.db.execute("DELETE FROM pause WHERE programme=?", (programme,))
         self.db.commit()
-        return was
+        return dict(r) if r else None
 
-    def record_notice(self, kind: str, since: str, channel: str, sender_id: str) -> bool:
-        """True the first time this number is told (for this stop or pause), False after."""
+    def record_notice(self, kind: str, since: str, channel: str, sender_id: str, programme: str) -> bool:
+        """True the first time this number is told (for this stop or pause, by this programme's
+        chatbot), False after."""
         cur = self.db.execute(
-            """INSERT OR IGNORE INTO unavailable_notice (kind, since, channel, sender_id, at)
-               VALUES (?,?,?,?,?)""",
-            (kind, since, channel, sender_id, _now()),
+            """INSERT OR IGNORE INTO unavailable_notice (kind, since, channel, sender_id, programme, at)
+               VALUES (?,?,?,?,?,?)""",
+            (kind, since, channel, sender_id, programme, _now()),
         )
         self.db.commit()
         return cur.rowcount > 0
 
-    def notices(self, kind: str, since: str) -> list[dict]:
+    def notices(self, kind: str, since: str, programme: str = "") -> list[dict]:
+        """Who was told, by this programme's chatbot, or by any ("")."""
         return [
             dict(r)
             for r in self.db.execute(
-                "SELECT * FROM unavailable_notice WHERE kind=? AND since=? ORDER BY at", (kind, since)
+                """SELECT * FROM unavailable_notice WHERE kind=? AND since=? AND ? IN ('', programme)
+                    ORDER BY at""",
+                (kind, since, programme),
             )
         ]
 
-    def clear_notices(self, kind: str, since: str, channel: str, sender_ids: list[str]) -> None:
+    def clear_notice(self, notice: dict) -> None:
         """Once told it is available again, a later stop (even in the same second) tells them anew."""
-        self.db.executemany(
-            "DELETE FROM unavailable_notice WHERE kind=? AND since=? AND channel=? AND sender_id=?",
-            [(kind, since, channel, s) for s in sender_ids],
+        self.db.execute(
+            """DELETE FROM unavailable_notice WHERE kind=:kind AND since=:since AND channel=:channel
+                AND sender_id=:sender_id AND programme=:programme""",
+            notice,
         )
         self.db.commit()
 
@@ -182,25 +236,32 @@ class Messages(Connection):
         return r[0] if r else None
 
     def queue_out(self, channel: str, sender_id: str, text: str) -> None:
-        text = urdu.say(text, urdu.language_of(self, sender_id))  # for a family who chose Urdu
+        text = translation.say(text, translation.language_of(self, sender_id))  # in the language the family chose
         self.db.execute(
             "INSERT INTO outbox (channel, sender_id, text, created_at) VALUES (?,?,?,?)",
             (channel, sender_id, text, _now()),
         )
         self.db.commit()
 
-    def take_outbox(self, channel: str, sender_id: str | None = None) -> list[dict]:
-        """Unsent staff messages for a channel (and sender), marked sent as
-        they are handed over, so each goes out once."""
+    def outbox_waiting(self, channel: str, sender_id: str | None = None) -> list[dict]:
+        """Unsent staff messages for a channel (and sender), the oldest first."""
         q = "SELECT * FROM outbox WHERE channel=? AND sent_at IS NULL"
         args = [channel]
         if sender_id is not None:
             q += " AND sender_id=?"
             args.append(sender_id)
-        rows = [dict(r) for r in self.db.execute(q + " ORDER BY id", args).fetchall()]
-        for r in rows:
-            self.db.execute("UPDATE outbox SET sent_at=? WHERE id=?", (_now(), r["id"]))
+        return [dict(r) for r in self.db.execute(q + " ORDER BY id", args).fetchall()]
+
+    def outbox_sent(self, row_id: int) -> None:
+        """It has gone, or could not: marked after it is tried, so a stop before then does not lose it."""
+        self.db.execute("UPDATE outbox SET sent_at=? WHERE id=?", (_now(), row_id))
         self.db.commit()
+
+    def take_outbox(self, channel: str, sender_id: str | None = None) -> list[dict]:
+        """The unsent staff messages for a channel (and sender), all marked sent."""
+        rows = self.outbox_waiting(channel, sender_id)
+        for r in rows:
+            self.outbox_sent(r["id"])
         return rows
 
     def discard_unattached(self, channel: str, sender_id: str) -> None:
@@ -219,6 +280,7 @@ class Messages(Connection):
         ).fetchall()
         return [
             {
+                "id": r["id"],
                 "direction": r["direction"],
                 "kind": r["kind"],
                 "text": r["text"],

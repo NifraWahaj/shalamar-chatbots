@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import shutil
 import threading
 import time
@@ -25,8 +26,9 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from shalamar import settings
+from shalamar import clock, settings
 
+log = logging.getLogger(__name__)
 BACKUP_INFO = settings.get().triage_db.parent / "backups" / "last.json"
 CACHE_SECONDS = 120
 _cache: dict = {"at": 0.0, "result": None}
@@ -56,7 +58,7 @@ def _verify_url(base: str) -> str:
 def check_bot():
     try:
         code, body = _get(_verify_url(settings.get().bot_url), 4)
-        return ("ok", "Running.") if code == 200 and body == "ping" else ("fail", f"Answered unexpectedly ({code}).")
+        return ("ok", "Running.") if code == 200 and body == "ping" else ("fail", f"Unexpected response ({code}).")
     except Exception:
         return "fail", "Not running. WhatsApp messages are not being answered."
 
@@ -93,7 +95,7 @@ def check_whatsapp():
             return "fail", "Meta rejected the access token (expired or revoked). Replies cannot be sent."
         return "fail", f"Meta answered with an error ({code})."
     except Exception:
-        return "warn", "Could not reach Meta to check (no internet?)."
+        return "warn", "Could not reach Meta. Check the internet connection."
 
 
 def _ago(stamp: str) -> tuple[float, str]:
@@ -122,6 +124,52 @@ def check_backup():
     if info.get("file") and tried.get("file") and Path(str(tried["file"])).name != info["file"]:
         return "warn", f"Last backup {when} ({info['file']}) has not been test-restored yet."
     return "ok", f"Last backup {when}; test-restored {_ago(tried['at'])[1]}."
+
+
+def check_offsite():
+    """The nightly copy of the backups on another server, as deploy/offsite-backup.sh reports it."""
+    try:
+        info = json.loads((BACKUP_INFO.parent / "offsite.json").read_text(encoding="utf-8"))
+    except Exception:
+        return "fail", "No backup has been copied to the backup server yet."
+    last = f"Last copy sent {_ago(info['sent_at'])[1]}." if info.get("sent_at") else "No copy has been sent yet."
+    if info.get("failed"):
+        return "fail", f"The last copy to the backup server failed while {info['failed']}. {last}"
+    if _ago(info["sent_at"])[0] > 2 * 24:
+        return "fail", f"{last} One is sent every night."
+    return "ok", last
+
+
+BACKUPS_STOPPED = "Backups are not working: contact IT"
+
+
+def alert_backups(store) -> None:
+    """Alert administrators, once a day, while a backup is late or failed, here or on the other server."""
+    for name, check in (("Backups", check_backup), ("Off-server backups", check_offsite)):
+        if name not in dict(checks()):
+            continue
+        state, detail = check()
+        if state == "fail":
+            store.add_alert(
+                "backup_failed",
+                BACKUPS_STOPPED,
+                level="bad",
+                detail=f"{name}: {detail}",
+                key=f"backup_failed:{name}:{clock.today().isoformat()}",
+                for_role="admin",
+                programme="",
+            )
+
+
+def watch_backups(store, every: float = 3600) -> None:
+    """Hour after hour, for the staff pages' server. The first look is an hour after it starts, when
+    a new server has made its first backup."""
+    while True:
+        time.sleep(every)
+        try:
+            alert_backups(store)
+        except Exception:
+            log.exception("the backups could not be checked")
 
 
 DB_PATH = settings.get().triage_db
@@ -174,7 +222,7 @@ def _working(store, running: Callable[[], bool]) -> bool:
 
 def install(app, service: str, running: Callable[[], bool] = lambda: True) -> None:
     """GET (or HEAD) /health on a service, for an uptime monitor: 200 when it is working (`_working`;
-    `running`: whether it has what it answers with), 503 when it is not. It says nothing more, since the families' server is on the
+    `running`: whether it has what it answers with), 503 when it is not. It says nothing more, since the address is on the
     internet; System status (above) is where staff see the detail. Installed before the server's
     other routes, whose last one answers every address."""
 
@@ -214,7 +262,8 @@ CHECKS = [
 
 def checks() -> list:
     """The checks for this installation."""
-    return list(CHECKS)
+    offsite = [("Off-server backups", check_offsite)] if settings.get().offsite_backups else []
+    return [*CHECKS, *offsite]
 
 
 def status(force: bool = False) -> dict:

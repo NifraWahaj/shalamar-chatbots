@@ -16,13 +16,16 @@ Each may say the language its words are written in, or heard or seen in its file
 "zxx", the standard code for no language, for a map pin or a clip with no words). An item without
 one is still sent, and logged (src/shalamar/router.py): in time every item will need it.
 
+One that asks a question may name it (`question`: an id in the chatbot's `Description.questions`):
+staff then see where the question comes from beside it. The family never sees it.
+
 `Item` below is the shape; a chatbot may send any object with these attributes (only `kind` and
 `text` are needed for text).
 
 WhatsApp's limits (Meta's documentation, 22 Dec 2026) are kept, and words are never cut: a choice
 whose words do not fit buttons is sent as a list; one that fits neither is sent as numbered text
 with "Reply with the number of your answer." under it, the family's number is read back as that
-option (src/shalamar/router.py), and staff are alerted (Nifra, 22 Dec 2026). Anything that still
+option (src/shalamar/router.py), and staff are alerted. Anything that still
 does not fit, or cannot be sent at all, is held back and staff are alerted; the rest still goes.
 Each chatbot decides how it groups its words into messages; the platform sends them as given.
 
@@ -33,10 +36,17 @@ hands a tap from an earlier state to the chatbot's `stale_tap`.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
+from typing import Any
+
+from shalamar import lines
+from shalamar.paths import ROOT
+
+_say = lines.lookup(ROOT / "languages")
 
 KINDS = {"text", "voice", "video", "image", "choice", "location"}
 MEDIA_KINDS = {"voice": "audio", "video": "video", "image": "image"}
@@ -54,9 +64,9 @@ LIST_BUTTON_MAX = 20
 SECTION_MAX = 24
 ID_MAX = 200
 
-LIST_BUTTON = "Choose"
-# Under a choice sent as numbered text (Nifra, 22 Dec 2026; its Urdu agreed in languages/ur/lines.yaml).
-NUMBER_LINE = "Reply with the number of your answer."
+LIST_BUTTON = _say("choice.list_button")
+# Under a choice sent as numbered text.
+NUMBER_LINE = _say("choice.number_line")
 PLACE_KEYS = ("latitude", "longitude", "name", "address")
 
 # A state put in front of an option's id: eight hexadecimal characters (questions.state_token).
@@ -76,6 +86,18 @@ class Item:
     section: str = ""
     place: dict | None = None
     lang: str = ""
+    question: str = ""
+
+
+def to_json(items: Sequence[object]) -> str:
+    """These items to write down until they are sent (store/replies.py)."""
+    names = [f.name for f in fields(Item)]
+    return json.dumps([{n: value for n in names if (value := getattr(i, n, None))} for i in items], default=str)
+
+
+def from_json(written: str) -> list[Item]:
+    items = [Item(**given) for given in json.loads(written)]
+    return [replace(i, file=Path(i.file)) if i.file else i for i in items]
 
 
 @dataclass
@@ -85,6 +107,21 @@ class Sent:
 
     bodies: list[dict] = field(default_factory=list)
     numbered: dict[str, dict] | None = None
+
+
+# What Meta is given with a message of a kept reply, and gives back if it never arrives: this, the reply's
+# number and the item's place in it (whatsapp.failed_later).
+REPLY = "reply:"
+
+
+def words_of(item: Any) -> str:
+    """An item in words, for staff: its text, else what kind of file it is."""
+    text = str(getattr(item, "text", "") or "")
+    place = getattr(item, "place", None) or {}
+    return text or (f"Map pin: {place.get('name', '')}" if place else f"A {_FILES.get(item.kind, 'message')}")
+
+
+_FILES = {"voice": "voice note", "video": "video", "image": "picture"}
 
 
 def problem(item: object) -> str | None:
@@ -138,7 +175,7 @@ def render(
 ) -> Sent | str:
     """One item as WhatsApp messages; or why it cannot be sent (a str). A picture, clip or voice
     note that does not upload is left out (an empty Sent): an aid must never cost the words.
-    `shown` gives words as the family will receive them (in Urdu, with its marks), so the limits
+    `shown` gives words as the family will receive them (in their language, with its marks), so the limits
     are kept as WhatsApp counts them."""
     if why := problem(item):
         return why

@@ -1,0 +1,105 @@
+> <code>
+< (audio language.spoken.ogg)
+< Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+
+To change it later, type urdu or english.
+بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+    [1] English
+    [2] Urdu – اردو
+> [taps] Urdu – اردو
+< (audio read_aloud.on_by_default.ogg)
+< سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
+
+یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
+    [1] میں متفق ہوں
+    [2] میں متفق نہیں ہوں
+> [taps] میں متفق ہوں
+< (audio consent.thanks.ogg)
+< یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔
+
+کیا یہ Sana (2 سال) کے بارے میں ہے؟
+    [1] ہاں
+    [2] نہیں
+> [taps] ہاں
+< (audio opening.what_brought.ogg)
+< آج Sana کے بارے میں کیا پریشانی ہے؟
+> میرے بچے کی طبیعت خراب ہے
+< (audio harm_check.question.ogg)
+< سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟
+    [yes] ہاں
+    [no] نہیں
+> میرے بچے کی طبیعت خراب ہے
+< (audio ed31f5b0ae2b0105415e7a4d2e93541a.ogg)
+< براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔
+
+سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟
+    [yes] ہاں
+    [no] نہیں
+-- 8 hours later
+> السلام علیکم
+< (audio resume.ask_new.ogg)
+< آپ کی ایک جانچ پہلے سے جاری ہے۔ اسے جاری رکھیں، یا دوبارہ شروع کریں؟
+    [1] جاری رکھیں
+    [2] دوبارہ شروع کریں
+> [taps] جاری رکھیں
+< (audio b2c1d5a638f7a9cec78149a34c831c19.ogg)
+< جاری رکھتے ہیں۔
+
+سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟
+    [yes] ہاں
+    [no] نہیں
+> نہیں
+< (audio modules.danger_signs.intro.ogg)
+< اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔
+< (audio signs.unable_to_drink.question.ogg)
+< اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔
+
+پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
+    [yes] ہاں
+    [no] نہیں
+    [not sure] پتہ نہیں
+
+== place in the conversation
+   asking | unable_to_drink |  |  | ["harm:asked", "harm:retried"]
+== checks
+   <check 1> | active |  |  | 0 | میرے بچے کی طبیعت خراب ہے
+== answers
+   <check 1> | age_months | 26.3 | carried | 
+== findings
+== check-ins
+== alerts
+== messages
+   in | text |  | paediatrics | (sent a code: accepted) | {}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   in | text |  | paediatrics | 2 | {}
+   out | note |  | paediatrics | سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز ب | {"audio": "audio/ur-female/read_aloud.on_by_default.ogg"}
+   out | choice |  | paediatrics | یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جواب | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | note | <check 1> | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {}
+   out | choice | <check 1> | paediatrics | کیا یہ Sana (2 سال) کے بارے میں ہے؟ | {"options": [{"id": "<child 1>", "label": "\u06c1\u0627\u06ba"}, {"id": "__other__", "label": "\u0646\u06c1\u06cc\u06ba"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | question | <check 1> | paediatrics | آج Sana کے بارے میں کیا پریشانی ہے؟ | {}
+   in | text | <check 1> | paediatrics | میرے بچے کی طبیعت خراب ہے | {}
+   out | question | <check 1> | paediatrics | سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
+   in | text | <check 1> | paediatrics | میرے بچے کی طبیعت خراب ہے | {}
+   out | note | <check 1> | paediatrics | براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔ | {}
+   out | question | <check 1> | paediatrics | سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
+   in | text | <check 1> | paediatrics | السلام علیکم | {}
+   out | choice | <check 1> | paediatrics | آپ کی ایک جانچ پہلے سے جاری ہے۔ اسے جاری رکھیں، یا دوبارہ شر | {"options": [{"id": "continue", "label": "\u062c\u0627\u0631\u06cc \u0631\u06a9\u06be\u06cc\u06ba"}, {"id": "fresh", "label": "\u062f\u0648\u0628\u0627\u0631\u06c1 \u0634\u0631\u0648\u0639 \u06a9\u0631\u06cc\u06ba"}]}
+   in | text | <check 1> | paediatrics | 1 | {}
+   out | note | <check 1> | paediatrics | جاری رکھتے ہیں۔ | {}
+   out | question | <check 1> | paediatrics | سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
+   in | text | <check 1> | paediatrics | نہیں | {}
+   out | section | <check 1> | paediatrics | اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھی | {}
+   out | instruction | <check 1> | paediatrics | اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.unable_to_drink.question.ogg"}
+== Audit Log
+   enrolled |  | 1 child history:1, 1 number by desk | desk
+   access_granted |  |  | 
+   child_code_accepted | <child 1> |  | 
+   language_chosen |  | ur | 
+   consent_given |  | paediatrics | 
+   started_assessment | <child 1> | <check 1> | 
+   resume_offered |  | <time> | 
+   resumed |  |  | 

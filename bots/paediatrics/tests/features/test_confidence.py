@@ -15,7 +15,7 @@ declared assumptions in the rules file, meant to be replaced by measured
 ones. What must hold is the ordering and the propagation.
 """
 
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.rules.engine import Engine
 
 e = Engine()
 LOW = e.confidence_map["low_threshold"]

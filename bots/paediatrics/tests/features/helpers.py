@@ -1,26 +1,40 @@
 """What several feature tests share: the rules, a conversation played to its outcome, and the
 paediatric chatbot behind the platform's sign-up, as the shared number runs it."""
 
+import json
+import uuid
 import weakref
+from datetime import date
+
+import pytest
 
 from shalamar.signup import SignUp
 from shalamar_paediatrics.description import DESCRIPTION as PAEDIATRIC
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.rules.engine import Engine
 
 CH = "web"
 e = Engine()
 
 
+def begin_check(conv, who, words, name="Sara", months=36):
+    """Start a check for a registered child: "Is this about Sara?", yes, then the parent's own
+    `words`. Returns the replies to those words. The child is registered if the family has none."""
+    home = conv.store.household_for(CH, who)
+    if not conv.store.children(home):
+        today = date.today()
+        born = date(today.year - (months + 12 - today.month) // 12, (today.month - months - 1) % 12 + 1, 1)
+        conv.store.register_child(home, name, dob=born.isoformat())
+    conv.greeting(CH, who)
+    conv.handle(CH, who, "yes")
+    return conv.handle(CH, who, words)
+
+
 def run_to_outcome(conv, who, answers):
     """Drive a real conversation to its outcome, answering from `answers`
     and "no" to anything not listed. Returns the final turn's replies."""
-    conv.greeting(CH, who)
-    conv.handle(CH, who, "my child is unwell")
-    conv.handle(CH, who, "Sara")
-    out = conv.handle(CH, who, "3 years")
+    out = begin_check(conv, who, "my child is unwell")
     if conv.store.get_conversation(CH, who)["stage"] == "opening":
-        # "3 years" was taken as the first description, which says nothing about
-        # the child's health: the parent is asked once more.
+        # The words said nothing about the child's health: the parent is asked once more.
         out = conv.handle(CH, who, "she is unwell")
     for _ in range(40):
         state = conv.store.get_conversation(CH, who)
@@ -80,7 +94,7 @@ def as_messages(replies, token: str = "") -> list[dict]:
     (paediatric_items) and each sent as the platform sends it (items.render), pictures and voice
     notes uploaded with `whatsapp.upload_file`. Words over WhatsApp's limits fail the test."""
     from shalamar import items, whatsapp
-    from shalamar_paediatrics import items as paediatric_items
+    from shalamar_paediatrics.wording import items as paediatric_items
 
     out: list[dict] = []
     for item in paediatric_items.items(replies):
@@ -95,8 +109,8 @@ def paediatric_calls(store):
     (src/shalamar/web.py), on this database."""
     from shalamar import plug
     from shalamar_paediatrics.bot import PaediatricBot
-    from shalamar_paediatrics.conversation import Conversation
-    from shalamar_paediatrics.engine import Engine
+    from shalamar_paediatrics.conversation.flow import Conversation
+    from shalamar_paediatrics.rules.engine import Engine
 
     return plug.Calls([plug.Loaded("paediatric", PAEDIATRIC, PaediatricBot(Conversation(Engine(), store), "whatsapp"))])
 
@@ -134,6 +148,16 @@ def paediatric_case(store, assessment_id):
     return case, cases.reach(store, calls, case), PAEDIATRIC
 
 
+def case_data(store) -> list[dict]:
+    """The Paediatrics de-identified case data (src/shalamar/study.py), as the downloaded file has it."""
+    import csv
+
+    from shalamar import study
+
+    out = study.export(store.platform, paediatric_calls(store), PAEDIATRIC)
+    return list(csv.DictReader(out["csv"].lstrip("\ufeff").splitlines()))
+
+
 def handed_back(store, assessment_id: str, by: str):
     """What the paediatric chatbot tells a check's family as the doctor hands them back (its
     `doctor_ended`), as the staff pages ask it (src/shalamar/api_v2.py)."""
@@ -154,8 +178,8 @@ _ROUTERS: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
 
 def app_conversation(path, require_enrolment: bool = True):
     """The paediatric chatbot's conversation on a database of its own, as the app makes it."""
-    from shalamar_paediatrics.conversation import Conversation
-    from shalamar_paediatrics.engine import Engine
+    from shalamar_paediatrics.conversation.flow import Conversation
+    from shalamar_paediatrics.rules.engine import Engine
     from shalamar_paediatrics.store import SQLiteStore
 
     return Conversation(Engine(), SQLiteStore(path), require_enrolment)
@@ -180,6 +204,35 @@ def router_for(conv):
             inner.store.platform, [paediatric_loaded(inner)], require_enrolment=inner.require_enrolment
         )
     return _ROUTERS[conv]
+
+
+class OnWhatsApp:
+    """The paediatric chatbot as families meet it: the whole platform around it, so that staff's stops,
+    pauses and doctor chats, sign-up and "voice off" are answered as they are on the shared number. What
+    a message got back is read from the conversation staff see."""
+
+    def __init__(self, conv):
+        self.conv = conv
+
+    def handle(self, channel, sender, text):
+        from shalamar import whatsapp
+        from shalamar.replies import Reply
+
+        db, router = self.conv.store.db, router_for(self.conv)
+        last = db.execute("SELECT COALESCE(MAX(id), 0) FROM message").fetchone()[0]
+        message = {"from": sender, "id": uuid.uuid4().hex, "type": "text", "text": {"body": text}}
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(whatsapp, "send", lambda to, body, store=None: True)
+            patch.setattr(whatsapp, "show_typing", lambda wamid: None)
+            whatsapp.handle_message(router, message)
+        rows = db.execute(
+            "SELECT kind, text, data FROM message WHERE id>? AND sender_id=? AND direction='out' ORDER BY id",
+            (last, sender),
+        )
+        return [Reply(r["kind"], r["text"], json.loads(r["data"] or "{}")) for r in rows]
+
+    def __getattr__(self, name):
+        return getattr(self.conv, name)
 
 
 def staff_server(conv, **kwargs):

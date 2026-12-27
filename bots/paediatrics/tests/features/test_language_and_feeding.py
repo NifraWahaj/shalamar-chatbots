@@ -10,8 +10,8 @@ goes on; Urdu is kept, and the questions are asked in Urdu (tests/features/test_
 
 from helpers import Chat, e
 
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 STAFF = {"name": "Nurse Test", "username": "nurse"}

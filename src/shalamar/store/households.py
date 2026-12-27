@@ -109,10 +109,17 @@ class Households(Connection):
             db.execute("DELETE FROM access_code WHERE programme=? AND subject=?", (programme, subject))
         for sql, args in [
             (f"DELETE FROM case_assignment WHERE case_ref IN ({a})", cases),
+            (
+                f"DELETE FROM reminder_message WHERE course_id IN (SELECT id FROM reminder_course WHERE sender_id IN ({ph}))",
+                phones,
+            ),
+            (f"DELETE FROM reminder_course WHERE sender_id IN ({ph})", phones),
+            (f"DELETE FROM doctor_finding WHERE household_id IN ({q})", homes),
+            # The number is never given to another patient, so it stays, with nobody's name to it.
+            (f"UPDATE study_code SET subject=NULL, household_id=NULL WHERE household_id IN ({q})", homes),
             (f"DELETE FROM alert WHERE sender_id IN ({ph}) OR subject IN ({k})", phones + subjects),
             (f"DELETE FROM unavailable_notice WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM access_code WHERE phone IN ({ph})", phones),
-            (f"DELETE FROM code_once_accepted WHERE phone IN ({ph})", phones),
             (f"DELETE FROM person WHERE phone IN ({ph})", phones),
             # Which hospital announcements reached them (0009_announcements).
             (f"DELETE FROM announcement_delivery WHERE phone IN ({ph})", phones),
@@ -126,6 +133,7 @@ class Households(Connection):
             (f"DELETE FROM message WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM outbox WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM arrived WHERE sender_id IN ({ph})", phones),
+            (f"DELETE FROM reply WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM doctor_chat WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM enrolment WHERE phone IN ({ph})", phones),
             (f"DELETE FROM consent WHERE phone IN ({ph})", phones),
@@ -173,11 +181,18 @@ class Households(Connection):
             "household_phone",
             "consent",
             "access_code",
-            "code_once_accepted",
             "person",
         ):
             db.execute(f"UPDATE {table} SET phone=? WHERE phone=?", (new, old))
-        for table in ("alert", "doctor_chat", "household", "message", "outbox", "unavailable_notice"):
+        for table in (
+            "alert",
+            "doctor_chat",
+            "household",
+            "message",
+            "outbox",
+            "reminder_course",
+            "unavailable_notice",
+        ):
             db.execute(f"UPDATE {table} SET sender_id=? WHERE sender_id=?", (new, old))
         db.commit()
         return True

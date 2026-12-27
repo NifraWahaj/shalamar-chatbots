@@ -45,26 +45,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/access/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Access Overview
-         * @description Each role, what it can do and who holds it.
-         */
-        get: operations["access_overview_api_v2_access_overview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v2/access/preview": {
         parameters: {
             query?: never;
@@ -114,7 +94,8 @@ export interface paths {
         };
         /**
          * Alerts
-         * @description The alerts of the programmes this staff member works in.
+         * @description The clinical alerts of the programmes this staff member works in, and the system's, as their
+         *     permissions allow.
          */
         get: operations["alerts_api_v2_alerts_get"];
         put?: never;
@@ -151,7 +132,8 @@ export interface paths {
         };
         /**
          * Announcement History
-         * @description The notices sent, newest first, with how many families each reached.
+         * @description The notices sent, newest first, with how many families each reached: those to all families and
+         *     to the chatbots this staff member works in.
          */
         get: operations["announcement_history_api_v2_announcements_get"];
         put?: never;
@@ -195,7 +177,7 @@ export interface paths {
         };
         /**
          * Announcement Recipients
-         * @description The families and children a notice can be sent to.
+         * @description Whom this staff member can send a notice to.
          */
         get: operations["announcement_recipients_api_v2_announcements_recipients_get"];
         put?: never;
@@ -235,7 +217,7 @@ export interface paths {
         };
         /**
          * Audit Export
-         * @description What the page shows, as a spreadsheet. Administrators only, and recorded.
+         * @description What the page shows this person, as a spreadsheet; recorded.
          */
         get: operations["audit_export_api_v2_audit_export_csv_get"];
         put?: never;
@@ -344,12 +326,10 @@ export interface paths {
         };
         /**
          * Case
-         * @description One case: its chatbot's own page (the paediatric chatbot's: its path, conversation,
-         *     check-ins and the child's profile), or its account of it in the shared shape
+         * @description One case: its chatbot's account of it, in the shape every chatbot's cases have
          *     (src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without
          *     the portal (straight from the API) is in the Audit Log too; once per person per case every half
          *     hour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).
-         *     Put on the server with the chatbots' own page shapes (`_case_route`).
          */
         get: operations["case_api_v2_cases__case_id__get"];
         put?: never;
@@ -411,6 +391,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/cases/{case_id}/chatbots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Case Chatbots
+         * @description The chatbots staff may stop for this family from this case: its own first.
+         */
+        get: operations["case_chatbots_api_v2_cases__case_id__chatbots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/cases/{case_id}/checkin-now": {
         parameters: {
             query?: never;
@@ -422,7 +422,8 @@ export interface paths {
         put?: never;
         /**
          * Checkin Now
-         * @description Bring a waiting check-in forward to now: staff checking on a family early.
+         * @description Bring a waiting check-in forward to now: staff checking on a family early. The chatbot sends it
+         *     in its next scheduled round.
          */
         post: operations["checkin_now_api_v2_cases__case_id__checkin_now_post"];
         delete?: never;
@@ -463,7 +464,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Medicine View */
+        /**
+         * Medicine View
+         * @description The medicines added to this case and what the family answered (src/shalamar/medicine.py).
+         */
         get: operations["medicine_view_api_v2_cases__case_id__medicine_get"];
         put?: never;
         /**
@@ -472,6 +476,26 @@ export interface paths {
          *     is told the medicine and its precautions at once.
          */
         post: operations["medicine_start_api_v2_cases__case_id__medicine_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/cases/{case_id}/medicine/{course_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Medicine Stop
+         * @description The family is told the doctor has stopped the reminders.
+         */
+        post: operations["medicine_stop_api_v2_cases__case_id__medicine__course_id__stop_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -502,7 +526,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Case Moves
+         * @description Each time this check was moved to another child, so that a move is never silent, and the children of
+         *     the family it could be moved to.
+         */
+        get: operations["case_moves_api_v2_cases__case_id__move_get"];
         put?: never;
         /**
          * Move Case
@@ -513,6 +542,31 @@ export interface paths {
          *     corrected in the open rather than quietly rewritten.
          */
         post: operations["move_case_api_v2_cases__case_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/cases/{case_id}/parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Case Part
+         * @description A tab of a chatbot's own on one of its cases: the chatbot is given only that case's own id.
+         *     Reading it is recorded as opening the case.
+         */
+        get: operations["case_part_api_v2_cases__case_id__parts__part_id__get"];
+        put?: never;
+        /**
+         * Case Part Act
+         * @description Something a staff member does on a chatbot's own tab, recorded in the Audit Log once done.
+         */
+        post: operations["case_part_act_api_v2_cases__case_id__parts__part_id__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -547,8 +601,8 @@ export interface paths {
         put?: never;
         /**
          * Case Stop
-         * @description Stop the chatbot for this family: their later messages are kept, not answered
-         *     (the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.
+         * @description Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered,
+         *     an emergency included. Optionally send one of the agreed messages.
          */
         post: operations["case_stop_api_v2_cases__case_id__stop_post"];
         delete?: never;
@@ -566,13 +620,14 @@ export interface paths {
         };
         /**
          * Study View
-         * @description The parent's own words, the chatbot's result and the doctor's own triage and findings.
+         * @description The family's opening words, the chatbot's result and the doctor's own triage and findings, for
+         *     a chatbot with a study (src/shalamar/study.py).
          */
         get: operations["study_view_api_v2_cases__case_id__study_get"];
         put?: never;
         /**
          * Study Save
-         * @description The doctor's own triage and what they found (doctors only: review_cases).
+         * @description The doctor's own triage and what they found (the record_findings permission).
          */
         post: operations["study_save_api_v2_cases__case_id__study_post"];
         delete?: never;
@@ -614,7 +669,7 @@ export interface paths {
         /**
          * Case Withdraw
          * @description The family asked Shalamar to stop taking part in this programme's study: no more messages
-         *     for it, and left out of its study export from now on. What they said before is kept.
+         *     for it, and left out of its study export from now on. Their earlier conversations are kept.
          */
         post: operations["case_withdraw_api_v2_cases__case_id__withdraw_post"];
         delete?: never;
@@ -623,24 +678,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/flowchart": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Flowchart */
-        get: operations["flowchart_api_v2_flowchart_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/guideline-help": {
+    "/api/v2/parts": {
         parameters: {
             query?: never;
             header?: never;
@@ -648,32 +686,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Guideline Help
-         * @description For each question, where it comes from in the IMNCI booklet (the "?" beside it).
+         * Bot Parts
+         * @description Every part the chatbots declare (Description.parts) that this account may see: of the programmes
+         *     they work in, and allowed by their role.
          */
-        get: operations["guideline_help_api_v2_guideline_help_get"];
+        get: operations["bot_parts_api_v2_parts_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/medicine/{course_id}/stop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Medicine Stop
-         * @description The family is told the doctor has stopped the reminders.
-         */
-        post: operations["medicine_stop_api_v2_medicine__course_id__stop_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -692,6 +711,71 @@ export interface paths {
          * @description The programmes on the shared number, in their order, as each chatbot describes itself.
          */
         get: operations["programme_list_api_v2_programmes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/programmes/{programme}/chart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Programme Chart
+         * @description Everything this chatbot can ask and conclude (Description.path), for its cases' Path tab.
+         */
+        get: operations["programme_chart_api_v2_programmes__programme__chart_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/programmes/{programme}/parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Menu Part
+         * @description A page of a chatbot's own from the menu; opening it is recorded.
+         */
+        get: operations["menu_part_api_v2_programmes__programme__parts__part_id__get"];
+        put?: never;
+        /**
+         * Menu Part Act
+         * @description Something a staff member does on a chatbot's own page, recorded in the Audit Log once done.
+         */
+        post: operations["menu_part_act_api_v2_programmes__programme__parts__part_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/programmes/{programme}/study.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Study Export
+         * @description One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or
+         *     families' own words, without the families who left the study. Recorded in the Audit Log.
+         */
+        get: operations["study_export_api_v2_programmes__programme__study_csv_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -881,7 +965,8 @@ export interface paths {
         /**
          * Remove Family
          * @description The family and all their records, after a backup of the database; each chatbot that keeps
-         *     records of its own is told to remove theirs (its `forget` hook).
+         *     records of its own is told to remove theirs (its `forget` hook). Only by someone who works in
+         *     every chatbot the family uses, since all of their records go.
          */
         post: operations["remove_family_api_v2_registry_families_remove_post"];
         delete?: never;
@@ -940,7 +1025,7 @@ export interface paths {
          * Change Number
          * @description Correct a wrong digit in a family's number, keeping their children and their history.
          *
-         *     Needs the same permission as removing a family: it moves every record the number holds,
+         *     Has a permission of its own (correct_number): it moves every record the number holds,
          *     and getting it wrong a second time hands the family's codes to another stranger.
          */
         post: operations["change_number_api_v2_registry_numbers_change_post"];
@@ -1167,28 +1252,6 @@ export interface paths {
         patch: operations["staff_change_api_v2_staff__staff_id__patch"];
         trace?: never;
     };
-    "/api/v2/study/export.csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Study Export Csv
-         * @description Case data, de-identified: one row per check, study codes instead of names, no phone
-         *     numbers or free text from families (bots/paediatrics/src/shalamar_paediatrics/study_export.py). Administrators only,
-         *     and recorded.
-         */
-        get: operations["study_export_csv_api_v2_study_export_csv_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v2/system/delivery-handled": {
         parameters: {
             query?: never;
@@ -1401,7 +1464,16 @@ export interface components {
             kind: string;
             /** Level */
             level: string;
-            /** Programme */
+            /**
+             * Phone
+             * @description The number in full, for registry staff, when no chatbot is known for it: nothing else shows it.
+             * @default
+             */
+            phone: string;
+            /**
+             * Programme
+             * @description Empty, or an id no longer on the number, only in a system alert.
+             */
             programme: string;
             /** Seen At */
             seen_at: string | null;
@@ -1436,10 +1508,10 @@ export interface components {
              * Audience
              * @enum {string}
              */
-            audience: "all" | "family" | "child";
+            audience: "all" | "programme" | "family" | "child";
             /**
              * Child Id
-             * @description The child, for 'child'.
+             * @description The patient, for 'child'.
              * @default
              */
             child_id?: string;
@@ -1455,6 +1527,12 @@ export interface components {
              * @default
              */
             kind?: string;
+            /**
+             * Programme
+             * @description The chatbot, for 'programme'.
+             * @default
+             */
+            programme?: string;
             /** Text */
             text: string;
         };
@@ -1543,11 +1621,6 @@ export interface components {
             /** Assignee Name */
             assignee_name: string;
             /**
-             * Escalated From
-             * @default
-             */
-            escalated_from: string;
-            /**
              * Note
              * @default
              */
@@ -1583,10 +1656,10 @@ export interface components {
              * Audience
              * @enum {string}
              */
-            audience: "all" | "family" | "child";
+            audience: "all" | "programme" | "family" | "child";
             /**
              * Child Id
-             * @description The child, for 'child'.
+             * @description The patient, for 'child'.
              * @default
              */
             child_id?: string;
@@ -1596,6 +1669,12 @@ export interface components {
              * @default
              */
             family?: string;
+            /**
+             * Programme
+             * @description The chatbot, for 'programme'.
+             * @default
+             */
+            programme?: string;
         };
         /** AuditCounts */
         AuditCounts: {
@@ -1619,7 +1698,7 @@ export interface components {
             by: "staff" | "family" | "system";
             /**
              * Case
-             * @description The case to open, if the entry belongs to one.
+             * @description The case's number, if the entry belongs to one.
              */
             case: string;
             /**
@@ -1627,13 +1706,16 @@ export interface components {
              * @description staff, signin, accounts, families, assess, problems, or other.
              */
             category: string;
-            /** Child */
+            /**
+             * Child
+             * @description The patient's name; empty where patient details are hidden.
+             */
             child: string;
             /** Detail */
             detail: string;
             /**
              * Family
-             * @description The family's number by its last four digits only.
+             * @description The family's number by its last four digits only; empty where patient details are hidden.
              */
             family: string;
             /** Id */
@@ -1643,6 +1725,11 @@ export interface components {
              * @description The event in plain words.
              */
             label: string;
+            /**
+             * Reference
+             * @description The family by a reference that does not say who they are.
+             */
+            reference: string;
             /**
              * Severity
              * @enum {string}
@@ -1682,6 +1769,30 @@ export interface components {
             ok: boolean;
         };
         /**
+         * BotPart
+         * @description A chatbot's own part of the staff pages (src/shalamar/plug.py, Part), for an account that may see it.
+         */
+        BotPart: {
+            /**
+             * Can Act
+             * @description This account may also do something on it.
+             */
+            can_act: boolean;
+            /** Id */
+            id: string;
+            /** Programme */
+            programme: string;
+            /** Programme Name */
+            programme_name: string;
+            /** Title */
+            title: string;
+            /**
+             * Where
+             * @enum {string}
+             */
+            where: "case" | "menu";
+        };
+        /**
          * Capabilities
          * @description What this account may do: one field for each permission in src/shalamar/permissions.py (a test
          *     keeps the two the same), decided on the server from config/access.yaml, so the pages never
@@ -1690,8 +1801,14 @@ export interface components {
         Capabilities: {
             /** Act On Cases */
             act_on_cases: boolean;
+            /** All Programmes */
+            all_programmes: boolean;
+            /** Correct Number */
+            correct_number: boolean;
             /** Export Audit */
             export_audit: boolean;
+            /** Export Study */
+            export_study: boolean;
             /** Manage Access */
             manage_access: boolean;
             /** Manage Staff */
@@ -1704,6 +1821,10 @@ export interface components {
             prescribe_medicine: boolean;
             /** Read Audit */
             read_audit: boolean;
+            /** Read Audit Patients */
+            read_audit_patients: boolean;
+            /** Record Findings */
+            record_findings: boolean;
             /** Remove Family */
             remove_family: boolean;
             /** Review Cases */
@@ -1724,6 +1845,8 @@ export interface components {
             view_cases: boolean;
             /** View Training */
             view_training: boolean;
+            /** Withdraw Family */
+            withdraw_family: boolean;
         };
         /** CaseAssignee */
         CaseAssignee: {
@@ -1739,57 +1862,100 @@ export interface components {
         };
         /**
          * CaseDetail
-         * @description One conversation: its path through the chart, the conversation, and what came after.
+         * @description One case, as its chatbot gives it (src/shalamar/cases.py): what it decided
+         *     and why, and the conversation. Opening it is recorded in the Audit Log.
          */
         CaseDetail: {
-            /** Chat */
-            chat: components["schemas"]["ChatMessage"][];
+            /**
+             * About
+             * @description What else its chatbot says beside the patient.
+             * @default []
+             */
+            about: string[];
+            /**
+             * Can Check In
+             * @description A check-in is waiting, and staff can have it sent now.
+             */
+            can_check_in: boolean;
+            /** Can Stop */
+            can_stop: boolean;
+            /** Case Number */
+            case_number: string;
+            /**
+             * Cautious
+             * @description What it only treated as possible, to be safe.
+             * @default []
+             */
+            cautious: components["schemas"]["CaseReason"][];
             /** Checkins */
             checkins: components["schemas"]["Checkin"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-            /** Finished */
-            finished: boolean;
-            /** Id */
+            /** Conversation */
+            conversation: components["schemas"]["ChatMessage"][];
+            /**
+             * Id
+             * @description Its case number, which links use.
+             */
             id: string;
-            /** Immunisation */
-            immunisation: boolean | string | null;
-            /**
-             * Moves
-             * @description Shown on the case, so a move is never silent.
-             */
-            moves: components["schemas"]["CaseMove"][];
-            /**
-             * On Record
-             * @description The child was registered by staff (else added in the chat).
-             */
-            on_record: boolean;
-            /**
-             * Outcome
-             * @description What the family was told (finished), or the outcome so far.
-             */
-            outcome: string;
-            /** @description The child's full name and MR number: on the case page only. */
+            /** Last At */
+            last_at: string;
+            outcome: components["schemas"]["Outcome"] | null;
             patient: components["schemas"]["CasePatient"];
+            /** Programme */
+            programme: string;
+            /** Programme Name */
+            programme_name: string;
+            /**
+             * Questions
+             * @description Where each question it was asked comes from.
+             */
+            questions: {
+                [key: string]: components["schemas"]["QuestionHelp"];
+            };
+            /**
+             * Reasons
+             * @description Why it came to its outcome.
+             */
+            reasons: components["schemas"]["CaseReason"][];
+            /**
+             * Reminders
+             * @description A doctor may add medicine reminders to it.
+             */
+            reminders: boolean;
+            /** @description Null for a chatbot that declares no path. */
+            route: components["schemas"]["CaseRoute"] | null;
             /**
              * Rules Version
-             * @description The rulebook the outcome was decided under.
+             * @description The rules it was answered with, as its chatbot names them.
              */
-            rules_version: string | null;
+            rules_version: string;
+            /** Sections */
+            sections: components["schemas"]["CaseSection"][];
+            /** Staff Messages */
+            staff_messages: components["schemas"]["StaffMessage"][];
+            /** Started At */
+            started_at: string;
             /**
-             * Siblings
-             * @description The other children this check could belong to.
+             * State
+             * @enum {string}
              */
-            siblings: components["schemas"]["Sibling"][];
-            /** State */
-            state: string;
-            /** Steps */
-            steps: components["schemas"]["PathStep"][];
-            story: components["schemas"]["Story"];
+            state: "open" | "finished" | "stopped";
+            /** Stopped */
+            stopped: boolean;
+            /**
+             * Study
+             * @description A doctor may enter their own triage and findings on it, for its study.
+             */
+            study: boolean;
+            /**
+             * Told
+             * @description The outcome in fuller words than its label, if its chatbot has any.
+             * @default
+             */
+            told: string;
         };
         /**
          * CaseMove
-         * @description A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py).
+         * @description A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/staff/movecase.py).
          */
         CaseMove: {
             /** At */
@@ -1826,6 +1992,34 @@ export interface components {
              */
             who: string;
         };
+        /**
+         * CaseReason
+         * @description One reason for a case's outcome, and where the rule is written.
+         */
+        CaseReason: {
+            /** Colour */
+            colour: ("red" | "orange" | "yellow" | "green" | "blue") | null;
+            /** Link */
+            link: string | null;
+            /** Page */
+            page: number | null;
+            /** Source */
+            source: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * CaseRoute
+         * @description The way one case went through its chatbot's chart.
+         */
+        CaseRoute: {
+            /** Findings */
+            findings: components["schemas"]["PathFinding"][];
+            /** Steps */
+            steps: components["schemas"]["PathStep"][];
+        };
         /** CaseSection */
         CaseSection: {
             /** Heading */
@@ -1851,18 +2045,10 @@ export interface components {
              * @description The programme's prefix and number: P-0001.
              */
             case_number: string;
-            /**
-             * Colour
-             * @description What the family was told. Never changed afterwards.
-             */
-            colour: ("pink" | "yellow" | "green") | null;
             /** Completed At */
             completed_at: string | null;
-            /**
-             * Differs Today
-             * @description What the chatbot's rules today would give the same answers, only where it differs from `colour`.
-             */
-            differs_today: ("pink" | "yellow" | "green") | null;
+            /** @description What the chatbot's rules today would give the same answers, only where it differs from `outcome`. */
+            differs_today: components["schemas"]["Outcome"] | null;
             doctor: components["schemas"]["DoctorChat"] | null;
             /**
              * Family
@@ -1878,11 +2064,8 @@ export interface components {
              * @description The chatbot could give no outcome for what the family has.
              */
             not_covered: boolean;
-            /**
-             * Outcome Label
-             * @description The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.
-             */
-            outcome_label: string | null;
+            /** @description What the family was told. Never changed afterwards. */
+            outcome: components["schemas"]["Outcome"] | null;
             /**
              * Patient
              * @description Initials only.
@@ -1935,22 +2118,36 @@ export interface components {
              */
             withdrawn_at: string | null;
         };
-        /** ChatData */
+        /**
+         * ChatData
+         * @description What went with a message sent: its buttons, its picture or clip, who wrote it, a result's words.
+         */
         ChatData: {
             /** Action */
             action: string | null;
             /** By */
             by: string | null;
             /** Colour */
-            colour: ("pink" | "yellow" | "green") | null;
+            colour: ("red" | "orange" | "yellow" | "green" | "blue") | null;
             /** Header */
             header: string | null;
-            /** Image */
+            /**
+             * Image
+             * @description A picture's or clip's name under /media/.
+             */
             image: string | null;
             /** Options */
-            options: components["schemas"]["Option"][] | null;
+            options: components["schemas"]["ChatOption"][] | null;
+            /**
+             * Why
+             * @description Why a message never reached the family.
+             */
+            why: string | null;
         };
-        /** ChatMessage */
+        /**
+         * ChatMessage
+         * @description One message as the family sent or saw it (src/shalamar/chatlog.py).
+         */
         ChatMessage: {
             /** At */
             at: string | null;
@@ -1962,6 +2159,7 @@ export interface components {
             direction: "in" | "out";
             /**
              * Kind
+             * @description staff and doctor: a person at Shalamar wrote it; not_sent: words that never reached the family.
              * @default
              */
             kind: string;
@@ -1971,10 +2169,10 @@ export interface components {
              */
             notes: components["schemas"]["ChatNote"][];
             /**
-             * Sign
-             * @description The question it asked, for the guideline help.
+             * Question
+             * @description The question it asked, by its chatbot's id.
              */
-            sign: string | null;
+            question: string | null;
             /**
              * Text
              * @default
@@ -1983,7 +2181,7 @@ export interface components {
         };
         /**
          * ChatNote
-         * @description What was taken from a parent's message: an answer, or a reply to the doctor.
+         * @description What a chatbot took from a family's message: an answer, or a reply to the doctor.
          */
         ChatNote: {
             /** Kind */
@@ -1998,7 +2196,28 @@ export interface components {
             /** Value */
             value: string;
         };
-        /** Checkin */
+        /** ChatOption */
+        ChatOption: {
+            /** Description */
+            description: string | null;
+            /** Id */
+            id: string | null;
+            /** Label */
+            label: string;
+        };
+        /** ChatbotPause */
+        ChatbotPause: {
+            /** Name */
+            name: string;
+            /** @description Its own pause, whether or not every chatbot is paused. */
+            paused: components["schemas"]["Paused"] | null;
+            /** Programme */
+            programme: string;
+        };
+        /**
+         * Checkin
+         * @description One time a chatbot checks back on a family after a case.
+         */
         Checkin: {
             /** Answered At */
             answered_at: string | null;
@@ -2008,12 +2227,15 @@ export interface components {
             due_at: string;
             /** Note */
             note: string;
-            /** Outcome */
-            outcome: string | null;
+            /** @description What it came to, as its chatbot declares it. */
+            outcome: components["schemas"]["Outcome"] | null;
             /** Sent At */
             sent_at: string | null;
-            /** Status */
-            status: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "scheduled" | "sent" | "answered" | "staff_call" | "unanswered" | "cancelled";
         };
         /** CheckinAnswer */
         CheckinAnswer: {
@@ -2122,7 +2344,7 @@ export interface components {
         CourseIn: {
             /**
              * Days
-             * @description Checked against the rules' limit by the server.
+             * @description Checked against the chatbot's limits by the server.
              */
             days: number;
             /** Dose */
@@ -2182,30 +2404,24 @@ export interface components {
             at: string;
             /** By */
             by: string;
-            /**
-             * Colour
-             * @description The doctor's own triage.
-             */
-            colour: ("pink" | "yellow" | "green") | null;
             /** Findings */
             findings: string;
-            /**
-             * Outcome
-             * @description What happened at the hospital: admitted, treated and sent home, or referred.
-             */
-            outcome: ("admitted" | "sent_home" | "referred") | null;
+            /** @description What happened at the hospital. */
+            hospital: components["schemas"]["HospitalOutcome"] | null;
+            /** @description The doctor's own triage. */
+            outcome: components["schemas"]["Outcome"] | null;
         };
         /** DoctorFindingsIn */
         DoctorFindingsIn: {
-            /** Colour */
-            colour?: ("pink" | "yellow" | "green") | null;
             /**
              * Findings
              * @default
              */
             findings?: string;
+            /** Hospital */
+            hospital?: string | null;
             /** Outcome */
-            outcome?: ("admitted" | "sent_home" | "referred") | null;
+            outcome?: string | null;
         };
         /** DoctorMessageIn */
         DoctorMessageIn: {
@@ -2222,6 +2438,13 @@ export interface components {
             ok: true;
             /** Until */
             until: string;
+        };
+        /** DocumentPage */
+        DocumentPage: {
+            /** Link */
+            link: string;
+            /** Page */
+            page: number;
         };
         /**
          * DuplicateError
@@ -2275,6 +2498,15 @@ export interface components {
             /** State Text */
             state_text: string;
         };
+        /** FamilyChatbot */
+        FamilyChatbot: {
+            /** Name */
+            name: string;
+            /** Programme */
+            programme: string;
+            /** Stopped */
+            stopped: boolean;
+        };
         /** FamilyNumber */
         FamilyNumber: {
             /** Code Expired */
@@ -2314,15 +2546,6 @@ export interface components {
              */
             words?: string;
         };
-        /** Finding */
-        Finding: {
-            /** Certain */
-            certain: boolean;
-            /** Colour */
-            colour: string;
-            /** Name */
-            name: string;
-        };
         /** FlowEdge */
         FlowEdge: {
             /** Id */
@@ -2349,11 +2572,8 @@ export interface components {
              * @default
              */
             clinical: string;
-            /**
-             * Colour
-             * @default
-             */
-            colour: string;
+            /** Colour */
+            colour: ("red" | "orange" | "yellow" | "green" | "blue") | null;
             /**
              * Gate
              * @default false
@@ -2385,7 +2605,7 @@ export interface components {
         };
         /**
          * Flowchart
-         * @description The whole IMNCI chart the rules make, laid out.
+         * @description Everything a chatbot can ask and conclude, laid out (src/shalamar/chart.py).
          */
         Flowchart: {
             /** Edges */
@@ -2422,39 +2642,6 @@ export interface components {
             /** Numbers */
             numbers: components["schemas"]["FoundNumber"][];
         };
-        /**
-         * GuidelineHelp
-         * @description Where a question comes from: the rules that use it, and the booklet's pages.
-         */
-        GuidelineHelp: {
-            /** Pages */
-            pages: number[];
-            /** Question */
-            question: string;
-            /**
-             * Records
-             * @default
-             */
-            records: string;
-            /** Rules */
-            rules: components["schemas"]["HelpRule"][];
-            /**
-             * Who
-             * @default
-             */
-            who: string;
-        };
-        /** Headline */
-        Headline: {
-            /** Colour */
-            colour: string;
-            /** Finished */
-            finished: boolean;
-            /** Settled */
-            settled: boolean;
-            /** Text */
-            text: string;
-        };
         /** Health */
         Health: {
             /** Checked At */
@@ -2476,21 +2663,37 @@ export interface components {
              */
             state: "ok" | "warn" | "fail";
         };
+        /** HelpDocument */
+        HelpDocument: {
+            /** Name */
+            name: string;
+            /** Pages */
+            pages: components["schemas"]["DocumentPage"][];
+        };
         /** HelpRule */
         HelpRule: {
             /**
-             * Area
-             * @default
+             * Link
+             * @description The document, opened at that page.
              */
-            area: string;
-            /** Colour */
-            colour: string | null;
+            link: string | null;
             /** Name */
             name: string;
+            outcome: components["schemas"]["Outcome"] | null;
             /** Page */
             page: number | null;
-            /** Source */
+            /**
+             * Source
+             * @description Where it is written, in words.
+             */
             source: string;
+        };
+        /** HospitalOutcome */
+        HospitalOutcome: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
         };
         /** IssuedCode */
         IssuedCode: {
@@ -2578,6 +2781,11 @@ export interface components {
             created_at: string | null;
             /** Department */
             department: string;
+            /**
+             * Every Programme
+             * @description One of their roles gives them every programme.
+             */
+            every_programme: boolean;
             /** Id */
             id: string;
             /** Job Title */
@@ -2594,7 +2802,7 @@ export interface components {
             name: string;
             /**
              * Programmes
-             * @description The programmes they work in; administrators see every programme whatever this says.
+             * @description The programmes ticked for them; with every_programme they work in the others too.
              */
             programmes: string[];
             /** Rank */
@@ -2670,8 +2878,15 @@ export interface components {
             };
             /** Max Days */
             max_days: number;
+            /** Max Per Day */
+            max_per_day: number;
             /** Prescriber */
             prescriber: string;
+            /**
+             * Reaction Told
+             * @description What a family that reports a reaction is told to do, for staff.
+             */
+            reaction_told: string;
             /** Today */
             today: string;
         };
@@ -2793,34 +3008,33 @@ export interface components {
              */
             ok: true;
         };
-        /** Option */
-        Option: {
-            /** Description */
-            description: string | null;
+        /**
+         * Outcome
+         * @description A result, as its chatbot declares it (src/shalamar/plug.py).
+         */
+        Outcome: {
+            /**
+             * Colour
+             * @description Red is an emergency, and only that.
+             * @enum {string}
+             */
+            colour: "red" | "orange" | "yellow" | "green" | "blue";
             /** Id */
-            id: string | null;
+            id: string;
             /** Label */
             label: string;
         };
-        /** OverviewPerson */
-        OverviewPerson: {
-            /** Job Title */
-            job_title: string;
+        /** PathFinding */
+        PathFinding: {
+            /** Certain */
+            certain: boolean;
             /** Name */
             name: string;
-        };
-        /** OverviewRole */
-        OverviewRole: {
-            /** Can */
-            can: string[];
-            /** Description */
-            description: string;
-            /** Id */
-            id: string;
-            /** People */
-            people: components["schemas"]["OverviewPerson"][];
-            /** Title */
-            title: string;
+            /**
+             * Outcome
+             * @description The id of the outcome it leads to.
+             */
+            outcome: string;
         };
         /** PathStep */
         PathStep: {
@@ -2838,7 +3052,10 @@ export interface components {
             question: string;
             /** Quote */
             quote: string;
-            /** Sign */
+            /**
+             * Sign
+             * @description The question, by its chatbot's id.
+             */
             sign: string;
             /** Unsure */
             unsure: boolean;
@@ -2850,6 +3067,12 @@ export interface components {
              * @default
              */
             note?: string;
+            /**
+             * Programme
+             * @description One chatbot, or every one when left out.
+             * @default
+             */
+            programme?: string;
             /** Reason */
             reason: string;
         };
@@ -2867,6 +3090,9 @@ export interface components {
         };
         /** PauseState */
         PauseState: {
+            /** Chatbots */
+            chatbots: components["schemas"]["ChatbotPause"][];
+            /** @description Every chatbot paused at once. */
             paused: components["schemas"]["Paused"] | null;
             /** Reasons */
             reasons: components["schemas"]["PauseReason"][];
@@ -2877,6 +3103,11 @@ export interface components {
             at: string;
             /** By */
             by: string;
+            /**
+             * Finishing
+             * @description Families in the middle of a check may finish it (before an update).
+             */
+            finishing: boolean;
             /**
              * Note
              * @default
@@ -2896,8 +3127,15 @@ export interface components {
         PermissionInfo: {
             /** Description */
             description: string;
+            /**
+             * Group
+             * @description The heading it is listed under.
+             */
+            group: string;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
         };
         /**
          * PersonCode
@@ -2986,46 +3224,78 @@ export interface components {
              * @description What staff read.
              */
             name: string;
+            /**
+             * Outcomes
+             * @description Every result its cases can come to, most urgent first.
+             */
+            outcomes: components["schemas"]["ProgrammeOutcome"][];
+            /**
+             * Study
+             * @description It has a research study: its case data may be downloaded.
+             */
+            study: boolean;
         };
-        /** Reason */
-        Reason: {
-            /** Certain */
-            certain: boolean | null;
-            /** Clinical */
-            clinical: string;
-            /** Colour */
-            colour: string;
-            /** Page */
-            page: string;
-            /** Text */
-            text: string;
-            /** Title */
-            title: string;
-        };
-        /** RecipientChild */
-        RecipientChild: {
+        /**
+         * ProgrammeOutcome
+         * @description A result, with what the Help page says of it.
+         */
+        ProgrammeOutcome: {
+            /**
+             * Colour
+             * @description Red is an emergency, and only that.
+             * @enum {string}
+             */
+            colour: "red" | "orange" | "yellow" | "green" | "blue";
             /** Id */
             id: string;
-            /** Mr */
-            mr: string | null;
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string;
-        };
-        /** RecipientFamily */
-        RecipientFamily: {
             /** Label */
             label: string;
-            /** Phone */
-            phone: string;
+            /**
+             * Told
+             * @description What the family is told, for the Help page.
+             * @default
+             */
+            told?: string;
+        };
+        /**
+         * QuestionHelp
+         * @description Where a question comes from (src/shalamar/sources.py): the rules that use it, and the pages
+         *     they are on.
+         */
+        QuestionHelp: {
+            /** Documents */
+            documents: components["schemas"]["HelpDocument"][];
+            /** Question */
+            question: string;
+            /**
+             * Records
+             * @default
+             */
+            records: string;
+            /** Rules */
+            rules: components["schemas"]["HelpRule"][];
+            /**
+             * Who
+             * @default
+             */
+            who: string;
+        };
+        /** RecipientProgramme */
+        RecipientProgramme: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** Recipients */
         Recipients: {
-            /** Children */
-            children: components["schemas"]["RecipientChild"][];
-            /** Families */
-            families: components["schemas"]["RecipientFamily"][];
+            /**
+             * All Families
+             * @description Whether they may send to every family at once.
+             */
+            all_families: boolean;
+            /** Programmes */
+            programmes: components["schemas"]["RecipientProgramme"][];
         };
         /** RegisterField */
         RegisterField: {
@@ -3213,6 +3483,15 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** ResumeIn */
+        ResumeIn: {
+            /**
+             * Every
+             * @description Every chatbot of the family's that this staff member may resume.
+             * @default false
+             */
+            every?: boolean;
+        };
         /** Resumed */
         Resumed: {
             /**
@@ -3251,14 +3530,6 @@ export interface components {
             title: string;
         };
         /**
-         * RolesOverview
-         * @description Roles and permissions, Overview (src/shalamar/roles.py).
-         */
-        RolesOverview: {
-            /** Roles */
-            roles: components["schemas"]["OverviewRole"][];
-        };
-        /**
          * SamePerson
          * @description Someone on the number in another of this staff member's chatbots.
          */
@@ -3294,60 +3565,6 @@ export interface components {
             ok: true;
             /** Sent */
             sent: string | null;
-        };
-        /**
-         * SharedCase
-         * @description Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
-         *     and why, and the conversation. Opening it is recorded in the Audit Log.
-         */
-        SharedCase: {
-            /** Can Stop */
-            can_stop: boolean;
-            /** Case Number */
-            case_number: string;
-            /** Colour */
-            colour: ("pink" | "yellow" | "green") | null;
-            /** Conversation */
-            conversation: components["schemas"]["SharedMessage"][];
-            /**
-             * Id
-             * @description Its case number, which links use.
-             */
-            id: string;
-            /** Last At */
-            last_at: string;
-            /** Outcome Label */
-            outcome_label: string | null;
-            patient: components["schemas"]["CasePatient"];
-            /** Programme */
-            programme: string;
-            /** Programme Name */
-            programme_name: string;
-            /** Sections */
-            sections: components["schemas"]["CaseSection"][];
-            /** Staff Messages */
-            staff_messages: components["schemas"]["StaffMessage"][];
-            /** Started At */
-            started_at: string;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "open" | "finished" | "stopped";
-            /** Stopped */
-            stopped: boolean;
-        };
-        /** SharedMessage */
-        SharedMessage: {
-            /** At */
-            at: string;
-            /** Text */
-            text: string;
-            /**
-             * Who
-             * @enum {string}
-             */
-            who: "family" | "chatbot" | "staff";
         };
         /**
          * Sibling
@@ -3416,6 +3633,11 @@ export interface components {
             created_at: string | null;
             /** Department */
             department: string;
+            /**
+             * Every Programme
+             * @description One of their roles gives them every programme.
+             */
+            every_programme: boolean;
             /** Id */
             id: string;
             /** Job Title */
@@ -3432,7 +3654,7 @@ export interface components {
             name: string;
             /**
              * Programmes
-             * @description The programmes they work in; administrators see every programme whatever this says.
+             * @description The programmes ticked for them; with every_programme they work in the others too.
              */
             programmes: string[];
             /** Rank */
@@ -3459,39 +3681,43 @@ export interface components {
         /** StopIn */
         StopIn: {
             /**
+             * Every
+             * @description Every chatbot of the family's that this staff member may stop.
+             * @default false
+             */
+            every?: boolean;
+            /**
              * Message
              * @description An agreed message to send, or none.
              */
             message?: string | null;
         };
-        /** Story */
-        Story: {
-            /** Age */
-            age: number | null;
-            /** Cautious */
-            cautious: components["schemas"]["Reason"][];
-            headline: components["schemas"]["Headline"];
-            /** Reasons */
-            reasons: components["schemas"]["Reason"][];
-        };
         /**
          * StudyView
-         * @description Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (bots/paediatrics/src/shalamar_paediatrics/study.py).
+         * @description Clinical assessment: the family's opening words, the chatbot's result and the doctor's own, for
+         *     the chatbot's study (src/shalamar/study.py).
          */
         StudyView: {
             /** Can Enter */
             can_enter: boolean;
-            /**
-             * Chatbot
-             * @description The chatbot's result, once finished.
-             */
-            chatbot: ("pink" | "yellow" | "green") | null;
+            /** @description The chatbot's result, once finished. */
+            chatbot: components["schemas"]["Outcome"] | null;
             doctor: components["schemas"]["DoctorFindings"] | null;
             /**
-             * Parent Words
-             * @description The parent's answer to the opening question; never part of the result.
+             * Hospital
+             * @description What may have happened at the hospital; none: not asked.
              */
-            parent_words: string;
+            hospital: components["schemas"]["HospitalOutcome"][];
+            /**
+             * Opening
+             * @description The family's opening words, if its chatbot gives them.
+             */
+            opening: string | null;
+            /**
+             * Outcomes
+             * @description What the doctor may choose from: the chatbot's own results.
+             */
+            outcomes: components["schemas"]["Outcome"][];
         };
         /** SystemStatus */
         SystemStatus: {
@@ -3657,62 +3883,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessVersion"][];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    access_overview_api_v2_access_overview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RolesOverview"];
                 };
             };
             /** @description Unauthorized */
@@ -4654,7 +4824,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CaseDetail"] | components["schemas"]["SharedCase"];
+                    "application/json": components["schemas"]["CaseDetail"];
                 };
             };
             /** @description Unauthorized */
@@ -4878,6 +5048,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    case_chatbots_api_v2_cases__case_id__chatbots_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyChatbot"][];
                 };
             };
             /** @description Unauthorized */
@@ -5306,6 +5543,83 @@ export interface operations {
             };
         };
     };
+    medicine_stop_api_v2_cases__case_id__medicine__course_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicineView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     case_send_api_v2_cases__case_id__messages_post: {
         parameters: {
             query?: never;
@@ -5337,6 +5651,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    case_moves_api_v2_cases__case_id__move_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoveView"];
                 };
             };
             /** @description Unauthorized */
@@ -5466,6 +5847,161 @@ export interface operations {
             };
         };
     };
+    case_part_api_v2_cases__case_id__parts__part_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    case_part_act_api_v2_cases__case_id__parts__part_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     case_resume_api_v2_cases__case_id__resume_post: {
         parameters: {
             query?: never;
@@ -5475,7 +6011,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -5912,7 +6452,7 @@ export interface operations {
             };
         };
     };
-    flowchart_api_v2_flowchart_get: {
+    bot_parts_api_v2_parts_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5927,132 +6467,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Flowchart"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    guideline_help_api_v2_guideline_help_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: components["schemas"]["GuidelineHelp"];
-                    };
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    medicine_stop_api_v2_medicine__course_id__stop_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                course_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MedicineView"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
+                    "application/json": components["schemas"]["BotPart"][];
                 };
             };
             /** @description Unauthorized */
@@ -6122,6 +6537,295 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    programme_chart_api_v2_programmes__programme__chart_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Flowchart"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    menu_part_api_v2_programmes__programme__parts__part_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme: string;
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    menu_part_act_api_v2_programmes__programme__parts__part_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme: string;
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    study_export_api_v2_programmes__programme__study_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One row per case, de-identified. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7896,62 +8600,6 @@ export interface operations {
             };
         };
     };
-    study_export_csv_api_v2_study_export_csv_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One row per check, de-identified. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/csv": unknown;
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
     delivery_handled_api_v2_system_delivery_handled_post: {
         parameters: {
             query?: never;
@@ -8079,7 +8727,9 @@ export interface operations {
     };
     resume_api_v2_system_pause_delete: {
         parameters: {
-            query?: never;
+            query?: {
+                programme?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

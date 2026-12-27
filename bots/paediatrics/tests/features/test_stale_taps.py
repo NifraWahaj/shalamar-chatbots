@@ -16,8 +16,11 @@ token no longer matches is answered with a line rather than taken as an answer.
 from helpers import Chat, as_messages, e
 
 from shalamar import items, whatsapp
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation, Reply, state_token
+from shalamar.replies import Reply
+from shalamar.router import tap_of
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.questions import state_token
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 MOTHER = "923000009301"
@@ -67,14 +70,14 @@ def test_a_button_carries_the_state_it_was_sent_for(check):
     check("a positional id carries it too", ids(choice), ["abc12345.1", "abc12345.2"])
 
     check("the answer is read back without it", whatsapp.text_of(button("abc12345.yes")), "yes")
-    check("and the token is read on its own", whatsapp.tap_token(button("abc12345.yes")), "abc12345")
-    check("a button from before this went in has none", whatsapp.tap_token(button("yes")), None)
-    check("a typed message has none either", whatsapp.tap_token({"type": "text", "text": {"body": "yes"}}), None)
+    check("and the token is read on its own", tap_of(button("abc12345.yes")), "abc12345")
+    check("a button from before this went in has none", tap_of(button("yes")), None)
+    check("a typed message has none either", tap_of({"type": "text", "text": {"body": "yes"}}), None)
     # An option whose own id holds a full stop must not be cut in half: only eight hexadecimal
     # characters before the stop count as a token.
-    check("a dotted option id is left alone", whatsapp.tap_token(button("button.no")), None)
+    check("a dotted option id is left alone", tap_of(button("button.no")), None)
     check("and is read whole", whatsapp.text_of(button("button.no")), "button.no")
-    check("a near-miss token is not one", whatsapp.tap_token(button("abcdefgh.yes")), None)
+    check("a near-miss token is not one", tap_of(button("abcdefgh.yes")), None)
     check("an id is never longer than WhatsApp allows", len(items.tagged("abc12345", "x" * 400)), 200)
 
 

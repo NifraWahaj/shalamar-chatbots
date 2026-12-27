@@ -13,20 +13,23 @@ import contextlib
 import io
 import json
 import logging
+import threading
 import time
 import urllib.error
 import urllib.request
+from datetime import date, timedelta
 
 from helpers import app_conversation, as_messages, paediatric_loaded, router_for
 
 from shalamar import router, whatsapp
 from shalamar.media import media_path
+from shalamar.replies import Reply
 from shalamar.store import PlatformStore
-from shalamar_paediatrics import conversation
-from shalamar_paediatrics import items as paediatric_items
-from shalamar_paediatrics.conversation import Conversation, Reply
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation import flow as conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording import items as paediatric_items
 
 
 def envelope(message: dict) -> dict:
@@ -343,7 +346,7 @@ def test_sending(check, tmp_path, monkeypatch, caplog):
     check("marked serious", alerts[0]["level"], "bad")
     check("telling staff to phone the family", alerts[0]["detail"], "...4567: Meta error 400. Phone the family.")
     check("for this family", alerts[0]["sender_id"], PHONE)
-    check("and in the audit log", store.recent_audit(1)[0]["action"], "send_failed")
+    check("and in the audit log", store.audit_between(None, None, 1)[0]["action"], "send_failed")
     check("Meta's reason is logged", any("template not approved" in str(r.__dict__) for r in caplog.records), True)
 
     whatsapp.send(PHONE, hello, store)
@@ -668,6 +671,13 @@ def message(text, wamid, sender=PHONE):
     return {"from": sender, "id": wamid, "type": "text", "text": {"body": text}}
 
 
+def with_a_child(conv, phone=PHONE):
+    """The conversation, for a family with one registered child, Sara, who is 2."""
+    born = date.today() - timedelta(days=900)
+    conv.store.register_child(conv.store.household_for(whatsapp.CHANNEL, phone), "Sara", dob=born.isoformat())
+    return conv
+
+
 def received(conv):
     """What the family sent, as kept for staff."""
     rows = conv.store.db.execute("SELECT text FROM message WHERE sender_id=? AND direction='in'", (PHONE,))
@@ -681,18 +691,18 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     def bodies():
         return [b["text"]["body"] if b["type"] == "text" else b["interactive"]["body"]["text"] for _, b in sent]
 
-    open_conv = Conversation(Engine(), SQLiteStore(tmp_path / "open.db"), require_enrolment=False)
+    open_conv = with_a_child(Conversation(Engine(), SQLiteStore(tmp_path / "open.db"), require_enrolment=False))
     whatsapp.handle_message(router_for(open_conv), {"id": "wamid.X", "type": "text", "text": {"body": "hi"}})
     check("a message with no sender is ignored", sent, [])
 
-    whatsapp.handle_message(router_for(open_conv), message("my baby has a cough", "wamid.1"))
+    whatsapp.handle_message(router_for(open_conv), message("hello", "wamid.1"))
     check(
         "first contact: the opening line, then the first question, in one message",
         bodies(),
         # No language chosen yet (this family skipped sign-up): in English and then Urdu.
         [
             router._say(
-                "I work out how urgently your child needs to be seen. I do not diagnose.\n\nWhat is your child's name?",
+                "I work out how urgently your child needs to be seen. I do not diagnose.\n\nIs this about Sara (2 years)?",
                 None,
             )
         ],
@@ -704,10 +714,10 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     )
 
     sent.clear()
-    whatsapp.handle_message(router_for(open_conv), message("my baby has a cough", "wamid.1"))
+    whatsapp.handle_message(router_for(open_conv), message("hello", "wamid.1"))
     check("the same message sent again by Meta is not answered twice", sent, [])
 
-    whatsapp.handle_message(router_for(open_conv), message("Sara", "wamid.2"))
+    whatsapp.handle_message(router_for(open_conv), message("yes", "wamid.2"))
     check("the next message continues the conversation", len(sent), 1)
     check("without the opening line again", "I do not diagnose" in bodies()[0], False)
 
@@ -737,10 +747,12 @@ def test_handling_a_message(check, tmp_path, monkeypatch, caplog):
     )
     check("a 👍 on one of the chatbot's messages gets no reply", sent, [])
 
-    stopped = Conversation(Engine(), SQLiteStore(tmp_path / "stopped.db"), require_enrolment=False)
+    stopped = with_a_child(Conversation(Engine(), SQLiteStore(tmp_path / "stopped.db"), require_enrolment=False))
     whatsapp.handle_message(router_for(stopped), message("my baby has a cough", "wamid.s1"))
-    stopped.store.hold(stopped.store.household_for(whatsapp.CHANNEL, PHONE), by="Dr. Sara")
-    stopped.store.record_notice("family", stopped.stopped(whatsapp.CHANNEL, PHONE)["at"], whatsapp.CHANNEL, PHONE)
+    stopped.store.hold(stopped.store.household_for(whatsapp.CHANNEL, PHONE), "paediatrics", by="Dr. Sara")
+    stopped.store.record_notice(
+        "family", stopped.stopped(whatsapp.CHANNEL, PHONE)["at"], whatsapp.CHANNEL, PHONE, "paediatrics"
+    )
     sent.clear()
     whatsapp.handle_message(
         router_for(stopped), {"from": PHONE, "id": "wamid.s2", "type": "image", "image": {"id": "m"}}
@@ -833,7 +845,7 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
     monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: sent.append((to, body["text"]["body"])))
     conv = Conversation(Engine(), SQLiteStore(tmp_path / "outbox.db"), require_enrolment=False)
     conv.store.queue_out(whatsapp.CHANNEL, PHONE, "Dr. Ali will call you at 4 pm.")
-    conv.store.queue_out("app", PHONE, "For the web app, not WhatsApp.")
+    conv.store.queue_out("other", PHONE, "For another channel, not WhatsApp.")
 
     stop_after(monkeypatch, rounds=2)
     with contextlib.suppress(Stop):
@@ -842,7 +854,7 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
 
     conv.store.queue_out(whatsapp.CHANNEL, PHONE, "Again")
     monkeypatch.setattr(
-        conv.store.platform, "take_outbox", lambda channel: (_ for _ in ()).throw(RuntimeError("locked"))
+        conv.store.platform, "outbox_waiting", lambda channel: (_ for _ in ()).throw(RuntimeError("locked"))
     )
     stop_after(monkeypatch, rounds=1)
     with caplog.at_level(logging.ERROR, logger="shalamar.whatsapp"), contextlib.suppress(Stop):
@@ -850,15 +862,15 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
     check(
         "a failure is logged and the loop carries on",
         [r.getMessage() for r in caplog.records if r.name == "shalamar.whatsapp"],
-        ["staff messages could not be sent"],
+        ["staff messages could not be read"],
     )
 
 
 def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
-    """The paediatric chatbot's scheduled round (its check-ins, medicine reminders and quiet-family
-    alerts), run by the platform for WhatsApp, sending through the router."""
-    from shalamar import router
-    from shalamar_paediatrics import checkins, medicine
+    """The paediatric chatbot's scheduled round (its check-ins and quiet-family alerts) and its medicine
+    reminders, run by the platform for WhatsApp, sending through the router."""
+    from shalamar import medicine, router
+    from shalamar_paediatrics.follow_up import checkins
 
     sent = []
     monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: sent.append((to, body["type"])))
@@ -867,7 +879,7 @@ def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
 
     def due(store, conv_, channel, deliver, *, now=None, template=None, lock=None):
         given["channel"], given["template"] = channel, template
-        deliver(PHONE, [Reply("question", "Is Ayesha better?")])
+        deliver(PHONE, lambda: [Reply("question", "Is Ayesha better?")])
         if template:
             template("923000000001", "Ayesha")
         return ["check-in sent"]
@@ -882,7 +894,8 @@ def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
         monkeypatch.setattr(router.threading, "Thread", lambda **kw: threads.append(real(**kw)) or threads[-1])
         # A new router each round: it reads the template setting as it is made.
         built = whatsapp.make_router(conv.store.platform, [paediatric_loaded(conv)], require_enrolment=False)
-        built.stopping.wait = lambda seconds: built.stopping.set()  # one round each, then stop
+        ended = threading.Barrier(2, action=built.stopping.set)  # one round each, then stop
+        built.stopping.wait = lambda seconds: ended.wait(timeout=10)
         built.run_rounds()
         for t in threads:
             t.join(timeout=10)
@@ -895,7 +908,7 @@ def test_checkin_loop(check, tmp_path, monkeypatch, caplog):
     check("a due check-in is sent to the family", sent, [(PHONE, "text")])
     check(
         "what was sent is logged",
-        [r.detail for r in caplog.records if r.getMessage() == "scheduled"],
+        sorted(r.detail for r in caplog.records if r.getMessage() == "scheduled"),
         ["check-in sent", "medicine reminder sent"],
     )
 
@@ -942,7 +955,7 @@ def test_main(check, tmp_path, monkeypatch):
     check(
         "the staff messages and each chatbot's round (check-ins) run in the background",
         started,
-        [("deliver_outbox", True), ("due-paediatrics", True)],
+        [("deliver_outbox", True), ("due-paediatrics", True), ("reminders-paediatrics", True)],
     )
     check(
         "the webhook is served on the configured address",

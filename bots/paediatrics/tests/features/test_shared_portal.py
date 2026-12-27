@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from helpers import Chat, paediatric_calls
 
 from shalamar import accounts, cases, programmes
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import registration
 
 V2 = "/api/v2"
 PASSWORD = "a long password 1"
@@ -76,7 +76,10 @@ def client(staff_app):
 def test_the_staff_api(check, client, staff_conv):
     store, conv = staff_conv.store, staff_conv
     _family(store, conv)
-    for u, roles in [("ada", ["doctor", "front_desk", "system_admin"]), ("pam", ["doctor", "front_desk"])]:
+    for u, roles in [
+        ("ada", ["doctor", "registration_officer", "system_admin"]),
+        ("pam", ["doctor", "registration_officer"]),
+    ]:
         assert accounts.create(store, DESK, u, u.title(), roles, PASSWORD, works_in=["paediatrics"]).get("ok"), u
     pam, ada = client("pam"), client("ada")
 

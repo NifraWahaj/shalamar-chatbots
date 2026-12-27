@@ -9,6 +9,10 @@ from shalamar.store.base import (
     _written,
 )
 
+# Faults of a chatbot itself, that administrators are told of as well as its staff. None is about a
+# family.
+SYSTEM_ALERTS = ("bot_left_out", "round_slow")
+
 
 class Staff(Connection):
     def add_staff(
@@ -99,9 +103,9 @@ class Staff(Connection):
         programme: str,
         case_ref: str | None = None,
     ) -> bool:
-        """Raise an alert, for the staff of `programme` (every alert names one; "" with for_role
-        'admin' for administrators only). `key` stops the same thing being raised twice. `for_role`
-        ('admin') shows it to administrators only; `for_staff` (a staff id) to that person only.
+        """Raise an alert, for the staff of `programme` (every alert names one, or "" with a
+        `for_role`). `key` stops the same thing being raised twice. `for_role` shows it only to
+        administrators ('admin') or to registry staff ('registry'); `for_staff` (a staff id) to that person only.
         `case_ref`: the case it is about, as its chatbot names it; `subject`: who (a chatbot's own:
         the paediatric chatbot's child)."""
         cur = self.db.execute(
@@ -124,31 +128,57 @@ class Staff(Connection):
             ),
         )
         self.db.commit()
+        if save := self.db.save:  # kept if it is urgent, even when the rest is not (Router._saved)
+            save.alerts.append(
+                {
+                    "kind": kind, "title": title, "level": level, "detail": detail, "subject": subject,
+                    "sender_id": sender_id, "key": key, "for_role": for_role, "for_staff": for_staff,
+                    "programme": programme, "case_ref": case_ref,
+                }
+            )  # fmt: skip
         return cur.rowcount > 0
 
     @staticmethod
-    def _alert_scope(admin: bool, staff_id: str | None = None, programmes: set[str] | None = None) -> tuple[str, list]:
-        """Which alerts a person sees: everyone's, administrators' if they are one, and
-        those addressed to them by id (when `staff_id` is given); only their programmes' (when
-        `programmes` is given)."""
-        scope, args = ("" if admin else " AND for_role = ''"), []
-        if staff_id is not None:
-            scope += " AND (for_staff = '' OR for_staff = ?)"
-            args.append(staff_id)
-        if programmes is not None:
-            scope += f" AND programme IN ({','.join('?' * len(programmes)) or 'NULL'})"
-            args.extend(sorted(programmes))
-        return scope, args
+    def _alert_scope(
+        clinical: bool,
+        admin: bool,
+        registry: bool,
+        staff_id: str | None = None,
+        programmes: set[str] | None = None,
+    ) -> tuple[str, list]:
+        """Which alerts a person sees. `clinical`: their programmes' (when `programmes` is given) and
+        those addressed to them by id (when `staff_id` is given). `admin`: the system's, whatever the
+        programme: some name none, and a chatbot that was left out may not be a known one.
+        `registry`: those about a number no chatbot is known for."""
+        seen: list[str] = []
+        args: list[str] = []
+        if clinical:
+            mine = "for_role = ''"
+            if staff_id is not None:
+                mine += " AND (for_staff = '' OR for_staff = ?)"
+                args.append(staff_id)
+            if programmes is not None:
+                mine += f" AND programme IN ({','.join('?' * len(programmes)) or 'NULL'})"
+                args.extend(sorted(programmes))
+            seen.append(f"({mine})")
+        if admin:
+            seen.append(f"(for_role = 'admin' OR kind IN ({','.join('?' * len(SYSTEM_ALERTS))}))")
+            args.extend(SYSTEM_ALERTS)
+        if registry:
+            seen.append("for_role = 'registry'")
+        return f" AND ({' OR '.join(seen) or '0'})", args
 
     def alerts(
         self,
         limit: int = 60,
         *,
+        clinical: bool = True,
         admin: bool = True,
+        registry: bool = True,
         staff_id: str | None = None,
         programmes: set[str] | None = None,
     ) -> list[dict]:
-        scope, args = self._alert_scope(admin, staff_id, programmes)
+        scope, args = self._alert_scope(clinical, admin, registry, staff_id, programmes)
         return [
             dict(r)
             for r in self.db.execute(
@@ -157,9 +187,15 @@ class Staff(Connection):
         ]
 
     def unseen_alerts(
-        self, *, admin: bool = True, staff_id: str | None = None, programmes: set[str] | None = None
+        self,
+        *,
+        clinical: bool = True,
+        admin: bool = True,
+        registry: bool = True,
+        staff_id: str | None = None,
+        programmes: set[str] | None = None,
     ) -> int:
-        scope, args = self._alert_scope(admin, staff_id, programmes)
+        scope, args = self._alert_scope(clinical, admin, registry, staff_id, programmes)
         return self.db.execute("SELECT COUNT(*) FROM alert WHERE seen_at IS NULL" + scope, args).fetchone()[0]
 
     def mark_alerts_seen(
@@ -167,11 +203,13 @@ class Staff(Connection):
         by: str,
         alert_id: int | None = None,
         *,
+        clinical: bool = True,
         admin: bool = True,
+        registry: bool = True,
         staff_id: str | None = None,
         programmes: set[str] | None = None,
     ) -> int:
-        scope, extra = self._alert_scope(admin, staff_id, programmes)
+        scope, extra = self._alert_scope(clinical, admin, registry, staff_id, programmes)
         q, args = "UPDATE alert SET seen_at=?, seen_by=? WHERE seen_at IS NULL" + scope, [_now(), by, *extra]
         if alert_id is not None:
             q += " AND id=?"

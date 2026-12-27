@@ -14,8 +14,9 @@ ROOT = Path(__file__).resolve().parents[4]  # the project folder
 from helpers import as_messages
 
 from shalamar import reply_items, whatsapp
-from shalamar_paediatrics.conversation import Reply
-from shalamar_paediatrics.paths import KNOWLEDGE, MEDIA
+from shalamar.replies import Reply
+from shalamar_paediatrics.paths import MEDIA
+from shalamar_paediatrics.rules.engine import rulebook
 
 
 def kinds(messages):
@@ -79,8 +80,7 @@ def test_media(check, tmp_path, monkeypatch):
 
     # Every image named in the rulebook must actually be present, or a
     # parent silently loses an aid someone believed was there.
-    import yaml
 
-    rules = yaml.safe_load((KNOWLEDGE / "imci_rules.yaml").read_text(encoding="utf-8"))
+    rules = rulebook()
     missing = [s.get("image") for s in rules["signs"].values() if s.get("image") and not (MEDIA / s["image"]).is_file()]
     check("every image named in the rulebook exists", missing, [])

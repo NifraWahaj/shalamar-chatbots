@@ -320,7 +320,14 @@
             "title": "Level",
             "type": "string"
           },
+          "phone": {
+            "default": "",
+            "description": "The number in full, for registry staff, when no chatbot is known for it: nothing else shows it.",
+            "title": "Phone",
+            "type": "string"
+          },
           "programme": {
+            "description": "Empty, or an id no longer on the number, only in a system alert.",
             "title": "Programme",
             "type": "string"
           },
@@ -365,6 +372,7 @@
           "detail",
           "subject",
           "family",
+          "phone",
           "seen_at",
           "seen_by",
           "programme",
@@ -419,6 +427,7 @@
           "audience": {
             "enum": [
               "all",
+              "programme",
               "family",
               "child"
             ],
@@ -427,7 +436,7 @@
           },
           "child_id": {
             "default": "",
-            "description": "The child, for 'child'.",
+            "description": "The patient, for 'child'.",
             "maxLength": 60,
             "title": "Child Id",
             "type": "string"
@@ -444,6 +453,13 @@
             "description": "A heading staff choose, or none.",
             "maxLength": 40,
             "title": "Kind",
+            "type": "string"
+          },
+          "programme": {
+            "default": "",
+            "description": "The chatbot, for 'programme'.",
+            "maxLength": 50,
+            "title": "Programme",
             "type": "string"
           },
           "text": {
@@ -628,11 +644,6 @@
             "title": "Assignee Name",
             "type": "string"
           },
-          "escalated_from": {
-            "default": "",
-            "title": "Escalated From",
-            "type": "string"
-          },
           "note": {
             "default": "",
             "title": "Note",
@@ -665,7 +676,6 @@
           "status",
           "assigned_at",
           "assigned_by",
-          "escalated_from",
           "note",
           "reviewed_at",
           "reviewed_by"
@@ -721,6 +731,7 @@
           "audience": {
             "enum": [
               "all",
+              "programme",
               "family",
               "child"
             ],
@@ -729,7 +740,7 @@
           },
           "child_id": {
             "default": "",
-            "description": "The child, for 'child'.",
+            "description": "The patient, for 'child'.",
             "maxLength": 60,
             "title": "Child Id",
             "type": "string"
@@ -739,6 +750,13 @@
             "description": "The family's number, for 'family'.",
             "maxLength": 30,
             "title": "Family",
+            "type": "string"
+          },
+          "programme": {
+            "default": "",
+            "description": "The chatbot, for 'programme'.",
+            "maxLength": 50,
+            "title": "Programme",
             "type": "string"
           }
         },
@@ -791,7 +809,7 @@
             "type": "string"
           },
           "case": {
-            "description": "The case to open, if the entry belongs to one.",
+            "description": "The case's number, if the entry belongs to one.",
             "title": "Case",
             "type": "string"
           },
@@ -801,6 +819,7 @@
             "type": "string"
           },
           "child": {
+            "description": "The patient's name; empty where patient details are hidden.",
             "title": "Child",
             "type": "string"
           },
@@ -809,7 +828,7 @@
             "type": "string"
           },
           "family": {
-            "description": "The family's number by its last four digits only.",
+            "description": "The family's number by its last four digits only; empty where patient details are hidden.",
             "title": "Family",
             "type": "string"
           },
@@ -820,6 +839,11 @@
           "label": {
             "description": "The event in plain words.",
             "title": "Label",
+            "type": "string"
+          },
+          "reference": {
+            "description": "The family by a reference that does not say who they are.",
+            "title": "Reference",
             "type": "string"
           },
           "severity": {
@@ -846,6 +870,7 @@
           "who",
           "by",
           "family",
+          "reference",
           "child",
           "case",
           "detail"
@@ -934,6 +959,50 @@
         "title": "AuditSeal",
         "type": "object"
       },
+      "BotPart": {
+        "description": "A chatbot's own part of the staff pages (src/shalamar/plug.py, Part), for an account that may see it.",
+        "properties": {
+          "can_act": {
+            "description": "This account may also do something on it.",
+            "title": "Can Act",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "programme_name": {
+            "title": "Programme Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "where": {
+            "enum": [
+              "case",
+              "menu"
+            ],
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "programme",
+          "programme_name",
+          "id",
+          "title",
+          "where",
+          "can_act"
+        ],
+        "title": "BotPart",
+        "type": "object"
+      },
       "Capabilities": {
         "description": "What this account may do: one field for each permission in src/shalamar/permissions.py (a test\nkeeps the two the same), decided on the server from config/access.yaml, so the pages never\nre-implement the role rules.",
         "properties": {
@@ -941,8 +1010,20 @@
             "title": "Act On Cases",
             "type": "boolean"
           },
+          "all_programmes": {
+            "title": "All Programmes",
+            "type": "boolean"
+          },
+          "correct_number": {
+            "title": "Correct Number",
+            "type": "boolean"
+          },
           "export_audit": {
             "title": "Export Audit",
+            "type": "boolean"
+          },
+          "export_study": {
+            "title": "Export Study",
             "type": "boolean"
           },
           "manage_access": {
@@ -967,6 +1048,14 @@
           },
           "read_audit": {
             "title": "Read Audit",
+            "type": "boolean"
+          },
+          "read_audit_patients": {
+            "title": "Read Audit Patients",
+            "type": "boolean"
+          },
+          "record_findings": {
+            "title": "Record Findings",
             "type": "boolean"
           },
           "remove_family": {
@@ -1008,6 +1097,10 @@
           "view_training": {
             "title": "View Training",
             "type": "boolean"
+          },
+          "withdraw_family": {
+            "title": "Withdraw Family",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1015,15 +1108,21 @@
           "act_on_cases",
           "move_case",
           "use_registry",
+          "correct_number",
           "see_alerts",
           "see_admin_alerts",
           "take_cases",
           "review_cases",
+          "record_findings",
           "prescribe_medicine",
           "read_audit",
           "export_audit",
+          "read_audit_patients",
           "manage_staff",
           "pause_chatbot",
+          "withdraw_family",
+          "export_study",
+          "all_programmes",
           "manage_access",
           "see_system_details",
           "remove_family",
@@ -1058,13 +1157,37 @@
         "type": "object"
       },
       "CaseDetail": {
-        "description": "One conversation: its path through the chart, the conversation, and what came after.",
+        "description": "One case, as its chatbot gives it (src/shalamar/cases.py): what it decided\nand why, and the conversation. Opening it is recorded in the Audit Log.",
         "properties": {
-          "chat": {
+          "about": {
+            "default": [],
+            "description": "What else its chatbot says beside the patient.",
             "items": {
-              "$ref": "#/components/schemas/ChatMessage"
+              "type": "string"
             },
-            "title": "Chat",
+            "title": "About",
+            "type": "array"
+          },
+          "can_check_in": {
+            "description": "A check-in is waiting, and staff can have it sent now.",
+            "title": "Can Check In",
+            "type": "boolean"
+          },
+          "can_stop": {
+            "title": "Can Stop",
+            "type": "boolean"
+          },
+          "case_number": {
+            "title": "Case Number",
+            "type": "string"
+          },
+          "cautious": {
+            "default": [],
+            "description": "What it only treated as possible, to be safe.",
+            "items": {
+              "$ref": "#/components/schemas/CaseReason"
+            },
+            "title": "Cautious",
             "type": "array"
           },
           "checkins": {
@@ -1074,114 +1197,155 @@
             "title": "Checkins",
             "type": "array"
           },
-          "findings": {
+          "conversation": {
             "items": {
-              "$ref": "#/components/schemas/Finding"
+              "$ref": "#/components/schemas/ChatMessage"
             },
-            "title": "Findings",
+            "title": "Conversation",
             "type": "array"
           },
-          "finished": {
-            "title": "Finished",
-            "type": "boolean"
-          },
           "id": {
+            "description": "Its case number, which links use.",
             "title": "Id",
             "type": "string"
           },
-          "immunisation": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Immunisation"
-          },
-          "moves": {
-            "description": "Shown on the case, so a move is never silent.",
-            "items": {
-              "$ref": "#/components/schemas/CaseMove"
-            },
-            "title": "Moves",
-            "type": "array"
-          },
-          "on_record": {
-            "description": "The child was registered by staff (else added in the chat).",
-            "title": "On Record",
-            "type": "boolean"
-          },
-          "outcome": {
-            "description": "What the family was told (finished), or the outcome so far.",
-            "title": "Outcome",
+          "last_at": {
+            "title": "Last At",
             "type": "string"
           },
-          "patient": {
-            "$ref": "#/components/schemas/CasePatient",
-            "description": "The child's full name and MR number: on the case page only."
-          },
-          "rules_version": {
+          "outcome": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patient": {
+            "$ref": "#/components/schemas/CasePatient"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "programme_name": {
+            "title": "Programme Name",
+            "type": "string"
+          },
+          "questions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QuestionHelp"
+            },
+            "description": "Where each question it was asked comes from.",
+            "title": "Questions",
+            "type": "object"
+          },
+          "reasons": {
+            "description": "Why it came to its outcome.",
+            "items": {
+              "$ref": "#/components/schemas/CaseReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reminders": {
+            "description": "A doctor may add medicine reminders to it.",
+            "title": "Reminders",
+            "type": "boolean"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseRoute"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The rulebook the outcome was decided under.",
-            "title": "Rules Version"
+            "description": "Null for a chatbot that declares no path."
           },
-          "siblings": {
-            "description": "The other children this check could belong to.",
+          "rules_version": {
+            "description": "The rules it was answered with, as its chatbot names them.",
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "sections": {
             "items": {
-              "$ref": "#/components/schemas/Sibling"
+              "$ref": "#/components/schemas/CaseSection"
             },
-            "title": "Siblings",
+            "title": "Sections",
             "type": "array"
           },
+          "staff_messages": {
+            "items": {
+              "$ref": "#/components/schemas/StaffMessage"
+            },
+            "title": "Staff Messages",
+            "type": "array"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
           "state": {
+            "enum": [
+              "open",
+              "finished",
+              "stopped"
+            ],
             "title": "State",
             "type": "string"
           },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/PathStep"
-            },
-            "title": "Steps",
-            "type": "array"
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
           },
-          "story": {
-            "$ref": "#/components/schemas/Story"
+          "study": {
+            "description": "A doctor may enter their own triage and findings on it, for its study.",
+            "title": "Study",
+            "type": "boolean"
+          },
+          "told": {
+            "default": "",
+            "description": "The outcome in fuller words than its label, if its chatbot has any.",
+            "title": "Told",
+            "type": "string"
           }
         },
         "required": [
           "id",
+          "programme",
+          "programme_name",
+          "case_number",
           "state",
-          "finished",
           "outcome",
-          "rules_version",
-          "immunisation",
-          "steps",
-          "findings",
-          "story",
-          "chat",
-          "checkins",
-          "moves",
+          "told",
           "patient",
-          "on_record",
-          "siblings"
+          "about",
+          "started_at",
+          "last_at",
+          "sections",
+          "rules_version",
+          "reasons",
+          "cautious",
+          "conversation",
+          "route",
+          "questions",
+          "checkins",
+          "can_check_in",
+          "staff_messages",
+          "can_stop",
+          "reminders",
+          "study",
+          "stopped"
         ],
         "title": "CaseDetail",
         "type": "object"
       },
       "CaseMove": {
-        "description": "A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/movecase.py).",
+        "description": "A time this check was moved to a different child (bots/paediatrics/src/shalamar_paediatrics/staff/movecase.py).",
         "properties": {
           "at": {
             "title": "At",
@@ -1245,6 +1409,98 @@
         "title": "CasePatient",
         "type": "object"
       },
+      "CaseReason": {
+        "description": "One reason for a case's outcome, and where the rule is written.",
+        "properties": {
+          "colour": {
+            "anyOf": [
+              {
+                "enum": [
+                  "red",
+                  "orange",
+                  "yellow",
+                  "green",
+                  "blue"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "colour",
+          "source",
+          "page",
+          "link"
+        ],
+        "title": "CaseReason",
+        "type": "object"
+      },
+      "CaseRoute": {
+        "description": "The way one case went through its chatbot's chart.",
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/PathFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PathStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps",
+          "findings"
+        ],
+        "title": "CaseRoute",
+        "type": "object"
+      },
       "CaseSection": {
         "properties": {
           "heading": {
@@ -1296,23 +1552,6 @@
             "title": "Case Number",
             "type": "string"
           },
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What the family was told. Never changed afterwards.",
-            "title": "Colour"
-          },
           "completed_at": {
             "anyOf": [
               {
@@ -1327,19 +1566,13 @@
           "differs_today": {
             "anyOf": [
               {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "What the chatbot's rules today would give the same answers, only where it differs from `colour`.",
-            "title": "Differs Today"
+            "description": "What the chatbot's rules today would give the same answers, only where it differs from `outcome`."
           },
           "doctor": {
             "anyOf": [
@@ -1369,17 +1602,16 @@
             "title": "Not Covered",
             "type": "boolean"
           },
-          "outcome_label": {
+          "outcome": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
-            "title": "Outcome Label"
+            "description": "What the family was told. Never changed afterwards."
           },
           "patient": {
             "description": "Initials only.",
@@ -1480,8 +1712,7 @@
           "progress",
           "attention",
           "state",
-          "colour",
-          "outcome_label",
+          "outcome",
           "differs_today",
           "not_covered",
           "started_at",
@@ -1497,6 +1728,7 @@
         "type": "object"
       },
       "ChatData": {
+        "description": "What went with a message sent: its buttons, its picture or clip, who wrote it, a result's words.",
         "properties": {
           "action": {
             "anyOf": [
@@ -1524,9 +1756,11 @@
             "anyOf": [
               {
                 "enum": [
-                  "pink",
+                  "red",
+                  "orange",
                   "yellow",
-                  "green"
+                  "green",
+                  "blue"
                 ],
                 "type": "string"
               },
@@ -1556,13 +1790,14 @@
                 "type": "null"
               }
             ],
+            "description": "A picture's or clip's name under /media/.",
             "title": "Image"
           },
           "options": {
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/Option"
+                  "$ref": "#/components/schemas/ChatOption"
                 },
                 "type": "array"
               },
@@ -1571,6 +1806,18 @@
               }
             ],
             "title": "Options"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a message never reached the family.",
+            "title": "Why"
           }
         },
         "required": [
@@ -1579,12 +1826,14 @@
           "by",
           "colour",
           "header",
-          "action"
+          "action",
+          "why"
         ],
         "title": "ChatData",
         "type": "object"
       },
       "ChatMessage": {
+        "description": "One message as the family sent or saw it (src/shalamar/chatlog.py).",
         "properties": {
           "at": {
             "anyOf": [
@@ -1617,6 +1866,7 @@
           },
           "kind": {
             "default": "",
+            "description": "staff and doctor: a person at Shalamar wrote it; not_sent: words that never reached the family.",
             "title": "Kind",
             "type": "string"
           },
@@ -1628,7 +1878,7 @@
             "title": "Notes",
             "type": "array"
           },
-          "sign": {
+          "question": {
             "anyOf": [
               {
                 "type": "string"
@@ -1637,8 +1887,8 @@
                 "type": "null"
               }
             ],
-            "description": "The question it asked, for the guideline help.",
-            "title": "Sign"
+            "description": "The question it asked, by its chatbot's id.",
+            "title": "Question"
           },
           "text": {
             "default": "",
@@ -1651,7 +1901,7 @@
           "kind",
           "text",
           "at",
-          "sign",
+          "question",
           "notes",
           "data"
         ],
@@ -1659,7 +1909,7 @@
         "type": "object"
       },
       "ChatNote": {
-        "description": "What was taken from a parent's message: an answer, or a reply to the doctor.",
+        "description": "What a chatbot took from a family's message: an answer, or a reply to the doctor.",
         "properties": {
           "kind": {
             "title": "Kind",
@@ -1688,7 +1938,75 @@
         "title": "ChatNote",
         "type": "object"
       },
+      "ChatOption": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "description"
+        ],
+        "title": "ChatOption",
+        "type": "object"
+      },
+      "ChatbotPause": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "paused": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Paused"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own pause, whether or not every chatbot is paused."
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "programme",
+          "name",
+          "paused"
+        ],
+        "title": "ChatbotPause",
+        "type": "object"
+      },
       "Checkin": {
+        "description": "One time a chatbot checks back on a family after a case.",
         "properties": {
           "answered_at": {
             "anyOf": [
@@ -1719,13 +2037,13 @@
           "outcome": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Outcome"
+            "description": "What it came to, as its chatbot declares it."
           },
           "sent_at": {
             "anyOf": [
@@ -1739,6 +2057,14 @@
             "title": "Sent At"
           },
           "status": {
+            "enum": [
+              "scheduled",
+              "sent",
+              "answered",
+              "staff_call",
+              "unanswered",
+              "cancelled"
+            ],
             "title": "Status",
             "type": "string"
           }
@@ -1983,7 +2309,7 @@
         "additionalProperties": false,
         "properties": {
           "days": {
-            "description": "Checked against the rules' limit by the server.",
+            "description": "Checked against the chatbot's limits by the server.",
             "maximum": 365.0,
             "minimum": 1.0,
             "title": "Days",
@@ -2010,7 +2336,7 @@
             "type": "string"
           },
           "per_day": {
-            "maximum": 6.0,
+            "maximum": 24.0,
             "minimum": 1.0,
             "title": "Per Day",
             "type": "integer"
@@ -2045,7 +2371,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 3,
+            "maxItems": 24,
             "title": "Times",
             "type": "array"
           }
@@ -2114,49 +2440,37 @@
             "title": "By",
             "type": "string"
           },
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The doctor's own triage.",
-            "title": "Colour"
-          },
           "findings": {
             "title": "Findings",
             "type": "string"
           },
-          "outcome": {
+          "hospital": {
             "anyOf": [
               {
-                "enum": [
-                  "admitted",
-                  "sent_home",
-                  "referred"
-                ],
-                "type": "string"
+                "$ref": "#/components/schemas/HospitalOutcome"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "What happened at the hospital: admitted, treated and sent home, or referred.",
-            "title": "Outcome"
+            "description": "What happened at the hospital."
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The doctor's own triage."
           }
         },
         "required": [
-          "colour",
-          "findings",
           "outcome",
+          "findings",
+          "hospital",
           "by",
           "at"
         ],
@@ -2166,36 +2480,28 @@
       "DoctorFindingsIn": {
         "additionalProperties": false,
         "properties": {
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Colour"
-          },
           "findings": {
             "default": "",
             "maxLength": 4000,
             "title": "Findings",
             "type": "string"
           },
+          "hospital": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital"
+          },
           "outcome": {
             "anyOf": [
               {
-                "enum": [
-                  "admitted",
-                  "sent_home",
-                  "referred"
-                ],
+                "maxLength": 40,
                 "type": "string"
               },
               {
@@ -2241,6 +2547,24 @@
           "until"
         ],
         "title": "DoctorSent",
+        "type": "object"
+      },
+      "DocumentPage": {
+        "properties": {
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "link"
+        ],
+        "title": "DocumentPage",
         "type": "object"
       },
       "DuplicateError": {
@@ -2377,6 +2701,29 @@
         "title": "Family",
         "type": "object"
       },
+      "FamilyChatbot": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "programme",
+          "name",
+          "stopped"
+        ],
+        "title": "FamilyChatbot",
+        "type": "object"
+      },
       "FamilyNumber": {
         "properties": {
           "code_expired": {
@@ -2457,29 +2804,6 @@
         "title": "FindIn",
         "type": "object"
       },
-      "Finding": {
-        "properties": {
-          "certain": {
-            "title": "Certain",
-            "type": "boolean"
-          },
-          "colour": {
-            "title": "Colour",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "colour",
-          "certain"
-        ],
-        "title": "Finding",
-        "type": "object"
-      },
       "FlowEdge": {
         "properties": {
           "id": {
@@ -2523,9 +2847,22 @@
             "type": "string"
           },
           "colour": {
-            "default": "",
-            "title": "Colour",
-            "type": "string"
+            "anyOf": [
+              {
+                "enum": [
+                  "red",
+                  "orange",
+                  "yellow",
+                  "green",
+                  "blue"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour"
           },
           "gate": {
             "default": false,
@@ -2580,7 +2917,7 @@
         "type": "object"
       },
       "Flowchart": {
-        "description": "The whole IMNCI chart the rules make, laid out.",
+        "description": "Everything a chatbot can ask and conclude, laid out (src/shalamar/chart.py).",
         "properties": {
           "edges": {
             "items": {
@@ -2683,76 +3020,6 @@
         "title": "FoundNumbers",
         "type": "object"
       },
-      "GuidelineHelp": {
-        "description": "Where a question comes from: the rules that use it, and the booklet's pages.",
-        "properties": {
-          "pages": {
-            "items": {
-              "type": "integer"
-            },
-            "title": "Pages",
-            "type": "array"
-          },
-          "question": {
-            "title": "Question",
-            "type": "string"
-          },
-          "records": {
-            "default": "",
-            "title": "Records",
-            "type": "string"
-          },
-          "rules": {
-            "items": {
-              "$ref": "#/components/schemas/HelpRule"
-            },
-            "title": "Rules",
-            "type": "array"
-          },
-          "who": {
-            "default": "",
-            "title": "Who",
-            "type": "string"
-          }
-        },
-        "required": [
-          "question",
-          "records",
-          "who",
-          "rules",
-          "pages"
-        ],
-        "title": "GuidelineHelp",
-        "type": "object"
-      },
-      "Headline": {
-        "properties": {
-          "colour": {
-            "title": "Colour",
-            "type": "string"
-          },
-          "finished": {
-            "title": "Finished",
-            "type": "boolean"
-          },
-          "settled": {
-            "title": "Settled",
-            "type": "boolean"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "text",
-          "colour",
-          "finished",
-          "settled"
-        ],
-        "title": "Headline",
-        "type": "object"
-      },
       "Health": {
         "properties": {
           "checked_at": {
@@ -2807,14 +3074,30 @@
         "title": "HealthItem",
         "type": "object"
       },
-      "HelpRule": {
+      "HelpDocument": {
         "properties": {
-          "area": {
-            "default": "",
-            "title": "Area",
+          "name": {
+            "title": "Name",
             "type": "string"
           },
-          "colour": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentPage"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "pages"
+        ],
+        "title": "HelpDocument",
+        "type": "object"
+      },
+      "HelpRule": {
+        "properties": {
+          "link": {
             "anyOf": [
               {
                 "type": "string"
@@ -2823,11 +3106,22 @@
                 "type": "null"
               }
             ],
-            "title": "Colour"
+            "description": "The document, opened at that page.",
+            "title": "Link"
           },
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "page": {
             "anyOf": [
@@ -2841,18 +3135,37 @@
             "title": "Page"
           },
           "source": {
+            "description": "Where it is written, in words.",
             "title": "Source",
             "type": "string"
           }
         },
         "required": [
           "name",
-          "area",
-          "colour",
+          "outcome",
           "source",
-          "page"
+          "page",
+          "link"
         ],
         "title": "HelpRule",
+        "type": "object"
+      },
+      "HospitalOutcome": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "HospitalOutcome",
         "type": "object"
       },
       "IssuedCode": {
@@ -3055,6 +3368,11 @@
             "title": "Department",
             "type": "string"
           },
+          "every_programme": {
+            "description": "One of their roles gives them every programme.",
+            "title": "Every Programme",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -3091,7 +3409,7 @@
             "type": "string"
           },
           "programmes": {
-            "description": "The programmes they work in; administrators see every programme whatever this says.",
+            "description": "The programmes ticked for them; with every_programme they work in the others too.",
             "items": {
               "type": "string"
             },
@@ -3138,6 +3456,7 @@
           "created_at",
           "locked",
           "programmes",
+          "every_programme",
           "capabilities"
         ],
         "title": "Me",
@@ -3297,8 +3616,17 @@
             "title": "Max Days",
             "type": "integer"
           },
+          "max_per_day": {
+            "title": "Max Per Day",
+            "type": "integer"
+          },
           "prescriber": {
             "title": "Prescriber",
+            "type": "string"
+          },
+          "reaction_told": {
+            "description": "What a family that reports a reaction is told to do, for staff.",
+            "title": "Reaction Told",
             "type": "string"
           },
           "today": {
@@ -3312,7 +3640,9 @@
           "default_times",
           "today",
           "max_days",
-          "prescriber"
+          "max_per_day",
+          "prescriber",
+          "reaction_told"
         ],
         "title": "MedicineView",
         "type": "object"
@@ -3548,29 +3878,24 @@
         "title": "Ok",
         "type": "object"
       },
-      "Option": {
+      "Outcome": {
+        "description": "A result, as its chatbot declares it (src/shalamar/plug.py).",
         "properties": {
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+          "colour": {
+            "description": "Red is an emergency, and only that.",
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue"
             ],
-            "title": "Description"
+            "title": "Colour",
+            "type": "string"
           },
           "id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Id"
+            "title": "Id",
+            "type": "string"
           },
           "label": {
             "title": "Label",
@@ -3580,66 +3905,33 @@
         "required": [
           "id",
           "label",
-          "description"
+          "colour"
         ],
-        "title": "Option",
+        "title": "Outcome",
         "type": "object"
       },
-      "OverviewPerson": {
+      "PathFinding": {
         "properties": {
-          "job_title": {
-            "title": "Job Title",
-            "type": "string"
+          "certain": {
+            "title": "Certain",
+            "type": "boolean"
           },
           "name": {
             "title": "Name",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "The id of the outcome it leads to.",
+            "title": "Outcome",
             "type": "string"
           }
         },
         "required": [
           "name",
-          "job_title"
+          "outcome",
+          "certain"
         ],
-        "title": "OverviewPerson",
-        "type": "object"
-      },
-      "OverviewRole": {
-        "properties": {
-          "can": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Can",
-            "type": "array"
-          },
-          "description": {
-            "title": "Description",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "people": {
-            "items": {
-              "$ref": "#/components/schemas/OverviewPerson"
-            },
-            "title": "People",
-            "type": "array"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "description",
-          "can",
-          "people"
-        ],
-        "title": "OverviewRole",
+        "title": "PathFinding",
         "type": "object"
       },
       "PathStep": {
@@ -3694,6 +3986,7 @@
             "type": "string"
           },
           "sign": {
+            "description": "The question, by its chatbot's id.",
             "title": "Sign",
             "type": "string"
           },
@@ -3723,6 +4016,13 @@
             "default": "",
             "maxLength": 1000,
             "title": "Note",
+            "type": "string"
+          },
+          "programme": {
+            "default": "",
+            "description": "One chatbot, or every one when left out.",
+            "maxLength": 50,
+            "title": "Programme",
             "type": "string"
           },
           "reason": {
@@ -3763,6 +4063,13 @@
       },
       "PauseState": {
         "properties": {
+          "chatbots": {
+            "items": {
+              "$ref": "#/components/schemas/ChatbotPause"
+            },
+            "title": "Chatbots",
+            "type": "array"
+          },
           "paused": {
             "anyOf": [
               {
@@ -3771,7 +4078,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Every chatbot paused at once."
           },
           "reasons": {
             "items": {
@@ -3783,6 +4091,7 @@
         },
         "required": [
           "paused",
+          "chatbots",
           "reasons"
         ],
         "title": "PauseState",
@@ -3797,6 +4106,11 @@
           "by": {
             "title": "By",
             "type": "string"
+          },
+          "finishing": {
+            "description": "Families in the middle of a check may finish it (before an update).",
+            "title": "Finishing",
+            "type": "boolean"
           },
           "note": {
             "default": "",
@@ -3823,7 +4137,8 @@
           "reason",
           "reason_label",
           "note",
-          "wrote"
+          "wrote",
+          "finishing"
         ],
         "title": "Paused",
         "type": "object"
@@ -3834,13 +4149,24 @@
             "title": "Description",
             "type": "string"
           },
+          "group": {
+            "description": "The heading it is listed under.",
+            "title": "Group",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
             "type": "string"
           }
         },
         "required": [
           "id",
+          "group",
+          "name",
           "description"
         ],
         "title": "PermissionInfo",
@@ -4033,134 +4359,147 @@
             "description": "What staff read.",
             "title": "Name",
             "type": "string"
+          },
+          "outcomes": {
+            "description": "Every result its cases can come to, most urgent first.",
+            "items": {
+              "$ref": "#/components/schemas/ProgrammeOutcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "study": {
+            "description": "It has a research study: its case data may be downloaded.",
+            "title": "Study",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "name",
-          "case_prefix"
+          "case_prefix",
+          "outcomes",
+          "study"
         ],
         "title": "ProgrammeInfo",
         "type": "object"
       },
-      "Reason": {
+      "ProgrammeOutcome": {
+        "description": "A result, with what the Help page says of it.",
         "properties": {
-          "certain": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Certain"
-          },
-          "clinical": {
-            "title": "Clinical",
-            "type": "string"
-          },
           "colour": {
+            "description": "Red is an emergency, and only that.",
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue"
+            ],
             "title": "Colour",
             "type": "string"
           },
-          "page": {
-            "title": "Page",
+          "id": {
+            "title": "Id",
             "type": "string"
           },
-          "text": {
-            "title": "Text",
+          "label": {
+            "title": "Label",
             "type": "string"
           },
-          "title": {
-            "title": "Title",
+          "told": {
+            "default": "",
+            "description": "What the family is told, for the Help page.",
+            "title": "Told",
             "type": "string"
           }
         },
         "required": [
-          "title",
-          "text",
-          "page",
-          "clinical",
-          "colour",
-          "certain"
+          "id",
+          "label",
+          "colour"
         ],
-        "title": "Reason",
+        "title": "ProgrammeOutcome",
         "type": "object"
       },
-      "RecipientChild": {
+      "QuestionHelp": {
+        "description": "Where a question comes from (src/shalamar/sources.py): the rules that use it, and the pages\nthey are on.",
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/HelpDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "records": {
+            "default": "",
+            "title": "Records",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/HelpRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "who": {
+            "default": "",
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "records",
+          "who",
+          "rules",
+          "documents"
+        ],
+        "title": "QuestionHelp",
+        "type": "object"
+      },
+      "RecipientProgramme": {
         "properties": {
           "id": {
             "title": "Id",
             "type": "string"
           },
-          "mr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mr"
-          },
           "name": {
             "title": "Name",
-            "type": "string"
-          },
-          "phone": {
-            "title": "Phone",
             "type": "string"
           }
         },
         "required": [
           "id",
-          "name",
-          "mr",
-          "phone"
+          "name"
         ],
-        "title": "RecipientChild",
-        "type": "object"
-      },
-      "RecipientFamily": {
-        "properties": {
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "phone": {
-            "title": "Phone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "phone",
-          "label"
-        ],
-        "title": "RecipientFamily",
+        "title": "RecipientProgramme",
         "type": "object"
       },
       "Recipients": {
         "properties": {
-          "children": {
-            "items": {
-              "$ref": "#/components/schemas/RecipientChild"
-            },
-            "title": "Children",
-            "type": "array"
+          "all_families": {
+            "description": "Whether they may send to every family at once.",
+            "title": "All Families",
+            "type": "boolean"
           },
-          "families": {
+          "programmes": {
             "items": {
-              "$ref": "#/components/schemas/RecipientFamily"
+              "$ref": "#/components/schemas/RecipientProgramme"
             },
-            "title": "Families",
+            "title": "Programmes",
             "type": "array"
           }
         },
         "required": [
-          "families",
-          "children"
+          "all_families",
+          "programmes"
         ],
         "title": "Recipients",
         "type": "object"
@@ -4592,6 +4931,19 @@
         "title": "RegisteredPerson",
         "type": "object"
       },
+      "ResumeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "every": {
+            "default": false,
+            "description": "Every chatbot of the family's that this staff member may resume.",
+            "title": "Every",
+            "type": "boolean"
+          }
+        },
+        "title": "ResumeIn",
+        "type": "object"
+      },
       "Resumed": {
         "properties": {
           "ok": {
@@ -4678,23 +5030,6 @@
         "title": "RoleSpec",
         "type": "object"
       },
-      "RolesOverview": {
-        "description": "Roles and permissions, Overview (src/shalamar/roles.py).",
-        "properties": {
-          "roles": {
-            "items": {
-              "$ref": "#/components/schemas/OverviewRole"
-            },
-            "title": "Roles",
-            "type": "array"
-          }
-        },
-        "required": [
-          "roles"
-        ],
-        "title": "RolesOverview",
-        "type": "object"
-      },
       "SamePerson": {
         "description": "Someone on the number in another of this staff member's chatbots.",
         "properties": {
@@ -4760,151 +5095,6 @@
           "sent"
         ],
         "title": "Sent",
-        "type": "object"
-      },
-      "SharedCase": {
-        "description": "Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided\nand why, and the conversation. Opening it is recorded in the Audit Log.",
-        "properties": {
-          "can_stop": {
-            "title": "Can Stop",
-            "type": "boolean"
-          },
-          "case_number": {
-            "title": "Case Number",
-            "type": "string"
-          },
-          "colour": {
-            "anyOf": [
-              {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Colour"
-          },
-          "conversation": {
-            "items": {
-              "$ref": "#/components/schemas/SharedMessage"
-            },
-            "title": "Conversation",
-            "type": "array"
-          },
-          "id": {
-            "description": "Its case number, which links use.",
-            "title": "Id",
-            "type": "string"
-          },
-          "last_at": {
-            "title": "Last At",
-            "type": "string"
-          },
-          "outcome_label": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Outcome Label"
-          },
-          "patient": {
-            "$ref": "#/components/schemas/CasePatient"
-          },
-          "programme": {
-            "title": "Programme",
-            "type": "string"
-          },
-          "programme_name": {
-            "title": "Programme Name",
-            "type": "string"
-          },
-          "sections": {
-            "items": {
-              "$ref": "#/components/schemas/CaseSection"
-            },
-            "title": "Sections",
-            "type": "array"
-          },
-          "staff_messages": {
-            "items": {
-              "$ref": "#/components/schemas/StaffMessage"
-            },
-            "title": "Staff Messages",
-            "type": "array"
-          },
-          "started_at": {
-            "title": "Started At",
-            "type": "string"
-          },
-          "state": {
-            "enum": [
-              "open",
-              "finished",
-              "stopped"
-            ],
-            "title": "State",
-            "type": "string"
-          },
-          "stopped": {
-            "title": "Stopped",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "programme",
-          "programme_name",
-          "case_number",
-          "state",
-          "colour",
-          "outcome_label",
-          "patient",
-          "started_at",
-          "last_at",
-          "sections",
-          "conversation",
-          "staff_messages",
-          "can_stop",
-          "stopped"
-        ],
-        "title": "SharedCase",
-        "type": "object"
-      },
-      "SharedMessage": {
-        "properties": {
-          "at": {
-            "title": "At",
-            "type": "string"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          },
-          "who": {
-            "enum": [
-              "family",
-              "chatbot",
-              "staff"
-            ],
-            "title": "Who",
-            "type": "string"
-          }
-        },
-        "required": [
-          "who",
-          "text",
-          "at"
-        ],
-        "title": "SharedMessage",
         "type": "object"
       },
       "Sibling": {
@@ -5101,6 +5291,11 @@
             "title": "Department",
             "type": "string"
           },
+          "every_programme": {
+            "description": "One of their roles gives them every programme.",
+            "title": "Every Programme",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -5137,7 +5332,7 @@
             "type": "string"
           },
           "programmes": {
-            "description": "The programmes they work in; administrators see every programme whatever this says.",
+            "description": "The programmes ticked for them; with every_programme they work in the others too.",
             "items": {
               "type": "string"
             },
@@ -5183,7 +5378,8 @@
           "last_login",
           "created_at",
           "locked",
-          "programmes"
+          "programmes",
+          "every_programme"
         ],
         "title": "StaffMember",
         "type": "object"
@@ -5214,6 +5410,12 @@
       "StopIn": {
         "additionalProperties": false,
         "properties": {
+          "every": {
+            "default": false,
+            "description": "Every chatbot of the family's that this staff member may stop.",
+            "title": "Every",
+            "type": "boolean"
+          },
           "message": {
             "anyOf": [
               {
@@ -5231,48 +5433,8 @@
         "title": "StopIn",
         "type": "object"
       },
-      "Story": {
-        "properties": {
-          "age": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Age"
-          },
-          "cautious": {
-            "items": {
-              "$ref": "#/components/schemas/Reason"
-            },
-            "title": "Cautious",
-            "type": "array"
-          },
-          "headline": {
-            "$ref": "#/components/schemas/Headline"
-          },
-          "reasons": {
-            "items": {
-              "$ref": "#/components/schemas/Reason"
-            },
-            "title": "Reasons",
-            "type": "array"
-          }
-        },
-        "required": [
-          "headline",
-          "reasons",
-          "cautious",
-          "age"
-        ],
-        "title": "Story",
-        "type": "object"
-      },
       "StudyView": {
-        "description": "Clinical assessment: the presenting complaint, the chatbot's result and the clinician's (bots/paediatrics/src/shalamar_paediatrics/study.py).",
+        "description": "Clinical assessment: the family's opening words, the chatbot's result and the doctor's own, for\nthe chatbot's study (src/shalamar/study.py).",
         "properties": {
           "can_enter": {
             "title": "Can Enter",
@@ -5281,19 +5443,13 @@
           "chatbot": {
             "anyOf": [
               {
-                "enum": [
-                  "pink",
-                  "yellow",
-                  "green"
-                ],
-                "type": "string"
+                "$ref": "#/components/schemas/Outcome"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The chatbot's result, once finished.",
-            "title": "Chatbot"
+            "description": "The chatbot's result, once finished."
           },
           "doctor": {
             "anyOf": [
@@ -5305,16 +5461,41 @@
               }
             ]
           },
-          "parent_words": {
-            "description": "The parent's answer to the opening question; never part of the result.",
-            "title": "Parent Words",
-            "type": "string"
+          "hospital": {
+            "description": "What may have happened at the hospital; none: not asked.",
+            "items": {
+              "$ref": "#/components/schemas/HospitalOutcome"
+            },
+            "title": "Hospital",
+            "type": "array"
+          },
+          "opening": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The family's opening words, if its chatbot gives them.",
+            "title": "Opening"
+          },
+          "outcomes": {
+            "description": "What the doctor may choose from: the chatbot's own results.",
+            "items": {
+              "$ref": "#/components/schemas/Outcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
           }
         },
         "required": [
-          "parent_words",
+          "opening",
           "chatbot",
           "doctor",
+          "outcomes",
+          "hospital",
           "can_enter"
         ],
         "title": "StudyView",
@@ -5363,7 +5544,7 @@
     }
   },
   "info": {
-    "description": "The staff API, /api/v2: everything the staff pages (frontend/) read and do.\n\nEach endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it\nneeds (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,\nadmin.py, assign.py, medicine.py, audit_log.py and health.py; this module only\nputs them on the web.\n\nConventions:\n    GET reads, POST creates or acts, PATCH changes part of something, DELETE ends it.\n    A refusal is {\"error\": \"...\"}: 400 for a request the rules refuse, 401 signed out,\n    403 not allowed, 404 no such thing, 409 a possible duplicate to confirm, 415 not JSON,\n    422 a malformed request.\n    Phone numbers travel in request bodies, never in a URL, so they cannot end up in an\n    access log or a browser's history.\n    A request with a body must say it is JSON: with the SameSite=Strict session cookie this\n    keeps another site's form from acting on a signed-in staff member's behalf (PATCH and\n    DELETE cannot come from a form at all).\n\nOrdinary (not async) functions on purpose: FastAPI runs them in a worker thread, so the\npassword hashing at sign-in and the database never hold up other requests.",
+    "description": "The staff API, /api/v2: everything the staff pages (frontend/) read and do.\n\nEach endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it\nneeds (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,\nassign.py, medicine.py, audit_log.py and health.py; this module only\nputs them on the web.\n\nConventions:\n    GET reads, POST creates or acts, PATCH changes part of something, DELETE ends it.\n    A refusal is {\"error\": \"...\"}: 400 for a request the rules refuse, 401 signed out,\n    403 not allowed, 404 no such thing, 409 a possible duplicate to confirm, 415 not JSON,\n    422 a malformed request.\n    Phone numbers travel in request bodies, never in a URL, so they cannot end up in an\n    access log or a browser's history.\n    A request with a body must say it is JSON: with the SameSite=Strict session cookie this\n    keeps another site's form from acting on a signed-in staff member's behalf (PATCH and\n    DELETE cannot come from a form at all).\n\nOrdinary (not async) functions on purpose: FastAPI runs them in a worker thread, so the\npassword hashing at sign-in and the database never hold up other requests.",
     "title": "Shalamar paediatric triage: staff API",
     "version": "2.0.0"
   },
@@ -5576,68 +5757,6 @@
         ]
       }
     },
-    "/api/v2/access/overview": {
-      "get": {
-        "description": "Each role, what it can do and who holds it.",
-        "operationId": "access_overview_api_v2_access_overview_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RolesOverview"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Access Overview",
-        "tags": [
-          "access"
-        ]
-      }
-    },
     "/api/v2/access/preview": {
       "post": {
         "description": "What saving this would change, and anything that stops it. Saves nothing.",
@@ -5794,7 +5913,7 @@
     },
     "/api/v2/alerts": {
       "get": {
-        "description": "The alerts of the programmes this staff member works in.",
+        "description": "The clinical alerts of the programmes this staff member works in, and the system's, as their\npermissions allow.",
         "operationId": "alerts_api_v2_alerts_get",
         "responses": {
           "200": {
@@ -5927,7 +6046,7 @@
     },
     "/api/v2/announcements": {
       "get": {
-        "description": "The notices sent, newest first, with how many families each reached.",
+        "description": "The notices sent, newest first, with how many families each reached: those to all families and\nto the chatbots this staff member works in.",
         "operationId": "announcement_history_api_v2_announcements_get",
         "responses": {
           "200": {
@@ -6155,7 +6274,7 @@
     },
     "/api/v2/announcements/recipients": {
       "get": {
-        "description": "The families and children a notice can be sent to.",
+        "description": "Whom this staff member can send a notice to.",
         "operationId": "announcement_recipients_api_v2_announcements_recipients_get",
         "responses": {
           "200": {
@@ -6379,7 +6498,7 @@
     },
     "/api/v2/audit/export.csv": {
       "get": {
-        "description": "What the page shows, as a spreadsheet. Administrators only, and recorded.",
+        "description": "What the page shows this person, as a spreadsheet; recorded.",
         "operationId": "audit_export_api_v2_audit_export_csv_get",
         "parameters": [
           {
@@ -6827,7 +6946,7 @@
     },
     "/api/v2/cases/{case_id}": {
       "get": {
-        "description": "One case: its chatbot's own page (the paediatric chatbot's: its path, conversation,\ncheck-ins and the child's profile), or its account of it in the shared shape\n(src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without\nthe portal (straight from the API) is in the Audit Log too; once per person per case every half\nhour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).\nPut on the server with the chatbots' own page shapes (`_case_route`).",
+        "description": "One case: its chatbot's account of it, in the shape every chatbot's cases have\n(src/shalamar/cases.py). Reading it is recorded here, by the server, so a record fetched without\nthe portal (straight from the API) is in the Audit Log too; once per person per case every half\nhour, so a page refreshing it every few seconds does not fill the log (store.audit_viewed).",
         "operationId": "case_api_v2_cases__case_id__get",
         "parameters": [
           {
@@ -6845,15 +6964,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/CaseDetail"
-                    },
-                    {
-                      "$ref": "#/components/schemas/SharedCase"
-                    }
-                  ],
-                  "title": "Response Case Api V2 Cases  Case Id  Get"
+                  "$ref": "#/components/schemas/CaseDetail"
                 }
               }
             },
@@ -7192,9 +7303,96 @@
         ]
       }
     },
+    "/api/v2/cases/{case_id}/chatbots": {
+      "get": {
+        "description": "The chatbots staff may stop for this family from this case: its own first.",
+        "operationId": "case_chatbots_api_v2_cases__case_id__chatbots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FamilyChatbot"
+                  },
+                  "title": "Response Case Chatbots Api V2 Cases  Case Id  Chatbots Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Case Chatbots",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
     "/api/v2/cases/{case_id}/checkin-now": {
       "post": {
-        "description": "Bring a waiting check-in forward to now: staff checking on a family early.",
+        "description": "Bring a waiting check-in forward to now: staff checking on a family early. The chatbot sends it\nin its next scheduled round.",
         "operationId": "checkin_now_api_v2_cases__case_id__checkin_now_post",
         "parameters": [
           {
@@ -7481,6 +7679,7 @@
     },
     "/api/v2/cases/{case_id}/medicine": {
       "get": {
+        "description": "The medicines added to this case and what the family answered (src/shalamar/medicine.py).",
         "operationId": "medicine_view_api_v2_cases__case_id__medicine_get",
         "parameters": [
           {
@@ -7662,6 +7861,108 @@
         ]
       }
     },
+    "/api/v2/cases/{case_id}/medicine/{course_id}/stop": {
+      "post": {
+        "description": "The family is told the doctor has stopped the reminders.",
+        "operationId": "medicine_stop_api_v2_cases__case_id__medicine__course_id__stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicineView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Medicine Stop",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
     "/api/v2/cases/{case_id}/messages": {
       "post": {
         "operationId": "case_send_api_v2_cases__case_id__messages_post",
@@ -7765,6 +8066,87 @@
       }
     },
     "/api/v2/cases/{case_id}/move": {
+      "get": {
+        "description": "Each time this check was moved to another child, so that a move is never silent, and the children of\nthe family it could be moved to.",
+        "operationId": "case_moves_api_v2_cases__case_id__move_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Case Moves",
+        "tags": [
+          "cases"
+        ]
+      },
       "post": {
         "description": "Put a finished check on the right child, when the wrong one was picked.\n\nOnly within the same family, and never onto the child it is already on. The move goes\ninto the Audit Log and the case shows where it came from, so a clinical record is\ncorrected in the open rather than quietly rewritten.",
         "operationId": "move_case_api_v2_cases__case_id__move_post",
@@ -7867,6 +8249,214 @@
         ]
       }
     },
+    "/api/v2/cases/{case_id}/parts/{part_id}": {
+      "get": {
+        "description": "A tab of a chatbot's own on one of its cases: the chatbot is given only that case's own id.\nReading it is recorded as opening the case.",
+        "operationId": "case_part_api_v2_cases__case_id__parts__part_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "title": "Part Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Case Part Api V2 Cases  Case Id  Parts  Part Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Case Part",
+        "tags": [
+          "parts"
+        ]
+      },
+      "post": {
+        "description": "Something a staff member does on a chatbot's own tab, recorded in the Audit Log once done.",
+        "operationId": "case_part_act_api_v2_cases__case_id__parts__part_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "title": "Part Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Case Part Act Api V2 Cases  Case Id  Parts  Part Id  Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Case Part Act",
+        "tags": [
+          "parts"
+        ]
+      }
+    },
     "/api/v2/cases/{case_id}/resume": {
       "post": {
         "operationId": "case_resume_api_v2_cases__case_id__resume_post",
@@ -7881,6 +8471,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -7961,7 +8561,7 @@
     },
     "/api/v2/cases/{case_id}/stop": {
       "post": {
-        "description": "Stop the chatbot for this family: their later messages are kept, not answered\n(the paediatric chatbot still answers emergencies). Optionally send one of the agreed messages.",
+        "description": "Stop this case's chatbot for the family, or every one of theirs: their later messages are kept, not answered,\nan emergency included. Optionally send one of the agreed messages.",
         "operationId": "case_stop_api_v2_cases__case_id__stop_post",
         "parameters": [
           {
@@ -8064,7 +8664,7 @@
     },
     "/api/v2/cases/{case_id}/study": {
       "get": {
-        "description": "The parent's own words, the chatbot's result and the doctor's own triage and findings.",
+        "description": "The family's opening words, the chatbot's result and the doctor's own triage and findings, for\na chatbot with a study (src/shalamar/study.py).",
         "operationId": "study_view_api_v2_cases__case_id__study_get",
         "parameters": [
           {
@@ -8145,7 +8745,7 @@
         ]
       },
       "post": {
-        "description": "The doctor's own triage and what they found (doctors only: review_cases).",
+        "description": "The doctor's own triage and what they found (the record_findings permission).",
         "operationId": "study_save_api_v2_cases__case_id__study_post",
         "parameters": [
           {
@@ -8331,7 +8931,7 @@
     },
     "/api/v2/cases/{case_id}/withdraw": {
       "post": {
-        "description": "The family asked Shalamar to stop taking part in this programme's study: no more messages\nfor it, and left out of its study export from now on. What they said before is kept.",
+        "description": "The family asked Shalamar to stop taking part in this programme's study: no more messages\nfor it, and left out of its study export from now on. Their earlier conversations are kept.",
         "operationId": "case_withdraw_api_v2_cases__case_id__withdraw_post",
         "parameters": [
           {
@@ -8422,81 +9022,20 @@
         ]
       }
     },
-    "/api/v2/flowchart": {
+    "/api/v2/parts": {
       "get": {
-        "operationId": "flowchart_api_v2_flowchart_get",
+        "description": "Every part the chatbots declare (Description.parts) that this account may see: of the programmes\nthey work in, and allowed by their role.",
+        "operationId": "bot_parts_api_v2_parts_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Flowchart"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Flowchart",
-        "tags": [
-          "cases"
-        ]
-      }
-    },
-    "/api/v2/guideline-help": {
-      "get": {
-        "description": "For each question, where it comes from in the IMNCI booklet (the \"?\" beside it).",
-        "operationId": "guideline_help_api_v2_guideline_help_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "$ref": "#/components/schemas/GuidelineHelp"
+                  "items": {
+                    "$ref": "#/components/schemas/BotPart"
                   },
-                  "title": "Response Guideline Help Api V2 Guideline Help Get",
-                  "type": "object"
+                  "title": "Response Bot Parts Api V2 Parts Get",
+                  "type": "array"
                 }
               }
             },
@@ -8543,92 +9082,9 @@
             "description": "Unprocessable Content"
           }
         },
-        "summary": "Guideline Help",
+        "summary": "Bot Parts",
         "tags": [
-          "cases"
-        ]
-      }
-    },
-    "/api/v2/medicine/{course_id}/stop": {
-      "post": {
-        "description": "The family is told the doctor has stopped the reminders.",
-        "operationId": "medicine_stop_api_v2_medicine__course_id__stop_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "course_id",
-            "required": true,
-            "schema": {
-              "title": "Course Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MedicineView"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Medicine Stop",
-        "tags": [
-          "cases"
+          "parts"
         ]
       }
     },
@@ -8695,6 +9151,376 @@
         "summary": "Programme List",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v2/programmes/{programme}/chart": {
+      "get": {
+        "description": "Everything this chatbot can ask and conclude (Description.path), for its cases' Path tab.",
+        "operationId": "programme_chart_api_v2_programmes__programme__chart_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme",
+            "required": true,
+            "schema": {
+              "title": "Programme",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Flowchart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Programme Chart",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
+    "/api/v2/programmes/{programme}/parts/{part_id}": {
+      "get": {
+        "description": "A page of a chatbot's own from the menu; opening it is recorded.",
+        "operationId": "menu_part_api_v2_programmes__programme__parts__part_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme",
+            "required": true,
+            "schema": {
+              "title": "Programme",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "title": "Part Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Menu Part Api V2 Programmes  Programme  Parts  Part Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Menu Part",
+        "tags": [
+          "parts"
+        ]
+      },
+      "post": {
+        "description": "Something a staff member does on a chatbot's own page, recorded in the Audit Log once done.",
+        "operationId": "menu_part_act_api_v2_programmes__programme__parts__part_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme",
+            "required": true,
+            "schema": {
+              "title": "Programme",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "title": "Part Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Menu Part Act Api V2 Programmes  Programme  Parts  Part Id  Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Menu Part Act",
+        "tags": [
+          "parts"
+        ]
+      }
+    },
+    "/api/v2/programmes/{programme}/study.csv": {
+      "get": {
+        "description": "One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or\nfamilies' own words, without the families who left the study. Recorded in the Audit Log.",
+        "operationId": "study_export_api_v2_programmes__programme__study_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme",
+            "required": true,
+            "schema": {
+              "title": "Programme",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "One row per case, de-identified."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Study Export",
+        "tags": [
+          "audit"
         ]
       }
     },
@@ -9530,7 +10356,7 @@
     },
     "/api/v2/registry/families/remove": {
       "post": {
-        "description": "The family and all their records, after a backup of the database; each chatbot that keeps\nrecords of its own is told to remove theirs (its `forget` hook).",
+        "description": "The family and all their records, after a backup of the database; each chatbot that keeps\nrecords of its own is told to remove theirs (its `forget` hook). Only by someone who works in\nevery chatbot the family uses, since all of their records go.",
         "operationId": "remove_family_api_v2_registry_families_remove_post",
         "requestBody": {
           "content": {
@@ -9775,7 +10601,7 @@
     },
     "/api/v2/registry/numbers/change": {
       "post": {
-        "description": "Correct a wrong digit in a family's number, keeping their children and their history.\n\nNeeds the same permission as removing a family: it moves every record the number holds,\nand getting it wrong a second time hands the family's codes to another stranger.",
+        "description": "Correct a wrong digit in a family's number, keeping their children and their history.\n\nHas a permission of its own (correct_number): it moves every record the number holds,\nand getting it wrong a second time hands the family's codes to another stranger.",
         "operationId": "change_number_api_v2_registry_numbers_change_post",
         "requestBody": {
           "content": {
@@ -10840,64 +11666,6 @@
         ]
       }
     },
-    "/api/v2/study/export.csv": {
-      "get": {
-        "description": "Case data, de-identified: one row per check, study codes instead of names, no phone\nnumbers or free text from families (bots/paediatrics/src/shalamar_paediatrics/study_export.py). Administrators only,\nand recorded.",
-        "operationId": "study_export_csv_api_v2_study_export_csv_get",
-        "responses": {
-          "200": {
-            "content": {
-              "text/csv": {}
-            },
-            "description": "One row per check, de-identified."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Study Export Csv",
-        "tags": [
-          "audit"
-        ]
-      }
-    },
     "/api/v2/system/delivery-handled": {
       "post": {
         "description": "Failed WhatsApp sends dealt with (the family phoned): System status shows only later ones.",
@@ -10963,6 +11731,19 @@
     "/api/v2/system/pause": {
       "delete": {
         "operationId": "resume_api_v2_system_pause_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "programme",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 50,
+              "title": "Programme",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

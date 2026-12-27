@@ -10,9 +10,9 @@
    says to come today, as the parent was told at the start.
 """
 
-from helpers import CH, e
+from helpers import CH, begin_check, e
 
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 HARM = e.rules["harm_check"]["question"]
@@ -21,10 +21,7 @@ HARM = e.rules["harm_check"]["question"]
 def _start(tmp_path, first: str, who: str = "923000005555"):
     store = SQLiteStore(tmp_path / f"{who}.db")
     conv = Conversation(e, store, require_enrolment=False)
-    conv.greeting(CH, who)
-    conv.handle(CH, who, first)
-    conv.handle(CH, who, "Sara")
-    return conv, store, conv.handle(CH, who, "3 years")
+    return conv, store, begin_check(conv, who, first)
 
 
 def _kind(out) -> str:

@@ -20,7 +20,7 @@ describe('Staff Accounts', () => {
     const me = rows()[0]!;
     expect(within(me).getByText('you')).toBeInTheDocument();
     expect(within(me).getByText('Doctor')).toBeInTheDocument();
-    expect(within(me).getByText('System administrator')).toBeInTheDocument();
+    expect(within(me).getByText('System Administrator')).toBeInTheDocument();
     // Separation of duties: your own roles are changed by another administrator.
     expect(
       within(me).queryByRole('button', { name: 'Change roles for Ayesha Admin' }),
@@ -47,9 +47,9 @@ describe('Staff Accounts', () => {
     await user.click(screen.getByRole('button', { name: 'Adjust roles' }));
     const roles = screen.getByRole('group', { name: 'Roles' });
     expect(within(roles).getByRole('checkbox', { name: 'Doctor' })).toBeChecked();
-    await user.click(within(roles).getByRole('checkbox', { name: 'System administrator' }));
+    await user.click(within(roles).getByRole('checkbox', { name: 'System Administrator' }));
     // No programme is ticked to start: each account is given its own.
-    const programme = await screen.findByRole('checkbox', { name: "Child's illness" });
+    const programme = await screen.findByRole('checkbox', { name: 'Sample' });
     expect(programme).not.toBeChecked();
     await user.click(programme);
     await user.type(screen.getByLabelText('Password'), 'a long password 1');
@@ -60,18 +60,18 @@ describe('Staff Accounts', () => {
       username: 'omar',
       roles: ['doctor', 'system_admin'],
       job_title: 'consultant',
-      programmes: ['paediatrics'],
+      programmes: ['sample'],
       password: 'a long password 1',
     });
     expect(screen.getByLabelText('Full name')).toHaveValue('');
   });
 
   it('shows the server’s reason when an account cannot be added', async () => {
-    server.use(http.post('/api/v2/staff', () => refuse(400, 'That username is taken.')));
+    server.use(http.post('/api/v2/staff', () => refuse(400, 'This username is already in use.')));
     const { user } = renderApp('/staff');
     await user.type(await screen.findByLabelText('Full name'), 'X');
     await user.click(screen.getByRole('button', { name: 'Add staff member' }));
-    expect(await screen.findByText('That username is taken.')).toBeInTheDocument();
+    expect(await screen.findByText('This username is already in use.')).toBeInTheDocument();
   });
 
   it('asks before deactivating, and does nothing if cancelled', async () => {
@@ -109,10 +109,10 @@ describe('Staff Accounts', () => {
     );
     const dialog = await screen.findByRole('dialog', { name: 'Roles and programmes for Saad Consultant' });
     await user.click(within(dialog).getByRole('checkbox', { name: 'Viewer' }));
-    expect(within(dialog).getByRole('checkbox', { name: "Child's illness" })).toBeChecked();
+    expect(within(dialog).getByRole('checkbox', { name: 'Sample' })).toBeChecked();
     await user.click(within(dialog).getByRole('button', { name: 'Save roles' }));
     await vi.waitFor(() =>
-      expect(patches).toEqual([{ roles: ['doctor', 'viewer'], programmes: ['paediatrics'] }]),
+      expect(patches).toEqual([{ roles: ['doctor', 'viewer'], programmes: ['sample'] }]),
     );
   });
 

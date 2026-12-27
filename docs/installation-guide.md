@@ -1,63 +1,69 @@
 # Installation guide
 
-For Shalamar's IT team: setting up, running, backing up and updating Shalamar Triage
-(the shared WhatsApp number, the staff portal and the chatbots on it). Commands are run on the server, as the chatbot's user, from the project folder
-(`/srv/triage` below).
+This guide is for Shalamar's IT team. It describes how to install, operate, back up and update Shalamar
+Triage, which consists of the shared WhatsApp number, the staff portal and the chatbots. Section 13 lists
+the changes that affect the service. Run all commands on the server, as the user account
+of the chatbot, from the project folder (`/srv/triage` in this guide).
 
-## 1. What runs
+## 1. System overview
 
-Four Docker containers on one Linux server, from one image, sharing one data volume:
+The system runs as four Docker containers on one Linux server. The containers use one image and share one
+data volume.
 
 | Container | Purpose | Port (inside) |
 |---|---|---|
 | `whatsapp` | Receives families' WhatsApp messages from Meta and replies | 8001 |
 | `web` | The staff portal | 8000 |
-| `maintenance` | Daily: backup (test-restored), audit log check, log trimming | none |
-| `proxy` | Caddy: HTTPS for the two addresses; the only container reachable from outside | 80, 443 |
+| `maintenance` | Every day: makes a backup and tests that it can be restored, checks the Audit Log, trims the logs | none |
+| `proxy` | Caddy: provides HTTPS for the public address. The only container reachable from outside the server | 80, 443 |
 
 ```
- Meta ─────HTTPS─▶ BOT_DOMAIN   ─┐                  ┌─▶ whatsapp (8001)
-                                 ├─▶ Caddy (443) ───┤
- Staff ────HTTPS─▶ STAFF_DOMAIN ─┘  allow-list for  └─▶ web (8000)
- (Shalamar network or VPN only)     staff address
+ Meta ───HTTPS─▶ SITE_DOMAIN/webhook ─┐                  ┌─▶ whatsapp (8001)
+                                      ├─▶ Caddy (443) ───┤
+ Staff ──HTTPS─▶ SITE_DOMAIN ─────────┘                  └─▶ web (8000)
 ```
 
-All data is in one SQLite file, `/data/triage.db`, on the `data` volume. Messages to and from
+All data is stored in one SQLite file, `/data/triage.db`, on the `data` volume. Messages to and from
 families pass through Meta (WhatsApp).
 
 ## 2. Requirements
 
-- **Server:** Ubuntu 24.04 LTS, in Shalamar's building or a cloud region Shalamar approves.
-  **The pilot server** (Shalamar's recommendation, Nov 2026): Database Mart's Basic Linux VPS,
-  4 cores, 8 GB memory, 140 GB SSD, Ubuntu Server 24.04 LTS, a dedicated IPv4 address, Docker and
-  Docker Compose. 140 GB is ample for the pilot (300 registered families, fewer than 20
-  conversations at once): the application is about 500 MB and the data under 1 GB. Upgrade if
-  System status or monitoring shows it is needed. Still to confirm: which data centre it is in
-  (and that Shalamar approves that location for patient data), and whether its disk is
-  encrypted.
-- **Off-server backup storage:** a separate FTP server provided by Shalamar (section 7). The
-  project owner sets up and manages the backups and their schedule.
-- **Two DNS names** pointing at the server, for example `triage-bot.shalamar.org.pk` (Meta's
-  webhook) and `triage.shalamar.org.pk` (staff portal).
-- **Ports 80 and 443** open to the internet (80 only for certificates and the redirect).
-- **Staff network ranges** (or VPN) for the staff portal's allow-list.
+- **Server:** a virtual server with 4 cores, 8 GB of memory and a 140 GB disk, running Ubuntu Server 24.04
+  LTS. This is sufficient for the pilot (300 registered families and fewer than 20 simultaneous
+  conversations): the application requires about 500 MB and the data less than 1 GB.
+- **Off-server backup storage:** Shalamar's separate FTP server (section 7).
+- **One DNS name** that points to the server: `chatbot.shalamarhospital.org.pk`. The staff portal uses this
+  address, and Meta's webhook uses `/webhook` on it. Staff can open the portal from any network with their
+  account.
+- **Ports 80 and 443** open to the internet. Port 80 is used only for certificates and for the redirect to
+  HTTPS.
 - **A WhatsApp Business account** in Shalamar's Meta business portfolio, with a phone number.
 
-## 3. First installation
+## 3. Installation
+
+The following commands secure the server, install Docker, copy the release files and start the services.
 
 ```bash
-# Updates, a user for the chatbot, SSH by key only, firewall
+# Updates, a user for the chatbot that signs in by key only, firewall
 sudo apt update && sudo apt full-upgrade -y && sudo apt install -y unattended-upgrades curl
 sudo adduser triage && sudo usermod -aG sudo triage      # its password is for sudo, not for signing in
 #   copy the team's SSH keys to /home/triage/.ssh/authorized_keys, and check that `triage` can sign in
-#   with a key and use sudo BEFORE the next two lines. A file of its own, read first: Ubuntu's
-#   sshd_config.d/50-cloud-init.conf can otherwise keep password sign-in on.
-printf 'PasswordAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/00-triage.conf
+#   with a key and use sudo BEFORE the next lines. They turn off password sign-in for `triage` only:
+#   the server's other accounts sign in as before. Nobody can sign in as root.
+sudo tee /etc/ssh/sshd_config.d/00-triage.conf <<'END'
+PermitRootLogin no
+Match User triage
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+END
 sudo sshd -t && sudo systemctl restart ssh
+#   Keep this window open, and check in a second one that `triage` and the server's own administrator
+#   account can both still sign in.
 sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable
 
 # Docker: https://docs.docker.com/engine/install/ubuntu/ , then
 sudo usermod -aG docker triage
+#   sign out and sign in again: the new group applies only after that
 
 # The compose files, proxy settings and scripts of the release (the app itself comes as an image).
 # On the server: sudo mkdir -p /srv/triage && sudo chown triage:triage /srv/triage
@@ -83,183 +89,270 @@ docker compose up -d --no-build
 docker compose exec web python tools/staff.py add <username> "<Full name>" system_admin --programmes paediatrics
 ```
 
-Caddy obtains and renews the HTTPS certificates itself (about a minute on first start).
+Caddy obtains and renews the HTTPS certificates automatically. The first certificate takes about one minute.
 
 ## 4. Settings (`.env`)
 
-`.env` is read by every container. Keep it readable by the chatbot's user only; never commit it.
+Every container reads `.env`. Only the user account of the chatbot may have permission to read this file.
+Never commit it to the repository.
 
-| Setting | What to put |
+| Setting | Value |
 |---|---|
-| `BOT_DOMAIN`, `STAFF_DOMAIN` | The two DNS names |
-| `STAFF_ALLOWED_IPS` | Shalamar's network ranges / VPN, for the staff portal |
-| `ACME_EMAIL` | An IT email, for certificate notices |
+| `SITE_DOMAIN` | The DNS name, without `https://` |
+| `ACME_EMAIL` | An email address of the IT team, for certificate notices |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID`, `WHATSAPP_NUMBER` | From Meta's WhatsApp app |
-| `WHATSAPP_VERIFY_TOKEN` | Any long random text; the same text goes in Meta's webhook settings |
-| `WHATSAPP_APP_SECRET` | Meta app secret; **required on the live server** (messages are checked against Meta's signature) |
+| `WHATSAPP_VERIFY_TOKEN` | Any long random text. Enter the same text in Meta's webhook settings |
+| `WHATSAPP_APP_SECRET` | The app secret from Meta. **Required on the live server**, where messages are checked against Meta's signature |
 | `WHATSAPP_CHECKIN_TEMPLATE`, `WHATSAPP_CHECKIN_TEMPLATE_LANG` | The approved template for check-ins after 24 hours |
-| `PUBLIC_URL` | `https://BOT_DOMAIN`, for System status |
 | `TIME_ZONE` | `Asia/Karachi` |
-| `WHATSAPP_VERBOSE` | Leave off (logs would show message text) |
-| `CHATBOTS` | `shalamar_paediatrics.bot` (the paediatric chatbot; the image sets it). Another chatbot is added here by its module, in menu order. Never empty: the WhatsApp service refuses to start without it, so check an older `.env` (where `CHATBOTS=` was left blank) before updating |
+| `WHATSAPP_VERBOSE` | Leave this off. If it is on, the logs show the text of messages |
+| `CHATBOTS` | `shalamar_paediatrics.bot` for the Paediatrics chatbot. The image sets this value. Add another chatbot by its module, in the order of the menu. The value must not be empty, because the WhatsApp service does not start without it. Before an update, check an older `.env` in which `CHATBOTS=` was left blank |
 
-Every other setting has a working default; each is described in `.env.example`.
+Every other setting has a working default value. `.env.example` describes each one.
 
-After changing `.env`: `dc up -d` (see `dc` below). It recreates the containers whose settings
-changed; `dc restart` would keep the old settings.
+After a change to `.env`, run `dc up -d` (section 6 explains `dc`). This command recreates the containers
+whose settings changed. `dc restart` keeps the old settings.
 
-## 5. Connecting WhatsApp
+## 5. WhatsApp connection
 
-1. Check the server answers: `https://BOT_DOMAIN/` returns 403 (correct: it only accepts Meta).
-2. In Meta's app (WhatsApp → Configuration), set the callback URL to `https://BOT_DOMAIN/` and the
-   verify token to `WHATSAPP_VERIFY_TOKEN`. Meta checks it at once. Subscribe to `messages`.
-3. Send a message from a phone to the number; the chatbot replies.
-4. If anything fails: `dc exec whatsapp python tools/whatsapp_doctor.py` checks the token, number
-   and webhook and says what is wrong.
+1. Open `https://SITE_DOMAIN/webhook`. The expected response is 403, because the address accepts only
+   requests from Meta.
+2. In Meta's app, open WhatsApp → Configuration. Set the callback URL to `https://SITE_DOMAIN/webhook` and
+   the verify token to the value of `WHATSAPP_VERIFY_TOKEN`. Meta checks both immediately. Then subscribe to
+   `messages`.
+3. Send a message from a phone to the number. The chatbot replies.
+4. If a step fails, run `dc exec whatsapp python tools/whatsapp_doctor.py`. This tool checks the token, the
+   number and the webhook, and reports the fault.
 
-## 6. Daily running
+## 6. Daily operation
 
-`dc` below means `docker compose`, with `COMPOSE_FILE` set in `.env` (section 3).
+In this guide, `dc` stands for `docker compose`, with `COMPOSE_FILE` set in `.env` (section 3).
 
 | Task | Command |
 |---|---|
 | Status of the containers | `dc ps` (web and whatsapp show "healthy") |
-| Health of the services | `curl -s https://BOT_DOMAIN/health` → `{"status":"ok",...}` |
+| Health of the services | `curl -s https://SITE_DOMAIN/webhook/health` (WhatsApp) and `curl -s https://SITE_DOMAIN/health` (staff portal) → `{"status":"ok",...}` |
 | Recent activity | `dc logs --tail 50 whatsapp web` |
 | Restart | `dc restart web whatsapp` |
 | Stop / start | `dc stop` / `dc up -d` |
 
-The staff portal's status dot (account menu) shows the same checks to staff; administrators see
-the detail. The containers start with the server and restart themselves if they stop. If the
-`whatsapp` container is down, families get no reply until it is back; Meta re-sends what it
-could not deliver.
+The status indicator in the account menu of the staff portal shows the result of the same checks.
+Administrators also see the details. The containers start with the server and restart automatically if they
+stop. While the `whatsapp` container is not running, families receive no reply. Meta sends the undelivered
+messages again when the container is available.
 
-**Monitoring:** an uptime check on `https://BOT_DOMAIN/health` (200 while working, 503 if the
-database is missing or cannot be read, less than 200 MB of disk is free, or no chatbot could be
-started). It does not see one chatbot of several that did not start, a late backup or an expired
-token: `deploy/server-check.sh` does. Run it from cron every 15 minutes, with a
-heartbeat address in `~/.triage-ops` (`HEARTBEAT_CHECK_URL`) that raises the alarm when it goes quiet.
+**Monitoring.** Set up an uptime check on `https://SITE_DOMAIN/webhook/health`. The address returns 200 while
+the service works. It returns 503 if the database is missing or cannot be read, if less than 200 MB of disk
+space is free, or if no chatbot could be started.
 
-## 7. Backups and restore
+This check does not detect that one of several chatbots did not start, that a backup is late or that a token
+has expired. `deploy/server-check.sh` detects these faults. Run it from cron every 15 minutes, and set a
+heartbeat address in `~/.triage-ops` (`HEARTBEAT_CHECK_URL`). The heartbeat service raises an alarm when the
+signal stops.
 
-- A backup is taken **every day** to `/data/backups/triage-YYYY-MM-DD.db`, and each chatbot's own
-  database the same way (`<its name>-YYYY-MM-DD.db`); the last 14 of each are kept.
-  Each is **test-restored** as soon as it is made; the result shows under System status.
-- **Backups are copied, encrypted, to Shalamar's FTP server every night** (set up once, below).
-  By hand: `dc cp web:/data/backups ./backups-$(date +%F)`
-- Check a backup by hand: `dc exec web python -m shalamar.restore [path]`
+## 7. Backup and restoration
 
-**Setting up the off-server copy (Shalamar's FTP server), once.** The backups hold patient data.
-Plain FTP sends files and the password unencrypted, so two protections are used together:
-each backup is **encrypted on this server before it leaves** (so the FTP server only ever holds
-encrypted files), and the connection uses **FTPS** (FTP over TLS) if Shalamar's FTP server offers
-it, or SFTP if it can. Ask Shalamar's IT for: the FTP host, an account for these backups only,
-whether it offers FTPS or SFTP, and how long they keep files.
+- The system makes a backup **every day** at `/data/backups/triage-YYYY-MM-DD.db`. A chatbot with a database
+  of its own is backed up in the same way (`<its name>-YYYY-MM-DD.db`). The most recent 14 backups of each
+  database are kept.
+- Each backup is **restored as a test** immediately after it is made. System status shows the result.
+- **Every night, the backups are encrypted and copied to Shalamar's FTP server.** This requires the one-time
+  setup below. To copy the backups manually, run `dc cp web:/data/backups ./backups-$(date +%F)`.
+- To check a backup manually, run `dc exec web python -m shalamar.restore [path]`.
+
+### Setup of the off-server copy
+
+The backups contain patient data, and plain FTP sends files and passwords without encryption. Two protections
+are therefore used together. Each backup is **encrypted on this server before it is sent**, so that the FTP
+server holds only encrypted files. The connection uses **FTPS** (FTP over TLS), which Shalamar's FTP server
+accepts. That server does not offer SFTP.
+
+The setup uses the address, user name and password of the FTP server.
 
 1. Install the tools: `sudo apt install -y lftp gnupg`.
-2. Make the encryption passphrase, as user `triage`:
+2. Create the encryption passphrase as the user `triage`:
    `openssl rand -base64 32 > ~/.backup-pass && chmod 600 ~/.backup-pass`.
-   **Keep a copy of it away from this server** (the project owner's password manager): if the
-   server is lost, the backups cannot be opened without it.
-3. Put the FTP login in `~/.netrc` (`chmod 600 ~/.netrc`):
+   **Warning:** Keep a copy of the passphrase in a password manager, not on this server.
+   If the server is lost, the backups cannot be opened without the passphrase.
+3. Save the FTP login in `~/.netrc` and run `chmod 600 ~/.netrc`:
    ```
    machine <ftp host> login <ftp user> password <ftp password>
    ```
-4. Put the address in `~/.triage-ops` (`chmod 600 ~/.triage-ops`): `OFFSITE_URL=ftp://<ftp host>`
-   for FTPS, or `OFFSITE_URL=sftp://<host>`. Plain FTP is refused by the script.
-5. Run it once by hand: `/srv/triage/deploy/offsite-backup.sh`. It makes and test-restores a new
-   backup, encrypts it, sends it, fetches it back to compare, and only then deletes copies past the
-   newest 14. It must end with "done".
-6. `crontab -e` and add (every night at 04:00, server time):
+4. Save the address in `~/.triage-ops` and run `chmod 600 ~/.triage-ops`. Use `OFFSITE_URL=ftp://<ftp host>`.
+   The script always encrypts the connection and refuses plain FTP.
+
+   **Shalamar's FTP server uses a self-signed certificate**, so the script must be set to accept that
+   certificate and no other. Save the certificate and display its fingerprint:
+   ```bash
+   openssl s_client -connect <ftp host>:21 -starttls ftp </dev/null 2>/dev/null | openssl x509 > ~/.offsite-cert.pem
+   openssl x509 -in ~/.offsite-cert.pem -noout -fingerprint -sha256 -enddate
+   echo 'OFFSITE_CERT=$HOME/.offsite-cert.pem' >> ~/.triage-ops
    ```
-   0 4 * * * /srv/triage/deploy/offsite-backup.sh >> $HOME/offsite-backup.log 2>&1
+   Compare the fingerprint with the one shown on the FTP server itself. If the two match, the certificate
+   belongs to that server. When the certificate is renewed or
+   expires, the copies stop and administrators receive an alert. Repeat this step in that case.
+5. Run the script once manually: `/srv/triage/deploy/offsite-backup.sh`. The script makes a new backup, tests
+   that it can be restored, encrypts it, sends it, and retrieves it to compare the two copies. Only then does
+   it delete all copies except the most recent 14. The output must end with "done".
+6. Run `crontab -e` and add the following line, which runs the script every night at 03:00 Pakistan time. The
+   server's clock is in UTC, five hours behind, so the line says 22:00:
+   ```
+   0 22 * * * /srv/triage/deploy/offsite-backup.sh >> $HOME/offsite-backup.log 2>&1
    ```
 
-To use a copy: fetch it, decrypt it with
-`gpg --batch --pinentry-mode loopback --passphrase-file ~/.backup-pass -d -o triage-YYYY-MM-DD.db triage-YYYY-MM-DD.db.gpg`,
-copy it into `/data/backups` and follow the restore steps below. The server keeps its last 14
-backups, and the FTP server the newest 14. The safety copies taken before a family is removed,
-a number is changed or the database is upgraded (`before-*.db`) stay on this server only, and are
-deleted after 14 days.
+### Failure of the copies
 
-**To restore** (live database lost or damaged):
+The script reports the result of each run to the application, and System status shows it under "Off-server
+backups". Administrators receive an alert in the staff portal, once a day, within one hour of a failed run or
+when no run has succeeded for two days. The same alert covers the daily backup on this server.
+
+**Note:** The alert appears only in the staff portal. If the whole server is unavailable, only the external
+monitoring (section 6) detects it.
+
+### Use of an off-server copy
+
+Retrieve the copy from the FTP server and decrypt it with
+`gpg --batch --pinentry-mode loopback --passphrase-file ~/.backup-pass -d -o triage-YYYY-MM-DD.db triage-YYYY-MM-DD.db.gpg`.
+Copy the decrypted file into `/data/backups` and follow the procedure for restoration below.
+
+This server and the FTP server each keep the most recent 14 backups. The safety copies that are made before a
+family is removed, a number is changed or the database is upgraded (`before-*.db`) stay on this server only
+and are deleted after 14 days.
+
+### Restoration
+
+Use this procedure if the live database is lost or damaged.
 
 1. Check the backup with the command above.
-2. `dc stop web whatsapp maintenance`
-3. Move the live database aside and put the backup in its place:
+2. Run `dc stop web whatsapp maintenance`.
+3. Move the live database to a separate folder and copy the backup into its place:
    ```bash
    dc run --rm --no-deps --entrypoint sh web -c '
      cd /data && mkdir -p broken-$(date +%F) &&
      (mv triage.db* broken-$(date +%F)/ 2>/dev/null || true) &&
      cp backups/triage-YYYY-MM-DD.db triage.db'
    ```
-4. `dc up -d`, then check `/health` and System status.
+4. Run `dc up -d`, then check `/health` and System status.
 
-Everything entered after that backup is lost; tell staff and contact the families concerned.
+**Warning:** All data entered after that backup is lost. Inform staff and contact the families concerned.
 
 ## 8. Updating
 
-A release is a version tag (`v1.2.0`). Tagging it builds the image once, after the checks pass,
-and stores it in the private registry (`.github/workflows/image.yml`). On the server:
+A release is a version tag, for example `v1.2.0`. When a version is tagged and the checks pass, the image is
+built once and stored in the private registry (`.github/workflows/image.yml`).
+
+Carry out the update at a time when few families write, but not at 03:00 Pakistan time, when the nightly
+backup runs. Allow one hour. Run on the server:
 
 ```bash
+dc exec web python tools/update.py prepare          # stops new checks, families finish theirs
 dc stop web whatsapp maintenance                    # Meta holds new messages and sends them again
 dc run --rm --no-deps web python tools/maintenance.py --backup
 dc run --rm --no-deps web sh -c 'cp /data/backups/triage-<today>.db /data/backups/before-update-<release>.db'
 #   set IMAGE_TAG=<the new release> in .env, and copy its files over (git archive, section 3)
 docker login ghcr.io -u <github user> && dc pull && docker logout ghcr.io
 dc up -d --no-build
-deploy/server-check.sh                              # OK, and not only /health
+deploy/server-check.sh                              # must report OK; /health alone is not enough
+dc exec web python tools/update.py finish           # allows new checks again
 ```
 
-The database is brought to the new version as the services start. **To go back**, set `IMAGE_TAG` to
-the previous release and, if the newer one changed the database, restore
-`before-update-<release>.db` (section 7) before `dc up -d --no-build`; anything entered since the
-update is lost. The older version refuses a newer database, but if only a chatbot's tables changed
-the services start, `/health` says ok, and that chatbot is switched off: run `deploy/server-check.sh`.
-(The services also make `before-migration-*.db` copies. When there are two from one update, only the
-one without a chatbot's name is from before the whole update.)
+### Families during the update
+
+`prepare` waits until no family is in the middle of a check, for up to 30 minutes, and reports how many
+families remain. Use `--wait 60` for a longer period. While it waits:
+
+- A family in the middle of a check can finish it. Emergencies are answered as usual.
+- Any other family that writes is told that the chatbot is not available, with Shalamar's number and what to
+  do in an emergency. An emergency written by such a family is not detected.
+- The staff portal shows the chatbots as paused.
+- A family that has not answered for 30 minutes is not waited for.
+
+`finish` informs every family that was refused during the update that the chatbot is available again.
+
+**Warning:** No family can start a check until `finish` has been run. Run it as soon as `server-check.sh`
+reports OK.
+
+A family that was still in the middle of a check continues it after the update. If the update changed the
+questions or the rules, the next message of that family is answered with a request to start again, and the
+earlier answers are not used. A result that was already given remains valid.
+
+### Return to the previous version
+
+The services bring the database to the new version when they start. To return to the previous release:
+
+1. Set `IMAGE_TAG` to the previous release.
+2. If the newer release changed the database, restore `before-update-<release>.db` (section 7).
+3. Run `dc up -d --no-build`.
+4. Run `deploy/server-check.sh`.
+
+**Warning:** Restoring the database deletes everything entered since the update.
+
+The older version refuses a newer database. If only the tables of one chatbot changed, however, the services
+start, `/health` reports ok, and that chatbot is switched off. `deploy/server-check.sh` detects this.
+
+The services also make copies named `before-migration-*.db`. If one update made two such copies, only the copy
+without the name of a chatbot dates from before the whole update.
 
 ## 9. Accounts and keys
 
 | Task | Command |
 |---|---|
-| First administrator | `dc exec web python tools/staff.py add <username> "<Full name>" system_admin --programmes paediatrics`; all other accounts in the portal (Staff Accounts) |
+| First administrator | `dc exec web python tools/staff.py add <username> "<Full name>" system_admin --programmes paediatrics`. Create all other accounts in the portal, under Staff Accounts |
 | Reset a password / disable an account | `dc exec web python tools/staff.py password <username>` / `disable <username>` |
-| API key for Shalamar's own system | `dc exec web python tools/api_key.py new "Shalamar IT"` (shown once) |
+| API key for Shalamar's own system | `dc exec web python tools/api_key.py new "Shalamar IT"` (the key is shown once) |
 | List / switch off keys | `dc exec web python tools/api_key.py list` / `off <id>` |
-| Remove a family's records | `dc exec web python tools/forget_family.py <number>` (add `--yes` to delete) |
+| Remove a family's records | `dc exec web python tools/forget_family.py <number>` (add `--yes` to delete). Every chatbot in `CHATBOTS` removes its own records, and the output names any chatbot that could not |
 
-## 10. Connecting Shalamar's systems
+## 10. Connection to Shalamar's systems
 
-**Child's code from Shalamar's system** (so the front desk does not re-enter the child):
+Shalamar's own system can request the code for a child, so that the front desk does not enter the child again:
 
 ```
-POST https://STAFF_DOMAIN/api/integration/v1/children/<MR number>/code
+POST https://SITE_DOMAIN/api/integration/v1/children/<MR number>/code
 X-API-Key: <key>
 ```
 
-Returns `{"child": ..., "code": "409132", "hours": 24, "qr_url": "https://wa.me/..."}`. Each call
-issues a new code. `401` bad key; `404` unknown MR number or no registered number; `409` child
-already using the chatbot; `429` over 60 requests a minute.
+The response is `{"child": ..., "code": "409132", "hours": 24, "qr_url": "https://wa.me/..."}`. Each request
+issues a new code.
+
+| Response | Meaning |
+|---|---|
+| `401` | The key is not valid |
+| `404` | The MR number is unknown, or no number is registered |
+| `409` | The child already uses the chatbot |
+| `429` | More than 60 requests in one minute |
 
 ## 11. Security
 
-- HTTPS on both addresses; the services' own ports are not reachable from outside.
-- Staff portal reachable only from `STAFF_ALLOWED_IPS`.
-- WhatsApp calls are verified against Meta's signature (`WHATSAPP_APP_SECRET`).
-- Five wrong staff passwords lock the account for a while; five wrong family codes block the
-  number for 15 minutes.
+- The services accept HTTPS only, and their own ports are not reachable from outside the server.
+- The staff portal can be opened from any network. No information is shown without an account, and search
+  engines are asked not to list the portal.
+- Calls from WhatsApp are verified against Meta's signature (`WHATSAPP_APP_SECRET`).
+- There is no second sign-in step, so the password is the only protection of an account. Use long passwords,
+  never share an account, and disable an account on the day a person leaves.
+- Five incorrect staff passwords lock the account for 15 minutes. A person who knows a username can therefore
+  keep the account locked. Maintain at least two System Administrators, because one can unlock the account of
+  the other by setting a new password.
+- Five incorrect family codes lock the number for 15 minutes.
 - Passwords, codes, sessions and API keys are stored only as hashes.
-- The Audit Log is chained and checked daily; a change or deletion shows.
-- Logs show phone numbers by their last four digits only, and never message text.
+- The entries of the Audit Log are linked and checked every day, so that a change or deletion is detected.
+- The logs show only the last four digits of a phone number and never the text of a message.
 
 ## 12. Troubleshooting
 
 | Symptom | Check | Action |
 |---|---|---|
-| Families get no reply | `/health` on BOT_DOMAIN, status dot | `dc restart whatsapp`; `dc logs --tail 50 whatsapp`; `whatsapp_doctor.py` |
-| Staff portal will not load | `dc ps` | `dc restart web`; `dc logs --tail 50 web` |
+| Families receive no reply | `SITE_DOMAIN/webhook/health`, status dot | `dc restart whatsapp`; `dc logs --tail 50 whatsapp`; `whatsapp_doctor.py` |
+| The staff portal does not load | `dc ps` | `dc restart web`; `dc logs --tail 50 web` |
 | "Could not be delivered" alerts | The alert names the family | Phone the family |
-| Backup late or failed | `dc ps`, `df -h` | `dc logs --tail 50 maintenance`; free disk space |
-| No new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` by hand; check the FTP host, login and FTPS |
+| A backup is late or has failed | `dc ps`, `df -h` | `dc logs --tail 50 maintenance`; free disk space |
+| "Backups are not working" alert, or no new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` manually; check the FTP host, login and FTPS |
+
+## 13. Changes that affect the service
+
+| Change | Effect | Section |
+|---|---|---|
+| The backup server's certificate, address or login changes | The nightly copies stop until the new values are saved on this server | 7 |
+| The web address changes | The staff portal and the chatbots stop until the new address is set here and in Meta's app | 4, 5 |
+| The WhatsApp number or the Meta account changes | The chatbots stop until the new values are set | 4, 5 |
+| More than about 300 families are registered | The server was sized for 300 families. System status shows the free disk space | 2 |

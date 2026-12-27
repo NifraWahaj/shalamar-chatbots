@@ -8,8 +8,13 @@ child who feels trapped stops using the tool, and we never find out.
 
 from datetime import UTC
 
-from shalamar_paediatrics.conversation import Conversation, _wants_restart
-from shalamar_paediatrics.engine import Engine
+from helpers import begin_check
+
+from shalamar import translation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.conversation.steps import resume
+from shalamar_paediatrics.reading.commands import RESUME_OPTIONS, _resume_choice, _wants_restart
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "web"
@@ -23,10 +28,7 @@ def test_restart(check, tmp_path):
     conv = Conversation(Engine(), SQLiteStore(tmp_path / "restart.db"), require_enrolment=False)
 
     who = "u1"
-    conv.greeting(CH, who)
-    conv.handle(CH, who, "my son has a cough")
-    conv.handle(CH, who, "Ali")
-    conv.handle(CH, who, "8 months")  # now mid-assessment, question pending
+    begin_check(conv, who, "my son has a cough", "Ali", months=8)  # now mid-assessment, question pending
 
     state = conv.store.get_conversation(CH, who)
     check("mid-assessment before restart", state["stage"], "asking")
@@ -87,10 +89,7 @@ def test_resume_after_a_long_gap(check, tmp_path):
         conv.store.db.commit()
 
     def start(who):
-        conv.greeting(CH, who)
-        conv.handle(CH, who, "my son has a cough")
-        conv.handle(CH, who, "Ali")
-        conv.handle(CH, who, "8 months")
+        begin_check(conv, who, "my son has a cough", "Ali", months=8)
         return conv.store.get_conversation(CH, who)["assessment_id"]
 
     # --- a short gap is not queried at all ---
@@ -145,6 +144,49 @@ def test_resume_after_a_long_gap(check, tmp_path):
     # --- a finished assessment is never queried ---
     check(
         "a finished conversation is not stale",
-        conv._long_gap({"stage": "done", "updated_at": "2020-01-01T00:00:00+00:00"}),
+        resume.long_gap(conv.turn(CH, "r3"), {"stage": "done", "updated_at": "2020-01-01T00:00:00+00:00"}),
         False,
     )
+
+
+def test_carrying_on_asks_the_question_of_the_step_they_left(check, tmp_path):
+    """Before the medical questions too. The step they left was given the first medical question, and
+    their answer to it was read as something else."""
+    store = SQLiteStore(tmp_path / "steps.db")
+    conv = Conversation(Engine(), store, require_enrolment=False)
+
+    def left(who, *said, children=("Sana",)):
+        for name in children:
+            store.register_child(store.household_for(CH, who), name, dob="2024-01-01")
+        conv.greeting(CH, who)
+        for words in said:
+            conv.handle(CH, who, words)
+        before = store.get_conversation(CH, who)
+        store.db.execute("UPDATE conversation SET updated_at='2026-01-01T00:00:00+00:00' WHERE sender_id=?", (who,))
+        store.db.commit()
+        conv.handle(CH, who, "hello")
+        out = conv.handle(CH, who, "carry on")
+        after = store.get_conversation(CH, who)
+        kept = [after[k] == before[k] for k in ("stage", "pending", "child_id", "assessment_id")]
+        return out[-1].text, all(kept)
+
+    check("which child: asked again", left("s1", children=("Sana", "Ali")), ("Who is this about?", True))
+    asked, same = left("s2")
+    check("the one child: asked again", (asked.startswith("Is this about Sana"), same), (True, True))
+    check(
+        "what is wrong: asked again",
+        left("s3", "yes"),
+        ("What has brought you here about Sana today?", True),
+    )
+    conv.handle(CH, "s3", "she has a cough")
+    check("and their answer is the description", store.get_conversation(CH, "s3")["stage"], "asking")
+    asked, same = left("s4", "yes", "she is unwell", "she is unwell")
+    check("something harmful: asked again", (asked.startswith("Before the questions"), same), (True, True))
+
+
+def test_the_buttons_words_typed_in_urdu(check):
+    """What is on each button is understood when a family types it instead."""
+    for option in RESUME_OPTIONS:
+        said = translation.say(option["label"], "ur")
+        check(f"{option['label']}: typed", _resume_choice(said), option["id"])
+        check(f"{option['label']}: with a full stop", _resume_choice(f"{said}۔"), option["id"])

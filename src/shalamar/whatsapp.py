@@ -61,11 +61,11 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 
-from shalamar import health, logs, plug, settings, urdu, voice
-from shalamar.items import split_tap
+from shalamar import health, logs, medicine, plug, settings, translation, voice
+from shalamar.items import REPLY, from_json, split_tap, words_of
 from shalamar.logs import masked
 from shalamar.paths import ROOT
-from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes, tap_of
+from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes
 from shalamar.store import PlatformStore
 
 if TYPE_CHECKING:
@@ -128,8 +128,20 @@ def messages_in(payload: dict) -> list[dict]:
     return out
 
 
-# The state a tapped button was sent for (src/shalamar/items.py), or None.
-tap_token = tap_of
+def statuses_in(payload: dict) -> list[dict]:
+    """The reports in Meta's envelope on messages it had accepted: sent, delivered, read or failed."""
+    return [
+        status
+        for entry in payload.get("entry", [])
+        for change in entry.get("changes", [])
+        for status in change.get("value", {}).get("statuses", [])
+        if status.get("id") and status.get("recipient_id")
+    ]
+
+
+def failures_in(payload: dict) -> list[dict]:
+    """The reports in Meta's envelope that a message it had accepted did not reach the family."""
+    return [status for status in statuses_in(payload) if status.get("status") == "failed"]
 
 
 def text_of(message: dict) -> str | None:
@@ -259,12 +271,12 @@ def _open(request: urllib.request.Request, timeout: float) -> bytes:
 
 def send(to: str, body: dict, store: PlatformStore | None = None) -> bool:
     """POST one message to Meta. Prints instead when unconfigured. A message Meta does not
-    accept is recorded in `store`, for System status and an alert. Its words are in Urdu for a
-    family who chose Urdu. True if it went (or was only printed), False if it did not."""
+    accept is recorded in `store`, for System status and an alert. Its words are in the language
+    the family chose. True if it went (or was only printed), False if it did not."""
     if store is not None:
-        body = urdu.message(body, urdu.language_of(store, to))
-    # Also English-and-Urdu messages sent before a language is chosen, and the menu.
-    body = urdu.message_numbers(body)
+        body = translation.message(body, translation.language_of(store, to))
+    # Also messages in every language, sent before a language is chosen, and the menu.
+    body = translation.message_numbers(body)
     payload = {"messaging_product": "whatsapp", "to": to, **body}
 
     if VERBOSE and LIVE:
@@ -302,16 +314,55 @@ def send(to: str, body: dict, store: PlatformStore | None = None) -> bool:
     return False
 
 
-def _record_failure(store: PlatformStore | None, to: str, why: str) -> None:
+# Meta's code for a message sent more than 24 hours after the family's last one, without a template.
+OVER_24_HOURS = 131047
+
+
+def failed_later(store: PlatformStore, status: dict) -> None:
+    """Meta accepted a message and reports now that it did not arrive: recorded and alerted as one it
+    refused, and shown on its case. Which one it was goes with every message of a reply (items.REPLY); a
+    medicine reminder, which has an id of its own, is no longer shown as sent."""
+    to = status["recipient_id"]
+    code = next((e.get("code") for e in status.get("errors", [])), "unknown")
+    about = status.get("biz_opaque_callback_data", "")
+    # The round that sent it may still be writing it down as sent.
+    with _family_lock(to):
+        if store.seen_message(f"failed:{status['id']}"):
+            return  # Meta sends a report again when unsure it was received
+        log.error("a message did not arrive", extra={"family": masked(to), "error": code})
+        reply = about.startswith(REPLY)
+        course = medicine.not_delivered(store, about) if about and not reply else None
+        what = "medicine reminder not delivered" if course else "not delivered"
+        why = "over 24 hours since their last message" if code == OVER_24_HOURS else f"WhatsApp error {code}"
+        if reply:
+            _show_on_case(store, about, why)
+        elif course:
+            words = f"Medicine reminder: {course['medicine']}"
+            store.log_not_sent(CHANNEL, to, words, why, case_ref=course["case_ref"], programme=course["programme"])
+        _record_failure(store, to, f"{what} ({why})", [course["programme"]] if course else None)
+
+
+def _show_on_case(store: PlatformStore, about: str, why: str) -> None:
+    """The message of a kept reply that never arrived, on the case it was about."""
+    kept, _, place = about.removeprefix(REPLY).partition(":")
+    row = store.reply(int(kept)) if kept.isdigit() and place.isdigit() else None
+    items = from_json(row["items"]) if row and row["case_ref"] else []
+    if row and int(place) < len(items):
+        words = words_of(items[int(place)])
+        store.log_not_sent(CHANNEL, row["sender_id"], words, why, case_ref=row["case_ref"], programme=row["programme"])
+
+
+def _record_failure(store: PlatformStore | None, to: str, why: str, programmes: list[str] | None = None) -> None:
     """A message the family never got. Shown under System status (health.py),
-    so an administrator sees it and the family can be phoned."""
+    so an administrator sees it and the family can be phoned: by staff of `programmes`, or of every
+    one of the number's."""
     if store is None:
         return
     try:
         store.audit("send_failed", channel=CHANNEL, sender_id=to, detail=why)
         alert_programmes(
             store,
-            sorted(store.programmes(to)),
+            programmes or sorted(store.programmes(to)),
             "send_failed",
             "A WhatsApp message could not be delivered",
             level="bad",
@@ -409,6 +460,7 @@ def _handle_message(router: Router, message: dict) -> None:
     text = text_of(message)
     if VERBOSE and text is not None:
         log.info(f"<- {masked(sender)}: {text}")
+    router.send_waiting(sender)  # a reply left from before a stop goes first
     router.handle(message, text)
 
 
@@ -468,13 +520,17 @@ def deliver_outbox(store: PlatformStore, every: float = 2.0, router: Router | No
     recording and goes as words only."""
     while True:
         try:
-            for row in store.take_outbox(CHANNEL):
-                if router is not None:
-                    for spoken in router._aloud(row["sender_id"], row["text"]):
-                        send(row["sender_id"], spoken, store)
-                send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, store)
+            for row in store.outbox_waiting(CHANNEL):
+                try:
+                    if router is not None:
+                        for spoken in router._aloud(row["sender_id"], row["text"]):
+                            send(row["sender_id"], spoken, store)
+                    send(row["sender_id"], {"type": "text", "text": {"body": row["text"]}}, store)
+                except Exception:
+                    log.exception("a staff message could not be sent", extra={"family": masked(row["sender_id"])})
+                store.outbox_sent(row["id"])
         except Exception:
-            log.exception("staff messages could not be sent")
+            log.exception("staff messages could not be read")
         time.sleep(every)
 
 
@@ -557,6 +613,15 @@ def process(router: Router, raw: bytes) -> None:
     except json.JSONDecodeError:
         return
 
+    for status in statuses_in(payload):
+        if status.get("status") == "delivered":
+            log.info("a message was delivered", extra={"family": masked(status["recipient_id"])})
+    for status in failures_in(payload):
+        try:
+            failed_later(router.store, status)
+        except Exception:
+            log.exception("a report of a failed message could not be kept")
+
     found = messages_in(payload)
     if not found:
         # Delivery and read receipts arrive on the same hook. Saying so
@@ -583,14 +648,23 @@ def process(router: Router, raw: bytes) -> None:
         _finished_with(router, [message.get("id", "")])
 
 
-def answer_cut_off(router: Router, cut_off: dict[str, list[str]]) -> None:
-    """Families whose messages arrived just before the service was killed (`cut_off`, read as it
-    starts): each is told once that the chatbot was not available and what to do in an emergency, and
-    staff are asked to phone. The message is not answered as if nothing happened: its words were not
-    kept, and some of its answer may already have gone."""
-    for sender, message_ids in cut_off.items():
-        log.warning("messages were cut off by a stop", extra={"family": masked(sender), "messages": len(message_ids)})
+def after_a_stop(router: Router, cut_off: dict[str, list[str]], waiting: Sequence[str]) -> None:
+    """What the service was stopped in the middle of, as it starts again. Families whose answer was
+    saved but not sent (`waiting`) get it now (Router.send_waiting). Those whose message was not
+    answered (`cut_off`) are told once that the chatbot was not available and what to do in an
+    emergency, and staff are asked to phone: its words were not kept, so it cannot be answered."""
+    for sender in dict.fromkeys([*waiting, *cut_off]):
         with _family_lock(sender):
+            try:
+                router.send_waiting(sender)
+            except Exception:
+                log.exception("a kept reply could not be sent", extra={"family": masked(sender)})
+            still = router.store.cut_off().get(sender, [])  # one whose answer has gone is crossed off
+            message_ids = [m for m in cut_off.get(sender, []) if m in still]
+            if not message_ids:
+                continue
+            log.warning("messages were cut off by a stop",
+                        extra={"family": masked(sender), "messages": len(message_ids)})  # fmt: skip
             _could_not_answer(router, {"from": sender, "id": message_ids[-1]})
         _finished_with(router, message_ids)
 
@@ -643,6 +717,14 @@ def main() -> None:
             "show_messages": "on" if VERBOSE else "off",
         },
     )
+    if bool(TOKEN) != bool(PHONE_NUMBER_ID):
+        # One without the other is a setting lost from .env, never meant: the service would run in
+        # test mode, and families would hear nothing.
+        missing = "WHATSAPP_PHONE_NUMBER_ID" if TOKEN else "WHATSAPP_TOKEN"
+        log.error(
+            f"not starting: {missing} is not set. Set WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID, or leave both blank."
+        )
+        raise SystemExit(1)
     if LIVE and not APP_SECRET:
         # Sending to families with no signature check means anyone who finds the webhook address
         # can post messages into a family's chat. Refused rather than
@@ -663,8 +745,9 @@ def main() -> None:
     app = create_app(ROUTER)
     threading.Thread(target=deliver_outbox, args=(store, 2.0, ROUTER), daemon=True).start()
     # Read before the service takes new messages, so none of those is taken for one cut off.
-    if cut_off := store.cut_off():
-        threading.Thread(target=answer_cut_off, args=(ROUTER, cut_off), daemon=True).start()
+    cut_off, waiting = store.cut_off(), store.numbers_waiting(CHANNEL)
+    if cut_off or waiting:
+        threading.Thread(target=after_a_stop, args=(ROUTER, cut_off, waiting), daemon=True).start()
     ROUTER.run_rounds()  # each chatbot's check-ins and reminders (Bot.due)
     import uvicorn
 

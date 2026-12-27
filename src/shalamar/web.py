@@ -1,6 +1,6 @@
 """
 The staff pages' server: the React app (frontend/, built into frontend/dist), the typed staff
-API it talks to (src/shalamar/api_v2.py), the pictures and the IMNCI booklet.
+API it talks to (src/shalamar/api_v2.py), the pictures and the chatbots' sources.
 
     uv run python -m shalamar.web     ->  http://127.0.0.1:8000
 
@@ -15,6 +15,7 @@ COOKIE_SECURE=1 then), or passwords would travel in the clear.
 """
 
 import logging
+import threading
 from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import quote
@@ -35,7 +36,9 @@ from shalamar import (
     logs,
     permissions,
     plug,
+    programmes,
     settings,
+    sources,
 )
 from shalamar.media import find as find_media
 from shalamar.store import PlatformStore
@@ -43,7 +46,6 @@ from shalamar.store import PlatformStore
 log = logging.getLogger("shalamar.web")  # not __name__: run as -m it is "__main__"
 
 HOST, PORT = settings.get().bind_host, settings.get().web_port
-CHANNEL = "web"
 COOKIE_SECURE = settings.get().cookie_secure
 
 
@@ -61,7 +63,7 @@ PAGES = {
     "/training": "view_training",  # its old address: sent on to /help
 }
 # Where an account that may not read cases starts instead, the first it may open.
-HOMES = ("/families", "/staff", "/announcements", "/help")
+HOMES = ("/staff", "/families", "/announcements", "/help")
 FRONTEND_DIST = settings.get().frontend_dist
 
 MEDIA_TYPES = {
@@ -98,7 +100,7 @@ NOT_BUILT = (
 )
 
 
-# The pages, the pictures and the booklet. They find the conversation and the build in the app
+# The pages, the pictures and the sources. They find the conversation and the build in the app
 # they belong to (create_app), so nothing here is made when the module is imported.
 router = APIRouter()
 
@@ -121,10 +123,11 @@ def create_app(
     permissions.policy()
     app = FastAPI(title="Shalamar Triage - staff pages", docs_url=None, redoc_url=None, openapi_url=None)
     health.install(app, "staff")
-    error_pages.install(app, "staff")
+    error_pages.install(app)
+    left_out: list[plug.LeftOut] = []
     if chatbots is None:
-        chatbots, _ = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
-    api_v2.install(app, store, plug.Calls(chatbots), cookie_secure)
+        chatbots, left_out = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
+    api_v2.install(app, store, plug.Calls(chatbots, left_out=left_out), cookie_secure)
     app.state.frontend_dist = frontend_dist
     app.include_router(router)  # after the API: its last route answers every other address
     return app
@@ -150,8 +153,7 @@ def _spa(request: Request) -> Response:
 
 def _forbidden(user) -> str:
     return error_pages.page(
-        "staff",
-        "This page needs a different role",
+        "You do not have access to this page",
         f"You are signed in as {user['name']} ({', '.join(user.get('role_titles') or []) or 'no role'}).",
     )
 
@@ -187,6 +189,32 @@ def media_file(name: str):
     return _send(200, path.read_bytes(), kind)
 
 
+@router.get("/sources/{programme}/{source_id}")
+def source_file(programme: str, source_id: str, request: Request):
+    """A document a chatbot's rules come from (src/shalamar/sources.py), for staff who see its cases."""
+    user = _user(request)
+    if user is None:
+        return _send(302, b"", headers={"Location": "/login"})
+    source = sources.find(programme, source_id)
+    if (
+        source is None
+        or source.file is None
+        or programme not in programmes.of_staff(user)
+        or not accounts.allowed(user, "view_cases")
+    ):
+        return error_pages.respond(request, 404)
+    return _send(200, source.file.read_bytes(), "application/pdf")
+
+
+def _part_needs(route: str) -> str | None:
+    """What an account needs for a chatbot's own page (/pages/<programme>/<part>), or None: no such page."""
+    where, _, part = route.removeprefix("/pages/").partition("/") if route.startswith("/pages/") else ("", "", "")
+    for d in programmes.described():
+        if d.programme == where:
+            return next((p.needs for p in d.parts if p.id == part and p.where == "menu"), None)
+    return None
+
+
 @router.get("/{route:path}")
 def page(route: str, request: Request):
     route = "/" + route.strip("/")
@@ -195,13 +223,14 @@ def page(route: str, request: Request):
     if route.startswith("/cases/") and cases.CASE_NUMBER.match(route.removeprefix("/cases/")):
         # A case's own address (/cases/P-0001): opened on Triage Cases, which checks who may see it.
         return _send(302, b"", headers={"Location": "/admin?id=" + quote(route.removeprefix("/cases/"))})
-    if route not in PAGES:
-        return error_pages.respond(request, "staff", 404)
+    needs = PAGES.get(route) or _part_needs(route)
+    if needs is None:
+        return error_pages.respond(request, 404)
     user = _user(request)
     if user is None:
         target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
         return _send(302, b"", headers={"Location": "/login?next=" + quote(target)})
-    if not accounts.allowed(user, PAGES[route]):
+    if not accounts.allowed(user, needs):
         # The portal opens on Triage Cases: an account that may not read cases goes to its own first page.
         home = next((p for p in HOMES if accounts.allowed(user, PAGES[p])), None) if route == "/admin" else None
         if home:
@@ -221,6 +250,7 @@ def main() -> None:
         log.warning(
             'no staff accounts yet: create the first with tools/staff.py add <username> "<Full name>" system_admin'
         )
+    threading.Thread(target=health.watch_backups, args=(store,), daemon=True).start()
     log.info("staff pages starting", extra={"url": f"http://localhost:{PORT}"})
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning", log_config=None)
 

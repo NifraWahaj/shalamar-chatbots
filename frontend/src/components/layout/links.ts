@@ -8,12 +8,12 @@ export const MAIN_LINKS: (NavLink & { needs: Capability })[] = [
   { href: '/families', label: 'Patient Registry', needs: 'use_registry' },
 ];
 
-/** In the account menu: administration, and a testing tool kept out of the main bar. */
-export const ADMIN_LINKS: NavLink[] = [
-  { href: '/staff', label: 'Staff Accounts' },
-  { href: '/access', label: 'Roles and permissions' },
-  { href: '/availability', label: 'Chatbot availability' },
-  { href: '/audit', label: 'Audit Log' },
+/** In the account menu, each for the accounts that may open it. */
+export const ADMIN_LINKS: (NavLink & { needs: Capability })[] = [
+  { href: '/staff', label: 'Staff Accounts', needs: 'manage_staff' },
+  { href: '/access', label: 'Roles and permissions', needs: 'manage_access' },
+  { href: '/availability', label: 'Chatbot availability', needs: 'pause_chatbot' },
+  { href: '/audit', label: 'Audit Log', needs: 'read_audit' },
 ];
 
 /** Also in the account menu, each for the accounts that may open it. */

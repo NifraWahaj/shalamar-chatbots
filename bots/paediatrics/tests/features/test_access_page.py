@@ -37,7 +37,7 @@ def test_roles_and_permissions(check, client, staff_conv, frontend_dist):
     for u, n, roles, job in [
         ("ada", "Ada Admin", ["system_admin"], "it_officer"),
         ("sam", "Sam Consultant", ["doctor"], "consultant"),
-        ("fay", "Fay Front Desk", ["front_desk"], "registration_officer"),
+        ("fay", "Fay Front Desk", ["registration_officer"], "registration_officer"),
     ]:
         assert accounts.create(store, terminal, u, n, roles, PASSWORD, job_title=job, works_in=["paediatrics"]).get(
             "ok"
@@ -49,30 +49,28 @@ def test_roles_and_permissions(check, client, staff_conv, frontend_dist):
     check("nor change it", sam.put(V2 + "/access", json={"policy": {}}).status_code, 403)
     view = ada.get(V2 + "/access").json()
     check("until a change is saved, the agreed set is in use", (view["source"], view["version"]), ("agreed", 0))
-    check("it says how many hold each role", (view["held"]["doctor"], view["held"]["front_desk"]), (1, 1))
+    check("it says how many hold each role", (view["held"]["doctor"], view["held"]["registration_officer"]), (1, 1))
     check("today the front desk cannot open cases", fay.get(V2 + "/cases").status_code, 403)
 
     # ---- a change: the front desk may read cases ---------------------------------------------
     policy = copy.deepcopy(view["policy"])
-    policy["roles"]["front_desk"]["grants"].append("view_cases")
+    policy["roles"]["registration_officer"]["grants"].append("view_cases")
     pre = ada.post(V2 + "/access/preview", json={"policy": policy}).json()
     check("the preview finds nothing in the way", (pre["valid"], pre["problems"]), (True, []))
     check(
         "and says exactly who gains what, and how many accounts",
         [(c["who"], c["gains"], c["loses"], c["accounts"]) for c in pre["changes"]],
-        [("Front desk", ["view_cases"], [], 1)],
+        [("Registration Officer", ["view_cases"], [], 1)],
     )
     res = ada.put(V2 + "/access", json={"policy": policy})
-    check(
-        "a change needs a note", (res.status_code, res.json()["error"]), (400, "Say why who can do what is changing.")
-    )
+    check("a change needs a note", (res.status_code, res.json()["error"]), (400, "Enter a reason for this change."))
     res = ada.put(V2 + "/access", json={"policy": policy, "note": "Front desk reads cases"})
     check("saved, as version 1", (res.status_code, res.json()["version"], res.json()["source"]), (200, 1, "saved"))
     check("it takes effect at once", fay.get(V2 + "/cases").status_code, 200)
-    entry = store.recent_audit(1)[0]
+    entry = store.audit_between(None, None, 1)[0]
     check(
         "the Audit Log has who, why and what changed",
-        (entry["action"], "Front desk reads cases" in entry["detail"], "gains view_cases" in entry["detail"]),
+        (entry["action"], "Front desk reads cases" in entry["detail"], "gains View Cases" in entry["detail"]),
         ("access_changed", True, True),
     )
 
@@ -85,6 +83,7 @@ def test_roles_and_permissions(check, client, staff_conv, frontend_dist):
         (res.status_code, "lose access" in res.json()["error"]),
         (400, True),
     )
+    check("naming the permission as the page does", "keep Manage Roles" in res.json()["error"], True)
     orphan = copy.deepcopy(policy)
     del orphan["roles"]["doctor"]
     orphan["job_titles"] = [j for j in orphan["job_titles"] if "doctor" not in j["roles"]]
@@ -108,7 +107,9 @@ def test_roles_and_permissions(check, client, staff_conv, frontend_dist):
     permissions.unbind()
     staff_server(staff_conv, frontend_dist=frontend_dist)
     check(
-        "a restarted server keeps the saved set", "view_cases" in permissions.policy().roles["front_desk"].grants, True
+        "a restarted server keeps the saved set",
+        "view_cases" in permissions.policy().roles["registration_officer"].grants,
+        True,
     )
     check("every version is kept, newest first", [h["version"] for h in ada.get(V2 + "/access/history").json()], [1])
     res = ada.post(V2 + "/access/reset", json={"note": ""})
@@ -152,6 +153,6 @@ def test_adding_a_role(check, client, staff_conv):
     )
     res = ada.put(V2 + "/access", json={"policy": policy, "note": "A role for the ward lead"})
     check("saved with a note", res.status_code, 200)
-    check("in the Audit Log", "Nurse lead: added" in store.recent_audit(1)[0]["detail"], True)
+    check("in the Audit Log", "Nurse lead: added" in store.audit_between(None, None, 1)[0]["detail"], True)
     options = [r["id"] for r in ada.get(V2 + "/staff/options").json()["roles"]]
     check("and it can be given to accounts", "nurse_lead" in options, True)

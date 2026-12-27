@@ -1,27 +1,32 @@
 """The paediatric chatbot as the platform sees it: a `router.Bot` like any plugged-in chatbot, with its
 optional hooks (src/shalamar/router.py, src/shalamar/signup.py). Its answers are the conversation's
-(bots/paediatrics/src/shalamar_paediatrics/conversation.py), made into plug items in its own layout (bots/paediatrics/src/shalamar_paediatrics/items.py).
+(bots/paediatrics/src/shalamar_paediatrics/conversation/flow.py), made into plug items in its own layout (bots/paediatrics/src/shalamar_paediatrics/wording/items.py).
 
 On the staff pages' server it gives its cases (src/shalamar/cases.py) and its own routes
-(bots/paediatrics/src/shalamar_paediatrics/api.py).
+(bots/paediatrics/src/shalamar_paediatrics/staff/api.py).
 """
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from shalamar import staff_actions
 from shalamar.items import Item
-from shalamar.plug import Answer
+from shalamar.plug import Answer, Refused
 from shalamar.replies import Reply
-from shalamar_paediatrics import admin, checkins, description, medicine, registration
-from shalamar_paediatrics import audit as paediatric_audit
-from shalamar_paediatrics import items as paediatric_items
-from shalamar_paediatrics import models as paediatric_models
-from shalamar_paediatrics.conversation import Conversation
+from shalamar.router import Outbox
+from shalamar_paediatrics import description
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.description import PROGRAMME
+from shalamar_paediatrics.follow_up import checkins
+from shalamar_paediatrics.reading.answers import parse_answer
+from shalamar_paediatrics.rules.guideline import OUTCOME_OF
+from shalamar_paediatrics.staff import audit as paediatric_audit
+from shalamar_paediatrics.staff import cases as staff_cases
+from shalamar_paediatrics.staff import registration, study_export
+from shalamar_paediatrics.wording import items as paediatric_items
 
 if TYPE_CHECKING:
     from shalamar.store import PlatformStore
@@ -30,12 +35,10 @@ if TYPE_CHECKING:
 # no message for this long, within the last day.
 # Why a check-in or reminder was not sent: the family asked to stop taking part.
 WITHDRAWN = "withdrawn from the study"
-QUIET_AFTER = timedelta(minutes=30)
-QUIET_WITHIN = timedelta(hours=24)
 
 
 class PaediatricBot:
-    """The children's conversation on one channel (WhatsApp)."""
+    """The Paediatrics conversation on one channel (WhatsApp)."""
 
     def __init__(self, conv: Conversation, channel: str) -> None:
         self.conv, self.channel = conv, channel
@@ -63,9 +66,12 @@ class PaediatricBot:
         return _answer(self.conv.stale_tap, self.channel, patient)
 
     def awaits_reply(self, patient: str) -> bool:
-        """A check-in or medicine reminder it sent, or staff have stopped it for the family or paused
-        it for everyone (it answers those itself)."""
+        """A check-in it sent and is waiting for."""
         return self.conv.awaits_reply(self.channel, patient)
+
+    def starts_again(self, patient: str, text: str) -> bool:
+        """Whether this message would start a check over, which waits until after an update."""
+        return self.conv.starts_again(self.channel, patient, text)
 
     def follows_outcome(self, patient: str, text: str) -> bool:
         """ "Thanks" after a result, or "I can't get there" after an emergency."""
@@ -75,22 +81,21 @@ class PaediatricBot:
         """The check the family is on, for an alert about them and the messages staff send them."""
         return self.conv.case_now(self.channel, patient)
 
-    def due(self, now: datetime, outbox) -> list[str]:
-        """Its scheduled round (src/shalamar/router.py, `Outbox`): check-ins and medicine reminders
-        that have fallen due, and an alert for each family gone quiet part-way through a check.
+    def due(self, now: datetime, outbox: Outbox) -> list[str]:
+        """Its scheduled round (src/shalamar/router.py, `Outbox`): check-ins that
+        have fallen due, and an alert for each family gone quiet part-way through a check.
         What was done, for the log."""
 
-        def deliver(to: str, replies: list[Reply]) -> bool:
+        def deliver(to: str, start: Callable[[], list[Reply]]) -> bool:
             # The family's own lock, so a message from them waits; False if any message did not go,
             # so it is not recorded as sent (every message is still tried).
             with outbox.lock(to):
-                return outbox.send(to, self.reply_items(replies))
+                return outbox.send(to, lambda: self.reply_items(start()))
 
         done = checkins.run_due(
             self.conv.store, self.conv, self.channel, deliver, now=now, template=outbox.template, lock=outbox.lock
         )
-        done += medicine.run_due(self.conv.store, self.conv, self.channel, deliver, now=now)
-        return done + alert_quiet(self.conv, now)
+        return done
 
     @staticmethod
     def reply_items(replies: list[Reply]) -> list[Item]:
@@ -98,51 +103,65 @@ class PaediatricBot:
         return paediatric_items.items(replies)
 
     # ---- its cases on the staff pages (src/shalamar/cases.py) ---------------------------------
-    case_model = paediatric_models.CaseDetail  # its case page's shape, in the staff API's contract
-
-    def cases(self) -> list[dict]:
+    def cases(self) -> list[dict[str, Any]]:
         """Every check, newest first, for the case list (src/shalamar/cases.py): its own records only.
         Every check is numbered in the order they started, older ones beyond the list's length too."""
         from shalamar import cases
 
         store = self.conv.store
-        order = [r[0] for r in store.db.execute("SELECT id FROM assessment ORDER BY started_at, id")]
+        order = store.assessment_ids()
         cases.numbers(store, PROGRAMME, order)
-        return admin.case_list(store, engine=self.conv.engine)
+        return staff_cases.case_list(store, engine=self.conv.engine)
 
     def withdrawn(self, numbers: list[str]) -> None:
         """Staff withdrew this family from the study (src/shalamar/staff_actions.py): their
-        check-ins and medicine reminders still waiting are cancelled."""
+        check-ins still waiting are cancelled (the platform cancels their medicine reminders)."""
         self.conv.store.withdraw_numbers(numbers, WITHDRAWN)
 
     def has_case(self, ref: str) -> bool:
         """Whether this check is still on record (it goes with a removed family)."""
-        return self.conv.store.db.execute("SELECT 1 FROM assessment WHERE id=?", (ref,)).fetchone() is not None
+        return self.conv.store.assessment(ref) is not None
 
-    def case_page(self, ref: str) -> dict:
-        """One check: its path, conversation, check-ins and the child's profile."""
+    def case(self, ref: str) -> dict[str, Any] | None:
+        """One check: what it decided and why, its path, and its check-ins."""
+        return staff_cases.case(self.conv.engine, self.conv.store, ref)
+
+    def checkin_now(self, ref: str) -> None:
+        """Bring the check's waiting check-in forward to now; the next round (`due`) sends it."""
         store = self.conv.store
-        out = admin.path(self.conv.engine, store, ref) or {}
-        child = store.db.execute(
-            """SELECT c.label, c.emr_id, c.source FROM assessment a JOIN child c ON c.id = a.child_id WHERE a.id=?""",
-            (ref,),
-        ).fetchone()
-        where = admin._where(store, ref)
-        out["patient"] = {
-            "name": child["label"] if child else "",
-            "mr": child["emr_id"] if child else None,
-            "who": staff_actions.who("phone", (where[2] or "") if where else ""),
-        }
-        out["on_record"] = bool(child) and child["source"] == "registered"
-        return out
+        waiting = [c for c in store.checkins_for(ref) if c["status"] == "scheduled"]
+        if not waiting:
+            raise Refused("No check-in is waiting for this conversation.")
+        store.update_checkin(waiting[-1]["id"], due_at=datetime.now(UTC).isoformat(timespec="seconds"))
+
+    def medicine_started(self, ref: str, until: datetime) -> bool:
+        """A check-in for this check that falls before its medicine reminders end waits for their end,
+        so the family is not asked twice."""
+        return self.conv.store.move_checkin(ref, until + timedelta(hours=1), "moved to the end of the medicine course",
+                                            before=until)  # fmt: skip
+
+    def yes_or_no(self, text: str) -> bool | None:
+        """A yes or no typed to a medicine reminder, read as one typed to any of its questions."""
+        value, understood = parse_answer({"type": "bool", "polarity": "yes"}, text)
+        return bool(value) if understood and value is not None else None
+
+    def study_case(self, ref: str) -> dict[str, Any]:
+        """The parent's opening words and the check's result, beside the doctor's own (src/shalamar/study.py)."""
+        row = self.conv.store.assessment(ref)
+        told = OUTCOME_OF.get(row["colour"]) if row and row["state"] == "complete" else None
+        return {"opening": self.conv.store.parent_words(ref), "outcome": told}
+
+    def study_rows(self) -> list[dict[str, Any]]:
+        """Every check, for its de-identified case data."""
+        return study_export.rows(self.conv.store)
 
     def case_reach(self, ref: str) -> tuple[str, str | None, str | None] | None:
         """Where the check's family is: their household, and the channel and number it was on."""
-        return admin._where(self.conv.store, ref)
+        return self.conv.store.case_reach(ref)
 
     def case_subject(self, ref: str) -> str:
         """The child the check is about."""
-        row = self.conv.store.db.execute("SELECT child_id FROM assessment WHERE id=?", (ref,)).fetchone()
+        row = self.conv.store.assessment(ref)
         return row["child_id"] if row else ""
 
     def doctor_ended(self, patient: str, by: str) -> str | None:
@@ -156,7 +175,7 @@ class PaediatricBot:
     # ---- its entries in the Audit Log (src/shalamar/audit_log.py) -------------------------------
     audit_words = paediatric_audit.WORDS
 
-    def audit_names(self, subjects: list[str], refs: list[str]) -> dict:
+    def audit_names(self, subjects: list[str], refs: list[str]) -> dict[str, Any]:
         """The children and checks its entries give by id, for the page to name."""
         return paediatric_audit.names(self.conv.store, subjects, refs)
 
@@ -164,9 +183,8 @@ class PaediatricBot:
         """Its entries' details in plain words (each: action, its words, the child)."""
         return paediatric_audit.details(self.conv.engine.rules.get("display", {}).get("signs", {}), items)
 
-    def notice_subjects(self) -> list[dict]:
+    def notice_subjects(self) -> list[dict[str, Any]]:
         """Every child, for a hospital notice about one (src/shalamar/announcements.py)."""
-        rows = self.conv.store.db.execute("SELECT * FROM child ORDER BY created_at").fetchall()
         return [
             {
                 "id": k.id,
@@ -175,26 +193,30 @@ class PaediatricBot:
                 "household": k.household_id,
                 "registered": k.source == "registered",
             }
-            for k in (self.conv.store._child(r) for r in rows)
+            for k in self.conv.store.every_child()
         ]
 
     def staff_api(self, app: Any) -> None:
-        """Its own routes on the staff pages' server (bots/paediatrics/src/shalamar_paediatrics/api.py)."""
-        from shalamar_paediatrics import api as paediatric_api
+        """Its own routes on the staff pages' server (bots/paediatrics/src/shalamar_paediatrics/staff/api.py)."""
+        from shalamar_paediatrics.staff import api as paediatric_api
 
         paediatric_api.install(app)
 
     # ---- its children in the shared Patient Registry (src/shalamar/registering.py) ---------------
-    def subjects(self, phone: str) -> list[dict]:
+    def subjects(self, phone: str) -> list[dict[str, Any]]:
         return registration.subjects(self.conv.store, phone)
 
     def find_subjects(self, words: str) -> list[str]:
         return registration.find_subjects(self.conv.store, words)
 
-    def register_subject(self, phone: str, values: dict, by: dict, confirmed: bool) -> dict:
+    def register_subject(
+        self, phone: str, values: dict[str, Any], by: dict[str, Any], confirmed: bool
+    ) -> dict[str, Any]:
         return registration.register_subject(self.conv.store, by, phone, values, confirmed)
 
-    def edit_subject(self, child_id: str, values: dict, by: dict, confirmed: bool) -> dict:
+    def edit_subject(
+        self, child_id: str, values: dict[str, Any], by: dict[str, Any], confirmed: bool
+    ) -> dict[str, Any]:
         return registration.edit_subject(self.conv.store, by, child_id, values, confirmed)
 
     # ---- sign-up's hooks (src/shalamar/signup.py) --------------------------------------------
@@ -204,15 +226,8 @@ class PaediatricBot:
         return self.conv.answer_first(channel, number, text)
 
     def emergency(self, channel: str, number: str, text: str) -> list[Reply] | None:
-        """The emergency reply alone, staff alerted; the check under way stays as it was while the
-        chatbot is paused or stopped, as when it answers such a family itself."""
-        conv = self.conv
-        held = bool(conv.paused_all() or conv.stopped(channel, number))
-        before = conv.store.get_conversation(channel, number)
-        replies = conv._emergency_typed(channel, number, text.strip(), close=not held)
-        if replies:
-            conv._log(channel, number, text, replies, pending=before.get("pending") if before else None)
-        return replies
+        """The emergency reply alone, staff alerted."""
+        return self.conv.answer_first(channel, number, text)
 
     def subject_label(self, child_id: str) -> str:
         return self.conv.subject_label(child_id)
@@ -236,37 +251,6 @@ class PaediatricBot:
         return self.conv.case_now(channel, number)
 
 
-def alert_quiet(conv: Conversation, now: datetime) -> list[str]:
-    """Alert staff when a family goes quiet part-way through a check (no message for 30 minutes,
-    within the last day): once per check, not while paused for everyone or stopped for them."""
-    if conv.paused_all():
-        return []
-    rows = conv.store.db.execute(
-        """SELECT channel, sender_id, child_id, assessment_id FROM conversation
-            WHERE stage IN ('opening', 'asking') AND assessment_id IS NOT NULL
-              AND updated_at BETWEEN ? AND ?""",
-        ((now - QUIET_WITHIN).isoformat(timespec="seconds"), (now - QUIET_AFTER).isoformat(timespec="seconds")),
-    ).fetchall()
-    done = []
-    for r in rows:
-        if conv.stopped(r["channel"], r["sender_id"]):
-            continue
-        new = conv.store.add_alert(
-            "quiet",
-            "A family went quiet part-way through a check",
-            level="warn",
-            detail=conv._who(r["sender_id"], r["child_id"]),
-            case_ref=r["assessment_id"],
-            subject=r["child_id"],
-            sender_id=r["sender_id"],
-            key=f"quiet:{r['assessment_id']}",
-            programme=PROGRAMME,
-        )
-        if new:
-            done.append(f"{r['assessment_id']} quiet")
-    return done
-
-
 # ---- how the platform loads it (CHATBOTS, src/shalamar/plug.py) ------------------------------------
 DESCRIPTION = description.DESCRIPTION
 
@@ -275,7 +259,7 @@ def make(data_dir: Path, platform: PlatformStore) -> PaediatricBot:
     """The chatbot on the shared WhatsApp number, keeping its tables in the platform's database file
     on the platform's connection (store/)."""
     from shalamar import settings
-    from shalamar_paediatrics.engine import Engine
+    from shalamar_paediatrics.rules.engine import Engine
     from shalamar_paediatrics.store import PaediatricStore
 
     conv = Conversation(Engine(), PaediatricStore(platform), settings.get().require_enrolment)

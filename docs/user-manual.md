@@ -1,262 +1,384 @@
 # User manual
 
-For Shalamar staff using the staff portal. Every chatbot on the shared WhatsApp number uses the same
-portal; today that is the children's chatbot, so the clinical parts below are about it. The portal
-also has **Help** (in the account menu, top right) and a **?** on each page.
+This manual is for Shalamar staff who use the staff portal. All chatbots on the shared WhatsApp number
+use the same portal. At present there is one chatbot, Paediatrics, and the clinical sections describe
+it. Further guidance is available in the portal under **Help** in the account menu (top right) and
+under **?** on each page.
 
-## 1. What the children's chatbot does
+## 1. The Paediatrics chatbot
 
-Families message the chatbot on WhatsApp about a sick child aged
-**2 months to 5 years**. It asks the questions of the **Pakistan IMNCI Chart Booklet (2019)**
-one at a time, in English or Urdu, with voice notes, pictures and short clips, and gives one of
-three results:
+A family sends a WhatsApp message about a sick child aged **2 months to 5 years**. The chatbot asks the
+questions of the **Pakistan IMNCI Chart Booklet (2019)** one at a time, in English or Urdu, with voice
+notes, pictures and short clips. It then gives one of three results:
 
-| Result | The family is told |
+| Result | Advice to the family |
 |---|---|
 | Emergency (red) | Go to Shalamar emergency now, or call 1122. Staff are alerted. |
 | Clinic visit today (yellow) | Bring the child to Shalamar OPD today. |
-| Home care (green) | Care at home, the signs that mean come back, and a check-in within 72 hours. |
+| Home care (green) | Care for the child at home, with the signs that require a return and a check-in within 72 hours. |
 
-**It triages; it does not diagnose.** It never gives a condition name, medicine or dose, except
-a medicine a Shalamar doctor prescribed, repeated as the doctor wrote it.
+**Warning:** The chatbot performs triage. It does not diagnose, and it does not replace a doctor or an
+emergency service. The result depends on what the parent reports, so every child who attends must be
+examined, whatever the result.
 
-### How it decides
+The chatbot never names a condition, a medicine or a dose. The only exception is a medicine prescribed
+by a Shalamar doctor, which is repeated exactly as the doctor entered it.
 
-- Fixed rules from the booklet (`knowledge/imci_rules.yaml`); no AI decides any result.
-- The four danger signs are asked of every child, then the questions for each symptom the child
-  has (cough, diarrhoea, fever, ear), then nutrition and anaemia.
-- The most urgent finding wins.
-- **Safety rules:** any danger sign, or "not sure" about one, gives Emergency at once. "Not
-  sure" on any other sign also gives Emergency if a "yes" would (for example, a stiff neck); where
-  there is a picture or video, the question is asked once more with it first. Emergency words in any
-  message ("not breathing", "fitting"), an injury, burn, bite or poisoning, a baby under 2 months,
-  and "something else worrying you" also go to Emergency.
+### Decision rules
 
-### Where it differs from the booklet
+- Every result follows fixed rules taken from the booklet. No result is
+  decided by artificial intelligence.
+- The four danger signs are asked about for every child. The questions for each symptom that the child
+  has (cough, diarrhoea, fever, ear problem) follow, and then the questions on nutrition and anaemia.
+- The most urgent finding determines the result.
+- Any danger sign, or the answer "not sure" to a danger sign, gives Emergency immediately.
+- The answer "not sure" to any other sign also gives Emergency if "yes" would do so, for example for a
+  stiff neck. Where a picture or video exists, the question is first repeated once with it.
+- The following also give Emergency: emergency words in any message ("not breathing", "fitting"); an
+  injury, burn, bite or poisoning; a baby under 2 months; and the answer "something else worrying you".
+
+### Differences from the booklet
 
 | Booklet | Chatbot |
 |---|---|
-| A health worker examines | The parent looks, guided by an instruction and a picture or clip |
-| Malaria risk by area | Lahore treated as high risk: fever without a severe sign → clinic today |
-| Cough > 14 days / recurrent wheeze: non-urgent referral | Clinic visit today |
-| Follow-up at 3–30 days | Check-in within 72 hours; later check-ups told to the family |
+| A health worker examines the child | The parent observes the child, guided by an instruction and a picture or clip |
+| Malaria risk depends on the area | Lahore is treated as high risk: fever without a severe sign gives a clinic visit today |
+| Cough for more than 14 days, or recurrent wheeze: non-urgent referral | Clinic visit today |
+| Follow-up after 3 to 30 days | Check-in within 72 hours; the family is told about later check-ups |
 | Treatment (antibiotics, ORS plans, zinc) | Not given (triage only) |
-| Weight, MUAC, pulse oximetry | Not done |
+| Weight, MUAC and pulse oximetry | Not measured |
 
 ## 2. Signing in
 
-- Sign in with the username and password from IT. Five wrong passwords lock the account for a
-  while.
-- Sign out on shared computers. Every action is recorded in the Audit Log under your name.
-- The coloured dot in the account menu shows whether the system is working.
-- If a child is seriously ill, do not wait for the chatbot: phone the family (042-111 205 205).
+- Sign in with the username and password provided by IT. Five incorrect passwords lock the account for
+  15 minutes. A System Administrator can unlock it earlier by setting a new password.
+- Sign out after using a shared computer. The Audit Log records every action under the name of the
+  account.
+- The coloured status indicator in the account menu shows whether the system is working.
+
+**Warning:** If a child is seriously ill, do not wait for the chatbot. Phone the family. Shalamar's
+number is 042-111 205 205.
 
 ## 3. Roles
 
-| Role | Can |
+| Role | Permissions |
 |---|---|
-| Doctor | View and act on cases, enter their own triage, medicine follow-up, receive alerts |
-| Viewer | View cases and daily figures (read only) |
-| Front desk | Register families, issue codes; no clinical records |
-| Communications | Send hospital announcements; no clinical records |
-| System administrator | Staff accounts, roles, chatbot availability, Audit Log, exports; no clinical records |
+| System Administrator | Manage staff accounts, roles, chatbot availability and system alerts; read the Audit Log; delete a family's records. No access to cases |
+| Programme Lead | All permissions of a Doctor. Also: pause the chatbots of their own programmes, send announcements, withdraw a family from the study, download the study's case data, and read the Audit Log with the details of their own patients |
+| Doctor | View and act on cases, record their own triage, manage medicine follow-up, receive alerts |
+| Registration Officer | Register families, issue codes, correct phone numbers. No access to cases |
+| Viewer | View cases (read only) |
 
-A job title sets the starting roles; administrators change them in **Roles and permissions**.
+The job title sets the starting roles. For example, a Head of Department starts as a Programme Lead and
+a House Officer starts as a Doctor. Administrators can change these roles, or add a role, in **Roles and
+permissions**.
 
-**Programmes.** Each chatbot is a programme, and every account is given at least one. You see only the
-cases, alerts and patients of your programmes. Administrators see every programme.
+**Programmes.** Each chatbot is a programme, and every account belongs to at least one. An account shows
+only the cases, alerts and patients of its own programmes, and its roles are the same in all of them.
+System Administrators work in every programme.
 
-## 4. Front desk: registering a family
+## 4. Registering a family
 
-1. **Patient Registry → Register a family.** Enter the mobile number the family uses on WhatsApp
-   and whose it is. If the number is already registered, press **Open it** instead.
-2. If you register for more than one chatbot, tick each one the family needs. **Read each one's
-   sentence to the family** and tick **The family agreed**: every chatbot needs its own tick, and
-   the Audit Log records who ticked it.
-3. Fill in the details each chatbot asks for: for the children's chatbot, each child's name, date
-   of birth and MR number.
-4. **Register and issue code.** Each code is shown **once**, with a QR code. Read it out, let the
-   family scan it, or **Print slip**. They send it on WhatsApp from that number; it works once,
-   within 24 hours.
-5. **Finding a family.** The page opens on families with a code waiting or expired and those
-   registered today. For anyone else, search by number, name or MR (at least three characters).
-   You see only the people of the chatbots you work in.
-6. **Click a family** to open it. Lost or expired code: **New code**. Wrong details: correct them
-   there. More children: **Add child**.
-7. Until the parent sends the code, the chatbot replies only "Please send your Shalamar code",
-   whatever they send, an emergency included ([the one exception](#9-things-that-are-not-obvious)).
-   When the parent sends the code, the chatbot first asks which language they want (English or
-   Urdu). If a family is stuck in a language they cannot read, use the number's **⋮ → Change
-   chatbot language**.
+1. Open **Patient Registry** and select **Register a family**. Enter the mobile number that the family
+   uses on WhatsApp and state whose number it is. If the number is already registered, select **Open it**
+   instead.
+2. If several chatbots are offered, tick each one that the family needs. **Read the sentence for each
+   chatbot to the family**, then tick **The family agreed**. Each chatbot requires its own tick, and the
+   Audit Log records who ticked it.
+3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name, date of birth
+   and MR number of each child.
+4. Select **Register and issue code**. Each code is shown **once**, with a QR code. Read the code to the
+   family, let them scan it, or select **Print slip**. The family sends the code on WhatsApp from the
+   registered number. A code can be used once and expires after 24 hours.
 
-In the children's chatbot, in that language only, it then asks for their consent in one short message
-(a research study; their answers saved for Shalamar doctors and used without names; their choice;
-they can stop at any time by contacting Shalamar). After they agree,
-one more message says the chatbot does not diagnose or replace a doctor. A family that does not
-agree is asked nothing.
+**Warning:** Until the family sends the code, the chatbot answers every message, including an emergency,
+only with "Please send your Shalamar code". Ask the family to send the code before they leave the desk.
 
-Messages staff send from a case reach the family as **"Shalamar Hospital"**, never with the staff
-member's name (staff still see who sent what on the case and in the audit log). After messaging a
-family, press **End chat** so the chatbot answers them again; otherwise it stays quiet for 15
-minutes.
+### After the code is sent
+
+1. The chatbot asks which language the family prefers, English or Urdu.
+2. The Paediatrics chatbot then asks for consent in one short message in that language. The message
+   states that the chatbot is part of a research study, that the answers are saved for Shalamar doctors
+   and used without names, that taking part is the family's choice, and that they can stop at any time by
+   contacting Shalamar.
+3. If the family agrees, one more message states that the chatbot does not diagnose or replace a doctor.
+   If the family does not agree, the chatbot asks no questions.
+
+### Finding and correcting a family
+
+- **Finding a family.** The Patient Registry first lists families whose code is waiting or has expired,
+  and families registered today. To find any other family, search by number, name or MR number with at
+  least three characters. The page shows only people registered for the chatbots of the staff member's own
+  programmes.
+- **Changing a record.** Select a family to open it. Select **New code** if a code is lost or has expired,
+  and **Add child** to add another child. Incorrect details can be corrected on the same page.
+- **Changing the language.** If the family cannot read the language they selected, open the **⋮** menu
+  beside the number and select **Change chatbot language**.
+- The Audit Log records each time a family is opened.
 
 ### Special cases
 
-- **The number uses another Shalamar chatbot.** The page says only that, never which one or who is
-  on it. Check the number is right, then carry on.
-- **Adding a second chatbot to a family.** Open the family and press **Add**. If the same person is
-  already registered in another of your chatbots, **Copy details** fills in the form. The chatbot
-  they already use is not interrupted.
-- **Stopping one chatbot.** **Stop** beside its name. The family can no longer use it and any unused
-  code stops working at once; their records are kept. **Turn on with a new code** brings it back. A
-  number's only chatbot cannot be stopped: switch the number off instead.
-- **Switch off, the chatbot language and Correct this number** affect every chatbot on the number.
-- **Some codes were given and one failed.** What was saved stays saved. Press **Try the rest again**.
-- **Opening a family is recorded** in the Audit Log.
+- **The number is already used for another Shalamar chatbot.** The page states only that this is so. It
+  does not show which chatbot or who is registered. Confirm that the number is correct, then continue.
+- **Adding a second chatbot to a family.** Open the family and select **Add**. If the same person is
+  already registered with another chatbot of the staff member's programmes, **Copy details** completes the
+  form. The chatbot already in use is not interrupted.
+- **Stopping one chatbot for a family.** Select **Stop** beside the name of the chatbot. The family can
+  no longer use it, and any unused code becomes invalid immediately. The records are kept. **Turn on with
+  a new code** restores access. The only chatbot of a number cannot be stopped; switch the number off
+  instead.
+- **Actions that affect every chatbot on a number.** Switching a number off, changing the chatbot
+  language and **Correct this number** apply to all chatbots on that number.
+- **Some codes were issued and one failed.** Everything already saved is kept. Select **Retry
+  unsaved registrations**.
 
-## 5. Doctors: working with cases
+## 5. Working with cases (doctors)
 
-1. **Triage Cases** lists what needs attention first: emergencies, families who cannot get to
-   hospital, check-ins that are worse. An emergency stays on that list for 6 hours after its
-   result, then moves to the full list whether or not anyone has taken or reviewed it; use
-   **Take this case** and **Reviewed** to keep track.
-2. Open a case: **Conversation** shows every question and answer; **Path** shows the route and
-   the booklet rule behind the result.
-3. **Take this case** so others see you have it; **Reviewed** when done.
-4. To talk to the family yourself: **Stop chatbot** (with a ready message), then message them.
-   Emergencies are still answered while it is stopped.
-5. **Check in now** sends a waiting check-in early.
-6. **Medicine follow-up**: add a medicine you prescribed; the family gets dose reminders exactly
-   as you wrote them. The family can also stop the reminders themselves; the Audit Log records
-   "Family stopped the medicine reminders".
-7. **After seeing the child, Record clinician triage**: your own triage (Emergency / Clinic today
-   / Home care), the **outcome** (Admitted / Treated and sent home / Referred elsewhere) and your
-   findings. **Do this for every child seen**: it is how the chatbot is compared with doctors.
-   Do not write names in the findings.
-8. A check filed under the wrong child can be moved to the right child in the same family.
-9. **Withdraw from study**: only when the family has asked Shalamar to stop taking part. Open one of
-   their cases, press **Withdraw from study**, then **Withdraw**. It covers every number of that family,
-   for that chatbot only, and is recorded in the Audit Log. The case then shows "Withdrawn from the
-   study" and the date. [What it stops and keeps](#withdrawing-from-the-study).
+1. **Triage Cases** shows first the cases that need attention: emergencies, families who cannot reach
+   the hospital, and check-ins that report a worse condition. An emergency remains in this list for 6
+   hours after its result. It then moves to the full list, even if no one has taken or reviewed it,
+   unless there is another reason for attention, such as a family who cannot reach the hospital.
+2. Open a case. **Why** gives each reason, with a link to its page of the booklet. **Treated
+   as possible** lists what the family was not sure about. **Conversation** shows every question and
+   answer. **Path** shows the route through the questions to the result.
+3. Select **Take case** to show colleagues who is responsible for the case. Select **Mark case reviewed**
+   when the review is complete.
+4. To write to the family directly, select **Stop chatbot**, which sends a prepared message, and then
+   write to the family. If the family uses several chatbots, choose whether to stop only this one or all
+   of them. Only chatbots of the staff member's own programmes can be stopped.
+5. Select **Check in now** to send a waiting check-in early.
+6. Use **Medicine follow-up** to add a prescribed medicine. The family receives dose reminders exactly as
+   the medicine was entered. The family can stop the reminders, and the Audit Log then records "Family
+   stopped the medicine reminders".
+7. After seeing the child, select **Record clinician triage**. Enter the doctor's own triage (Emergency,
+   Seen today or Home care), the **outcome** (Admitted, Treated and sent home, or Referred elsewhere)
+   and the findings. The study compares the chatbot's result with this record. Do not enter names in the
+   findings.
+8. If a check was filed under the wrong child, move it to the correct child in the same family.
+9. Withdraw a family from the study only when the family has asked Shalamar to stop taking part. Open one
+   of their cases, open the **⋮** menu, select **Withdraw from study** and then **Withdraw**. The
+   withdrawal covers every number of that family, for that chatbot only, and is recorded in the Audit Log.
+   The case then shows "Withdrawn from the study" and the date.
+   [Withdrawal from the study](#withdrawal-from-the-study) lists what stops and what is kept.
 
-**Case numbers.** Every check has its own number, such as P-0001 (P for the children's chatbot). It is
-never used again. Use it when talking to colleagues about a case.
+**Warning:** While a chatbot is stopped, a family that reports an emergency receives only the reply that
+the chatbot is not available. Staff receive no emergency alert.
 
-**More than one programme.** If you work in several, each case shows its programme, and the list's
-filters can show just one.
+**Warning:** The chatbot does not check the name of a medicine, its dose or its interactions with other
+medicines. Read the entry again before saving it.
 
-## 6. Communications: announcements
+**Case numbers.** Every check has its own number, such as P-0001, where P stands for the Paediatrics
+chatbot. A number is never used again. Use it to identify a case when speaking to colleagues.
 
-**Hospital announcements**: choose the type, write the message, choose who receives it.
-WhatsApp only allows a free message within 24 hours of a family's last message; the others are
-listed as not sent.
+**Several programmes.** For staff who work in several programmes, each case shows its programme, and the
+filters of the list can show one programme only.
 
-## 7. System administrators
+## 6. Announcements, availability and the study (Programme Leads)
 
-| Page | Use |
+**Hospital announcements.** Write the message and, if required, a heading. If there are several chatbots,
+select the recipients: all families, or the families of one chatbot of the staff member's own programmes.
+Only staff who work in every programme can write to all families. WhatsApp allows a free message only
+within 24 hours of a family's last message. Families outside this period are listed as not sent.
+
+**Chatbot availability** (account menu). Pause a chatbot of the staff member's own programmes for every
+family, and make it available again. Before an update, the server pauses all chatbots automatically and
+the page states "Families in the middle of a check can finish it". Do not end this pause: it ends when
+the update is complete.
+
+**Withdraw from study** (the **⋮** menu of a case). Use this when a family asks to stop taking part.
+
+**Study data** (**Triage Cases**, above the conversations). The download contains one row for each check:
+a study code in place of the child, the age, the language, whether the check was finished and how long it
+took, the chatbot's result, the doctor's triage and outcome, the check-in, and every answer. It contains
+no names, phone numbers, MR numbers or dates of its own. The findings that doctors type are included as
+they were written: never type a name or a number there, and read that column before the file is shared.
+
+## 7. Administration (System Administrators)
+
+| Page | Purpose |
 |---|---|
-| Staff Accounts | Create, change and disable accounts; tick the programmes each person works in |
-| Roles and permissions | Who can do what |
-| Chatbot availability | Pause the chatbot for everyone (e.g. maintenance); families who have sent their code are told, and their emergencies still answered |
-| Audit Log | Who did what and when; **Export** → Audit log (CSV), or Case data, de-identified (CSV) |
-| Patient Registry → a family → Remove family | Delete a family's records on request (a safety copy is taken first and deleted after 14 days) |
-
-**Case data, de-identified** downloads one row per check: a study code instead of the child,
-age, language, whether finished and how long, the chatbot's result, the doctor's triage and
-outcome, the check-in, and every answer. No names, phone numbers, MR numbers or dates.
+| Staff Accounts | Create, change and disable accounts, and set the programmes of each person |
+| Roles and permissions | Set the permissions of each role |
+| Chatbot availability | Pause all chatbots, for example for maintenance, or one of them if there are several. Families who write are told only that the chatbot is not available and what to do in an emergency |
+| Audit Log | View who did what, when, and to which case. System Administrators see a case number and a family reference; the names, numbers and notes of patients are hidden. **Export (CSV)** downloads the entries shown |
+| Patient Registry → a family → Remove family | Delete a family's records on request. A safety copy is made first and is deleted after 14 days |
 
 ## 8. Data and privacy
 
-- Kept on Shalamar's server only: families' numbers and language, children's name, date of
-  birth and MR number, every check, message, check-in and medicine reminder, doctors' triage,
-  staff accounts, and the Audit Log.
-- Not kept: photos or files from families, location, payment details.
-- Leaves the server only as: WhatsApp messages (through Meta), the codes API to Shalamar's own
-  systems, and the de-identified case data.
-- Every case opened and every action is in the Audit Log.
-- The Audit Log keeps IDs only: no phone numbers, names, MR numbers, parents' words, medicines or
-  notes. The page shows them by looking them up; what an entry said about a family is kept with
-  that family and deleted with it, and a removed family shows as "Removed family".
+- The following data is stored on Shalamar's server: the numbers and language of each family; the
+  name, date of birth and MR number of each child; every check, message, check-in and medicine reminder;
+  the triage recorded by doctors; staff accounts; and the Audit Log.
+- Every night, an encrypted copy of this data is sent to Shalamar's separate backup server. The most recent
+  14 copies are kept there.
+- Photos and files sent by families, locations and payment details are not stored.
+- Data leaves the server only as WhatsApp messages (through Meta), as codes sent to Shalamar's own
+  systems, as de-identified case data, and as the encrypted backup copies.
+- The Audit Log records every case opened and every action.
+- The Audit Log stores references only. It contains no phone numbers, names, MR numbers, words written by
+  parents, medicines or notes. The page shows these details only to staff who are permitted to see them,
+  which are Programme Leads for their own programmes. All other staff see a case number and a family
+  reference. The details of an entry about a family are kept with that family and deleted with it. A
+  removed family is shown as "Removed family".
+- Records are not deleted because of their age. They are kept until staff remove the family.
+- System Administrators see the names and numbers of families in the Patient Registry, because they delete
+  records there.
 
-## 9. Things that are not obvious
+## 9. Important limits
 
-### Who gets an answer in an emergency
+### Alerts
 
-| The family... | An emergency they type |
+- **Alerts appear only in the staff portal.** Staff receive no call, SMS or WhatsApp message. A new alert
+  makes a sound while the portal is open. To show alerts on the computer's desktop as well, select
+  **Desktop alerts on** under the bell.
+
+Each alert has one of three levels. A new alert plays its level's sound once, shows a notice in the
+portal for 12 seconds and is added under the bell. If desktop alerts are on, the computer also shows
+"Shalamar Triage: urgent alert" or "new alert", without the family's name. No alert repeats; several
+alerts that arrive together play one sound, that of the most serious.
+
+| Level | Sound | Alert | Action |
+|---|---|---|---|
+| Urgent (red) | Two falling tones | Emergency result | Phone the family |
+| | | Emergency: the family wrote an emergency in the chat | Phone the family |
+| | | Emergency: swallowed something harmful or hurt | Phone the family |
+| | | Emergency: an injury in the first message | Phone the family |
+| | | The family sent an emergency message: phone them now | Phone the family |
+| | | Sent to emergency, family can't get there: phone them | Phone the family |
+| | | Check-in: not improving, emergency now | Phone the family |
+| | | Reaction to a medicine reported | Phone the family |
+| | | The chatbot could not answer a family's message: please phone them | Phone the family |
+| | | The chatbot took too long to answer a family: please phone them | Phone the family |
+| | | A chatbot reply could not be sent to a family: please check their chat | Read the chat; phone if needed |
+| | | The service stopped before a reply was sent, and it can no longer be sent: please phone them | Phone the family |
+| | | The chatbot is switched off: it does not fit the platform | Contact the developers |
+| | | Backups are not working: contact IT | Contact IT (System Administrators only) |
+| Warning (amber) | One soft tone | Check-in: not improving | Phone the family |
+| | | Check-in not answered | Phone the family |
+| | | Check-in could not be sent: phone the family | Phone the family |
+| | | Check-in due: phone the family (chatbot stopped) | Phone the family |
+| | | A family wrote while the chatbot was paused | Read the messages |
+| | | A stopped family is still writing | Read the messages |
+| | | The service stopped before a reply was sent. It has been sent now: please check their chat | Read the chat |
+| | | The chatbot sent cases in the wrong shape: their details are withheld | Contact the developers |
+| | | The chatbot's check-ins and reminders took over 5 minutes: some may be late | Contact the developers |
+| Information (grey) | A quiet tick | The family replied to a doctor | Read the reply |
+
+Staff see the alerts of their own chatbots; System Administrators see the system alerts.
+
+**Warning:** An emergency alert is seen only while the portal is open on a computer that someone is watching.
+
+### Replies to emergencies
+
+The reply to an emergency that a family types depends on the state of the family's access:
+
+| State of the family | Reply to a typed emergency |
 |---|---|
-| has sent a code that was accepted | Emergency reply, and staff get an alert |
-| has not agreed to the study, said no, or was withdrawn | Emergency reply and alert |
-| is one the chatbot was stopped for, or is talking with a doctor | Emergency reply and alert |
-| writes while the chatbot is paused for everyone | Emergency reply and alert |
-| was let in before, and is waiting on a **replacement** code | Emergency reply and alert. Anything else gets "Please send your Shalamar code." |
-| is registered but has **never** sent a code | **Only "Please send your Shalamar code." No alert** |
-| has had access switched off, or is not registered | **Only told the chatbot is for registered patients, with Shalamar's phone number. No alert** |
+| An accepted code | Emergency reply, and an alert to staff |
+| Consent not yet given, refused or withdrawn | Emergency reply, and an alert to staff |
+| In conversation with a doctor | Emergency reply, and an alert to staff |
+| The chatbot is stopped for the family, or paused | **Only a message that the chatbot is not available, to call Shalamar, and in an emergency to go there or call 1122. No emergency alert** |
+| Previously accepted, now waiting for a **replacement** code | **Only "Please send your Shalamar code." No alert** |
+| Registered, but **no** code ever sent | **Only "Please send your Shalamar code." No alert** |
+| Access switched off, or not registered | **Only a message that the chatbot is for registered patients, with Shalamar's phone number. No alert** |
 
-**So tell every parent at registration: the chatbot cannot help until the code is sent.** Ask them to
-send it before they leave the desk.
+**Warning:** Tell every parent at registration that the chatbot cannot help until the code is sent.
 
-- **The chatbot reads words, not meaning.** It can miss an emergency written in a way it does not know,
-  and it can take "she was unconscious last year" for one. Never tell a family that it detects
-  emergencies.
-- **An emergency sent as a voice note, photo or video is not understood.** The family is asked to type,
-  and told to go to Shalamar emergency or call 1122 if the child is very unwell. Staff get no alert.
+- **The chatbot recognises words, not meaning.** It can miss an emergency that is described in words it
+  does not know, and it can treat "she was unconscious last year" as an emergency. Never tell a family
+  that the chatbot detects emergencies.
+- **When a family writes while the chatbot is stopped or paused, staff receive one ordinary alert.** It is
+  not an emergency alert, and it is not repeated for later messages. Read the messages, or phone the
+  family. Only the button that reports a reaction to a medicine still raises an urgent alert.
+- **An emergency sent as a voice note, photo or video is not understood.** The family is asked to type the
+  message, and to go to Shalamar emergency or call 1122 if the child is very unwell. Staff receive no
+  alert.
 
 ### Codes
 
-- **A new code cancels that child's old one at once.** If it was the only code the family had sent,
-  they are shut out until they send the new one, even in the middle of a check. Only emergencies are
-  answered meanwhile. Give one only when it is needed, and ask the parent to send it straight away.
-- **Adding another child does not shut the family out.** The new child cannot be checked until that
-  child's own code is sent; if the parent writes about them first, the chatbot asks for it.
-- **A code works only from the number it was given for.**
-- **After 5 wrong codes the number is locked for 15 minutes.** Even the right code is refused until then.
+- **A new code cancels the child's previous code immediately.** If that was the only code the family had
+  sent, the family has no access until the new code is sent, even during a check. An emergency written in
+  this period receives only the request for the code. Issue a new code only when it is needed, and ask the
+  parent to send it immediately.
+- **Adding another child does not interrupt the family's access.** The new child cannot be checked until
+  that child's own code is sent. If the parent writes about the new child first, the chatbot asks for the
+  code.
+- **A code is valid only from the number it was issued for.**
+- **Five incorrect codes lock the number for 15 minutes.** During this time the correct code is also
+  refused.
 
 ### Changing or switching off a number
 
-- **Correcting a family's number moves everything to the new number.** If a code was already accepted,
-  the new number works at once. A code still waiting stops working: give a new one. Check the new number
-  carefully: whoever has it can use the chatbot for that child.
-- **Switching a number off stops everything, emergencies included.** Switching it on again needs no new
-  code.
+- **Correcting a number moves all records to the new number.** If a code was already accepted, the new
+  number has access immediately. A code that is still waiting becomes invalid, and a new code must be
+  issued. Check the new number carefully, because the person who holds it can use the chatbot for that
+  child.
+- **Switching a number off stops every reply, including replies to emergencies.** Switching it on again
+  does not require a new code.
 
-### Withdrawing from the study
+### Withdrawal from the study
 
-- **Withdrawing does not delete anything.** The chatbot's messages, check-ins and reminders stop, and the family is left out of
-  the study export, but what they said before is kept. To delete it, use Remove family.
-- **Staff cannot undo a withdrawal.** If the family writes again, the chatbot asks for their consent
-  again. If they agree, their earlier checks go back into the study export too.
-- **A family that says no is asked nothing**, and is told to call Shalamar if the child is unwell.
+- **Withdrawal does not delete any records.** Messages, check-ins and reminders from the chatbot stop, and
+  the family is excluded from the study export. Earlier messages and answers are kept. To delete them, use
+  **Remove family**.
+- **Staff cannot reverse a withdrawal.** If the family writes again, the chatbot asks for consent again.
+  If the family agrees, their earlier checks are included in the study export again. If the family
+  refuses, the checks remain excluded.
+- **A family that refuses consent is asked no questions**, and is told to call Shalamar if the child is
+  unwell.
 
-### Talking to a family yourself
+### Messages from staff
 
-- **After a doctor writes, the chatbot stays quiet for 15 minutes**, except for emergencies. Press
-  **End chat** to finish sooner.
-- **What a doctor types is sent as it is, not translated.** Write in the language the family reads.
-- Families see "Shalamar Hospital", never the doctor's name.
+- **After a staff member writes to a family, the chatbot does not reply for 15 minutes**, except to
+  emergencies. Select **End chat** to let the chatbot reply earlier.
+- **Messages from staff are not translated.** Write in the language that the family reads.
+- Families see the sender as "Shalamar Hospital" and never see the name of the staff member. The case and
+  the Audit Log show staff who sent each message.
+
+### Undelivered messages
+
+- **WhatsApp allows a free message only within 24 hours of the family's last message.** After that, a
+  check-in is sent only if Meta has approved a template for it. If the check-in cannot be sent, staff
+  receive an alert. Medicine reminders and messages from doctors are not delivered. Phone the family.
+- **When WhatsApp reports that a message did not arrive, staff receive an alert to phone the family.** This
+  includes medicine reminders. The absence of an alert does not confirm delivery: while a phone is off or
+  has no internet connection, WhatsApp continues to try and reports nothing.
+- **The conversation of a case marks such a message "Not delivered", with the reason.** A voice note that
+  did not arrive is not marked, and neither is a message that belongs to no case, such as one sent while a
+  family is registering.
+- **A medicine reminder that is due while the chatbot is stopped or paused is skipped.** It is not sent
+  later and there is no alert. Tell the family about that dose.
 
 ### Voice notes
 
-- **Every message is also read aloud** if there is a recording of it, in the family's language. A family
-  can write "voice off" or "voice on" (آواز بند, آواز آن) at any time.
-- Names, dates and numbers are not spoken: the note says "your child", or "written in this message".
-- What a doctor types is never read aloud.
+- **Every message with a recording is also read aloud**, in the language of the family. A family can write
+  "voice off" or "voice on" (آواز بند, آواز آن) at any time.
+- Names, dates and numbers are not spoken. The voice note says "your child" or "written in this message"
+  instead.
+- Messages written by doctors are not read aloud.
 
-### When a chatbot cannot answer
+### When a chatbot does not answer
 
-- The family is told that the chatbot is not available, whom to call, and what to do in an emergency.
-- **Staff get an alert to phone them:** "The chatbot could not answer a family's message", or that it
-  took too long. The case is linked if there is one.
-- **"... chatbot is switched off: it does not fit the platform"** means that chatbot did not start. The
-  others still work. Tell IT.
+- The family is told that the chatbot is not available, whom to call and what to do in an emergency.
+- **Staff receive an alert to phone the family.** The alert states "The chatbot could not answer a
+  family's message", or that the reply took too long. It links to the case if there is one.
+- The alert **"... chatbot is switched off: it does not fit the platform"** means that the chatbot did not
+  start. The other chatbots continue to work. Inform IT.
 
-### Language and children
+### Languages and children
 
-- **Some things reach Urdu families in English:** the medicine as the doctor wrote it, and any line
-  whose Urdu is not agreed yet.
-- **Families cannot add a child themselves.** Only the front desk can.
+- **Some text reaches Urdu-speaking families in English:** a medicine as the doctor entered it, and any
+  line whose Urdu has not yet been agreed.
+- **Families cannot add a child themselves.** Only Shalamar staff can add a child.
 
-### If the server stops suddenly
+### Server failures
 
-- A message that had arrived but was not answered yet is **not** answered later. When the service starts
-  again, the family is told that the chatbot was not available and what to do in an emergency, and staff
-  get an alert to phone them.
+- System Administrators receive the alert **"Backups are not working: contact IT"** when a backup has
+  failed or is late. The chatbots continue to work. Until the fault is corrected, a server failure could
+  cause the loss of the most recent records.
+- A message that arrived before a sudden stop and was not answered is **not** answered later. When the
+  service starts again, the family is told that the chatbot was not available and what to do in an
+  emergency, and staff receive an alert to phone the family.
+- A reply that was ready but not sent before a sudden stop **is** sent when the service starts again, and
+  staff receive the alert "The service stopped before a reply was sent". It is not
+  sent after a stop of more than 24 hours, or if the chatbot has since been stopped or paused, or the
+  family withdrawn. The alert then asks staff to phone the family.

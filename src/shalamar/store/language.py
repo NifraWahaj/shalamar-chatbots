@@ -1,5 +1,5 @@
 """How each family is spoken to: the language they chose, and whether they want the questions
-read aloud (the language question and the read-aloud question, bots/paediatrics/src/shalamar_paediatrics/conversation.py)."""
+read aloud (the language question and the read-aloud question, bots/paediatrics/src/shalamar_paediatrics/conversation/flow.py)."""
 
 from __future__ import annotations
 

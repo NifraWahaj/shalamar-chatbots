@@ -1,4 +1,4 @@
-"""The platform's shared emergency check (src/shalamar/emergencies.py) with the children's chatbot:
+"""The platform's shared emergency check (src/shalamar/emergencies.py) with the Paediatrics chatbot:
 its own reply, or the platform's where the words are not its own. The shared words here are made up.
 
     uv run pytest tests/features/test_shared_emergency_in_a_check.py
@@ -9,6 +9,9 @@ from test_emergency_while_code_waits import _emergency, family  # noqa: F401 - t
 
 from shalamar import emergencies
 from shalamar.router import EMERGENCY, EMERGENCY_ALERT
+from shalamar_paediatrics.rules.engine import Engine
+
+REAL_WORDS = emergencies.words
 
 
 @pytest.fixture(autouse=True)
@@ -34,3 +37,10 @@ def test_the_platforms_reply_leaves_the_check_open(check, family):  # noqa: F811
     check("still on the same question", (after["stage"], after["pending"]), (before["stage"], before["pending"]))
     raised = [a for a in conv.store.platform.alerts() if a["title"] == EMERGENCY_ALERT]
     check("one alert, with the words", [a["detail"] for a in raised], ["purple smoke"])
+
+
+def test_every_emergency_word_of_its_own_is_shared(check, monkeypatch):
+    monkeypatch.setattr(emergencies, "words", REAL_WORDS)
+    own = Engine().rules["emergency"]
+    missed = [w for w in (*own["phrases"], *own["whole_message"]) if not emergencies.found(w)]
+    check("so it is answered at the menu too", missed, [])

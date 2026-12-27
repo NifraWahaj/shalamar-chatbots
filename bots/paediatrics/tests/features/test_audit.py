@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from helpers import paediatric_calls
 
 from shalamar import accounts, audit_log
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import child_records, registration
 from shalamar_paediatrics.store import SQLiteStore
 
 STAFF = {"name": "Dr. Test", "username": "drtest"}
@@ -17,6 +17,19 @@ STAFF = {"name": "Dr. Test", "username": "drtest"}
 
 def last(store, action):
     return store.db.execute("SELECT * FROM audit WHERE action=? ORDER BY id DESC LIMIT 1", (action,)).fetchone()
+
+
+def _reseal(store):
+    """Fingerprint every entry again, in order: what the app itself has no way to do."""
+    from shalamar.store.base import audit_hash
+
+    prev = ""
+    for r in store.db.execute("SELECT * FROM audit ORDER BY id").fetchall():
+        row = {k: r[k] for k in ("at", "channel", "sender_id", "action", "subject", "detail", "actor", "family")}
+        h = audit_hash(prev, row)
+        store.db.execute("UPDATE audit SET prev_hash=?, hash=? WHERE id=?", (prev, h, r["id"]))
+        prev = h
+    store.db.commit()
 
 
 def test_audit(check, tmp_path):
@@ -34,7 +47,7 @@ def test_audit(check, tmp_path):
     # 2. Before and after values
     kid = store.db.execute("SELECT id FROM child WHERE label='Amna'").fetchone()["id"]
     new_dob = (date.today() - timedelta(days=430)).isoformat()
-    registration.edit_child(store, STAFF, "923001110001", kid, {"name": "Amna", "dob": new_dob, "mr": "MR-9"})
+    child_records.edit_child(store, STAFF, "923001110001", kid, {"name": "Amna", "dob": new_dob, "mr": "MR-9"})
     # As the Audit Log page shows it: the values are in the family's history, not the log.
     d = next(r["detail"] for r in audit_log.rows(store, paediatric_calls(store)) if r["action"] == "child_edited")
     check("a correction records the old and new date of birth", f"date of birth {dob} to {new_dob}" in d, True)
@@ -74,13 +87,13 @@ def test_audit(check, tmp_path):
     store.db.commit()
     v = store.verify_audit()
     check("an entry changed afterwards is found", (v["ok"], v.get("broken_at")), (False, mid))
-    store.rechain_audit()
+    _reseal(store)
     check("re-sealing makes it intact again", store.verify_audit()["ok"], True)
     store.db.execute("DELETE FROM audit WHERE id=?", (mid,))
     store.db.commit()
     v = store.verify_audit()
     check("an entry removed afterwards is found", v["ok"], False)
-    store.rechain_audit()
+    _reseal(store)
     store.audit("login", detail="drtest", actor="drtest")
     check("new entries keep the chain going", store.verify_audit()["ok"], True)
 
@@ -112,7 +125,7 @@ def test_the_export_cannot_carry_a_formula(check, tmp_path):
 
     made_up = [
         {"at": "2025-11-12", "who": "-Ali", "label": "Signed in", "child": "=2+2",
-         "family": "+923001234567", "detail": "@SUM(A1)", "id": "1"}
+         "case": "", "family": "+923001234567", "reference": "", "detail": "@SUM(A1)", "id": "1"}
     ]  # fmt: skip
     sheet = audit_log.to_csv(made_up)
     for value in ("-Ali", "=2+2", "+923001234567", "@SUM(A1)"):
@@ -137,14 +150,8 @@ def test_the_database_is_not_readable_by_other_accounts(check, tmp_path):
 
 
 def test_audit_details_read_as_words(check):
-    """Found in a phone test: "-->green" and "1 children"."""
-    from shalamar_paediatrics import audit as paediatric_audit
+    """Found in a phone test: "1 children"."""
+    from shalamar_paediatrics.staff import audit as paediatric_audit
 
     plain = lambda action, text: paediatric_audit._plain(action, text, "", {})  # noqa: E731
-    check("the doctor's triage in words", plain("doctor_findings", "-->green"), "clinician triage: Care at home")
-    check(
-        "and a change",
-        plain("doctor_findings", "yellow->green"),
-        "clinician triage: Care at home (was Seen at Shalamar OPD today)",
-    )
     check("one child, not children", plain("enrolled", "1 children (Ali), 1 numbers"), "1 child (Ali), 1 number")

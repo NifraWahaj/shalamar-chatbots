@@ -6,8 +6,8 @@ uv run pytest tests/features/test_assign.py
 from helpers import listed, paediatric_calls
 
 from shalamar import accounts, assign, cases
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 PW = "a-long-test-password"
@@ -41,7 +41,10 @@ def test_assign(check, tmp_path):
         )["staff"]
 
     hina, ho = person("dr.hina", ["doctor"], "medical_officer"), person("dr.ho", ["doctor"], "house_officer")
-    viewer, desk = person("dr.hod", ["viewer"], "hod"), person("front.desk", ["front_desk"], "registration_officer")
+    viewer, desk = (
+        person("dr.hod", ["viewer"], "hod"),
+        person("front.desk", ["registration_officer"], "registration_officer"),
+    )
     it = person("it.officer", ["system_admin"], "it_officer")
 
     v = assign.view(store, hina, aid)

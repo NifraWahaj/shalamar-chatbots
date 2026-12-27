@@ -35,6 +35,14 @@ class Announcements(Connection):
         )
         return [dict(r) for r in rows]
 
+    def announcement_phones(self, announcement_id: int) -> list[str]:
+        return [
+            r[0]
+            for r in self.db.execute(
+                "SELECT phone FROM announcement_delivery WHERE announcement_id=?", (announcement_id,)
+            )
+        ]
+
     def last_channel(self, phone: str) -> tuple[str, str] | None:
         """The channel this number last wrote on, and when."""
         r = self.db.execute(

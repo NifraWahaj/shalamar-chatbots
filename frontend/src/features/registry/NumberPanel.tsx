@@ -1,7 +1,7 @@
 import { MoreVerticalIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { registrySections } from '@/bots/registry';
+import { ownOr } from '@/features/parts/own';
 import { useConfirm } from '@/components/confirm-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,7 +51,7 @@ export function NumberPanel({
   const actions = useNumberActions();
   const number = useNumber(phone);
   const [correcting, setCorrecting] = useState(false);
-  const canRemove = me.capabilities.remove_family;
+  const { correct_number: canCorrect, remove_family: canRemove } = me.capabilities;
   const n = number.data;
   const on = n?.programmes.filter((p) => p.on).length ?? 0;
 
@@ -94,7 +94,7 @@ export function NumberPanel({
                 <NumberMenu
                   n={n}
                   actions={actions}
-                  canCorrect={canRemove}
+                  canCorrect={canCorrect}
                   onCorrect={() => setCorrecting(true)}
                 />
               </div>
@@ -130,14 +130,20 @@ export function NumberPanel({
 
             {canRemove && (
               <div className="flex border-t pt-3">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-destructive ml-auto h-7"
-                  onClick={() => void actions.removeFamily(n.phone, onClose)}
-                >
-                  Remove family
-                </Button>
+                {n.elsewhere ? (
+                  <p className="text-muted-foreground text-xs">
+                    Only staff who work in every chatbot this family uses can remove it.
+                  </p>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-destructive ml-auto h-7"
+                    onClick={() => void actions.removeFamily(n.phone, onClose)}
+                  >
+                    Remove family
+                  </Button>
+                )}
               </div>
             )}
           </>
@@ -146,6 +152,9 @@ export function NumberPanel({
     </Card>
   );
 }
+
+/** The chatbot's own part of a number's page, or the shared one. */
+const View = ownOr((pages) => pages.registrySection, PeopleSection);
 
 /** One chatbot on this number: its people, or, when the number does not use it yet, adding it. */
 function ChatbotSection({
@@ -165,7 +174,6 @@ function ChatbotSection({
 }) {
   const [adding, setAdding] = useState(false);
   const id = `number-${s.programme}`;
-  const View = registrySections[s.programme] ?? PeopleSection;
   const props = { phone, section: s, onCodes, checked };
   return (
     <section aria-labelledby={id} className="grid gap-1.5 border-t pt-3">
@@ -190,20 +198,20 @@ function ChatbotSection({
       </div>
       {s.failed ? (
         <p role="alert" className="text-destructive text-[13px]">
-          This chatbot&apos;s records cannot be reached just now.
+          Could not load this chatbot&apos;s records. Try again.
         </p>
       ) : s.on ? (
-        <View {...props} />
+        <View programme={s.programme} {...props} />
       ) : s.people.length > 0 ? (
         <>
-          <p className="text-muted-foreground text-xs">Stopped for this number.</p>
+          <p className="text-muted-foreground text-xs">Chatbot stopped for this number.</p>
           <PeopleSection {...props} />
         </>
       ) : adding ? (
         <AddPerson {...props} onDone={() => setAdding(false)} />
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-muted-foreground text-xs">Not used on this number.</span>
+          <span className="text-muted-foreground text-xs">Chatbot not used on this number.</span>
           <Button size="sm" variant="outline" className="h-7" onClick={() => setAdding(true)}>
             Add {s.name}
           </Button>
@@ -244,7 +252,7 @@ function NumberMenu({
           size="icon"
           className="size-6"
           aria-label={`Actions for ${fmtPhone(n.phone)}`}
-          title="Actions for this number"
+          title="Number actions"
         >
           <MoreVerticalIcon className="size-3.5" />
         </Button>

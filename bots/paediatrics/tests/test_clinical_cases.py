@@ -10,9 +10,9 @@ import pytest
 import yaml
 
 from shalamar import clock
-from shalamar_paediatrics.ages import parse_age
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.ages import parse_age
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CASES = yaml.safe_load((Path(__file__).parent / "data" / "clinical_cases.yaml").read_text(encoding="utf-8"))["cases"]

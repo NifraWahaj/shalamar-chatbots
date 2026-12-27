@@ -10,7 +10,7 @@ from dataclasses import replace
 from platform_phone import Phone
 from standin import OTHER, SAMPLE
 
-from shalamar import languages, media, plug, programmes, urdu
+from shalamar import languages, media, plug, programmes, translation
 from shalamar.items import Item
 from shalamar.paths import ROOT
 
@@ -32,15 +32,17 @@ def test_a_recording_is_found_in_its_languages_folder(check, tmp_path, monkeypat
 
 def test_a_chatbots_own_words_are_read_from_its_folder(check, tmp_path, monkeypatch):
     monkeypatch.setattr(programmes, "declared", lambda: (replace(SAMPLE, languages=tmp_path),))
-    (tmp_path / "ur").mkdir()
-    words = "messages:\n  Well done.: {text: شاباش۔, agreed: true}\n  Not yet.: {text: ابھی نہیں۔, agreed: false}\n"
-    (tmp_path / "ur" / "lines.yaml").write_text(words, encoding="utf-8")
-    urdu._words.cache_clear()
+    words = 'a.done: {en: "Well done.", ur: "شاباش۔", agreed: [ur]}\na.not_yet: {en: "Not yet.", ur: "ابھی نہیں۔"}\n'
+    (tmp_path / "lines.yaml").write_text(words, encoding="utf-8")
+    translation._words.cache_clear()
+    translation._table.cache_clear()
     try:
-        check("agreed", urdu._words()["messages"]["Well done."]["text"], "شاباش۔")
-        check("with the platform's own", len(urdu._words()["messages"]) > 2, True)
+        check("agreed", translation.say("Well done.", "ur"), "شاباش۔")
+        check("not agreed: in English", translation.say("Not yet.", "ur"), "Not yet.")
+        check("with the platform's own", len(translation._words("ur")["messages"]) > 2, True)
     finally:
-        urdu._words.cache_clear()
+        translation._words.cache_clear()
+        translation._table.cache_clear()
 
 
 def test_a_folder_that_is_not_there_is_refused(check, tmp_path):
@@ -58,3 +60,10 @@ def test_a_message_that_does_not_say_its_language_still_goes(check, tmp_path, mo
         phone.bots["sample"].handle = lambda *a, **k: [Item("text", "Untagged.")]
         check("one that does not", phone.say("b") + phone.say("c"), ["Untagged.", "Untagged."])
     check("logged once", caplog.text.count(said), 1)
+
+
+def test_the_platforms_own_sign_up_is_not_logged_against_the_chatbot(check, tmp_path, monkeypatch, caplog):
+    phone = Phone(tmp_path, monkeypatch, (SAMPLE,))
+    with caplog.at_level(logging.INFO):
+        phone.ready({"sample"})
+    check("nothing about the chatbot's messages", "do not say their language" in caplog.text, False)

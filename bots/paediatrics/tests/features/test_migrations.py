@@ -5,7 +5,7 @@ bots/paediatrics/src/shalamar_paediatrics/store/migrations/), in one file.
     uv run pytest tests/features/test_migrations.py
 
 A new database is created complete, with today's tables exactly; one from newer code is refused, and
-so is one from before the fresh start of platform step 6; a migration that fails changes nothing;
+so is one from before the fresh start; a migration that fails changes nothing;
 two services opening the database at once migrate it once; each chain goes down and up again.
 """
 
@@ -75,17 +75,13 @@ def _today() -> dict:
     t["case_assignment"]["columns"] = _renamed(t["case_assignment"]["columns"], "assessment_id", "case_ref")
     auto = t["case_assignment"]["indexes"].pop("auto:assessment_id")
     t["case_assignment"]["indexes"]["auto:case_ref"] = [auto[0], ["case_ref"]]
+    # pf0014: nobody escalates a case, so who it came from is not kept.
+    t["case_assignment"]["columns"] = [c for c in t["case_assignment"]["columns"] if c[0] != "escalated_from"]
     alert = [c for c in t["alert"]["columns"] if c[0] != "child_id"]
     alert = [["subject", "TEXT", 0, None, 0] if c[0] == "assessment_id" else c for c in alert]
     t["alert"]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programme" else c for c in alert]
     for table in ("staff", "enrolment"):
         t[table]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programmes" else c for c in t[table]["columns"]]
-    # pf0002: that a programme's code was once accepted on a number (Nifra, 23 Dec 2026).
-    t["code_once_accepted"] = {
-        "columns": [["phone", "TEXT", 1, None, 1], ["programme", "TEXT", 1, None, 2], ["at", "TEXT", 1, None, 0]],
-        "foreign_keys": [],
-        "indexes": {"auto:phone,programme": [1, ["phone", "programme"]]},
-    }
     # pf0003: which chatbot each message was for.
     t["message"]["columns"].append(["programme", "TEXT", 1, "''", 0])
     # pf0004: the people registered for a chatbot that keeps none of its own.
@@ -107,6 +103,94 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:id": [1, ["id"]]},
     }
+    # pf0012: each reply, until it is sent; pf0013: and a while after.
+    t["reply"] = {
+        "columns": [
+            ["id", "INTEGER", 0, None, 1],
+            ["channel", "TEXT", 1, None, 0],
+            ["sender_id", "TEXT", 1, None, 0],
+            ["programme", "TEXT", 1, "''", 0],
+            ["message_id", "TEXT", 1, "''", 0],
+            ["case_ref", "TEXT", 0, None, 0],
+            ["token", "TEXT", 1, "''", 0],
+            ["items", "TEXT", 1, None, 0],
+            ["sent", "INTEGER", 1, "0", 0],
+            ["at", "TEXT", 1, None, 0],
+            ["done_at", "TEXT", 0, None, 0],
+        ],
+        "foreign_keys": [],
+        "indexes": {"reply_family": [0, ["channel", "sender_id"]]},
+    }
+    # pf0006 and pd0002: every chatbot's medicine reminders, in the platform's tables; the Paediatrics ones go.
+    course, message = t.pop("medicine_course"), t.pop("medicine_prompt")
+    course["columns"] = [
+        ["id", "TEXT", 0, None, 1],
+        ["programme", "TEXT", 1, None, 0],
+        ["case_ref", "TEXT", 1, None, 0],
+        ["case_number", "TEXT", 1, None, 0],
+        ["subject", "TEXT", 1, "''", 0],
+        ["name", "TEXT", 1, "''", 0],
+        *course["columns"][3:],
+    ]
+    course["indexes"] = {
+        "auto:id": [1, ["id"]],
+        "idx_reminder_course_case": [0, ["programme", "case_ref"]],
+        "idx_reminder_course_sender": [0, ["sender_id"]],
+    }
+    message["foreign_keys"] = [["reminder_course", "course_id", "id"]]
+    message["indexes"] = {k.replace("medicine_prompt", "reminder_message"): v for k, v in message["indexes"].items()}
+    t["reminder_course"], t["reminder_message"] = course, message
+    # pf0007 and pd0003: the doctor's findings, in the platform's table, and the study's codes.
+    del t["doctor_review"]
+    t["doctor_finding"] = {
+        "columns": [
+            ["programme", "TEXT", 1, None, 1],
+            ["case_ref", "TEXT", 1, None, 2],
+            ["household_id", "TEXT", 1, None, 0],
+            ["outcome", "TEXT", 0, None, 0],
+            ["findings", "TEXT", 1, "''", 0],
+            ["hospital", "TEXT", 0, None, 0],
+            ["by_name", "TEXT", 1, None, 0],
+            ["at", "TEXT", 1, None, 0],
+        ],
+        "foreign_keys": [],
+        "indexes": {"auto:programme,case_ref": [1, ["programme", "case_ref"]]},
+    }
+    t["study_code"] = {
+        "columns": [
+            ["programme", "TEXT", 1, None, 1],
+            ["number", "INTEGER", 1, None, 2],
+            ["subject", "TEXT", 0, None, 0],
+            ["household_id", "TEXT", 0, None, 0],
+        ],
+        "foreign_keys": [],
+        "indexes": {
+            "auto:programme,number": [1, ["programme", "number"]],
+            "auto:programme,subject": [1, ["programme", "subject"]],
+        },
+    }
+    # pf0008: a stop and a pause are each one chatbot's.
+    hold, notice = t["hold"], t["unavailable_notice"]
+    hold["columns"] = [["household_id", "TEXT", 1, None, 1], ["programme", "TEXT", 1, None, 2], *hold["columns"][1:]]
+    hold["indexes"] = {"auto:household_id,programme": [1, ["household_id", "programme"]]}
+    pause = t.pop("pause_all")
+    t["pause"] = {
+        "columns": [["programme", "TEXT", 0, None, 1], *pause["columns"][1:]],
+        "foreign_keys": [],
+        "indexes": {"auto:programme": [1, ["programme"]]},
+    }
+    # pf0011: a pause may let families finish a check. pd0004: which questions a check was started with.
+    t["pause"]["columns"].append(["finishing", "INTEGER", 1, "0", 0])
+    t["assessment"]["columns"].append(["questions_version", "TEXT", 0, None, 0])
+    # pd0005: only registered children are checked, so no age, writer or
+    # words waiting for a name are kept with a conversation.
+    kept = [c for c in t["conversation"]["columns"] if c[0] not in ("pending_age", "speaker", "opening_text")]
+    t["conversation"]["columns"] = kept
+    # pd0006: the families' web app is not part of this system.
+    del t["family_session"], t["push_subscription"]
+    notice["columns"].insert(4, ["programme", "TEXT", 1, None, 5])
+    key = ["kind", "since", "channel", "sender_id", "programme"]
+    notice["indexes"] = {f"auto:{','.join(key)}": [1, key]}
     for table in t.values():
         table["indexes"] = dict(sorted(table["indexes"].items()))
     return t
@@ -115,7 +199,7 @@ def _today() -> dict:
 def test_a_new_database(check, tmp_path):
     path = tmp_path / "new.db"
     check("is created at the newest migration", (migrate.upgrade(path), migrate.current(path)), (None, migrate.head()))
-    check("with the platform's tables", {"household", "audit", "staff", "pause_all"} <= _tables(path), True)
+    check("with the platform's tables", {"household", "audit", "staff", "pause"} <= _tables(path), True)
     check("and none of a chatbot's", "child" in _tables(path), False)
     check("and opening it again changes nothing", migrate.upgrade(path), None)
     check("no backup of an empty database", (tmp_path / "backups").exists(), False)
@@ -165,7 +249,7 @@ def test_a_database_with_rows_is_copied_before_it_changes(check, tmp_path):
     SQLiteStore(path)
     copies = [p.name for p in (tmp_path / "backups").glob("before-migration-*.db")]
     check("one copy, named for the chain and the step", [c.split("-2")[0] for c in copies],
-          ["before-migration-paediatrics-none-to-pd0001"])  # fmt: skip
+          ["before-migration-paediatrics-none-to-pd0006"])  # fmt: skip
 
 
 def test_each_chain_goes_down_and_up_again(check, tmp_path):
@@ -179,6 +263,148 @@ def test_each_chain_goes_down_and_up_again(check, tmp_path):
     check("then the platform's", _tables(path) & {"household", "audit", "staff"}, set())
     SQLiteStore(path)
     check("and both come back as before", _schema(path), _today())
+
+
+def test_a_stop_and_a_pause_from_before_carry_over(check, tmp_path):
+    """pf0008: they were for every chatbot at once, and stay so, in either direction."""
+    from alembic import command
+
+    from shalamar.store import PlatformStore
+
+    path = tmp_path / "stops.db"
+    store = PlatformStore(path)
+    store.enrol("923000009901", "", "", "2099-01-01T00:00:00+00:00", by="test", programmes={"paediatrics", "other"})
+    home = store.household_for("whatsapp", "923000009901")
+    store.close()
+    command.downgrade(migrate._config(path), "pf0007")
+    _sql(
+        path,
+        ("INSERT INTO hold (household_id, at, by, after_id) VALUES (?, '2026-12-01', 'Dr A', 7)", (home,)),
+        "INSERT INTO pause_all (id, at, by, reason) VALUES (1, '2026-12-02', 'Admin', 'maintenance')",
+        "INSERT INTO unavailable_notice VALUES ('pause', '2026-12-02', 'whatsapp', '923000009901', '2026-12-03')",
+    )
+
+    def rows(query):
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            return db.execute(query).fetchall()
+
+    command.upgrade(migrate._config(path), "head")
+    check("stopped for each of the family's chatbots",
+          rows("SELECT household_id, programme, at, by, after_id FROM hold ORDER BY programme"),
+          [(home, "other", "2026-12-01", "Dr A", 7), (home, "paediatrics", "2026-12-01", "Dr A", 7)])  # fmt: skip
+    check("the pause is still for every chatbot", rows("SELECT programme, at, by, reason FROM pause"),
+          [("", "2026-12-02", "Admin", "maintenance")])  # fmt: skip
+    check("a family told of it is told when it ends",
+          rows("SELECT programme FROM unavailable_notice WHERE kind='pause' ORDER BY 1"), [("other",), ("paediatrics",)])  # fmt: skip
+    command.downgrade(migrate._config(path), "pf0007")
+    check("back: one stop, one pause", (rows("SELECT household_id, by FROM hold"), rows("SELECT by FROM pause_all")),
+          ([(home, "Dr A")], [("Admin",)]))  # fmt: skip
+
+
+def _database_before_the_starting_roles(path, held, saved=None):
+    """A database at pf0008 with these accounts' roles, and a saved set of roles if given."""
+    from alembic import command
+
+    from shalamar.store import PlatformStore
+
+    PlatformStore(path).close()
+    command.downgrade(migrate._config(path), "pf0008")
+    _sql(
+        path,
+        *[
+            (
+                "INSERT INTO staff (id, username, name, role, programmes, password_hash, created_at)"
+                " VALUES (?, ?, ?, ?, 'paediatrics', 'x', 'now')",
+                (name, name, name, role),
+            )
+            for name, role in held.items()
+        ],
+        *(
+            [("INSERT INTO access_policy (policy, changed_at) VALUES (?, 'now')", (json.dumps(saved),))]
+            if saved
+            else []
+        ),
+    )
+
+
+def _roles_held(path):
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        return dict(db.execute("SELECT id, role FROM staff").fetchall())
+
+
+def test_accounts_move_to_the_starting_roles(check, tmp_path):
+    """pf0009: with no saved set. Communications is not turned into a role that opens cases."""
+    from alembic import command
+
+    path = tmp_path / "roles.db"
+    _database_before_the_starting_roles(
+        path, {"a": "doctor,front_desk", "b": "communications", "c": "communications,viewer", "d": "system_admin"}
+    )
+    command.upgrade(migrate._config(path), "head")
+    check(
+        "front desk renamed, communications dropped, the rest kept",
+        _roles_held(path),
+        {"a": "doctor,registration_officer", "b": "", "c": "viewer", "d": "system_admin"},
+    )
+    command.downgrade(migrate._config(path), "pf0008")
+    check("and back", _roles_held(path)["a"], "doctor,front_desk")
+
+
+def test_a_saved_set_of_roles_keeps_what_each_could_do(check, tmp_path):
+    """pf0009: a permission that was split is given in all its parts, and nothing else changes."""
+    from alembic import command
+
+    from shalamar import permissions
+
+    def role(title, *grants):
+        return {"title": title, "description": "", "grants": list(grants)}
+
+    path = tmp_path / "saved.db"
+    before = {
+        "roles": {
+            "doctor": role("Doctor", "view_cases", "act_on_cases", "review_cases"),
+            "front_desk": role("Front desk", "use_registry"),
+            "communications": role("Communications", "send_announcements"),
+            "system_admin": role("System administrator", "manage_access", "export_audit", "remove_family"),
+        },
+        "departments": {"it": "IT"},
+        "job_titles": [
+            {"id": "ro", "title": "RO", "short": "RO", "department": "it", "rank": 1, "roles": ["front_desk"]}
+        ],
+    }
+    _database_before_the_starting_roles(path, {"a": "front_desk", "b": "communications"}, before)
+    command.upgrade(migrate._config(path), "head")
+
+    def saved():
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            return json.loads(db.execute("SELECT policy FROM access_policy").fetchone()[0])
+
+    now = permissions.parse(saved())
+    check(
+        "each role's permissions",
+        {rid: sorted(r.grants) for rid, r in now.roles.items()},
+        {
+            "doctor": ["act_on_cases", "record_findings", "review_cases", "view_cases", "withdraw_family"],
+            "registration_officer": ["use_registry"],
+            "communications": ["send_announcements"],
+            "system_admin": [
+                "all_programmes",
+                "correct_number",
+                "export_audit",
+                "export_study",
+                "manage_access",
+                "remove_family",
+            ],
+        },
+    )
+    check("the job title starts with the renamed role", now.job_titles[0].roles, ["registration_officer"])
+    check(
+        "an account keeps a role the saved set still has",
+        _roles_held(path),
+        {"a": "registration_officer", "b": "communications"},
+    )
+    command.downgrade(migrate._config(path), "pf0008")
+    check("and back", saved(), before)
 
 
 @pytest.mark.parametrize("chain", [None, PAEDIATRIC], ids=["platform", "paediatrics"])

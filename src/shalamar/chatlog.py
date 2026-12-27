@@ -1,11 +1,12 @@
 """Both sides of every exchange with a family, kept for staff (the case page) and the study: what
-the family wrote, next to what they were told, as they saw it (src/shalamar/urdu.py)."""
+the family wrote, next to what they were told, as they saw it (src/shalamar/translation.py)."""
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
-from shalamar import urdu
+from shalamar import media, translation
 
 NOT_KEPT = "(message not kept: this number is not registered)"
 # Before a number has agreed to a chatbot's consent, what it types is not kept: only that it wrote,
@@ -48,7 +49,7 @@ def may_keep(store: Any, sender_id: str, text: str, *, typed: bool, programme: s
     from shalamar import access as acc
 
     if acc.state_of(store.enrolment(sender_id)) in (acc.UNKNOWN, acc.DISABLED):
-        return NOT_KEPT  # switched off too: only that it wrote (Nifra, 23 Dec 2026)
+        return NOT_KEPT  # switched off too: only that it wrote
     return BEFORE_CONSENT if typed and not _agreed(store, sender_id, programme) else text
 
 
@@ -65,7 +66,7 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
     chatbot says, which the messages are kept under (with any kept before it started). `programme`:
     the chatbot they were for, "" for the platform's own."""
     if as_seen:
-        urdu.for_family(store, sender_id, [r for r in replies if hasattr(r, "data")])  # as the family saw it
+        translation.for_family(store, sender_id, [r for r in replies if hasattr(r, "data")])  # as the family saw it
     log = getattr(store, "log_message", None)
     if log is None:
         return
@@ -93,8 +94,17 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
 
 
 def _data(sent: Any) -> dict:
-    """What is kept with one thing sent: a Reply's data; an item's choices."""
+    """What is kept with one thing sent, for staff to see it as the family did: a Reply's data; an
+    item's choices, its picture or clip, its map pin, and which question it asks."""
     if hasattr(sent, "data"):
         return sent.data
-    options = list(getattr(sent, "options", ()) or ())
-    return {"options": options} if options else {}
+    kept: dict = {}
+    if options := list(getattr(sent, "options", ()) or ()):
+        kept["options"] = options
+    if sent.kind in ("image", "video") and isinstance(file := getattr(sent, "file", None), Path):
+        kept["image"] = media.name_of(file)
+    if place := getattr(sent, "place", None):
+        kept["place"] = str(dict(place).get("name") or "")
+    if question := getattr(sent, "question", ""):
+        kept["question"] = str(question)
+    return kept

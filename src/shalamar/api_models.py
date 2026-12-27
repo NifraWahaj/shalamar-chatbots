@@ -15,6 +15,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from shalamar import programmes as _programmes
+from shalamar.plug import Colour
 
 
 def _known_programme(name: str) -> str:
@@ -101,8 +102,9 @@ class StaffMember(JobTitleInfo):
     created_at: str | None
     locked: bool
     programmes: list[Programme] = Field(
-        description="The programmes they work in; administrators see every programme whatever this says."
+        description="The programmes ticked for them; with every_programme they work in the others too."
     )
+    every_programme: bool = Field(description="One of their roles gives them every programme.")
 
 
 class Capabilities(Model):
@@ -114,15 +116,21 @@ class Capabilities(Model):
     act_on_cases: bool
     move_case: bool
     use_registry: bool
+    correct_number: bool
     see_alerts: bool
     see_admin_alerts: bool
     take_cases: bool
     review_cases: bool
+    record_findings: bool
     prescribe_medicine: bool
     read_audit: bool
     export_audit: bool
+    read_audit_patients: bool
     manage_staff: bool
     pause_chatbot: bool
+    withdraw_family: bool
+    export_study: bool
+    all_programmes: bool
     manage_access: bool
     see_system_details: bool
     remove_family: bool
@@ -165,10 +173,18 @@ class Paused(Model):
     reason_label: str
     note: str = ""
     wrote: int = Field(description="Families who wrote while it was paused (told when it resumes).")
+    finishing: bool = Field(description="Families in the middle of a check may finish it (before an update).")
+
+
+class ChatbotPause(Model):
+    programme: str
+    name: str
+    paused: Paused | None = Field(description="Its own pause, whether or not every chatbot is paused.")
 
 
 class PauseState(Model):
-    paused: Paused | None
+    paused: Paused | None = Field(description="Every chatbot paused at once.")
+    chatbots: list[ChatbotPause]
     reasons: list[PauseReason]
 
 
@@ -183,6 +199,7 @@ class SystemStatus(Model):
 
 
 class PauseIn(Input):
+    programme: str = Field("", max_length=50, description="One chatbot, or every one when left out.")
     reason: str = Field(max_length=100)
     note: str = Field("", max_length=1000)
 
@@ -203,9 +220,13 @@ class Alert(Model):
     detail: str
     subject: str | None = Field(description="Who it is about, as its chatbot names them (its own id).")
     family: str = Field(description="The family's number by its last four digits only.")
+    phone: str = Field(
+        default="",
+        description="The number in full, for registry staff, when no chatbot is known for it: nothing else shows it.",
+    )
     seen_at: str | None
     seen_by: str
-    programme: Programme
+    programme: str = Field(description="Empty, or an id no longer on the number, only in a system alert.")
     case: str | None = Field(default=None, description="The case to open, as its chatbot names it.")
 
 
@@ -245,26 +266,9 @@ class StaffCatalogue(Model):
 
 class PermissionInfo(Model):
     id: str
-    description: str
-
-
-class OverviewPerson(Model):
+    group: str = Field(description="The heading it is listed under.")
     name: str
-    job_title: str
-
-
-class OverviewRole(Model):
-    id: str
-    title: str
     description: str
-    can: list[str]
-    people: list[OverviewPerson]
-
-
-class RolesOverview(Model):
-    """Roles and permissions, Overview (src/shalamar/roles.py)."""
-
-    roles: list[OverviewRole]
 
 
 class StaffIn(Input):
@@ -288,12 +292,29 @@ class StaffChange(Input):
     programmes: list[Programme] | None = Field(default=None, max_length=20)
 
 
+class Outcome(Model):
+    """A result, as its chatbot declares it (src/shalamar/plug.py)."""
+
+    id: str
+    label: str
+    colour: Colour = Field(description="Red is an emergency, and only that.")
+
+
+class ProgrammeOutcome(Outcome):
+    """A result, with what the Help page says of it."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=False)
+    told: str = Field(default="", description="What the family is told, for the Help page.")
+
+
 class ProgrammeInfo(Model):
     """A programme on the shared number, as its chatbot describes itself (src/shalamar/plug.py)."""
 
     id: str
     name: str = Field(description="What staff read.")
     case_prefix: str = Field(description="Its case numbers: P-0001.")
+    outcomes: list[ProgrammeOutcome] = Field(description="Every result its cases can come to, most urgent first.")
+    study: bool = Field(description="It has a research study: its case data may be downloaded.")
 
 
 # ---- the patient registry -------------------------------------------------------------------
@@ -431,13 +452,14 @@ class LanguageIn(PhoneIn):
 
 # ---- hospital announcements (src/shalamar/announcements.py) ---------------------------------
 
-Audience = Literal["all", "family", "child"]
+Audience = Literal["all", "programme", "family", "child"]
 
 
 class AudienceIn(Input):
     audience: Audience
     family: str = Field(default="", max_length=30, description="The family's number, for 'family'.")
-    child_id: str = Field(default="", max_length=60, description="The child, for 'child'.")
+    child_id: str = Field(default="", max_length=60, description="The patient, for 'child'.")
+    programme: str = Field(default="", max_length=50, description="The chatbot, for 'programme'.")
 
 
 class AnnouncementIn(AudienceIn):
@@ -474,21 +496,14 @@ class AnnouncementRow(Model):
     not_sent: int
 
 
-class RecipientFamily(Model):
-    phone: str
-    label: str
-
-
-class RecipientChild(Model):
+class RecipientProgramme(Model):
     id: str
     name: str
-    mr: str | None
-    phone: str
 
 
 class Recipients(Model):
-    families: list[RecipientFamily]
-    children: list[RecipientChild]
+    all_families: bool = Field(description="Whether they may send to every family at once.")
+    programmes: list[RecipientProgramme]
 
 
 class FamilyRemoved(Ok):
@@ -512,9 +527,12 @@ class AuditEntry(Model):
     severity: Literal["", "warn", "bad"]
     who: str
     by: Literal["staff", "family", "system"]
-    family: str = Field(description="The family's number by its last four digits only.")
-    child: str
-    case: str = Field(description="The case to open, if the entry belongs to one.")
+    family: str = Field(
+        description="The family's number by its last four digits only; empty where patient details are hidden."
+    )
+    reference: str = Field(description="The family by a reference that does not say who they are.")
+    child: str = Field(description="The patient's name; empty where patient details are hidden.")
+    case: str = Field(description="The case's number, if the entry belongs to one.")
     detail: str
 
 
@@ -541,8 +559,6 @@ class AuditSeal(Model):
 
 
 # ---- triage cases ---------------------------------------------------------------------------
-
-Colour = Literal["pink", "yellow", "green"]
 
 
 class CaseAssignee(Model):
@@ -577,14 +593,10 @@ class CaseSummary(Model):
     progress: str | None = Field(description='How many steps, in the words its chatbot declared ("8 answers").')
     attention: str | None = Field(description="Why a person should look now: one of the reasons its chatbot declared.")
     state: str = Field(description="active, complete or abandoned (left unfinished).")
-    colour: Colour | None = Field(description="What the family was told. Never changed afterwards.")
-    outcome_label: str | None = Field(
+    outcome: Outcome | None = Field(description="What the family was told. Never changed afterwards.")
+    differs_today: Outcome | None = Field(
         default=None,
-        description="The outcome in the words its chatbot declared (Description.outcome_labels); null when it declared none.",
-    )
-    differs_today: Colour | None = Field(
-        default=None,
-        description="What the chatbot's rules today would give the same answers, only where it differs from `colour`.",
+        description="What the chatbot's rules today would give the same answers, only where it differs from `outcome`.",
     )
     not_covered: bool = Field(description="The chatbot could give no outcome for what the family has.")
     started_at: str
@@ -616,14 +628,160 @@ class CaseSection(Model):
     lines: list[str]
 
 
-class SharedMessage(Model):
-    who: Literal["family", "chatbot", "staff"]
+class ChatOption(Model):
+    id: str | None = None
+    label: str
+    description: str | None = None
+
+
+class ChatNote(Model):
+    """What a chatbot took from a family's message: an answer, or a reply to the doctor."""
+
+    kind: str
+    label: str
+    value: str
+    quote: str = ""
+
+
+class ChatData(Model):
+    """What went with a message sent: its buttons, its picture or clip, who wrote it, a result's words."""
+
+    options: list[ChatOption] | None = None
+    image: str | None = Field(default=None, description="A picture's or clip's name under /media/.")
+    by: str | None = None
+    colour: Colour | None = None
+    header: str | None = None
+    action: str | None = None
+    why: str | None = Field(default=None, description="Why a message never reached the family.")
+
+
+class ChatMessage(Model):
+    """One message as the family sent or saw it (src/shalamar/chatlog.py)."""
+
+    direction: Literal["in", "out"]
+    kind: str = Field(
+        default="",
+        description="staff and doctor: a person at Shalamar wrote it; not_sent: words that never reached the family.",
+    )
+    text: str = ""
+    at: str | None = None
+    question: str | None = Field(default=None, description="The question it asked, by its chatbot's id.")
+    notes: list[ChatNote] = []
+    data: ChatData | None = None
+
+
+class HelpRule(Model):
+    name: str
+    outcome: Outcome | None
+    source: str = Field(description="Where it is written, in words.")
+    page: int | None
+    link: str | None = Field(description="The document, opened at that page.")
+
+
+class DocumentPage(Model):
+    page: int
+    link: str
+
+
+class HelpDocument(Model):
+    name: str
+    pages: list[DocumentPage]
+
+
+class QuestionHelp(Model):
+    """Where a question comes from (src/shalamar/sources.py): the rules that use it, and the pages
+    they are on."""
+
+    question: str
+    records: str = ""
+    who: str = ""
+    rules: list[HelpRule]
+    documents: list[HelpDocument]
+
+
+class CaseReason(Model):
+    """One reason for a case's outcome, and where the rule is written."""
+
+    title: str
     text: str
-    at: str
+    colour: Colour | None
+    source: str
+    page: int | None
+    link: str | None
 
 
-class SharedCase(Model):
-    """Another programme's case, as its chatbot gives it (src/shalamar/cases.py): what it decided
+class PathStep(Model):
+    sign: str = Field(description="The question, by its chatbot's id.")
+    question: str
+    answer: str
+    present: bool | None
+    unsure: bool
+    how: str
+    quote: str
+    at: str | None = None
+    changed_from: str | None = None
+
+
+class PathFinding(Model):
+    name: str
+    outcome: str = Field(description="The id of the outcome it leads to.")
+    certain: bool
+
+
+class FlowNode(Model):
+    id: str
+    kind: str = Field(description="area, question, class (a classification), tier (an outcome), or start.")
+    label: str
+    x: int
+    y: int
+    colour: Colour | None = None
+    gate: bool = False
+    page: str = ""
+    clinical: str = ""
+    sign: str = ""
+
+
+class FlowEdge(Model):
+    id: str
+    source: str
+    target: str
+    label: str = ""
+    kind: str = ""
+
+
+class Flowchart(Model):
+    """Everything a chatbot can ask and conclude, laid out (src/shalamar/chart.py)."""
+
+    nodes: list[FlowNode]
+    edges: list[FlowEdge]
+
+
+class CaseRoute(Model):
+    """The way one case went through its chatbot's chart."""
+
+    steps: list[PathStep]
+    findings: list[PathFinding]
+
+
+class CheckinAnswer(Model):
+    question: str
+    answer: str
+
+
+class Checkin(Model):
+    """One time a chatbot checks back on a family after a case."""
+
+    status: Literal["scheduled", "sent", "answered", "staff_call", "unanswered", "cancelled"]
+    due_at: str
+    sent_at: str | None
+    answered_at: str | None
+    outcome: Outcome | None = Field(description="What it came to, as its chatbot declares it.")
+    note: str
+    answers: list[CheckinAnswer]
+
+
+class CaseDetail(Model):
+    """One case, as its chatbot gives it (src/shalamar/cases.py): what it decided
     and why, and the conversation. Opening it is recorded in the Audit Log."""
 
     id: str = Field(description="Its case number, which links use.")
@@ -631,20 +789,132 @@ class SharedCase(Model):
     programme_name: str
     case_number: str
     state: Literal["open", "finished", "stopped"]
-    colour: Colour | None
-    outcome_label: str | None
+    outcome: Outcome | None
+    told: str = Field(default="", description="The outcome in fuller words than its label, if its chatbot has any.")
     patient: CasePatient
+    about: list[str] = Field(default=[], description="What else its chatbot says beside the patient.")
     started_at: str
     last_at: str
     sections: list[CaseSection]
-    conversation: list[SharedMessage]
+    rules_version: str = Field(description="The rules it was answered with, as its chatbot names them.")
+    reasons: list[CaseReason] = Field(description="Why it came to its outcome.")
+    cautious: list[CaseReason] = Field(default=[], description="What it only treated as possible, to be safe.")
+    conversation: list[ChatMessage]
+    route: CaseRoute | None = Field(description="Null for a chatbot that declares no path.")
+    questions: dict[str, QuestionHelp] = Field(description="Where each question it was asked comes from.")
+    checkins: list[Checkin]
+    can_check_in: bool = Field(description="A check-in is waiting, and staff can have it sent now.")
     staff_messages: list[StaffMessage]
     can_stop: bool
+    reminders: bool = Field(description="A doctor may add medicine reminders to it.")
+    study: bool = Field(description="A doctor may enter their own triage and findings on it, for its study.")
+    stopped: bool
+
+
+class MedicineCourse(Model):
+    id: str
+    text: str = Field(description="The medicine as the family was told it.")
+    status: str
+    start_date: str
+    end_date: str
+    days: int
+    times: list[str]
+    reminder: Literal["dose", "daily", "both"]
+    prescribed_by: str
+    entered_by: str
+    stopped_by: str
+    stopped_at: str | None
+    given: int
+    missed: int
+    daily_all: int
+    daily_some: int
+    daily_stopped: int
+    reaction: int
+
+
+class HospitalOutcome(Model):
+    id: str
+    label: str
+
+
+class DoctorFindings(Model):
+    outcome: Outcome | None = Field(description="The doctor's own triage.")
+    findings: str
+    hospital: HospitalOutcome | None = Field(description="What happened at the hospital.")
+    by: str
+    at: str
+
+
+class StudyView(Model):
+    """Clinical assessment: the family's opening words, the chatbot's result and the doctor's own, for
+    the chatbot's study (src/shalamar/study.py)."""
+
+    opening: str | None = Field(description="The family's opening words, if its chatbot gives them.")
+    chatbot: Outcome | None = Field(description="The chatbot's result, once finished.")
+    doctor: DoctorFindings | None
+    outcomes: list[Outcome] = Field(description="What the doctor may choose from: the chatbot's own results.")
+    hospital: list[HospitalOutcome] = Field(description="What may have happened at the hospital; none: not asked.")
+    can_enter: bool
+
+
+class DoctorFindingsIn(Input):
+    outcome: str | None = Field(default=None, max_length=40)
+    findings: str = Field(default="", max_length=4000)
+    hospital: str | None = Field(default=None, max_length=40)
+
+
+class MedicineView(Model):
+    courses: list[MedicineCourse]
+    can_prescribe: bool
+    default_times: dict[str, list[str]]
+    today: str
+    max_days: int
+    max_per_day: int
+    prescriber: str
+    reaction_told: str = Field(description="What a family that reports a reaction is told to do, for staff.")
+
+
+class CourseIn(Input):
+    medicine: str = Field(max_length=200)
+    strength: str = Field(default="", max_length=100)
+    dose: str = Field(max_length=100)
+    per_day: int = Field(ge=1, le=24)
+    times: list[str] = Field(max_length=24)
+    food: Literal["", "before", "after"] = ""
+    days: int = Field(ge=1, le=365, description="Checked against the chatbot's limits by the server.")
+    start_date: str = Field(max_length=10)
+    reminder: Literal["dose", "daily", "both"]
+    prescribed_by: str = Field(default="", max_length=200)
+
+
+class MedicineIn(Input):
+    course: CourseIn
+
+
+class BotPart(Model):
+    """A chatbot's own part of the staff pages (src/shalamar/plug.py, Part), for an account that may see it."""
+
+    programme: Programme
+    programme_name: str
+    id: str
+    title: str
+    where: Literal["case", "menu"]
+    can_act: bool = Field(description="This account may also do something on it.")
+
+
+class FamilyChatbot(Model):
+    programme: str
+    name: str
     stopped: bool
 
 
 class StopIn(Input):
     message: str | None = Field(default=None, max_length=50, description="An agreed message to send, or none.")
+    every: bool = Field(False, description="Every chatbot of the family's that this staff member may stop.")
+
+
+class ResumeIn(Input):
+    every: bool = Field(False, description="Every chatbot of the family's that this staff member may resume.")
 
 
 class SendIn(Input):
@@ -669,7 +939,6 @@ class Assignment(Model):
     status: str
     assigned_at: str
     assigned_by: str = ""
-    escalated_from: str = ""
     note: str = ""
     reviewed_at: str | None = None
     reviewed_by: str = ""

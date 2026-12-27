@@ -9,15 +9,21 @@ const none: Caps = {
   act_on_cases: false,
   move_case: false,
   use_registry: false,
+  correct_number: false,
   see_alerts: false,
   see_admin_alerts: false,
   take_cases: false,
   review_cases: false,
+  record_findings: false,
   prescribe_medicine: false,
   read_audit: false,
   export_audit: false,
+  read_audit_patients: false,
   manage_staff: false,
   pause_chatbot: false,
+  withdraw_family: false,
+  export_study: false,
+  all_programmes: false,
   manage_access: false,
   see_system_details: false,
   remove_family: false,
@@ -31,9 +37,20 @@ const DOCTOR_CAPS: Partial<Caps> = {
   see_alerts: true,
   take_cases: true,
   review_cases: true,
+  record_findings: true,
   prescribe_medicine: true,
 };
+const LEAD_CAPS: Partial<Caps> = {
+  ...DOCTOR_CAPS,
+  pause_chatbot: true,
+  send_announcements: true,
+  withdraw_family: true,
+  export_study: true,
+  read_audit: true,
+  read_audit_patients: true,
+};
 const ADMIN_CAPS: Partial<Caps> = {
+  all_programmes: true,
   manage_staff: true,
   manage_access: true,
   pause_chatbot: true,
@@ -41,6 +58,8 @@ const ADMIN_CAPS: Partial<Caps> = {
   see_admin_alerts: true,
   read_audit: true,
   export_audit: true,
+  read_audit_patients: true,
+  use_registry: true,
   remove_family: true,
 };
 const caps = (...parts: Partial<Caps>[]): Caps => Object.assign({ ...none }, ...parts) as Caps;
@@ -50,12 +69,13 @@ export const adminMe: Schemas['Me'] = {
   username: 'ayesha',
   name: 'Ayesha Admin',
   roles: ['doctor', 'system_admin'],
-  role_titles: ['Doctor', 'System administrator'],
+  role_titles: ['Doctor', 'System Administrator'],
   active: true,
   last_login: '2025-10-24T09:15:00+00:00',
   created_at: '2025-10-01T09:00:00+00:00',
   locked: false,
-  programmes: ['paediatrics'],
+  programmes: ['sample'],
+  every_programme: true,
   ...noJob,
   job_title: 'consultant',
   job_title_name: 'Consultant',
@@ -72,7 +92,26 @@ export const doctorMe: Schemas['Me'] = {
   name: 'Saad Consultant',
   roles: ['doctor'],
   role_titles: ['Doctor'],
+  every_programme: false,
   capabilities: caps(DOCTOR_CAPS),
+};
+
+export const leadMe: Schemas['Me'] = {
+  ...doctorMe,
+  id: 'l1',
+  username: 'lubna',
+  name: 'Lubna Lead',
+  roles: ['programme_lead'],
+  role_titles: ['Programme Lead'],
+  capabilities: caps(LEAD_CAPS),
+};
+
+/** An administrator alone, with no clinical role. */
+export const systemAdminMe: Schemas['Me'] = {
+  ...adminMe,
+  roles: ['system_admin'],
+  role_titles: ['System Administrator'],
+  capabilities: caps(ADMIN_CAPS),
 };
 
 export const viewerMe: Schemas['Me'] = {
@@ -81,6 +120,7 @@ export const viewerMe: Schemas['Me'] = {
   username: 'huma',
   name: 'Huma Head',
   roles: ['viewer'],
+  every_programme: false,
   role_titles: ['Viewer'],
   job_title: 'hod',
   job_title_name: 'Head of Department',
@@ -94,8 +134,9 @@ export const frontDeskMe: Schemas['Me'] = {
   id: 'f1',
   username: 'fatima',
   name: 'Fatima Front Desk',
-  roles: ['front_desk'],
-  role_titles: ['Front desk'],
+  roles: ['registration_officer'],
+  role_titles: ['Registration Officer'],
+  every_programme: false,
   ...noJob,
   job_title: 'registration_officer',
   job_title_name: 'Registration Officer',
@@ -121,9 +162,10 @@ export const staffList: Schemas['StaffMember'][] = [
 export const staffOptions: Schemas['StaffCatalogue'] = {
   roles: [
     { id: 'doctor', title: 'Doctor', description: 'Treats the children.' },
+    { id: 'programme_lead', title: 'Programme Lead', description: 'Heads a programme.' },
     { id: 'viewer', title: 'Viewer', description: 'Reads cases.' },
-    { id: 'front_desk', title: 'Front desk', description: 'Registers families.' },
-    { id: 'system_admin', title: 'System administrator', description: 'Runs the system.' },
+    { id: 'registration_officer', title: 'Registration Officer', description: 'Registers families.' },
+    { id: 'system_admin', title: 'System Administrator', description: 'Runs the system.' },
   ],
   job_titles: [
     {
@@ -132,7 +174,7 @@ export const staffOptions: Schemas['StaffCatalogue'] = {
       short: 'HOD',
       department: 'Paediatrics',
       rank: 2,
-      roles: ['viewer'],
+      roles: ['programme_lead'],
     },
     {
       id: 'consultant',
@@ -148,7 +190,7 @@ export const staffOptions: Schemas['StaffCatalogue'] = {
       short: 'Registration',
       department: 'Front desk',
       rank: 1,
-      roles: ['front_desk'],
+      roles: ['registration_officer'],
     },
   ],
 };
@@ -166,6 +208,7 @@ export const healthy: Schemas['SystemStatus'] = {
   },
   pause: {
     paused: null,
+    chatbots: [{ programme: 'sample', name: 'Sample', paused: null }],
     reasons: [
       { id: 'maintenance', label: 'Planned update or maintenance', needs_note: false },
       { id: 'clinical_rules', label: 'Problem found in a rule or message', needs_note: false },
@@ -184,86 +227,13 @@ export const paused: Schemas['Paused'] = {
   reason_label: 'Planned update or maintenance',
   note: 'new rules going in',
   wrote: 1,
+  finishing: false,
 };
 
-export const number = (
-  phone: string,
-  extra: Partial<Schemas['FamilyNumber']> = {},
-): Schemas['FamilyNumber'] => ({
-  phone,
-  relation: 'Mother',
-  state: 'active',
-  state_text: 'Active',
-  code_expired: false,
-  consent: 'agreed',
-  ...extra,
-});
-
-export const families: Schemas['Family'][] = [
-  {
-    phone: '923001112223',
-    mr: 'MR-901',
-    state: 'active',
-    state_text: 'Active',
-    numbers: [
-      number('923001112223'),
-      number('923014445556', {
-        relation: 'Father',
-        state: 'awaiting_otp',
-        state_text: 'Waiting for code',
-        code_expired: true,
-      }),
-    ],
-    language: 'ur',
-    registered_by: 'Saad Consultant',
-    registered_at: '2025-10-20T10:00:00+00:00',
-    children: [
-      {
-        id: 'c1',
-        name: 'Hina Khan',
-        dob: '2024-02-01',
-        mr: 'MR-901',
-        months: 32,
-        on_record: true,
-        code_state: 'waiting',
-        code_state_text: 'Waiting for code',
-        more_mrs: [],
-        same_as: null,
-        same_as_name: null,
-      },
-    ],
-  },
-  {
-    phone: '923000000101',
-    mr: 'MR-TEST-101',
-    state: 'active',
-    state_text: 'Active',
-    numbers: [number('923000000101', { relation: '' })],
-    language: null,
-    registered_by: 'test',
-    registered_at: '2025-10-01T10:00:00+00:00',
-    children: [
-      {
-        id: 'c3',
-        name: 'Sara',
-        dob: '2023-08-25',
-        mr: 'MR-TEST-102',
-        months: 38,
-        on_record: true,
-        code_state: 'active',
-        code_state_text: 'Active',
-        more_mrs: [],
-        same_as: null,
-        same_as_name: null,
-      },
-    ],
-  },
-];
-
-/** What the chatbots declare for the registry: the children's own, and a small one of another kind. */
+/** What two made-up chatbots declare for the registry; neither has a folder of its own in src/bots. */
 export const childForm: Schemas['RegisterForm'] = {
-  programme: 'paediatrics',
-  name: "Child's illness",
+  programme: 'sample',
+  name: 'Sample',
   one: 'child',
   many: 'children',
   several: true,
@@ -273,7 +243,7 @@ export const childForm: Schemas['RegisterForm'] = {
     { id: 'mr', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
   ask_first: ['Do you agree, for your child?', 'کیا آپ متفق ہیں؟'],
-  slip_line: ["Children's chatbot on WhatsApp", 'بچوں کا واٹس ایپ چیٹ بوٹ'],
+  slip_line: ['Sample chatbot on WhatsApp', 'نمونہ واٹس ایپ چیٹ بوٹ'],
 };
 
 export const clinicForm: Schemas['RegisterForm'] = {
@@ -303,7 +273,7 @@ export const onNumber = (
   ...extra,
 });
 
-/** A number as the registry opens it: here the Khan family, with the children's chatbot. */
+/** A number as the registry opens it: here the Khan family, with the sample chatbot. */
 export const opened = (extra: Partial<Schemas['RegisteredNumber']> = {}): Schemas['RegisteredNumber'] => ({
   phone: '923001112223',
   registered: true,
@@ -339,23 +309,11 @@ export const found: Schemas['FoundNumbers'] = {
 
 export const personCode: Schemas['PersonCode'] = {
   ok: true,
-  programme: 'paediatrics',
+  programme: 'sample',
   id: 'c9',
   phone: '923007778889',
   code: '123456',
   qr_url: '',
-  code_hours: 24,
-  warnings: [],
-};
-
-export const issued: Schemas['CodesIssued'] = {
-  ok: true,
-  phone: '923007778889',
-  code: '123456',
-  codes: [
-    { phone: '923007778889', relation: 'Mother', code: '123456', child: '', child_id: '', qr_url: '' },
-    { phone: '923017778889', relation: 'Father', code: '654321', child: '', child_id: '', qr_url: '' },
-  ],
   code_hours: 24,
   warnings: [],
 };

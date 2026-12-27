@@ -1,4 +1,4 @@
-"""The router names no chatbot (platform step 6b): every chatbot, the paediatric one included, takes
+"""The router names no chatbot: every chatbot, the paediatric one included, takes
 part through the same optional hooks, each tried here with a stand-in chatbot beside the paediatric
 one: a reply it waits for, a message after its outcome, a message it cannot open, the case an alert
 links to, sign-up in its layout, families staff hold, and its scheduled round.
@@ -15,7 +15,7 @@ from dataclasses import replace
 from helpers import registered_for
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Item, Phone
 
-from shalamar import router, staff_actions, urdu
+from shalamar import router, staff_actions, translation
 
 
 def _ready(phone) -> None:
@@ -117,7 +117,7 @@ def test_a_failure_alert_links_to_the_case_the_family_is_on(check, tmp_path, mon
 
 
 def test_the_platform_line_is_agreed_in_urdu(check):
-    check("said in Urdu for an Urdu family", urdu.say(router.NOT_AVAILABLE, "ur") != router.NOT_AVAILABLE, True)
+    check("said in Urdu for an Urdu family", translation.say(router.NOT_AVAILABLE, "ur") != router.NOT_AVAILABLE, True)
 
 
 # ---- sign-up in its layout, its state on the buttons ---------------------------------------------
@@ -142,22 +142,6 @@ def test_sign_up_about_a_chatbot_is_in_its_layout_with_its_state(check, tmp_path
     check("its consent, laid out as it lays out", phone.say("2"), [f"[sample] {SAMPLE_DESCRIPTION.consent}"])
     buttons = [b["reply"]["id"] for b in phone.got[-1]["interactive"]["action"]["buttons"]]
     check("its state on the buttons", buttons, ["ab12cd34.1", "ab12cd34.2"])
-
-
-# ---- families staff hold ---------------------------------------------------------------------------
-def test_a_chatbot_that_answers_held_families_itself_is_given_their_messages(check, tmp_path, monkeypatch):
-    from shalamar import cases, programmes
-    from shalamar_paediatrics import description as paediatric_description
-
-    held = replace(SAMPLE_DESCRIPTION, stopped_line="Not now.", resumed_line="Back now.", answers_while_held=True)
-    monkeypatch.setattr(programmes, "described", lambda: (paediatric_description.DESCRIPTION, held))
-    bot = FakeBot()
-    phone = Phone(tmp_path, monkeypatch, bots=[(held, bot)])
-    _ready(phone)
-    case = cases.Case(SAMPLE, "c1", cases.number_of(phone.store, SAMPLE, "c1"))
-    reach = cases.Reach(phone.store.family_of("whatsapp", PHONE), "whatsapp", PHONE)
-    staff_actions.stop(phone.store, case, reach, held, None, by="Dr")
-    check("it answers them itself", phone.say("help my child"), ["sample heard: help my child"])
 
 
 # ---- its scheduled round ---------------------------------------------------------------------------
@@ -215,7 +199,11 @@ def test_a_round_that_fails_holds_up_no_other(check, tmp_path, monkeypatch):
     phone.router.stopping.wait = lambda seconds: ticks.wait(5) and phone.router.stopping.set()
     started = phone.router.run_rounds()
     check("the other chatbot's round ran", ticks.wait(5), True)
-    check("one thread each", sorted(t.name for t in started), ["due-paediatrics", "due-sample", "due-third"])
+    check(
+        "one thread each, and one for its medicine reminders",
+        sorted(t.name for t in started),
+        ["due-paediatrics", "due-sample", "due-third", "reminders-paediatrics"],
+    )
     hangs.release.set()
     for t in started:
         t.join(timeout=5)
@@ -225,7 +213,6 @@ def test_a_round_that_fails_holds_up_no_other(check, tmp_path, monkeypatch):
 def test_pausing_for_everyone_pauses_every_chatbot(check, tmp_path, monkeypatch):
     """Not only the paediatric chatbot: a plugged-in one is not given messages, not opened, and runs no
     round while it is paused; the family is told the platform's line and told again when it is back."""
-    from shalamar import staff_actions
 
     phone = Phone(tmp_path, monkeypatch)
     _ready(phone)

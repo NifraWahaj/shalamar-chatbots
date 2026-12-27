@@ -21,6 +21,7 @@ from typing import Any
 
 from shalamar import codes, settings
 from shalamar_paediatrics.description import PROGRAMME
+from shalamar_paediatrics.store import Child
 
 WAITING, ACTIVE, EXPIRED = codes.WAITING, codes.ACTIVE, codes.EXPIRED
 STATE_TEXT = {
@@ -42,18 +43,17 @@ def issue(store: Any, phone: str, child_id: str, by: str) -> str:
 
 def qr_url(code: str) -> str:
     """What a child's QR code opens: WhatsApp, in a chat with the chatbot, the code already typed
-    in (wa.me); the parent presses send. WhatsApp only: the web app is the backup, not offered.
-    Blank when WHATSAPP_NUMBER is not set."""
+    in (wa.me); the parent presses send. Blank when WHATSAPP_NUMBER is not set."""
     number = "".join(c for c in settings.get().whatsapp_number if c.isdigit())
     return f"https://wa.me/{number}?text={code}" if number else ""
 
 
-def usable(store: Any, kids: list) -> list:
+def usable(store: Any, kids: list[Child]) -> list[Child]:
     """The children the family may check now."""
     return [k for k in kids if store.child_usable(k.id)]
 
 
-def locked(store: Any, phone: str, but: str | None = None) -> list:
+def locked(store: Any, phone: str, but: str | None = None) -> list[Child]:
     """The family's children whose code is still waiting (or expired): not yet checkable."""
     return [
         k
@@ -62,7 +62,7 @@ def locked(store: Any, phone: str, but: str | None = None) -> list:
     ]
 
 
-def row(store: Any, kid: Any) -> dict:
+def row(store: Any, kid: Any) -> dict[str, Any]:
     """What the Patient Registry shows about a child's code, MR numbers and link."""
     s = state(store, kid.id)
     same = store.child_same_as(kid.id)

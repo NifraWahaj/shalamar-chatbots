@@ -5,13 +5,14 @@ Signing a number up, for every chatbot on the shared number: the platform's, not
    nothing else, whatever it sends: the same either way, so a stranger cannot learn whether a
    number is registered. What it wrote is not kept.
 2. **Its code.** A registered number is let in by one of its codes (src/shalamar/codes.py), for any
-   programme. Until then every message, an emergency's included, gets only the sign-up reply
-   (Nifra, 22 Dec 2026). Five wrong codes stop the number trying for a while.
-3. **Once in:** a chatbot may answer first what cannot wait (the paediatric chatbot: paused, stopped
-   by staff, an emergency), before anything else is asked.
+   programme. Until then every message, an emergency's included, gets only the sign-up reply.
+   Five wrong codes stop the number trying for a while.
+3. **Once in:** what cannot wait is answered before anything else is asked. If every chatbot whose code
+   is accepted is stopped for the family or paused, they are told that (`not_available`, the router's);
+   otherwise one that is on may answer an emergency.
 4. **Each chatbot's consent** (each is its own study), the first time the number uses it: its own
    words, from its description (src/shalamar/plug.py); the number's language is asked just before
-   the first one, once, in English and Urdu together.
+   the first one, once, in every language together.
 
 A chatbot takes part through optional hooks, each answered by its own words:
 `answer_first(channel, number, text)`, `subject_label(subject)`, `after_language(channel, number,
@@ -30,24 +31,20 @@ from collections.abc import Callable, Mapping
 from contextvars import ContextVar
 from typing import Any, NamedTuple
 
-import yaml
-
 from shalamar import access as acc
-from shalamar import auth, chatlog, codes, programmes, urdu, voice
+from shalamar import auth, chatlog, codes, languages, lines, programmes, translation, voice
 from shalamar.codes import codes_in
 from shalamar.paths import ROOT
 from shalamar.plug import Description
 from shalamar.replies import _LANGUAGE, _READ_ALOUD, Reply
 from shalamar.typed import _tidy, _wants_language
 
-WORDS = yaml.safe_load((ROOT / "knowledge" / "platform.yaml").read_text(encoding="utf-8"))
+WORDS = lines.load((ROOT / "knowledge" / "platform.yaml").read_text(encoding="utf-8"), ROOT / "languages")
 LANGUAGE = "language"
 CONSENT = "consent:"  # + the programme
 # A message the chatbot cannot open (a voice note, a photo) while a sign-up question waits: said
 # above the question, asked again.
-UNREADABLE_MID_CHECK = (
-    "I can only read written messages, not photos, voice notes or documents. Please answer this question:"
-)
+UNREADABLE_MID_CHECK = lines.line(ROOT / "languages", "signup.unreadable")
 
 _AGREE_WORDS = (
     "1",
@@ -112,11 +109,15 @@ class SignUp:
         described: Mapping[str, Description],
         hooks: Callable[[str], Any],
         *,
+        not_available: Callable[[str, str, str | None], str] = lambda _number, _programme, _text: "",
         require_enrolment: bool = True,
     ) -> None:
         """`described`: the programmes on the number, in their order; `hooks(programme)`: that
-        programme's chatbot (or what stands for it), whose optional hooks are used."""
+        programme's chatbot (or what stands for it), whose optional hooks are used;
+        `not_available(number, programme, text)`: what a family is told while that chatbot is stopped
+        for them or paused, "" while it is on."""
         self.store, self.described, self._hooks = store, described, hooks
+        self._not_available = not_available
         self.require_enrolment = require_enrolment
 
     # ---- what the router asks ----------------------------------------------------------------
@@ -153,7 +154,7 @@ class SignUp:
         about_token = _ABOUT.set(about)
         try:
             replies = answer()
-            return None if replies is None else Said(urdu.for_family(self.store, number, replies), _ABOUT.get())
+            return None if replies is None else Said(translation.for_family(self.store, number, replies), _ABOUT.get())
         finally:
             _LANGUAGE.reset(token)
             _READ_ALOUD.reset(aloud)
@@ -193,7 +194,7 @@ class SignUp:
         if state in (acc.UNKNOWN, acc.DISABLED):
             replies = [Reply("note", line) for line in WORDS["not_registered"]]
             self.store.audit("access_denied", channel=channel, sender_id=number, detail=state)
-            # Switched off too: only that it wrote, as for a number nobody registered (Nifra, 23 Dec 2026).
+            # Switched off too: only that it wrote, as for a number nobody registered.
             self._record(channel, number, said, replies, unregistered=True)
             return replies
         typed = codes_in(text or "")
@@ -202,12 +203,18 @@ class SignUp:
             replies = self._before_access(channel, number, text or "", typed, record)
             self._record(channel, number, self._kept(text, what, typed), replies)
             return replies
-        # In. A chatbot answers first what cannot wait, while the number is still signing up, or
-        # before codes are taken (not while it is paused, say).
+        # In. What cannot wait is answered first, while the number is still signing up, or before codes
+        # are taken: not while its chatbots are paused, say.
         in_sign_up = self.store.signup_asking(number) is not None or not all(
             self.signed_up(number, p) for p in self._programmes(number)
         )
+        if (typed or in_sign_up) and (shut := self._shut(number, said)):
+            kept = chatlog.may_keep(self.store, number, said, typed=text is not None, programme=_ABOUT.get())
+            self._record(channel, number, kept, shut)
+            return shut
         if (typed or in_sign_up) and (first := self._answer_first(channel, number, said)):
+            kept = chatlog.may_keep(self.store, number, said, typed=text is not None, programme=_ABOUT.get())
+            self._record(channel, number, kept, first)
             return first
         if typed and (taken := self._codes(channel, number, typed, record)) is not None:
             self._record(channel, number, self._kept(text, what, typed) if in_sign_up else text, taken)
@@ -233,8 +240,23 @@ class SignUp:
             return chatlog.CODE_ACCEPTED if _CODES_RIGHT.get() else chatlog.CODE_NOT_ACCEPTED
         return chatlog.BEFORE_CONSENT
 
+    def _shut(self, number: str, text: str) -> list[Reply] | None:
+        """What to say when every chatbot this number may use is stopped for its family or paused."""
+        mine = [p for p in self._programmes(number) if self.store.programme_unlocked(number, p)]
+        household = self.store.family_of("phone", number)
+        if not mine or not all(self.store.paused_for(p, number) or self.store.held(household, p) for p in mine):
+            return None
+        line = self._not_available(number, mine[0], text)
+        if line:
+            _ABOUT.set(mine[0])
+        return [Reply("note", line)] if line else None
+
     def _answer_first(self, channel: str, number: str, text: str) -> list[Reply] | None:
-        for programme in self._programmes(number):
+        mine = [p for p in self._programmes(number) if self.store.programme_unlocked(number, p)]
+        household = self.store.family_of(channel, number)
+        for programme in mine:
+            if self.store.paused_for(programme, number) or (household and self.store.held(household, programme)):
+                continue
             if replies := self._said_by(programme, "answer_first", channel, number, text):
                 return replies
         return None
@@ -250,14 +272,14 @@ class SignUp:
             if got is not None:
                 # In now: what cannot wait (paused, stopped) comes before the next question.
                 if acc.state_of(self.store.enrolment(number)) == acc.ACTIVE and (
-                    first := self._answer_first(channel, number, text)
+                    first := self._shut(number, text) or self._answer_first(channel, number, text)
                 ):
                     return first
                 return got
             # A single code that is no one's: _codes has counted it already, so only the lock is
             # looked at again (this try may have been the last).
             return self._locked(channel, number) or [Reply("question", acc.WRONG_CODE)]
-        # Only a code lets a number in. Before a language is chosen, so in English and Urdu together.
+        # Only a code lets a number in. Before a language is chosen, so in every language together.
         if acc.looks_like_code(text):
             if locked := self._locked(channel, number):
                 return locked
@@ -375,7 +397,7 @@ class SignUp:
             question = self._ask_next(channel, number, programme)
         else:
             question = [self._ask_language(number, programme)]
-        note = UNREADABLE_MID_CHECK
+        note: str = str(UNREADABLE_MID_CHECK)
         urgent = getattr(self._hooks(programme), "unreadable_urgent", "") if programme else ""
         if urgent and not self.store.signup_told(number):
             note = f"{urgent}\n\n{UNREADABLE_MID_CHECK}"
@@ -386,15 +408,15 @@ class SignUp:
 
     def _ask_next(self, channel: str, number: str, programme: str) -> list[Reply]:
         """The consent, short and in the number's own language: the language is asked first (the
-        consent in English and Urdu together was too much to read)."""
+        consent in every language together was too much to read)."""
         if self.store.family_language(number) is None:
             return [self._ask_language(number, programme)]
         d = self.described[programme]
         _ABOUT.set(programme)
         self.store.set_signup_asking(number, CONSENT + programme)
         options = [
-            urdu.button({"id": "agree", "label": d.consent_agree}, _LANGUAGE.get()),
-            urdu.button({"id": "decline", "label": d.consent_decline}, _LANGUAGE.get()),
+            translation.button({"id": "agree", "label": d.consent_agree}, _LANGUAGE.get()),
+            translation.button({"id": "decline", "label": d.consent_decline}, _LANGUAGE.get()),
         ]
         return [Reply("choice", d.consent, {"options": options})]
 
@@ -403,17 +425,16 @@ class SignUp:
         if programme:
             _ABOUT.set(programme)
         self.store.set_signup_asking(number, LANGUAGE + (f":{programme}" if programme else ""))
-        options = [{"id": o["id"], "label": o["label"]} for o in block["options"]]
+        options = [{"id": o["id"], "label": o["label"]} for o in language_options()]
         # The hint goes with the question: this is the one moment a family is certainly reading
         # English, so it is the one chance to tell them the words that change it back. Asked
-        # before the family has chosen, so the question is in both languages (as the consent is).
-        question = block["question"]
-        in_urdu = urdu.say(question, "ur")
-        if in_urdu != question:
-            question = f"{question}\n{in_urdu}"
+        # before the family has chosen, so the question is in every language.
+        question = translation.in_every_language(block["question"])
         data: dict = {"options": options}
-        # Read aloud in Urdu with it, for a parent who cannot read the question.
-        if sound := voice.recording("voice.language", "ur"):
+        # Read aloud with it, for a parent who cannot read the question: the first language but
+        # English that has its recording.
+        spoken = (voice.recording(block["spoken"].id, code) for code in languages.others())
+        if sound := next((s for s in spoken if s), None):
             data["audio"] = sound
         return Reply("choice", f"{question}\n\n{block['explain']}", data)
 
@@ -426,10 +447,8 @@ class SignUp:
         block = WORDS["language"]
         picked = _language_choice(text)
         if picked is None:
-            # Before a language is chosen: in English and then Urdu, as the question is.
-            retry = block["retry"]
-            if (in_urdu := urdu.say(retry, "ur")) != retry:
-                retry = f"{retry}\n{in_urdu}"
+            # Before a language is chosen: in every language, as the question is.
+            retry = translation.in_every_language(block["retry"])
             return [Reply("note", retry), self._ask_language(number, programme)]
         self.store.set_family_language(number, picked["id"])
         self.store.set_signup_asking(number, None)
@@ -457,7 +476,7 @@ class SignUp:
             self.store.set_family_language(number, language)
             self.store.audit("language_switched", channel=channel, sender_id=number, detail=language)
             _LANGUAGE.set(language)
-            picked = next(o for o in WORDS["language"]["options"] if o["id"] == language)
+            picked = next(o for o in language_options() if o["id"] == language)
             return [
                 Reply("note", WORDS["language"]["switched"].format(language=picked["in_this"])),
                 *self._ask_next(channel, number, programme),
@@ -477,11 +496,27 @@ class SignUp:
         return self._ask_next(channel, number, programme)
 
 
+def language_options() -> list[dict]:
+    """The language question's buttons, one for each language of languages/languages.yaml in its
+    order: its code, its label (knowledge/platform.yaml), its name in English and in itself,
+    and the words that pick it (what switches to it, or its number)."""
+    return [
+        {
+            "id": code,
+            "label": WORDS["language"]["labels"][code],
+            "name": languages.name(code),
+            "in_this": str(languages.about(code).get("own_name") or languages.name(code)),
+            "words": [*(str(w) for w in languages.about(code).get("switch") or []), str(i)],
+        }
+        for i, code in enumerate(languages.codes(), 1)
+    ]
+
+
 def _language_choice(text: str) -> dict | None:
     """The language option this answer picks, if it picks one."""
     t = _tidy(text)
     return next(
-        (o for o in WORDS["language"]["options"] if t in (o["id"], _tidy(o["label"]), *[_tidy(w) for w in o["words"]])),
+        (o for o in language_options() if t in (o["id"], _tidy(o["label"]), *[_tidy(w) for w in o["words"]])),
         None,
     )
 

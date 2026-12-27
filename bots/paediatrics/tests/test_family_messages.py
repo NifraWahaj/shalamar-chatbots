@@ -9,15 +9,18 @@ import pytest
 import yaml
 from helpers import as_messages
 
-from shalamar import urdu
-from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics import items as paediatric_items
-from shalamar_paediatrics.conversation import Conversation, Reply, format_result
-from shalamar_paediatrics.engine import Engine
-from shalamar_paediatrics.paths import KNOWLEDGE
+from shalamar import translation
+from shalamar.replies import Reply
+from shalamar_paediatrics.conversation import prompts
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.conversation.steps import identify
+from shalamar_paediatrics.rules import checkin_plan
+from shalamar_paediatrics.rules.engine import Engine, rulebook
+from shalamar_paediatrics.wording import items as paediatric_items
+from shalamar_paediatrics.wording.results import format_result
 
 ROOT = Path(__file__).resolve().parents[3]  # the project folder
-RULES = yaml.safe_load((KNOWLEDGE / "imci_rules.yaml").read_text(encoding="utf-8"))
+RULES = rulebook()
 ENGINE = Engine()
 CASES = yaml.safe_load((Path(__file__).parent / "data" / "vignettes.yaml").read_text(encoding="utf-8"))
 
@@ -136,14 +139,12 @@ def test_result_message(case):
 
 @pytest.mark.parametrize("case", [c for c in CASES if c["expect_colour"] != "pink"], ids=lambda c: c["id"])
 def test_check_in_within_72_hours(case):
-    planned = chk.plan(ENGINE, ENGINE.classify(case["facts"]))
+    planned = checkin_plan.plan(ENGINE, ENGINE.classify(case["facts"]))
     assert planned and planned[0] <= 3
 
 
 def _asked(sign):
-    conv = Conversation.__new__(Conversation)
-    conv.engine = ENGINE
-    return conv._ask(sign, None)
+    return prompts.ask(ENGINE, sign, None)
 
 
 @pytest.mark.parametrize("sign", [n for n, s in ENGINE.signs.items() if s.get("asked") is not False])
@@ -178,7 +179,7 @@ def test_every_button_label_fits_without_being_cut():
     assert [label for label in labels if len(label) > 20] == []
     # And in Urdu: the label is put into Urdu after it is cut, so an Urdu label over 20 made
     # Meta refuse the whole message (found in a phone test: a button went missing).
-    urdu_labels = [urdu.say(label, "ur") for label in labels]
+    urdu_labels = [translation.say(label, "ur") for label in labels]
     assert [label for label in urdu_labels if len(label) > 20] == []
 
 
@@ -247,7 +248,7 @@ def test_someone_else_is_one_short_message():
 
     store = SQLiteStore(Path(tempfile.mkdtemp()) / "s.db")
     conv = Conversation(ENGINE, store, require_enrolment=True)
-    out = conv._not_on_record("whatsapp", "923000009002")
+    out = identify.not_on_record(conv.turn("whatsapp", "923000009002"))
     assert len(out) == 1 and "042-111-205-205" in out[0].text and "emergency" not in out[0].text.lower()
 
 

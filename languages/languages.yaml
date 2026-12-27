@@ -1,0 +1,77 @@
+# The languages a family can choose, in the order they are offered. Every line is written in
+# English first (each owner's lines.yaml); a line goes out in another language only once its words
+# there are agreed (`agreed: [<code>]`). docs/developer-guide.md, "Adding a language", says what a
+# new one needs.
+#
+#   name            the language's name in English (staff pages, logs)
+#   own_name        its name in itself, as "We will carry on in {language}" says it
+#   right_to_left   written right to left: its lines are marked so a phone lays them out right
+#   digits          its own digits, where it writes numbers in them (a menu's numbers)
+#   switch          what a family types, as a whole message, to be written to in it
+#   voice_on/off    what a family types, as a whole message, to turn voice notes on or off
+#                   (any language's words work for every family)
+#   units, joins    words put in place of the English inside a filled-in line ("3 days", ", ")
+#   voice           its Piper voice (tools/make_audio.py), free to use for good: MIT or public domain
+#   spoken          how its voice notes are read: digit words, °F, pauses, and words its voice
+#                   says right only when spelt another way (checked by PiperVoice.phonemize)
+en:
+  name: English
+  own_name: English
+  voice: en_GB-cori-high  # public domain (LibriVox recordings)
+  switch: [english, eng, angrezi, english please, in english, انگریزی, انگلش]
+  voice_off: [voice off, voice stop, stop voice, no voice]
+  voice_on: [voice on, start voice, voice please]
+  spoken:
+    digits: [zero, one, two, three, four, five, six, seven, eight, nine]
+    fahrenheit: degrees Fahrenheit
+    stop: "."
+    comma: ","
+    respell:
+      - ["24/7", "24 hours"]
+      - [deworming, dee-worming]
+      - [ORS, O R S]
+      - [OPD, O P D]
+      - [vitamin A and, "vitamin A, and"]  # A ran into "and"
+ur:
+  name: Urdu
+  own_name: اردو
+  voice: ur_PK-aegis_female-medium  # MIT
+  right_to_left: true
+  digits: "۰۱۲۳۴۵۶۷۸۹"
+  switch: [urdu, urdu please, in urdu, urdu mein, urdu me, اردو, اردو میں]
+  voice_off: [awaz band, awaz band karo, آواز بند]
+  voice_on: [awaz on, awaz chalu, آواز آن, آواز چالو]
+  units: {day: دن, days: دن, week: ہفتے, weeks: ہفتے, month: مہینے, months: مہینے, year: سال,
+          years: سال, hours: گھنٹے, Jan: جنوری, Feb: فروری, Mar: مارچ, Apr: اپریل, May: مئی,
+          Jun: جون, Jul: جولائی, Aug: اگست, Sep: ستمبر, Oct: اکتوبر, Nov: نومبر, Dec: دسمبر}
+  joins: {", ": "، ", " or ": " یا ", " and ": " اور "}
+  spoken:
+    digits: [صفر, ایک, دو, تین, چار, پانچ, چھ, سات, آٹھ, نو]
+    fahrenheit: ڈگری فارن ہائیٹ
+    stop: "۔"
+    comma: "،"
+    # The short vowels the voice cannot guess from the letters (مدت came out as مدد, گنے as ganay,
+    # منہ as moon), words said apart that it ran together, and "tap" said as دبائیں.
+    respell:
+      - [پر ٹیپ کریں, دبائیں]
+      - [ٹیپ کریں, دبائیں]
+      - [مدت, مُدّت]
+      - [الٹی, اُلٹی]
+      - [گنے, گِنے]
+      - [گنیں, گِنیں]
+      - [منہ, مُو]
+      - [بے چین, بے چَین]
+      - [جلد یاد, جَلد یاد]  # جلد: soon, then skin
+      - [عملہ جلد, عملہ جَلد]
+      - [جلد, جِلد]
+      - [معائنہ, مُعاینہ]
+      - [معائنے, مُعائِنے]
+      - [رکیں, رُکیں]
+      - [رک گئے, رُک گئے]
+      - [پتلے, پت لے]
+      - [بری, بُری]
+      - [پھیکی, پھِیکی]
+      - [سوپ, سُوپ]
+      - [ٹشو, ٹِشُو]
+      - [پیپ, پِیپ]
+      - ["8", آٹھ]

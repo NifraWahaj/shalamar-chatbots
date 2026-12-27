@@ -24,7 +24,7 @@ export function ReviewDialog({
 }) {
   const save = useSaveAccess();
   const [note, setNote] = useState('');
-  const words = new Map(permissions.map((p) => [p.id, p.description]));
+  const words = new Map(permissions.map((p) => [p.id, p.name]));
   const blocked = !preview || !preview.valid || preview.problems.length > 0;
 
   return (
@@ -33,7 +33,7 @@ export function ReviewDialog({
         <DialogHeader>
           <DialogTitle>Save these changes?</DialogTitle>
           <DialogDescription>
-            They apply at once to every account holding these roles, and are recorded in the Audit Log.
+            Changes apply immediately to every account with these roles and are recorded in the Audit Log.
           </DialogDescription>
         </DialogHeader>
 
@@ -51,7 +51,7 @@ export function ReviewDialog({
           </div>
         ) : null}
 
-        <ul aria-label="What changes" className="grid gap-2">
+        <ul aria-label="Changes" className="grid gap-2">
           {preview?.changes.map((c) => (
             <li key={c.role} className="rounded-md border p-3 text-[13px]">
               <b>{c.who}</b>
@@ -61,21 +61,17 @@ export function ReviewDialog({
                 · {c.accounts} active {c.accounts === 1 ? 'account' : 'accounts'}
               </span>
               {c.gains.length > 0 && (
-                <p className="text-success mt-1">
-                  Will be able to: {c.gains.map((g) => words.get(g) ?? g).join(' ')}
-                </p>
+                <p className="text-success mt-1">Gains: {c.gains.map((g) => words.get(g) ?? g).join(', ')}</p>
               )}
               {c.loses.length > 0 && (
                 <p className="text-destructive mt-1">
-                  Will no longer be able to: {c.loses.map((g) => words.get(g) ?? g).join(' ')}
+                  Loses: {c.loses.map((g) => words.get(g) ?? g).join(', ')}
                 </p>
               )}
             </li>
           ))}
           {preview && preview.changes.length === 0 && (
-            <li className="text-muted-foreground text-sm">
-              Titles or ranks only: nobody gains or loses a permission.
-            </li>
+            <li className="text-muted-foreground text-sm">Titles or ranks only. No permissions change.</li>
           )}
         </ul>
 

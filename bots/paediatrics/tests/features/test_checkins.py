@@ -5,9 +5,10 @@ uv run pytest tests/features/test_checkins.py
 
 from datetime import UTC, datetime, timedelta
 
-from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics.conversation import Conversation
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.follow_up import checkins as chk
+from shalamar_paediatrics.rules import checkin_plan
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 
@@ -75,12 +76,12 @@ def test_checkins(check, tmp_path):
 
     # Not due yet: nothing is sent.
     sent = []
-    chk.run_due(store, conv, "web", lambda to, rs: sent.append((to, rs)), now=now)
+    chk.run_due(store, conv, "web", lambda to, start: sent.append((to, start())), now=now)
     check("nothing is sent before it is due", sent, [])
 
     # Due: the opening and the first question go out.
     later = now + timedelta(days=3, minutes=1)
-    chk.run_due(store, conv, "web", lambda to, rs: sent.append((to, rs)), now=later)
+    chk.run_due(store, conv, "web", lambda to, start: sent.append((to, start())), now=later)
     check("sent when due", len(sent), 1)
     check("it opens with the child's name", "Checking on Sana" in sent[0][1][0].text, True)
     check("the conversation waits for the answers", store.get_conversation("web", "w1")["stage"], "checkin")
@@ -101,7 +102,7 @@ def test_checkins(check, tmp_path):
     # Not improving: seen today.
     finish(conv, store, "web", "w2", {"fever": True, "runny_nose": True})
     aid2 = store.get_conversation("web", "w2")["assessment_id"]
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=later)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=later)
     for a in ("yes", "no", "no", "no", "no"):  # able to drink, no other danger sign, no stiff neck
         conv.handle("web", "w2", a)
     out = conv.handle("web", "w2", "no")  # fever not gone
@@ -110,12 +111,12 @@ def test_checkins(check, tmp_path):
 
     # A danger sign now ends the check-in at once: emergency.
     finish(conv, store, "web", "w3", {"fever": True, "runny_nose": True})
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=later)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=later)
     out = conv.handle("web", "w3", "no")  # not able to drink
     check("a danger sign now: emergency straight away", out[0].data.get("colour"), "pink")
     check(
         "not sure on a danger sign is an emergency, as in the check",
-        chk.score(
+        checkin_plan.score(
             [q for q in conv.engine.rules["checkins"]["general"] if q["key"] == "sleepy_now"], {"sleepy_now": None}
         ),
         "pink",
@@ -124,7 +125,7 @@ def test_checkins(check, tmp_path):
     # Not sure counts as not improved, at most seen today.
     check(
         "not sure is at most seen today",
-        chk.score([{"key": "a", "improved_if": "yes", "if_not": "pink"}], {"a": None}),
+        checkin_plan.score([{"key": "a", "improved_if": "yes", "if_not": "pink"}], {"a": None}),
         "yellow",
     )
 
@@ -136,7 +137,7 @@ def test_checkins(check, tmp_path):
     # WhatsApp, more than 24 hours after the family last wrote, no template: staff phone.
     finish(conv, store, "whatsapp", "923000008001", {"fever": True, "runny_nose": True})
     aid5 = store.get_conversation("whatsapp", "923000008001")["assessment_id"]
-    chk.run_due(store, conv, "whatsapp", lambda to, rs: sent.append(rs), now=later)
+    chk.run_due(store, conv, "whatsapp", lambda to, start: sent.append(start()), now=later)
     k = store.checkins_for(aid5)[-1]
     check("outside WhatsApp's 24 hours with no template: phone the family", k["status"], "staff_call")
     check(
@@ -149,24 +150,31 @@ def test_checkins(check, tmp_path):
     finish(conv, store, "whatsapp", "923000008002", {"fever": True, "runny_nose": True})
     aid6 = store.get_conversation("whatsapp", "923000008002")["assessment_id"]
     store.update_checkin(store.checkins_for(aid6)[-1]["id"], due_at=now.isoformat(timespec="seconds"))
-    chk.run_due(store, conv, "whatsapp", lambda to, rs: None, now=now + timedelta(minutes=1))
+    chk.run_due(store, conv, "whatsapp", lambda to, start: start() and None, now=now + timedelta(minutes=1))
     check("within 24 hours: sent", store.checkins_for(aid6)[-1]["status"], "sent")
 
     # With a template: sent as the template; the next message starts the questions.
     finish(conv, store, "whatsapp", "923000008003", {"fever": True, "runny_nose": True})
     used = []
-    chk.run_due(store, conv, "whatsapp", lambda to, rs: None, now=later, template=lambda to, name: used.append(name))
+    chk.run_due(
+        store,
+        conv,
+        "whatsapp",
+        lambda to, start: start() and None,
+        now=later,
+        template=lambda to, name: used.append(name),
+    )
     check("outside 24 hours with a template: the template goes", used, ["Sana"])
     out = conv.handle("whatsapp", "923000008003", "hi")
     check("their reply starts the questions", any(x.kind == "question" for x in out), True)
 
     # No reply within a day: marked, for staff.
     stale = later + timedelta(hours=25)
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=stale)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=stale)
     finish(conv, store, "web", "w9", {"fever": True, "runny_nose": True})
     aid9 = store.get_conversation("web", "w9")["assessment_id"]
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=later)
-    chk.run_due(store, conv, "web", lambda to, rs: None, now=stale)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=later)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=stale)
     check("no reply within 24 hours: marked unanswered", store.checkins_for(aid9)[-1]["status"], "unanswered")
 
     # A newer outcome for the same child replaces the waiting check-in.
@@ -174,12 +182,60 @@ def test_checkins(check, tmp_path):
     first = store.get_conversation("web", "w10")["assessment_id"]
     conv.handle("web", "w10", "start again")
     st = store.get_conversation("web", "w10")
-    while st and (st["stage"] in ("identify", "confirm_subject", "describe", "opening", "asking")):
-        if st["stage"] in ("identify", "confirm_subject"):
+    while st and (st["stage"] in ("identify", "opening", "asking")):
+        if st["stage"] == "identify":
             conv.handle("web", "w10", "yes")
-        elif st["stage"] in ("describe", "opening"):
+        elif st["stage"] == "opening":
             conv.handle("web", "w10", "cough")
         else:
             conv.handle("web", "w10", reply(st["pending"], conv.engine.signs[st["pending"]], {}))
         st = store.get_conversation("web", "w10")
     check("a newer outcome replaces the waiting check-in", store.checkins_for(first)[-1]["status"], "cancelled")
+
+
+def test_a_checkin_cancelled_while_it_waits_for_the_family_is_not_sent(check, tmp_path):
+    """The round reads the check-ins due, then waits for the family's own lock: a newer result in
+    between cancels the check-in, and it is not sent after all."""
+    from contextlib import contextmanager
+
+    store = SQLiteStore(tmp_path / "cancelled.db")
+    conv = Conversation(Engine(), store, require_enrolment=False)
+    finish(conv, store, "web", "w1", {"fever": True, "runny_nose": True})
+    aid = store.get_conversation("web", "w1")["assessment_id"]
+    waiting = store.checkins_for(aid)[-1]["id"]
+
+    @contextmanager
+    def lock(_family):
+        store.update_checkin(waiting, status="cancelled", note="a newer result")
+        yield
+
+    sent = []
+    due = datetime.now(UTC) + timedelta(days=30)
+    done = chk.run_due(store, conv, "web", lambda to, start: sent.append(start()), now=due, lock=lock)
+    check("nothing is sent", (sent, done), ([], []))
+    check("and it stays cancelled", store.get_checkin(waiting)["status"], "cancelled")
+
+
+def test_answered_just_as_the_wait_ends(check, tmp_path, monkeypatch):
+    """The family answers between the look for old check-ins and the closing of this one."""
+    store = SQLiteStore(tmp_path / "just.db")
+    conv = Conversation(Engine(), store, require_enrolment=False)
+    finish(conv, store, "web", "w20", {"fever": True, "runny_nose": True})
+    aid = store.get_conversation("web", "w20")["assessment_id"]
+    now = datetime.now(UTC)
+    store.update_checkin(store.checkins_for(aid)[-1]["id"], due_at=now.isoformat(timespec="seconds"))
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=now + timedelta(minutes=1))
+    check("sent", store.checkins_for(aid)[-1]["status"], "sent")
+    look = store.stale_checkins
+
+    def answered_meanwhile(before):
+        found = look(before)
+        for c in found:
+            store.update_checkin(c["id"], status="answered")
+        return found
+
+    monkeypatch.setattr(store, "stale_checkins", answered_meanwhile)
+    chk.run_due(store, conv, "web", lambda to, start: start() and None, now=now + timedelta(hours=25))
+    check("still answered", store.checkins_for(aid)[-1]["status"], "answered")
+    titles = [r["title"] for r in store.db.execute("SELECT title FROM alert")]
+    check("no false alert", "Check-in not answered" in titles, False)

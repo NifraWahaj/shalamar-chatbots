@@ -11,17 +11,15 @@ from datetime import UTC, datetime, timedelta
 from helpers import Chat, as_messages, e
 from test_checkins import finish
 
-from shalamar_paediatrics import checkins as chk
-from shalamar_paediatrics import items as paediatric_items
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.follow_up import checkins as chk
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording import items as paediatric_items
 
 CH = "whatsapp"
 FULL = "Shalamar Hospital is not responsible for decisions made on its advice alone"
 SHORT = e.rules["result"]["footer"]
-# An emergency already says to come now: its footer is the first sentence only.
-SHORT_EMERGENCY = e.rules["result"]["footer_emergency"]
 
 
 def text(replies) -> str:
@@ -56,25 +54,23 @@ def test_on_a_result(check, tmp_path):
 def test_on_an_emergency_told_at_once(check, tmp_path):
     store = SQLiteStore(tmp_path / "e.db")
     conv = Conversation(e, store, require_enrolment=False)
-    check(
-        "emergency words", text(conv.handle(CH, "923000000102", "she is not breathing")).endswith(SHORT_EMERGENCY), True
-    )
+    check("emergency words", text(conv.handle(CH, "923000000102", "she is not breathing")).endswith(SHORT), True)
     store.register_child(store.household_for(CH, "923000000103"), "Sana", dob="2023-01-01")
     conv.greeting(CH, "923000000103")
     conv.handle(CH, "923000000103", "yes")
-    check("an injury", text(conv.handle(CH, "923000000103", "she fell off the bed")).endswith(SHORT_EMERGENCY), True)
+    check("an injury", text(conv.handle(CH, "923000000103", "she fell off the bed")).endswith(SHORT), True)
 
 
 def test_on_a_checkin_outcome(check, tmp_path):
     store = SQLiteStore(tmp_path / "k.db")
     conv = Conversation(e, store, require_enrolment=False)
     later = datetime.now(UTC) + timedelta(days=4)
-    # On the web app: a WhatsApp check-in after 24 hours needs an approved template.
+    # Not on the WhatsApp channel, where a check-in after 24 hours needs an approved template.
     for phone, better, what in (("w1", True, "getting better"), ("w2", False, "not better")):
         finish(conv, store, "web", phone, {"fever": True, "runny_nose": True})
         aid = store.get_conversation("web", phone)["assessment_id"]
         questions = store.checkins_for(aid)[0]["questions"]
-        chk.run_due(store, conv, "web", lambda to, rs: None, now=later)
+        chk.run_due(store, conv, "web", lambda to, start: start() and None, now=later)
         out = []
         for q in questions:
             if store.get_conversation("web", phone)["stage"] != "checkin":

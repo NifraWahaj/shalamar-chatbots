@@ -7,13 +7,16 @@ video" with its question, and tapping it sends the clip, as a WhatsApp video.
 
 from pathlib import Path
 
-from helpers import CH, Engine, as_messages
+from helpers import CH, Engine, as_messages, begin_check
 
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
 from shalamar import whatsapp
-from shalamar_paediatrics.conversation import BOOL_OPTIONS, Conversation, Reply
+from shalamar.replies import Reply
+from shalamar_paediatrics.conversation import prompts
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import MEDIA
 from shalamar_paediatrics.store import SQLiteStore
+from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS
 
 
 def test_video_clips(check, tmp_path, monkeypatch):
@@ -22,12 +25,9 @@ def test_video_clips(check, tmp_path, monkeypatch):
     check("the signs that have clips have ours, not borrowed footage", len(clips) >= 6, True)
     check("every clip is in media/", [f for f in clips.values() if not (MEDIA / f).is_file()], [])
     conv = Conversation(e, SQLiteStore(tmp_path / "v.db"), require_enrolment=False)
-    conv.greeting(CH, "v")
-    conv.handle(CH, "v", "my child has a cough")
-    conv.handle(CH, "v", "Sara")
-    conv.handle(CH, "v", "3 years")
+    begin_check(conv, "v", "my child has a cough")
 
-    asked = conv._ask("skin_pinch_very_slow", None)
+    asked = prompts.ask(conv.engine, "skin_pinch_very_slow", None)
     check(
         "a sign with a clip: the question, with Watch video just under it, without its picture",
         [
@@ -61,7 +61,7 @@ def test_video_clips(check, tmp_path, monkeypatch):
     check("'not sure' asks once more with the clip", unsure[-1].data.get("image"), "skin_pinch-en.mp4")
     check(
         "a sign without a clip still offers its picture",
-        conv._ask("palms_pale", None)[-1].data["offer"]["options"][0]["label"],
+        prompts.ask(conv.engine, "palms_pale", None)[-1].data["offer"]["options"][0]["label"],
         "Show picture",
     )
 

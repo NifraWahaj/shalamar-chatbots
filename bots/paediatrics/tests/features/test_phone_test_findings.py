@@ -15,7 +15,8 @@ from helpers import handed_back as _handed_back
 
 from shalamar import access as acc
 from shalamar import staff_actions
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation import prompts
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
 
@@ -76,7 +77,7 @@ def test_a_code_with_words_around_it(check):
 
 
 def test_language_typed_at_the_consent(check, tmp_path):
-    from shalamar_paediatrics import registration
+    from shalamar_paediatrics.staff import registration
 
     store = SQLiteStore(tmp_path / "c.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
@@ -91,7 +92,7 @@ def test_language_typed_at_the_consent(check, tmp_path):
 
 
 def test_voice_notes_asked_after_a_no_then_a_yes(check, tmp_path):
-    from shalamar_paediatrics import registration
+    from shalamar_paediatrics.staff import registration
 
     store = SQLiteStore(tmp_path / "v.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
@@ -108,7 +109,7 @@ def test_voice_notes_asked_after_a_no_then_a_yes(check, tmp_path):
 
 
 def test_a_wrong_code_in_the_middle_of_a_check_is_not_an_answer(check, tmp_path):
-    from shalamar_paediatrics import registration
+    from shalamar_paediatrics.staff import registration
 
     store = SQLiteStore(tmp_path / "w.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
@@ -138,8 +139,8 @@ def test_an_answer_after_the_doctor_finished_and_a_new_question(check):
         store, *paediatric_case(store, aid)[:2], by="Dr Test", note=_handed_back(store, aid, "Dr Test")
     )
     # Something new is asked after the doctor finished (here: the drinking question again).
-    asked = conv._ask("unable_to_drink", None)
-    conv._log(CH, phone, None, asked, pending="unable_to_drink")
+    asked = prompts.ask(conv.engine, "unable_to_drink", None)
+    conv.turn(CH, phone).log(None, asked, "unable_to_drink")
     out = conv.handle(CH, phone, "yes")
     check("taken as the answer, not as a message for the doctor", "Back to the questions" in (out[0].text or ""), False)
 

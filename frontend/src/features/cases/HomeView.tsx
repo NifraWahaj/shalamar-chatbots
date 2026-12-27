@@ -1,30 +1,22 @@
 import { useCurrentUser } from '@/features/auth/current-user';
+import { programmesOf, useProgrammes } from '@/features/staff/programmes';
 import { when } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 import type { CaseSummary } from './api';
 import {
   attentionReason,
+  dotOf,
+  EMERGENCY,
   greetName,
   greeting,
+  isEmergency,
   needsAttention,
-  OUTCOME_NAME,
+  outcomeName,
   plural,
   weekTally,
+  type Tally,
 } from './logic';
-
-const DOT: Record<string, string> = {
-  pink: 'bg-[#d92d20]',
-  yellow: 'bg-[#f79009]',
-  green: 'bg-[#12b76a]',
-  other: 'bg-gray-400',
-};
-const OUTCOMES = [
-  ['pink', 'Emergency'],
-  ['yellow', 'Seen today'],
-  ['green', 'Home care'],
-  ['other', 'Not covered'],
-] as const;
 
 type Props = {
   cases: CaseSummary[];
@@ -49,10 +41,7 @@ function Row({
       onClick={() => onOpen(c.id)}
       className="hover:bg-muted/60 grid w-full grid-cols-[10px_1fr_auto] items-center gap-2.5 border-t px-3 py-2 text-left first:border-t-0"
     >
-      <i
-        aria-hidden="true"
-        className={cn('size-2 rounded-full', c.state === 'complete' ? DOT[c.colour ?? ''] : 'bg-gray-300')}
-      />
+      <i aria-hidden="true" className={cn('size-2 rounded-full', dotOf(c))} />
       <span className="min-w-0 truncate">
         <b>
           {c.case_number} · {c.patient}
@@ -68,6 +57,38 @@ function Row({
   );
 }
 
+/** What one programme's cases came to in the week: a bar in their colours, and each with its number. */
+function Week({ t, named }: { t: Tally; named: boolean }) {
+  const some = t.counts.filter((o) => o.n);
+  return (
+    <div>
+      {named && <h3 className="mb-1.5 text-xs font-semibold">{t.name}</h3>}
+      <div
+        className="flex h-3 overflow-hidden rounded-full"
+        role="img"
+        aria-label={`Outcomes in the last 7 days${named ? `, ${t.name}` : ''}`}
+      >
+        {some.map((o, i) => (
+          <span
+            key={o.label}
+            // Two outcomes may share a colour: a line keeps them apart.
+            className={cn(o.dot, some[i - 1]?.dot === o.dot && 'border-l-2 border-white')}
+            style={{ flex: o.n }}
+          />
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-3 text-xs">
+        {t.counts.map((o) => (
+          <span key={o.label} className="flex items-center gap-1">
+            <i aria-hidden="true" className={cn('size-2 rounded-full', o.dot)} />
+            {o.label} <b>{o.n}</b>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The first screen: what needs looking at, before a case is picked. */
 export function HomeView({ cases, onOpen, onFilter }: Props) {
   const me = useCurrentUser();
@@ -77,11 +98,11 @@ export function HomeView({ cases, onOpen, onFilter }: Props) {
   const urgentFirst = (c: CaseSummary) => (attentionReason(c).startsWith('Emergency:') ? 0 : 1);
   const attention = cases.filter((c) => needsAttention(c)).sort((a, b) => urgentFirst(a) - urgentFirst(b));
   const done = todays.filter((c) => c.state === 'complete');
-  const emergencies = done.filter((c) => c.colour === 'pink');
+  const emergencies = done.filter(isEmergency);
   const live = cases.filter((c) => c.state === 'active' && !c.stopped_at);
   const stopped = cases.filter((c) => c.stopped_at);
-  const tally = weekTally(cases);
-  const week = Object.values(tally).reduce((a, b) => a + b, 0);
+  const mine = programmesOf(me, useProgrammes());
+  const week = weekTally(cases, mine).filter((t) => t.total > 0);
 
   const stats = [
     {
@@ -98,7 +119,7 @@ export function HomeView({ cases, onOpen, onFilter }: Props) {
       sub: 'Sent to the emergency department',
       tone: 'text-[#c62828]',
       status: '',
-      outcome: 'pink',
+      outcome: EMERGENCY,
     },
     {
       n: todays.length,
@@ -173,48 +194,27 @@ export function HomeView({ cases, onOpen, onFilter }: Props) {
           )}
         </section>
         <section>
-          <h2 className="mb-2 text-[13px] font-semibold">Outcomes, last 7 days</h2>
+          <h2 className="mb-2 text-[13px] font-semibold">Outcomes in the last 7 days</h2>
           <div className="bg-card rounded-xl border p-3">
-            {week ? (
-              <>
-                <div
-                  className="flex h-3 overflow-hidden rounded-full"
-                  role="img"
-                  aria-label="Outcomes in the last 7 days"
-                >
-                  {OUTCOMES.filter(([k]) => tally[k]).map(([k]) => (
-                    <span key={k} className={DOT[k]} style={{ flex: tally[k] }} />
-                  ))}
-                </div>
-                <div className="mt-2 flex flex-wrap gap-3 text-xs">
-                  {OUTCOMES.map(([k, l]) => (
-                    <span key={k} className="flex items-center gap-1">
-                      <i aria-hidden="true" className={cn('size-2 rounded-full', DOT[k])} />
-                      {l} <b>{tally[k]}</b>
-                    </span>
-                  ))}
-                </div>
-              </>
+            {week.length ? (
+              <div className="grid gap-4">
+                {week.map((t) => (
+                  <Week key={t.name} t={t} named={mine.length > 1} />
+                ))}
+              </div>
             ) : (
-              <p className="text-muted-foreground text-xs">No finished conversations in the last 7 days.</p>
+              <p className="text-muted-foreground text-xs">No cases completed in the last 7 days.</p>
             )}
           </div>
-          <h2 className="mt-4 mb-2 text-[13px] font-semibold">Latest</h2>
+          <h2 className="mt-4 mb-2 text-[13px] font-semibold">Latest completed cases</h2>
           <div className="bg-card overflow-hidden rounded-xl border">
             {cases.filter((c) => c.state === 'complete').length ? (
               cases
                 .filter((c) => c.state === 'complete')
                 .slice(0, 6)
-                .map((c) => (
-                  <Row
-                    key={c.id}
-                    c={c}
-                    why={c.not_covered ? 'Not covered' : (OUTCOME_NAME[c.colour ?? ''] ?? '')}
-                    onOpen={onOpen}
-                  />
-                ))
+                .map((c) => <Row key={c.id} c={c} why={outcomeName(c)} onOpen={onOpen} />)
             ) : (
-              <p className="text-muted-foreground p-3 text-xs">None yet.</p>
+              <p className="text-muted-foreground p-3 text-xs">No completed cases.</p>
             )}
           </div>
         </section>

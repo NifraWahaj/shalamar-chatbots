@@ -6,6 +6,7 @@ export const PASSWORD = 'e2e test password';
 
 export const ACCOUNTS = {
   admin: { username: 'admin', name: 'Ayesha Admin' },
+  lead: { username: 'lead', name: 'Lubna Lead' },
   doctor: { username: 'doctor', name: 'Dr Saad Consultant' },
   viewer: { username: 'viewer', name: 'Vania Viewer' },
   frontdesk: { username: 'frontdesk', name: 'Fatima Front Desk' },

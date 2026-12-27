@@ -32,8 +32,9 @@ def _public(staff: dict | None) -> dict | None:
         "last_login": staff.get("last_login"),
         "created_at": staff.get("created_at"),
         "locked": bool(staff.get("locked_until")) and auth.is_locked(staff),
-        # The programmes they work in (src/shalamar/programmes.py); administrators see every one.
+        # The programmes ticked for them, and whether a role gives them every one (programmes.of_staff).
         "programmes": programmes.parse(staff.get("programmes") or ""),
+        "every_programme": permissions.has(staff, "all_programmes"),
         **roles.describe(staff.get("job_title", "")),
     }
 
@@ -120,14 +121,14 @@ def create(
     if not username or not username.replace(".", "").replace("_", "").isalnum():
         return {"error": "Username may use letters, numbers, dots and underscores."}
     if not (name or "").strip():
-        return {"error": "Enter the person's name."}
+        return {"error": "Enter the staff member's name."}
     chosen = _clean_roles(chosen)
     if not roles.valid_roles(chosen):
         return {"error": "Choose at least one role."}
     if not roles.valid_job_title(job_title or ""):
         return {"error": "Choose a job title from the list."}
     if store.staff_by_username(username):
-        return {"error": "That username is taken."}
+        return {"error": "This username is already in use."}
     problem = auth.password_problem(password)
     if problem:
         return {"error": problem}
@@ -164,10 +165,10 @@ def change(
 ) -> dict:
     target = store.staff_by_id(staff_id)
     if target is None:
-        return {"error": "No such staff member."}
+        return {"error": "Staff member not found."}
     # Separation of duties: nobody changes their own roles or programmes, or switches themselves off.
     if target["id"] == by["id"] and (active is False or chosen is not None or works_in is not None):
-        return {"error": "You cannot change your own roles or programmes, or switch off your own account."}
+        return {"error": "You cannot change your own roles or programmes, or deactivate your own account."}
     fields: dict[str, Any] = {}
     if chosen is not None:
         chosen = _clean_roles(chosen)

@@ -21,6 +21,7 @@ Pictures and recordings are named as under media/; one that is not there is left
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from typing import Any
 
 from shalamar import media
 from shalamar.items import BUTTONS_BODY_MAX, BUTTONS_MAX, Item
@@ -45,13 +46,26 @@ def _aids(out: list, reply) -> None:
 def to_items(
     replies: Iterable,
     *,
-    result: Callable[[object], list[Item]] | None = None,
+    result: Callable[[Any], list[Item]] | None = None,
     section: str = "",
 ) -> list[Item]:
     """`result` turns a result Reply into items (the chatbot's own wording); `section` heads its
     lists."""
     out: list[Item] = []
     buffer: list[str] = []
+    # Where a line said in the next reply's voice note starts (`voiced_by_next`): that voice note
+    # and picture go there, before its words.
+    starts: int | None = None
+
+    def aids(reply) -> None:
+        nonlocal starts
+        before = len(out)
+        _aids(out, reply)
+        if starts is not None:
+            moved = out[before:]
+            del out[before:]
+            out[starts:starts] = moved
+        starts = None
 
     def flush() -> None:
         if buffer:
@@ -73,7 +87,7 @@ def to_items(
                 flush()
                 body = reply.text
             given = reply.data.get("options", [])
-            _aids(out, reply)
+            aids(reply)
             named = reply.kind in ("question", "offer")
             options = []
             for i, o in enumerate(given):
@@ -90,21 +104,27 @@ def to_items(
                 out.append(Item("choice", offer["text"], options=offered))
         elif reply.kind == "picture":
             flush()
-            _aids(out, reply)
+            aids(reply)
         elif reply.kind == "question" and reply.data.get("image"):
             flush()
-            _aids(out, reply)
+            aids(reply)
             buffer.append(reply.text)
         elif reply.kind == "result":
             flush()
             out.extend(result(reply) if result else [Item("text", reply.text)])
         elif reply.kind == "understood":
             continue  # internal detail; the next question carries the thread
+        elif reply.text and reply.data.get("voiced_by_next"):
+            flush()
+            starts = len(out)
+            buffer.append(reply.text)
         elif reply.text:
             if reply.data.get("audio"):
-                # A note read aloud (voice notes on): its voice note goes just before its words.
-                flush()
-                _aids(out, reply)
+                # A note read aloud (voice notes on): its voice note goes just before its words,
+                # or before the line its voice note also says, which then shares its message.
+                if starts is None:
+                    flush()
+                aids(reply)
             buffer.append(reply.text)
 
     flush()

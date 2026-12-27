@@ -3,8 +3,8 @@
 #     docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
 #
 # Only Caddy publishes ports to the internet (80 for the certificate check and the redirect,
-# 443 for HTTPS); the app's own ports stay on 127.0.0.1. Set BOT_DOMAIN, STAFF_DOMAIN,
-# STAFF_ALLOWED_IPS and ACME_EMAIL in .env: nothing starts while one is missing. With
+# 443 for HTTPS); the app's own ports stay on 127.0.0.1. Set SITE_DOMAIN and
+# ACME_EMAIL in .env: nothing starts while one is missing. With
 # COMPOSE_FILE=compose.yaml:compose.proxy.yaml in .env, plain `docker compose` uses both files.
 # See docs/installation-guide.md.
 
@@ -12,15 +12,12 @@ services:
   proxy:
     image: caddy:2.10.2-alpine
     ports:
-      # IPv4 only. Docker passes an IPv6 visitor on from its own private address, so the staff
-      # pages' allow-list (STAFF_ALLOWED_IPS) could not tell who it is.
+      # IPv4 only, as the address has no IPv6 record.
       - "0.0.0.0:80:80"
       - "0.0.0.0:443:443"
     environment:
       # Only what the Caddyfile uses: never the WhatsApp token or the app secret.
-      BOT_DOMAIN: ${BOT_DOMAIN:?set it in .env}
-      STAFF_DOMAIN: ${STAFF_DOMAIN:?set it in .env}
-      STAFF_ALLOWED_IPS: ${STAFF_ALLOWED_IPS:?set it in .env}
+      SITE_DOMAIN: ${SITE_DOMAIN:?set it in .env}
       ACME_EMAIL: ${ACME_EMAIL:?set it in .env}
     volumes:
       - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
@@ -42,6 +39,11 @@ services:
     environment:
       # Served over HTTPS now: the session cookie is only ever sent over it.
       COOKIE_SECURE: "1"
+      # The address Meta calls, for System status.
+      PUBLIC_URL: https://${SITE_DOMAIN}/webhook
+      # A copy of the backups goes to another server every night (deploy/offsite-backup.sh): staff
+      # with View System Health see when it is late, and administrators are alerted.
+      OFFSITE_BACKUPS: "1"
 
 volumes:
   caddy_data:

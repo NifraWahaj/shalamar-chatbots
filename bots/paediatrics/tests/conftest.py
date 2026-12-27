@@ -12,6 +12,7 @@ Layers, in the summary printed at the end:
     Safety           tests/test_safety.py           behaviours that must never break
     Features         tests/features/                each feature played through (counted by its checks)
     Snapshot         tests/test_snapshot.py         no rule outcome changed by accident
+    Conversations    tests/test_recorded_conversations.py  whole conversations go as recorded
 """
 
 import os
@@ -52,7 +53,7 @@ def agreed_permissions():
 
     yield
     permissions.unbind()
-    permissions.reload()
+    permissions.agreed.cache_clear()
 
 
 LAYERS = {
@@ -63,6 +64,7 @@ LAYERS = {
     "test_safety.py": "Safety",
     "features": "Features",
     "test_snapshot.py": "Snapshot",
+    "test_recorded_conversations.py": "Conversations",
 }
 
 

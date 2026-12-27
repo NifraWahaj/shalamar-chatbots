@@ -18,7 +18,7 @@ export function useNumberActions() {
     async switchOff(phone: string) {
       const ok = await confirm({
         title: `Switch off access for ${fmtPhone(phone)}?`,
-        description: 'No chatbot will answer this number, straight away.',
+        description: 'Chatbots stop answering this number immediately.',
         confirmLabel: 'Switch off',
         destructive: true,
       });
@@ -46,7 +46,7 @@ export function useNumberActions() {
         title: `Stop ${name} for ${fmtPhone(phone)}?`,
         description:
           'The family can no longer use it, and any code they have not used stops working at once. Their records are kept. A new code turns it on again.',
-        confirmLabel: 'Stop it',
+        confirmLabel: 'Stop chatbot',
         destructive: true,
       });
       if (ok) stop.mutate({ phone, programme }, { onError: failed });

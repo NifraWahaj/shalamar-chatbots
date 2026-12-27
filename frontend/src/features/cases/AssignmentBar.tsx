@@ -24,33 +24,33 @@ export function AssignmentBar({ caseId }: { caseId: string }) {
   if (!v) return null;
   const a = v.assignment;
   return (
-    <section aria-label="Looking after this case" className="bg-card rounded-lg border px-3 py-2 text-[13px]">
+    <section aria-label="Case assignment" className="bg-card rounded-lg border px-3 py-2 text-[13px]">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-muted-foreground text-[11px] font-bold tracking-wider uppercase">
-          Looking after this case
+          Case assignment
         </span>
         <b>{a ? a.assignee_name : '—'}</b>
-        <span className="text-muted-foreground text-xs">{a ? status(a) : 'Not taken yet'}</span>
+        <span className="text-muted-foreground text-xs">{a ? status(a) : 'Unassigned'}</span>
         {a?.note && <span className="text-xs italic">“{a.note}”</span>}
         <span className="ml-auto flex gap-2">
           {v.can.take && (
             <Button size="sm" variant="outline" onClick={() => take.mutate(undefined, { onError: failed })}>
-              {a && a.status !== 'reviewed' ? 'Take over' : 'Take this case'}
+              {a && a.status !== 'reviewed' ? 'Take over case' : 'Take case'}
             </Button>
           )}
           {v.can.review && (
             <Button size="sm" variant="outline" onClick={() => setReviewing(true)}>
-              Mark reviewed
+              Mark case reviewed
             </Button>
           )}
         </span>
       </div>
       <NoteDialog
         open={reviewing}
-        title="Mark this case reviewed"
-        description="Recorded with your name."
+        title="Mark case reviewed"
+        description="Your name is recorded with the review."
         label="Note (optional)"
-        confirmLabel="Mark reviewed"
+        confirmLabel="Mark case reviewed"
         onClose={() => setReviewing(false)}
         onConfirm={(note) => {
           setReviewing(false);

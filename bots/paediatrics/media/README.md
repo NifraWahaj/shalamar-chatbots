@@ -7,15 +7,18 @@ What the chatbot sends with its questions. Each one is named in the rulebook,
 |---|---|---|---|
 | Picture | `<name>.jpg`, with labelled copies `<name>-en.jpg` and `<name>-ur.jpg` | `picture: <name>.jpg` | A "Show picture" button; the labelled copy in the family's language |
 | Clip | `<sign>.mp4`, with spoken copies `<sign>-en.mp4` and `<sign>-ur.mp4` (H.264 and AAC, under 30 seconds and 16 MB) | `video: <sign>.mp4` | A "Watch video" button; the copy in the family's language |
-| Voice note | `../languages/en/audio/<key>.ogg`, `../languages/ur/audio/<key>.ogg` | none: found by the question's key | The question read aloud, for a family who asked for it |
+| Voice note | `../languages/en/audio/<line id>.ogg`, `../languages/ur/audio/<line id>.ogg` | none: found by the line's id in `../languages/lines.yaml` | The message read aloud |
 
-A file that is missing costs the family nothing: the question goes out without it.
+If a file is missing, the question is sent without it.
 
 ## Changing one
 
-Pictures, clips and voice notes are clinical content: what a parent sees and hears while their
-child is ill. Do not replace, relabel or re-record them here. Any change goes through the research
-team and is approved by a Shalamar doctor before it goes live.
+Pictures, clips and voice notes are what a parent sees and hears while their child is ill, so
+look at or listen to every one that changes before it goes live. Voice notes are made by
+`tools/make_audio.py` from the words in `../languages/lines.yaml`. The spoken copies of each clip
+(`<clip>-en.mp4`, `<clip>-ur.mp4`) are made by `../tools/make_clips.py` from the silent loop, the
+question's voice note and, for stridor and wheeze, the recording in `sounds/`; run it after the
+voice notes change.
 
 ## Credits: sound recordings
 

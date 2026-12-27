@@ -13,9 +13,10 @@ paused for everyone.
 from helpers import notice_subjects
 
 from shalamar import announcements, permissions
-from shalamar_paediatrics import registration
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
+EVERY = announcements.Sender(frozenset({"paediatrics"}))
 STAFF = {"name": "Comms Test", "username": "comms"}
 ACTIVE, OLD, NEW, STOPPED = "923000009001", "923000009002", "923000009003", "923000009004"
 
@@ -38,9 +39,9 @@ def test_announcements(check, tmp_path):
     family(store, OLD, "Bina", wrote_at="2000-01-01T00:00:00+00:00")
     family(store, NEW, "Chand", signed_in=False)
     family(store, STOPPED, "Dua", wrote_at="2099-01-01T00:00:00+00:00")
-    store.hold(store.household_for("phone", STOPPED), by="doctor", note="")
+    store.hold(store.household_for("phone", STOPPED), "paediatrics", by="doctor", note="")
 
-    reach = announcements.preview(store, "all")
+    reach = announcements.preview(store, EVERY, "all")
     check("all families are counted", reach["total"], 4)
     check("only a family that wrote in the last 24 hours is reached now", reach["sent"], 1)
     reasons = {b["status"]: b["count"] for b in reach["breakdown"]}
@@ -50,7 +51,7 @@ def test_announcements(check, tmp_path):
         {"sent": 1, "window": 1, "not_signed_in": 1, "stopped": 1},
     )
 
-    out = announcements.send(store, STAFF, "vaccination", "Free measles vaccination this week.", "all")
+    out = announcements.send(store, EVERY, STAFF, "vaccination", "Free measles vaccination this week.", "all")
     check("sent", (out["ok"], out["sent"], out["total"]), (True, 1, 4))
     queued = store.take_outbox("whatsapp", ACTIVE)
     check("goes out like a staff message", len(queued), 1)
@@ -60,12 +61,12 @@ def test_announcements(check, tmp_path):
         "Shalamar Hospital notice (Vaccination campaign):\nFree measles vaccination this week.",
     )
     check("nothing for the others", [store.take_outbox("whatsapp", p) for p in (OLD, NEW, STOPPED)], [[], [], []])
-    check("kept in the history", announcements.history(store)[0]["sent"], 1)
-    check("recorded in the Audit Log", store.recent_audit()[0]["action"], "announcement_sent")
+    check("kept in the history", announcements.history(store, EVERY)[0]["sent"], 1)
+    check("recorded in the Audit Log", store.audit_between(None, None)[0]["action"], "announcement_sent")
 
     kid = store.children(store.household_for("phone", ACTIVE))[0]
     one = announcements.send(
-        store, STAFF, "advice", "Keep giving fluids.", "child", child_id=kid.id, subjects=notice_subjects(store)
+        store, EVERY, STAFF, "advice", "Keep giving fluids.", "child", child_id=kid.id, subjects=notice_subjects(store)
     )
     check(
         "about one child: names them",
@@ -74,18 +75,18 @@ def test_announcements(check, tmp_path):
     )
     check("about one child: only their family", one["total"], 1)
 
-    check("an empty message is refused", "error" in announcements.send(store, STAFF, "notice", " ", "all"), True)
-    store.pause_all(by="admin", reason="maintenance")
+    check("an empty message is refused", "error" in announcements.send(store, EVERY, STAFF, "notice", " ", "all"), True)
+    store.pause(by="admin", reason="maintenance")
     check(
         "nothing goes while paused for everyone",
-        "error" in announcements.send(store, STAFF, "notice", "Closed Friday.", "all"),
+        "error" in announcements.send(store, EVERY, STAFF, "notice", "Closed Friday.", "all"),
         True,
     )
 
 
 def test_who_may_send(check):
     pol = permissions.agreed()
-    check("Communications may send", "send_announcements" in pol.permissions(["communications"]), True)
+    check("a programme lead may send", "send_announcements" in pol.permissions(["programme_lead"]), True)
     check("doctors may not", "send_announcements" in pol.permissions(["doctor"]), False)
     check(
         "every role may open the training",

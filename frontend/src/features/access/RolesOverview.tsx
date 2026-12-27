@@ -4,6 +4,7 @@ import { roleColour } from '@/lib/role-colours';
 import { cn } from '@/lib/utils';
 
 import { useAccess } from './api';
+import { grouped } from './logic';
 
 /** Roles and permissions, Overview: one table, the roles across the top (with how many active
  * accounts hold each), the permissions down the side, a tick where a role has one. */
@@ -29,7 +30,7 @@ export function RolesOverview() {
     >
       <table className="w-full border-collapse text-[13px]">
         <caption id="roles-table-caption" className="sr-only">
-          What each role can do
+          Permissions by role
         </caption>
         <thead>
           <tr className="border-b">
@@ -60,24 +61,39 @@ export function RolesOverview() {
             })}
           </tr>
         </thead>
-        <tbody>
-          {permissions.map((p) => (
-            <tr key={p.id} className="hover:bg-muted/40 border-b last:border-b-0">
-              <th scope="row" className="bg-card sticky left-0 px-3 py-2 text-left font-normal">
-                {p.description}
+        {grouped(permissions).map(([group, list]) => (
+          <tbody key={group}>
+            <tr className="bg-muted/50 border-b">
+              <th
+                scope="rowgroup"
+                colSpan={roles.length + 1}
+                className="text-muted-foreground px-3 py-1.5 text-left text-xs font-semibold"
+              >
+                {group}
               </th>
-              {roles.map(([id, r]) => (
-                <td key={id} className="px-3 py-2 text-center">
-                  {r.grants.includes(p.id) ? (
-                    <CheckIcon aria-label="Yes" className="mx-auto size-4 text-[#2e7d32]" />
-                  ) : (
-                    <span className="sr-only">No</span>
-                  )}
-                </td>
-              ))}
             </tr>
-          ))}
-        </tbody>
+            {list.map((p) => (
+              <tr key={p.id} className="hover:bg-muted/40 border-b">
+                <th
+                  scope="row"
+                  title={p.description}
+                  className="bg-card sticky left-0 px-3 py-2 text-left font-normal"
+                >
+                  {p.name}
+                </th>
+                {roles.map(([id, r]) => (
+                  <td key={id} className="px-3 py-2 text-center">
+                    {r.grants.includes(p.id) ? (
+                      <CheckIcon aria-label="Yes" className="mx-auto size-4 text-[#2e7d32]" />
+                    ) : (
+                      <span className="sr-only">No</span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        ))}
       </table>
     </div>
   );

@@ -22,3 +22,20 @@ export async function openRegister(page: Page, agreed = true) {
   await page.getByRole('button', { name: 'Register a family' }).click();
   if (agreed) await page.getByRole('checkbox', { name: /^The family agreed/ }).check();
 }
+
+/** The two screens every page is checked on. */
+export const SIZES = {
+  computer: { width: 1360, height: 900 },
+  phone: { width: 390, height: 844 },
+};
+
+/** Everything on the page has loaded. */
+export async function settle(page: Page) {
+  await expect(page.getByText('Loading…')).toHaveCount(0);
+}
+
+/** Close whatever dialog or menu is open. */
+export async function close(page: Page) {
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[role=dialog],[role=alertdialog],[role=menu]')).toHaveCount(0);
+}

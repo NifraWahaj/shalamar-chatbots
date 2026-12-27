@@ -2,15 +2,24 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import type { Schemas } from '@/api/client';
-import { doctorMe, frontDeskMe, healthy, healthyForStaff, paused, viewerMe } from '@/test/fixtures';
+import {
+  doctorMe,
+  frontDeskMe,
+  healthy,
+  healthyForStaff,
+  leadMe,
+  paused,
+  systemAdminMe,
+  viewerMe,
+} from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
 describe('the app bar', () => {
-  it('gives a doctor who is also an administrator cases, alerts and Administration, but not the registry', async () => {
+  it('gives a doctor who is also an administrator cases, the registry, alerts and Administration', async () => {
     const { user } = renderApp('/staff');
     const nav = await screen.findByRole('navigation', { name: 'Main' });
-    expect(within(nav).queryByRole('link', { name: 'Patient Registry' })).not.toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Patient Registry' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Staff Accounts' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('button', { name: 'Alerts' })).toBeInTheDocument();
     await user.click(within(nav).getByRole('button', { name: 'Account' }));
@@ -18,14 +27,14 @@ describe('the app bar', () => {
     expect(within(menu).getByText('Administration')).toBeInTheDocument();
     expect(within(menu).getByRole('menuitem', { name: 'Audit Log' })).toHaveAttribute('href', '/audit');
     expect(within(menu).getByText('Consultant, Paediatrics')).toBeInTheDocument();
-    expect(within(menu).getByText('System administrator')).toBeInTheDocument();
+    expect(within(menu).getByText('System Administrator')).toBeInTheDocument();
   });
 
   it('shows a viewer without the registry or alerts', async () => {
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(viewerMe)));
     const { user } = renderApp('/families');
     expect(
-      await screen.findByRole('heading', { name: 'This page needs a different role' }),
+      await screen.findByRole('heading', { name: 'You do not have access to this page' }),
     ).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).queryByRole('link', { name: 'Patient Registry' })).not.toBeInTheDocument();
@@ -106,6 +115,7 @@ describe('the app bar', () => {
           title: 'Emergency result: Zainab',
           detail: 'Told to go to Shalamar emergency now.',
           subject: 'c2',
+          phone: '',
           family: '•••2223',
           seen_at: null,
           seen_by: '',
@@ -130,6 +140,68 @@ describe('the app bar', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Seen' }));
     await vi.waitFor(() => expect(seen).toEqual({ id: 3 }));
+  });
+
+  it('gives registry staff the number of a family no chatbot is known for', async () => {
+    const stranger: Schemas['Alert'] = {
+      id: 5,
+      at: '2025-10-25T09:00:00+00:00',
+      kind: 'send_failed',
+      level: 'bad',
+      title: 'A WhatsApp message could not be delivered',
+      detail: '',
+      subject: null,
+      family: '•••2223',
+      phone: '923001112223',
+      seen_at: null,
+      seen_by: '',
+      programme: '',
+      case: null,
+    };
+    server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json(frontDeskMe)),
+      http.get('/api/v2/alerts', () => HttpResponse.json({ unseen: 1, alerts: [stranger] })),
+    );
+    const { user } = renderApp('/families');
+    await user.click(await screen.findByRole('button', { name: 'Alerts, 1 unseen' }));
+    expect(await screen.findByText('Number: 0300 1112223')).toBeInTheDocument();
+  });
+
+  it('gives a programme lead the availability page and the Audit Log, and no other administration page', async () => {
+    server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(leadMe)));
+    const { user } = renderApp('/announcements');
+    await user.click(await screen.findByRole('button', { name: 'Account' }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: 'Chatbot availability' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Audit Log' })).toBeInTheDocument();
+    for (const name of ['Staff Accounts', 'Roles and permissions'])
+      expect(within(menu).queryByRole('menuitem', { name })).not.toBeInTheDocument();
+  });
+
+  it('shows system alerts to an administrator who cannot open cases, with no link', async () => {
+    const left: Schemas['Alert'] = {
+      id: 4,
+      at: '2025-10-25T09:00:00+00:00',
+      kind: 'bot_left_out',
+      level: 'bad',
+      title: 'The Sample chatbot is switched off',
+      detail: 'No result is declared.',
+      subject: null,
+      phone: '',
+      family: '',
+      seen_at: null,
+      seen_by: '',
+      programme: '',
+      case: null,
+    };
+    server.use(
+      http.get('/api/v2/auth/me', () => HttpResponse.json(systemAdminMe)),
+      http.get('/api/v2/alerts', () => HttpResponse.json({ unseen: 1, alerts: [left] })),
+    );
+    const { user } = renderApp('/staff');
+    await user.click(await screen.findByRole('button', { name: 'Alerts, 1 unseen' }));
+    expect(await screen.findByText(left.title)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /switched off/ })).not.toBeInTheDocument();
   });
 
   it('shows the front desk only the Patient Registry', async () => {

@@ -6,13 +6,12 @@ import re
 from pathlib import Path
 
 import pytest
-import yaml
 
-from shalamar_paediatrics.engine import Engine
-from shalamar_paediatrics.paths import KNOWLEDGE, MEDIA
+from shalamar_paediatrics.paths import MEDIA
+from shalamar_paediatrics.rules.engine import Engine, rulebook
 
 ROOT = Path(__file__).resolve().parents[3]  # the project folder
-RULES = yaml.safe_load((KNOWLEDGE / "imci_rules.yaml").read_text(encoding="utf-8"))
+RULES = rulebook()
 ENGINE = Engine()
 CLASSES = {c["name"]: (m, c) for m in ENGINE.modules for c in m["classifications"]}
 BOOKLET_PAGES = 67  # the 2019 chart booklet

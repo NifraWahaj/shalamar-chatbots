@@ -18,11 +18,11 @@ shalamar-triage = { workspace = true }
 
 [tool.pytest.ini_options]
 # Its tests: the chatbot played through the platform (uv run pytest bots/paediatrics/tests, from the
-# project folder). What they import besides the installed packages: the tools, and the feature tests'
+# project folder). What they import besides the installed packages: the platform's tools and its own, and the feature tests'
 # helpers.
 testpaths = ["tests"]
-pythonpath = ["../../tools", "tests/features"]
-norecursedirs = ["measure", "data"]
+pythonpath = ["../../tools", "tools", "tests/features"]
+norecursedirs = ["data"]
 addopts = ["-q", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
 markers = [
     "slow: runs a real server, or plays many conversations; deselect with -m 'not slow'",
@@ -31,3 +31,54 @@ filterwarnings = [
     # FastAPI's test client still uses httpx; nothing for this project to act on.
     "ignore:Using `httpx` with `starlette.testclient`",
 ]
+
+# A function that takes more than 15 ways through is divided (the size of files is in tests/test_folders.py).
+[tool.ruff]
+extend = "../../pyproject.toml"
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["C901", "S101", "S105", "S310", "S603", "E402"]
+"tools/**" = ["C901", "S603", "S607", "E402"]
+"src/shalamar_paediatrics/store/*.py" = ["S608"]
+"src/shalamar_paediatrics/staff/models.py" = ["RUF012"]
+
+# Which folder may use which (tests/test_folders.py runs this check). Each line may use the ones below
+# it, never one above or beside it ("|").
+[tool.importlinter]
+root_packages = ["shalamar", "shalamar_paediatrics"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Each folder uses only the ones below it"
+type = "layers"
+exhaustive = true
+containers = ["shalamar_paediatrics"]
+layers = [
+    "bot",
+    "conversation | staff",
+    "follow_up | child_codes",
+    "wording",
+    "store",
+    "description",
+    "reading",
+    "rules",
+    "words",
+    "paths",
+]
+
+[[tool.importlinter.contracts]]
+name = "Rules, reading and wording never touch the database"
+type = "forbidden"
+source_modules = [
+    "shalamar_paediatrics.rules",
+    "shalamar_paediatrics.reading",
+    "shalamar_paediatrics.wording",
+]
+forbidden_modules = ["shalamar_paediatrics.store", "shalamar.store", "sqlite3"]
+allow_indirect_imports = true

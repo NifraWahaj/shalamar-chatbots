@@ -9,8 +9,8 @@ words get one line, call 1122, and staff are alerted to phone them. Never a fres
 
 from helpers import CH, e, listed, run_to_outcome
 
-from shalamar_paediatrics.answers import _cannot_attend
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.commands import _cannot_attend
 from shalamar_paediatrics.store import SQLiteStore
 
 PINK = {"unable_to_drink": True}

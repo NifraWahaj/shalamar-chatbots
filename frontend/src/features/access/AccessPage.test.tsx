@@ -11,22 +11,32 @@ const view: Schemas['AccessView'] = {
   policy: {
     roles: {
       doctor: { title: 'Doctor', description: 'Treats.', grants: ['view_cases'] },
-      front_desk: { title: 'Front desk', description: 'Registers.', grants: [] },
-      system_admin: { title: 'System administrator', description: 'Runs it.', grants: ['manage_access'] },
+      registration_officer: { title: 'Registration Officer', description: 'Registers.', grants: [] },
+      system_admin: { title: 'System Administrator', description: 'Runs it.', grants: ['manage_access'] },
     },
     departments: { paediatrics: 'Paediatrics' },
     job_titles: [],
   },
   permissions: [
-    { id: 'view_cases', description: 'Read every conversation.' },
-    { id: 'use_registry', description: 'Register families.' },
-    { id: 'manage_access', description: 'Change what each role can do.' },
+    { id: 'view_cases', group: 'Triage Cases', name: 'View Cases', description: 'Open cases.' },
+    {
+      id: 'use_registry',
+      group: 'Patient Registry',
+      name: 'Register Families',
+      description: 'And issue codes.',
+    },
+    {
+      id: 'manage_access',
+      group: 'Administration',
+      name: 'Manage Roles',
+      description: 'Change permissions.',
+    },
   ],
   version: 0,
   changed_by: '',
   changed_at: null,
   source: 'agreed',
-  held: { front_desk: 2 },
+  held: { registration_officer: 2 },
 };
 
 const preview = (over: Partial<Schemas['AccessPreview']> = {}): Schemas['AccessPreview'] => ({
@@ -34,8 +44,8 @@ const preview = (over: Partial<Schemas['AccessPreview']> = {}): Schemas['AccessP
   problems: [],
   changes: [
     {
-      who: 'Front desk',
-      role: 'front_desk',
+      who: 'Registration Officer',
+      role: 'registration_officer',
       status: 'changed',
       gains: ['use_registry'],
       loses: [],
@@ -64,24 +74,24 @@ describe('Roles and permissions', () => {
     const { user } = renderApp('/access');
     await user.click(await screen.findByRole('tab', { name: 'Change permissions' }));
     expect(await screen.findByText(/Current version: default configuration/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Front desk/ }));
+    await user.click(screen.getByRole('button', { name: /Registration Officer/ }));
     expect(screen.getByText('2 active accounts hold this role.')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('checkbox', { name: /Register families/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Register Families/ }));
     const bar = await screen.findByRole('region', { name: 'Unsaved changes' });
     expect(await within(bar).findByText(/1 change not saved yet/)).toBeInTheDocument();
     await user.click(within(bar).getByRole('button', { name: 'Review and save' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Save these changes?' });
-    expect(within(dialog).getByText('Will be able to: Register families.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Gains: Register Families')).toBeInTheDocument();
     const save = within(dialog).getByRole('button', { name: 'Save' });
     expect(save).toBeDisabled();
-    await user.type(within(dialog).getByLabelText(/Reason/), 'Front desk registers families');
+    await user.type(within(dialog).getByLabelText(/Reason/), 'It is their job');
     await user.click(save);
     await vi.waitFor(() =>
       expect(saved).toMatchObject({
-        note: 'Front desk registers families',
-        policy: { roles: { front_desk: { grants: ['use_registry'] } } },
+        note: 'It is their job',
+        policy: { roles: { registration_officer: { grants: ['use_registry'] } } },
       }),
     );
   });
@@ -94,8 +104,8 @@ describe('Roles and permissions', () => {
     );
     const { user } = renderApp('/access');
     await user.click(await screen.findByRole('tab', { name: 'Change permissions' }));
-    await user.click(await screen.findByRole('button', { name: /System administrator/ }));
-    await user.click(screen.getByRole('checkbox', { name: /Change what each role can do/ }));
+    await user.click(await screen.findByRole('button', { name: /System Administrator/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Manage Roles/ }));
     await user.click(await screen.findByRole('button', { name: 'Review and save' }));
     const dialog = await screen.findByRole('dialog', { name: 'Save these changes?' });
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('You would lose access to this page.');
@@ -107,16 +117,16 @@ describe('Roles and permissions', () => {
     server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)));
     renderApp('/access');
     expect(
-      await screen.findByRole('heading', { name: 'This page needs a different role' }),
+      await screen.findByRole('heading', { name: 'You do not have access to this page' }),
     ).toBeInTheDocument();
   });
 
   it('opens on an overview: one table, roles across the top, permissions down the side', async () => {
     renderApp('/access');
-    const table = await screen.findByRole('table', { name: 'What each role can do' });
-    const desk = within(table).getByRole('columnheader', { name: /Front desk/ });
+    const table = await screen.findByRole('table', { name: 'Permissions by role' });
+    const desk = within(table).getByRole('columnheader', { name: /Registration Officer/ });
     expect(desk).toHaveTextContent('2 accounts');
-    const row = within(table).getByRole('row', { name: /Read every conversation/ });
+    const row = within(table).getByRole('row', { name: /View Cases/ });
     const cells = within(row).getAllByRole('cell');
     expect(
       cells.map((c) => c.textContent || within(c).queryByLabelText('Yes')?.getAttribute('aria-label')),
@@ -136,11 +146,11 @@ describe('Roles and permissions', () => {
     await user.click(await screen.findByRole('button', { name: 'Add a role' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add a role' });
     await user.type(within(dialog).getByLabelText('Name'), 'Doctor');
-    expect(within(dialog).getByText('There is already a role with this name.')).toBeInTheDocument();
+    expect(within(dialog).getByText('A role with this name already exists.')).toBeInTheDocument();
     await user.clear(within(dialog).getByLabelText('Name'));
     await user.type(within(dialog).getByLabelText('Name'), 'Nurse lead');
-    await user.type(within(dialog).getByLabelText('Who it is for'), 'Runs the ward.');
-    await user.click(within(dialog).getByRole('checkbox', { name: /Read every conversation/ }));
+    await user.type(within(dialog).getByLabelText('Description'), 'Runs the ward.');
+    await user.click(within(dialog).getByRole('checkbox', { name: /View Cases/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Add role' }));
 
     expect(await screen.findByRole('heading', { name: 'Nurse lead' })).toBeInTheDocument();

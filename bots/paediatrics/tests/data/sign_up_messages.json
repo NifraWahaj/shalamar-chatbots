@@ -34,7 +34,7 @@
    [
     [
      "text",
-     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+     "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
     ]
    ]
   ],
@@ -202,7 +202,7 @@
    [
     [
      "interactive",
-     "One code was not right or has expired. Please check it, or call Shalamar on 042-111-205-205 for a new one.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
      [
       "English",
       "Urdu – اردو"
@@ -243,7 +243,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -252,7 +252,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -261,7 +261,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -270,7 +270,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -299,7 +299,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ],
@@ -308,7 +308,7 @@
    [
     [
      "text",
-     "That code didn't work. Check it or call 042-111-205-205.\nیہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
+     "That code didn't work. Try again or call 042-111-205-205.\nیہ کوڈ درست نہیں تھا۔ دوبارہ کوشش کریں یا 042-111-205-205 پر کال کریں۔"
     ]
    ]
   ]
@@ -319,7 +319,7 @@
    [
     [
      "text",
-     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+     "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
     ]
    ]
   ]
@@ -423,7 +423,7 @@
    [
     [
      "text",
-     "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send any message."
+     "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send Hi."
     ]
    ]
   ],
@@ -680,10 +680,7 @@
    [
     [
      "text",
-     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis."
-    ],
-    [
-     "location"
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
     ]
    ]
   ]
@@ -694,7 +691,7 @@
    [
     [
      "text",
-     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+     "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
     ]
    ]
   ],
@@ -764,7 +761,7 @@
    [
     [
      "text",
-     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+     "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
     ]
    ]
   ],
@@ -773,7 +770,7 @@
    [
     [
      "text",
-     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+     "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
     ]
    ]
   ]
@@ -784,7 +781,7 @@
    [
     [
      "text",
-     "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
+     "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
     ]
    ]
   ]

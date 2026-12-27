@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import type { AccessView } from './api';
+import { PermissionChecks } from './PermissionChecks';
 
 /** A new role: its name, one line on who it is for, and what it can do. Added to the draft only:
  * it is saved, like any change, after the review and a reason. */
@@ -50,7 +51,7 @@ export function AddRoleDialog({
         <DialogHeader>
           <DialogTitle>Add a role</DialogTitle>
           <DialogDescription>
-            Nothing changes until you review and save. Give it to accounts on Staff Accounts afterwards.
+            The role is created when you review and save. Then assign it on the Staff Accounts page.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -79,12 +80,12 @@ export function AddRoleDialog({
             />
             {clash && (
               <p id="role-title-clash" className="text-destructive text-xs">
-                There is already a role with this name.
+                A role with this name already exists.
               </p>
             )}
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="role-description">Who it is for</Label>
+            <Label htmlFor="role-description">Description</Label>
             <Input
               id="role-description"
               value={description}
@@ -92,25 +93,11 @@ export function AddRoleDialog({
               maxLength={200}
             />
           </div>
-          <fieldset className="grid gap-0.5">
-            <legend className="mb-1 text-sm font-semibold">Permissions</legend>
-            {permissions.map((p) => (
-              <label
-                key={p.id}
-                className="hover:bg-muted/60 flex items-start gap-2.5 rounded-md px-2 py-1.5 text-[13px]"
-              >
-                <input
-                  type="checkbox"
-                  className="accent-primary mt-0.5 size-4 shrink-0"
-                  checked={grants.includes(p.id)}
-                  onChange={(e) =>
-                    setGrants(e.target.checked ? [...grants, p.id] : grants.filter((g) => g !== p.id))
-                  }
-                />
-                <span>{p.description}</span>
-              </label>
-            ))}
-          </fieldset>
+          <PermissionChecks
+            permissions={permissions}
+            granted={grants}
+            onToggle={(id, on) => setGrants(on ? [...grants, id] : grants.filter((g) => g !== id))}
+          />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => close(false)}>
               Cancel

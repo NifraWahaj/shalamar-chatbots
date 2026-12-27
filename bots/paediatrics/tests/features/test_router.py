@@ -15,10 +15,10 @@ from helpers import Chat, e, registered_for, router_for
 
 from shalamar import router, whatsapp
 from shalamar.plug import Description
-from shalamar_paediatrics import registration
 from shalamar_paediatrics.bot import PaediatricBot
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.description import DESCRIPTION as PAEDIATRIC
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 PHONE = "923000007801"
@@ -141,7 +141,7 @@ def test_a_ready_family_with_no_chatbot_yet_gets_the_menu(check, tmp_path, monke
     check("both chatbots offered, to everyone", phone.menu_buttons(), ["menu:paediatrics", f"menu:{SAMPLE}"])
     check(
         "numbered too, with how to come back",
-        ("1. Child's illness" in words[-1], router.BACK in words[-1]),
+        ("1. Paediatrics" in words[-1], router.BACK in words[-1]),
         (True, True),
     )
     check("no emergency line before it (the hospital's decision)", "1122" in words[0], False)
@@ -271,10 +271,10 @@ def test_an_urdu_family_gets_the_menu_in_urdu_with_its_voice_note(check, tmp_pat
     words = phone.say("salam")
     kinds = [b["type"] for b in phone.got[start:]]
     check("the voice note, then the menu", kinds, ["audio", "interactive"])
-    check("in Urdu", words[-1].startswith("شالامار ہسپتال"), True)
+    check("in Urdu", words[-1].startswith("آپ کو کس چیز میں مدد چاہیے؟"), True)
     check("Urdu buttons, English where its Urdu is not agreed",
           [b["reply"]["title"] for b in phone.got[-1]["interactive"]["action"]["buttons"]],
-          ["بچے کی بیماری", "Sample"])  # fmt: skip
+          ["پیڈیاٹرکس", "Sample"])  # fmt: skip
     phone.store.set_family_read_aloud(PHONE, False)
     phone.say("menu")
     check("no voice note for a family that wrote 'voice off'", phone.got[-2]["type"] != "audio", True)
@@ -328,7 +328,7 @@ def test_the_menu_is_built_from_each_chatbots_description(check, tmp_path, monke
     check(
         "numbered in the order they are loaded, the paediatric chatbot first",
         [line for line in words.splitlines() if line[:1].isdigit()],
-        ["1. Child's illness (2 months to 5 years)", "2. Sample chatbot", "3. Third chatbot", "4. Fourth chatbot"],
+        ["1. Paediatrics (2 months to 5 years)", "2. Sample chatbot", "3. Third chatbot", "4. Fourth chatbot"],
     )
     check(
         "four chatbots: a list, one row each",

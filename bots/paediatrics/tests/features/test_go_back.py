@@ -8,8 +8,9 @@ the new outcome says whether the advice changed, and a correction never
 quietly talks a family out of emergency care.
 """
 
-from shalamar_paediatrics.conversation import Conversation, _wants_back
-from shalamar_paediatrics.engine import Engine
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.reading.commands import _wants_back
+from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
 
 CH, PHONE = "whatsapp", "923000006666"
@@ -42,9 +43,9 @@ def test_go_back(check, tmp_path):
     # Mid-assessment: the first danger-sign question, tapped wrong.
     first = store.get_conversation(CH, PHONE)["pending"]
     conv.handle(CH, PHONE, "no")  # "drinking normally? no" = danger sign
-    check("the wrong answer was recorded", first in conv._facts(aid), True)
+    check("the wrong answer was recorded", first in conv.store.facts(aid), True)
     out = conv.handle(CH, PHONE, "go back")
-    check("go back removes it", first in conv._facts(aid), False)
+    check("go back removes it", first in conv.store.facts(aid), False)
     check("and asks that question again", store.get_conversation(CH, PHONE)["pending"], first)
     check("the question is repeated to the parent", any(x.kind == "question" for x in out), True)
 
@@ -90,7 +91,7 @@ def test_go_back(check, tmp_path):
     audited = [r_["action"] for r_ in store.db.execute("SELECT action FROM audit").fetchall()]
     check("the undo and the change are audited", "answer_undone" in audited and "outcome_changed" in audited, True)
 
-    from shalamar_paediatrics import admin
+    from shalamar_paediatrics.staff import cases as staff_cases
 
-    step = next(x for x in admin.path(e, store, aid)["steps"] if x["sign"] == "vomits_everything")
+    step = next(x for x in staff_cases.case(e, store, aid)["answered"] if x["question"] == "vomits_everything")
     check("the admin view shows what it was before", step["changed_from"], "Yes")

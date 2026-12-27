@@ -11,8 +11,8 @@ added and staff are not asked to approve anything. Children are added only on th
 from helpers import Chat, e
 
 from shalamar import access as acc
-from shalamar_paediatrics import registration
-from shalamar_paediatrics.conversation import Conversation
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
 MOTHER = "923000008001"

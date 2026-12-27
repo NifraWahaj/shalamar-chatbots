@@ -25,9 +25,7 @@ NOT_THE_APP = {
     "HOST_WEB_PORT",
     "HOST_BOT_PORT",
     "PAGES_MODE",
-    "BOT_DOMAIN",
-    "STAFF_DOMAIN",
-    "STAFF_ALLOWED_IPS",
+    "SITE_DOMAIN",
     "ACME_EMAIL",
 }
 

@@ -40,7 +40,7 @@ def view(store) -> dict[str, Any]:
     latest = store.access_policy()
     return {
         "policy": pol.model_dump(mode="json"),
-        "permissions": [{"id": k, "description": v} for k, v in permissions.PERMISSIONS.items()],
+        "permissions": [{"id": k, **p._asdict()} for k, p in permissions.PERMISSIONS.items()],
         "version": latest["version"] if latest else 0,
         "changed_by": latest["changed_by"] if latest else "",
         "changed_at": latest["changed_at"] if latest else None,
@@ -63,6 +63,10 @@ def preview(store, editor: dict, data: dict) -> dict[str, Any]:
     }
 
 
+def _names(ids: list[str]) -> str:
+    return ", ".join(permissions.PERMISSIONS[i].name for i in ids)
+
+
 def _summary(changes: list[dict]) -> str:
     parts = []
     for c in changes:
@@ -70,19 +74,19 @@ def _summary(changes: list[dict]) -> str:
         if c["status"] != "changed":
             bits.append(c["status"])
         if c["gains"]:
-            bits.append("gains " + ", ".join(c["gains"]))
+            bits.append("gains " + _names(c["gains"]))
         if c["loses"]:
-            bits.append("loses " + ", ".join(c["loses"]))
+            bits.append("loses " + _names(c["loses"]))
         parts.append(f"{c['who']}: {'; '.join(bits)}")
-    return " | ".join(parts) or "no change in who can do what"
+    return " | ".join(parts) or "no permissions changed"
 
 
 def save(store, editor: dict, data: dict, note: str) -> dict[str, Any]:
     note = " ".join((note or "").split())
     if not note:
-        return {"error": "Say why who can do what is changing."}
+        return {"error": "Enter a reason for this change."}
     if len(note) > MAX_NOTE:
-        return {"error": f"Keep the note under {MAX_NOTE} characters."}
+        return {"error": f"Use at most {MAX_NOTE} characters for the note."}
     p = preview(store, editor, data)
     if not p["valid"] or p["problems"]:
         return {"error": " ".join(p["problems"])}

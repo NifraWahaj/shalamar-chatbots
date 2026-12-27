@@ -8,10 +8,18 @@ them with nothing to try, because they did send one (Nielsen #9, recognise and r
 errors). The reply now says what range is expected, and the parse keeps the two cases apart.
 """
 
-from helpers import CH, e
+from helpers import CH, begin_check, e
 
-from shalamar.urdu import _words as urdu_words
-from shalamar_paediatrics.conversation import OUT_OF_RANGE, Conversation, _OutOfRange, parse_answer
+from shalamar.translation import _words
+
+
+def urdu_words():
+    return _words("ur")
+
+
+from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.conversation.steps import emergency
+from shalamar_paediatrics.reading.answers import _OutOfRange, parse_answer
 from shalamar_paediatrics.store import SQLiteStore
 
 BREATHS = e.signs["breaths_per_minute"]
@@ -25,7 +33,6 @@ def test_the_parse_keeps_the_two_apart(check):
     check("2 breaths a minute is out of range, not unreadable", parse_answer(BREATHS, "2"), (_OutOfRange(2.0), False))
     check("so is 500", parse_answer(BREATHS, "500"), (_OutOfRange(500.0), False))
     check("and the number it could not take is kept", parse_answer(BREATHS, "500")[0].value, 500.0)
-    check("a bare sentinel carries none", OUT_OF_RANGE.value, None)
     check("a real count is still a count", parse_answer(BREATHS, "48"), (48.0, True))
     check("no number at all is still no number", parse_answer(BREATHS, "quite fast"), (None, False))
     check("not sure is still not sure", parse_answer(BREATHS, "not sure"), (None, True))
@@ -48,10 +55,7 @@ def test_the_range_is_never_quoted_to_a_family(check):
 
 def _to_breath_count(conv, who):
     """A real conversation, played until the breath count is the question being asked."""
-    conv.greeting(CH, who)
-    conv.handle(CH, who, "my child is unwell")
-    conv.handle(CH, who, "Sara")
-    out = conv.handle(CH, who, "3 years")
+    out = begin_check(conv, who, "my child is unwell")
     if conv.store.get_conversation(CH, who)["stage"] == "opening":
         out = conv.handle(CH, who, "she is unwell")
     if conv.store.get_conversation(CH, who)["stage"] == "harm_check":
@@ -102,7 +106,7 @@ def test_too_few_breaths_is_an_emergency(check, tmp_path):
     check(
         "in the same words as writing 'not breathing'",
         said["action"],
-        conv._emergency("not breathing")[-1].data["action"],
+        emergency.stated(conv.turn(CH, "z"), "not breathing")[-1].data["action"],
     )
     check("no range is quoted at them", any(n in said["action"] for n in ("10", "120")), False)
     check("the check is over, not left hanging", store.get_conversation(CH, "z"), None)
@@ -130,7 +134,7 @@ def test_between_one_and_nine_is_counted_again_first(check, tmp_path):
     # Counted properly this time: an ordinary answer, no emergency.
     out = conv.handle(CH, "r", "44")
     aid = store.get_conversation(CH, "r")["assessment_id"]
-    check("a real count is taken normally", conv._facts(aid).get("breaths_per_minute"), 44.0)
+    check("a real count is taken normally", conv.store.facts(aid).get("breaths_per_minute"), 44.0)
 
 
 def test_still_under_ten_after_counting_again_is_an_emergency(check, tmp_path):
@@ -155,11 +159,11 @@ def test_a_count_above_the_range_is_still_asked_about_again(check, tmp_path):
     check(
         "they are told the answer does not fit, not that a number is needed",
         out[0].text,
-        "That does not look right for this question. Please check and send it again, or say you are not sure.",
+        "That does not look right for this question. Please check again or say you are not sure.",
     )
     check("and the question comes again", out[-1].kind, "question")
     aid = conv.store.get_conversation(CH, "a")["assessment_id"]
-    check("nothing out of range was recorded", conv._facts(aid).get("breaths_per_minute"), None)
+    check("nothing out of range was recorded", conv.store.facts(aid).get("breaths_per_minute"), None)
     check(
         "the question is still the one being asked",
         conv.store.get_conversation(CH, "a")["pending"],
@@ -167,7 +171,7 @@ def test_a_count_above_the_range_is_still_asked_about_again(check, tmp_path):
     )
 
     out = conv.handle(CH, "a", "48")
-    check("a plausible count is accepted", conv._facts(aid).get("breaths_per_minute"), 48.0)
+    check("a plausible count is accepted", conv.store.facts(aid).get("breaths_per_minute"), 48.0)
 
 
 def test_words_instead_of_a_number_are_unchanged(check, tmp_path):
@@ -177,7 +181,7 @@ def test_words_instead_of_a_number_are_unchanged(check, tmp_path):
     check(
         "no number at all still asks for a number",
         out[0].text,
-        "Sorry, I need a number for that one - or just say you are not sure.",
+        "Sorry, I need a number for that one — or just say you are not sure.",
     )
 
 
@@ -185,15 +189,15 @@ def test_an_urdu_family_is_told_in_urdu(check):
     """Every Urdu line is agreed before a family sees it. This one is agreed, so an
     Urdu family now gets it in Urdu rather than the English sentence."""
 
-    from shalamar import urdu
+    from shalamar import translation
 
     book = urdu_words()
-    english = "That does not look right for this question. Please check and send it again, or say you are not sure."
+    english = "That does not look right for this question. Please check again or say you are not sure."
     check("it is in the book", english in book["messages"], True)
     check("and agreed", book["messages"][english]["agreed"], True)
     check(
         "so an Urdu family hears it in Urdu",
-        urdu.say(english, "ur"),
-        "یہ اس سوال کے لیے ٹھیک نہیں لگتا۔ دوبارہ دیکھ کر بھیج دیں، یا بتا دیں کہ آپ کو پتہ نہیں۔",
+        translation.say(english, "ur"),
+        "یہ اس سوال کے لیے ٹھیک نہیں لگتا۔ براہِ کرم دوبارہ دیکھیں یا بتا دیں کہ آپ کو پتہ نہیں۔",
     )
-    check("an English family is unchanged", urdu.say(english, "en"), english)
+    check("an English family is unchanged", translation.say(english, "en"), english)

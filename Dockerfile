@@ -48,9 +48,9 @@ COPY media/ ./media/
 COPY config/ ./config/
 COPY migrations/ ./migrations/
 COPY alembic.ini ./
-# Only the tools that run on the server. The test tools (e2e_server, fake_whatsapp, the test
-# families, the snapshot and API-contract scripts) stay in the source, not in the image.
-COPY tools/staff.py tools/maintenance.py tools/whatsapp_doctor.py tools/forget_family.py tools/api_key.py ./tools/
+# Only the tools that run on the server. The test tools (e2e_server, the test families,
+# the snapshot and API-contract scripts) stay in the source, not in the image.
+COPY tools/staff.py tools/maintenance.py tools/update.py tools/whatsapp_doctor.py tools/forget_family.py tools/api_key.py ./tools/
 COPY --from=pages /build/frontend/dist ./frontend/dist
 
 # The project folder is /app; everything that changes (database, backups) is on /data.

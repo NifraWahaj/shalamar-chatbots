@@ -12,11 +12,9 @@ The states a number can be in:
   active         verified
   disabled       enrolled but switched off by Shalamar
 
-A registered number (waiting for its code, active or switched off) that writes an
-emergency gets the emergency reply whatever its state: a caregiver saying the child is
-not breathing is not told to send a code. That check runs before this one. A number
-nobody registered gets only the "please register" reply, even for an emergency
-(Nifra, 22 Dec 2026).
+An emergency is answered before anything else once one of the number's codes has been accepted
+(src/shalamar/router.py). Until then, and while a replacement code waits, it gets the same reply as
+any other message: "please register", or "send your code".
 """
 
 from __future__ import annotations
@@ -25,7 +23,10 @@ import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from shalamar import auth
+from shalamar import auth, lines
+from shalamar.paths import ROOT
+
+_say = lines.lookup(ROOT / "languages")
 
 OTP_DIGITS = 6
 OTP_VALID_HOURS = 24  # how long a code may be used for
@@ -36,10 +37,7 @@ UNKNOWN, AWAITING_OTP, ACTIVE, DISABLED = ("unknown", "awaiting_otp", "active", 
 # numbers since the beginning (src/shalamar/auth.py).
 MAX_CODE_TRIES = auth.MAX_FAILURES  # wrong codes before this number cannot try again...
 CODE_LOCK_MINUTES = auth.LOCK_MINUTES  # ...for this long
-TOO_MANY_TRIES = (
-    f"Too many tries. Please wait {CODE_LOCK_MINUTES} minutes and try again, "
-    "or call Shalamar on 042-111-205-205 for help."
-)
+TOO_MANY_TRIES = _say("codes.too_many_tries").format(minutes=CODE_LOCK_MINUTES)
 
 
 def _now() -> datetime:
@@ -82,11 +80,8 @@ def state_of(enrolment: dict | None) -> str:
 
 
 # Said before the family has chosen a language, so in English and Urdu in one message.
-SEND_CODE = "Please send your Shalamar code.\nبراہ کرم شالامار کا کوڈ بھیجیں۔"
-WRONG_CODE = (
-    "That code didn't work. Check it or call 042-111-205-205.\n"
-    "یہ کوڈ درست نہیں۔ دوبارہ دیکھیں یا 042-111-205-205 پر کال کریں۔"
-)
+SEND_CODE = _say("codes.send")
+WRONG_CODE = _say("codes.wrong")
 
 
 def looks_like_code(text: str) -> bool:

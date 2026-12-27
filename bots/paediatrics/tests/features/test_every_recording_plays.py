@@ -12,10 +12,9 @@ import re
 from pathlib import Path
 
 import pytest
-import yaml
 from helpers import app_conversation, router_for
 
-from shalamar import urdu, voice, whatsapp
+from shalamar import lines, translation, voice, whatsapp
 from shalamar.items import Item
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -31,19 +30,21 @@ SAMPLE = {
 
 
 def _recorded() -> list[tuple[str, str, Path]]:
+    """Each line with a recording (voice.to_record): its language, its English as sent, and the file."""
     out = []
-    for folder in FOLDERS:
-        for language in ("en", "ur"):
-            audio = folder / language / "audio"
-            for english, e in yaml.safe_load((audio / "index.yaml").read_text(encoding="utf-8")).items():
-                out.append((language, english, audio / e["file"]))
+    for language in ("en", "ur"):
+        for home, line_id, _, current in voice.to_record(language, FOLDERS):
+            if current:
+                out.append(
+                    (language, lines.catalogue(home)[line_id]["en"], home / language / "audio" / f"{line_id}.ogg")
+                )
     return out
 
 
 def _filled(english: str, language: str) -> str:
     values = dict(SAMPLE, language="اردو" if language == "ur" else "English")
     text = re.sub(r"\{(\w+)\}", lambda m: values.get(m[1], "Sara"), english)
-    return urdu.right_to_left(urdu.say(text, "ur")) if language == "ur" else text
+    return translation.right_to_left(translation.say(text, "ur")) if language == "ur" else text
 
 
 @pytest.fixture(scope="module")

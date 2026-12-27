@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from shalamar import clock
+from shalamar import clock, languages
 from shalamar.store import normalise_phone
 
 
@@ -19,14 +19,14 @@ def count(n: int, one: str, many: str = "") -> str:
 def set_language(store, by: dict, phone: str, language: str) -> dict:
     """The language the chatbot writes to this family in.
 
-    A family can change it themselves by writing "urdu" or "english" (conversation.py), but a
+    A family can change it themselves by writing its name ("urdu", "english": typed.py), but a
     family who cannot read the language they are stuck in cannot be told that, so staff need
     the same switch.
     """
     if store.enrolment(phone) is None:
         return {"error": "This number is not registered."}
-    if language not in ("en", "ur"):
-        return {"error": "Choose English or Urdu."}
+    if not languages.known(language):
+        return {"error": f"Choose {' or '.join(languages.name(code) for code in languages.codes())}."}
     store.set_family_language(phone, language)
     store.audit("language_switched", sender_id=normalise_phone(phone), detail=f"{language} by {by['username']}")
     return {"ok": True}
@@ -69,13 +69,18 @@ def change_number(store, by: dict, phone: str, new_phone: str) -> dict:
 
 
 def remove_family(store, by: dict, phone: str, forget: Callable[[list[str]], list[str]] | None = None) -> dict:
-    """Remove a family and all their records, after a backup. `forget`: tells each chatbot that keeps
-    records of its own outside the platform's store (its `forget` hook) to remove theirs, and returns
-    the names of those that could not; the Audit Log says so."""
+    """Remove a registered family and all their records (`forget_number`)."""
     e = store.enrolment(phone)
     if e is None:
         return {"error": "This number is not registered."}
-    digits = e["phone"]
+    gone = forget_number(store, by, e["phone"], forget)
+    return {"ok": True, **{k: v for k, v in gone.items() if k not in ("counted", "phones", "left")}}
+
+
+def forget_number(store, by: dict, digits: str, forget: Callable[[list[str]], list[str]] | None = None) -> dict:
+    """Remove a number's family and all their records, after a backup. `forget`: tells each chatbot
+    that keeps records of its own outside the platform's store to remove theirs (plug.Calls.forget),
+    and returns the names of those that could not; the Audit Log says so (`left`)."""
     root = Path(getattr(store, "path", "data/triage.db")).parent
     store.backup_to(root / "backups" / f"before-remove-{digits[-4:]}-{clock.file_stamp()}.db")
     family = store.family_of("phone", digits)
@@ -89,4 +94,4 @@ def remove_family(store, by: dict, phone: str, forget: Callable[[list[str]], lis
         + f" by {by['username']}"
         + (f"; not removed by: {', '.join(left)}" if left else ""),
     )
-    return {"ok": True, **{k: v for k, v in gone.items() if k not in ("counted", "phones")}}
+    return {**gone, "left": left}

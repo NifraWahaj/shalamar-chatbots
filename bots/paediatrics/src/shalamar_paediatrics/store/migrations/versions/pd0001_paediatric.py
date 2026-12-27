@@ -1,7 +1,7 @@
 """The paediatric chatbot's tables (children, assessments and their answers and findings, where each
 family's conversation is, check-ins, medicine, clinician triage, the children's further MR numbers and
-links, and the families' web app), as they were when the platform's first chain ended (platform step
-6). In the platform's database file, after the platform's own tables: a child belongs to a household.
+links, and the families' web app), as they were when the platform's first chain ended.
+In the platform's database file, after the platform's own tables: a child belongs to a household.
 
 Revision: pd0001
 Follows:  (the first)

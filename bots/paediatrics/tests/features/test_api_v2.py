@@ -12,6 +12,7 @@ served, and that frontend/openapi.json matches the code.
 import json
 import subprocess
 import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -43,10 +44,11 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     store = staff_conv.store
     terminal = {"id": "", "username": "terminal", "name": "terminal"}
     for u, n, roles, job in [
-        ("ada", "Ada Admin", ["doctor", "front_desk", "system_admin"], "it_officer"),
-        ("sam", "Sam Staff", ["doctor", "front_desk"], "consultant"),
+        ("ada", "Ada Admin", ["doctor", "registration_officer", "system_admin"], "it_officer"),
+        ("sam", "Sam Staff", ["doctor", "registration_officer"], "consultant"),
+        ("lea", "Lea Lead", ["programme_lead"], "consultant"),
         ("vic", "Vic Viewer", ["viewer"], ""),
-        ("nur", "Fay Front Desk", ["front_desk"], "registration_officer"),
+        ("nur", "Fay Front Desk", ["registration_officer"], "registration_officer"),
         ("hod", "Hamid Head", ["viewer"], "hod"),
     ]:
         assert accounts.create(store, terminal, u, n, roles, PASSWORD, job_title=job, works_in=["paediatrics"]).get(
@@ -94,7 +96,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check("and never shows a password hash", "pbkdf2" in res.text, False)
     caps = {u: client(u).get(V2 + "/auth/me").json() for u in ("ada", "sam", "vic", "nur", "hod")}
     check(
-        "a viewer reads cases and does nothing else (but the staff training)",
+        "a viewer reads cases and does nothing else (but Help)",
         {k for k, v in caps["vic"]["capabilities"].items() if v},
         {"view_cases", "view_training"},
     )
@@ -109,9 +111,9 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         {"act_on_cases": True, "use_registry": True, "manage_staff": False},
     )
     check(
-        "the front desk has the registry and nothing else (but the staff training)",
+        "the front desk has the registry and nothing else (but Help)",
         {k for k, v in caps["nur"]["capabilities"].items() if v},
-        {"use_registry", "view_training"},
+        {"use_registry", "correct_number", "view_training"},
     )
     check("a Head of Department (Viewer) does not read the Audit Log", caps["hod"]["capabilities"]["read_audit"], False)
     check(
@@ -122,7 +124,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "the roles and job title are described",
         (caps["sam"]["roles"], caps["sam"]["role_titles"], caps["sam"]["job_title_short"], caps["sam"]["department"]),
-        (["doctor", "front_desk"], ["Doctor", "Front desk"], "Consultant", "Paediatrics"),
+        (["doctor", "registration_officer"], ["Doctor", "Registration Officer"], "Consultant", "Paediatrics"),
     )
 
     ada, sam, vic, nur = client("ada"), client("sam"), client("vic"), client("nur")
@@ -152,7 +154,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "a taken username is a 400 with the reason",
         (res.status_code, res.json()),
-        (400, {"error": "That username is taken."}),
+        (400, {"error": "This username is already in use."}),
     )
     res = ada.post(V2 + "/staff", json={"username": "x1", "name": "X", "roles": ["doctor"], "password": "short"})
     check("a short password is refused by the same rule as before", res.json()["error"], "Use at least 10 characters.")
@@ -164,7 +166,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "nobody changes their own roles (separation of duties)",
         (res.status_code, res.json()["error"]),
-        (400, "You cannot change your own roles or programmes, or switch off your own account."),
+        (400, "You cannot change your own roles or programmes, or deactivate your own account."),
     )
     res = ada.patch(V2 + f"/staff/{omar}", json={"roles": ["doctor", "viewer"]})
     check(
@@ -176,7 +178,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "Staff Accounts offers the roles and the job titles",
         ([r["id"] for r in options["roles"]], len(options["job_titles"])),
-        (["doctor", "viewer", "front_desk", "communications", "system_admin"], 8),
+        (["system_admin", "programme_lead", "doctor", "registration_officer", "viewer"], 8),
     )
     listed = ada.get(V2 + "/staff").json()
     check("the list never shows a password hash", "pbkdf2" in json.dumps(listed), False)
@@ -335,7 +337,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "Other needs a note",
         (res.status_code, res.json()["error"]),
-        (400, "Say why the chatbot is being paused."),
+        (400, "Enter the reason for pausing."),
     )
     res = ada.post(V2 + "/system/pause", json={"reason": "other", "note": "Shalamar asked us to"})
     check(
@@ -381,9 +383,9 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     before = viewed()
     detail = vic.get(V2 + f"/cases/{case_id}").json()
     check(
-        "a case has its path, conversation and story",
-        (len(detail["steps"]) > 0, len(detail["chat"]) > 0, "headline" in detail["story"]),
-        (True, True, True),
+        "a case has its path and conversation",
+        (len(detail["route"]["steps"]) > 0, len(detail["conversation"]) > 0),
+        (True, True),
     )
     check("reading a case is recorded by the server, with who read it", viewed(), before + 1)
     vic.get(V2 + f"/cases/{case_id}")
@@ -439,12 +441,14 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         (med["can_prescribe"], vic.get(V2 + f"/cases/{case_id}/medicine").json()["can_prescribe"]),
         (True, False),
     )
-    chart = vic.get(V2 + "/flowchart").json()
-    check(
-        "the IMNCI chart and the guideline help are there",
-        (len(chart["nodes"]) > 20, len(vic.get(V2 + "/guideline-help").json()) > 20),
-        (True, True),
-    )
+    tomorrow = (datetime.now(UTC) + timedelta(hours=5, days=1)).date().isoformat()
+    course = {"medicine": "Amoxicillin syrup", "dose": "5 ml", "per_day": 4, "times": med["default_times"]["4"],
+              "days": 3, "start_date": tomorrow, "reminder": "dose"}  # fmt: skip
+    res = sam.post(V2 + f"/cases/{case_id}/medicine", json={"course": course})
+    check("a medicine given 4 times a day", (res.status_code, [c["times"] for c in res.json()["courses"]]),
+          (201, [["08:00", "12:00", "16:00", "20:00"]]))  # fmt: skip
+    chart = vic.get(V2 + "/programmes/paediatrics/chart").json()
+    check("the IMNCI chart is there", len(chart["nodes"]) > 20, True)
 
     # ---- the audit log ---------------------------------------------------------------------------
     hod = client("hod")
@@ -484,11 +488,20 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
             res.text.lstrip("\ufeff").splitlines()[0],
             ada.get(V2 + "/audit", params={"q": "Audit Log exported"}).json()["counts"]["all"] >= 1,
         ),
-        ("text/csv; charset=utf-8", '"When","Who","What","Child","Family","Details","Entry"', True),
+        (
+            "text/csv; charset=utf-8",
+            '"When","Who","What","Patient","Case","Family","Family reference","Details","Entry"',
+            True,
+        ),
     )
 
-    check("viewers cannot export the de-identified case data", hod.get(V2 + "/study/export.csv").status_code, 403)
-    res = ada.get(V2 + "/study/export.csv")
+    check(
+        "viewers cannot export the de-identified case data",
+        hod.get(V2 + "/programmes/paediatrics/study.csv").status_code,
+        403,
+    )
+    check("nor administrators", ada.get(V2 + "/programmes/paediatrics/study.csv").status_code, 403)
+    res = client("lea").get(V2 + "/programmes/paediatrics/study.csv")
     head = res.text.lstrip("\ufeff").splitlines()[0].split(",")
     check(
         "the de-identified case data: one row per check, study codes, no names or numbers, and recorded",

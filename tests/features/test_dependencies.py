@@ -56,10 +56,12 @@ def unversioned(path: Path, workspace: set[str]) -> list[str]:
 
 
 def test_every_chatbot_s_pyproject_is_found(check):
+    """A chatbot's folder left out of the workspace would go unchecked."""
+    on_disk = [ROOT / "pyproject.toml", *(ROOT / "bots").glob("*/pyproject.toml")]
     check(
-        "the platform and the paediatric chatbot",
-        [str(p.relative_to(ROOT)) for p in _projects()],
-        ["pyproject.toml", "bots/paediatrics/pyproject.toml"],
+        "the platform and every chatbot in bots/",
+        sorted(str(p.relative_to(ROOT)) for p in _projects()),
+        sorted(str(p.relative_to(ROOT)) for p in on_disk),
     )
 
 

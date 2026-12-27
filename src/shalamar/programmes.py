@@ -1,6 +1,6 @@
 """
 One staff portal for every chatbot on the shared number: the programmes, who sees which, and the
-one case list (agreed with Nifra, 22 Dec 2026).
+one case list.
 
 - The programmes are the chatbots' own descriptions (src/shalamar/plug.py): their names and case
   prefixes are not kept here.
@@ -8,7 +8,7 @@ one case list (agreed with Nifra, 22 Dec 2026).
 - Lists show initials and the case number; the full name and MR number are only on the case
   page, and opening it is recorded in the Audit Log.
 - Each staff account works in one or more programmes and sees only their cases and alerts.
-  Administrators (system_admin) see every programme.
+  One with the all_programmes permission (config/access.yaml) works in every programme.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from functools import cache
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import plug, settings
+from shalamar import permissions, plug, settings
 
 
 @cache
@@ -60,8 +60,8 @@ def parse(text: str | None) -> list[str]:
 
 
 def of_staff(user: dict) -> set[str]:
-    """The programmes a staff member sees: every one for an administrator."""
-    if "system_admin" in (user.get("roles") or []):
+    """The programmes a staff member works in: every one with the all_programmes permission."""
+    if permissions.has(user, "all_programmes"):
         return set(known())
     return set(user.get("programmes") or [])
 

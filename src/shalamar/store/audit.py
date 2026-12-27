@@ -1,6 +1,6 @@
 """The Audit Log: every entry chained to the one before, so a change shows.
 
-It keeps IDs only (Nifra, 22 Dec 2026): the family an entry is about (its household id, never its
+It keeps IDs only: the family an entry is about (its household id, never its
 phone number), the child's id, the case's id, the staff member. What an entry says about the family
 in words (a name before and after a correction, an MR number, the number before a change, a
 medicine, a doctor's note, the parent's own words) goes in the family's own history
@@ -22,10 +22,6 @@ from shalamar.store.base import (
 
 
 class Audit(Connection):
-    def recent_audit(self, limit: int = 500) -> list[dict]:
-        rows = self.db.execute("SELECT * FROM audit ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
-        return [dict(r) for r in rows]
-
     def audit(
         self,
         action: str,
@@ -86,18 +82,26 @@ class Audit(Connection):
         db.commit()
 
     def audit_viewed(
-        self, actor: str, case_ref: str, *, channel="", sender_id="", subject="", minutes: int = 30
+        self,
+        actor: str,
+        case_ref: str,
+        *,
+        channel="",
+        sender_id="",
+        subject="",
+        minutes: int = 30,
+        action: str = "case_viewed",
     ) -> bool:
-        """A staff member opened a case. Recorded once per person per case every
-        half hour: the case page refreshes itself every few seconds."""
+        """A staff member opened a case (or, with another `action`, a page). Recorded once per person per
+        case every half hour: the case page refreshes itself every few seconds."""
         since = (datetime.now(UTC) - timedelta(minutes=minutes)).isoformat(timespec="seconds")
         seen = self.db.execute(
-            "SELECT 1 FROM audit WHERE action='case_viewed' AND actor=? AND detail=? AND at>=? LIMIT 1",
-            (actor, case_ref, since),
+            "SELECT 1 FROM audit WHERE action=? AND actor=? AND detail=? AND at>=? LIMIT 1",
+            (action, actor, case_ref, since),
         ).fetchone()
         if seen:
             return False
-        self.audit("case_viewed", channel=channel, sender_id=sender_id, subject=subject, detail=case_ref, actor=actor)
+        self.audit(action, channel=channel, sender_id=sender_id, subject=subject, detail=case_ref, actor=actor)
         return True
 
     def audit_about(self, action: str, ref: str) -> list[dict]:
@@ -174,17 +178,6 @@ class Audit(Connection):
                 return {"ok": False, "checked": n, "broken_at": r["id"], "at": r["at"]}
             prev, n = r["hash"], n + 1
         return {"ok": True, "checked": n, "head": prev}
-
-    def rechain_audit(self) -> None:
-        """Fingerprint every entry again, in order. Only for setting the chain up on an
-        existing database. Never part of normal running."""
-        prev = ""
-        for r in self.db.execute("SELECT * FROM audit ORDER BY id").fetchall():
-            row = {k: r[k] for k in ("at", "channel", "sender_id", "action", "subject", "detail", "actor", "family")}
-            h = audit_hash(prev, row)
-            self.db.execute("UPDATE audit SET prev_hash=?, hash=? WHERE id=?", (prev, h, r["id"]))
-            prev = h
-        self.db.commit()
 
     def audit_between(self, start: str | None, end: str | None, limit: int = 5000) -> list[dict]:
         """Entries newest first, optionally from one date to another (inclusive)."""
