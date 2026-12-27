@@ -107,7 +107,7 @@ flowchart LR
 | `frontend/src/` | Staff portal (`features/<page>/`), each chatbot's own panes and pages (`bots/<programme>/`), shared UI (`components/`) |
 | `frontend/openapi.json` | The API contract the frontend types are generated from |
 | `tests/` | The platform's own tests, with no chatbot listed |
-| `tools/` | Command-line tools: staff accounts, API keys, removing a family, WhatsApp checks, test chat |
+| `tools/` | Command-line tools: staff accounts, API keys, removing a family, WhatsApp checks |
 | `deploy/caddy/`, `compose*.yaml`, `Dockerfile` | Running on a server |
 
 ### How a message becomes a result
@@ -289,7 +289,6 @@ make install                          # Python and staff page packages, and the 
 cp .env.example .env                  # leave the WhatsApp settings blank
 make build                            # the staff pages
 uv run python -m shalamar.web         # the staff portal, port 8000
-uv run tools/fake_whatsapp.py         # in another Terminal: chat as a family, with no phone
 ```
 
 The command `uv run python -m shalamar.whatsapp` runs the WhatsApp service on port 8001. The service
@@ -2020,18 +2019,6 @@ CHATBOTS=shalamar_paediatrics.bot,shalamar_appointments.bot uv run tools/export_
 ```
 
 Each command must exit with 0. Check both the summary and the exit status using `echo $?`.
-
-To talk to it by hand in the Terminal, with no phone and no Meta account:
-
-```bash
-mkdir -p /tmp/try
-CHATBOTS=shalamar_appointments.bot TRIAGE_DB=/tmp/try/try.db uv run tools/fake_whatsapp.py
-```
-
-Every message goes through the real code. Sign-up is off, so no code or consent is needed. Prefix
-the command with `REQUIRE_ENROLMENT=1` to see the reply to an unregistered number. To tap a button,
-type its id (`book`). The tool runs no scheduled rounds, so check-ins do not arrive; test them in
-the chatbot's tests. Never point `TRIAGE_DB` at the real database.
 
 ### 11. The Docker image
 
