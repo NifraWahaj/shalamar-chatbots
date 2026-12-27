@@ -26,8 +26,8 @@ each update the database when they start, before any data is read.
 **Changing the tables.**
 
 1. `make migration m="add the staff phone column"` writes the platform's next migration,
-   `versions/pf0002_add_the_staff_phone_column.py`; `make migration chain=paediatrics m="..."` that
-   of the Paediatrics chatbot (`pd0002_...`). State in the docstring what changes and why.
+   `versions/pf00NN_add_the_staff_phone_column.py`, with the next free number; `make migration chain=paediatrics m="..."` that
+   of the Paediatrics chatbot (`pd00NN_...`). State in the docstring what changes and why.
 2. Fill in `upgrade()` with SQL, as the store does:
 
    ```python

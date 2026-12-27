@@ -44,9 +44,13 @@ Shalamar Triage shares one WhatsApp number and staff portal across chatbots. The
   - [Study and case data](#study-and-case-data)
   - [Running it](#running-it)
 
-The related guides cover the [user manual](user-manual.md), [installation
-guide](installation-guide.md), [staff portal](../frontend/README.md), [database
-changes](../migrations/README.md) and [media](../media/README.md).
+Hospital staff use the [user manual](user-manual.md), and the server is described in the
+[installation guide](installation-guide.md). Some folders have a README of their own, with the details needed
+to work there:
+
+- [Staff portal](../frontend/README.md): commands, the API contract, adding a page, browser tests
+- [Database migrations](../migrations/README.md): changing a table
+- [Paediatrics](../bots/paediatrics/README.md) and its [pictures and clips](../bots/paediatrics/media/README.md)
 
 ## How it fits together
 
@@ -320,9 +324,8 @@ A developer can add a chatbot without changing platform code. [Adding a chatbot]
 provides the steps and a small working example.
 
 - **What families see and hear** (the rules, every message and question, the Urdu, pictures,
-  clips and voice notes) is clinical content. Do not change it here: any change goes through the
-  research team and is approved by a Shalamar doctor first. The tests guard it: a changed result
-  shows in the snapshot test (`bots/paediatrics/tests/test_snapshot.py`), and a changed message in
+  clips and voice notes) is clinical content. The tests show a changed result
+  in the snapshot test (`bots/paediatrics/tests/test_snapshot.py`), and a changed message in
   `bots/paediatrics/tests/test_family_messages.py`.
 - **Permissions.** Define a new permission in `permissions.py` and grant it in `config/access.yaml`.
   The code checks for a permission, never for a role.

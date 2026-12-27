@@ -2,7 +2,7 @@
 
 This guide is for Shalamar's IT team. It describes how to install, operate, back up and update Shalamar
 Triage, which consists of the shared WhatsApp number, the staff portal and the chatbots. Section 13 lists
-Shalamar's own responsibilities and when they apply. Run all commands on the server, as the user account
+the changes that affect the service. Run all commands on the server, as the user account
 of the chatbot, from the project folder (`/srv/triage` in this guide).
 
 ## 1. System overview
@@ -28,16 +28,10 @@ families pass through Meta (WhatsApp).
 
 ## 2. Requirements
 
-- **Server:** Ubuntu 24.04 LTS, in Shalamar's building or in a cloud region that Shalamar approves.
-  **The pilot server** follows Shalamar's recommendation of November 2026: the Basic Linux VPS of Database
-  Mart, with 4 cores, 8 GB of memory, a 140 GB SSD, Ubuntu Server 24.04 LTS, a dedicated IPv4 address,
-  Docker and Docker Compose. This storage is sufficient for the pilot (300 registered families and fewer
-  than 20 simultaneous conversations): the application requires about 500 MB and the data less than 1 GB.
-  Upgrade the server if System status or monitoring shows that it is necessary. Two points remain to be
-  confirmed: the location of the data centre, with Shalamar's approval of that location for patient data,
-  and whether the disk is encrypted.
-- **Off-server backup storage:** a separate FTP server provided by Shalamar (section 7). The project owner
-  sets up and manages the backups and their schedule.
+- **Server:** a virtual server with 4 cores, 8 GB of memory and a 140 GB disk, running Ubuntu Server 24.04
+  LTS. This is sufficient for the pilot (300 registered families and fewer than 20 simultaneous
+  conversations): the application requires about 500 MB and the data less than 1 GB.
+- **Off-server backup storage:** Shalamar's separate FTP server (section 7).
 - **One DNS name** that points to the server: `chatbot.shalamarhospital.org.pk`. The staff portal uses this
   address, and Meta's webhook uses `/webhook` on it. Staff can open the portal from any network with their
   account.
@@ -50,18 +44,26 @@ families pass through Meta (WhatsApp).
 The following commands secure the server, install Docker, copy the release files and start the services.
 
 ```bash
-# Updates, a user for the chatbot, SSH by key only, firewall
+# Updates, a user for the chatbot that signs in by key only, firewall
 sudo apt update && sudo apt full-upgrade -y && sudo apt install -y unattended-upgrades curl
 sudo adduser triage && sudo usermod -aG sudo triage      # its password is for sudo, not for signing in
 #   copy the team's SSH keys to /home/triage/.ssh/authorized_keys, and check that `triage` can sign in
-#   with a key and use sudo BEFORE the next two lines. A file of its own, read first: Ubuntu's
-#   sshd_config.d/50-cloud-init.conf can otherwise keep password sign-in on.
-printf 'PasswordAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/00-triage.conf
+#   with a key and use sudo BEFORE the next lines. They turn off password sign-in for `triage` only:
+#   the server's other accounts sign in as before. Nobody can sign in as root.
+sudo tee /etc/ssh/sshd_config.d/00-triage.conf <<'END'
+PermitRootLogin no
+Match User triage
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+END
 sudo sshd -t && sudo systemctl restart ssh
+#   Keep this window open, and check in a second one that `triage` and the server's own administrator
+#   account can both still sign in.
 sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable
 
 # Docker: https://docs.docker.com/engine/install/ubuntu/ , then
 sudo usermod -aG docker triage
+#   sign out and sign in again: the new group applies only after that
 
 # The compose files, proxy settings and scripts of the release (the app itself comes as an image).
 # On the server: sudo mkdir -p /srv/triage && sudo chown triage:triage /srv/triage
@@ -162,23 +164,22 @@ signal stops.
 
 The backups contain patient data, and plain FTP sends files and passwords without encryption. Two protections
 are therefore used together. Each backup is **encrypted on this server before it is sent**, so that the FTP
-server holds only encrypted files. The connection uses **FTPS** (FTP over TLS) if Shalamar's FTP server offers
-it, or SFTP if that is available.
+server holds only encrypted files. The connection uses **FTPS** (FTP over TLS), which Shalamar's FTP server
+accepts. That server does not offer SFTP.
 
-Request the following from Shalamar's IT team: the FTP host, an account used only for these backups, whether
-the server offers FTPS or SFTP, and how long files are kept.
+The setup uses the address, user name and password of the FTP server.
 
 1. Install the tools: `sudo apt install -y lftp gnupg`.
 2. Create the encryption passphrase as the user `triage`:
    `openssl rand -base64 32 > ~/.backup-pass && chmod 600 ~/.backup-pass`.
-   **Warning:** Keep a copy of the passphrase outside this server, in the project owner's password manager.
+   **Warning:** Keep a copy of the passphrase in a password manager, not on this server.
    If the server is lost, the backups cannot be opened without the passphrase.
 3. Save the FTP login in `~/.netrc` and run `chmod 600 ~/.netrc`:
    ```
    machine <ftp host> login <ftp user> password <ftp password>
    ```
-4. Save the address in `~/.triage-ops` and run `chmod 600 ~/.triage-ops`. Use `OFFSITE_URL=ftp://<ftp host>`
-   for FTPS, or `OFFSITE_URL=sftp://<host>` for SFTP. The script refuses plain FTP.
+4. Save the address in `~/.triage-ops` and run `chmod 600 ~/.triage-ops`. Use `OFFSITE_URL=ftp://<ftp host>`.
+   The script always encrypts the connection and refuses plain FTP.
 
    **Shalamar's FTP server uses a self-signed certificate**, so the script must be set to accept that
    certificate and no other. Save the certificate and display its fingerprint:
@@ -187,15 +188,16 @@ the server offers FTPS or SFTP, and how long files are kept.
    openssl x509 -in ~/.offsite-cert.pem -noout -fingerprint -sha256 -enddate
    echo 'OFFSITE_CERT=$HOME/.offsite-cert.pem' >> ~/.triage-ops
    ```
-   **Ask Shalamar's IT team to read the fingerprint from their server, and compare the two.** Only this
-   comparison proves that the certificate belongs to their server. When the certificate is renewed or
+   Compare the fingerprint with the one shown on the FTP server itself. If the two match, the certificate
+   belongs to that server. When the certificate is renewed or
    expires, the copies stop and administrators receive an alert. Repeat this step in that case.
 5. Run the script once manually: `/srv/triage/deploy/offsite-backup.sh`. The script makes a new backup, tests
    that it can be restored, encrypts it, sends it, and retrieves it to compare the two copies. Only then does
    it delete all copies except the most recent 14. The output must end with "done".
-6. Run `crontab -e` and add the following line, which runs the script every night at 04:00 server time:
+6. Run `crontab -e` and add the following line, which runs the script every night at 03:00 Pakistan time. The
+   server's clock is in UTC, five hours behind, so the line says 22:00:
    ```
-   0 4 * * * /srv/triage/deploy/offsite-backup.sh >> $HOME/offsite-backup.log 2>&1
+   0 22 * * * /srv/triage/deploy/offsite-backup.sh >> $HOME/offsite-backup.log 2>&1
    ```
 
 ### Failure of the copies
@@ -239,7 +241,8 @@ Use this procedure if the live database is lost or damaged.
 A release is a version tag, for example `v1.2.0`. When a version is tagged and the checks pass, the image is
 built once and stored in the private registry (`.github/workflows/image.yml`).
 
-Carry out the update late at night, when few families write, and allow one hour. Run on the server:
+Carry out the update at a time when few families write, but not at 03:00 Pakistan time, when the nightly
+backup runs. Allow one hour. Run on the server:
 
 ```bash
 dc exec web python tools/update.py prepare          # stops new checks, families finish theirs
@@ -345,16 +348,11 @@ issues a new code.
 | A backup is late or has failed | `dc ps`, `df -h` | `dc logs --tail 50 maintenance`; free disk space |
 | "Backups are not working" alert, or no new copy on the FTP server | `tail ~/offsite-backup.log` | Run `deploy/offsite-backup.sh` manually; check the FTP host, login and FTPS |
 
-## 13. Shalamar's responsibilities
+## 13. Changes that affect the service
 
-| Time | Action | Responsible |
+| Change | Effect | Section |
 |---|---|---|
-| Before the first family | Read "Replies to emergencies" in the [user manual](user-manual.md#replies-to-emergencies), section 9, and confirm that the described behaviour is acceptable | Doctor responsible for each chatbot |
-| Before the first family | Assign a person to watch the portal on each shift, and inform staff of the hours that are not covered | Management |
-| Before the first family | Confirm that ethics approval is in place: families are asked to take part in a research study | Management |
-| Before the first family | Provide the WhatsApp number and access to the Meta business account, message templates included | Management, IT |
-| Once, at set-up | Read the fingerprint of the backup server's certificate to the project team for comparison (section 7) | IT |
-| Every working day | Open the portal and check for system and backup alerts | System Administrator |
-| Before renewing the backup server's certificate, or changing its address or login | Inform the project team. Otherwise the nightly copies stop | IT |
-| Before changing the web address, the WhatsApp number or the Meta account | Inform the project team. Otherwise the chatbots stop working | IT |
-| Before registering more than about 300 families | Ask the project team to check the server's size | Management |
+| The backup server's certificate, address or login changes | The nightly copies stop until the new values are saved on this server | 7 |
+| The web address changes | The staff portal and the chatbots stop until the new address is set here and in Meta's app | 4, 5 |
+| The WhatsApp number or the Meta account changes | The chatbots stop until the new values are set | 4, 5 |
+| More than about 300 families are registered | The server was sized for 300 families. System status shows the free disk space | 2 |

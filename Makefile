@@ -50,7 +50,7 @@ test-web:
 
 check: lint types contract test  ## everything above: run before pushing
 
-coverage:  ## the paediatric chatbot's suite (it covers the platform too) with a line-by-line report: htmlcov/index.html
+coverage:  ## the Paediatrics suite (it covers the platform too) with a line-by-line report: htmlcov/index.html
 	CHATBOTS=$(APP_CHATBOTS) $(UV) pytest bots/paediatrics/tests --cov --cov-report=term --cov-report=html
 	@echo "Open htmlcov/index.html"
 

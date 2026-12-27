@@ -1,14 +1,11 @@
 # Shalamar Triage
 
-Shalamar Triage allows several chatbots to share one WhatsApp number and one staff portal at Shalamar
-Hospital. A family registered at the hospital sends a one-time code and selects a chatbot, which then
-answers the family. Every message with a recording is also read aloud as a voice note, in English or
-Urdu, unless the family turns voice notes off. Staff use one portal for the cases, alerts and patients of
-all chatbots, and each team sees only its own.
+> Developed at LUMS with Shalamar Hospital.
 
-Developed at LUMS with Shalamar Hospital.
+Shalamar Triage lets families registered at Shalamar Hospital use the hospital's chatbots on WhatsApp, in
+English or Urdu. All chatbots share one WhatsApp number, and staff follow every case in one portal.
 
-## Architecture
+## How it works
 
 ```mermaid
 flowchart LR
@@ -30,50 +27,26 @@ flowchart LR
   staff([Hospital staff]) <--> web
 ```
 
-| Part | Purpose |
+1. Staff register a family in the portal and give them a one-time code.
+2. The family sends the code on WhatsApp, chooses a language and agrees to take part.
+3. The chatbot asks its questions and gives a result. An emergency result alerts staff in the portal.
+
+## Repository
+
+| Folder | Contents |
 |---|---|
-| **Platform** (`src/shalamar`, `frontend`) | The functions that all chatbots share: codes, consent, the menu, sending and receiving, the staff portal, staff accounts and roles, the Audit Log. Its code names no chatbot |
-| **Chatbots** (`bots/`) | One package for each chatbot, with its own questions, rules, wording, pictures and tests. The setting `CHATBOTS` lists the chatbots that run |
-| **WhatsApp service** (`shalamar.whatsapp`, port 8001) | Receives families' messages from Meta and replies |
-| **Staff portal** (`shalamar.web`, port 8000) | Cases, alerts, Patient Registry, staff accounts |
-| **Maintenance** | The daily backup and the Audit Log seal |
-| **Database** | SQLite, one file on the `/data` volume |
+| [`src/shalamar`](src/shalamar) | The platform that all chatbots share |
+| [`bots`](bots) | The chatbots, one folder each: [Paediatrics](bots/paediatrics/README.md) |
+| [`frontend`](frontend/README.md) | The staff portal |
+| [`migrations`](migrations/README.md) | Changes to the platform's database tables |
+| [`docs`](docs) | The guides |
+| [`deploy`](deploy) | Server scripts and the web server settings |
 
-Python 3.13 (FastAPI) and React, run with Docker.
+Built with Python 3.13, FastAPI, SQLite and React. It runs in Docker.
 
-## The chatbots
+## Run it on your computer
 
-| Chatbot | Purpose | Details |
-|---|---|---|
-| Paediatrics | Children aged 2 months to 5 years: how urgently a sick child needs to be seen (Pakistan IMNCI, 2019) | [bots/paediatrics](bots/paediatrics/README.md) |
-
-### Adding a chatbot
-
-A new chatbot requires no change to the platform's code:
-
-1. Create its package in `bots/<name>/`, with its description, conversation, wording in English and Urdu,
-   recordings, tables and tests.
-2. Add it to `CHATBOTS` in the settings. The menu, codes, consent, voice notes, case list, alerts and
-   Patient Registry then include it.
-3. Run its tests, and then `make check`.
-
-[The developer guide](docs/developer-guide.md#adding-a-chatbot) describes every step, with a small working example.
-
-## Installation on a server
-
-The system runs in Docker on one Linux server. Caddy provides HTTPS.
-
-```bash
-cp .env.example .env          # then enter the WhatsApp settings, the web address and the secrets
-docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
-docker compose exec web python tools/staff.py add <username> "Full Name" system_admin --programmes paediatrics
-```
-
-The [installation guide](docs/installation-guide.md) describes every step.
-
-## Local development
-
-Local development requires [uv](https://docs.astral.sh/uv/) and Node.js 20.19 or newer.
+This requires [uv](https://docs.astral.sh/uv/) and Node.js 20.19 or newer.
 
 ```bash
 make install                  # Python and frontend packages, the commit checks
@@ -84,24 +57,12 @@ uv run python -m shalamar.web            # staff portal: http://localhost:8000
 uv run python -m shalamar.whatsapp       # WhatsApp side: port 8001
 ```
 
-## Checks
+Before a change is merged, `make check` runs the code checks and the tests.
 
-```bash
-make check                    # lint, types, the API contract, the platform's tests and each chatbot's
-```
+## Documentation
 
-The rules, messages, Urdu text, pictures and recordings of a chatbot are clinical content. A Shalamar
-doctor must approve every change before it is merged. The platform's own messages to families
-(`knowledge/`, `languages/`) also require approval.
-
-## Documents
-
-| Document | Audience and content |
+| Guide | For |
 |---|---|
-| [User manual](docs/user-manual.md) | Shalamar staff: registering families, working with cases, administration, privacy |
-| [Installation guide](docs/installation-guide.md) | IT: the server, settings, WhatsApp, backups, updates |
-| [Developer guide](docs/developer-guide.md) | Developers: how the code is organised, setting up, tests, adding a chatbot, known limits |
-| [Paediatrics chatbot](bots/paediatrics/README.md) | The decisions of the chatbot, and the location of its rules and wording |
-| [Staff portal code](frontend/README.md) | Developers of the staff portal |
-| [Database changes](migrations/README.md) | Developers who change a table |
-| [Platform media](media/README.md), [Paediatrics media](bots/paediatrics/media/README.md) | Pictures, clips and recordings |
+| [User manual](docs/user-manual.md) | Hospital staff who use the portal |
+| [Installation guide](docs/installation-guide.md) | The person who installs, updates and backs up the server |
+| [Developer guide](docs/developer-guide.md) | Developers who change the code or add a chatbot |

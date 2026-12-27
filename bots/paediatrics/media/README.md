@@ -9,7 +9,7 @@ What the chatbot sends with its questions. Each one is named in the rulebook,
 | Clip | `<sign>.mp4`, with spoken copies `<sign>-en.mp4` and `<sign>-ur.mp4` (H.264 and AAC, under 30 seconds and 16 MB) | `video: <sign>.mp4` | A "Watch video" button; the copy in the family's language |
 | Voice note | `../languages/en/audio/<line id>.ogg`, `../languages/ur/audio/<line id>.ogg` | none: found by the line's id in `../languages/lines.yaml` | The message read aloud |
 
-A file that is missing costs the family nothing: the question goes out without it.
+If a file is missing, the question is sent without it.
 
 ## Changing one
 

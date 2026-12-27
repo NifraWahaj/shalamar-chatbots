@@ -28,10 +28,9 @@ dose, except a medicine a Shalamar doctor prescribed, repeated exactly as the do
 ## Clinical content
 
 The rules, every message families receive, the Urdu, and the pictures, clips and voice notes are
-clinical content. Do not change them in this copy: any change goes through the research team and is
-approved by a Shalamar doctor first.
+clinical content.
 
 The rules are checked against the booklet's own cases (`tests/test_clinical_cases.py`), a snapshot of
-every result for about 1,800 generated children (`tests/test_snapshot.py`), and safety checks that no
+every result for about 1,700 generated children (`tests/test_snapshot.py`), and safety checks that no
 danger sign is ever missed (`tests/test_safety.py`). The snapshot shows any change to a result, and
 `tests/test_family_messages.py` any change to a message.

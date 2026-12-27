@@ -26,7 +26,7 @@ by a Shalamar doctor, which is repeated exactly as the doctor entered it.
 
 ### Decision rules
 
-- Every result follows fixed rules taken from the booklet (`knowledge/imci_rules.yaml`). No result is
+- Every result follows fixed rules taken from the booklet. No result is
   decided by artificial intelligence.
 - The four danger signs are asked about for every child. The questions for each symptom that the child
   has (cough, diarrhoea, fever, ear problem) follow, and then the questions on nutrition and anaemia.
@@ -152,8 +152,8 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
    stopped the medicine reminders".
 7. After seeing the child, select **Record clinician triage**. Enter the doctor's own triage (Emergency,
    Seen today or Home care), the **outcome** (Admitted, Treated and sent home, or Referred elsewhere)
-   and the findings. **Complete this record for every child seen**, because the chatbot is compared with
-   doctors on this basis. Do not enter names in the findings.
+   and the findings. The study compares the chatbot's result with this record. Do not enter names in the
+   findings.
 8. If a check was filed under the wrong child, move it to the correct child in the same family.
 9. Withdraw a family from the study only when the family has asked Shalamar to stop taking part. Open one
    of their cases, open the **⋮** menu, select **Withdraw from study** and then **Withdraw**. The
@@ -205,12 +205,14 @@ they were written: never type a name or a number there, and read that column bef
 
 ## 8. Data and privacy
 
-- The following data is stored only on Shalamar's server: the numbers and language of each family; the
+- The following data is stored on Shalamar's server: the numbers and language of each family; the
   name, date of birth and MR number of each child; every check, message, check-in and medicine reminder;
   the triage recorded by doctors; staff accounts; and the Audit Log.
+- Every night, an encrypted copy of this data is sent to Shalamar's separate backup server. The most recent
+  14 copies are kept there.
 - Photos and files sent by families, locations and payment details are not stored.
 - Data leaves the server only as WhatsApp messages (through Meta), as codes sent to Shalamar's own
-  systems, and as de-identified case data.
+  systems, as de-identified case data, and as the encrypted backup copies.
 - The Audit Log records every case opened and every action.
 - The Audit Log stores references only. It contains no phone numbers, names, MR numbers, words written by
   parents, medicines or notes. The page shows these details only to staff who are permitted to see them,
@@ -263,8 +265,7 @@ alerts that arrive together play one sound, that of the most serious.
 
 Staff see the alerts of their own chatbots; System Administrators see the system alerts.
 
-**Warning:** If the portal is not open on any computer, an emergency alert is not seen. Keep the portal
-open on a staffed computer, and assign a named person to watch it on each shift.
+**Warning:** An emergency alert is seen only while the portal is open on a computer that someone is watching.
 
 ### Replies to emergencies
 
