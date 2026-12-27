@@ -24,4 +24,4 @@ def test_the_case_and_no_other(check, tmp_path, monkeypatch, says):
     whose = {"programme": "sample"} if says == "its programme" else {"codes": [("sample", "s-sample")]}
     store.on_forget(lambda homes, numbers: {"cases": ["case-1"], **whose})
     store.forget_phone(PHONE)
-    check("only the other chatbot's is left", sorted(store.assignments()), [theirs])
+    check("only the other chatbot's is left", [r for r in (mine, theirs, "case-1") if store.assignment(r)], [theirs])

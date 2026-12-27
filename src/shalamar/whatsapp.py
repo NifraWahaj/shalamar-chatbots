@@ -65,7 +65,7 @@ from shalamar import health, logs, medicine, plug, settings, translation, voice
 from shalamar.items import REPLY, from_json, split_tap, words_of
 from shalamar.logs import masked
 from shalamar.paths import ROOT
-from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes, tap_of
+from shalamar.router import COULD_NOT_ANSWER, NOT_AVAILABLE, alert_programmes
 from shalamar.store import PlatformStore
 
 if TYPE_CHECKING:
@@ -137,10 +137,6 @@ def failures_in(payload: dict) -> list[dict]:
         for status in change.get("value", {}).get("statuses", [])
         if status.get("status") == "failed" and status.get("id") and status.get("recipient_id")
     ]
-
-
-# The state a tapped button was sent for (src/shalamar/items.py), or None.
-tap_token = tap_of
 
 
 def text_of(message: dict) -> str | None:

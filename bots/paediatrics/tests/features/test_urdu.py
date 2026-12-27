@@ -1,4 +1,4 @@
-"""The Urdu for what the chatbot asks (its languages/ur/lines.yaml, read with the platform's), agreed question by question.
+"""The Urdu for what the chatbot asks (its languages/lines.yaml, read with the platform's), agreed question by question.
 
     uv run pytest tests/features/test_urdu.py
 
@@ -268,7 +268,7 @@ def test_a_line_starting_with_an_english_name_reads_right_to_left(check):
 
 
 def test_switching_language_carries_on(check, tmp_path):
-    """Found in a web app test: after "urdu" / "english" the chatbot said "We will carry on in
+    """After "urdu" / "english" the chatbot said "We will carry on in
     ..." and then nothing, so the parent was left waiting. It now asks again, in the new
     language, the question that was on screen, or starts a check if none is under way."""
     from shalamar_paediatrics.store import SQLiteStore

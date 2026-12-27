@@ -46,7 +46,6 @@ from shalamar.store import PlatformStore
 log = logging.getLogger("shalamar.web")  # not __name__: run as -m it is "__main__"
 
 HOST, PORT = settings.get().bind_host, settings.get().web_port
-CHANNEL = "web"
 COOKIE_SECURE = settings.get().cookie_secure
 
 
@@ -124,7 +123,7 @@ def create_app(
     permissions.policy()
     app = FastAPI(title="Shalamar Triage - staff pages", docs_url=None, redoc_url=None, openapi_url=None)
     health.install(app, "staff")
-    error_pages.install(app, "staff")
+    error_pages.install(app)
     left_out: list[plug.LeftOut] = []
     if chatbots is None:
         chatbots, left_out = plug.load(plug.listed(settings.get().chatbots), Path(store.path).parent, platform=store)
@@ -154,7 +153,6 @@ def _spa(request: Request) -> Response:
 
 def _forbidden(user) -> str:
     return error_pages.page(
-        "staff",
         "You do not have access to this page",
         f"You are signed in as {user['name']} ({', '.join(user.get('role_titles') or []) or 'no role'}).",
     )
@@ -204,7 +202,7 @@ def source_file(programme: str, source_id: str, request: Request):
         or programme not in programmes.of_staff(user)
         or not accounts.allowed(user, "view_cases")
     ):
-        return error_pages.respond(request, "staff", 404)
+        return error_pages.respond(request, 404)
     return _send(200, source.file.read_bytes(), "application/pdf")
 
 
@@ -227,7 +225,7 @@ def page(route: str, request: Request):
         return _send(302, b"", headers={"Location": "/admin?id=" + quote(route.removeprefix("/cases/"))})
     needs = PAGES.get(route) or _part_needs(route)
     if needs is None:
-        return error_pages.respond(request, "staff", 404)
+        return error_pages.respond(request, 404)
     user = _user(request)
     if user is None:
         target = request.url.path + (f"?{request.url.query}" if request.url.query else "")

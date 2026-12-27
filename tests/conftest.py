@@ -44,7 +44,7 @@ def agreed_permissions():
 
     yield
     permissions.unbind()
-    permissions.reload()
+    permissions.agreed.cache_clear()
 
 
 LAYERS = {

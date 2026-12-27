@@ -222,7 +222,7 @@ def _working(store, running: Callable[[], bool]) -> bool:
 
 def install(app, service: str, running: Callable[[], bool] = lambda: True) -> None:
     """GET (or HEAD) /health on a service, for an uptime monitor: 200 when it is working (`_working`;
-    `running`: whether it has what it answers with), 503 when it is not. It says nothing more, since the families' server is on the
+    `running`: whether it has what it answers with), 503 when it is not. It says nothing more, since the address is on the
     internet; System status (above) is where staff see the detail. Installed before the server's
     other routes, whose last one answers every address."""
 

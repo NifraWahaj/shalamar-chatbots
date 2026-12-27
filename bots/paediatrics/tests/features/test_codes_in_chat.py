@@ -134,8 +134,8 @@ def test_one_message_cannot_carry_hundreds_of_codes(check):
 
 
 def test_five_wrong_codes_stop_this_number(check, tmp_path):
-    """The web app has always stopped after five tries. WhatsApp did not, so a number that knew
-    a registered family's phone could work through all one million codes."""
+    """Without a limit, a number that knew a registered family's phone could work through all
+    one million codes."""
     phone = "923000009101"
     store, conv, (ali, _sara) = family(tmp_path, phone)
     wrong = "000000" if ali != "000000" else "000001"

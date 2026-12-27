@@ -82,7 +82,6 @@ cp .env.example .env          # leave WhatsApp blank: test mode
 uv run tools/staff.py add <username> "Your Name" system_admin --programmes paediatrics
 uv run python -m shalamar.web            # staff portal: http://localhost:8000
 uv run python -m shalamar.whatsapp       # WhatsApp side: port 8001
-uv run tools/fake_whatsapp.py            # talk to it as a parent, in the terminal
 ```
 
 ## Checks

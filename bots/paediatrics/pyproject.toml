@@ -22,7 +22,7 @@ shalamar-triage = { workspace = true }
 # helpers.
 testpaths = ["tests"]
 pythonpath = ["../../tools", "tools", "tests/features"]
-norecursedirs = ["measure", "data"]
+norecursedirs = ["data"]
 addopts = ["-q", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
 markers = [
     "slow: runs a real server, or plays many conversations; deselect with -m 'not slow'",

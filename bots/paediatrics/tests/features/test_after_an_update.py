@@ -67,7 +67,7 @@ def test_a_changed_question_starts_the_check_again(check, conv, updated):
     conv.engine = updated(lambda r: r["signs"][pending].update(question="Asked another way?"))
     check("told to start again, and nothing else", [r.text for r in conv.handle(CH, MUM, "yes")], [START_AGAIN])
     check("the old check is closed", states(conv), ["abandoned"])
-    check("and recorded", conv.store.recent_audit(1)[0]["action"], "ended_by_update")
+    check("and recorded", conv.store.audit_between(None, None, 1)[0]["action"], "ended_by_update")
     conv.handle(CH, MUM, "Hi")
     answer_until(conv, "asking")
     check("Hi starts a new one, under the new questions", states(conv), ["abandoned", "active"])

@@ -65,7 +65,7 @@ def test_on_a_checkin_outcome(check, tmp_path):
     store = SQLiteStore(tmp_path / "k.db")
     conv = Conversation(e, store, require_enrolment=False)
     later = datetime.now(UTC) + timedelta(days=4)
-    # On the web app: a WhatsApp check-in after 24 hours needs an approved template.
+    # Not on the WhatsApp channel, where a check-in after 24 hours needs an approved template.
     for phone, better, what in (("w1", True, "getting better"), ("w2", False, "not better")):
         finish(conv, store, "web", phone, {"fever": True, "runny_nose": True})
         aid = store.get_conversation("web", phone)["assessment_id"]

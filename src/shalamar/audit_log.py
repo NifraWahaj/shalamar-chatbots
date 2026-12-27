@@ -54,8 +54,6 @@ EVENTS: dict[str, tuple] = {
     "paused_one": ("One chatbot paused for all families", "staff", "warn"),
     "resumed_one": ("One chatbot back on for all families", "staff"),
     "case_taken": ("Doctor took a case", "staff"),
-    "case_assigned": ("Case assigned to a doctor", "staff"),
-    "case_escalated": ("Case escalated to a senior doctor", "staff", "warn"),
     "case_reviewed": ("Case marked reviewed", "staff"),
     "bot_alert": ("A chatbot raised an alert", "problems", "warn"),
     "send_failed": ("Message could not be delivered", "assess", "bad"),
@@ -75,10 +73,8 @@ EVENTS: dict[str, tuple] = {
     "access_changed": ("Roles and permissions changed", "accounts", "warn"),
     "api_key_made": ("Integration key created", "accounts", "warn"),
     "api_key_revoked": ("Integration key revoked", "accounts", "warn"),
-    "code_reissued": ("New access code issued", "families"),
     "access_granted": ("Family sent their code", "families"),
     "access_code_rejected": ("Wrong or expired code sent", "families", "warn"),
-    "access_expired": ("Access period ended", "families"),
     "access_disabled": ("Family access switched off", "families"),
     "access_enabled": ("Family access switched on", "families"),
     "logout": ("Signed out", "signin"),
@@ -92,7 +88,6 @@ EVENTS: dict[str, tuple] = {
     "person_registered": ("Registered for a chatbot", "families"),
     "person_edited": ("Registered details corrected", "families"),
     "person_code_issued": ("New access code issued for a person", "families"),
-    "number_added": ("Number added to a family", "families"),
     "doctor_message": ("Doctor messaged the family", "staff"),
     "doctor_ended": ("Doctor handed the family back to the chatbot", "staff"),
     "alert_seen": ("Alert marked seen", "staff"),
@@ -185,10 +180,8 @@ DEFAULT_DETAIL = {
     "access_granted": "code accepted on WhatsApp: access granted",
     "access_code_rejected": "wrong or expired code sent on WhatsApp",
     "access_denied": "WhatsApp number not registered or switched off: given Shalamar's number",
-    "access_expired": "access period ended",
     "access_disabled": "this number can no longer use the chatbot",
     "access_enabled": "this number can use the chatbot again",
-    "code_reissued": "new one-time code given for this number",
     "consent_given": "consent given on WhatsApp",
     "consent_declined": "consent declined: no questions asked, given Shalamar's number",
     "study_withdrawn": "withdrawn from the study at the family's request: no more messages, left out of the study export",
@@ -205,10 +198,6 @@ DEFAULT_DETAIL = {
     "alert_seen": "alerts marked as seen",
     "access_code_locked": "5 wrong codes: this number cannot send another code for 15 minutes",
 }
-
-# The details above say "on WhatsApp"; an entry from the families' web app (channel "app") says
-# where it really happened.
-_CHANNEL_WORDS = {"app": (("on WhatsApp", "in the web app"), ("WhatsApp number", "Number"))}
 
 
 def _readable(action: str, text: str, child: str, staff_messages: Mapping[str, str]) -> str:
@@ -392,8 +381,7 @@ def rows(
             theirs.setdefault(owner[r["action"]], []).append((len(out), (r["action"], text.strip(), child)))
         else:
             text = _readable(r["action"], text.strip(), child, staff_messages)
-        chatbot = "Web app chatbot" if r["channel"] == "app" else "WhatsApp chatbot"
-        who = names.get(actor, actor) if actor else ("Family" if r["action"] in family_events else chatbot)
+        who = names.get(actor, actor) if actor else ("Family" if r["action"] in family_events else "WhatsApp chatbot")
         by = "staff" if actor else ("family" if r["action"] in family_events else "system")
         if r["action"] == "login_failed" and not actor:
             who, by = "Unknown", "staff"  # a sign-in attempt is a staff-side security event
@@ -418,9 +406,6 @@ def rows(
             out[i]["detail"] = _readable("", words, named, {}) if given is None else given
     for i in blank:
         out[i]["detail"] = out[i]["detail"] or WITHHELD
-    for (r, *_), e in zip(staged, out, strict=True):
-        for said, meant in _CHANNEL_WORDS.get(r["channel"] or "", ()):
-            e["detail"] = e["detail"].replace(said, meant)
     return out
 
 

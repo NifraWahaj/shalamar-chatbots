@@ -22,10 +22,6 @@ from shalamar.store.base import (
 
 
 class Audit(Connection):
-    def recent_audit(self, limit: int = 500) -> list[dict]:
-        rows = self.db.execute("SELECT * FROM audit ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
-        return [dict(r) for r in rows]
-
     def audit(
         self,
         action: str,
@@ -182,17 +178,6 @@ class Audit(Connection):
                 return {"ok": False, "checked": n, "broken_at": r["id"], "at": r["at"]}
             prev, n = r["hash"], n + 1
         return {"ok": True, "checked": n, "head": prev}
-
-    def rechain_audit(self) -> None:
-        """Fingerprint every entry again, in order. Only for setting the chain up on an
-        existing database. Never part of normal running."""
-        prev = ""
-        for r in self.db.execute("SELECT * FROM audit ORDER BY id").fetchall():
-            row = {k: r[k] for k in ("at", "channel", "sender_id", "action", "subject", "detail", "actor", "family")}
-            h = audit_hash(prev, row)
-            self.db.execute("UPDATE audit SET prev_hash=?, hash=? WHERE id=?", (prev, h, r["id"]))
-            prev = h
-        self.db.commit()
 
     def audit_between(self, start: str | None, end: str | None, limit: int = 5000) -> list[dict]:
         """Entries newest first, optionally from one date to another (inclusive)."""

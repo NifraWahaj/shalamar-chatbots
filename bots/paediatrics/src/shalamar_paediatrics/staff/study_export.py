@@ -4,7 +4,7 @@ file (src/shalamar/study.py): it gives each child a study code, leaves out famil
 study and adds the doctor's own triage. What the Paediatrics chatbot gives for each check:
 
     age_months                 the child's age at the check
-    channel, language, read_aloud   whatsapp or the web app; the family's language and voice notes
+    channel, language, read_aloud   whatsapp; the family's language and voice notes
     finished, minutes          whether the check reached a result, and how long it took
     chatbot_result, findings   the colour the IMNCI rules gave, and the classifications behind it
     rules_version              the rulebook that result was decided under (blank: before versions)
@@ -52,7 +52,7 @@ def rows(store: Any) -> list[dict[str, Any]]:
         aloud = store.family_read_aloud(phone)
         checkins = store.checkins_for(a["id"])
         checkin = checkins[-1] if checkins else None
-        # How the family reached us for this check (whatsapp or the web app), from their own messages;
+        # How the family reached us for this check, from their own messages;
         # the household's own channel is only how it is identified (by phone).
         channel = store.first_contact(a["id"], from_family=True)
         done = a["state"] == "complete"

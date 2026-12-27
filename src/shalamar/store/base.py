@@ -50,12 +50,11 @@ def identity(channel: str, sender_id: str) -> tuple[str, str]:
     """Canonical identity for a sender.
 
     A household is identified by its phone number; the channel is only how
-    they reached us. The same family messaging from WhatsApp and opening the
-    web page must land in the same household, or a child registered on one
-    is invisible on the other.
+    they reached us. A family registered at the desk and messaging from WhatsApp
+    must land in the same household, or a child registered on one is
+    invisible on the other.
 
-    Anything that is not a phone number (a browser session with no number)
-    stays scoped to its own channel.
+    Anything that is not a phone number stays scoped to its own channel.
     """
     digits = normalise_phone(sender_id)
     if len(digits) < 9:

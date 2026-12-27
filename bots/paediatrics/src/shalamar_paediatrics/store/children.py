@@ -152,9 +152,6 @@ class Children(Part):
             (f"DELETE FROM child_link WHERE child_id IN ({k}) OR same_as IN ({k})", kids + kids),
             (f"DELETE FROM conversation WHERE sender_id IN ({ph})", phones),
             (f"DELETE FROM checkin WHERE sender_id IN ({ph})", phones),
-            # The families' web app: signed out, no more notifications.
-            (f"DELETE FROM family_session WHERE phone IN ({ph})", phones),
-            (f"DELETE FROM push_subscription WHERE phone IN ({ph})", phones),
         ]:
             db.execute(sql, args)
         return {
@@ -167,9 +164,6 @@ class Children(Part):
         }
 
     def renumber_family(self, old: str, new: str) -> None:
-        """Its records moved from the old number to the corrected one (not committed). Web app
-        sessions and notifications are deleted: they may be whoever had the wrong number's."""
-        for table in ("family_session", "push_subscription"):
-            self.db.execute(f"DELETE FROM {table} WHERE phone=?", (old,))
+        """Its records moved from the old number to the corrected one (not committed)."""
         for table in ("checkin", "conversation"):
             self.db.execute(f"UPDATE {table} SET sender_id=? WHERE sender_id=?", (new, old))

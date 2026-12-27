@@ -11,11 +11,9 @@ from typing import Any
 from shalamar.audit_log import Words, tidy
 
 # Each event: its plain name, the filter it belongs to (audit_log.CATEGORIES), and how it is marked
-# ("warn" amber, "bad" red, or none). Some are no longer written but are kept for older entries.
+# ("warn" amber, "bad" red, or none).
 EVENTS: dict[str, tuple[Any, ...]] = {
     "cannot_attend": ("Family said they cannot come", "assess"),
-    "profile": ("Child profile given by the family", "assess"),
-    "profile_started": ("Family opened the child profile", "assess"),
     "child_not_on_record": ("Child not on record: told to come in", "families"),
     "registered_child": ("Child added", "families"),
     "started_assessment": ("Assessment started", "assess"),
@@ -23,13 +21,11 @@ EVENTS: dict[str, tuple[Any, ...]] = {
     "immunisation": ("Vaccine question answered", "assess"),
     "outcome_changed": ("Outcome changed after a correction", "assess", "warn"),
     "switched_child": ("Switched to another child mid-check", "assess"),
-    "reading_failed": ("Reading a message timed out", "problems", "warn"),
     "checkin_sent": ("Check-in sent", "assess"),
     "checkin_answered": ("Check-in answered", "assess"),
     "checkin_staff_call": ("Check-in could not be sent: phone the family", "problems", "warn"),
     "checkin_unanswered": ("Check-in not answered", "problems", "warn"),
     "rechecked_mention": ("Parent asked again: mentioned a symptom, then said no", "assess"),
-    "answer_changed": ("Answer changed after a later message", "assess", "warn"),
     "child_edited": ("Child details corrected", "families"),
     "child_code_issued": ("New code issued for a child", "families"),
     "child_code_accepted": ("Family sent a child's code", "families"),
@@ -43,7 +39,6 @@ EVENTS: dict[str, tuple[Any, ...]] = {
     "off_topic": ("First message not about the child: asked again", "assess"),
     "duplicate_overridden": ("Possible duplicate child registered anyway", "families", "warn"),
     "picture_shown": ("Family asked to see a picture", "assess"),
-    "profile_reminder": ("Profile reminder sent (about 23 hours later)", "assess"),
     "not_measured": ("Temperature could not be measured", "assess"),
     "picture_after_unsure": ('Picture shown after "not sure"', "assess"),
     "emergency_bypass": ("Emergency answered for an unregistered number", "problems", "bad"),
@@ -54,11 +49,6 @@ EVENTS: dict[str, tuple[Any, ...]] = {
     "resumed": ("Parent carried on", "assess"),
     "resume_declined": ("Parent chose to start again", "assess"),
     "ended_by_update": ("Unfinished check closed after an update", "assess"),
-    "out_of_scope_adult": ("Adult asking about themselves", "assess", "warn"),
-    "app_signin_locked": ("Web app sign-in locked after wrong codes", "families", "bad"),
-    "app_signed_out": ("Family signed out of the web app", "families"),
-    "app_notifications_on": ("Family turned on the web app's notifications", "families"),
-    "app_notifications_off": ("Family turned off the web app's notifications", "families"),
 }
 # Its events a family's own messages cause (as opposed to staff, or the chatbot itself).
 FAMILY_EVENTS = frozenset(
@@ -73,21 +63,14 @@ FAMILY_EVENTS = frozenset(
         "resumed",
         "resume_declined",
         "off_topic",
-        "profile",
-        "profile_started",
         "picture_shown",
         "picture_after_unsure",
         "not_measured",
-        "out_of_scope_adult",
         "emergency_bypass",
         "injury_emergency",
         "checkin_answered",
         "child_not_on_record",
         "rechecked_mention",
-        "app_signin_locked",
-        "app_signed_out",
-        "app_notifications_on",
-        "app_notifications_off",
     }
 )
 WORDS = Words(events=EVENTS, family_events=FAMILY_EVENTS)
@@ -114,17 +97,11 @@ DETAILS = {
     "resumed": "carried on with the earlier check",
     "resume_declined": "chose to start a new check",
     "ended_by_update": "the questions had changed: asked to start again",
-    "profile_started": "began the child's profile for the doctor",
-    "profile": "child's profile saved for the doctor",
     "registered_child": "{child} added to the family's record",
     "immunisation": "vaccine question answered",
     "picture_shown": "picture sent on WhatsApp",
     "picture_after_unsure": "picture sent after \u201cnot sure\u201d",
     "not_measured": "temperature could not be measured",
-    "app_signin_locked": "5 wrong codes: this number's web app sign-in locked for 15 minutes",
-    "app_signed_out": "signed out of the web app",
-    "app_notifications_on": "notifications allowed on a phone or computer",
-    "app_notifications_off": "notifications turned off on a phone or computer",
 }
 
 

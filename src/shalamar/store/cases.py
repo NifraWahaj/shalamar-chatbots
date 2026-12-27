@@ -14,9 +14,6 @@ class Cases(Connection):
         r = self.db.execute("SELECT * FROM case_assignment WHERE case_ref=?", (case_ref,)).fetchone()
         return dict(r) if r else None
 
-    def assignments(self) -> dict[str, dict]:
-        return {r["case_ref"]: dict(r) for r in self.db.execute("SELECT * FROM case_assignment")}
-
     def set_assignment(self, case_ref: str, **fields) -> dict:
         """Create or update the case's row with these fields."""
         allowed = {
@@ -25,7 +22,6 @@ class Cases(Connection):
             "status",
             "assigned_by",
             "assigned_at",
-            "escalated_from",
             "reviewed_by",
             "reviewed_at",
             "note",

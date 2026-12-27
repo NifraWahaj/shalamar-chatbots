@@ -644,11 +644,6 @@
             "title": "Assignee Name",
             "type": "string"
           },
-          "escalated_from": {
-            "default": "",
-            "title": "Escalated From",
-            "type": "string"
-          },
           "note": {
             "default": "",
             "title": "Note",
@@ -681,7 +676,6 @@
           "status",
           "assigned_at",
           "assigned_by",
-          "escalated_from",
           "note",
           "reviewed_at",
           "reviewed_by"
@@ -3916,63 +3910,6 @@
         "title": "Outcome",
         "type": "object"
       },
-      "OverviewPerson": {
-        "properties": {
-          "job_title": {
-            "title": "Job Title",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "job_title"
-        ],
-        "title": "OverviewPerson",
-        "type": "object"
-      },
-      "OverviewRole": {
-        "properties": {
-          "can": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Can",
-            "type": "array"
-          },
-          "description": {
-            "title": "Description",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "people": {
-            "items": {
-              "$ref": "#/components/schemas/OverviewPerson"
-            },
-            "title": "People",
-            "type": "array"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "description",
-          "can",
-          "people"
-        ],
-        "title": "OverviewRole",
-        "type": "object"
-      },
       "PathFinding": {
         "properties": {
           "certain": {
@@ -5093,23 +5030,6 @@
         "title": "RoleSpec",
         "type": "object"
       },
-      "RolesOverview": {
-        "description": "Roles and permissions, Overview (src/shalamar/roles.py).",
-        "properties": {
-          "roles": {
-            "items": {
-              "$ref": "#/components/schemas/OverviewRole"
-            },
-            "title": "Roles",
-            "type": "array"
-          }
-        },
-        "required": [
-          "roles"
-        ],
-        "title": "RolesOverview",
-        "type": "object"
-      },
       "SamePerson": {
         "description": "Someone on the number in another of this staff member's chatbots.",
         "properties": {
@@ -5624,7 +5544,7 @@
     }
   },
   "info": {
-    "description": "The staff API, /api/v2: everything the staff pages (frontend/) read and do.\n\nEach endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it\nneeds (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,\nadmin.py, assign.py, medicine.py, audit_log.py and health.py; this module only\nputs them on the web.\n\nConventions:\n    GET reads, POST creates or acts, PATCH changes part of something, DELETE ends it.\n    A refusal is {\"error\": \"...\"}: 400 for a request the rules refuse, 401 signed out,\n    403 not allowed, 404 no such thing, 409 a possible duplicate to confirm, 415 not JSON,\n    422 a malformed request.\n    Phone numbers travel in request bodies, never in a URL, so they cannot end up in an\n    access log or a browser's history.\n    A request with a body must say it is JSON: with the SameSite=Strict session cookie this\n    keeps another site's form from acting on a signed-in staff member's behalf (PATCH and\n    DELETE cannot come from a form at all).\n\nOrdinary (not async) functions on purpose: FastAPI runs them in a worker thread, so the\npassword hashing at sign-in and the database never hold up other requests.",
+    "description": "The staff API, /api/v2: everything the staff pages (frontend/) read and do.\n\nEach endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it\nneeds (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,\nassign.py, medicine.py, audit_log.py and health.py; this module only\nputs them on the web.\n\nConventions:\n    GET reads, POST creates or acts, PATCH changes part of something, DELETE ends it.\n    A refusal is {\"error\": \"...\"}: 400 for a request the rules refuse, 401 signed out,\n    403 not allowed, 404 no such thing, 409 a possible duplicate to confirm, 415 not JSON,\n    422 a malformed request.\n    Phone numbers travel in request bodies, never in a URL, so they cannot end up in an\n    access log or a browser's history.\n    A request with a body must say it is JSON: with the SameSite=Strict session cookie this\n    keeps another site's form from acting on a signed-in staff member's behalf (PATCH and\n    DELETE cannot come from a form at all).\n\nOrdinary (not async) functions on purpose: FastAPI runs them in a worker thread, so the\npassword hashing at sign-in and the database never hold up other requests.",
     "title": "Shalamar paediatric triage: staff API",
     "version": "2.0.0"
   },
@@ -5832,68 +5752,6 @@
           }
         },
         "summary": "Access History",
-        "tags": [
-          "access"
-        ]
-      }
-    },
-    "/api/v2/access/overview": {
-      "get": {
-        "description": "Each role, what it can do and who holds it.",
-        "operationId": "access_overview_api_v2_access_overview_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RolesOverview"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Access Overview",
         "tags": [
           "access"
         ]

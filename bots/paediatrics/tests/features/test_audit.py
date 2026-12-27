@@ -19,6 +19,19 @@ def last(store, action):
     return store.db.execute("SELECT * FROM audit WHERE action=? ORDER BY id DESC LIMIT 1", (action,)).fetchone()
 
 
+def _reseal(store):
+    """Fingerprint every entry again, in order: what the app itself has no way to do."""
+    from shalamar.store.base import audit_hash
+
+    prev = ""
+    for r in store.db.execute("SELECT * FROM audit ORDER BY id").fetchall():
+        row = {k: r[k] for k in ("at", "channel", "sender_id", "action", "subject", "detail", "actor", "family")}
+        h = audit_hash(prev, row)
+        store.db.execute("UPDATE audit SET prev_hash=?, hash=? WHERE id=?", (prev, h, r["id"]))
+        prev = h
+    store.db.commit()
+
+
 def test_audit(check, tmp_path):
     store = SQLiteStore(tmp_path / "audit.db")
 
@@ -74,13 +87,13 @@ def test_audit(check, tmp_path):
     store.db.commit()
     v = store.verify_audit()
     check("an entry changed afterwards is found", (v["ok"], v.get("broken_at")), (False, mid))
-    store.rechain_audit()
+    _reseal(store)
     check("re-sealing makes it intact again", store.verify_audit()["ok"], True)
     store.db.execute("DELETE FROM audit WHERE id=?", (mid,))
     store.db.commit()
     v = store.verify_audit()
     check("an entry removed afterwards is found", v["ok"], False)
-    store.rechain_audit()
+    _reseal(store)
     store.audit("login", detail="drtest", actor="drtest")
     check("new entries keep the chain going", store.verify_audit()["ok"], True)
 

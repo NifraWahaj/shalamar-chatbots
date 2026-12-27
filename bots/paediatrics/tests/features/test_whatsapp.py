@@ -346,7 +346,7 @@ def test_sending(check, tmp_path, monkeypatch, caplog):
     check("marked serious", alerts[0]["level"], "bad")
     check("telling staff to phone the family", alerts[0]["detail"], "...4567: Meta error 400. Phone the family.")
     check("for this family", alerts[0]["sender_id"], PHONE)
-    check("and in the audit log", store.recent_audit(1)[0]["action"], "send_failed")
+    check("and in the audit log", store.audit_between(None, None, 1)[0]["action"], "send_failed")
     check("Meta's reason is logged", any("template not approved" in str(r.__dict__) for r in caplog.records), True)
 
     whatsapp.send(PHONE, hello, store)
@@ -845,7 +845,7 @@ def test_outbox(check, tmp_path, monkeypatch, caplog):
     monkeypatch.setattr(whatsapp, "send", lambda to, body, store=None: sent.append((to, body["text"]["body"])))
     conv = Conversation(Engine(), SQLiteStore(tmp_path / "outbox.db"), require_enrolment=False)
     conv.store.queue_out(whatsapp.CHANNEL, PHONE, "Dr. Ali will call you at 4 pm.")
-    conv.store.queue_out("app", PHONE, "For the web app, not WhatsApp.")
+    conv.store.queue_out("other", PHONE, "For another channel, not WhatsApp.")
 
     stop_after(monkeypatch, rounds=2)
     with contextlib.suppress(Stop):

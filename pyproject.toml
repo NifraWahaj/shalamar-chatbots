@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-# The three services and the terminal tools that ship with the package (uv run <name>).
+# The two services (uv run <name>).
 shalamar-web = "shalamar.web:main"
 shalamar-whatsapp = "shalamar.whatsapp:main"
 
@@ -63,7 +63,7 @@ shalamar-paediatrics = { workspace = true }
 testpaths = ["tests"]
 # What the tests import besides the installed package: the tools, and the feature tests' helpers.
 pythonpath = ["tools", "tests/features"]
-norecursedirs = ["measure", "data"]
+norecursedirs = ["data"]
 addopts = ["-q", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
 markers = [
     "slow: runs a real server, or plays many conversations; deselect with -m 'not slow'",
@@ -77,7 +77,7 @@ filterwarnings = [
 target-version = "py313"
 line-length = 120
 src = ["src", "bots/paediatrics/src", "bots/paediatrics/tools", "tools", "tests", "bots/paediatrics/tests", "migrations"]
-extend-exclude = ["frontend", "report", "data"]
+extend-exclude = ["frontend", "data"]
 
 [tool.ruff.lint]
 select = [
@@ -143,8 +143,6 @@ no_implicit_reexport = true
 # What the tests exercise of the application; the command-line tools are run by hand.
 source = ["src", "bots/paediatrics/src"]
 branch = true
-# Interactive terminal tools for developers (they wait for typed input); not part of a service.
-omit = ["src/shalamar/cli.py", "src/shalamar/chat.py"]
 
 [tool.coverage.report]
 # The floor, just under what the tests reach today (88% of lines and branches): coverage cannot

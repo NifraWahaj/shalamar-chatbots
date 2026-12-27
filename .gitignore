@@ -14,7 +14,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
-report/
 
 # tool caches and reports (make clean)
 .pytest_cache/
@@ -23,10 +22,7 @@ report/
 .coverage
 htmlcov/
 
-# Chat transcripts exported by the PreCompact hook
-chat_exports/
-
-# clips and pictures for this server only (see src/shalamar/media.py)
+# local working folders, some with chat transcripts - never commit
+/chat_exports/
 /clip-test/
-
-# the full-size generated masters; media/ holds the versions the chatbot sends
+/report/
