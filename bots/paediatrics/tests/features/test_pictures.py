@@ -157,11 +157,17 @@ def test_labelled_pictures(check):
     """A comparison picture goes out with its labels in the family's language; English while the
     Urdu labels are not agreed (no Urdu file is made until they are); a
     picture with no labels, or a clip, as it is."""
-    from shalamar import urdu
+    from shalamar import translation
 
-    check("English", urdu.labelled("palm_pallor.jpg", None), "palm_pallor-en.jpg")
-    check("Urdu, once its labels are agreed", urdu.labelled("palm_pallor.jpg", "ur"), "palm_pallor-ur.jpg")
-    check("no labels: as it is", urdu.labelled("fever_feels_hot.jpg", None), "fever_feels_hot.jpg")
-    check("a clip comes with its line spoken in English", urdu.labelled("skin_pinch.mp4", None), "skin_pinch-en.mp4")
-    check("and in Urdu for an Urdu family", urdu.labelled("skin_pinch.mp4", "ur"), "skin_pinch-ur.mp4")
-    check("a clip with no recording: silent, as it is", urdu.labelled("no_such_clip.mp4", "ur"), "no_such_clip.mp4")
+    check("English", translation.labelled("palm_pallor.jpg", None), "palm_pallor-en.jpg")
+    check("Urdu, once its labels are agreed", translation.labelled("palm_pallor.jpg", "ur"), "palm_pallor-ur.jpg")
+    check("no labels: as it is", translation.labelled("fever_feels_hot.jpg", None), "fever_feels_hot.jpg")
+    check(
+        "a clip comes with its line spoken in English",
+        translation.labelled("skin_pinch.mp4", None),
+        "skin_pinch-en.mp4",
+    )
+    check("and in Urdu for an Urdu family", translation.labelled("skin_pinch.mp4", "ur"), "skin_pinch-ur.mp4")
+    check(
+        "a clip with no recording: silent, as it is", translation.labelled("no_such_clip.mp4", "ur"), "no_such_clip.mp4"
+    )

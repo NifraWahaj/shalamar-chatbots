@@ -229,6 +229,40 @@ they were written: never type a name or a number there, and read that column bef
   makes a sound while the portal is open. To show alerts on the computer's desktop as well, select
   **Desktop alerts on** under the bell.
 
+Each alert has one of three levels. A new alert plays its level's sound once, shows a notice in the
+portal for 12 seconds and is added under the bell. If desktop alerts are on, the computer also shows
+"Shalamar Triage: urgent alert" or "new alert", without the family's name. No alert repeats; several
+alerts that arrive together play one sound, that of the most serious.
+
+| Level | Sound | Alert | Action |
+|---|---|---|---|
+| Urgent (red) | Two falling tones | Emergency result | Phone the family |
+| | | Emergency: the family wrote an emergency in the chat | Phone the family |
+| | | Emergency: swallowed something harmful or hurt | Phone the family |
+| | | Emergency: an injury in the first message | Phone the family |
+| | | The family sent an emergency message: phone them now | Phone the family |
+| | | Sent to emergency, family can't get there: phone them | Phone the family |
+| | | Check-in: not improving, emergency now | Phone the family |
+| | | Reaction to a medicine reported | Phone the family |
+| | | The chatbot could not answer a family's message: please phone them | Phone the family |
+| | | The chatbot took too long to answer a family: please phone them | Phone the family |
+| | | A chatbot reply could not be sent to a family: please check their chat | Read the chat; phone if needed |
+| | | The service stopped before a reply was sent, and it can no longer be sent: please phone them | Phone the family |
+| | | The chatbot is switched off: it does not fit the platform | Contact the developers |
+| | | Backups are not working: contact IT | Contact IT (System Administrators only) |
+| Warning (amber) | One soft tone | Check-in: not improving | Phone the family |
+| | | Check-in not answered | Phone the family |
+| | | Check-in could not be sent: phone the family | Phone the family |
+| | | Check-in due: phone the family (chatbot stopped) | Phone the family |
+| | | A family wrote while the chatbot was paused | Read the messages |
+| | | A stopped family is still writing | Read the messages |
+| | | The service stopped before a reply was sent. It has been sent now: please check their chat | Read the chat |
+| | | The chatbot sent cases in the wrong shape: their details are withheld | Contact the developers |
+| | | The chatbot's check-ins and reminders took over 5 minutes: some may be late | Contact the developers |
+| Information (grey) | A quiet tick | The family replied to a doctor | Read the reply |
+
+Staff see the alerts of their own chatbots; System Administrators see the system alerts.
+
 **Warning:** If the portal is not open on any computer, an emergency alert is not seen. Keep the portal
 open on a staffed computer, and assign a named person to watch it on each shift.
 

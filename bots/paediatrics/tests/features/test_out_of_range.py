@@ -10,7 +10,13 @@ errors). The reply now says what range is expected, and the parse keeps the two 
 
 from helpers import CH, begin_check, e
 
-from shalamar.urdu import _words as urdu_words
+from shalamar.translation import _words
+
+
+def urdu_words():
+    return _words("ur")
+
+
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.conversation.steps import emergency
 from shalamar_paediatrics.reading.answers import _OutOfRange, parse_answer
@@ -183,7 +189,7 @@ def test_an_urdu_family_is_told_in_urdu(check):
     """Every Urdu line is agreed before a family sees it. This one is agreed, so an
     Urdu family now gets it in Urdu rather than the English sentence."""
 
-    from shalamar import urdu
+    from shalamar import translation
 
     book = urdu_words()
     english = "That does not look right for this question. Please check again or say you are not sure."
@@ -191,7 +197,7 @@ def test_an_urdu_family_is_told_in_urdu(check):
     check("and agreed", book["messages"][english]["agreed"], True)
     check(
         "so an Urdu family hears it in Urdu",
-        urdu.say(english, "ur"),
+        translation.say(english, "ur"),
         "یہ اس سوال کے لیے ٹھیک نہیں لگتا۔ براہِ کرم دوبارہ دیکھیں یا بتا دیں کہ آپ کو پتہ نہیں۔",
     )
-    check("an English family is unchanged", urdu.say(english, "en"), english)
+    check("an English family is unchanged", translation.say(english, "en"), english)

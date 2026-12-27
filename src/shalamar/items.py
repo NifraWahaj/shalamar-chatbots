@@ -175,7 +175,7 @@ def render(
 ) -> Sent | str:
     """One item as WhatsApp messages; or why it cannot be sent (a str). A picture, clip or voice
     note that does not upload is left out (an empty Sent): an aid must never cost the words.
-    `shown` gives words as the family will receive them (in Urdu, with its marks), so the limits
+    `shown` gives words as the family will receive them (in their language, with its marks), so the limits
     are kept as WhatsApp counts them."""
     if why := problem(item):
         return why

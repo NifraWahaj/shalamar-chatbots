@@ -15,7 +15,7 @@ from dataclasses import replace
 from helpers import registered_for
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Item, Phone
 
-from shalamar import router, staff_actions, urdu
+from shalamar import router, staff_actions, translation
 
 
 def _ready(phone) -> None:
@@ -117,7 +117,7 @@ def test_a_failure_alert_links_to_the_case_the_family_is_on(check, tmp_path, mon
 
 
 def test_the_platform_line_is_agreed_in_urdu(check):
-    check("said in Urdu for an Urdu family", urdu.say(router.NOT_AVAILABLE, "ur") != router.NOT_AVAILABLE, True)
+    check("said in Urdu for an Urdu family", translation.say(router.NOT_AVAILABLE, "ur") != router.NOT_AVAILABLE, True)
 
 
 # ---- sign-up in its layout, its state on the buttons ---------------------------------------------

@@ -29,7 +29,7 @@ from dataclasses import field as dataclass_field
 from pathlib import Path
 from typing import Any, Literal, cast, get_args
 
-from shalamar import items, permissions, urdu
+from shalamar import items, languages, permissions, translation
 
 log = logging.getLogger("shalamar.plug")
 
@@ -373,7 +373,7 @@ def description_problem(d: object) -> str | None:
         if not str(getattr(d, field) or "").strip():
             return f"{field} is empty"
     # WhatsApp's limits for where each line is shown (src/shalamar/items.py), in English and, as
-    # sent, in Urdu: words are never cut, so a description that does not fit is refused here.
+    # sent, in every language: words are never cut, so a description that does not fit is refused here.
     shown_as = {
         "button": items.BUTTON_MAX,  # a menu button, and a menu list row's title within 24
         "menu_line": items.DESCRIPTION_MAX,  # the line under its row in a menu list
@@ -389,7 +389,10 @@ def description_problem(d: object) -> str | None:
     }
     for field, most in shown_as.items():
         words = str(getattr(d, field))
-        for size in (len(words), len(urdu.right_to_left(urdu.say(words, "ur")))):
+        for size in (
+            len(words),
+            *(len(translation.right_to_left(translation.say(words, code))) for code in languages.others()),
+        ):
             if size > most:
                 return f"{field} {words[:40]!r}… is longer than WhatsApp's {most} characters ({size})"
     for m in d.staff_messages:
@@ -484,7 +487,10 @@ def reminders_problem(r: Reminders | None) -> str | None:
             filled = str(words) if "buttons" in field else str(words).format(**_COURSE, **more)
         except (KeyError, IndexError, ValueError) as exc:
             return f"reminders: {field} has a blank the platform cannot fill: {exc}"
-        for size in (len(filled), len(urdu.right_to_left(urdu.say(filled, "ur")))):
+        for size in (
+            len(filled),
+            *(len(translation.right_to_left(translation.say(filled, code))) for code in languages.others()),
+        ):
             if size > most:
                 return f"reminders: {field} is longer than WhatsApp's {most} characters ({size})"
     if sorted(r.times) != list(range(1, len(r.times) + 1)) or not r.times:
@@ -708,7 +714,7 @@ def _left(module: str, exc: Exception, d: Description | None = None) -> LeftOut:
 
 def declared(modules: list[str]) -> list[Description]:
     """What the listed chatbots declare, as they declare it, not yet checked: for what checking a
-    description itself needs (their Urdu, to measure a line as sent: src/shalamar/urdu.py). One that
+    description itself needs (their Urdu, to measure a line as sent: src/shalamar/translation.py). One that
     cannot be imported is skipped here; `descriptions` and `load` report it."""
     out = []
     for module in modules:

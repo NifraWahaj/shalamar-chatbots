@@ -15,8 +15,14 @@ a family who wrote "voice off" all end with the question going out as text, exac
 from helpers import Chat, OnWhatsApp, as_messages, e
 
 from shalamar import signup, voice, whatsapp
+from shalamar.translation import _words
 from shalamar.typed import wants_voice
-from shalamar.urdu import _words as urdu_words
+
+
+def urdu_words():
+    return _words("ur")
+
+
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import LANGUAGES
 from shalamar_paediatrics.staff import registration
@@ -234,7 +240,7 @@ def test_an_urdu_family_is_told_in_urdu(check):
     turn the voice notes back on uses "آواز آن" (what people say for devices), chosen over
     "آواز چالو", which sounded unnatural."""
 
-    from shalamar import urdu
+    from shalamar import translation
 
     book = urdu_words()
     for said in (
@@ -243,14 +249,14 @@ def test_an_urdu_family_is_told_in_urdu(check):
         signup.WORDS["language"]["spoken"],
     ):
         check(f"{said[:30]}... is agreed", book["messages"][said]["agreed"], True)
-        check(f"and {said[:30]}... is said in Urdu", urdu.say(said, "ur") != said, True)
+        check(f"and {said[:30]}... is said in Urdu", translation.say(said, "ur") != said, True)
 
     # The last one agreed: it tells a family to write "آواز آن", the word chosen over
     # "آواز چالو". The word in the line and the word the chatbot answers to have to be the
     # same one, or a family does exactly as it is told and nothing happens.
     back_on = signup.WORDS["read_aloud"]["turned_off"]
     check("turning them back on is agreed too", book["messages"][back_on]["agreed"], True)
-    check("and said in Urdu", "آواز آن" in urdu.say(back_on, "ur"), True)
+    check("and said in Urdu", "آواز آن" in translation.say(back_on, "ur"), True)
     check("the word it asks for turns the voice on", wants_voice("آواز آن"), True)
     check("the word turned down still works", wants_voice("آواز چالو"), True)
     check("and the Urdu for off still turns it off", wants_voice("آواز بند"), False)

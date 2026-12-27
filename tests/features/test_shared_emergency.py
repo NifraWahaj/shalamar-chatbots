@@ -8,7 +8,7 @@ import pytest
 from platform_phone import PHONE, Phone
 from standin import SAMPLE
 
-from shalamar import emergencies, urdu, voice
+from shalamar import emergencies, translation, voice
 from shalamar.access import SEND_CODE
 from shalamar.replies import Reply
 from shalamar.router import EMERGENCY, EMERGENCY_ALERT, NOT_AVAILABLE
@@ -213,7 +213,7 @@ def test_a_question_about_an_emergency_is_not_one(check, phone, monkeypatch):
 
 def test_the_reply_in_urdu_and_read_aloud(check):
     """Its agreed Urdu, though the line starts with a coloured dot, and a voice note in both languages."""
-    check("in Urdu", urdu.say(EMERGENCY["reply"], "ur").startswith("*🔴 یہ ایمرجنسی ہو سکتی ہے۔*"), True)
+    check("in Urdu", translation.say(EMERGENCY["reply"], "ur").startswith("*🔴 یہ ایمرجنسی ہو سکتی ہے۔*"), True)
     for language in ("en", "ur"):
-        found = voice.for_text(urdu.say(EMERGENCY["reply"], language), language)
+        found = voice.for_text(translation.say(EMERGENCY["reply"], language), language)
         check(f"voice note, {language}", bool(found), True)

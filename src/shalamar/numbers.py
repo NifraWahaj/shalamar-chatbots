@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from shalamar import clock
+from shalamar import clock, languages
 from shalamar.store import normalise_phone
 
 
@@ -19,14 +19,14 @@ def count(n: int, one: str, many: str = "") -> str:
 def set_language(store, by: dict, phone: str, language: str) -> dict:
     """The language the chatbot writes to this family in.
 
-    A family can change it themselves by writing "urdu" or "english" (conversation.py), but a
+    A family can change it themselves by writing its name ("urdu", "english": typed.py), but a
     family who cannot read the language they are stuck in cannot be told that, so staff need
     the same switch.
     """
     if store.enrolment(phone) is None:
         return {"error": "This number is not registered."}
-    if language not in ("en", "ur"):
-        return {"error": "Choose English or Urdu."}
+    if not languages.known(language):
+        return {"error": f"Choose {' or '.join(languages.name(code) for code in languages.codes())}."}
     store.set_family_language(phone, language)
     store.audit("language_switched", sender_id=normalise_phone(phone), detail=f"{language} by {by['username']}")
     return {"ok": True}

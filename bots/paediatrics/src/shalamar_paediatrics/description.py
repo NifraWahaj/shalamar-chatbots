@@ -1,5 +1,5 @@
 """What the platform says and shows about the paediatric chatbot (src/shalamar/plug.py): its own
-words, kept with it rather than in the platform. Its Urdu is in its own languages/ur/lines.yaml."""
+words, kept with it rather than in the platform. Its lines, in every language, are in its own languages/lines.yaml."""
 
 from __future__ import annotations
 
@@ -150,7 +150,7 @@ DESCRIPTION = Description(
         ask_first=pair("desk.ask_first"),
         slip_line=pair("desk.slip_line"),
     ),
-    # Its own agreed Urdu, and its pictures, clips and voice notes.
+    # Its own lines in every language, and its pictures, clips and voice notes.
     languages=LANGUAGES,
     media=MEDIA,
     sources=(BOOKLET,),

@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime, timedelta
 
-from shalamar import urdu
+from shalamar import translation
 from shalamar.store.base import (
     Connection,
     _now,
@@ -236,7 +236,7 @@ class Messages(Connection):
         return r[0] if r else None
 
     def queue_out(self, channel: str, sender_id: str, text: str) -> None:
-        text = urdu.say(text, urdu.language_of(self, sender_id))  # for a family who chose Urdu
+        text = translation.say(text, translation.language_of(self, sender_id))  # in the language the family chose
         self.db.execute(
             "INSERT INTO outbox (channel, sender_id, text, created_at) VALUES (?,?,?,?)",
             (channel, sender_id, text, _now()),

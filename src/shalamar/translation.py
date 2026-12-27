@@ -1,20 +1,18 @@
 """
-The agreed Urdu (languages/ur/lines.yaml) for a family who chose Urdu: each question, its
-instruction and retry, the answer buttons, the danger signs' heading, and everything else the
-chatbot says (`messages`, keyed by the English as it is said). Anything without agreed Urdu is
-said in English, as before.
+A message in the language the family chose (languages/languages.yaml), from the agreed words in
+each owner's catalogue (src/shalamar/lines.py): each question, its instruction and retry, the answer
+buttons, the danger signs' heading, and everything else a chatbot says (`messages`, keyed by the
+English as it is said). Anything not agreed in that language is said in English.
 
-Messages are put into Urdu as they leave for the family (`localise`, `say`): a reply, a
+Messages are put into the family's language as they leave for them (`localise`, `say`): a reply, a
 check-in, a reminder, a staff message. A name, a number or a doctor's own words are kept as
-they are.
+they are. The English is matched by its words, so a line must be sent exactly as its entry reads.
 """
 
 from __future__ import annotations
 
 import re
 from functools import cache
-
-import yaml
 
 from shalamar import languages, lines
 from shalamar.media import find as find_media
@@ -38,49 +36,24 @@ _KEEP = {
     "link",
     "location",
 }
-_UNITS = {
-    "day": "دن",
-    "days": "دن",
-    "week": "ہفتے",
-    "weeks": "ہفتے",
-    "month": "مہینے",
-    "months": "مہینے",
-    "year": "سال",
-    "years": "سال",
-    "hours": "گھنٹے",
-    # dates, as "10 Nov"
-    "Jan": "جنوری",
-    "Feb": "فروری",
-    "Mar": "مارچ",
-    "Apr": "اپریل",
-    "May": "مئی",
-    "Jun": "جون",
-    "Jul": "جولائی",
-    "Aug": "اگست",
-    "Sep": "ستمبر",
-    "Oct": "اکتوبر",
-    "Nov": "نومبر",
-    "Dec": "دسمبر",
-}
-_JOINS = {", ": "، ", " or ": " یا ", " and ": " اور "}
 _LEAD = re.compile(r"^[\s•\-*•🔴🟡🟢]*")
 
 
+def _translated(language: str | None) -> bool:
+    """Whether a family in this language gets anything but the English as it is written."""
+    return bool(language) and language != languages.BASE and languages.known(language)
+
+
 @cache
-def _words() -> dict:
-    """The agreed Urdu of the platform and each chatbot, read together: every line in one table of
-    messages by its English, and each sign's, module's and answer button's by its id. From each
-    owner's catalogue (src/shalamar/lines.py), or from its languages/ur/lines.yaml where it has none."""
+def _words(language: str) -> dict:
+    """The agreed words in this language of the platform and each chatbot, read together: every line
+    in one table of messages by its English, and each sign's, module's and answer button's by its id."""
     words: dict = {"messages": {}, "signs": {}, "modules": {}, "buttons": {}}
     for home in reversed(languages.homes()):  # the platform's last: its own lines are its own
-        path = home / "ur" / "lines.yaml"
-        if path.is_file() and not lines.catalogue(home):
-            for section, entries in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items():
-                words[section] = {**words.get(section, {}), **(entries or {})}
         for line_id, entry in lines.catalogue(home).items():
-            if "ur" not in entry:
+            if language not in entry:
                 continue
-            said = {"text": entry["ur"], "agreed": bool(entry.get("agreed"))}
+            said = {"text": entry[language], "agreed": lines.agreed(entry, language) is not None}
             part = line_id.split(".")
             if part[0] == "signs" and len(part) == 3:
                 words["signs"].setdefault(part[1], {})[part[2]] = said
@@ -96,17 +69,18 @@ def _agreed(entry: dict | None, drafts: bool = False) -> str | None:
     return entry["text"] if entry and (drafts or entry.get("agreed")) else None
 
 
-def all_agreed(text: str) -> bool:
-    """Whether every line of this English has agreed Urdu: whole, or sentence by sentence. A line
-    already in Urdu letters, or with no English words (a number, a link alone), needs none."""
+def all_agreed(text: str, language: str) -> bool:
+    """Whether every line of this English is agreed in this language: whole, or sentence by
+    sentence. A line in another script already, or with no English words (a number, a link alone),
+    needs nothing."""
     for raw in text.split("\n"):
         line = raw.strip()
         if not line or _URDU_LETTER.search(line) or not re.search(r"[A-Za-z]{2}", re.sub(r"https?://\S+", "", line)):
             continue
-        if _line(line, False) is not None:
+        if _line(line, language, False) is not None:
             continue
         sentences = _SENTENCE.split(line)
-        if len(sentences) > 1 and all(_line(x, False) is not None for x in sentences):
+        if len(sentences) > 1 and all(_line(x, language, False) is not None for x in sentences):
             continue
         return False
     return True
@@ -116,11 +90,11 @@ def template(english: str, language: str) -> str:
     """A message's words in this language as a template, its slots ("{name}") kept: the agreed text
     for exactly that English, else what `say` gives (only what is agreed; the rest in English). For
     finding a message already sent in the language (src/shalamar/voice.py)."""
-    if language != "ur":
+    if not _translated(language):
         return english
-    exact, _ = _table(False)
+    exact, _ = _table(language, False)
     whole = " ".join(english.split())
-    for key, entry in (_words().get("messages") or {}).items():
+    for key, entry in (_words(language).get("messages") or {}).items():
         if " ".join(key.split()) == whole and (agreed := _agreed(entry)):
             return agreed
     return exact.get(whole) or say(english, language)
@@ -128,9 +102,9 @@ def template(english: str, language: str) -> str:
 
 def sign(sign_id: str, part: str, english: str, language: str | None) -> str:
     """A sign's `question`, `instruction` or `retry`."""
-    if language != "ur":
+    if not _translated(language):
         return english
-    words = _words()
+    words = _words(language)
     # A line two signs share (the skin pinch) has one id of its own: found by its words.
     by_words = {" ".join(k.split()): v for k, v in words["messages"].items()}
     return (
@@ -141,25 +115,30 @@ def sign(sign_id: str, part: str, english: str, language: str | None) -> str:
 
 
 def intro(module_id: str, english: str, language: str | None) -> str:
-    if language != "ur":
+    if not _translated(language):
         return english
-    return _agreed(_words().get("modules", {}).get(module_id, {}).get("intro")) or english
+    return _agreed(_words(language).get("modules", {}).get(module_id, {}).get("intro")) or english
 
 
 def units(text: str, language: str | None) -> str:
-    """Numbers with their units in Urdu ("11 months" -> "11 مہینے"), the same words as in a
+    """Numbers with their units in this language ("11 months" -> "11 مہینے"), the same words as in a
     message; for an age shown on its own line under a child's name."""
-    if language != "ur":
+    if not _translated(language):
         return text
-    return re.sub(r"\b(\d+(?:\.\d+)?) (\w+)\b", lambda m: f"{m[1]} {_UNITS.get(m[2], m[2])}", text)
+    return _with_units(text, str(language))
+
+
+def _with_units(text: str, language: str) -> str:
+    named = languages.about(language).get("units") or {}
+    return re.sub(r"\b(\d+(?:\.\d+)?) (\w+)\b", lambda m: f"{m[1]} {named.get(m[2], m[2])}", text)
 
 
 def button(option: dict, language: str | None) -> dict:
-    """An answer button with its label in Urdu; its id stays the English word, so a tap reads
-    the same in either language."""
-    if language != "ur":
+    """An answer button with its label in this language; its id stays the English word, so a tap
+    reads the same in every language."""
+    if not _translated(language):
         return option
-    return {**option, "label": _agreed(_words().get("buttons", {}).get(option["id"])) or option["label"]}
+    return {**option, "label": _agreed(_words(language).get("buttons", {}).get(option["id"])) or option["label"]}
 
 
 # Placeholders filled with someone's own words (a doctor's name, the parent's words, a
@@ -179,16 +158,16 @@ _SENTENCE = re.compile(r"(?<=[.?!:])\s+(?=[A-Z\"])")
 
 
 @cache
-def _table(drafts: bool) -> tuple[dict, list]:
-    """(exact English -> Urdu, [(pattern, Urdu template)] for those with {placeholders})."""
+def _table(language: str, drafts: bool) -> tuple[dict, list]:
+    """(exact English -> its words, [(pattern, template)] for those with {placeholders})."""
     exact, templates = {}, []
-    for english, entry in (_words().get("messages") or {}).items():
-        urdu = _agreed(entry, drafts)
-        if not urdu:
+    for english, entry in (_words(language).get("messages") or {}).items():
+        said = _agreed(entry, drafts)
+        if not said:
             continue
         english = " ".join(english.split())  # matched as a message's words are: spaces made one
         if "{" not in english:
-            exact[english] = urdu
+            exact[english] = said
             continue
         pattern, names = "", []
         for literal, name in re.findall(r"([^{]*)(?:\{(\w+)\})?", english):
@@ -197,79 +176,81 @@ def _table(drafts: bool) -> tuple[dict, list]:
                 fill = _FILLS.get(name, r"[^.!?\n]+?")
                 pattern += f"(?P={name})" if name in names else f"(?P<{name}>{fill})"
                 names.append(name)
-        templates.append((re.compile(pattern + "$"), urdu))
+        templates.append((re.compile(pattern + "$"), said))
     templates.sort(key=lambda t: -len(t[0].pattern))
     return exact, templates
 
 
 def _runs(chunks: list[str], seps: list[str], translate, join) -> str:
-    """`chunks` (with `seps` between them) in Urdu, taking the longest run of chunks that
+    """`chunks` (with `seps` between them) translated, taking the longest run of chunks that
     `translate` knows at each point; a chunk it does not know is kept as it is."""
     out, i = "", 0
     while i < len(chunks):
         for k in range(len(chunks), i, -1):
             english = "".join(c + (seps[j] if j < k - 1 else "") for j, c in enumerate(chunks[i:k], start=i))
-            if (urdu := translate(english)) is not None:
+            if (said := translate(english)) is not None:
                 break
         else:
-            k, urdu = i + 1, chunks[i]
-        out += (join(seps[i - 1]) if i else "") + urdu
+            k, said = i + 1, chunks[i]
+        out += (join(seps[i - 1]) if i else "") + said
         i = k
     return out
 
 
-def _value(text: str, name: str, drafts: bool) -> str:
+def _value(text: str, name: str, language: str, drafts: bool) -> str:
     """What fills a placeholder: a known phrase, a list of them ("becomes sicker or develops a
     fever"), or numbers with their units ("6 weeks and 10 weeks"). A name, or someone's own
     words, is kept."""
     if name == "medicine":
-        return _medicine(text, drafts)
+        return _medicine(text, language, drafts)
     if name in _AS_SAID:
         return text
-    exact, _ = _table(drafts)
+    exact, _ = _table(language, drafts)
+    joins = languages.about(language).get("joins") or {}
 
     def piece(p: str) -> str | None:
         if p in exact:
             return exact[p]
         if re.search(r", | or | and ", p):
             return None  # a list: each part on its own
-        units = re.sub(r"\b(\d+(?:\.\d+)?) (\w+)\b", lambda m: f"{m[1]} {_UNITS.get(m[2], m[2])}", p)
+        units = _with_units(p, language)
         return units if units != p else None  # "6 weeks", "Ali (2 years)"
 
     parts = re.split(r"(, | or | and )", text)
-    return _runs(parts[::2], parts[1::2], piece, lambda sep: _JOINS[sep])
+    return _runs(parts[::2], parts[1::2], piece, lambda sep: joins.get(sep, sep))
 
 
-def _medicine(text: str, drafts: bool) -> str:
+def _medicine(text: str, language: str, drafts: bool) -> str:
     """A medicine as the doctor wrote it ("Amoxicillin syrup 250 mg / 5 ml: 5 ml, 3 times a day,
-    after food"): its name and dose kept, how often and when in Urdu (src/shalamar/medicine.py)."""
+    after food"): its name and dose kept, how often and when translated (src/shalamar/medicine.py)."""
     name, colon, rest = text.partition(": ")
     if not colon:
         return text
     dose, *how = rest.split(", ")
-    return f"{name}: " + "، ".join([dose, *(_line(part, drafts) or part for part in how)])
+    comma = (languages.about(language).get("joins") or {}).get(", ", ", ")
+    return f"{name}: " + comma.join([dose, *(_line(part, language, drafts) or part for part in how)])
 
 
-def _line(text: str, drafts: bool) -> str | None:
-    exact, templates = _table(drafts)
+def _line(text: str, language: str, drafts: bool) -> str | None:
+    exact, templates = _table(language, drafts)
     if (whole := " ".join(text.split())) in exact:  # a line whose own start is a bullet or a colour
         return exact[whole]
     lead = m.group(0) if (m := _LEAD.match(text)) else ""
     body = " ".join(text[len(lead) :].split())
     if body in exact:
         return lead + exact[body]
-    for pattern, urdu in templates:
+    for pattern, said in templates:
         if found := pattern.match(body):
-            return lead + urdu.format(**{k: _value(v, k, drafts) for k, v in found.groupdict().items()})
+            return lead + said.format(**{k: _value(v, k, language, drafts) for k, v in found.groupdict().items()})
     return None
 
 
 def say(text: str, language: str | None, *, drafts: bool = False) -> str:
-    """One message in Urdu for a family who chose it: as a whole, else paragraph by paragraph,
-    else line by line, else sentence by sentence. What has no Urdu yet stays in English."""
-    if language != "ur" or not text or not text.strip():
+    """One message in the language a family chose: as a whole, else paragraph by paragraph, else line
+    by line, else sentence by sentence. What is not agreed in it yet stays in English."""
+    if not language or not _translated(language) or not text or not text.strip():
         return text
-    if (whole := _line(text, drafts)) is not None:
+    if (whole := _line(text, language, drafts)) is not None:
         return whole
     if "\n\n" in text:  # each paragraph whole first: a line may be agreed over several of them
         return "\n\n".join(say(part, language, drafts=drafts) for part in text.split("\n\n"))
@@ -278,7 +259,7 @@ def say(text: str, language: str | None, *, drafts: bool = False) -> str:
     sentences = _SENTENCE.split(text)
     if len(sentences) < 2:
         return text
-    return _runs(sentences, [" "] * (len(sentences) - 1), lambda s: _line(s, drafts), lambda sep: sep)
+    return _runs(sentences, [" "] * (len(sentences) - 1), lambda s: _line(s, language, drafts), lambda sep: sep)
 
 
 _RLM = "\u200f"
@@ -316,7 +297,8 @@ def message_numbers(body):
 
 
 def right_to_left(text: str) -> str:
-    """Each Urdu line that starts with an English word (a child's name) marked right-to-left.
+    """Each right-to-left line (Arabic script, as Urdu) that starts with an English word (a child's
+    name) marked right-to-left.
 
     A phone lays a line out by its first letter, so "Khadija کو دست لگے ہیں" came out
     left-to-right with its words in the wrong order. An invisible right-to-left mark at
@@ -333,9 +315,9 @@ def right_to_left(text: str) -> str:
 
 def _data(value, language: str | None, drafts: bool, key: str = ""):
     if isinstance(value, str):
-        urdu = say(value, language, drafts=drafts)
+        said = say(value, language, drafts=drafts)
         # Not a button's label: WhatsApp counts every character there, up to 20.
-        return urdu if key == "label" else right_to_left(urdu)
+        return said if key == "label" or not languages.right_to_left(language) else right_to_left(said)
     if isinstance(value, list):
         return [_data(v, language, drafts, key) for v in value]
     if isinstance(value, dict):
@@ -346,18 +328,19 @@ def _data(value, language: str | None, drafts: bool, key: str = ""):
 def labelled(image: str, language: str | None) -> str:
     """A comparison picture with its labels in the family's language (media/<name>-ur.jpg or
     -en.jpg), else in English, else the picture as it is. The Urdu one is made only once every
-    label on it is agreed, so a file there is agreed Urdu. A clip likewise comes with its spoken
-    line in the family's language (media/<name>-ur.mp4 or -en.mp4, from the agreed recordings),
-    else silent as it is: never an English voice to an Urdu family."""
+    label on it is agreed, so a file there is agreed. A clip likewise comes with its spoken line in
+    the family's language (media/<name>-<code>.mp4, from the agreed recordings), else silent as it
+    is: never an English voice to a family who chose another language."""
     stem, dot, suffix = image.rpartition(".")
     if not dot or "/" in image:
         return image  # a path (a voice note): left as it is
+    own_language = language if languages.known(language) else languages.BASE
     if suffix.lower() == "mp4":
-        own = f"{stem}-{'ur' if language == 'ur' else 'en'}.mp4"
+        own = f"{stem}-{own_language}.mp4"
         return own if find_media(own).is_file() else image
     if suffix.lower() not in ("jpg", "jpeg", "png"):
         return image
-    for lang in dict.fromkeys(["ur" if language == "ur" else "en", "en"]):
+    for lang in dict.fromkeys([own_language, languages.BASE]):
         if find_media(f"{stem}-{lang}.jpg").is_file():
             return f"{stem}-{lang}.jpg"
     return image
@@ -365,13 +348,14 @@ def labelled(image: str, language: str | None) -> str:
 
 def localise(replies: list, language: str | None) -> list:
     """The replies for this family, changed in place (and returned): comparison pictures with
-    their labels in the family's language, and the words in Urdu for a family who chose Urdu."""
+    their labels in the family's language, and the words in the language the family chose."""
     for r in replies:
         if isinstance(r.data, dict) and isinstance(r.data.get("image"), str):
             r.data["image"] = labelled(r.data["image"], language)
-    if language == "ur":
+    if _translated(language):
+        mark = right_to_left if languages.right_to_left(language) else (lambda said: said)
         for r in replies:
-            r.text = right_to_left(say(r.text, language)) if r.text else r.text
+            r.text = mark(say(r.text, language)) if r.text else r.text
             r.data = _data(r.data, language, False)
     return replies
 
@@ -387,5 +371,17 @@ def for_family(store, sender_id: str, replies: list) -> list:
 
 
 def message(body: dict, language: str | None) -> dict:
-    """A message as a channel sends it (a WhatsApp body), its words in Urdu."""
-    return _data(body, language, False) if language == "ur" else body
+    """A message as a channel sends it (a WhatsApp body), its words in the family's language."""
+    return _data(body, language, False) if _translated(language) else body
+
+
+def in_every_language(text: str) -> str:
+    """A message for a family who has not chosen a language yet: the English, then the same in each
+    other language where all of it is agreed there, each under the last (after a blank line where
+    the message has paragraphs of its own). A message already written in several stays as it is."""
+    out = [text]
+    for language in languages.others():
+        said = say(text, language)
+        if said != text and all_agreed(text, language):
+            out.append(said)
+    return ("\n\n" if "\n\n" in text else "\n").join(out)

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from helpers import app_conversation, router_for
 
-from shalamar import lines, urdu, voice, whatsapp
+from shalamar import lines, translation, voice, whatsapp
 from shalamar.items import Item
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -44,7 +44,7 @@ def _recorded() -> list[tuple[str, str, Path]]:
 def _filled(english: str, language: str) -> str:
     values = dict(SAMPLE, language="اردو" if language == "ur" else "English")
     text = re.sub(r"\{(\w+)\}", lambda m: values.get(m[1], "Sara"), english)
-    return urdu.right_to_left(urdu.say(text, "ur")) if language == "ur" else text
+    return translation.right_to_left(translation.say(text, "ur")) if language == "ur" else text
 
 
 @pytest.fixture(scope="module")

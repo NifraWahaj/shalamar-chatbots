@@ -10,7 +10,13 @@ the buttons do, "wapas" goes back, and "nahi" on the temperature means it was no
 
 from helpers import Chat, as_messages, e
 
-from shalamar.urdu import _words as urdu_words
+from shalamar.translation import _words
+
+
+def urdu_words():
+    return _words("ur")
+
+
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
@@ -22,7 +28,7 @@ PARTS = ("question", "instruction", "retry")
 def test_every_question_has_its_urdu(check):
     asked = {k: s for k, s in e.signs.items() if s.get("question")}
     missing = [f"{k}.{p}" for k, s in asked.items() for p in PARTS
-               if s.get(p) and urdu.sign(k, p, " ".join(s[p].split()), "ur") == " ".join(s[p].split())]  # fmt: skip
+               if s.get(p) and translation.sign(k, p, " ".join(s[p].split()), "ur") == " ".join(s[p].split())]  # fmt: skip
     check("every question, instruction and retry", missing, [])
     check("nothing for a question that is gone", sorted(set(URDU["signs"]) - set(asked)), [])
     intros = {m["id"] for m in e.modules if m.get("intro")}
@@ -116,7 +122,7 @@ import re
 
 import pytest
 
-from shalamar import urdu
+from shalamar import translation
 
 # Placeholders as the chatbot fills them, for checking a message comes out in Urdu.
 FILL = {
@@ -164,10 +170,10 @@ def english_left(text: str) -> bool:
 @pytest.fixture
 def drafts_agreed(monkeypatch):
     """As if every Urdu draft were agreed: to check each message has its Urdu, agreed or not."""
-    monkeypatch.setattr(urdu, "_agreed", lambda entry, drafts=False: entry["text"] if entry else None)
-    urdu._table.cache_clear()
+    monkeypatch.setattr(translation, "_agreed", lambda entry, drafts=False: entry["text"] if entry else None)
+    translation._table.cache_clear()
     yield
-    urdu._table.cache_clear()
+    translation._table.cache_clear()
 
 
 def leaves(x, path=""):
@@ -188,7 +194,7 @@ def test_every_message_has_its_urdu(check, drafts_agreed):
             if NOT_SAID.search(path) or not re.search(r"[A-Za-z]{3,}", text):
                 continue
             said = text.format(**FILL) if "\n" in text else " ".join(text.split()).format(**FILL)
-            if english_left(urdu.say(said, "ur")):
+            if english_left(translation.say(said, "ur")):
                 missing.append(path)
     check("every message in the rulebook a family can be sent", missing, [])
 
@@ -217,7 +223,7 @@ def test_a_whole_check_in_urdu(check, tmp_path, drafts_agreed):
             out += conv.handle(CH, PHONE, answer)
         out += conv.handle(CH, PHONE, "I can't get there") + conv.handle(CH, PHONE, "thanks")
         for m in as_messages(out):
-            text = str(urdu.message(m, "ur"))
+            text = str(translation.message(m, "ur"))
             english += [ln for ln in re.findall(r"'(?:body|text|title)': '([^']*)'", text) if english_left(ln)]
     check("nothing left in English", english, [])
 
@@ -232,9 +238,9 @@ def test_staff_messages_in_urdu(check, tmp_path, drafts_agreed):
 
 
 def test_only_agreed_urdu_is_said(check, tmp_path):
-    urdu._table.cache_clear()
-    entry = urdu._words()["messages"]["Noted."]
-    said = urdu.say("Noted.", "ur")
+    translation._table.cache_clear()
+    entry = translation._words("ur")["messages"]["Noted."]
+    said = translation.say("Noted.", "ur")
     check(
         "an Urdu draft not yet agreed is said in English",
         said,
@@ -244,21 +250,21 @@ def test_only_agreed_urdu_is_said(check, tmp_path):
 
 def test_urdu_families_get_no_english_heading_or_age(check):
     """Found in a phone test: the check-in's heading and the children's buttons."""
-    from shalamar import urdu
+    from shalamar import translation
 
     rules = e.rules["result"]["headline"]
     for colour in ("pink", "yellow", "green"):
         line = rules[colour].format(name="Ali")
-        check(f"the {colour} heading is said in Urdu", urdu.say(line, "ur") != line, True)
-    check("a child's button keeps the name, the age in Urdu", urdu.say("Ali (2 years)", "ur"), "Ali (2 سال)")
+        check(f"the {colour} heading is said in Urdu", translation.say(line, "ur") != line, True)
+    check("a child's button keeps the name, the age in Urdu", translation.say("Ali (2 years)", "ur"), "Ali (2 سال)")
 
 
 def test_a_line_starting_with_an_english_name_reads_right_to_left(check):
-    from shalamar import urdu
+    from shalamar import translation
 
-    check("marked right-to-left", urdu.right_to_left("Khadija کو دست لگے ہیں"), "‏Khadija کو دست لگے ہیں")
-    check("an Urdu line is left alone", urdu.right_to_left("آج ہی معائنہ: Khadija"), "آج ہی معائنہ: Khadija")
-    check("so is an English line", urdu.right_to_left("Ali is fine"), "Ali is fine")
+    check("marked right-to-left", translation.right_to_left("Khadija کو دست لگے ہیں"), "‏Khadija کو دست لگے ہیں")
+    check("an Urdu line is left alone", translation.right_to_left("آج ہی معائنہ: Khadija"), "آج ہی معائنہ: Khadija")
+    check("so is an English line", translation.right_to_left("Ali is fine"), "Ali is fine")
 
 
 def test_switching_language_carries_on(check, tmp_path):

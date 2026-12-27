@@ -8,17 +8,17 @@ from __future__ import annotations
 
 import pytest
 
-from shalamar import urdu
+from shalamar import translation
 
 
 @pytest.fixture(autouse=True)
 def only_messages(monkeypatch):
-    monkeypatch.setattr(urdu, "_words", lambda: {"messages": {}})
+    monkeypatch.setattr(translation, "_words", lambda language: {"messages": {}})
 
 
 def test_a_button(check):
-    check("kept as it is", urdu.button({"id": "yes", "label": "Yes"}, "ur"), {"id": "yes", "label": "Yes"})
+    check("kept as it is", translation.button({"id": "yes", "label": "Yes"}, "ur"), {"id": "yes", "label": "Yes"})
 
 
 def test_a_modules_opening(check):
-    check("in English", urdu.intro("fever", "About the fever.", "ur"), "About the fever.")
+    check("in English", translation.intro("fever", "About the fever.", "ur"), "About the fever.")

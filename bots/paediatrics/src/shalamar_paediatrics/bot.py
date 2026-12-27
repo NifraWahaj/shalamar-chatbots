@@ -35,8 +35,6 @@ if TYPE_CHECKING:
 # no message for this long, within the last day.
 # Why a check-in or reminder was not sent: the family asked to stop taking part.
 WITHDRAWN = "withdrawn from the study"
-QUIET_AFTER = timedelta(minutes=30)
-QUIET_WITHIN = timedelta(hours=24)
 
 
 class PaediatricBot:
@@ -97,7 +95,7 @@ class PaediatricBot:
         done = checkins.run_due(
             self.conv.store, self.conv, self.channel, deliver, now=now, template=outbox.template, lock=outbox.lock
         )
-        return done + alert_quiet(self.conv, now)
+        return done
 
     @staticmethod
     def reply_items(replies: list[Reply]) -> list[Item]:
@@ -251,32 +249,6 @@ class PaediatricBot:
 
     def case_now(self, channel: str, number: str) -> str | None:
         return self.conv.case_now(channel, number)
-
-
-def alert_quiet(conv: Conversation, now: datetime) -> list[str]:
-    """Alert staff when a family goes quiet part-way through a check (no message for 30 minutes,
-    within the last day): once per check, not while it is stopped for them."""
-    rows = conv.store.quiet_conversations(
-        (now - QUIET_WITHIN).isoformat(timespec="seconds"), (now - QUIET_AFTER).isoformat(timespec="seconds")
-    )
-    done = []
-    for r in rows:
-        if conv.stopped(r["channel"], r["sender_id"]):
-            continue
-        new = conv.store.add_alert(
-            "quiet",
-            "A family went quiet part-way through a check",
-            level="warn",
-            detail=conv.turn(r["channel"], r["sender_id"]).who(r["child_id"]),
-            case_ref=r["assessment_id"],
-            subject=r["child_id"],
-            sender_id=r["sender_id"],
-            key=f"quiet:{r['assessment_id']}",
-            programme=PROGRAMME,
-        )
-        if new:
-            done.append(f"{r['assessment_id']} quiet")
-    return done
 
 
 # ---- how the platform loads it (CHATBOTS, src/shalamar/plug.py) ------------------------------------

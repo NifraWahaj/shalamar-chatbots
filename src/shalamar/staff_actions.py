@@ -10,7 +10,8 @@ from collections.abc import Callable, Collection
 from datetime import UTC
 from typing import Any
 
-from shalamar import programmes
+from shalamar import languages, lines, programmes
+from shalamar.paths import ROOT
 from shalamar.signup import WORDS
 
 _AVAILABILITY = WORDS["availability"]  # knowledge/platform.yaml
@@ -342,8 +343,9 @@ def doctor_message(store, case, reach, text: str, by: str) -> dict:
             }
     # Never the staff member's name (families would otherwise ask for that doctor).
     # Staff still see who sent it, on the case and in the audit log.
-    urdu_family = getattr(store, "family_language", lambda *_: None)(sender) == "ur"
-    shown = f"{'شالامار ہسپتال' if urdu_family else 'Shalamar Hospital'}: {text}"
+    language = getattr(store, "family_language", lambda *_: None)(sender)
+    hospital = lines.catalogue(ROOT / "languages").get("emergency.place.name")
+    shown = f"{lines.agreed(hospital, language) or lines.agreed(hospital, languages.BASE)}: {text}"
     store.queue_out(channel, sender, shown)
     store.log_message(
         channel,

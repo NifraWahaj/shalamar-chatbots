@@ -12,7 +12,7 @@ Signing a number up, for every chatbot on the shared number: the platform's, not
    otherwise one that is on may answer an emergency.
 4. **Each chatbot's consent** (each is its own study), the first time the number uses it: its own
    words, from its description (src/shalamar/plug.py); the number's language is asked just before
-   the first one, once, in English and Urdu together.
+   the first one, once, in every language together.
 
 A chatbot takes part through optional hooks, each answered by its own words:
 `answer_first(channel, number, text)`, `subject_label(subject)`, `after_language(channel, number,
@@ -32,7 +32,7 @@ from contextvars import ContextVar
 from typing import Any, NamedTuple
 
 from shalamar import access as acc
-from shalamar import auth, chatlog, codes, lines, programmes, urdu, voice
+from shalamar import auth, chatlog, codes, languages, lines, programmes, translation, voice
 from shalamar.codes import codes_in
 from shalamar.paths import ROOT
 from shalamar.plug import Description
@@ -154,7 +154,7 @@ class SignUp:
         about_token = _ABOUT.set(about)
         try:
             replies = answer()
-            return None if replies is None else Said(urdu.for_family(self.store, number, replies), _ABOUT.get())
+            return None if replies is None else Said(translation.for_family(self.store, number, replies), _ABOUT.get())
         finally:
             _LANGUAGE.reset(token)
             _READ_ALOUD.reset(aloud)
@@ -279,7 +279,7 @@ class SignUp:
             # A single code that is no one's: _codes has counted it already, so only the lock is
             # looked at again (this try may have been the last).
             return self._locked(channel, number) or [Reply("question", acc.WRONG_CODE)]
-        # Only a code lets a number in. Before a language is chosen, so in English and Urdu together.
+        # Only a code lets a number in. Before a language is chosen, so in every language together.
         if acc.looks_like_code(text):
             if locked := self._locked(channel, number):
                 return locked
@@ -408,15 +408,15 @@ class SignUp:
 
     def _ask_next(self, channel: str, number: str, programme: str) -> list[Reply]:
         """The consent, short and in the number's own language: the language is asked first (the
-        consent in English and Urdu together was too much to read)."""
+        consent in every language together was too much to read)."""
         if self.store.family_language(number) is None:
             return [self._ask_language(number, programme)]
         d = self.described[programme]
         _ABOUT.set(programme)
         self.store.set_signup_asking(number, CONSENT + programme)
         options = [
-            urdu.button({"id": "agree", "label": d.consent_agree}, _LANGUAGE.get()),
-            urdu.button({"id": "decline", "label": d.consent_decline}, _LANGUAGE.get()),
+            translation.button({"id": "agree", "label": d.consent_agree}, _LANGUAGE.get()),
+            translation.button({"id": "decline", "label": d.consent_decline}, _LANGUAGE.get()),
         ]
         return [Reply("choice", d.consent, {"options": options})]
 
@@ -425,17 +425,16 @@ class SignUp:
         if programme:
             _ABOUT.set(programme)
         self.store.set_signup_asking(number, LANGUAGE + (f":{programme}" if programme else ""))
-        options = [{"id": o["id"], "label": o["label"]} for o in block["options"]]
+        options = [{"id": o["id"], "label": o["label"]} for o in language_options()]
         # The hint goes with the question: this is the one moment a family is certainly reading
         # English, so it is the one chance to tell them the words that change it back. Asked
-        # before the family has chosen, so the question is in both languages (as the consent is).
-        question = block["question"]
-        in_urdu = urdu.say(question, "ur")
-        if in_urdu != question:
-            question = f"{question}\n{in_urdu}"
+        # before the family has chosen, so the question is in every language.
+        question = translation.in_every_language(block["question"])
         data: dict = {"options": options}
-        # Read aloud in Urdu with it, for a parent who cannot read the question.
-        if sound := voice.recording(WORDS["language"]["spoken"].id, "ur"):
+        # Read aloud with it, for a parent who cannot read the question: the first language but
+        # English that has its recording.
+        spoken = (voice.recording(block["spoken"].id, code) for code in languages.others())
+        if sound := next((s for s in spoken if s), None):
             data["audio"] = sound
         return Reply("choice", f"{question}\n\n{block['explain']}", data)
 
@@ -448,10 +447,8 @@ class SignUp:
         block = WORDS["language"]
         picked = _language_choice(text)
         if picked is None:
-            # Before a language is chosen: in English and then Urdu, as the question is.
-            retry = block["retry"]
-            if (in_urdu := urdu.say(retry, "ur")) != retry:
-                retry = f"{retry}\n{in_urdu}"
+            # Before a language is chosen: in every language, as the question is.
+            retry = translation.in_every_language(block["retry"])
             return [Reply("note", retry), self._ask_language(number, programme)]
         self.store.set_family_language(number, picked["id"])
         self.store.set_signup_asking(number, None)
@@ -479,7 +476,7 @@ class SignUp:
             self.store.set_family_language(number, language)
             self.store.audit("language_switched", channel=channel, sender_id=number, detail=language)
             _LANGUAGE.set(language)
-            picked = next(o for o in WORDS["language"]["options"] if o["id"] == language)
+            picked = next(o for o in language_options() if o["id"] == language)
             return [
                 Reply("note", WORDS["language"]["switched"].format(language=picked["in_this"])),
                 *self._ask_next(channel, number, programme),
@@ -499,11 +496,27 @@ class SignUp:
         return self._ask_next(channel, number, programme)
 
 
+def language_options() -> list[dict]:
+    """The language question's buttons, one for each language of languages/languages.yaml in its
+    order: its code, its label (knowledge/platform.yaml), its name in English and in itself,
+    and the words that pick it (what switches to it, or its number)."""
+    return [
+        {
+            "id": code,
+            "label": WORDS["language"]["labels"][code],
+            "name": languages.name(code),
+            "in_this": str(languages.about(code).get("own_name") or languages.name(code)),
+            "words": [*(str(w) for w in languages.about(code).get("switch") or []), str(i)],
+        }
+        for i, code in enumerate(languages.codes(), 1)
+    ]
+
+
 def _language_choice(text: str) -> dict | None:
     """The language option this answer picks, if it picks one."""
     t = _tidy(text)
     return next(
-        (o for o in WORDS["language"]["options"] if t in (o["id"], _tidy(o["label"]), *[_tidy(w) for w in o["words"]])),
+        (o for o in language_options() if t in (o["id"], _tidy(o["label"]), *[_tidy(w) for w in o["words"]])),
         None,
     )
 

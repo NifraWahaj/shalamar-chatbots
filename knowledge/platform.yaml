@@ -21,11 +21,12 @@ language:
   # WhatsApp has no settings screen, so the words are the switch, as they are for the voice
   # notes. Said here because this is the only moment a family is certain to be reading English.
   explain: !line language.explain
-  options:
-    - {id: en, label: !line language.options.en.label, name: "English", in_this: "English", words: [english, eng, "انگریزی", "انگلش", "1"]}
-    - {id: ur, label: !line language.options.ur.label, name: "Urdu", in_this: "اردو", words: [urdu, "اردو", "2"]}
-  # A language is offered once all of it is ready, or not shown at all. The reply to anything
-  # but a tap names no language, so it never needs changing when one is added.
+  # Its buttons, one for each language of languages/languages.yaml (signup.language_options), with
+  # these labels. The reply to anything but a tap names no language, so it never needs changing
+  # when one is added.
+  labels:
+    en: !line language.options.en.label
+    ur: !line language.options.ur.label
   retry: !line language.retry
   # Said after "urdu" or "english" written on its own, at any point, whether or not a check is
   # under way (answers._wants_language). Always rendered in the language just chosen, so

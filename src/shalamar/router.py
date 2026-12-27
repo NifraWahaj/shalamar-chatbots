@@ -60,7 +60,18 @@ from typing import Any, NamedTuple, Protocol
 from zoneinfo import ZoneInfo
 
 from shalamar import access as acc
-from shalamar import chatlog, emergencies, lines, medicine, oggjoin, settings, staff_actions, urdu, voice
+from shalamar import (
+    chatlog,
+    emergencies,
+    languages,
+    lines,
+    medicine,
+    oggjoin,
+    settings,
+    staff_actions,
+    translation,
+    voice,
+)
 from shalamar.items import REPLY, Item, from_json, render, split_tap, to_json, words_of
 from shalamar.logs import masked
 from shalamar.media import find as find_media
@@ -135,7 +146,6 @@ class Bot(Protocol):
 
 # Staff alerts.
 BROKEN_ITEM = "A chatbot reply could not be sent to a family: please check their chat"
-NUMBERED = "A chatbot question did not fit WhatsApp's buttons and went as numbered text: please check their chat"
 COULD_NOT_ANSWER = "The chatbot could not answer a family's message: please phone them"
 LEFT_OUT = "The {name} chatbot is switched off: it does not fit the platform"
 TOO_SLOW = "The {name} chatbot took too long to answer a family: please phone them"
@@ -167,13 +177,16 @@ def alert_programmes(store: Any, programmes: Iterable[str], kind: str, title: st
 
 
 def _number(i: int, language: str | None) -> str:
-    return str(i).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")) if language == "ur" else str(i)
+    """A menu's number, in the language's own digits where it has them."""
+    digits = languages.about(language).get("digits")
+    return str(i).translate(str.maketrans("0123456789", digits)) if digits else str(i)
 
 
-def spoken_menu(described: Sequence[Description]) -> str | None:
-    """The menu of these chatbots as its Urdu voice note reads it (tools/make_audio.py records it as
-    voice.menu), or None while any of its Urdu is not agreed."""
-    said = [urdu.say(MENU, "ur"), *(urdu.say(d.menu_line, "ur") for d in described), urdu.say(BACK, "ur")]
+def spoken_menu(described: Sequence[Description], language: str) -> str | None:
+    """The menu of these chatbots as its voice note in this language reads it (tools/make_audio.py
+    records it as voice.menu), or None while any of it is not agreed there."""
+    said = [translation.say(MENU, language), *(translation.say(d.menu_line, language) for d in described),
+            translation.say(BACK, language)]  # fmt: skip
     english = [MENU, *(d.menu_line for d in described), BACK]
     if any(u == e for u, e in zip(said, english, strict=True)):
         return None
@@ -185,14 +198,9 @@ def _tidy(text: str | None) -> str:
 
 
 def _say(text: str, language: str | None) -> str:
-    """In the family's language; before they have chosen one, in English and then Urdu,
-    the Urdu only once all of it is agreed (urdu.say), else English alone."""
-    if language:
-        return urdu.say(text, language)
-    in_urdu = urdu.say(text, "ur")
-    if in_urdu == text or not urdu.all_agreed(text):
-        return text  # the Urdu, or some of it, not agreed yet (or already in both: the language question)
-    return f"{text}\n\n{in_urdu}" if "\n\n" in text else f"{text}\n{in_urdu}"
+    """In the family's language; before they have chosen one, in every language where all of it
+    is agreed (translation.in_every_language)."""
+    return translation.say(text, language) if language else translation.in_every_language(text)
 
 
 _PKT = ZoneInfo("Asia/Karachi")  # the day, for counting, as Shalamar and its families have it
@@ -616,10 +624,11 @@ class Router:
         return list(self.described)
 
     def _picks(self) -> dict[str, set[str]]:
-        """What picks each chatbot while the menu waits: its number (in either script), its button
-        and its own pick words."""
+        """What picks each chatbot while the menu waits: its number (in any language's digits), its
+        button and its own pick words."""
+        numbers = {i: {_number(i, code) for code in languages.codes()} for i in range(1, len(self.described) + 1)}
         return {
-            p: {_number(i, None), _number(i, "ur"), f"menu:{p}", _tidy(d.button), *(_tidy(w) for w in d.pick_words)}
+            p: {*numbers[i], f"menu:{p}", _tidy(d.button), *(_tidy(w) for w in d.pick_words)}
             for i, (p, d) in enumerate(self.described.items(), 1)
         }
 
@@ -633,20 +642,15 @@ class Router:
         route = self.store.route(sender)
         self._save(sender, route["bot"] if route else None, menu=True, finished=bool(route and route["finished"]))
         language = self.store.family_language(sender)
-        # Read aloud for a family that has the Urdu voice notes on, before the words (as the
-        # questions are).
-        note = voice.recording("voice.menu", "ur")
-        if (
-            language == "ur"
-            and note
-            and voice.reads_aloud(self.store, sender)
-            and (media := self._upload(find_media(note)))
-        ):
+        # Read aloud for a family that has the voice notes on, before the words (as the questions
+        # are): its own recording in a language other than English (voice.menu), else line by line.
+        note = voice.recording("voice.menu", language) if language and language != languages.BASE else None
+        if note and voice.reads_aloud(self.store, sender) and (media := self._upload(find_media(note))):
             self._send(sender, {"type": "audio", "audio": {"id": media}})
         shown = list(self.described.values())
         lines = [_say(MENU, language), *(f"{i}. {_say(d.menu_line, language)}" for i, d in enumerate(shown, 1))]
         body = "\n".join([*lines, "", _say(BACK, language)])
-        if not note:
+        if not any(voice.recording("voice.menu", code) for code in languages.others()):
             english = "\n".join([MENU, *(d.menu_line for d in shown), "", BACK])
             for spoken in self._aloud(sender, english):
                 self._send(sender, spoken)
@@ -662,22 +666,22 @@ class Router:
         said = language or "en"
         if len(shown) <= BUTTONS_MAX:
             buttons = [
-                {"type": "reply", "reply": {"id": f"menu:{d.programme}", "title": urdu.say(d.button, said)}}
+                {"type": "reply", "reply": {"id": f"menu:{d.programme}", "title": translation.say(d.button, said)}}
                 for d in shown
             ]
             return {"type": "button", "body": {"text": body}, "action": {"buttons": buttons}}
         rows = [
             {
                 "id": f"menu:{d.programme}",
-                "title": urdu.say(d.button, said),
-                "description": urdu.say(d.menu_line, said),
+                "title": translation.say(d.button, said),
+                "description": translation.say(d.menu_line, said),
             }
             for d in shown[:ROWS_MAX]
         ]
         return {
             "type": "list",
             "body": {"text": body},
-            "action": {"button": urdu.say(LIST_BUTTON, said), "sections": [{"rows": rows}]},
+            "action": {"button": translation.say(LIST_BUTTON, said), "sections": [{"rows": rows}]},
         }
 
     def _pick(self, sender: str, bot: str, came: tuple[str | None, bool] = (None, False)) -> None:
@@ -1052,10 +1056,10 @@ class Router:
         if not words:
             return []
         if language is None:
-            # No language chosen yet: the English recording and then the Urdu, in one note.
+            # No language chosen yet: each language's recording, in their order, in one note.
             if self.store.family_read_aloud(sender) is False:
                 return []
-            parts = [*voice.for_text(words, "en"), *voice.for_text(words, "ur")]
+            parts = [part for code in languages.codes() for part in voice.for_text(words, code)]
         elif not voice.reads_aloud(self.store, sender):
             return []
         else:
@@ -1211,7 +1215,8 @@ class Router:
         language = self.store.family_language(sender)
 
         def shown(words: str) -> str:
-            return urdu.right_to_left(urdu.say(words, language)) if language == "ur" else words
+            said = translation.say(words, language)
+            return translation.right_to_left(said) if languages.right_to_left(language) else said
 
         went = True
         voiced = False  # the chatbot sent its own voice note since the last words
@@ -1251,14 +1256,9 @@ class Router:
                 went = False
                 continue
             if out.numbered is not None:
-                log.warning("a choice went as numbered text", extra={"family": masked(sender), "bot": bot})
-                self.store.add_alert(
-                    "bad_reply",
-                    NUMBERED,
-                    level="bad",
-                    detail=f"{self.described[bot].name} chatbot: {getattr(item, 'text', '')[:200]}",
-                    sender_id=sender,
-                    programme=bot,
+                log.error(
+                    "a choice went as numbered text: more buttons than WhatsApp allows",
+                    extra={"family": masked(sender), "bot": bot},
                 )
                 self.numbered[sender] = out.numbered
             elif getattr(item, "kind", None) == "choice":

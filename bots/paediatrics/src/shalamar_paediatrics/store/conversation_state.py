@@ -4,7 +4,6 @@ and the question waiting."""
 from __future__ import annotations
 
 import json
-import sqlite3
 from typing import Unpack
 
 from shalamar.store.base import _now
@@ -68,15 +67,6 @@ class ConversationState(Part):
             ),
         )
         self.db.commit()
-
-    def quiet_conversations(self, since: str, until: str) -> list[sqlite3.Row]:
-        """The families part-way through a check whose last message was between these times."""
-        return self.db.execute(
-            """SELECT channel, sender_id, child_id, assessment_id FROM conversation
-                WHERE stage IN ('opening', 'asking') AND assessment_id IS NOT NULL
-                  AND updated_at BETWEEN ? AND ?""",
-            (since, until),
-        ).fetchall()
 
     def clear_conversation(self, channel: str, sender_id: str) -> None:
         self.db.execute("DELETE FROM conversation WHERE channel=? AND sender_id=?", (channel, sender_id))

@@ -42,7 +42,6 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [not sure] Not sure
 -- 1 hours later
 -- the scheduled round
-   quiet
 -- 8 hours later
 > hello
 < (audio resume.ask_new.ogg)
@@ -85,7 +84,6 @@ Does your child vomit up everything, even water?
 == findings
 == check-ins
 == alerts
-   quiet | warn | A family went quiet part-way through a check | Sana (...5150) | paediatrics | <check 1> | quiet:<check 1>
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
    out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}

@@ -23,7 +23,7 @@ Shalamar Triage shares one WhatsApp number and staff portal across chatbots. The
   - [4. Its tables](#4-its-tables)
   - [5. The conversation](#5-the-conversation)
   - [6. Emergencies](#6-emergencies)
-  - [7. Its Urdu](#7-its-urdu)
+  - [7. Its lines and their Urdu](#7-its-lines-and-their-urdu)
   - [8. Its voice notes](#8-its-voice-notes)
   - [9. Install it and list it](#9-install-it-and-list-it)
   - [10. Test it](#10-test-it)
@@ -31,6 +31,7 @@ Shalamar Triage shares one WhatsApp number and staff portal across chatbots. The
   - [12. Known problems](#12-known-problems)
   - [13. Before families use it](#13-before-families-use-it)
   - [14. Stable, or about to change](#14-stable-or-about-to-change)
+- [Adding a language](#adding-a-language)
 - [Known limits](#known-limits)
   - [Before families use it](#before-families-use-it)
   - [Emergencies](#emergencies)
@@ -93,10 +94,12 @@ flowchart LR
 | `src/shalamar/store/` | The platform's database access, one file per area (households, sign-up, messages, staff, audit…) |
 | `knowledge/platform.yaml` | What the platform itself says to families, in English |
 | `languages/lines.yaml` | The platform's catalogue of lines: each line by its id, in English and Urdu, with what its voice note says |
+| `languages/languages.yaml` | The list of languages: each one's name, voice, digits, the words that pick it, and its spoken respellings |
+| `languages/lines.yaml` | The platform's own lines, one id each, in every language |
 | `languages/<code>/` | A folder for each language: the shared emergency words (`emergencies.yaml`) and the voice notes (`audio/`) |
 | `bots/paediatrics/src/shalamar_paediatrics/` | The Paediatrics chatbot (described below), with its store (`store/`, on the platform's connection) and its own migrations (`store/migrations/`) |
 | `bots/paediatrics/knowledge/imci_rules.yaml` | The rulebook: signs (questions), modules, classifications, results, check-ins, every text families see |
-| `bots/paediatrics/languages/` | The same for the chatbot's own lines (`lines.yaml`); `agreed: false` lines are sent in English |
+| `bots/paediatrics/languages/` | The same for the chatbot's own lines (`lines.yaml`); a line not agreed in a language is sent in English |
 | `bots/paediatrics/media/` | Its pictures and clips |
 | `bots/paediatrics/tests/` | Its tests: clinical, safety, snapshot and feature tests, played through the platform |
 | `config/access.yaml` | Roles, the permissions each grants, job titles |
@@ -151,7 +154,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
 6. **Decision** (Paediatrics; `rules/engine.py`): evaluates every classification's `when` against the facts; the
    most urgent wins. `rules/story.py` tells why, for the staff "Path" view.
 7. **Result** (Paediatrics; `wording/results.py`): the family's message, in the agreed order, in their
-   language (`urdu.py`), with voice (`voice.py`) and pictures (`media.py`).
+   language (`translation.py`), with voice (`voice.py`) and pictures (`media.py`).
 8. **Channel out** (`items.py`). Every chatbot replies with plug items. The items can contain text,
    a voice note, a clip, a picture, buttons, a list or a map pin. The router sends the items within
    WhatsApp's limits without cutting words. A choice that fits neither buttons nor a list is sent as
@@ -173,11 +176,11 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
 - **One note for each message.** `oggjoin.py` joins recordings into one note and stores it in
   `voice-notes/` beside the database. If `VOICE_JOIN` is off or joining fails, the service sends
   only the first recording.
-- **Before a language is chosen,** a message goes in English and then Urdu, and its note reads both.
+- **Before a language is chosen,** a message goes in every listed language, English first, and its note reads them all.
 - **"voice off" and "voice on"** stop and start voice notes for every chatbot when sent on their
   own. The platform answers these messages before a chatbot receives them. An unregistered number
   receives at most one note a day.
-- **Urdu** goes out only for lines marked `agreed: true`; the rest go in English.
+- **A language other than English** goes out only for lines whose `agreed` list names it; the rest go in English.
 
 #### Withdrawing from a study
 
@@ -196,7 +199,7 @@ The platform (`src/shalamar/`):
 | `router.py`, `plug.py`, `signup.py` | The shared number: which chatbot a message goes to, the menu, each chatbot's hooks and scheduled round; loading the chatbots CHATBOTS lists and their descriptions; sign-up |
 | `emergencies.py` | The emergency words every chatbot shares, a list for each language |
 | `replies.py`, `reply_items.py`, `items.py`, `typed.py` | What a chatbot says (`Reply`, plug items) and how it is sent within WhatsApp's limits; reading what families type |
-| `languages.py`, `urdu.py`, `voice.py`, `media.py` | Urdu, voice notes and pictures, the platform's and each chatbot's own |
+| `languages.py`, `translation.py`, `voice.py`, `media.py` | The list of languages, translation, voice notes and pictures, the platform's and each chatbot's own |
 | `sources.py`, `chart.py` | Where a chatbot's rules and questions come from; everything it can ask and conclude, drawn on a case's Path tab |
 | `cases.py`, `staff_actions.py`, `assign.py` | Every programme's cases on the staff pages, through each chatbot's hooks; the shared actions (stop one chatbot or all of a family's, message, resume, doctor chat, pause one or all for everyone, alerts, taking a case) |
 | `web.py`, `api_v2.py`, `api_models.py` | Staff portal server and its typed API (`/api/v2`); each chatbot adds its own routes (`staff_api`) |
@@ -1432,27 +1435,27 @@ chatbot names one of the platform's lines as `platform:<id>`, for example the ho
 File: `bots/appointments/languages/lines.yaml`
 
 ```yaml
-# Every line the appointments chatbot sends a family. Only the project lead sets agreed: true.
+# Every line the appointments chatbot sends a family. Only the project lead adds a language to agreed.
 menu.ask:
   en: "What would you like to do?"
   ur: "آپ کیا کرنا چاہتے ہیں؟"
-  agreed: false
+  agreed: [ur]
 menu.book:
   en: "Book a visit"
   ur: "وقت لینا"
-  agreed: false
+  agreed: [ur]
   aloud: false  # a button
 noted:
   en: "Thank you. We have noted: {quote}. The appointments desk will reply."
   ur: "شکریہ۔ ہم نے لکھ لیا ہے: {quote}۔ اپائنٹمنٹ ڈیسک جواب دے گا۔"
-  agreed: false
   voice: {en: "Thank you. We have noted your day. The appointments desk will reply.", ur: "شکریہ۔ ہم نے آپ کا دن لکھ لیا ہے۔ اپائنٹمنٹ ڈیسک جواب دے گا۔"}
 ```
 
 | Key | Meaning |
 |---|---|
 | `en` | The line as it is sent in English |
-| `ur` | Its Urdu. **Only the project lead sets `agreed: true`**, one line at a time; a line not agreed goes out in English |
+| `ur` (and each other language's code) | The line in that language |
+| `agreed` | The languages whose wording is agreed, such as `[ur]`. **Only the project lead adds a language**, one line at a time; a line not agreed in a language goes out in English. A line with no `agreed` is English only |
 | `voice` | What the voice note says where it differs from the line: "your child" in place of a name, the time "written in this message" in place of a date |
 | `aloud` | `false` for a line never read aloud on its own (a button, a piece of other lines); `[ur]` for one read aloud in Urdu only |
 | `voice_first` | The id of a line its voice note says first (a question and the instruction sent before it make one voice note) |
@@ -1462,7 +1465,7 @@ The Urdu is still matched to a message by its words when the message is sent, so
 must be sent exactly as its catalogue entry reads. Where a whole line has no agreed Urdu, each of
 its sentences is tried on its own, so a message can come out partly in Urdu.
 
-- **The name of a slot matters.** The platform matches the filled-in sentence to the line, and each name allows only certain contents (`_FILLS` in `src/shalamar/urdu.py`). If they do not match, the line goes out in English even when agreed:
+- **The name of a slot matters.** The platform matches the filled-in sentence to the line, and each name allows only certain contents (`_FILLS` in `src/shalamar/translation.py`). If they do not match, the line goes out in English even when agreed:
 
   | Slot names | May hold |
   |---|---|
@@ -1478,7 +1481,7 @@ Two checks keep a catalogue whole:
 - `uv run tools/check_languages.py` lists every line without agreed Urdu, and every line read aloud whose recording is missing or says other words. It excludes only the gaps recorded in `languages/allowed-gaps.yaml`.
 - `lines.problems(folder, sources)`, run by each owner's `test_line_catalogue.py`, fails on a line nothing names, a name with no line, and two entries with the same words.
 
-**It worked if** the chatbot loads, both checks pass, and a family in Urdu gets English for every line still `false`.
+**It worked if** the chatbot loads, both checks pass, and a family in Urdu gets English for every line whose `agreed` does not name `ur`.
 
 ### 8. Its voice notes
 
@@ -1496,7 +1499,7 @@ uv run python tools/make_audio.py --every-message --piper <voice>.onnx    # reco
 The tool records only the lines never recorded or reworded since, unless given `--again`. Before
 speaking a line it applies `voice.spoken_form`: phone numbers are read digit by digit, dashes,
 brackets and colons become pauses, °F is said in full, and words the voice mispronounces are
-respelt. Until a line is recorded, it goes as words only, which is safe.
+respelt (the respellings are each language's `spoken` list in `languages/languages.yaml`), and web links are left out. Until a line is recorded, it goes as words only, which is safe.
 
 ### 9. Install it and list it
 
@@ -1565,7 +1568,7 @@ import pytest
 os.environ["TRIAGE_DB"] = str(Path(tempfile.mkdtemp()) / "suite.db")
 os.environ.setdefault("CHATBOTS", "shalamar_appointments.bot")
 
-from shalamar import access, codes, emergencies, urdu, whatsapp
+from shalamar import access, codes, emergencies, translation, whatsapp
 from shalamar.store import PlatformStore
 
 PHONE = "923000008801"
@@ -1577,7 +1580,9 @@ class Family:
         self.sent: list[dict] = []
 
         def send(to: str, body: dict, store: PlatformStore) -> bool:
-            self.sent.append(urdu.message(body, urdu.language_of(store, to)))  # in Urdu, as the real one does
+            self.sent.append(
+                translation.message(body, translation.language_of(store, to))
+            )  # in Urdu, as the real one does
             return True
 
         monkeypatch.setattr(whatsapp, "send", send)
@@ -1659,7 +1664,7 @@ import yaml
 from fastapi.testclient import TestClient
 
 from conftest import PHONE, _words
-from shalamar import access, accounts, numbers, plug, programmes, router, urdu, web, whatsapp
+from shalamar import access, accounts, numbers, plug, programmes, router, translation, web, whatsapp
 from shalamar_appointments import bot
 from shalamar_appointments.description import DESCRIPTION
 
@@ -1802,15 +1807,14 @@ def test_a_corrected_number_keeps_its_cases(family):
 
 @pytest.mark.parametrize("agreed", [False, True])
 def test_urdu_goes_out_only_once_agreed(family, monkeypatch, tmp_path, agreed):
-    words = yaml.safe_load((DESCRIPTION.languages / "ur" / "lines.yaml").read_text(encoding="utf-8"))
-    for line in words["messages"].values():
-        line["agreed"] = agreed
-    copy = tmp_path / "ur" / "lines.yaml"
-    copy.parent.mkdir()
+    words = yaml.safe_load((DESCRIPTION.languages / "lines.yaml").read_text(encoding="utf-8"))
+    for line in words.values():
+        line["agreed"] = ["ur"] if agreed else []
+    copy = tmp_path / "lines.yaml"
     copy.write_text(yaml.safe_dump(words, allow_unicode=True), encoding="utf-8")
     monkeypatch.setattr(programmes, "declared", lambda: (replace(DESCRIPTION, languages=tmp_path),))
-    urdu._words.cache_clear()
-    urdu._table.cache_clear()
+    translation._words.cache_clear()
+    translation._table.cache_clear()
     try:
         family.ready("appointments", language="ur")
         assert (family.say("hi") == [bot.TOPIC]) is not agreed
@@ -1819,8 +1823,8 @@ def test_urdu_goes_out_only_once_agreed(family, monkeypatch, tmp_path, agreed):
         assert ("Thank you" in noted) is not agreed
         assert "Monday. Or Tuesday?" in noted  # the family's own words stay as they are
     finally:
-        urdu._words.cache_clear()
-        urdu._table.cache_clear()
+        translation._words.cache_clear()
+        translation._table.cache_clear()
 
 
 def test_a_family_that_chooses_urdu_is_asked_the_consent(family):
@@ -2093,6 +2097,43 @@ To keep the later change small:
 - Keep all words families see in `description.py`, at the top of `bot.py`, and in `languages/`. None inside the conversation code.
 - Keep the emergency check in one function, called first in `handle`.
 
+## Adding a language
+
+Languages are listed once, in `languages/languages.yaml` (`src/shalamar/languages.py`). English
+(`en`) is the base: every line has it, and a line not agreed in a family's language goes in
+English. Adding a language needs no code change.
+
+1. **List it** in `languages/languages.yaml`:
+
+   | Key | Meaning |
+   |---|---|
+   | `name`, `own_name` | Its name in English and in itself, as the language question shows them |
+   | `voice` | The Piper voice that records its voice notes (`tools/make_audio.py`) |
+   | `right_to_left` | `true` for a language written right to left, such as Urdu |
+   | `digits` | Its own digits, if it has them, so a family can answer a question with them |
+   | `switch`, `voice_on`, `voice_off` | The typed words that choose it and turn voice notes on and off |
+   | `units`, `joins` | How "3 days", "and" and the like are written, for lines with a number or a list |
+   | `spoken` | How the voice reads digits and °F, and words the voice mispronounces, respelt |
+
+2. **Its button.** Add its label under `language.labels` in `knowledge/platform.yaml`, and the line
+   `language.options.<code>.label` to `languages/lines.yaml`.
+3. **Its lines.** Add the language's wording under its code to every entry of every catalogue
+   (`languages/lines.yaml` and each chatbot's), and the code to `agreed` once the project lead has
+   agreed it. Add its shared emergency words in `languages/<code>/emergencies.yaml`.
+4. **Its voice notes.** Record them with `uv run python tools/make_audio.py --every-message
+   --language <code> --piper <voice>.onnx`, then `bots/paediatrics/tools/make_clips.py` for the
+   video clips (`-<code>.mp4`).
+5. **Check it.** `uv run tools/check_languages.py` lists each line not agreed in the language and
+   each missing recording.
+
+Before a language is chosen, every listed language is shown, English first, so the language
+question grows with the list.
+
+**What stays per chatbot:** the typed words a chatbot reads for itself (Paediatrics' medical words
+in Roman Urdu, its emergency words) are in its own files and need adding there. The recorded
+conversations (`bots/paediatrics/tests/`) cover English and Urdu only. The check-in WhatsApp
+template has one language.
+
 ## Known limits
 
 This section records the platform limits and their reasons. Consult it before changing behaviour,
@@ -2118,7 +2159,7 @@ planning a feature or reporting a bug. The limits were checked against the code 
 
 - **Some family messages have no agreed Urdu or recording.** The platform sends English when
   Urdu is unavailable and sends text without a voice note when no recording is available. The
-  language check lists the gaps, and the WhatsApp service alerts system administrators at start-up.
+  language check lists the gaps; staff are not alerted.
 
 ### Emergencies
 
@@ -2144,6 +2185,7 @@ planning a feature or reporting a bug. The limits were checked against the code 
 - **A line without a recording is sent as text only.** No test fails in this case. Run
   `tools/make_audio.py --every-message --list` to list missing recordings.
 - **A new or changed line goes in English** until its Urdu is agreed and recorded.
+- **A chatbot's own typed words are per language.** Adding a language lists it once for the platform, but each chatbot's typed words (Paediatrics' medical and emergency words) need adding in its own files, and the recorded conversations cover English and Urdu only.
 - **The service keeps the count of one voice note a day for an unknown number in memory.** A
   restart resets the count (`_unknown_heard`, `router.py`).
 - **A message cut off by a stop before its answer was saved is not answered later.** The family is told that the chatbot was not available and staff are alerted. If the service was down for over 24 hours, only staff are. An answer that was saved is sent at the next start.

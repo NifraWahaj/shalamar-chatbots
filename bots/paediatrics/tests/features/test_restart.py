@@ -10,7 +10,7 @@ from datetime import UTC
 
 from helpers import begin_check
 
-from shalamar import urdu
+from shalamar import translation
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.conversation.steps import resume
 from shalamar_paediatrics.reading.commands import RESUME_OPTIONS, _resume_choice, _wants_restart
@@ -187,6 +187,6 @@ def test_carrying_on_asks_the_question_of_the_step_they_left(check, tmp_path):
 def test_the_buttons_words_typed_in_urdu(check):
     """What is on each button is understood when a family types it instead."""
     for option in RESUME_OPTIONS:
-        said = urdu.say(option["label"], "ur")
+        said = translation.say(option["label"], "ur")
         check(f"{option['label']}: typed", _resume_choice(said), option["id"])
         check(f"{option['label']}: with a full stop", _resume_choice(f"{said}۔"), option["id"])

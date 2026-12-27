@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from platform_phone import PHONE
 
-from shalamar import router, signup, urdu
+from shalamar import router, signup, translation
 from shalamar.items import Item
 
 AGREED = signup.WORDS["codes"]["wrong_one"]  # its Urdu is agreed
@@ -23,7 +23,7 @@ def _sent(phone, items) -> list[str]:
 
 def test_english_then_urdu_before_a_language(check, phone):
     phone.register({"sample"})
-    in_urdu = urdu.say(AGREED, "ur")
+    in_urdu = translation.say(AGREED, "ur")
     check("the Urdu is agreed", in_urdu != AGREED, True)
     check("English, then Urdu, in one message", _sent(phone, [Item("text", AGREED)]), [f"{AGREED}\n{in_urdu}"])
 

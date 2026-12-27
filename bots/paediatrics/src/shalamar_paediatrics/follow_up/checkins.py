@@ -21,7 +21,7 @@ from contextlib import AbstractContextManager
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
-from shalamar import urdu
+from shalamar import translation
 from shalamar.replies import Reply
 from shalamar_paediatrics.description import PROGRAMME as PAEDIATRIC
 from shalamar_paediatrics.rules.engine import Engine
@@ -143,7 +143,7 @@ def _run_one(
 
 def _send(store: PaediatricStore, conv: Conversation, channel: str, deliver: Deliver, c: Checkin) -> str:
     def start() -> list[Reply]:
-        return urdu.for_family(store, c["sender_id"], conv.start_checkin(c))
+        return translation.for_family(store, c["sender_id"], conv.start_checkin(c))
 
     if deliver(c["sender_id"], start) is False:
         # Not delivered (staff are alerted by the sender): a call, not a sent check-in.

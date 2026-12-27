@@ -147,17 +147,10 @@ def match_child(kids: list[Child], text: str) -> str | None:
 
 
 def too_old(turn: Turn, child: Child) -> list[Reply]:
-    """A child aged 5 or over: outside the guideline, so no check. Staff are told, as the
-    family may still need a call and the child's record may need updating."""
+    """A child aged 5 or over (one who has grown past 59 months since registering): outside the
+    guideline, so no check; the family is sent to Shalamar."""
     turn.clear()
     turn.audit("too_old", child_id=child.id)
-    turn.alert(
-        "too_old",
-        "A child aged 5 or over was brought to the chatbot, which covers under-5s only",
-        None,
-        child_id=child.id,
-        key=f"too_old:{child.id}:{datetime.now(UTC):%Y%m%d}",
-    )
     return [
         Reply(
             "note",

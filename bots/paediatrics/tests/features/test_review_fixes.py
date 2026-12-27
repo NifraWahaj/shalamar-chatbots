@@ -143,7 +143,7 @@ def test_a_registered_child_who_has_turned_five(check):
     out = conv.handle(CH, PHONE, "yes")
     check("told the chatbot is for under-5s", any("children under 5" in (r.text or "") for r in out), True)
     check("no check is started", store.get_conversation(CH, PHONE), None)
-    check("staff are told", [a["kind"] for a in store.alerts()], ["too_old"])
+    check("staff are not alerted", store.alerts(), [])
 
 
 def test_no_sending_without_the_app_secret(monkeypatch):
@@ -411,7 +411,7 @@ def test_a_child_on_their_fifth_birthday_is_not_checked(check):
     store.register_child(home, "Zara", dob=born.isoformat())
     conv.greeting(CH, PHONE)
     conv.handle(CH, PHONE, "yes")
-    check("staff are told", [a["kind"] for a in store.alerts()], ["too_old"])
+    check("staff are not alerted", store.alerts(), [])
 
 
 def test_staff_are_alerted_even_if_the_could_not_answer_reply_fails(check, monkeypatch):

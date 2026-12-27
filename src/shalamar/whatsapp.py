@@ -61,7 +61,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 
-from shalamar import health, language_alert, logs, medicine, plug, settings, urdu, voice
+from shalamar import health, logs, medicine, plug, settings, translation, voice
 from shalamar.items import REPLY, from_json, split_tap, words_of
 from shalamar.logs import masked
 from shalamar.paths import ROOT
@@ -270,12 +270,12 @@ def _open(request: urllib.request.Request, timeout: float) -> bytes:
 
 def send(to: str, body: dict, store: PlatformStore | None = None) -> bool:
     """POST one message to Meta. Prints instead when unconfigured. A message Meta does not
-    accept is recorded in `store`, for System status and an alert. Its words are in Urdu for a
-    family who chose Urdu. True if it went (or was only printed), False if it did not."""
+    accept is recorded in `store`, for System status and an alert. Its words are in the language
+    the family chose. True if it went (or was only printed), False if it did not."""
     if store is not None:
-        body = urdu.message(body, urdu.language_of(store, to))
-    # Also English-and-Urdu messages sent before a language is chosen, and the menu.
-    body = urdu.message_numbers(body)
+        body = translation.message(body, translation.language_of(store, to))
+    # Also messages in every language, sent before a language is chosen, and the menu.
+    body = translation.message_numbers(body)
     payload = {"messaging_product": "whatsapp", "to": to, **body}
 
     if VERBOSE and LIVE:
@@ -728,7 +728,6 @@ def main() -> None:
         log.error("not starting: CHATBOTS is empty. Name the chatbots this service runs in .env, as .env.example does.")
         raise SystemExit(1)
     store = PlatformStore()
-    language_alert.report(store, settings.get().chatbots)
     global ROUTER
     ROUTER = make_router(store)
     app = create_app(ROUTER)

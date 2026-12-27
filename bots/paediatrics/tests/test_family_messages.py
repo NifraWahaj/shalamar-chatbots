@@ -9,7 +9,7 @@ import pytest
 import yaml
 from helpers import as_messages
 
-from shalamar import urdu
+from shalamar import translation
 from shalamar.replies import Reply
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -179,7 +179,7 @@ def test_every_button_label_fits_without_being_cut():
     assert [label for label in labels if len(label) > 20] == []
     # And in Urdu: the label is put into Urdu after it is cut, so an Urdu label over 20 made
     # Meta refuse the whole message (found in a phone test: a button went missing).
-    urdu_labels = [urdu.say(label, "ur") for label in labels]
+    urdu_labels = [translation.say(label, "ur") for label in labels]
     assert [label for label in urdu_labels if len(label) > 20] == []
 
 
