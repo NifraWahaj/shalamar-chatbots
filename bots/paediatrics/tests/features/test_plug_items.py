@@ -116,7 +116,7 @@ def test_a_choice_that_fits_no_buttons_goes_as_numbered_text(check, tmp_path, mo
             "3. A rather long option number 2\n\nReply with the number of your answer.",
         ],
     )
-    check("staff told", alerts(phone.store), [(SAMPLE, router.NUMBERED)])
+    check("staff are not alerted: it is logged for developers", alerts(phone.store), [])
     phone.say("2")
     check("the family's number reaches the chatbot as that option", phone.bot.seen[-1], "opt1")
     phone.say("2")

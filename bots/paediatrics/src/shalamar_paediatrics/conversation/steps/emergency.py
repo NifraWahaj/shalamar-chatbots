@@ -103,7 +103,7 @@ def too_few_breaths(turn: Turn, state: Place, pending: str, counted: float) -> l
     turn.audit("too_few_breaths", detail=detail)
     turn.alert(
         "emergency",
-        "Emergency: a breathing rate below the countable range",
+        "Emergency result",
         state,
         level="bad",
         key=f"emergency:{state.get('assessment_id')}",

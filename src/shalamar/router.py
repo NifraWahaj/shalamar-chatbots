@@ -146,7 +146,6 @@ class Bot(Protocol):
 
 # Staff alerts.
 BROKEN_ITEM = "A chatbot reply could not be sent to a family: please check their chat"
-NUMBERED = "A chatbot question did not fit WhatsApp's buttons and went as numbered text: please check their chat"
 COULD_NOT_ANSWER = "The chatbot could not answer a family's message: please phone them"
 LEFT_OUT = "The {name} chatbot is switched off: it does not fit the platform"
 TOO_SLOW = "The {name} chatbot took too long to answer a family: please phone them"
@@ -1257,14 +1256,9 @@ class Router:
                 went = False
                 continue
             if out.numbered is not None:
-                log.warning("a choice went as numbered text", extra={"family": masked(sender), "bot": bot})
-                self.store.add_alert(
-                    "bad_reply",
-                    NUMBERED,
-                    level="bad",
-                    detail=f"{self.described[bot].name} chatbot: {getattr(item, 'text', '')[:200]}",
-                    sender_id=sender,
-                    programme=bot,
+                log.error(
+                    "a choice went as numbered text: more buttons than WhatsApp allows",
+                    extra={"family": masked(sender), "bot": bot},
                 )
                 self.numbered[sender] = out.numbered
             elif getattr(item, "kind", None) == "choice":
