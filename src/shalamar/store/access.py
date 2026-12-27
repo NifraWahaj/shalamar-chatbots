@@ -79,10 +79,6 @@ class Access(Connection):
     def enrolments(self) -> list[dict]:
         return [dict(r) for r in self.db.execute("SELECT * FROM enrolment ORDER BY created_at DESC")]
 
-    def update_enrolment_mr(self, phone: str, mr_number: str) -> None:
-        self.db.execute("UPDATE enrolment SET mr_number=? WHERE phone=?", (mr_number, normalise_phone(phone)))
-        self.db.commit()
-
     # ---- what the platform asked last while signing a number up (src/shalamar/signup.py) --------
 
     def signup_asking(self, phone: str) -> str | None:

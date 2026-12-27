@@ -271,25 +271,6 @@ class PermissionInfo(Model):
     description: str
 
 
-class OverviewPerson(Model):
-    name: str
-    job_title: str
-
-
-class OverviewRole(Model):
-    id: str
-    title: str
-    description: str
-    can: list[str]
-    people: list[OverviewPerson]
-
-
-class RolesOverview(Model):
-    """Roles and permissions, Overview (src/shalamar/roles.py)."""
-
-    roles: list[OverviewRole]
-
-
 class StaffIn(Input):
     username: str = Field(max_length=100)
     name: str = Field(max_length=200)
@@ -958,7 +939,6 @@ class Assignment(Model):
     status: str
     assigned_at: str
     assigned_by: str = ""
-    escalated_from: str = ""
     note: str = ""
     reviewed_at: str | None = None
     reviewed_by: str = ""

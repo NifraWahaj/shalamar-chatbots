@@ -1,8 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* The staff pages' colours (src/static/app/theme.css), as shadcn/ui design tokens, so the
-   React pages and the pages not moved yet look like one system. */
+/* The staff pages' colours, as shadcn/ui design tokens. */
 :root {
   --radius: 0.625rem;
 

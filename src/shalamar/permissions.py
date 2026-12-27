@@ -24,9 +24,6 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from shalamar import settings
-from shalamar.paths import ROOT
-
-DEFAULT_FILE = ROOT / "config" / "access.yaml"
 
 
 class Permission(NamedTuple):
@@ -209,13 +206,6 @@ def unbind() -> None:
     _store, _live = None, None
 
 
-def reload() -> None:
-    """Read everything again: the file and the saved versions."""
-    global _live
-    agreed.cache_clear()
-    _live = None
-
-
 def policy() -> Policy:
     """The set in use: the latest saved version, or the agreed file if none was ever saved."""
     global _live
@@ -226,29 +216,8 @@ def policy() -> Policy:
         return agreed()
     if _live is None or _live[0] != version:
         row = _store.access_policy()
-        _live = (version, Policy.model_validate(_without_retired(json.loads(row["policy"]))))
+        _live = (version, Policy.model_validate(json.loads(row["policy"])))
     return _live[1]
-
-
-# Permissions that no longer exist, left out of a set saved before they were removed rather than
-# stopping the staff pages from loading it.
-RETIRED = {"export_fhir"}
-
-
-def _without_retired(data: Any) -> Any:
-    if isinstance(data, dict):
-        return {
-            k: [g for g in v if g not in RETIRED] if k == "grants" and isinstance(v, list) else _without_retired(v)
-            for k, v in data.items()
-        }
-    if isinstance(data, list):
-        return [_without_retired(v) for v in data]
-    return data
-
-
-def current_version() -> int:
-    """0 while the agreed file is in use."""
-    return _store.access_policy_version() if _store is not None else 0
 
 
 # ---- changing it (the Roles and permissions page) -----------------------------------------

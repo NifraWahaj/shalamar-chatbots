@@ -75,6 +75,8 @@ def _today() -> dict:
     t["case_assignment"]["columns"] = _renamed(t["case_assignment"]["columns"], "assessment_id", "case_ref")
     auto = t["case_assignment"]["indexes"].pop("auto:assessment_id")
     t["case_assignment"]["indexes"]["auto:case_ref"] = [auto[0], ["case_ref"]]
+    # pf0014: nobody escalates a case, so who it came from is not kept.
+    t["case_assignment"]["columns"] = [c for c in t["case_assignment"]["columns"] if c[0] != "escalated_from"]
     alert = [c for c in t["alert"]["columns"] if c[0] != "child_id"]
     alert = [["subject", "TEXT", 0, None, 0] if c[0] == "assessment_id" else c for c in alert]
     t["alert"]["columns"] = [[*c[:3], None, c[4]] if c[0] == "programme" else c for c in alert]

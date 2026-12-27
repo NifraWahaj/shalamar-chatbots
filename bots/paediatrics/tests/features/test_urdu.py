@@ -1,4 +1,4 @@
-"""The Urdu for what the chatbot asks (its languages/ur/lines.yaml, read with the platform's), agreed question by question.
+"""The Urdu for what the chatbot asks (its languages/lines.yaml, read with the platform's), agreed question by question.
 
     uv run pytest tests/features/test_urdu.py
 

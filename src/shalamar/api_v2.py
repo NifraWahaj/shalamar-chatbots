@@ -3,7 +3,7 @@ The staff API, /api/v2: everything the staff pages (frontend/) read and do.
 
 Each endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it
 needs (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,
-admin.py, assign.py, medicine.py, audit_log.py and health.py; this module only
+assign.py, medicine.py, audit_log.py and health.py; this module only
 puts them on the web.
 
 Conventions:
@@ -355,12 +355,6 @@ def access_history(user: AccessManager, store: Store):
 @router.get("/staff", response_model=list[m.StaffMember], tags=["staff"], responses=SIGNED_IN)
 def staff_list(user: StaffManager, store: Store):
     return accounts.list_staff(store)
-
-
-@router.get("/access/overview", response_model=m.RolesOverview, tags=["access"], responses=SIGNED_IN)
-def access_overview(user: AccessManager, store: Store):
-    """Each role, what it can do and who holds it."""
-    return roles.overview(store.staff_list())
 
 
 @router.get("/staff/options", response_model=m.StaffCatalogue, tags=["staff"], responses=SIGNED_IN)

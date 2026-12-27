@@ -62,7 +62,7 @@ def test_announcements(check, tmp_path):
     )
     check("nothing for the others", [store.take_outbox("whatsapp", p) for p in (OLD, NEW, STOPPED)], [[], [], []])
     check("kept in the history", announcements.history(store, EVERY)[0]["sent"], 1)
-    check("recorded in the Audit Log", store.recent_audit()[0]["action"], "announcement_sent")
+    check("recorded in the Audit Log", store.audit_between(None, None)[0]["action"], "announcement_sent")
 
     kid = store.children(store.household_for("phone", ACTIVE))[0]
     one = announcements.send(

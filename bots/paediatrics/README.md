@@ -19,9 +19,10 @@ dose, except a medicine a Shalamar doctor prescribed, repeated exactly as the do
 | Folder | What it holds |
 |---|---|
 | `src/shalamar_paediatrics/` | Its code: the conversation, the rule engine, check-ins, medicine reminders, its own staff pages' data |
-| `knowledge/imci_rules.yaml` | The booklet as rules, and every message families receive |
-| `knowledge/urdu.yaml` | Its agreed Urdu |
-| `media/` | Its pictures, clips and voice notes |
+| `knowledge/imci_rules.yaml` | The booklet as rules |
+| `languages/lines.yaml` | Every message families receive, in English and its agreed Urdu |
+| `languages/<code>/audio/` | Its voice notes |
+| `media/` | Its pictures and clips |
 | `tests/` | Its tests |
 
 ## Clinical content

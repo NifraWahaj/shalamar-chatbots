@@ -1793,7 +1793,7 @@ def test_removing_a_family_leaves_nothing(family, tmp_path):
     assert staff.post("/api/v2/cases/A-0001/assignment/take", json={}).status_code == 200
     assert numbers.remove_family(family.store, ADMIN, PHONE)["ok"]
     assert family.bot.cases() == []
-    assert family.store.assignments() == {}
+    assert family.store.assignment("A-0001") is None
     assert staff.get("/api/v2/cases/A-0001").status_code == 404
 
 

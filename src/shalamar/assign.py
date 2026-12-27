@@ -61,7 +61,6 @@ def take(store, user: dict, case, family: str = "", subject: str = "") -> dict:
         status="assigned",
         assigned_by=user["name"],
         assigned_at=_now(),
-        escalated_from="",
         reviewed_by="",
         reviewed_at=None,
         note="",

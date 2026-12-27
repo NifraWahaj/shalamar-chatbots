@@ -67,7 +67,7 @@ def test_roles_and_permissions(check, client, staff_conv, frontend_dist):
     res = ada.put(V2 + "/access", json={"policy": policy, "note": "Front desk reads cases"})
     check("saved, as version 1", (res.status_code, res.json()["version"], res.json()["source"]), (200, 1, "saved"))
     check("it takes effect at once", fay.get(V2 + "/cases").status_code, 200)
-    entry = store.recent_audit(1)[0]
+    entry = store.audit_between(None, None, 1)[0]
     check(
         "the Audit Log has who, why and what changed",
         (entry["action"], "Front desk reads cases" in entry["detail"], "gains View Cases" in entry["detail"]),
@@ -153,6 +153,6 @@ def test_adding_a_role(check, client, staff_conv):
     )
     res = ada.put(V2 + "/access", json={"policy": policy, "note": "A role for the ward lead"})
     check("saved with a note", res.status_code, 200)
-    check("in the Audit Log", "Nurse lead: added" in store.recent_audit(1)[0]["detail"], True)
+    check("in the Audit Log", "Nurse lead: added" in store.audit_between(None, None, 1)[0]["detail"], True)
     options = [r["id"] for r in ada.get(V2 + "/staff/options").json()["roles"]]
     check("and it can be given to accounts", "nurse_lead" in options, True)

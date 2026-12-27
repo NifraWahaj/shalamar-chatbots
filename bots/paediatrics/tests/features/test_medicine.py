@@ -481,7 +481,9 @@ def test_the_family_can_stop_the_reminders(check, tmp_path):
     )
     check("no alert for staff: they see it on the case", [a for a in store.alerts() if "medicine" in a["kind"]], [])
     check(
-        "it is in the audit log", any(r["action"] == "medicine_stopped_by_family" for r in store.recent_audit()), True
+        "it is in the audit log",
+        any(r["action"] == "medicine_stopped_by_family" for r in store.audit_between(None, None)),
+        True,
     )
 
 

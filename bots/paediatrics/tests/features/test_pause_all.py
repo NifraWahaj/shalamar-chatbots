@@ -48,7 +48,7 @@ def test_pause_all(check, tmp_path):
     out = staff_actions.pause_everyone(store, "maintenance", "Admin", note="  new rules\n going in ")
     check(
         "the note is kept, tidied, and recorded with the reason",
-        (out["paused"]["paused"]["note"], store.recent_audit(1)[0]["detail"]),
+        (out["paused"]["paused"]["note"], store.audit_between(None, None, 1)[0]["detail"]),
         ("new rules going in", "Planned update or maintenance (new rules going in) by Admin"),
     )
     check(

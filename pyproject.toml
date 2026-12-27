@@ -63,7 +63,7 @@ shalamar-paediatrics = { workspace = true }
 testpaths = ["tests"]
 # What the tests import besides the installed package: the tools, and the feature tests' helpers.
 pythonpath = ["tools", "tests/features"]
-norecursedirs = ["measure", "data"]
+norecursedirs = ["data"]
 addopts = ["-q", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
 markers = [
     "slow: runs a real server, or plays many conversations; deselect with -m 'not slow'",
@@ -77,7 +77,7 @@ filterwarnings = [
 target-version = "py313"
 line-length = 120
 src = ["src", "bots/paediatrics/src", "bots/paediatrics/tools", "tools", "tests", "bots/paediatrics/tests", "migrations"]
-extend-exclude = ["frontend", "report", "data"]
+extend-exclude = ["frontend", "data"]
 
 [tool.ruff.lint]
 select = [

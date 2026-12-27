@@ -337,9 +337,9 @@ def test_a_reminder_whatsapp_reports_later_as_failed(check, clinic):
     told = [("sample", "bad", "...7901: medicine reminder not delivered (WhatsApp error 131026). Phone the family.")]
     check("staff of its programme are alerted", alerts(), told)
     check("and it is no longer shown as sent", store.reminder_message(about)["status"], "failed")
-    before = len(store.recent_audit(50))
+    before = len(store.audit_between(None, None, 50))
     report(_report("m1", biz_opaque_callback_data=about))
-    check("the same report again changes nothing", (alerts(), len(store.recent_audit(50))), (told, before))
+    check("the same report again changes nothing", (alerts(), len(store.audit_between(None, None, 50))), (told, before))
 
 
 def test_any_other_message_whatsapp_reports_later_as_failed(check, clinic):
@@ -353,4 +353,4 @@ def test_any_other_message_whatsapp_reports_later_as_failed(check, clinic):
     whatsapp.process(clinic.phone.router, json.dumps(late).encode())
     check("one sent too long after the family last wrote says so", {a["detail"] for a in store.alerts()},
           {"...7901: not delivered (over 24 hours since their last message). Phone the family."})  # fmt: skip
-    check("and System status counts it", store.recent_audit(1)[0]["action"], "send_failed")
+    check("and System status counts it", store.audit_between(None, None, 1)[0]["action"], "send_failed")

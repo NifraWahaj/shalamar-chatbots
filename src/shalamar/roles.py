@@ -56,25 +56,3 @@ def catalogue() -> dict[str, Any]:
             for j in sorted(pol.job_titles, key=lambda j: (j.department, j.rank))
         ],
     }
-
-
-def overview(staff: list[dict]) -> dict[str, Any]:
-    """Roles and permissions, Overview: each role with what it can do and who holds it."""
-    pol = _policy()
-    active = [s for s in staff if s.get("active", 1)]
-    return {
-        "roles": [
-            {
-                "id": rid,
-                "title": r.title,
-                "description": r.description,
-                "can": [p.name for key, p in permissions.PERMISSIONS.items() if key in r.grants],
-                "people": [
-                    {"name": s["name"], "job_title": describe(s.get("job_title", ""))["job_title_name"]}
-                    for s in active
-                    if rid in permissions.role_list(s["role"])
-                ],
-            }
-            for rid, r in pol.roles.items()
-        ],
-    }

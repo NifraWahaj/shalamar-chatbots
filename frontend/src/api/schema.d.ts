@@ -45,26 +45,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/access/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Access Overview
-         * @description Each role, what it can do and who holds it.
-         */
-        get: operations["access_overview_api_v2_access_overview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v2/access/preview": {
         parameters: {
             query?: never;
@@ -1641,11 +1621,6 @@ export interface components {
             /** Assignee Name */
             assignee_name: string;
             /**
-             * Escalated From
-             * @default
-             */
-            escalated_from: string;
-            /**
              * Note
              * @default
              */
@@ -3049,26 +3024,6 @@ export interface components {
             /** Label */
             label: string;
         };
-        /** OverviewPerson */
-        OverviewPerson: {
-            /** Job Title */
-            job_title: string;
-            /** Name */
-            name: string;
-        };
-        /** OverviewRole */
-        OverviewRole: {
-            /** Can */
-            can: string[];
-            /** Description */
-            description: string;
-            /** Id */
-            id: string;
-            /** People */
-            people: components["schemas"]["OverviewPerson"][];
-            /** Title */
-            title: string;
-        };
         /** PathFinding */
         PathFinding: {
             /** Certain */
@@ -3575,14 +3530,6 @@ export interface components {
             title: string;
         };
         /**
-         * RolesOverview
-         * @description Roles and permissions, Overview (src/shalamar/roles.py).
-         */
-        RolesOverview: {
-            /** Roles */
-            roles: components["schemas"]["OverviewRole"][];
-        };
-        /**
          * SamePerson
          * @description Someone on the number in another of this staff member's chatbots.
          */
@@ -3936,62 +3883,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessVersion"][];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    access_overview_api_v2_access_overview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RolesOverview"];
                 };
             };
             /** @description Unauthorized */
