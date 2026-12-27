@@ -31,7 +31,7 @@ def phone_line(monkeypatch):
         whatsapp,
         "send",
         lambda to, body, store=None: (
-            got.append(whatsapp.urdu.message(body, store.family_language(to) if store else None)) or True
+            got.append(whatsapp.translation.message(body, store.family_language(to) if store else None)) or True
         ),
     )
     monkeypatch.setattr(whatsapp, "show_typing", lambda wamid: None)

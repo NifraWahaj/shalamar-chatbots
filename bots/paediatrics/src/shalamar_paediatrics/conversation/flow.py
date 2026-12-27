@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import signup, urdu, voice
+from shalamar import signup, translation, voice
 from shalamar.replies import _LANGUAGE, _READ_ALOUD, Reply
 from shalamar_paediatrics.conversation import dispatch
 from shalamar_paediatrics.conversation.steps import (
@@ -65,7 +65,7 @@ class Conversation:
     # ---- a message -------------------------------------------------------------------------------
     def handle(self, channel: str, sender_id: str, text: str) -> list[Reply]:
         """Answer one message in the family's language (the questions and buttons in Urdu for a family who
-        chose it, src/shalamar/urdu.py), and keep both sides of the exchange.
+        chose it, src/shalamar/translation.py), and keep both sides of the exchange.
 
         What the family actually wrote, next to what was read from it and what they were told, is what
         lets a clinician check an outcome; the answers alone lose how the parent put things."""
@@ -283,4 +283,4 @@ def speaking_to(turn: Turn) -> Iterator[None]:
 
 
 def in_their_language(turn: Turn, replies: list[Reply]) -> list[Reply]:
-    return urdu.for_family(turn.store, turn.sender_id, replies)
+    return translation.for_family(turn.store, turn.sender_id, replies)

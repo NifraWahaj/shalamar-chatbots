@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from shalamar import urdu
+from shalamar import translation
 from shalamar.replies import _LANGUAGE, Reply
 from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.rules.engine import Engine
@@ -43,14 +43,14 @@ def who_prompt(kids: list[Child]) -> Reply:
 
 def child_options(kids: list[Child]) -> dict[str, Any]:
     """One option per child, "Ali (8 months)", within WhatsApp's limits as the family will
-    see it (in Urdu, with its right-to-left mark): a button holds 20 characters, a row of a
+    see it (in its language, with any right-to-left mark): a button holds 20 characters, a row of a
     list 24, the line under a row 72. When a child's name and age do not fit a button, the
     question is a list; a row they do not fit either is the name, with the age under it, and
     a name over 24 characters is cut to 23 and "…"."""
     language = _LANGUAGE.get()
 
     def shown(text: str) -> int:
-        return len(urdu.right_to_left(urdu.say(text, language)))
+        return len(translation.right_to_left(translation.say(text, language)))
 
     labels = [describe(k) for k in kids]
     if all(shown(label) <= BUTTON_MAX for label in labels):
@@ -63,7 +63,7 @@ def child_options(kids: list[Child]) -> dict[str, Any]:
             option = {"id": k.id}
         else:
             name = k.label
-            option = {"id": k.id, "description": urdu.units(age, language)}
+            option = {"id": k.id, "description": translation.units(age, language)}
         if shown(name) > ROW_MAX:
             name = name[: ROW_MAX - 1].rstrip() + "…"
         options.append({**option, "label": name})
@@ -135,7 +135,7 @@ def ask(engine: Engine, sign_id: str, module_id: str | None) -> list[Reply]:
     if module_id:
         module = next((m for m in engine.modules if m["id"] == module_id), None)
         if module and module.get("intro"):
-            replies.append(Reply("section", urdu.intro(module_id, module["intro"], _LANGUAGE.get())))
+            replies.append(Reply("section", translation.intro(module_id, module["intro"], _LANGUAGE.get())))
     spec = engine.signs[sign_id]
     block = engine.rules["picture"]
     # With a clip, the picture always shown with the question gives way to it.
@@ -148,7 +148,7 @@ def ask(engine: Engine, sign_id: str, module_id: str | None) -> list[Reply]:
             # The question's voice note says the instruction first (voice_first): it goes before
             # the instruction (reply_items.to_items), and a section heading stays apart.
             said["voiced_by_next"] = True
-        replies.append(Reply("instruction", urdu.sign(sign_id, "instruction", english, _LANGUAGE.get()), said))
+        replies.append(Reply("instruction", translation.sign(sign_id, "instruction", english, _LANGUAGE.get()), said))
     # A picture or clip offered rather than shown: a near-empty message with one button, sent
     # just under the question (reply_items.to_items), so an offer does not come before every
     # question. It rides on the question, which stays the last reply.
@@ -178,5 +178,5 @@ def question(engine: Engine, sign_id: str, image: str | None = None) -> Reply:
     # The same question read aloud, for a family who asked for that. It rides beside the
     # picture rather than replacing it, and a missing recording costs nothing.
     _aloud(data, _key(spec["question"], sign_id))
-    text = urdu.sign(sign_id, "question", question_text(engine, sign_id), _LANGUAGE.get())
+    text = translation.sign(sign_id, "question", question_text(engine, sign_id), _LANGUAGE.get())
     return Reply("question", text, data)

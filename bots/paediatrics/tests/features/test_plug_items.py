@@ -14,7 +14,7 @@ from pathlib import Path
 from helpers import registered_for
 from test_router import PHONE, SAMPLE, FakeBot, Phone
 
-from shalamar import items, router, urdu, whatsapp
+from shalamar import items, router, translation, whatsapp
 from shalamar.items import Item
 from shalamar_paediatrics.paths import MEDIA
 
@@ -142,15 +142,15 @@ def test_a_newer_question_replaces_the_numbered_one(check, tmp_path, monkeypatch
 
 
 def test_the_number_line_is_agreed_in_urdu(check):
-    check("agreed Urdu", urdu.say(items.NUMBER_LINE, "ur"), "اپنے جواب کا نمبر لکھ کر بھیجیں۔")
+    check("agreed Urdu", translation.say(items.NUMBER_LINE, "ur"), "اپنے جواب کا نمبر لکھ کر بھیجیں۔")
 
 
 def test_in_urdu_the_limits_count_what_whatsapp_gets(check):
-    """An English name followed by Urdu gets an invisible right-to-left mark (urdu.right_to_left),
+    """An English name followed by Urdu gets an invisible right-to-left mark (translation.right_to_left),
     and WhatsApp counts it."""
 
     def shown(words):
-        return urdu.right_to_left(urdu.say(words, "ur"))
+        return translation.right_to_left(translation.say(words, "ur"))
 
     label = "Fatima Zahra (11 مہینے)"  # 22 characters, 23 with its mark
     out = items.render(Item("choice", "کون؟", options=[{"id": "1", "label": label}]), "", None, shown)
@@ -202,7 +202,7 @@ def test_the_whatsapp_code_holds_no_chatbots_layout_or_wording(check):
     text = (ROOT / "src" / "shalamar" / "whatsapp.py").read_text(encoding="utf-8")
     for gone in ("as_messages", "result_text", '"Children"', "I can only read written messages", "state_token"):
         check(f"no {gone}", gone in text, False)
-    check("its send still applies a family's Urdu", "urdu.message(" in text, True)
+    check("its send still applies a family's Urdu", "translation.message(" in text, True)
     for name in ("items.py", "reply_items.py"):
         code = (ROOT / "src" / "shalamar" / name).read_text(encoding="utf-8")
         check(f"{name} uses nothing of a chatbot's", ("paediatric_" in code, "conversation" in code), (False, False))

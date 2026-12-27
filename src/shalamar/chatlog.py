@@ -1,12 +1,12 @@
 """Both sides of every exchange with a family, kept for staff (the case page) and the study: what
-the family wrote, next to what they were told, as they saw it (src/shalamar/urdu.py)."""
+the family wrote, next to what they were told, as they saw it (src/shalamar/translation.py)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
-from shalamar import media, urdu
+from shalamar import media, translation
 
 NOT_KEPT = "(message not kept: this number is not registered)"
 # Before a number has agreed to a chatbot's consent, what it types is not kept: only that it wrote,
@@ -66,7 +66,7 @@ def record(store: Any, channel: str, sender_id: str, text: str | None, replies: 
     chatbot says, which the messages are kept under (with any kept before it started). `programme`:
     the chatbot they were for, "" for the platform's own."""
     if as_seen:
-        urdu.for_family(store, sender_id, [r for r in replies if hasattr(r, "data")])  # as the family saw it
+        translation.for_family(store, sender_id, [r for r in replies if hasattr(r, "data")])  # as the family saw it
     log = getattr(store, "log_message", None)
     if log is None:
         return

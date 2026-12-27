@@ -6,20 +6,21 @@ Every line a family can be sent, in one catalogue per owner: the platform's
     signs.fever.question:
       en: "Does your child have a fever?"
       ur: "کیا آپ کے بچے کو بخار ہے؟"
-      agreed: true
+      agreed: [ur]
       voice: {en: "...", ur: "..."}
 
-- `en` is what is sent in English, `ur` the Urdu, said only once `agreed` is true (until then the
-  family who chose Urdu gets the English).
+- `en` is what is sent in English. Each other language of languages/languages.yaml has its words
+  under its code (`ur`), said only once that code is in `agreed` (until then a family who chose it
+  gets the English).
 - `voice` (optional) is what the voice note says in place of the line, where the two differ: "your
-  child" in place of a child's name, a number read digit by digit. Its Urdu is agreed with the line's.
-- `one_language: true` marks a line written in both languages at once, or a language's own name: it
-  has no Urdu of its own, and its `voice` says each language's half.
+  child" in place of a child's name. Each language's is agreed with the line's.
+- `one_language: true` marks a line written in several languages at once, or a language's own name:
+  it has no other words of its own, and its `voice` says each language's part.
 - `voice_first: <id>` (optional): the voice note says that line first, then this one (a question
   and the instruction sent just before it make one voice note; the instruction has none of its own).
 - `aloud` (optional) says where a line is not read aloud on its own: `false` for a button's label,
-  a piece of other lines ("your child", "6 weeks") or words never sent in a chat message; `[ur]` for
-  a line read aloud in Urdu only. Every other line has a voice note in each language.
+  a piece of other lines ("your child", "6 weeks") or words never sent in a chat message; a list of
+  codes (`[ur]`) for a line read aloud in those languages only. Every other line has a voice note in each language.
 - A rulebook or a settings file names a line with the `!line` tag (`question: !line
   signs.fever.question`); code names it with `line(folder, id)`. A chatbot names one of the
   platform's as `platform:<id>` (the hospital's address, written once). The words themselves are written
@@ -73,6 +74,8 @@ def catalogue(folder: Path) -> dict[str, dict[str, Any]]:
     for line_id, entry in entries.items():
         if not isinstance(entry, dict) or not isinstance(entry.get("en"), str):
             raise ValueError(f"{path}: {line_id} has no English (en)")
+        if not isinstance(entry.get("agreed", []), list):
+            raise ValueError(f"{path}: {line_id}: agreed is a list of language codes ([ur])")
     return entries
 
 
@@ -88,6 +91,16 @@ def line(folder: Path, line_id: str) -> Line:
     if entry is None:
         raise MissingLine(f"{Path(folder) / FILE} has no line {line_id!r}")
     return Line(entry["en"], line_id)
+
+
+def agreed(entry: dict[str, Any] | None, language: str | None) -> str | None:
+    """An entry's words in this language: English always, any other only once agreed in it."""
+    if not entry or not language:
+        return None
+    if language == "en":
+        return str(entry["en"])
+    words = entry.get(language)
+    return str(words) if words and language in (entry.get("agreed") or []) else None
 
 
 def lookup(folder: Path):
@@ -129,11 +142,11 @@ def used(text: str) -> set[str]:
     return set(re.findall(r"!line\s+([\w.\-:]+)", text))
 
 
-def pair(folder: Path, line_id: str) -> tuple[Line, str]:
-    """A line in English and in its agreed Urdu, for what is shown in both at once (a printed slip)."""
-    entry = catalogue(Path(folder)).get(line_id) or {}
+def pair(folder: Path, line_id: str, language: str = "ur") -> tuple[Line, str]:
+    """A line in English and in another language where agreed (else English again), for what is
+    shown in both at once (a printed slip)."""
     english = line(folder, line_id)
-    return english, entry["ur"] if entry.get("agreed") and entry.get("ur") else str(english)
+    return english, agreed(catalogue(Path(folder)).get(line_id), language) or str(english)
 
 
 _NAMED_IN_CODE = re.compile(r"""\b(?:say|_say|pair|line)\(\s*(?:[^,()"']+,\s*)?["']([a-z_]+(?:\.[\w]+)+)["']""")
@@ -161,9 +174,9 @@ def problems(folder: Path, sources: list[Path]) -> list[str]:
     platform = catalogue(ROOT / "languages")
     out += [f"{line_id}: named, but not in {FILE}" for line_id in sorted(named - set(entries))
             if line_id.removeprefix(PLATFORM) not in platform or not line_id.startswith(PLATFORM)]  # fmt: skip
-    seen: dict[tuple[str, str | None], str] = {}
+    seen: dict[tuple[str, ...], str] = {}
     for line_id, entry in entries.items():
-        words = (entry["en"], entry.get("ur"))
+        words = (entry["en"], *(str(v) for k, v in sorted(entry.items()) if len(k) == 2 and k != "en"))
         if words in seen:
             out.append(f"{line_id}: the same words as {seen[words]}")
         seen.setdefault(words, line_id)

@@ -20,7 +20,7 @@ class Reply:
     data: dict = field(default_factory=dict)
 
 
-# The language of the family whose message is being answered: "en", "ur", or None (not asked).
+# The language of the family whose message is being answered: a code of languages/languages.yaml, or None (not asked).
 _LANGUAGE: ContextVar[str | None] = ContextVar("language", default=None)
 # Whether this family asked for the questions as voice notes (src/shalamar/voice.py). Set per
 # message like the language, so building a reply does not need the sender.

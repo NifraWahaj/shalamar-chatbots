@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from shalamar import urdu, voice
+from shalamar import translation, voice
 from shalamar.replies import _LANGUAGE, _READ_ALOUD
 from shalamar_paediatrics.words import say
 
@@ -24,7 +24,7 @@ def _bool_options(spec: dict[str, Any]) -> list[dict[str, Any]]:
     """Yes, No and Not sure; Yes and No alone where the rulebook says `unsure_button: false`.
     In Urdu for a family who chose it."""
     shown = [o for o in BOOL_OPTIONS if spec.get("unsure_button", True) or o["id"] != "not sure"]
-    return [urdu.button(o, _LANGUAGE.get()) for o in shown]
+    return [translation.button(o, _LANGUAGE.get()) for o in shown]
 
 
 def _key(words: str, fallback: str) -> str:

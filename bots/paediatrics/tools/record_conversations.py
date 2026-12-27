@@ -35,7 +35,7 @@ from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import PaediatricStore, Place, SQLiteStore
 
 FOLDER = Path(__file__).resolve().parents[1] / "tests" / "data" / "conversations"
-LANGUAGES = ("en", "ur")
+LANGUAGES = ("en", "ur")  # the languages these conversations are written in
 PHONE = "923000005150"
 DOCTOR = "Dr. Test"
 DESK = {"name": "Desk", "username": "desk"}

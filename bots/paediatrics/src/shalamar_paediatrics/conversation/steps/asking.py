@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from shalamar import urdu
+from shalamar import translation
 from shalamar.replies import _LANGUAGE, Reply
 from shalamar.typed import _tidy
 from shalamar_paediatrics.conversation import prompts
@@ -94,7 +94,7 @@ def how_to(sign: str, spec: dict[str, Any]) -> Reply:
     """How to do the check this question asks for, in the rulebook's words, with its recording."""
     said: dict[str, Any] = {}
     _aloud(said, _key(spec["retry"], f"{sign}.retry"))
-    return Reply("instruction", urdu.sign(sign, "retry", " ".join(spec["retry"].split()), _LANGUAGE.get()), said)
+    return Reply("instruction", translation.sign(sign, "retry", " ".join(spec["retry"].split()), _LANGUAGE.get()), said)
 
 
 def part_of_a_minute(turn: Turn, state: Place, read: Reading) -> list[Reply] | None:

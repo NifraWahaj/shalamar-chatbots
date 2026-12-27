@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from shalamar import voice
+from shalamar import languages, voice
 from shalamar_paediatrics.paths import LANGUAGES, MEDIA
 from shalamar_paediatrics.rules.engine import rulebook
 
@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     made, skipped = 0, []
     for name, question in clips().items():
         clip = MEDIA / name
-        for language in ("en", "ur"):
+        for language in languages.codes():
             narration = LANGUAGES / language / "audio" / f"{question}.ogg"
             if not voice.recording(question, language):
                 skipped.append(f"{name} ({language}): {question} has no current voice note")

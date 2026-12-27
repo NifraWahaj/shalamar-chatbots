@@ -5,7 +5,7 @@ chatbot with its own recordings, through the platform alone.
 - A line with a recording is sent as a voice note before its words; one with a slot ("{words}")
   is matched whatever fills it.
 - A message of several recorded lines gets ONE voice note, the recordings joined (oggjoin).
-- Voice off stops them; Urdu reworded since it was recorded is never read aloud.
+- Voice off stops them; a line reworded since it was recorded is never read aloud.
 
     uv run pytest tests/features/test_read_aloud_everything.py
 """
@@ -36,17 +36,25 @@ def _note(path, packets: int) -> None:
 
 @pytest.fixture
 def aloud(tmp_path, monkeypatch):
-    audio = tmp_path / "languages" / "en" / "audio"
+    home = tmp_path / "languages"
+    audio = home / "en" / "audio"
     _note(audio / "heard.ogg", 10)
     _note(audio / "first.ogg", 5)
     _note(audio / "second.ogg", 7)
-    lines = {"Sample heard: {words}": "heard.ogg", "Sample: first question": "first.ogg", "Line two.": "second.ogg"}
-    (audio / "index.yaml").write_text(yaml.safe_dump(lines), encoding="utf-8")
+    entries = {
+        "heard": {"en": "Sample heard: {words}", "voice": {"en": "Sample heard."}},
+        "first": {"en": "Sample: first question"},
+        "second": {"en": "Line two."},
+    }
+    (home / "lines.yaml").write_text(yaml.safe_dump(entries), encoding="utf-8")
+    says = {key: voice.spoken_form(voice.words_for(entry, "en") or "", "en") for key, entry in entries.items()}
+    (audio / "index.yaml").write_text(yaml.safe_dump(says), encoding="utf-8")
     sample = replace(SAMPLE, languages=tmp_path / "languages")
     phone = Phone(tmp_path, monkeypatch, descriptions=(sample, OTHER))
     monkeypatch.setattr(programmes, "declared", lambda: (sample, OTHER))
     voice._have.cache_clear()
     voice._lines.cache_clear()
+    voice._by_id.cache_clear()
     sent: list[dict] = []
     phone.router._upload = lambda path: sent.append(path) or f"MEDIA:{path.name}"
     phone.ready({"sample", "other"})
@@ -55,6 +63,7 @@ def aloud(tmp_path, monkeypatch):
     yield phone, sent
     voice._have.cache_clear()
     voice._lines.cache_clear()
+    voice._by_id.cache_clear()
 
 
 def _kinds(phone, start: int) -> list[str]:

@@ -8,7 +8,7 @@ from shalamar import readiness
 
 log = logging.getLogger(__name__)
 
-TITLE = "Some messages have no Urdu or no voice note: they go in English or without sound"
+TITLE = "Some messages are not agreed in every language or have no voice note: they go in English or without sound"
 
 
 def display_line(english: str) -> str:
@@ -18,7 +18,7 @@ def display_line(english: str) -> str:
 
 
 def report(store, chatbots: str | list[str]) -> None:
-    """Raise one alert for administrators if messages lack Urdu or a voice note. Never stops the
+    """Raise one alert for administrators if messages are not agreed in a language or lack a voice note. Never stops the
     service: a failure here is logged and the service starts as before."""
     try:
         missing = readiness.gaps(chatbots)

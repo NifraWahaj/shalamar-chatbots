@@ -133,9 +133,9 @@ def switch_language(turn: Turn, language: str) -> list[Reply]:
 
     Only how we write to the family changes: the check they are in the middle of, their children and
     everything on the record stay as they are. The reply is rendered in the new language, because
-    urdu.for_family reads the stored language after this has set it."""
+    translation.for_family reads the stored language after this has set it."""
     block = signup.WORDS["language"]
-    picked = next((o for o in block["options"] if o["id"] == language), None)
+    picked = next((o for o in signup.language_options() if o["id"] == language), None)
     if picked is None:
         return []
     turn.store.set_family_language(turn.sender_id, language)

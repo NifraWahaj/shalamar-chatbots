@@ -4,15 +4,27 @@ tidied, and a request to change language or to have the voice notes off or on. T
 from __future__ import annotations
 
 import re
+import unicodedata
 
-_URDU_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+from shalamar import languages
+
+
+def _digits(text: str) -> str:
+    """Any script's digits as 0-9 ("۳" -> "3")."""
+    return "".join(str(unicodedata.decimal(c)) if c.isdecimal() and not c.isascii() else c for c in text)
+
+
+def _words(kind: str) -> set[str]:
+    """What a family types for this (`switch`, `voice_on`, `voice_off`) in any language."""
+    return {str(w).lower() for code in languages.codes() for w in languages.about(code).get(kind) or []}
 
 
 def _tidy(text: str) -> str:
     """Lower-case, apostrophes and end punctuation dropped, spaces collapsed:
     "No, she's fine!!" -> "no shes fine". Question marks inside stay, so a
     lone "?" still means not sure."""
-    t = (text or "").strip().lower().replace("\u2019", "'").translate(_URDU_DIGITS)
+    t = (text or "").strip().lower().replace("\u2019", "'")
+    t = _digits(t)
     if t == "?":
         return t
     t = re.sub(r"[.,!۔،]+", " ", t).replace("'", "")
@@ -23,11 +35,12 @@ def wants_voice(text: str) -> bool | None:
     """ "voice off" or "voice on", written on its own: True for on, False for off, None for
     anything else. Matched on the whole message, like the other written commands, so "turn the
     voice off on the video" inside a sentence is not read as one. Roman Urdu too: a family that
-    asked for the messages aloud is the least likely to be writing English."""
+    asked for the messages aloud is the least likely to be writing English. Each language's words
+    are in languages/languages.yaml (`voice_on`, `voice_off`), and work for every family."""
     t = " ".join((text or "").strip().lower().split()).strip("!.?,")
-    if t in {"voice off", "voice stop", "stop voice", "no voice", "awaz band", "awaz band karo", "آواز بند"}:
+    if t in _words("voice_off"):
         return False
-    if t in {"voice on", "start voice", "voice please", "awaz on", "awaz chalu", "آواز آن", "آواز چالو"}:
+    if t in _words("voice_on"):
         return True
     return None
 
@@ -43,8 +56,7 @@ def _wants_language(text: str) -> str | None:
     inside a sentence is not read as a request to switch.
     """
     t = " ".join((text or "").strip().lower().split()).strip("!.?,")
-    if t in {"english", "eng", "angrezi", "english please", "in english", "انگریزی", "انگلش"}:
-        return "en"
-    if t in {"urdu", "urdu please", "in urdu", "urdu mein", "urdu me", "اردو", "اردو میں"}:
-        return "ur"
+    for code in languages.codes():
+        if t in {str(w).lower() for w in languages.about(code).get("switch") or []}:
+            return code
     return None
