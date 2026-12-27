@@ -162,6 +162,12 @@ def test_labelled_pictures(check):
     check("English", translation.labelled("palm_pallor.jpg", None), "palm_pallor-en.jpg")
     check("Urdu, once its labels are agreed", translation.labelled("palm_pallor.jpg", "ur"), "palm_pallor-ur.jpg")
     check("no labels: as it is", translation.labelled("fever_feels_hot.jpg", None), "fever_feels_hot.jpg")
-    check("a clip comes with its line spoken in English", translation.labelled("skin_pinch.mp4", None), "skin_pinch-en.mp4")
+    check(
+        "a clip comes with its line spoken in English",
+        translation.labelled("skin_pinch.mp4", None),
+        "skin_pinch-en.mp4",
+    )
     check("and in Urdu for an Urdu family", translation.labelled("skin_pinch.mp4", "ur"), "skin_pinch-ur.mp4")
-    check("a clip with no recording: silent, as it is", translation.labelled("no_such_clip.mp4", "ur"), "no_such_clip.mp4")
+    check(
+        "a clip with no recording: silent, as it is", translation.labelled("no_such_clip.mp4", "ur"), "no_such_clip.mp4"
+    )

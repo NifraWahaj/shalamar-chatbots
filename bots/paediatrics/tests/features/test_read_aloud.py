@@ -22,6 +22,7 @@ from shalamar.typed import wants_voice
 def urdu_words():
     return _words("ur")
 
+
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.paths import LANGUAGES
 from shalamar_paediatrics.staff import registration

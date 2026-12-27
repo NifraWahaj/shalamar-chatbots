@@ -16,6 +16,7 @@ from shalamar.translation import _words
 def urdu_words():
     return _words("ur")
 
+
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore

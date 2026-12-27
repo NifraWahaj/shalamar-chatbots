@@ -1580,7 +1580,9 @@ class Family:
         self.sent: list[dict] = []
 
         def send(to: str, body: dict, store: PlatformStore) -> bool:
-            self.sent.append(translation.message(body, translation.language_of(store, to)))  # in Urdu, as the real one does
+            self.sent.append(
+                translation.message(body, translation.language_of(store, to))
+            )  # in Urdu, as the real one does
             return True
 
         monkeypatch.setattr(whatsapp, "send", send)
@@ -2157,7 +2159,7 @@ planning a feature or reporting a bug. The limits were checked against the code 
 
 - **Some family messages have no agreed Urdu or recording.** The platform sends English when
   Urdu is unavailable and sends text without a voice note when no recording is available. The
-  language check lists the gaps, and the WhatsApp service alerts system administrators at start-up.
+  language check lists the gaps; staff are not alerted.
 
 ### Emergencies
 
