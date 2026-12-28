@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/use-page-title';
 import { cn } from '@/lib/utils';
 
-import { recordView, useCase, useCases } from './api';
+import { recordView, useCase, useCases, useWithoutCases } from './api';
 import { CaseList, type ListOptions } from './CaseList';
 import { CaseTabs } from './CaseTabs';
 import { HomeView } from './HomeView';
@@ -37,6 +37,7 @@ export function CasesPage() {
   const selected = params.get('id');
   const tab = params.get('tab') ?? '';
   const cases = useCases();
+  const missing = useWithoutCases().data ?? [];
   const detail = useCase(selected);
   const [folded, setFolded] = useState(() => readFold(params.get('fold')));
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -171,6 +172,15 @@ export function CasesPage() {
         </aside>
       )}
       <div className="min-w-0 p-5">
+        {missing.length > 0 && (
+          <p
+            role="alert"
+            className="border-danger-line text-destructive bg-card mb-4 rounded-xl border p-3 text-[13px]"
+          >
+            <b>Cases missing from this page: {missing.join(', ')}.</b> They cannot be shown right now, and
+            some may be urgent. Contact the system administrator.
+          </p>
+        )}
         {!selected ? (
           list && (
             <HomeView

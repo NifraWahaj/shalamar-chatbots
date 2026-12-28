@@ -197,6 +197,8 @@ export const staffOptions: Schemas['StaffCatalogue'] = {
 
 export const healthy: Schemas['SystemStatus'] = {
   state: 'ok',
+  checks_state: 'ok',
+  chatbots: [{ programme: 'sample', name: 'Sample', state: 'working', detail: '', since: null }],
   checked_at: '2025-10-25T09:00:00+00:00',
   health: {
     checked_at: '2025-10-25T09:00:00+00:00',

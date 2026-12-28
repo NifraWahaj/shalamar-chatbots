@@ -221,25 +221,34 @@ def age_text(months: int | None) -> str | None:
     return f"{months} mo" if months < 24 else f"{months // 12} yr"
 
 
+CASES_WAIT = 5.0  # seconds the chatbots have, all at once, to list their cases: the page asks every 3
+
+
 def case_rows(store: Any, calls: plug.Calls, user: dict) -> list[dict]:
     """Every case this staff member may see, in the list's shape, programme by programme in their
-    order. A chatbot that fails or is slow is left out of this load; the others still show."""
-    out: list[dict] = []
+    order. A chatbot that fails or is slow is left out of this load, and the page says so
+    (`without_cases`); the others still show."""
     seen = programmes.of_staff(user)
-    for programme in programmes.known():
-        if programme in seen:
-            out += _rows(store, calls, programme)
-    return out
+    asked = [p for p in programmes.known() if p in seen and calls.has(p, "cases")]
+    got = calls.each(asked, "cases", CASES_WAIT)
+    for programme in asked:
+        (calls.no_cases.discard if programme in got else calls.no_cases.add)(programme)
+    return [row for programme in asked if programme in got for row in _rows(store, calls, programme, got[programme])]
 
 
-def _rows(store: Any, calls: plug.Calls, programme: str) -> list[dict]:
-    """A chatbot's cases (`cases`), in the list's shape."""
-    if not calls.has(programme, "cases"):
-        return []
-    try:
-        got = calls(programme, "cases")
-    except plug.Calls.Failed:
-        return []
+def without_cases(calls: plug.Calls, user: dict) -> list[str]:
+    """The names of this staff member's chatbots whose cases the list could not show when it was last
+    read, or that did not start on the staff pages: never taken for "no cases"."""
+    seen = programmes.of_staff(user)
+    return [
+        d.name
+        for d in programmes.described()
+        if d.programme in seen and (d.programme in calls.no_cases or d.programme not in calls.bots)
+    ]
+
+
+def _rows(store: Any, calls: plug.Calls, programme: str, got: Any) -> list[dict]:
+    """A chatbot's cases (`got`, from its `cases`), in the list's shape."""
     described = next(d for d in programmes.described() if d.programme == programme)
     rows, withheld = [], []
     for row in got or []:
