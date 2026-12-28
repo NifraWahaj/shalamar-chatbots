@@ -11,7 +11,7 @@ from shalamar.store.base import (
 
 # Faults of a chatbot itself, that administrators are told of as well as its staff. None is about a
 # family.
-SYSTEM_ALERTS = ("bot_left_out", "round_slow")
+SYSTEM_ALERTS = ("bot_left_out", "round_slow", "round_failed")
 
 
 class Staff(Connection):

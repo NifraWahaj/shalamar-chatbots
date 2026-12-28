@@ -236,10 +236,13 @@ def system_status(user: SignedIn, store: Store, refresh: bool = False):
     """
     checks, pause = health.status(force=refresh), staff_actions.pause_state(store)
     details = accounts.allowed(user, "see_system_details")
-    states = {i["state"] for i in checks["items"]} | ({"fail"} if pause["paused"] else set())
-    state = "fail" if "fail" in states else "warn" if "warn" in states and details else "ok"
+    chatbots = health.bot_states(store, pause, checks)
+    states = {i["state"] for i in checks["items"]}
+    others = "fail" if "fail" in states else "warn" if "warn" in states and details else "ok"
     return {
-        "state": state,
+        "state": others if all(one["state"] == "working" for one in chatbots) else "fail",
+        "checks_state": others,
+        "chatbots": chatbots,
         "checked_at": checks["checked_at"],
         "health": checks if details else None,
         "pause": pause,
@@ -660,6 +663,13 @@ def case_list(user: CaseReader, store: Store, calls: Calls):
     """Every conversation of the programmes this staff member works in, newest first: initials
     and a case number only (src/shalamar/cases.py)."""
     return cases.case_rows(store, calls, user)
+
+
+@router.get("/programmes/without-cases", response_model=list[str], tags=["cases"], responses=SIGNED_IN)
+def without_cases(user: CaseReader, calls: Calls):
+    """The names of this staff member's chatbots whose cases could not be listed just now, so the page
+    can say they are missing."""
+    return cases.without_cases(calls, user)
 
 
 @router.get("/cases/{case_id}", response_model=m.CaseDetail, tags=["cases"], responses={**SIGNED_IN, **NO_CASE})

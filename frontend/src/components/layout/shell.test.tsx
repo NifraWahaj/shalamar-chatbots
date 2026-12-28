@@ -77,7 +77,9 @@ describe('the app bar', () => {
   it('tells staff only that something is wrong, without the checks or the pause controls', async () => {
     server.use(
       http.get('/api/v2/auth/me', () => HttpResponse.json(doctorMe)),
-      http.get('/api/v2/system/status', () => HttpResponse.json({ ...healthyForStaff, state: 'fail' })),
+      http.get('/api/v2/system/status', () =>
+        HttpResponse.json({ ...healthyForStaff, state: 'fail', checks_state: 'fail' }),
+      ),
     );
     const { user } = renderApp('/families');
     await user.click(await screen.findByRole('button', { name: 'System status: Something is not working' }));

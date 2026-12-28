@@ -26,6 +26,7 @@ export const handlers = [
   }),
   http.get(`${V2}/cases/:id/chatbots`, () => HttpResponse.json<Schemas['FamilyChatbot'][]>([])),
   http.get(`${V2}/parts`, () => HttpResponse.json<Schemas['BotPart'][]>([])),
+  http.get(`${V2}/programmes/without-cases`, () => HttpResponse.json<string[]>([])),
   http.get(`${V2}/programmes`, () => HttpResponse.json([sample])),
 ];
 

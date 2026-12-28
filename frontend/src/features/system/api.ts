@@ -5,6 +5,7 @@ import { api, call, type Schemas } from '@/api/client';
 export type SystemStatus = Schemas['SystemStatus'];
 export type Paused = NonNullable<SystemStatus['pause']['paused']>;
 export type ChatbotPause = SystemStatus['pause']['chatbots'][number];
+export type ChatbotState = Schemas['ChatbotState'];
 export type PauseIn = Schemas['PauseIn'];
 
 export const statusKey = ['system', 'status'] as const;

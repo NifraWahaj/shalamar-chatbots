@@ -213,6 +213,7 @@ The platform (`src/shalamar/`):
 | `medicine.py`, `store/medicine.py` | Medicine reminders for any chatbot, in that chatbot's own words (`plug.Reminders`) |
 | `study.py`, `store/study.py` | A chatbot's study: the doctor's own triage and findings on a case, and its de-identified case data (`plug.Study`) |
 | `announcements.py`, `audit_log.py`, `store/audit.py` | Hospital notices; the tamper-evident audit trail |
+| `bot_states.py` | Which chatbots are working, for System status: written by the WhatsApp service to `chatbots.json` beside the database, read by the staff pages |
 | `health.py`, `restore.py`, `logs.py`, `settings.py`, `migrate.py`, `clock.py` | Health, backups, logging, settings, migrations, time |
 
 The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
@@ -480,7 +481,8 @@ DESCRIPTION = Description(
 )
 ```
 
-The limits are WhatsApp's. A line that is too long, in English or in agreed Urdu, stops the chatbot loading.
+The limits are WhatsApp's. A line that is too long, in English or in agreed Urdu, stops the chatbot loading. So does a `name`, `button` or
+pick word (in any language) that a chatbot listed before it in `CHATBOTS` already uses.
 
 Other fields: `time_limit` (seconds for one message, 20 unless you change it), `steps_word`, and `paused_line`, your words while staff have your chatbot paused for everyone (the platform's "not available" line unless you give one; it must say to call 1122). `plug.Description` explains each.
 

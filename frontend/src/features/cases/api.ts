@@ -25,6 +25,15 @@ export function useCases() {
   });
 }
 
+/** The chatbots whose cases the list could not show, by name: they are missing, not none. */
+export function useWithoutCases() {
+  return useQuery({
+    queryKey: ['programmes', 'without-cases'],
+    queryFn: () => call(api.GET('/api/v2/programmes/without-cases')),
+    refetchInterval: 3_000,
+  });
+}
+
 /** One case, refreshed while it is still going on. */
 export function useCase(id: string | null) {
   return useQuery({

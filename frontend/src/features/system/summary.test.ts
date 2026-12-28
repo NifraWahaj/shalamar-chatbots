@@ -1,7 +1,7 @@
 import type { Schemas } from '@/api/client';
 import { healthy, healthyForStaff, paused } from '@/test/fixtures';
 
-import { CHATBOT_ROW, OTHER_ROW, summarise } from './summary';
+import { CHATBOT_ROW, CHATBOTS_ROW, OTHER_ROW, summarise } from './summary';
 
 const items = (...states: ('ok' | 'warn' | 'fail')[]): Schemas['SystemStatus'] => ({
   ...healthy,
@@ -34,15 +34,46 @@ describe('summarise, for an administrator', () => {
     );
   });
 
+  const ten = (states: Record<string, Partial<Schemas['ChatbotState']>>): Schemas['SystemStatus'] => ({
+    ...healthy,
+    state: Object.keys(states).length ? 'fail' : 'ok',
+    chatbots: Array.from({ length: 10 }, (_, i) => ({
+      programme: `p${i}`,
+      name: `Bot ${i}`,
+      state: 'working' as const,
+      detail: '',
+      since: null,
+      ...states[`p${i}`],
+    })),
+  });
+
+  it('gives ten working chatbots one line', () => {
+    const s = summarise(ten({}));
+    expect(s.text).toBe('All systems working');
+    expect(s.rows[0]).toEqual({ name: CHATBOTS_ROW, state: 'ok', detail: 'All 10 chatbots working.' });
+    expect(s.rows).toHaveLength(1 + healthy.health!.items.length);
+  });
+
+  it('lists only the chatbots that are not working, the same problem together', () => {
+    const down = { state: 'problem' as const, detail: 'Did not start.', since: null };
+    const slow = { state: 'problem' as const, detail: 'Could not answer.', since: '2025-10-25T08:00:00Z' };
+    const s = summarise(ten({ p1: down, p2: down, p7: slow }));
+    expect(s.text).toBe('Not working: 3 chatbots');
+    expect(s.rows.slice(0, 3)).toEqual([
+      { name: CHATBOTS_ROW, state: 'fail', detail: '7 of 10 chatbots working.' },
+      { name: 'Bot 1, Bot 2', state: 'fail', detail: 'Did not start.' },
+      { name: 'Bot 7', state: 'fail', detail: expect.stringMatching(/^Could not answer\. Since /) as string },
+    ]);
+  });
+
   it('names a chatbot paused on its own', () => {
-    const chatbots = [
-      { programme: 'one', name: 'One', paused },
-      { programme: 'two', name: 'Two', paused: null },
-    ];
-    const s = summarise({ ...healthy, state: 'fail', pause: { ...healthy.pause, chatbots } });
-    expect(s.text).toBe('Paused: One');
-    expect(s.rows[0]).toMatchObject({ name: CHATBOT_ROW, state: 'fail' });
-    expect(s.rows[0]?.detail).toMatch(/^One paused since .* by Ayesha Admin: .* 1 family has written since/);
+    const base = ten({ p0: { state: 'paused' } });
+    const chatbots = base.chatbots.map((c, i) => ({ ...c, paused: i ? null : paused }));
+    const s = summarise({ ...base, pause: { ...healthy.pause, chatbots } });
+    expect(s.text).toBe('Paused: Bot 0');
+    expect(s.rows[0]).toMatchObject({ state: 'fail', detail: '9 of 10 chatbots working.' });
+    expect(s.rows[1]).toMatchObject({ name: 'Bot 0', state: 'fail' });
+    expect(s.rows[1]?.detail).toMatch(/^Paused since .* by Ayesha Admin: .* 1 family has written since/);
   });
 });
 
@@ -54,7 +85,7 @@ describe('summarise, for everyone else', () => {
   });
 
   it('says something is wrong without saying what', () => {
-    const s = summarise({ ...healthyForStaff, state: 'fail' });
+    const s = summarise({ ...healthyForStaff, state: 'fail', checks_state: 'fail' });
     expect(s.text).toBe('Something is not working');
     expect(s.rows[1]?.state).toBe('fail');
     expect(s.rows[1]?.detail).toMatch(/Contact the system administrator/);

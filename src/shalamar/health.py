@@ -26,7 +26,8 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from shalamar import clock, settings
+from shalamar import bot_states as states
+from shalamar import clock, programmes, settings
 
 log = logging.getLogger(__name__)
 BACKUP_INFO = settings.get().triage_db.parent / "backups" / "last.json"
@@ -250,8 +251,9 @@ def check_log_privacy():
     return "ok", "Parents' messages are not written to the technical log."
 
 
+BOT_CHECK = "WhatsApp bot"
 CHECKS = [
-    ("WhatsApp bot", check_bot),
+    (BOT_CHECK, check_bot),
     ("Public address", check_address),
     ("WhatsApp access", check_whatsapp),
     ("Message delivery", check_delivery),
@@ -264,6 +266,15 @@ def checks() -> list:
     """The checks for this installation."""
     offsite = [("Off-server backups", check_offsite)] if settings.get().offsite_backups else []
     return [*CHECKS, *offsite]
+
+
+def bot_states(store, pause: dict, checked: dict) -> list[dict]:
+    """Each chatbot on the number: working, paused, or not (src/shalamar/bot_states.py). `pause` and
+    `checked`: staff_actions.pause_state and `status`."""
+    described = programmes.described()
+    paused = [one["programme"] for one in pause["chatbots"] if one["paused"] or pause["paused"]]
+    up = all(i["state"] != "fail" for i in checked["items"] if i["name"] == BOT_CHECK)
+    return states.shown(Path(store.path).parent / states.FILE, described, paused, service_up=up)
 
 
 def status(force: bool = False) -> dict:

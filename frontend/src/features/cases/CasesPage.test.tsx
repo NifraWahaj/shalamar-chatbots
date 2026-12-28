@@ -66,6 +66,13 @@ function serve(cases: Schemas['CaseSummary'][] = [summary('k1', { outcome: SEEN_
 }
 
 describe('Triage Cases', () => {
+  it('says whose cases are missing, never that there are none', async () => {
+    serve([]);
+    server.use(http.get('/api/v2/programmes/without-cases', () => HttpResponse.json(['Sample'])));
+    renderApp('/admin');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Cases missing from this page: Sample/);
+  });
+
   it('offers a programme lead the case data of each of their chatbots with a study, and nobody else', async () => {
     serve();
     const programme = (id: string, name: string, study: boolean) => ({
