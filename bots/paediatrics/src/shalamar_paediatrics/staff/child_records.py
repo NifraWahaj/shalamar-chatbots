@@ -13,9 +13,13 @@ from shalamar_paediatrics import child_codes
 from shalamar_paediatrics.staff.duplicates import duplicate_reply, keep_override, mr_taken, possible_duplicates
 from shalamar_paediatrics.store import Child, PaediatricStore
 
+YOUNGEST, OLDEST = 2, 60  # months: IMNCI covers 2 to 59 months, and no one else is registered
 
-def child_problems(children: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[str]]:
-    """Clean the children typed in, and say what is wrong with any."""
+
+def child_problems(children: list[dict[str, Any]], new: bool = True) -> tuple[list[dict[str, Any]], list[str]]:
+    """Clean the children typed in, and say what is wrong with any. A new child must be 2 to 59
+    months old; a correction to one already registered (`new=False`) may be any age, as children
+    grow out of the range."""
     clean, problems = [], []
     for i, c in enumerate(children or [], 1):
         name = (c.get("name") or "").strip()
@@ -34,7 +38,11 @@ def child_problems(children: list[dict[str, Any]]) -> tuple[list[dict[str, Any]]
         if dob > clock.today():
             problems.append(f"{name}: the date of birth is in the future.")
             continue
-        clean.append({"name": name, "dob": dob.isoformat(), "mr": mr, "months": (clock.today() - dob).days / 30.4375})
+        months = (clock.today() - dob).days / 30.4375
+        if new and not YOUNGEST <= months < OLDEST:
+            problems.append(f"{name} is outside 2 to 59 months, so cannot be registered for this chatbot.")
+            continue
+        clean.append({"name": name, "dob": dob.isoformat(), "mr": mr, "months": months})
     return clean, problems
 
 
@@ -79,7 +87,7 @@ def edit_child(
     e, kid, problem = _family_child(store, phone, child_id)
     if problem or e is None:
         return {"error": problem or "This number is not registered."}
-    clean, problems = child_problems([child])
+    clean, problems = child_problems([child], new=False)
     if problems or not clean:
         return {"error": " ".join(problems) or "Enter the child's name and date of birth."}
     c = clean[0]

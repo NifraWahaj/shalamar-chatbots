@@ -169,8 +169,7 @@ def register(
         detail=f"{_count(len(clean), 'child', 'children')} {{words}}, {_count(len(numbers), 'number')} by {by['username']}",
         words=f"({', '.join(c['name'] for c in clean)})",
     )
-    warnings = [line for c in clean for line in _outside(c["name"], c["months"])]
-    return {**codes_reply(first, codes), "warnings": warnings}
+    return {**codes_reply(first, codes), "warnings": []}
 
 
 def keep_child(
@@ -197,12 +196,6 @@ def keep_child(
     return {"child": kid, "months": c["months"]}
 
 
-def _outside(name: str, months: float) -> list[str]:
-    if 2 <= months < 60:
-        return []
-    return [f"{name} is outside 2 to 59 months, so will be directed to Shalamar rather than assessed."]
-
-
 def add_child(
     store: PaediatricStore, by: dict[str, Any], phone: str, child: dict[str, Any], confirm_duplicate: bool = False
 ) -> dict[str, Any]:
@@ -213,10 +206,7 @@ def add_child(
     if "error" in kept:
         return kept
     kid = kept["child"]
-    out = codes_reply(e["phone"], [code_issued(store, by, e["phone"], kid)])
-    if warnings := _outside(kid.label, kept["months"]):
-        out["warnings"] = warnings
-    return out
+    return codes_reply(e["phone"], [code_issued(store, by, e["phone"], kid)])
 
 
 # ---- the shared registry's hooks (src/shalamar/registering.py) --------------------------------
@@ -242,7 +232,7 @@ def register_subject(
     kept = keep_child(store, by, phone, values, confirmed)
     if "error" in kept:
         return kept
-    return {"id": kept["child"].id, "warnings": _outside(kept["child"].label, kept["months"])}
+    return {"id": kept["child"].id, "warnings": []}
 
 
 def edit_subject(

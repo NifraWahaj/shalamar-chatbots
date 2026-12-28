@@ -188,11 +188,21 @@ class PauseState(Model):
     reasons: list[PauseReason]
 
 
+class ChatbotState(Model):
+    programme: str = Field(description='"" for one whose description could not be read.')
+    name: str
+    state: Literal["working", "paused", "problem"]
+    detail: str = Field(description="What is wrong, in plain words; empty unless there is a problem.")
+    since: str | None
+
+
 class SystemStatus(Model):
     state: State = Field(
         description="The whole picture, pause included. For an account without the details, "
         "only a failure counts: a warning is for administrators to look into."
     )
+    checks_state: State = Field(description="The checks alone, without the chatbots.")
+    chatbots: list[ChatbotState] = Field(description="Every chatbot on the number, in its order.")
     checked_at: str
     health: Health | None = Field(description="Each check and what it found: administrators only.")
     pause: PauseState

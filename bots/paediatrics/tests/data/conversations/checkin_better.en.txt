@@ -8,15 +8,15 @@ To change it later, type urdu or english.
     [1] English
     [2] Urdu – اردو
 > [taps] English
-< (audio read_aloud.on_by_default.ogg)
-< Questions will also come as voice notes. To stop them, write: voice off
-
-Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+< (audio consent.text.ogg)
+< Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
-< (audio consent.thanks.ogg)
+< (audio 8b51061ed7edcec2767d301ad066b9d0.ogg)
 < This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+
+Questions will also come as voice notes. To stop them, write: voice off
 
 Is this about Sana (2 years)?
     [1] Yes
@@ -239,10 +239,10 @@ This is triage, not a diagnosis.
    in | text |  | paediatrics | (sent a code: accepted) | {}
    out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
    in | text |  | paediatrics | 1 | {}
-   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/read_aloud.on_by_default.ogg"}
    out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
+   out | note | <check 1> | paediatrics | Questions will also come as voice notes. To stop them, write | {}
    out | choice | <check 1> | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | question | <check 1> | paediatrics | What has brought you here about Sana today? | {}

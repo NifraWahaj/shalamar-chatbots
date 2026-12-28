@@ -22,6 +22,7 @@ import importlib
 import inspect
 import logging
 import re
+import time
 from collections.abc import Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -684,9 +685,28 @@ class LeftOut:
     description: Description | None = None
 
 
-def _describe(module: str, taken: Iterable[str], prefixes: Iterable[str] = ()) -> tuple[Any, Description]:
+def _picked_by(d: Description) -> set[str]:
+    """What a family may type or tap to pick this chatbot from the menu, in every language."""
+    words = [translation.say(d.button, code) for code in ("en", *languages.others())]
+    return {" ".join(w.lower().split()) for w in [*words, *d.pick_words]}
+
+
+def _same_as(d: Description, others: Iterable[Description]) -> str | None:
+    """What would confuse this chatbot with one already on the number, or None: the name staff read,
+    or a button or word that picks it from the menu (WhatsApp refuses two buttons with one title)."""
+    for other in others:
+        if d.name.strip().lower() == other.name.strip().lower():
+            return f"name {d.name!r} is already another chatbot's"
+        if both := sorted(_picked_by(d) & _picked_by(other)):
+            return f"menu word {both[0]!r} already picks the {other.name} chatbot"
+    return None
+
+
+def _describe(
+    module: str, taken: Iterable[str], prefixes: Iterable[str] = (), others: Iterable[Description] = ()
+) -> tuple[Any, Description]:
     """`taken`: programmes already on the number; `prefixes`: their case prefixes (a case number
-    names one case, so no two chatbots share a prefix)."""
+    names one case, so no two chatbots share a prefix); `others`: the chatbots loaded before it."""
     found = importlib.import_module(module)
     d = getattr(found, "DESCRIPTION", None)
     if problem := description_problem(d):
@@ -696,6 +716,8 @@ def _describe(module: str, taken: Iterable[str], prefixes: Iterable[str] = ()) -
         raise ValueError(f"programme {d.programme!r} is already on the shared number")
     if d.case_prefix in prefixes:
         raise ValueError(f"case prefix {d.case_prefix!r} is already another chatbot's")
+    if problem := _same_as(d, others):
+        raise ValueError(problem)
     return found, d
 
 
@@ -737,7 +759,7 @@ def descriptions(
     seen, prefixes = set(taken), set(taken_prefixes)
     for module in modules:
         try:
-            _, d = _describe(module, seen, prefixes)
+            _, d = _describe(module, seen, prefixes, out)
         except Exception as exc:  # an import can fail any way at all: one chatbot never stops the rest
             left.append(_left(module, exc))
             continue
@@ -764,7 +786,7 @@ def load(
     for module in modules:
         d: Description | None = None
         try:
-            found, d = _describe(module, seen, prefixes)
+            found, d = _describe(module, seen, prefixes, [one.description for one in out])
             bot = found.make(data_dir, platform=platform) if _takes_platform(found.make) else found.make(data_dir)
             if problem := bot_problem(bot, d):
                 raise TypeError(problem)
@@ -789,6 +811,7 @@ class Calls:
     def __init__(self, loaded: Iterable[Loaded], threads: int = 2, left_out: Iterable[LeftOut] = ()) -> None:
         self.left_out = list(left_out)
         self.bots = {one.description.programme: one for one in loaded}
+        self.no_cases: set[str] = set()  # those whose cases could not be listed last time (cases.py)
         self._pools = {p: ThreadPoolExecutor(max_workers=threads, thread_name_prefix=f"hooks-{p}") for p in self.bots}
 
     def has(self, programme: str, hook: str) -> bool:
@@ -812,6 +835,21 @@ class Calls:
             waiting.cancel()
             log.error("a chatbot hook failed", extra={"bot": programme, "hook": hook, "problem": repr(exc)})
             raise Calls.Failed(f"{one.description.name}: {hook} failed") from exc
+
+    def each(self, programmes: Iterable[str], hook: str, within: float) -> dict[str, Any]:
+        """The same hook of several chatbots, asked all at once: each has `within` seconds, or its
+        own time limit if sooner, so waiting for one that hangs is waiting for all. One that fails or is
+        slow is not in it."""
+        waiting = {p: self._pools[p].submit(getattr(self.bots[p].bot, hook)) for p in programmes}
+        started, out = time.monotonic(), {}
+        for programme, one in waiting.items():
+            limit = min(within, self.bots[programme].description.time_limit)
+            try:
+                out[programme] = one.result(timeout=max(0.0, started + limit - time.monotonic()))
+            except Exception as exc:
+                one.cancel()
+                log.error("a chatbot hook failed", extra={"bot": programme, "hook": hook, "problem": repr(exc)})
+        return out
 
     def forget(self, phones: list[str]) -> list[str]:
         """Tell each chatbot that keeps records of its own to remove these numbers' (its `forget`

@@ -61,7 +61,7 @@ from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anythi
 
 # isort: split
 
-from shalamar import health, logs, medicine, plug, settings, translation, voice
+from shalamar import bot_states, health, logs, medicine, plug, settings, translation, voice
 from shalamar.items import REPLY, from_json, split_tap, words_of
 from shalamar.logs import masked
 from shalamar.paths import ROOT
@@ -742,6 +742,7 @@ def main() -> None:
     store = PlatformStore()
     global ROUTER
     ROUTER = make_router(store)
+    ROUTER.states.publish(Path(store.path).parent / bot_states.FILE)  # for System status
     app = create_app(ROUTER)
     threading.Thread(target=deliver_outbox, args=(store, 2.0, ROUTER), daemon=True).start()
     # Read before the service takes new messages, so none of those is taken for one cut off.

@@ -426,7 +426,7 @@ consent:
 # The questions read aloud, as voice notes, for a parent who cannot read
 # (media/README.md). On from the start for every family whose language has recordings,
 # so a parent who cannot read is never asked to read a question about it. Said once, right after
-# the language is chosen (`on_by_default`, itself read aloud). A parent can change their mind at
+# the consent is agreed, below its thanks (`on_by_default`, itself read aloud). A parent can change their mind at
 # any time by writing "voice off" or "voice on": WhatsApp has no settings screen to find.
 read_aloud:
   on_by_default: !line read_aloud.on_by_default

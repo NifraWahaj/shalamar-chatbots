@@ -40,7 +40,7 @@ def test_dates_are_pakistan_dates_whatever_the_machine(check, machine_zone):
     check("a stored moment is shown on Pakistan's date", clock.local(NIGHT).date(), date(2025, 10, 26))
     check("stored text without an offset is read as UTC", clock.local("2025-10-25 20:30:00").hour, 1)
     check("what is stored stays UTC", clock.stamp(), "2025-10-25T20:30:00+00:00")
-    clean, problems = child_records.child_problems([{"name": "Hina", "dob": "2025-10-26"}])
+    clean, problems = child_records.child_problems([{"name": "Hina", "dob": "2025-10-26"}], new=False)
     check("a baby born today (in Pakistan) is not 'born in the future'", (problems, len(clean)), ([], 1))
 
 

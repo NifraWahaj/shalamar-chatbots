@@ -114,6 +114,20 @@ class Audit(Connection):
         ).fetchall()
         return [dict(r) for r in rows]
 
+    def last_audit_id(self) -> int:
+        return self.db.execute("SELECT COALESCE(MAX(id), 0) FROM audit").fetchone()[0]
+
+    def failed_since(self, audit_id: int, channel: str, sender_id: str) -> bool:
+        """Whether a message to this number's family has failed since this entry."""
+        family = self.family_of(channel, sender_id)
+        return (
+            bool(family)
+            and self.db.execute(
+                "SELECT 1 FROM audit WHERE action='send_failed' AND family=? AND id>? LIMIT 1", (family, audit_id)
+            ).fetchone()
+            is not None
+        )
+
     def audit_last(self, action: str, details: list[str]) -> dict[str, str]:
         """When each of these details was last recorded with this action ({detail: at})."""
         if not details:

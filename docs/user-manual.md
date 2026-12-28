@@ -55,6 +55,8 @@ by a Shalamar doctor, which is repeated exactly as the doctor entered it.
 - Sign out after using a shared computer. The Audit Log records every action under the name of the
   account.
 - The coloured status indicator in the account menu shows whether the system is working.
+- With several chatbots, System status says how many are working and names only those that are paused or not
+  working.
 
 **Warning:** If a child is seriously ill, do not wait for the chatbot. Phone the family. Shalamar's
 number is 042-111 205 205.
@@ -183,7 +185,9 @@ within 24 hours of a family's last message. Families outside this period are lis
 **Chatbot availability** (account menu). Pause a chatbot of the staff member's own programmes for every
 family, and make it available again. Before an update, the server pauses all chatbots automatically and
 the page states "Families in the middle of a check can finish it". Do not end this pause: it ends when
-the update is complete.
+the update is complete. Families still in the middle of a check when the update begins are told that the
+chatbot is being updated and what to do in an emergency, and are told when it is available again. If one
+could not be told, staff receive the alert "A WhatsApp message could not be delivered": phone that family.
 
 **Withdraw from study** (the **⋮** menu of a case). Use this when a family asks to stop taking part.
 
@@ -251,6 +255,7 @@ alerts that arrive together play one sound, that of the most serious.
 | | | A chatbot reply could not be sent to a family: please check their chat | Read the chat; phone if needed |
 | | | The service stopped before a reply was sent, and it can no longer be sent: please phone them | Phone the family |
 | | | The chatbot is switched off: it does not fit the platform | Contact the developers |
+| | | The chatbot's check-ins and reminders are failing: families may not get them | Contact the developers |
 | | | Backups are not working: contact IT | Contact IT (System Administrators only) |
 | Warning (amber) | One soft tone | Check-in: not improving | Phone the family |
 | | | Check-in not answered | Phone the family |
@@ -363,6 +368,10 @@ The reply to an emergency that a family types depends on the state of the family
   family's message", or that the reply took too long. It links to the case if there is one.
 - The alert **"... chatbot is switched off: it does not fit the platform"** means that the chatbot did not
   start. The other chatbots continue to work. Inform IT.
+- System status names the chatbot until it answers a family again. It notices a failure only when a family
+  writes, or when check-ins and reminders fail three times in a row.
+- **"Cases missing from this page"** on Triage Cases means that a chatbot's cases cannot be shown. Some may be
+  urgent. Inform IT.
 
 ### Languages and children
 

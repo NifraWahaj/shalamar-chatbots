@@ -72,6 +72,8 @@ from shalamar import (
     translation,
     voice,
 )
+from shalamar.bot_states import ANSWER, BotStates
+from shalamar.bot_states import ROUND as ROUNDS
 from shalamar.items import REPLY, Item, from_json, render, split_tap, to_json, words_of
 from shalamar.logs import masked
 from shalamar.media import find as find_media
@@ -90,6 +92,7 @@ log = logging.getLogger("shalamar.router")
 QUIET = timedelta(hours=24)
 ROUND = 30.0  # seconds between a chatbot's scheduled rounds (Bot.due)
 ROUND_SLOW = 300.0  # a round taking longer than this is alerted
+ROUND_FAILS = 3  # rounds failing one after another before staff are told: one alone is tried again
 OWN_LIMIT = 20.0  # seconds for sign-up, or an answer to a reminder, a chatbot's hooks included
 OWN_THREADS = 8  # for those, so a chatbot whose hook hangs never holds a save open for good
 THREADS = 2  # per plugged-in chatbot: one that hangs uses up only its own
@@ -155,6 +158,7 @@ DOCTOR_REPLY = "The family replied to {by}"
 SENT_LATE = "The service stopped before a reply was sent. It has been sent now: please check their chat"
 NEVER_SENT = "The service stopped before a reply was sent, and it can no longer be sent: please phone them"
 ROUND_TOO_SLOW = "The {name} chatbot's check-ins and reminders took over 5 minutes: some may be late"
+ROUND_FAILED = "The {name} chatbot's check-ins and reminders are failing: families may not get them"
 # What the family is told then (knowledge/platform.yaml; agreed 23 Dec 2026).
 NOT_AVAILABLE = WORDS["not_available"]
 SENT_TO_STAFF = WORDS["doctor_chat"]["sent"]
@@ -254,6 +258,7 @@ class Router:
             name: ThreadPoolExecutor(max_workers=THREADS, thread_name_prefix=f"bot-{name}") for name in self.bots
         }
         self._own = ThreadPoolExecutor(max_workers=OWN_THREADS, thread_name_prefix="platform")
+        self.states = BotStates(left_out)  # which chatbots are working, for System status
         for gone in left_out:
             self._left_out(gone)
         self._calls = Calls([Loaded(d.programme, d, bot) for d, bot in plugged])  # what a reminder asks of them
@@ -330,7 +335,9 @@ class Router:
             and self._staff_have_it(sender, talking_to, message, text)
         ):
             return
-        if waiting := next((p for p in self.bots if self._asks(p, "awaits_reply", sender)), None):
+        # Only this family's chatbots are asked: one that hangs holds up no other chatbot's families.
+        theirs = self._programmes(sender)
+        if waiting := next((p for p in self.bots if p in theirs and self._asks(p, "awaits_reply", sender)), None):
             self.answering[sender] = waiting
             self._answer_message(sender, waiting, message, text)
             return
@@ -947,6 +954,8 @@ class Router:
             # not available and its staff are alerted, never silence.
             log.error("a chatbot answer could not be sent", extra={"family": masked(sender), "bot": bot})
             self._failed(sender, bot, "error", COULD_NOT_ANSWER)
+        else:
+            self.states.worked(bot, ANSWER)
         self._bot_alerts(sender, bot)
 
     def _needs_code(self, sender: str, bot: str, came: tuple[str | None, bool]) -> bool:
@@ -1185,6 +1194,7 @@ class Router:
         """Staff of that chatbot alerted, linked to the case the family is on if it says (its
         optional `case_of`), and the family told the platform's "not available" line (kept in the
         conversation log with what came in)."""
+        self.states.failed(bot, ANSWER)
         case = self._case_of(bot, sender)
         alert_programmes(
             self.store,
@@ -1301,14 +1311,18 @@ class Router:
         (a chatbot whose own round fails still has its reminders sent). A round that fails is logged
         and tried again at the next. They end when `stopping` is set."""
 
-        def rounds(bot: str, run: Callable[[str], list[str]]) -> None:
+        def rounds(bot: str, what: str, run: Callable[[str], list[str]]) -> None:
+            failures = 0
             while not self.stopping.is_set():
                 started = time.monotonic()
                 try:
                     for line in run(bot):
                         log.info("scheduled", extra={"bot": bot, "detail": line})
+                    failures = 0
                 except Exception:
                     log.exception("a chatbot's scheduled round failed", extra={"bot": bot})
+                    failures += 1
+                self._round_went(bot, what, failures)
                 self._round_took(bot, time.monotonic() - started)
                 self.stopping.wait(every)
 
@@ -1317,10 +1331,30 @@ class Router:
             jobs = [("due", self.run_round)] if callable(getattr(self.bots[bot], "due", None)) else []
             jobs += [("reminders", self.run_reminders)] if self.described[bot].reminders else []
             for what, run in jobs:
-                worker = threading.Thread(target=rounds, args=(bot, run), name=f"{what}-{bot}", daemon=True)
+                worker = threading.Thread(target=rounds, args=(bot, what, run), name=f"{what}-{bot}", daemon=True)
                 worker.start()
                 started.append(worker)
         return started
+
+    def _round_went(self, bot: str, what: str, failures: int) -> None:
+        """After each of a chatbot's rounds (`what`: "due" or "reminders"), how many have failed one after
+        another: at ROUND_FAILS its staff and administrators are told, once an hour while it goes on."""
+        if not failures:
+            self.states.worked(bot, f"{ROUNDS}:{what}")
+        if failures < ROUND_FAILS:
+            return
+        self.states.failed(bot, f"{ROUNDS}:{what}")
+        try:
+            alert_programmes(
+                self.store,
+                [bot],
+                "round_failed",
+                ROUND_FAILED.format(name=self.described[bot].name),
+                level="bad",
+                key=f"round_failed:{bot}:{self._now():%Y-%m-%dT%H}",
+            )
+        except Exception:  # the next round tries again
+            log.exception("a failing round could not be alerted", extra={"bot": bot})
 
     def _round_took(self, bot: str, seconds: float) -> None:
         """A round that ran over ROUND_SLOW: its staff are told, once an hour, that check-ins and

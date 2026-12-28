@@ -2005,6 +2005,53 @@
         "title": "ChatbotPause",
         "type": "object"
       },
+      "ChatbotState": {
+        "properties": {
+          "detail": {
+            "description": "What is wrong, in plain words; empty unless there is a problem.",
+            "title": "Detail",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "programme": {
+            "description": "\"\" for one whose description could not be read.",
+            "title": "Programme",
+            "type": "string"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "state": {
+            "enum": [
+              "working",
+              "paused",
+              "problem"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "programme",
+          "name",
+          "state",
+          "detail",
+          "since"
+        ],
+        "title": "ChatbotState",
+        "type": "object"
+      },
       "Checkin": {
         "description": "One time a chatbot checks back on a family after a case.",
         "properties": {
@@ -5503,8 +5550,26 @@
       },
       "SystemStatus": {
         "properties": {
+          "chatbots": {
+            "description": "Every chatbot on the number, in its order.",
+            "items": {
+              "$ref": "#/components/schemas/ChatbotState"
+            },
+            "title": "Chatbots",
+            "type": "array"
+          },
           "checked_at": {
             "title": "Checked At",
+            "type": "string"
+          },
+          "checks_state": {
+            "description": "The checks alone, without the chatbots.",
+            "enum": [
+              "ok",
+              "warn",
+              "fail"
+            ],
+            "title": "Checks State",
             "type": "string"
           },
           "health": {
@@ -5534,6 +5599,8 @@
         },
         "required": [
           "state",
+          "checks_state",
+          "chatbots",
           "checked_at",
           "health",
           "pause"
@@ -9151,6 +9218,72 @@
         "summary": "Programme List",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v2/programmes/without-cases": {
+      "get": {
+        "description": "The names of this staff member's chatbots whose cases could not be listed just now, so the page\ncan say they are missing.",
+        "operationId": "without_cases_api_v2_programmes_without_cases_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Without Cases Api V2 Programmes Without Cases Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Without Cases",
+        "tags": [
+          "cases"
         ]
       }
     },

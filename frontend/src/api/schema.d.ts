@@ -719,6 +719,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/programmes/without-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Without Cases
+         * @description The names of this staff member's chatbots whose cases could not be listed just now, so the page
+         *     can say they are missing.
+         */
+        get: operations["without_cases_api_v2_programmes_without_cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/programmes/{programme}/chart": {
         parameters: {
             query?: never;
@@ -2213,6 +2234,28 @@ export interface components {
             paused: components["schemas"]["Paused"] | null;
             /** Programme */
             programme: string;
+        };
+        /** ChatbotState */
+        ChatbotState: {
+            /**
+             * Detail
+             * @description What is wrong, in plain words; empty unless there is a problem.
+             */
+            detail: string;
+            /** Name */
+            name: string;
+            /**
+             * Programme
+             * @description "" for one whose description could not be read.
+             */
+            programme: string;
+            /** Since */
+            since: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "working" | "paused" | "problem";
         };
         /**
          * Checkin
@@ -3721,8 +3764,19 @@ export interface components {
         };
         /** SystemStatus */
         SystemStatus: {
+            /**
+             * Chatbots
+             * @description Every chatbot on the number, in its order.
+             */
+            chatbots: components["schemas"]["ChatbotState"][];
             /** Checked At */
             checked_at: string;
+            /**
+             * Checks State
+             * @description The checks alone, without the chatbots.
+             * @enum {string}
+             */
+            checks_state: "ok" | "warn" | "fail";
             /** @description Each check and what it found: administrators only. */
             health: components["schemas"]["Health"] | null;
             pause: components["schemas"]["PauseState"];
@@ -6524,6 +6578,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgrammeInfo"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    without_cases_api_v2_programmes_without_cases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
             /** @description Unauthorized */
