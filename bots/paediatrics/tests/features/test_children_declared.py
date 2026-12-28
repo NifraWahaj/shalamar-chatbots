@@ -66,11 +66,22 @@ def test_the_same_checks_as_its_own_screens(check, made):
     check("a child of no one", "error" in made.edit_subject("nobody", AISHA, BY, False), True)
 
 
-def test_a_child_outside_the_ages_is_said(check, made):
+def test_a_child_outside_the_ages_is_not_registered(check, made):
     old = (clock.today() - timedelta(days=365 * 8)).isoformat()
     out = made.register_subject(PHONE, {"name": "Omar Testname", "dob": old}, BY, False)
-    check("as on its own screens", "outside 2 to 59 months" in out["warnings"][0], True)
-    check("the same words", out["warnings"], registration._outside("Omar Testname", 96))
+    check("refused", "outside 2 to 59 months" in out.get("error", ""), True)
+    check("and nothing kept", made.subjects(PHONE), [])
+    young = (clock.today() - timedelta(days=20)).isoformat()
+    check(
+        "too young too",
+        "error" in made.register_subject(PHONE, {"name": "Baby Testname", "dob": young}, BY, False),
+        True,
+    )
+    check(
+        "even when a duplicate is confirmed",
+        "error" in made.register_subject(PHONE, {"name": "Omar Testname", "dob": old}, BY, True),
+        True,
+    )
 
 
 def test_a_child_from_the_shared_registry(check, tmp_path):
