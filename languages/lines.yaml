@@ -92,6 +92,10 @@ availability.resumed_all:
   en: "The Shalamar Hospital chatbot is available again. You can send a message at any time."
   ur: "شالامار ہسپتال کا چیٹ بوٹ دوبارہ دستیاب ہے۔ آپ کسی بھی وقت پیغام بھیج سکتے ہیں۔"
   agreed: [ur]
+availability.updating:
+  en: "The Shalamar Hospital chatbot is being updated and cannot answer for a short time. Do not wait for it in an emergency: go to Shalamar Emergency now or call 1122. For other help, call Shalamar on 042-111-205-205. You will get a message here when it is available again."
+  ur: "شالامار ہسپتال کا چیٹ بوٹ اپ ڈیٹ ہو رہا ہے اور تھوڑی دیر کے لیے جواب نہیں دے سکے گا۔ ایمرجنسی میں اس کا انتظار نہ کریں: ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔ کسی اور مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ چیٹ بوٹ دوبارہ دستیاب ہونے پر آپ کو یہاں پیغام ملے گا۔"
+  agreed: [ur]
 menu.question:
   en: "What would you like help with? Choose below."
   ur: "آپ کو کس چیز میں مدد چاہیے؟ نیچے سے منتخب کریں۔"

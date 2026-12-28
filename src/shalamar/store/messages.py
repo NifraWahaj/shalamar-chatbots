@@ -128,6 +128,14 @@ class Messages(Connection):
         ).fetchone()
         return {"kind": r["kind"], "text": r["text"], "data": json.loads(r["data"] or "{}")} if r else None
 
+    def case_now(self, channel: str, sender_id: str, programme: str) -> str | None:
+        """The case this number's latest message with this programme's chatbot was about."""
+        r = self.db.execute(
+            "SELECT case_ref FROM message WHERE channel=? AND sender_id=? AND programme=? ORDER BY id DESC LIMIT 1",
+            (channel, sender_id, programme),
+        ).fetchone()
+        return (r["case_ref"] or None) if r else None
+
     def last_message_at(self, case_ref: str, programme: str | None = None) -> str | None:
         """When a case's latest message was."""
         return self.db.execute(
@@ -235,13 +243,21 @@ class Messages(Connection):
         ).fetchone()
         return r[0] if r else None
 
-    def queue_out(self, channel: str, sender_id: str, text: str) -> None:
+    def queue_out(self, channel: str, sender_id: str, text: str) -> int:
+        """Left for the WhatsApp service to send; its place in the outbox."""
         text = translation.say(text, translation.language_of(self, sender_id))  # in the language the family chose
-        self.db.execute(
+        added = self.db.execute(
             "INSERT INTO outbox (channel, sender_id, text, created_at) VALUES (?,?,?,?)",
             (channel, sender_id, text, _now()),
         )
         self.db.commit()
+        return int(added.lastrowid or 0)
+
+    def outbox_withdraw(self, row_id: int) -> bool:
+        """Taken back before it was sent; False if it had gone already."""
+        gone = self.db.execute("DELETE FROM outbox WHERE id=? AND sent_at IS NULL", (row_id,)).rowcount
+        self.db.commit()
+        return gone > 0
 
     def outbox_waiting(self, channel: str, sender_id: str | None = None) -> list[dict]:
         """Unsent staff messages for a channel (and sender), the oldest first."""

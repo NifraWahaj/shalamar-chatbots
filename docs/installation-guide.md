@@ -245,7 +245,7 @@ Carry out the update at a time when few families write, but not at 03:00 Pakista
 backup runs. Allow one hour. Run on the server:
 
 ```bash
-dc exec web python tools/update.py prepare          # stops new checks, families finish theirs
+dc exec web python tools/update.py prepare          # stops new checks, families finish theirs, the rest are told
 dc stop web whatsapp maintenance                    # Meta holds new messages and sends them again
 dc run --rm --no-deps web python tools/maintenance.py --backup
 dc run --rm --no-deps web sh -c 'cp /data/backups/triage-<today>.db /data/backups/before-update-<release>.db'
@@ -267,7 +267,21 @@ families remain. Use `--wait 60` for a longer period. While it waits:
 - The staff portal shows the chatbots as paused.
 - A family that has not answered for 30 minutes is not waited for.
 
-`finish` informs every family that was refused during the update that the chatbot is available again.
+Before it ends, `prepare` sends a message to every family still in a check, including those it did not wait
+for (up to 6 hours since they last wrote). The message says that the chatbot is being updated, and to go to
+Shalamar Emergency or call 1122 in an emergency. This normally takes a few seconds. `prepare` then reports:
+
+- **"Families told"**: WhatsApp accepted the message. A phone that is off receives it later.
+- **"Families NOT told"**: the message could not be sent. Staff receive an alert to phone each family.
+
+Stop the services as soon as `prepare` reports "Go on with the update now". Each family is told only once, so
+to wait longer use `--wait` at the start instead of running `prepare` again. If no message can be sent for 2
+minutes, for example because the `whatsapp` service is not running, the messages are withdrawn, so that none is
+sent after the update.
+
+If staff had already paused all chatbots, `prepare` does not wait, but sends the same message.
+
+`finish` informs every family that was refused, or told about the update, that the chatbot is available again.
 
 **Warning:** No family can start a check until `finish` has been run. Run it as soon as `server-check.sh`
 reports OK.
