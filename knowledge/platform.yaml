@@ -73,6 +73,7 @@ doctor_chat:
 # is back on.
 availability:
   resumed_all: !line availability.resumed_all
+  updating: !line availability.updating  # to families still in a check, before an update (tools/update.py)
   # Why it was paused for everyone: shown to staff only, never to families. The ids are
   # stored with each pause, so keep them when a label is reworded; `needs_note` means the
   # administrator must say why in their own words.

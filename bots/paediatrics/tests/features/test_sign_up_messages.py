@@ -1,5 +1,5 @@
 """What a family is told while signing up, message for message, as it was before sign-up moved
-into the platform (src/shalamar/signup.py), except three agreed changes:
+into the platform (src/shalamar/signup.py), except these agreed changes:
 
 - a number that is not registered is told "If you or your child are unwell..." (was "If your child");
 - a registered number whose code has not been accepted gets only "Please send your Shalamar code",
@@ -9,6 +9,8 @@ into the platform (src/shalamar/signup.py), except three agreed changes:
 - before a family has chosen a language, each message whose Urdu is all agreed goes in English
   and then Urdu (23 Dec 2026): the not-registered lines, "Too many tries" and the chatbot-paused
   notice; and the language retry is now "Please tap your language.", with its Urdu.
+- the line on how to stop the voice notes ("voice off") comes after the consent is agreed, below
+  the consent's thanks, not above the consent question (28 Dec 2026).
 
 tests/data/sign_up_messages.json holds the messages, recorded from the paediatric chatbot as it was
 (9857362) and those changes. Every scene goes through the real WhatsApp path.

@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import signup, translation, voice
+from shalamar import signup, translation
 from shalamar.replies import _LANGUAGE, _READ_ALOUD, Reply
 from shalamar_paediatrics.conversation import dispatch
 from shalamar_paediatrics.conversation.steps import (
@@ -225,18 +225,13 @@ class Conversation:
     def code_accepted(self, channel: str, sender_id: str, child_id: str) -> None:
         self.turn(channel, sender_id).audit("child_code_accepted", child_id=child_id)
 
-    def after_language(self, channel: str, sender_id: str, language: str) -> list[Reply]:
-        """Voice notes are on from here for a language with recordings: said once, itself read aloud."""
-        if not self.turn(channel, sender_id).reads_aloud():
-            return []
-        said: dict[str, Any] = {}
-        if sound := voice.recording(self.engine.rules["read_aloud"]["on_by_default"].id, language):
-            said["audio"] = sound
-        return [Reply("note", self.engine.rules["read_aloud"]["on_by_default"], said)]
-
     def begin(self, channel: str, sender_id: str) -> list[Reply]:
-        """Signed up (its consent agreed): the check begins."""
-        return identify.begin(self.turn(channel, sender_id))
+        """Signed up (its consent agreed): the check begins. First, for a family who has voice notes on,
+        how to stop them: said once, in the same message as the consent's thanks. It names no recording
+        of its own, so the platform reads the whole message aloud, the thanks included."""
+        turn = self.turn(channel, sender_id)
+        on = [Reply("note", self.engine.rules["read_aloud"]["on_by_default"])] if turn.reads_aloud() else []
+        return [*on, *identify.begin(turn)]
 
     def codes_accepted(self, channel: str, sender_id: str, child_ids: list[str], notes: list[Reply]) -> list[Reply]:
         """Children's codes accepted for a signed-up family, `notes` already said about them.

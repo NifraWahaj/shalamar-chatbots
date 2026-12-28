@@ -1,4 +1,5 @@
 availability.resumed_all: The Shalamar Hospital chatbot is available again. You can send a message at any time.
+availability.updating: The Shalamar Hospital chatbot is being updated and cannot answer for a short time. Do not wait for it in an emergency. go to Shalamar Emergency now or call one one two two. For other help, call Shalamar on zero four two, one one one, two zero five, two zero five. You will get a message here when it is available again.
 choice.number_line: Reply with the number of your answer.
 codes.accepted_many: Codes accepted.
 codes.send: Please send your Shalamar code.

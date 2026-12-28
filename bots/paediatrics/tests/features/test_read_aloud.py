@@ -3,7 +3,7 @@
     uv run pytest tests/features/test_read_aloud.py
 
 For a parent who cannot read. On from the start for a family whose language we have recordings
-for (both of them), and said once, right after the language is chosen; nobody is asked a
+for (both of them), and said once, right after the consent is agreed; nobody is asked a
 question about it. WhatsApp never plays a received voice note by itself, so the note arrives with
 the question and the parent taps play once; a "Listen" button would have cost two taps and
 defeated the point. A parent can stop them at any time by writing "voice off".
@@ -64,7 +64,7 @@ def to_language(conv, code):
 
 
 def choose(conv, language, c=None):
-    """The language (and with it the note that voice notes are on), then agreeing. Returns
+    """The language, then agreeing (and with it the note that voice notes are on). Returns
     everything said from the language on."""
     said = (c or conv).handle(CH, PHONE, language)
     return said + (c or conv).handle(CH, PHONE, "I agree")
@@ -126,17 +126,19 @@ def test_the_path_on_a_question_is_one_that_really_resolves(check):
 def test_on_by_default_after_either_language(check, tmp_path):
     store, conv, code = registered(tmp_path)
     to_language(conv, code)
-    after = conv.handle(CH, PHONE, "Urdu – اردو")
+    asked = conv.handle(CH, PHONE, "Urdu – اردو")
+    check("the consent comes alone", [o["id"] for o in asked[-1].data.get("options", [])], ["agree", "decline"])
+    check("with nothing about the voice notes yet", says_how_to_stop(asked), False)
+    after = conv.handle(CH, PHONE, "I agree")
     check("no question about it", any(r.kind == "choice" and "آواز" in (r.text or "") for r in after), False)
     check("an Urdu family is told, in Urdu", "سوال آواز میں بھی سنائے جائیں گے" in words(after), True)
     check("with how to stop them, since WhatsApp has no settings", says_how_to_stop(after), True)
-    note = next(r for r in after if "سوال آواز میں بھی" in (r.text or ""))
+    check("straight after what the chatbot is for", "سوال آواز میں بھی" in (after[1].text or ""), True)
     check(
-        "the note is read aloud itself",
-        note.data.get("audio"),
-        f"audio/ur-{voice.voice()}/read_aloud.on_by_default.ogg",
+        "both are read aloud, in that order",
+        [p.stem for p in voice.for_text("\n\n".join(r.text for r in after[:2]), "ur")],
+        ["consent.thanks", "read_aloud.on_by_default"],
     )
-    check("then the consent, as before", "agree" in [o["id"] for o in after[-1].data.get("options", [])], True)
     check("nothing stored: on is the default", store.family_read_aloud(PHONE), None)
 
     store2, conv2, code2 = registered(tmp_path, "en.db")
