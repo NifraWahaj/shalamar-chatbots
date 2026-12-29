@@ -28,7 +28,7 @@ from shalamar.store import PlatformStore
 
 # file -> (title, version, the module whose address and description it holds)
 CONTRACTS = {
-    ROOT / "frontend" / "openapi.json": ("Shalamar paediatric triage: staff API", "2.0.0", api_v2),
+    ROOT / "frontend" / "openapi.json": ("Shalamar paediatric triage: staff API", "0.1.1", api_v2),
 }
 
 

@@ -615,7 +615,7 @@ wheels = [
 
 [[package]]
 name = "shalamar-paediatrics"
-version = "2.0.0"
+version = "0.1.1"
 source = { editable = "bots/paediatrics" }
 dependencies = [
     { name = "shalamar-triage" },
@@ -626,7 +626,7 @@ requires-dist = [{ name = "shalamar-triage", editable = "." }]
 
 [[package]]
 name = "shalamar-triage"
-version = "2.0.0"
+version = "0.1.1"
 source = { editable = "." }
 default-groups = ["chatbots", "dev"]
 dependencies = [

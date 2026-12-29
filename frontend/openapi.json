@@ -5727,7 +5727,7 @@
   "info": {
     "description": "The staff API, /api/v2: everything the staff pages (frontend/) read and do.\n\nEach endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it\nneeds (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,\nassign.py, medicine.py, audit_log.py and health.py; this module only\nputs them on the web.\n\nConventions:\n    GET reads, POST creates or acts, PATCH changes part of something, DELETE ends it.\n    A refusal is {\"error\": \"...\"}: 400 for a request the rules refuse, 401 signed out,\n    403 not allowed, 404 no such thing, 409 a possible duplicate to confirm, 415 not JSON,\n    422 a malformed request.\n    Phone numbers travel in request bodies, never in a URL, so they cannot end up in an\n    access log or a browser's history.\n    A request with a body must say it is JSON: with the SameSite=Strict session cookie this\n    keeps another site's form from acting on a signed-in staff member's behalf (PATCH and\n    DELETE cannot come from a form at all).\n\nOrdinary (not async) functions on purpose: FastAPI runs them in a worker thread, so the\npassword hashing at sign-in and the database never hold up other requests.",
     "title": "Shalamar paediatric triage: staff API",
-    "version": "2.0.0"
+    "version": "0.1.1"
   },
   "openapi": "3.1.0",
   "paths": {
