@@ -45,6 +45,7 @@ COPY bots/ ./bots/
 COPY knowledge/ ./knowledge/
 COPY languages/ ./languages/
 COPY media/ ./media/
+COPY help-videos/ ./help-videos/
 COPY config/ ./config/
 COPY migrations/ ./migrations/
 COPY alembic.ini ./
