@@ -51,7 +51,8 @@ def run_to_outcome(conv, who, answers):
             continue
         sign = state.get("pending")
         spec = e.signs[sign]
-        value = answers.get(sign, (30 if sign == "breaths_per_minute" else 2) if spec["type"] == "number" else False)
+        usual = {"breaths_per_minute": 30, "temperature_f": "not measured"}.get(sign, 2)
+        value = answers.get(sign, usual if spec["type"] == "number" else False)
         if value is None:
             reply = "not sure"
         elif isinstance(value, bool):

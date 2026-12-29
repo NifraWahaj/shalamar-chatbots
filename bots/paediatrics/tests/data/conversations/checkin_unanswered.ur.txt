@@ -47,7 +47,7 @@ To change it later, type urdu, punjabi or english.
     [not sure] پتہ نہیں
 > جی ہاں
 < (audio signs.vomits_everything.question.ogg)
-< کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟
+< پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلایا، سب الٹی میں نکل گیا اور پیٹ میں کچھ نہیں ٹھہرا؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
@@ -114,8 +114,14 @@ To change it later, type urdu, punjabi or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio signs.fever.question.ogg)
-< کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ حرارت 99.5 °F یا اس سے زیادہ ہے)؟
+< اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔
+
+آپ کے بچے کا درجہ حرارت °F میں کتنا ہے؟ اگر نہیں ماپا تو "نہیں ماپا" پر ٹیپ کریں۔
+    [not measured] نہیں ماپا
+< 🖼️
+    [show picture] تصویر دکھائیں
+> نہیں
+< کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر جسم گرم لگتا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
@@ -155,7 +161,7 @@ To change it later, type urdu, punjabi or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > [taps] ہاں
-< (audio b9f49e79ad1666b09434f5d7eddd0fa3.ogg)
+< (audio 7bd7e84ecbb6632cc465340073509930.ogg)
 < *🟢 گھر پر دیکھ بھال: آپ Sana کی دیکھ بھال گھر پر کر سکتے ہیں۔*
 
 *فوراً شالامار ایمرجنسی جائیں اگر Sana:*
@@ -177,7 +183,7 @@ https://share.google/bXdQycIbHPGZ53SRE
 ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں Sana کو یہ نہیں ملیں تو شالامار میں مانگیں۔
 -- 144 hours later
 -- the scheduled round
-< (audio 02a12e86f3b9e6fe17340248eed35b26.ogg)
+< (audio 77304f9150a00c091e57574742458ffa.ogg)
 < جیسا کہ ہم نے کہا تھا، Sana کی خیریت معلوم کر رہے ہیں۔ چند مختصر سوال — صرف ہاں یا نہیں۔
 
 پچھلے 6 گھنٹوں میں کیا Sana نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
@@ -206,6 +212,7 @@ https://share.google/bXdQycIbHPGZ53SRE
    <check 1> | cough_duration_days | 2.0 | asked_parent | 
    <check 1> | recurrent_wheeze | false | asked_parent | 
    <check 1> | diarrhoea | false | asked_parent | 
+   <check 1> | temperature_f | null | not_measured | 
    <check 1> | fever | false | asked_parent | 
    <check 1> | ear_problem | false | asked_parent | 
    <check 1> | oedema_both_feet | false | asked_coached | 
@@ -216,7 +223,7 @@ https://share.google/bXdQycIbHPGZ53SRE
 == findings
    <check 1> | COUGH_OR_COLD | green | 1 | rule matched | 1.0 | 
 == check-ins
-   <check 1> | unanswered | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "Does {name} vomit up everything, even water?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "better_now", "text": "Is {name} better than when we last spoke?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | no reply within 24 hours
+   <check 1> | unanswered | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "In the last 6 hours, has {name} vomited up everything, every feed and every drink, so that nothing stayed down?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "better_now", "text": "Is {name} better than when we last spoke?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | no reply within 24 hours
 == alerts
    checkin | warn | Check-in not answered | Sana (...5150) | paediatrics | <check 1> | checkin_problem:<check-in 1>
 == messages
@@ -238,7 +245,7 @@ https://share.google/bXdQycIbHPGZ53SRE
    out | instruction | <check 1> | paediatrics | اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "convulsions"}
@@ -261,7 +268,10 @@ https://share.google/bXdQycIbHPGZ53SRE
    in | text | <check 1> | paediatrics | نہیں | {"pending": "recurrent_wheeze"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "diarrhoea"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ  | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever.question.ogg"}
+   out | instruction | <check 1> | paediatrics | اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل  | {}
+   out | question | <check 1> | paediatrics | آپ کے بچے کا درجہ حرارت °F میں کتنا ہے؟ اگر نہیں ماپا تو "نہ | {"options": [{"id": "not measured", "label": "\u0646\u06c1\u06cc\u06ba \u0645\u0627\u067e\u0627"}], "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   in | text | <check 1> | paediatrics | نہیں | {"pending": "temperature_f"}
+   out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}]}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "fever"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کے کان میں درد ہے، یا کان سے پانی بہہ رہا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.ear_problem.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "ear_problem"}
@@ -288,6 +298,7 @@ https://share.google/bXdQycIbHPGZ53SRE
    consent_given |  | paediatrics | 
    study_agreed |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
+   not_measured |  | <check 1> temperature_f | 
    immunisation | <child 1> | <check 1> True | 
    completed_assessment | <child 1> | <check 1> green | 
    checkin_sent | <child 1> | <check 1> | 

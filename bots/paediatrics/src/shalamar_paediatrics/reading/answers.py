@@ -35,26 +35,6 @@ class _OutOfRange:
 _NUMBERED = {"1": "yes", "2": "no", "3": "not sure"}
 
 
-_NOT_MEASURED = {
-    "no",
-    "nahi",
-    "nahin",
-    "نہیں",
-    "no thermometer",
-    "dont have a thermometer",
-    "do not have a thermometer",
-    "cant measure",
-    "can not measure",
-    "cannot measure",
-    "not measured",
-    "didnt measure",
-    "did not measure",
-    "no i cant",
-    "no cant",
-    "unable",
-}
-
-
 _UNSURE = {
     "?",
     "dont know",
@@ -248,6 +228,12 @@ def _asked_source(spec: dict[str, Any]) -> str:
     talked through first.
     """
     return "asked_coached" if spec.get("reportable") == "coached" else "asked_parent"
+
+
+def _not_measured(spec: Spec, text: str) -> bool:
+    """Whether this says the measurement asked for has not been taken, in the rulebook's own words
+    for it (`not_measured`). The whole message only."""
+    return _tidy(text) in {_tidy(w) for w in spec.get("not_measured", {}).get("words", [])}
 
 
 _NEITHER = object()

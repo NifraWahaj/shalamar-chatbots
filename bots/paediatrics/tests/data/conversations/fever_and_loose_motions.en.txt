@@ -46,8 +46,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [no] No
     [not sure] Not sure
 > yes
-< (audio signs.vomits_everything.question.ogg)
-< Does your child vomit up everything, even water?
+< In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -78,6 +77,11 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [no] No
     [not sure] Not sure
 > yes
+< Has your child vomited at all in the last 6 hours?
+    [yes] Yes
+    [no] No
+    [not sure] Not sure
+> no
 < (audio signs.sunken_eyes.question.ogg)
 < Do your child's eyes look sunken?
     [yes] Yes
@@ -117,17 +121,18 @@ Do they refuse it, or drink only a little?
     [no] No
     [not sure] Not sure
 > no
-< (audio signs.fever.question.ogg)
-< Does your child have a fever (feels hot to touch, or a temperature of 99.5 °F or above)?
+< If you have a thermometer, put it under your child's arm for a minute.
+
+What is your child's temperature in °F? If you have not measured it, tap Not measured.
+    [not measured] Not measured
+< 🖼️
+    [show picture] Show picture
+> no
+< Has your child had a fever during this illness, or does your child feel hot to touch now?
     [yes] Yes
     [no] No
     [not sure] Not sure
 > yes
-< (audio signs.temperature_f.question.ogg)
-< If you have a thermometer, put it under your child's arm for a minute.
-
-What is the temperature in °F? If you cannot measure it now, type no.
-> no
 < (audio signs.stiff_neck.question.ogg)
 < Ask your child to look down at their tummy, or gently bend their head forward.
 
@@ -290,7 +295,7 @@ This is triage, not a diagnosis. If you are worried, always come to Shalamar.
 Every child needs vitamin A and a deworming medicine every 6 months. If Sana has not had them in the last 6 months, ask for them at Shalamar.
 
 == place in the conversation
-   done |  |  |  | ["pre:immunisation", "temperature_f"]
+   done |  |  |  | ["pre:immunisation"]
 == checks
    <check 1> | complete | yellow | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore / https://share.google/bXdQycIbHPGZ53SRE | 0 | she has had fever for 2 days
 == answers
@@ -301,14 +306,15 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    <check 1> | lethargic_or_unconscious | false | asked_parent | 
    <check 1> | cough_or_difficult_breathing | false | asked_parent | 
    <check 1> | diarrhoea | true | asked_parent | 
+   <check 1> | diarrhoea_any_vomiting | false | asked_parent | 
    <check 1> | sunken_eyes | false | asked_parent | 
    <check 1> | not_drinking_or_drinking_poorly | false | asked_coached | 
    <check 1> | restless_irritable | true | asked_parent | 
    <check 1> | drinking_eagerly_thirsty | true | asked_coached | 
    <check 1> | diarrhoea_duration_days | 2.0 | asked_parent | 
    <check 1> | blood_in_stool | false | asked_parent | 
+   <check 1> | temperature_f | null | not_measured | 
    <check 1> | fever | true | asked_parent | 
-   <check 1> | temperature_f | null | asked_coached | 
    <check 1> | stiff_neck | false | asked_coached | 
    <check 1> | dengue_bleeding_nose_gums | false | asked_parent | 
    <check 1> | dengue_blood_stool_vomit | false | asked_parent | 
@@ -335,7 +341,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    <check 1> | SOME_DEHYDRATION | yellow | 1 | rule matched | 0.7 | drinking_eagerly_thirsty
    <check 1> | MALARIA_SUSPECTED | yellow | 1 | rule matched | 1.0 | 
 == check-ins
-   <check 1> | scheduled | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "Does {name} vomit up everything, even water?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "stiff_neck_now", "text": "Does {name} have a stiff neck?", "improved_if": "no", "if_not": "pink"}, {"key": "fever_gone", "text": "Has the fever gone?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | 
+   <check 1> | scheduled | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "In the last 6 hours, has {name} vomited up everything, every feed and every drink, so that nothing stayed down?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "stiff_neck_now", "text": "Does {name} have a stiff neck?", "improved_if": "no", "if_not": "pink"}, {"key": "fever_gone", "text": "Has the fever gone?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | 
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
@@ -356,7 +362,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | no | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | Has your child had a fit or convulsion during this illness? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "convulsions"}
@@ -366,6 +372,8 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    in | text | <check 1> | paediatrics | no | {"pending": "cough_or_difficult_breathing"}
    out | question | <check 1> | paediatrics | Does your child have diarrhoea (loose or watery stools)? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "diarrhoea"}
+   out | question | <check 1> | paediatrics | Has your child vomited at all in the last 6 hours? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   in | text | <check 1> | paediatrics | no | {"pending": "diarrhoea_any_vomiting"}
    out | question | <check 1> | paediatrics | Do your child's eyes look sunken? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.sunken_eyes.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "sunken_eyes"}
    out | instruction | <check 1> | paediatrics | Offer your child some water. | {"voiced_by_next": true}
@@ -379,11 +387,11 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    in | text | <check 1> | paediatrics | 2 | {"pending": "diarrhoea_duration_days"}
    out | question | <check 1> | paediatrics | Is there blood in your child's stool? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.blood_in_stool.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "blood_in_stool"}
-   out | question | <check 1> | paediatrics | Does your child have a fever (feels hot to touch, or a tempe | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever.question.ogg"}
-   in | text | <check 1> | paediatrics | yes | {"pending": "fever"}
-   out | instruction | <check 1> | paediatrics | If you have a thermometer, put it under your child's arm for | {"voiced_by_next": true}
-   out | question | <check 1> | paediatrics | What is the temperature in °F? If you cannot measure it now, | {"audio": "audio/en-female/signs.temperature_f.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   out | instruction | <check 1> | paediatrics | If you have a thermometer, put it under your child's arm for | {}
+   out | question | <check 1> | paediatrics | What is your child's temperature in °F? If you have not meas | {"options": [{"id": "not measured", "label": "Not measured"}], "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "temperature_f"}
+   out | question | <check 1> | paediatrics | Has your child had a fever during this illness, or does your | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   in | text | <check 1> | paediatrics | yes | {"pending": "fever"}
    out | instruction | <check 1> | paediatrics | Ask your child to look down at their tummy, or gently bend t | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | Can they touch their chin to their chest? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.stiff_neck.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | yes | {"pending": "stiff_neck"}

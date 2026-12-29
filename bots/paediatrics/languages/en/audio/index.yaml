@@ -26,7 +26,6 @@ checkins.fever_questions.stiff_neck_now.text: Does your child have a stiff neck?
 checkins.general.able_to_drink_now.text: In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
 checkins.general.fit_since_now.text: Has your child had a fit or convulsion since we last spoke?
 checkins.general.sleepy_now.text: Is your child so sleepy that they are hard to wake, or do they not respond to you when awake?
-checkins.general.vomits_everything_now.text: Does your child vomit up everything, even water?
 checkins.improved: Good. your child is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.
 checkins.not_improved.pink: Take your child to Shalamar emergency now. If you cannot get there, call one one two two.
 checkins.not_improved.yellow: Your child should be seen at Shalamar O P D today. Please bring them in.
@@ -173,7 +172,6 @@ signs.ear_discharge.question: Is there pus or fluid draining from your child's e
 signs.ear_discharge_days.question: How many days has fluid been draining from the ear?
 signs.ear_pain.question: Is your child complaining of ear pain, or pulling at their ear?
 signs.ear_problem.question: Does your child have ear pain, or fluid coming from the ear?
-signs.fever.question: Does your child have a fever, feels hot to touch, or a temperature of 99.5 degrees Fahrenheit or above?
 signs.fever_cause_hot_swelling.question: Is there a hot, painful swelling anywhere on your child's body?
 signs.fever_cause_limb.question: Does your child have a painful arm or leg, or refuse to use it?
 signs.fever_cause_lower_tummy.question: Does your child have pain low in the tummy?
@@ -202,10 +200,8 @@ signs.stiff_neck.question: Ask your child to look down at their tummy, or gently
 signs.stridor.question: Listen to your child while they are calm. Do you hear a harsh or noisy sound when they breathe in?
 signs.stridor.retry: Please try once more if you can. somewhere quiet, hold your ear close to their mouth and nose. You are listening for a rough or whistling sound as they breathe IN, not out.
 signs.sunken_eyes.question: Do your child's eyes look sunken?
-signs.temperature_f.question: If you have a thermometer, put it under your child's arm for a minute. What is the temperature in degrees Fahrenheit? If you cannot measure it now, type no.
 signs.tender_swelling_behind_ear.question: Gently press the bone just behind your child's ear. Is it swollen, or painful when you press it?
 signs.unable_to_drink.question: Offer your child a drink, or breastfeed if they still do. In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
-signs.vomits_everything.question: Does your child vomit up everything, even water?
 staff_messages.call_us.text: Please call Shalamar on zero four two, one one one, two zero five, two zero five to speak to a member of staff.
 staff_messages.come_today.text: Please bring your child to Shalamar to be seen today.
 staff_messages.emergency.text: Please take your child to Shalamar emergency now. If you cannot get there, call one one two two.

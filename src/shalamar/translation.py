@@ -329,16 +329,16 @@ def _data(value, language: str | None, drafts: bool, key: str = ""):
 def labelled(image: str, language: str | None) -> str:
     """A comparison picture with its labels in the family's language (media/<name>-ur.jpg or
     -en.jpg), else its fallback's, else in English, else the picture as it is. The Urdu one is made only once every
-    label on it is agreed, so a file there is agreed. A clip likewise comes with its spoken line in
-    the family's language (media/<name>-<code>.mp4, from the agreed recordings), else silent as it
-    is: never an English voice to a family who chose another language."""
+    label on it is agreed, so a file there is agreed. A clip goes out as it is, with no words, in
+    every language (its question is read aloud by the voice note sent with it): the copy with its recorded sound
+    (media/<name>-sound.mp4: stridor, wheeze) where it has one."""
     stem, dot, suffix = image.rpartition(".")
     if not dot or "/" in image:
         return image  # a path (a voice note): left as it is
     own_language = language if languages.known(language) else languages.BASE
     if suffix.lower() == "mp4":
-        own = f"{stem}-{own_language}.mp4"
-        return own if find_media(own).is_file() else image
+        heard = f"{stem}-sound.mp4"
+        return heard if find_media(heard).is_file() else image
     if suffix.lower() not in ("jpg", "jpeg", "png"):
         return image
     for lang in dict.fromkeys([*languages.chain(own_language or languages.BASE), languages.BASE]):

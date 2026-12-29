@@ -150,10 +150,11 @@ class Assessments(Part):
 
     def last_answer(self, assessment_id: str) -> dict[str, Any] | None:
         """The most recent answer the family gave in this assessment - not
-        the age carried from the record, and not the vaccine question."""
+        the age carried from the record, not what a reading answered by itself,
+        and not the vaccine question."""
         r = self.db.execute(
             """SELECT name, value, source FROM fact WHERE assessment_id=?
-                 AND source != 'carried' AND name NOT LIKE 'immunisation%'
+                 AND source NOT IN ('carried', 'from_reading') AND name NOT LIKE 'immunisation%'
                ORDER BY recorded_at DESC, rowid DESC LIMIT 1""",
             (assessment_id,),
         ).fetchone()

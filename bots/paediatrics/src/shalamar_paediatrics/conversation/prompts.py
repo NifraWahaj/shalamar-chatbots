@@ -11,7 +11,7 @@ from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.rules.questions import question_text
 from shalamar_paediatrics.store import Child
-from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS, _aloud, _bool_options, _key
+from shalamar_paediatrics.wording.question_replies import BOOL_OPTIONS, _aloud, _key, _options
 from shalamar_paediatrics.wording.results import _join, _vaccines_due
 from shalamar_paediatrics.words import say
 
@@ -169,7 +169,7 @@ def ask(engine: Engine, sign_id: str, module_id: str | None) -> list[Reply]:
 def question(engine: Engine, sign_id: str, image: str | None = None) -> Reply:
     """The question itself, with its buttons, and its picture and recording if it has them."""
     spec = engine.signs[sign_id]
-    data: dict[str, Any] = {"options": _bool_options(spec)} if spec["type"] == "bool" else {}
+    data: dict[str, Any] = {"options": options} if (options := _options(spec)) else {}
     # A visual aid, where the rulebook names one for this sign. Shown with
     # the question rather than instead of it - the words still have to
     # stand on their own for anyone who cannot load the picture.

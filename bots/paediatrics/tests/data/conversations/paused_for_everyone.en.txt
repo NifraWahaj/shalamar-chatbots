@@ -55,8 +55,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
 -- staff: resume the chatbot for everyone
 < [from the staff pages] The Shalamar Hospital chatbot is available again. You can send a message at any time.
 > yes
-< (audio signs.vomits_everything.question.ogg)
-< Does your child vomit up everything, even water?
+< In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -96,7 +95,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is not available  | {}
    out | note | <check 1> | paediatrics | The Shalamar Hospital chatbot is available again. You can se | {"notice": true}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
 == Audit Log
    enrolled |  | 1 child history:1, 1 number by desk | desk
    access_granted |  |  | 

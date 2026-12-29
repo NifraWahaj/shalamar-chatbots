@@ -1,4 +1,5 @@
 - availability.resumed_all
+- availability.updating
 - choice.number_line
 - codes.accepted_many
 - codes.send
@@ -8,6 +9,7 @@
 - codes.wrong_one
 - doctor_chat.sent
 - emergency.reply
+- language.retry
 - language.switched
 - menu.back
 - menu.question

@@ -47,7 +47,7 @@ To change it later, type urdu, punjabi or english.
     [not sure] پتہ نہیں
 > جی ہاں
 < (audio signs.vomits_everything.question.ogg)
-< کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟
+< پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلایا، سب الٹی میں نکل گیا اور پیٹ میں کچھ نہیں ٹھہرا؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
@@ -78,6 +78,11 @@ To change it later, type urdu, punjabi or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > جی ہاں
+< کیا پچھلے 6 گھنٹوں میں آپ کے بچے کو ایک بار بھی الٹی ہوئی ہے؟
+    [yes] ہاں
+    [no] نہیں
+    [not sure] پتہ نہیں
+> نہیں
 < (audio signs.sunken_eyes.question.ogg)
 < کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟
     [yes] ہاں
@@ -117,17 +122,18 @@ To change it later, type urdu, punjabi or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< (audio signs.fever.question.ogg)
-< کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ حرارت 99.5 °F یا اس سے زیادہ ہے)؟
+< اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔
+
+آپ کے بچے کا درجہ حرارت °F میں کتنا ہے؟ اگر نہیں ماپا تو "نہیں ماپا" پر ٹیپ کریں۔
+    [not measured] نہیں ماپا
+< 🖼️
+    [show picture] تصویر دکھائیں
+> نہیں
+< کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر جسم گرم لگتا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
 > جی ہاں
-< (audio signs.temperature_f.question.ogg)
-< اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔
-
-درجہ حرارت °F میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں' لکھیں۔
-> نہیں
 < (audio signs.stiff_neck.question.ogg)
 < اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا سر آگے کی طرف جھکائیں۔
 
@@ -266,7 +272,7 @@ To change it later, type urdu, punjabi or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > [taps] ہاں
-< (audio 5708c32321dfb6a93c79a256b3aa2711.ogg)
+< (audio 0a74bc97d4a71674e7d45cfa0ad38496.ogg)
 < *🟡 آج ہی معائنہ: Sana کو شالامار او پی ڈی لائیں۔*
 
 *ڈاکٹر کو دکھانے تک:*
@@ -291,7 +297,7 @@ To change it later, type urdu, punjabi or english.
 ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں Sana کو یہ نہیں ملیں تو شالامار میں مانگیں۔
 
 == place in the conversation
-   done |  |  |  | ["pre:immunisation", "temperature_f"]
+   done |  |  |  | ["pre:immunisation"]
 == checks
    <check 1> | complete | yellow | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore / https://share.google/bXdQycIbHPGZ53SRE | 0 | اسے 2 دن سے بخار ہے
 == answers
@@ -302,14 +308,15 @@ To change it later, type urdu, punjabi or english.
    <check 1> | lethargic_or_unconscious | false | asked_parent | 
    <check 1> | cough_or_difficult_breathing | false | asked_parent | 
    <check 1> | diarrhoea | true | asked_parent | 
+   <check 1> | diarrhoea_any_vomiting | false | asked_parent | 
    <check 1> | sunken_eyes | false | asked_parent | 
    <check 1> | not_drinking_or_drinking_poorly | false | asked_coached | 
    <check 1> | restless_irritable | true | asked_parent | 
    <check 1> | drinking_eagerly_thirsty | true | asked_coached | 
    <check 1> | diarrhoea_duration_days | 2.0 | asked_parent | 
    <check 1> | blood_in_stool | false | asked_parent | 
+   <check 1> | temperature_f | null | not_measured | 
    <check 1> | fever | true | asked_parent | 
-   <check 1> | temperature_f | null | asked_coached | 
    <check 1> | stiff_neck | false | asked_coached | 
    <check 1> | dengue_bleeding_nose_gums | false | asked_parent | 
    <check 1> | dengue_blood_stool_vomit | false | asked_parent | 
@@ -336,7 +343,7 @@ To change it later, type urdu, punjabi or english.
    <check 1> | SOME_DEHYDRATION | yellow | 1 | rule matched | 0.7 | drinking_eagerly_thirsty
    <check 1> | MALARIA_SUSPECTED | yellow | 1 | rule matched | 1.0 | 
 == check-ins
-   <check 1> | scheduled | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "Does {name} vomit up everything, even water?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "stiff_neck_now", "text": "Does {name} have a stiff neck?", "improved_if": "no", "if_not": "pink"}, {"key": "fever_gone", "text": "Has the fever gone?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | 
+   <check 1> | scheduled | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "In the last 6 hours, has {name} vomited up everything, every feed and every drink, so that nothing stayed down?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "stiff_neck_now", "text": "Does {name} have a stiff neck?", "improved_if": "no", "if_not": "pink"}, {"key": "fever_gone", "text": "Has the fever gone?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | 
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
@@ -357,7 +364,7 @@ To change it later, type urdu, punjabi or english.
    out | instruction | <check 1> | paediatrics | اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "convulsions"}
@@ -367,6 +374,8 @@ To change it later, type urdu, punjabi or english.
    in | text | <check 1> | paediatrics | نہیں | {"pending": "cough_or_difficult_breathing"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "diarrhoea"}
+   out | question | <check 1> | paediatrics | کیا پچھلے 6 گھنٹوں میں آپ کے بچے کو ایک بار بھی الٹی ہوئی ہے | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}]}
+   in | text | <check 1> | paediatrics | نہیں | {"pending": "diarrhoea_any_vomiting"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.sunken_eyes.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "sunken_eyes"}
    out | instruction | <check 1> | paediatrics | اپنے بچے کو تھوڑا پانی پینے کو دیں۔ | {"voiced_by_next": true}
@@ -380,11 +389,11 @@ To change it later, type urdu, punjabi or english.
    in | text | <check 1> | paediatrics | 2 | {"pending": "diarrhoea_duration_days"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پاخانے میں خون ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.blood_in_stool.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "blood_in_stool"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ  | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever.question.ogg"}
-   in | text | <check 1> | paediatrics | جی ہاں | {"pending": "fever"}
-   out | instruction | <check 1> | paediatrics | اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل  | {"voiced_by_next": true}
-   out | question | <check 1> | paediatrics | درجہ حرارت °F میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں'  | {"audio": "audio/ur-female/signs.temperature_f.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   out | instruction | <check 1> | paediatrics | اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل  | {}
+   out | question | <check 1> | paediatrics | آپ کے بچے کا درجہ حرارت °F میں کتنا ہے؟ اگر نہیں ماپا تو "نہ | {"options": [{"id": "not measured", "label": "\u0646\u06c1\u06cc\u06ba \u0645\u0627\u067e\u0627"}], "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "temperature_f"}
+   out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}]}
+   in | text | <check 1> | paediatrics | جی ہاں | {"pending": "fever"}
    out | instruction | <check 1> | paediatrics | اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | کیا بچے کی ٹھوڑی سینے کو چھو جاتی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.stiff_neck.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "stiff_neck"}

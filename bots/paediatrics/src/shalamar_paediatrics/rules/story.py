@@ -16,7 +16,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from shalamar_paediatrics.rules.engine import Engine, Finding, Result
-from shalamar_paediatrics.rules.logic import TRUE, UNKNOWN, Condition, Facts, Rules, Sources
+from shalamar_paediatrics.rules.logic import NOT_MEASURED, TRUE, UNKNOWN, Condition, Facts, Rules, Sources
 
 TIER_PLAIN = {
     "pink": "Go to Shalamar emergency now",
@@ -40,9 +40,12 @@ def story(engine: Engine, facts: Facts, sources: Sources) -> dict[str, Any]:
     }
 
 
-def answer_word(spec: Rules, value: Any) -> str:
+def answer_word(spec: Rules, value: Any, source: str = "") -> str:
     """What the parent actually said, not whether the sign is present -
-    "Is your child drinking normally?" answered No is the sign PRESENT."""
+    "Is your child drinking normally?" answered No is the sign PRESENT.
+    `source`: how it was come by, which tells a measurement not taken from a "not sure"."""
+    if NOT_MEASURED in (source, value):  # as its source, or as an answer since taken back
+        return "Not measured"
     if value is None:
         return "Not sure"
     if spec.get("type") == "number":

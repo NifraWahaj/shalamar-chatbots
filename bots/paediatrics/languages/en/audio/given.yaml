@@ -26,7 +26,6 @@
 - checkins.general.able_to_drink_now.text
 - checkins.general.fit_since_now.text
 - checkins.general.sleepy_now.text
-- checkins.general.vomits_everything_now.text
 - checkins.improved
 - checkins.not_improved.pink
 - checkins.not_improved.yellow
@@ -173,7 +172,6 @@
 - signs.ear_discharge_days.question
 - signs.ear_pain.question
 - signs.ear_problem.question
-- signs.fever.question
 - signs.fever_cause_hot_swelling.question
 - signs.fever_cause_limb.question
 - signs.fever_cause_lower_tummy.question
@@ -202,10 +200,8 @@
 - signs.stridor.question
 - signs.stridor.retry
 - signs.sunken_eyes.question
-- signs.temperature_f.question
 - signs.tender_swelling_behind_ear.question
 - signs.unable_to_drink.question
-- signs.vomits_everything.question
 - staff_messages.call_us.text
 - staff_messages.come_today.text
 - staff_messages.emergency.text
