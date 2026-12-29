@@ -3934,7 +3934,7 @@
             "type": "array"
           },
           "slip_line": {
-            "description": "The slip's line for this chatbot: English, Urdu; or blank.",
+            "description": "The slip's line for this chatbot: English, then each other language (blank where not agreed).",
             "items": {
               "type": "string"
             },
@@ -4699,7 +4699,7 @@
             "type": "array"
           },
           "slip_line": {
-            "description": "The slip's line for this chatbot: English, Urdu; or blank.",
+            "description": "The slip's line for this chatbot: English, then each other language (blank where not agreed).",
             "items": {
               "type": "string"
             },

@@ -216,9 +216,7 @@
 - staff_messages.emergency.text
 - staff_messages.will_contact.text
 - study.declined
-- study.no
 - study.text
-- study.yes
 - supplements.both
 - supplements.vitamin_a
 - tiers.contact

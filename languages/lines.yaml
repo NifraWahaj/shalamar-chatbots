@@ -197,3 +197,51 @@ medicine.times_a_day:
   pa: "دن وچ {n} واری"
   agreed: [ur, pa]
   aloud: false  # a piece of the medicine line
+notice.head:
+  en: "Shalamar Hospital notice:"
+  ur: "شالامار ہسپتال کا اعلان:"
+  pa: "شالامار ہسپتال ولوں اعلان:"
+  agreed: [ur, pa]
+  aloud: false  # a notice from staff, sent as text
+notice.head_about:
+  en: "Shalamar Hospital notice about {child}:"
+  ur: "{child} کے بارے میں شالامار ہسپتال کا اعلان:"
+  pa: "{child} بارے شالامار ہسپتال ولوں اعلان:"
+  agreed: [ur, pa]
+  aloud: false  # a notice from staff, sent as text
+notice.head_kind:
+  en: "Shalamar Hospital notice ({kind}):"
+  ur: "شالامار ہسپتال کا اعلان ({kind}):"
+  pa: "شالامار ہسپتال ولوں اعلان ({kind}):"
+  agreed: [ur, pa]
+  aloud: false  # a notice from staff, sent as text
+notice.head_about_kind:
+  en: "Shalamar Hospital notice about {child} ({kind}):"
+  ur: "{child} کے بارے میں شالامار ہسپتال کا اعلان ({kind}):"
+  pa: "{child} بارے شالامار ہسپتال ولوں اعلان ({kind}):"
+  agreed: [ur, pa]
+  aloud: false  # a notice from staff, sent as text
+notice.kind.vaccination:
+  en: "Vaccination campaign"
+  ur: "ویکسینیشن مہم"
+  pa: "ویکسین مہم"
+  agreed: [ur, pa]
+  aloud: false  # a piece of a notice's heading
+notice.kind.service:
+  en: "New service or clinic"
+  ur: "نئی سروس یا کلینک"
+  pa: "نویں سروس یاں کلینک"
+  agreed: [ur, pa]
+  aloud: false  # a piece of a notice's heading
+notice.kind.notice:
+  en: "Hospital notice"
+  ur: "ہسپتال کا اعلان"
+  pa: "ہسپتال دا اعلان"
+  agreed: [ur, pa]
+  aloud: false  # a piece of a notice's heading
+notice.kind.advice:
+  en: "Health advice"
+  ur: "صحت سے متعلق مشورہ"
+  pa: "صحت بارے مشورہ"
+  agreed: [ur, pa]
+  aloud: false  # a piece of a notice's heading

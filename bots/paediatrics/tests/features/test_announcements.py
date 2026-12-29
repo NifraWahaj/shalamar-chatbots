@@ -109,3 +109,25 @@ def test_heading_is_free_text(check):
         ann.message("vaccination", "x", None),
         "Shalamar Hospital notice (Vaccination campaign):\nx",
     )
+
+
+def test_heading_in_the_family_language(check):
+    """The opening line is the platform's, so it goes in the family's language; staff's words as written."""
+    from shalamar import announcements as ann
+    from shalamar import translation
+
+    check(
+        "a fixed heading, in Urdu",
+        translation.say(ann.message("vaccination", "Free measles vaccination this week.", None), "ur"),
+        "شالامار ہسپتال کا اعلان (ویکسینیشن مہم):\nFree measles vaccination this week.",
+    )
+    check(
+        "about one child, in Punjabi",
+        translation.say(ann.message("", "Bring the card.", "Ali"), "pa"),
+        "Ali بارے شالامار ہسپتال ولوں اعلان:\nBring the card.",
+    )
+    check(
+        "a heading staff chose stays as written",
+        translation.say(ann.message("Polio drive", "x", None), "ur"),
+        "شالامار ہسپتال کا اعلان (Polio drive):\nx",
+    )

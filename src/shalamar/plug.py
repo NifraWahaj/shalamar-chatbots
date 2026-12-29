@@ -80,9 +80,10 @@ class Registers:
     # The longer sheet read out before it, if its study has one: each point's heading and words, as lines
     # of its catalogue, shown in every language that has them all.
     sheet: tuple[tuple[str, str], ...] = ()
-    # The line under the hospital's name on the slip they are given with the code: in English and,
-    # agreed, in Urdu. None: the chatbot's name.
-    slip_line: tuple[str, str] = ("", "")
+    # The line under the hospital's name on the slip they are given with the code: in English, then in
+    # each other language, in the order of languages/languages.yaml ("" where it is not agreed). None:
+    # the chatbot's name.
+    slip_line: tuple[str, ...] = ("", "")
 
 
 @dataclass(frozen=True)

@@ -215,9 +215,7 @@ staff_messages.come_today.text: Please bring your child to Shalamar to be seen t
 staff_messages.emergency.text: Please take your child to Shalamar emergency now. If you cannot get there, call one one two two.
 staff_messages.will_contact.text: A member of Shalamar staff will contact you shortly.
 study.declined: No problem, your answers will not be used in the study.
-study.no: 'No'
 study.text: Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
-study.yes: 'Yes'
 supplements.both: Every child needs vitamin A, and a dee-worming medicine every 6 months. If your child has not had them in the last 6 months, ask for them at Shalamar.
 supplements.vitamin_a: Every child needs a dose of vitamin A every 6 months from 6 months of age. If your child has not had one in the last 6 months, ask for it at Shalamar.
 tiers.contact: 'Shalamar, 24 hours. zero four two, one one one, two zero five, two zero five

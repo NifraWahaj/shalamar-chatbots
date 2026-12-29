@@ -6,7 +6,7 @@ export type IssuedCode = {
   name: string;
   code: string;
   qr_url: string;
-  /** The chatbot's name, and its line on the slip in English and Urdu (or none). */
+  /** The chatbot's name, and its line on the slip: English, then each other language (blank where not agreed). */
   chatbot: string;
   slip_line: string[];
 };

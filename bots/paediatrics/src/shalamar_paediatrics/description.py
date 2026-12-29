@@ -7,7 +7,7 @@ from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Sou
 from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
 from shalamar_paediatrics.rules import guideline
 from shalamar_paediatrics.rules.engine import Engine
-from shalamar_paediatrics.words import in_each, pair, say
+from shalamar_paediatrics.words import in_each, say
 
 PROGRAMME = "paediatrics"
 # The booklet the rules come from, opened at a page from the "?" beside a question.
@@ -154,7 +154,7 @@ DESCRIPTION = Description(
         ),
         ask_first=in_each("desk.ask_first"),
         sheet=tuple((point["heading"], point["text"]) for point in _RULES["consent"]["sheet"]),
-        slip_line=pair("desk.slip_line"),
+        slip_line=in_each("desk.slip_line"),
     ),
     # Its own lines in every language, and its pictures, clips and voice notes.
     languages=LANGUAGES,

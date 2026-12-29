@@ -3062,7 +3062,7 @@ export interface components {
             sheet: components["schemas"]["Sheet"][];
             /**
              * Slip Line
-             * @description The slip's line for this chatbot: English, Urdu; or blank.
+             * @description The slip's line for this chatbot: English, then each other language (blank where not agreed).
              */
             slip_line: string[];
             /**
@@ -3421,7 +3421,7 @@ export interface components {
             sheet: components["schemas"]["Sheet"][];
             /**
              * Slip Line
-             * @description The slip's line for this chatbot: English, Urdu; or blank.
+             * @description The slip's line for this chatbot: English, then each other language (blank where not agreed).
              */
             slip_line: string[];
             /**

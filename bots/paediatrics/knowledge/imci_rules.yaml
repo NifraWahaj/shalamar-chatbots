@@ -531,8 +531,8 @@ consent:
   declined: !line consent.declined
   # Then the study, optional: either answer carries on; only a yes is in the study export.
   study: !line study.text
-  study_yes: !line study.yes
-  study_no: !line study.no
+  study_yes: !line answer.yes
+  study_no: !line answer.no
   study_declined: !line study.declined
   # What staff read to the parent at the desk before a child is registered: the seven points of the
   # study's information for families, in each language that has all of them.

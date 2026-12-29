@@ -1,18 +1,10 @@
 # Gaps accepted for now, each with its reason. tools/check_languages.py fails on any other.
 # Remove an entry as soon as its Urdu is agreed or its recording made.
 - owner: paediatrics
-  english: 'No'
-  missing: pa
-  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
-- owner: paediatrics
   english: No problem, your answers will not be used in the study.
-  missing: pa
-  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
-- owner: paediatrics
-  english: 'Yes'
-  missing: pa
-  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+  missing: voice-pa
+  reason: 'Punjabi recording not yet made: sent as text until it is.'
 - owner: paediatrics
   english: Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
-  missing: pa
-  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+  missing: voice-pa
+  reason: 'Punjabi recording not yet made: sent as text until it is.'
