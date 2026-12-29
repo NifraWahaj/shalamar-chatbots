@@ -56,6 +56,18 @@ def test_the_chart(check):
     check("one that declares no path has none", chart.of(SAMPLE), None)
 
 
+def test_a_question_asked_before_the_one_that_opens_an_area(check):
+    """A reading taken first, whatever the answer to the question it comes before."""
+    first = plug.Area("Pain", ("else", "pain", "days"), gated=True, gate_at=1)
+    drawn = chart.of(replace(DRAWN, path=(first, plug.Area("Last", ("last",))),
+                             questions={**DRAWN.questions, "last": plug.Question("last?")}))  # fmt: skip
+    assert drawn is not None
+    lines = {(e["source"], e["target"]): e["label"] for e in drawn["edges"]}
+    check("it leads to that question", lines["q:else", "q:pain"], "")
+    check("which alone is answered yes or no", (lines["q:pain", "q:days"], lines["q:pain", "q:last"]), ("yes", "no"))
+    check("and is the one marked", [n["id"] for n in drawn["nodes"] if n.get("gate")], ["q:pain"])
+
+
 def test_as_many_outcomes_as_it_has(check):
     """Two in one colour keep their own boxes, and the most urgent stands last."""
     many = tuple(plug.Outcome(i, i.title(), c) for i, c in (("now", "red"), ("soon", "yellow"), ("later", "yellow")))
@@ -144,6 +156,7 @@ def test_a_case_that_is_its_list_row_and_more(check, phone, tmp_path, monkeypatc
         ((plug.Area("", ("pain",)),), "with a title"),
         ((plug.Area("A", ()),), "at least one question"),
         ((plug.Area("A", ("gone",)),), "not one of its questions"),
+        ((plug.Area("A", ("pain",), gated=True, gate_at=1),), "not the place of one"),
         ((plug.Area("A", ("pain",)), plug.Area("B", ("pain",))), "there twice"),
         ((plug.Area("A", ("pain",), {"r": plug.Result("R", "pink")}),), "not one of its outcomes"),
         ((plug.Area("A", ("pain",), {"r": plug.Result("R", "home", source="x")}),), "not one of its sources"),

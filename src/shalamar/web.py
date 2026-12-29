@@ -15,13 +15,14 @@ COOKIE_SECURE=1 then), or passwords would travel in the clear.
 """
 
 import logging
+import re
 import threading
 from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, FastAPI, Request
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 
 from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anything below
 
@@ -41,6 +42,7 @@ from shalamar import (
     sources,
 )
 from shalamar.media import find as find_media
+from shalamar.paths import ROOT
 from shalamar.store import PlatformStore
 
 log = logging.getLogger("shalamar.web")  # not __name__: run as -m it is "__main__"
@@ -139,6 +141,11 @@ def _send(code, body, content_type="text/html; charset=utf-8", headers=None) -> 
     )
 
 
+def _send_file(path: Path, content_type: str) -> FileResponse:
+    """A file sent in small pieces: on Windows, a large one (a guideline of 8 MB) sent whole never arrived."""
+    return FileResponse(path, media_type=content_type, headers={"Cache-Control": "no-store"})
+
+
 def _user(request: Request):
     return accounts.current(request.app.state.store, request.cookies.get(api_v2.COOKIE))
 
@@ -186,7 +193,24 @@ def media_file(name: str):
     kind = MEDIA_TYPES.get(path.suffix.lower())
     if not kind or not path.is_file():
         return _send(404, b'{"error": "not found"}', "application/json")
-    return _send(200, path.read_bytes(), kind)
+    return _send_file(path, kind)
+
+
+# Help's videos (frontend/src/features/help): help-videos/<lesson id>.mp4, captions in <lesson id>.vtt.
+HELP_VIDEOS = ROOT / "help-videos"
+_HELP_VIDEO = re.compile(r"[a-z][a-z0-9-]*\.(mp4|vtt)")
+
+
+@router.api_route("/help-videos/{name}", methods=["GET", "HEAD"])
+def help_video(name: str, request: Request):
+    """A Help video or its captions, for signed-in staff who may open Help; 404 until it is added."""
+    user = _user(request)
+    if user is None or not accounts.allowed(user, "view_training"):
+        return _send(404, b'{"error": "not found"}', "application/json")
+    path = HELP_VIDEOS / name
+    if not _HELP_VIDEO.fullmatch(name) or not path.is_file():
+        return _send(404, b'{"error": "not found"}', "application/json")
+    return _send_file(path, MEDIA_TYPES[path.suffix])
 
 
 @router.get("/sources/{programme}/{source_id}")
@@ -203,7 +227,7 @@ def source_file(programme: str, source_id: str, request: Request):
         or not accounts.allowed(user, "view_cases")
     ):
         return error_pages.respond(request, 404)
-    return _send(200, source.file.read_bytes(), "application/pdf")
+    return _send_file(source.file, "application/pdf")
 
 
 def _part_needs(route: str) -> str | None:

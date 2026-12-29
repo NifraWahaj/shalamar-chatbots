@@ -27,6 +27,16 @@ def _bool_options(spec: dict[str, Any]) -> list[dict[str, Any]]:
     return [translation.button(o, _LANGUAGE.get()) for o in shown]
 
 
+def _options(spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """The buttons under a question: a yes/no question's, or "Not measured" under a measurement that
+    can be left out (the rulebook's `not_measured`). None under any other number."""
+    if spec["type"] == "bool":
+        return _bool_options(spec)
+    if left_out := spec.get("not_measured"):
+        return [translation.button({"id": "not measured", "label": left_out["button"]}, _LANGUAGE.get())]
+    return []
+
+
 def _key(words: str, fallback: str) -> str:
     """The id a line's recording is named after: its catalogue id (src/shalamar/lines.py)."""
     return getattr(words, "id", fallback)

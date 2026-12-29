@@ -255,6 +255,7 @@ def test_withdrawing_a_family_from_the_study(check, portal):
     check(
         "in the Audit Log, by case number", [r["detail"] for r in rows if r["action"] == "study_withdrawn"], ["S-0001"]
     )
+    phone.store.set_family_read_aloud(PHONE, False)  # asked about voice notes long ago
     check("if they write again, its consent is asked again", phone.say("hello")[-1], SAMPLE.consent)
 
 

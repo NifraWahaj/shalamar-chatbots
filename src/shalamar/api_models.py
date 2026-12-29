@@ -338,6 +338,33 @@ class RegisterField(Model):
     options: list[str]
 
 
+class SheetPoint(Model):
+    heading: str
+    text: str
+
+
+class Sheet(Model):
+    """What staff read to a family before registering them, in one language."""
+
+    language: str
+    name: str = Field(description="The language's name in itself.")
+    right_to_left: bool
+    points: list[SheetPoint]
+
+
+class AskFirst(Model):
+    """What staff read to a family before it agrees, in one language."""
+
+    language: str
+    right_to_left: bool
+    text: str
+
+
+class ChatbotLanguage(Model):
+    id: str
+    name: str
+
+
 class RegisterForm(Model):
     """What staff fill in to register someone for a chatbot, as it declares it. No fields: one code
     for the number."""
@@ -347,8 +374,12 @@ class RegisterForm(Model):
     one: str = Field(description="What staff call a person registered for it.")
     many: str
     several: bool = Field(description="More than one on a number.")
-    ask_first: list[str] = Field(description="What staff read to the family first: English, Urdu; or blank.")
-    slip_line: list[str] = Field(description="The slip's line for this chatbot: English, Urdu; or blank.")
+    ask_first: list[AskFirst] = Field(description="What staff read to the family first, by language; or empty.")
+    study: bool = Field(description="It asks families about its study, apart from using it.")
+    sheet: list[Sheet] = Field(description="The longer sheet read out before it, by language; or empty.")
+    slip_line: list[str] = Field(
+        description="The slip's line for this chatbot: English, then each other language (blank where not agreed)."
+    )
     fields: list[RegisterField]
 
 
@@ -380,6 +411,7 @@ class RegisteredNumber(Model):
     state: str
     relation: str
     language: str | None
+    languages: list[ChatbotLanguage] = Field(description="Those the chatbot can write in.")
     registered_by: str
     registered_at: str | None
     elsewhere: bool = Field(description="It also uses a chatbot this staff member does not work in.")
@@ -415,6 +447,7 @@ class RegisterPersonIn(PersonIn):
     agreed: bool = Field(
         default=False, description="The family agreed to this chatbot; needed the first time for each."
     )
+    study: bool = Field(default=False, description="The family also agreed to its study (optional).")
     to_existing: bool = Field(default=False, description="Add to a number already registered.")
 
 
@@ -457,7 +490,7 @@ class NumberChanged(Ok):
 
 
 class LanguageIn(PhoneIn):
-    language: str = Field(max_length=2, description="en or ur.")
+    language: str = Field(max_length=2, description="One of languages/languages.yaml, by its code.")
 
 
 # ---- hospital announcements (src/shalamar/announcements.py) ---------------------------------

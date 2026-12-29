@@ -5,7 +5,7 @@ from then on, and leaves them out of the study export. Their earlier conversatio
     uv run pytest bots/paediatrics/tests/features/test_withdrawn.py
 """
 
-from helpers import CH, case_data, e, paediatric_case, run_to_outcome
+from helpers import CH, case_data, e, in_the_study, paediatric_case, run_to_outcome
 
 from shalamar import staff_actions
 from shalamar_paediatrics.bot import PaediatricBot
@@ -19,6 +19,7 @@ def _family(tmp_path):
     store = SQLiteStore(tmp_path / "w.db")
     conv = Conversation(e, store, require_enrolment=False)
     run_to_outcome(conv, "a", PNEUMONIA)
+    in_the_study(store, "a")
     aid = store.get_conversation(CH, "a")["assessment_id"]
     return store, conv, aid
 
@@ -38,6 +39,8 @@ def test_withdrawn_check_ins_are_cancelled_and_the_export_leaves_them_out(check,
     number = store.first_contact(aid)[1]
     store.set_consent(number, "paediatrics", "declined")
     check("and after a later no", case_data(store), [])
+    check("and their study answer is cleared, to be asked again", store.study(number, "paediatrics"), None)
     store.set_consent(number, "paediatrics", "agreed")
+    store.set_study(number, "paediatrics", True)
     check("back once they agree", len(case_data(store)), 1)
     check("what they said is kept", len(store.messages(aid)) > 0, True)

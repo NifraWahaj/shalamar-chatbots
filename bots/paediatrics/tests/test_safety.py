@@ -34,6 +34,8 @@ def _family(store, phone, *, code=False, consent="agreed", child=True):
         store.grant_access(phone)
     if consent:
         store.set_consent(phone, "paediatrics", consent)
+        if consent == "agreed":
+            store.set_study(phone, "paediatrics", True)
     if child:
         dob = (date.today() - timedelta(days=900)).isoformat()
         kid = store.register_child(store.household_for(CH, phone), "Ali", dob=dob)

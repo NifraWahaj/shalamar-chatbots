@@ -227,7 +227,7 @@ class PaediatricBot:
 
     def emergency(self, channel: str, number: str, text: str) -> list[Reply] | None:
         """The emergency reply alone, staff alerted."""
-        return self.conv.answer_first(channel, number, text)
+        return self.conv.emergency(channel, number, text)
 
     def subject_label(self, child_id: str) -> str:
         return self.conv.subject_label(child_id)

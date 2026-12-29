@@ -37,7 +37,7 @@ COLUMNS = {
     "audit": {"id", "at", "channel", "sender_id", "action", "subject", "detail", "actor", "prev_hash", "hash", "family"},
     "case_assignment": {"case_ref", "assignee_id", "assignee_name", "status", "assigned_by", "assigned_at", "reviewed_by", "reviewed_at", "note"},
     "case_number": {"programme", "ref", "number"},
-    "consent": {"phone", "programme", "answer", "at"},
+    "consent": {"phone", "programme", "answer", "at", "study", "study_at"},
     "doctor_chat": {"channel", "sender_id", "by", "until"},
     "enrolment": {"phone", "mr_number", "otp_hash", "otp_expires_at", "enabled", "enrolled_by", "created_at", "verified_at", "programmes"},
     "family_history": {"id", "household_id", "subject", "action", "words", "at"},

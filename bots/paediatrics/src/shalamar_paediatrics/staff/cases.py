@@ -220,7 +220,7 @@ def _answered(engine: Engine, rows: list[Any], facts: Facts, taken_back: dict[st
         steps.append(
             {
                 "question": name,
-                "answer": f"{value:g} months" if months else answer_word(spec, value),
+                "answer": f"{value:g} months" if months else answer_word(spec, value, r["source"]),
                 "concern": bool(value) if spec.get("type") == "bool" and value is not None else None,
                 "unsure": value is None,
                 "how": how.get(r["source"], r["source"]),

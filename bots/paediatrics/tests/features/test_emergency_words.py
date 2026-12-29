@@ -1,4 +1,4 @@
-"""Emergency words in any message, and an injury in the first message.
+"""Emergency words, and an injury in the first message (at any later step: test_injury_at_every_step.py).
 
     uv run pytest tests/features/test_emergency_words.py
 
@@ -42,6 +42,10 @@ def emergency(replies) -> bool:
         "بچہ بے ہوش ہے",
         "سانس نہیں لے رہا",
         "ایمرجنسی",
+        "he fainted",
+        "she keeps fainting",
+        "gasping for air",
+        "he is gasping for breath",
     ],
 )
 def test_emergency_words_in_any_language(check, conv, said):
@@ -60,6 +64,8 @@ def test_emergency_words_in_any_language(check, conv, said):
         "she isn't breathless",
         "he holds his breath when he cries",
         "take a deep breath",
+        "she looks faint and tired",
+        "he gasped when he saw the cat",
     ],
 )
 def test_not_an_emergency(check, conv, said):
@@ -83,6 +89,7 @@ def test_emergency_words_mid_check(check, conv):
         "burned her hand on the stove",
         "a dog bit him",
         "he swallowed a coin",
+        "he hit his head",
         "seerhiyon se gir gaya",
         "haath jal gaya",
         "kuch kha liya hai shayad zehar",
@@ -117,7 +124,7 @@ def test_injury_quoted_and_words_kept(check, conv):
     check("their words are kept for staff", conv.store.parent_words(aid), "She fell off the bed. Now crying a lot")
 
 
-@pytest.mark.parametrize("first", ["such a cute baby but she has fever", "she has a cough"])
+@pytest.mark.parametrize("first", ["such a cute baby but she has fever", "she has a cough", "his head is hot"])
 def test_not_an_injury(check, conv, first):
     phone = "923000007012"
     conv.store.register_child(conv.store.household_for(CH, phone), "Sana", dob="2023-01-01")

@@ -1,22 +1,36 @@
 > <code>
-< (audio language.spoken.ogg)
-< Which language would you like to use?
-آپ کون سی زبان استعمال کرنا چاہیں گے؟
+< (audio description.welcome.ogg)
+< Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!
 
-To change it later, type urdu or english.
-بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+تسیں کیہڑی زبان چاہندے او؟
+
+To change it later, type urdu, punjabi or english.
+بعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔
     [1] English
     [2] Urdu – اردو
+    [3] Punjabi – پنجابی
 > [taps] English
+< (audio 7659c360c2516f13020cb21ac6331082.ogg)
+< Would you like the questions read out loud as well, as voice notes?
+
+You can stop them at any time by writing: voice off
+    [1] Yes, read them out
+    [2] No, text only
+> [taps] Yes, read them out
 < (audio consent.text.ogg)
-< Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+< This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
-< (audio 8b51061ed7edcec2767d301ad066b9d0.ogg)
-< This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
-
-Questions will also come as voice notes. To stop them, write: voice off
+< (audio study.text.ogg)
+< Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
+    [1] Yes
+    [2] No
+> [taps] Yes
+< (audio consent.thanks.ogg)
+< Thank you.
 
 Is this about Sana (2 years)?
     [1] Yes
@@ -36,7 +50,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [not sure] Not sure
 > yes
 < (audio signs.vomits_everything.question.ogg)
-< Does your child vomit up everything, even water?
+< In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -48,7 +62,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [not sure] Not sure
 > no
 < (audio signs.lethargic_or_unconscious.question.ogg)
-< Is your child unusually sleepy or hard to wake?
+< Is your child so sleepy that they are hard to wake, or do they not respond to you when awake?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -103,8 +117,16 @@ How many breaths did you count?
     [no] No
     [not sure] Not sure
 > no
+< (audio signs.temperature_f.question.ogg)
+< If you have a thermometer, put it in your child's armpit until it beeps, or for as long as its instructions say.
+
+What is your child's temperature in Fahrenheit (°F)? If you have not measured it, tap Not measured.
+    [not measured] Not measured
+< 🖼️
+    [show picture] Show picture
+> no
 < (audio signs.fever.question.ogg)
-< Does your child have a fever (feels hot to touch, or a temperature of 99.5 °F or above)?
+< Has your child had a fever during this illness, or does your child feel hot to touch now?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -144,7 +166,7 @@ Is your child's palm paler than yours?
     [no] No
     [not sure] Not sure
 > [taps] Yes
-< (audio 6acc90ce893c528699da15f927833552.ogg)
+< (audio 937606318181661da910562b52f64cf2.ogg)
 < *🟢 Home care: you can look after Sana at home.*
 
 *Go to Shalamar Emergency at once if Sana:*
@@ -159,14 +181,14 @@ Shalamar (24/7): 042-111-205-205
 Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore
 https://share.google/bXdQycIbHPGZ53SRE
 
-This is triage, not a diagnosis.
-< (audio 73762038c0465ef7843fb8217d0f3b9b.ogg)
+This is triage, not a diagnosis. If you are worried, always come to Shalamar.
+< (audio 2677a8a415c1daa086e6fb846a24009b.ogg)
 < Good. That is every vaccine the chatbot checks for.
 
 Every child needs vitamin A and a deworming medicine every 6 months. If Sana has not had them in the last 6 months, ask for them at Shalamar.
 -- 144 hours later
 -- the scheduled round
-< (audio a24da71ab2fd3c79980c499a0262d713.ogg)
+< (audio 070117f6a15a9d0e51e026801362fe2e.ogg)
 < Checking on Sana, as we said we would. A few quick questions — just yes or no.
 
 In the last 6 hours, has Sana been able to drink or breastfeed at all, even a little?
@@ -176,7 +198,7 @@ In the last 6 hours, has Sana been able to drink or breastfeed at all, even a li
    sent
 > yes
 < (audio checkins.general.vomits_everything_now.text.ogg)
-< Does Sana vomit up everything, even water?
+< In the last 6 hours, has Sana vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -190,7 +212,7 @@ In the last 6 hours, has Sana been able to drink or breastfeed at all, even a li
 < 🎥
     [show picture] Watch video
 < (audio checkins.general.sleepy_now.text.ogg)
-< Is Sana unusually sleepy or hard to wake?
+< Is Sana so sleepy that they are hard to wake, or do they not respond to you when awake?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -201,10 +223,10 @@ In the last 6 hours, has Sana been able to drink or breastfeed at all, even a li
     [no] No
     [not sure] Not sure
 > yes
-< (audio 7a8232d10c486feb4667063a416491cb.ogg)
+< (audio fb22fb4793359fac857fa645a1c26cb7.ogg)
 < Good — Sana is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.
 
-This is triage, not a diagnosis.
+This is triage, not a diagnosis. If you are worried, always come to Shalamar.
 
 == place in the conversation
    done |  |  |  | ["pre:immunisation"]
@@ -223,6 +245,7 @@ This is triage, not a diagnosis.
    <check 1> | cough_duration_days | 2.0 | asked_parent | 
    <check 1> | recurrent_wheeze | false | asked_parent | 
    <check 1> | diarrhoea | false | asked_parent | 
+   <check 1> | temperature_f | null | not_measured | 
    <check 1> | fever | false | asked_parent | 
    <check 1> | ear_problem | false | asked_parent | 
    <check 1> | oedema_both_feet | false | asked_coached | 
@@ -233,16 +256,19 @@ This is triage, not a diagnosis.
 == findings
    <check 1> | COUGH_OR_COLD | green | 1 | rule matched | 1.0 | 
 == check-ins
-   <check 1> | answered | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "Does {name} vomit up everything, even water?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} unusually sleepy or hard to wake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "better_now", "text": "Is {name} better than when we last spoke?", "improved_if": "yes", "if_not": "yellow"}] | {"able_to_drink_now": true, "vomits_everything_now": false, "fit_since_now": false, "sleepy_now": false, "better_now": true} | green | 
+   <check 1> | answered | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "In the last 6 hours, has {name} vomited up everything, every feed and every drink, so that nothing stayed down?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "better_now", "text": "Is {name} better than when we last spoke?", "improved_if": "yes", "if_not": "yellow"}] | {"able_to_drink_now": true, "vomits_everything_now": false, "fit_since_now": false, "sleepy_now": false, "better_now": true} | green | 
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   out | choice |  | paediatrics | Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot! /  | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/description.welcome.ogg"}
    in | text |  | paediatrics | 1 | {}
-   out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
+   out | choice |  | paediatrics | Would you like the questions read out loud as well, as voice | {"options": [{"id": "yes", "label": "Yes, read them out"}, {"id": "no", "label": "No, text only"}]}
+   in | text |  | paediatrics | 1 | {}
+   out | choice |  | paediatrics | This chatbot only tells you how urgently your child should b | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
+   in | text |  | paediatrics | 1 | {}
+   out | choice |  | paediatrics | Your answers may be used in a research study, without your p | {"options": [{"id": "study_yes", "label": "Yes"}, {"id": "study_no", "label": "No"}]}
    in | text | <check 1> | paediatrics | 1 | {}
-   out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
-   out | note | <check 1> | paediatrics | Questions will also come as voice notes. To stop them, write | {}
+   out | note | <check 1> | paediatrics | Thank you. | {}
    out | choice | <check 1> | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | question | <check 1> | paediatrics | What has brought you here about Sana today? | {}
@@ -251,11 +277,11 @@ This is triage, not a diagnosis.
    out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | Has your child had a fit or convulsion during this illness? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "convulsions"}
-   out | question | <check 1> | paediatrics | Is your child unusually sleepy or hard to wake? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.lethargic_or_unconscious.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
+   out | question | <check 1> | paediatrics | Is your child so sleepy that they are hard to wake, or do th | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.lethargic_or_unconscious.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "lethargic_or_unconscious"}
    out | question | <check 1> | paediatrics | Does your child have a cough, or trouble breathing? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.cough_or_difficult_breathing.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "cough_or_difficult_breathing"}
@@ -274,7 +300,10 @@ This is triage, not a diagnosis.
    in | text | <check 1> | paediatrics | no | {"pending": "recurrent_wheeze"}
    out | question | <check 1> | paediatrics | Does your child have diarrhoea (loose or watery stools)? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "diarrhoea"}
-   out | question | <check 1> | paediatrics | Does your child have a fever (feels hot to touch, or a tempe | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever.question.ogg"}
+   out | instruction | <check 1> | paediatrics | If you have a thermometer, put it in your child's armpit unt | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | What is your child's temperature in Fahrenheit (°F)? If you  | {"options": [{"id": "not measured", "label": "Not measured"}], "audio": "audio/en-female/signs.temperature_f.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   in | text | <check 1> | paediatrics | no | {"pending": "temperature_f"}
+   out | question | <check 1> | paediatrics | Has your child had a fever during this illness, or does your | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "fever"}
    out | question | <check 1> | paediatrics | Does your child have ear pain, or fluid coming from the ear? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.ear_problem.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "ear_problem"}
@@ -287,18 +316,18 @@ This is triage, not a diagnosis.
    in | text | <check 1> | paediatrics | no | {"pending": "other_worry"}
    out | question | <check 1> | paediatrics | One more thing. By now Sana should have had the vaccines giv | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | yes | {}
-   out | result | <check 1> | paediatrics |  | {"colour": "green", "header": "Home care: you can look after Sana at home.", "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "cough or cold", "certain": true, "detail": "", "confidence": 1.0, "low_confidence": false, "confidence_note": ""}], "notes": [], "escalated": false, "cautious": false, "home_care": null, "advice": {"heading": "Go to Shalamar Emergency at once if Sana:", "signs": ["is not able to drink or breastfeed", "becomes sicker", "develops a fever", "has fast breathing", "has difficult breathing"]}, "follow_up": {"lines": ["Shalamar will check on Sana in 3 days. If Sana is not better within 72 hours, bring them to Shalamar to be seen."]}, "emoji": "\ud83d\udfe2", "footer": "This is triage, not a diagnosis.", "why": null}
+   out | result | <check 1> | paediatrics |  | {"colour": "green", "header": "Home care: you can look after Sana at home.", "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "cough or cold", "certain": true, "detail": "", "confidence": 1.0, "low_confidence": false, "confidence_note": ""}], "notes": [], "escalated": false, "cautious": false, "home_care": null, "advice": {"heading": "Go to Shalamar Emergency at once if Sana:", "signs": ["is not able to drink or breastfeed", "becomes sicker", "develops a fever", "has fast breathing", "has difficult breathing"]}, "follow_up": {"lines": ["Shalamar will check on Sana in 3 days. If Sana is not better within 72 hours, bring them to Shalamar to be seen."]}, "emoji": "\ud83d\udfe2", "footer": "This is triage, not a diagnosis. If you are worried, always come to Shalamar.", "why": null}
    out | advice | <check 1> | paediatrics | Good. That is every vaccine the chatbot checks for. | {}
    out | advice | <check 1> | paediatrics | Every child needs vitamin A and a deworming medicine every 6 | {}
    out | note | <check 1> | paediatrics | Checking on Sana, as we said we would. A few quick questions | {}
    out | question | <check 1> | paediatrics | In the last 6 hours, has Sana been able to drink or breastfe | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | yes | {"pending": "checkin:<check-in 1>:0"}
-   out | question | <check 1> | paediatrics | Does Sana vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has Sana vomited up everything, every f | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | no | {"pending": "checkin:<check-in 1>:1"}
    out | question | <check 1> | paediatrics | Has Sana had a fit or convulsion since we last spoke? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | no | {"pending": "checkin:<check-in 1>:2"}
    out | offer | <check 1> | paediatrics | 🎥 | {"options": [{"id": "show picture", "label": "Watch video"}]}
-   out | question | <check 1> | paediatrics | Is Sana unusually sleepy or hard to wake? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   out | question | <check 1> | paediatrics | Is Sana so sleepy that they are hard to wake, or do they not | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | no | {"pending": "checkin:<check-in 1>:3"}
    out | question | <check 1> | paediatrics | Is Sana better than when we last spoke? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | yes | {"pending": "checkin:<check-in 1>:4"}
@@ -308,8 +337,11 @@ This is triage, not a diagnosis.
    access_granted |  |  | 
    child_code_accepted | <child 1> |  | 
    language_chosen |  | en | 
+   read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
+   study_agreed |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
+   not_measured |  | <check 1> temperature_f | 
    immunisation | <child 1> | <check 1> True | 
    completed_assessment | <child 1> | <check 1> green | 
    checkin_sent | <child 1> | <check 1> | 

@@ -49,7 +49,9 @@ def family(tmp_path, monkeypatch):
         kids = [store.register_child(home, name, dob="2024-01-01") for name in names]
         say(child_codes.issue(store, phone, kids[0].id, "test"), phone)
         say(language, phone)
+        say("yes", phone)  # voice notes
         say("1", phone)  # I agree
+        say("1", phone)  # yes to the study
         return kids
 
     def reissue(kid, phone: str = PHONE) -> None:

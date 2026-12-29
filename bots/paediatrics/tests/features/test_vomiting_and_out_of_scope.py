@@ -3,7 +3,7 @@ Vomiting everything, one question, and the out-of-scope line.
 
     uv run pytest tests/features/test_vomiting_and_out_of_scope.py
 
-"Does your child vomit up everything, even water?" is one question: yes is the danger sign, and
+"In the last 6 hours, has your child vomited up everything...?" is one question: yes is the danger sign, and
 the child is sent to emergency (it was two questions, and a yes was missed).
 
 When the parent's first message names a problem the guideline does not cover (a headache,
@@ -14,8 +14,8 @@ covers it.
 
 from helpers import e
 
+from shalamar.typed import phrase_with
 from shalamar_paediatrics.conversation.flow import Conversation
-from shalamar_paediatrics.reading.symptoms import _out_of_scope_quote
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"
@@ -62,18 +62,16 @@ def test_vomiting_is_one_question(check, tmp_path):
     vomits = run(conv, "923000005001", "she is vomiting", yes={"vomits_everything"})
     check("yes to vomiting everything: emergency", colour(vomits), "pink")
     asked = [r.text for r in vomits if r.kind in ("question", "choice")]
-    check("asked once", sum("vomit up everything" in t for t in asked), 1)
+    check("asked once", sum("vomited up everything" in t for t in asked), 1)
     check("and nothing after it about keeping a feed down", any("kept down" in t for t in asked), False)
     fine = run(conv, "923000005002", "she is vomiting", yes=set())
     check("no: not an emergency", colour(fine) != "pink", True)
 
 
 def test_out_of_scope_named_back(check, tmp_path):
-    check(
-        "an injury is found", _out_of_scope_quote("she fell off the bed. arm swollen", ["fell"]), "she fell off the bed"
-    )
-    check("whole words only", _out_of_scope_quote("such a cute baby", ["cut"]), None)
-    check("nothing outside the guideline: no line", _out_of_scope_quote("fever and cough", ["burn"]), None)
+    check("an injury is found", phrase_with("she fell off the bed. arm swollen", ["fell"]), "she fell off the bed")
+    check("whole words only", phrase_with("such a cute baby", ["cut"]), None)
+    check("nothing outside the guideline: no line", phrase_with("fever and cough", ["burn"]), None)
 
     conv = Conversation(e, SQLiteStore(tmp_path / "o.db"), require_enrolment=False)
     home = conv.store.household_for(CH, "923000005003")

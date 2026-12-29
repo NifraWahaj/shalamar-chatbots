@@ -36,7 +36,11 @@ def test_a_code_lets_the_number_in_then_language_then_that_programmes_consent(ch
     phone.say("hi")
     asked = phone.say(code)
     check("asked the language first, in both languages", "Which language would you like to use?" in asked[0], True)
-    consent = phone.say("English")
+    voice_notes = phone.say("English")
+    check("then, once, whether it wants voice notes", signup.WORDS["read_aloud"]["question"] in voice_notes[0], True)
+    check("a consent word does not answer that", signup.WORDS["read_aloud"]["retry"] in phone.say("I agree")[0], True)
+    consent = phone.say("no")
+    check("kept for every chatbot", phone.store.family_read_aloud(PHONE), False)
     check("then the programme's own consent, in its words", consent[-1], SAMPLE.consent)
     check("agreed: its thanks, then it opens", phone.say("I agree"), [SAMPLE.consent_thanks, "Sample: first question"])
     check(
@@ -56,6 +60,7 @@ def test_a_wrong_code_is_refused_and_counted(check, phone):
 def test_declining_a_programmes_consent_opens_nothing(check, phone):
     phone.ready({"sample"})
     phone.store.set_consent(PHONE, "sample", "")
+    phone.store.set_family_read_aloud(PHONE, True)
     phone.say("hi")
     phone.say("I don't agree")
     check("the chatbot is never given a message", phone.bots["sample"].seen, {})
@@ -168,6 +173,7 @@ def test_a_programme_opens_only_once_its_own_code_is_accepted(check, phone):
     phone.register({"sample", "other"})
     phone.say(phone.code("sample", "s1"))  # in, by Sample's code
     phone.say("English")
+    phone.say("yes")  # voice notes: asked once, so not again for Other
     phone.say("I agree")
     phone.say("menu")
     check("Other, whose code it has not sent: asked for it", phone.say("2"), [acc.SEND_CODE])

@@ -625,6 +625,30 @@
         "title": "ApiError",
         "type": "object"
       },
+      "AskFirst": {
+        "description": "What staff read to a family before it agrees, in one language.",
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "right_to_left": {
+            "title": "Right To Left",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "right_to_left",
+          "text"
+        ],
+        "title": "AskFirst",
+        "type": "object"
+      },
       "Assignment": {
         "properties": {
           "assigned_at": {
@@ -1973,6 +1997,24 @@
           "description"
         ],
         "title": "ChatOption",
+        "type": "object"
+      },
+      "ChatbotLanguage": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ChatbotLanguage",
         "type": "object"
       },
       "ChatbotPause": {
@@ -3352,7 +3394,7 @@
         "additionalProperties": false,
         "properties": {
           "language": {
-            "description": "en or ur.",
+            "description": "One of languages/languages.yaml, by its code.",
             "maxLength": 2,
             "title": "Language",
             "type": "string"
@@ -3812,9 +3854,9 @@
       "NumberProgramme": {
         "properties": {
           "ask_first": {
-            "description": "What staff read to the family first: English, Urdu; or blank.",
+            "description": "What staff read to the family first, by language; or empty.",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AskFirst"
             },
             "title": "Ask First",
             "type": "array"
@@ -3883,13 +3925,26 @@
             "title": "Several",
             "type": "boolean"
           },
+          "sheet": {
+            "description": "The longer sheet read out before it, by language; or empty.",
+            "items": {
+              "$ref": "#/components/schemas/Sheet"
+            },
+            "title": "Sheet",
+            "type": "array"
+          },
           "slip_line": {
-            "description": "The slip's line for this chatbot: English, Urdu; or blank.",
+            "description": "The slip's line for this chatbot: English, then each other language (blank where not agreed).",
             "items": {
               "type": "string"
             },
             "title": "Slip Line",
             "type": "array"
+          },
+          "study": {
+            "description": "It asks families about its study, apart from using it.",
+            "title": "Study",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3899,6 +3954,8 @@
           "many",
           "several",
           "ask_first",
+          "study",
+          "sheet",
           "slip_line",
           "fields",
           "on",
@@ -4597,9 +4654,9 @@
         "description": "What staff fill in to register someone for a chatbot, as it declares it. No fields: one code\nfor the number.",
         "properties": {
           "ask_first": {
-            "description": "What staff read to the family first: English, Urdu; or blank.",
+            "description": "What staff read to the family first, by language; or empty.",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AskFirst"
             },
             "title": "Ask First",
             "type": "array"
@@ -4633,13 +4690,26 @@
             "title": "Several",
             "type": "boolean"
           },
+          "sheet": {
+            "description": "The longer sheet read out before it, by language; or empty.",
+            "items": {
+              "$ref": "#/components/schemas/Sheet"
+            },
+            "title": "Sheet",
+            "type": "array"
+          },
           "slip_line": {
-            "description": "The slip's line for this chatbot: English, Urdu; or blank.",
+            "description": "The slip's line for this chatbot: English, then each other language (blank where not agreed).",
             "items": {
               "type": "string"
             },
             "title": "Slip Line",
             "type": "array"
+          },
+          "study": {
+            "description": "It asks families about its study, apart from using it.",
+            "title": "Study",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4649,6 +4719,8 @@
           "many",
           "several",
           "ask_first",
+          "study",
+          "sheet",
           "slip_line",
           "fields"
         ],
@@ -4733,6 +4805,12 @@
             ],
             "title": "Relation",
             "type": "string"
+          },
+          "study": {
+            "default": false,
+            "description": "The family also agreed to its study (optional).",
+            "title": "Study",
+            "type": "boolean"
           },
           "to_existing": {
             "default": false,
@@ -4888,6 +4966,14 @@
             ],
             "title": "Language"
           },
+          "languages": {
+            "description": "Those the chatbot can write in.",
+            "items": {
+              "$ref": "#/components/schemas/ChatbotLanguage"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
           "phone": {
             "title": "Phone",
             "type": "string"
@@ -4933,6 +5019,7 @@
           "state",
           "relation",
           "language",
+          "languages",
           "registered_by",
           "registered_at",
           "elsewhere",
@@ -5142,6 +5229,57 @@
           "sent"
         ],
         "title": "Sent",
+        "type": "object"
+      },
+      "Sheet": {
+        "description": "What staff read to a family before registering them, in one language.",
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "description": "The language's name in itself.",
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SheetPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "right_to_left": {
+            "title": "Right To Left",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "language",
+          "name",
+          "right_to_left",
+          "points"
+        ],
+        "title": "Sheet",
+        "type": "object"
+      },
+      "SheetPoint": {
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "text"
+        ],
+        "title": "SheetPoint",
         "type": "object"
       },
       "Sibling": {
@@ -5613,7 +5751,7 @@
   "info": {
     "description": "The staff API, /api/v2: everything the staff pages (frontend/) read and do.\n\nEach endpoint declares what it accepts and returns (src/shalamar/api_models.py) and the permission it\nneeds (src/shalamar/permissions.py; who has it is in config/access.yaml). The rules themselves live in accounts.py, numbers.py,\nassign.py, medicine.py, audit_log.py and health.py; this module only\nputs them on the web.\n\nConventions:\n    GET reads, POST creates or acts, PATCH changes part of something, DELETE ends it.\n    A refusal is {\"error\": \"...\"}: 400 for a request the rules refuse, 401 signed out,\n    403 not allowed, 404 no such thing, 409 a possible duplicate to confirm, 415 not JSON,\n    422 a malformed request.\n    Phone numbers travel in request bodies, never in a URL, so they cannot end up in an\n    access log or a browser's history.\n    A request with a body must say it is JSON: with the SameSite=Strict session cookie this\n    keeps another site's form from acting on a signed-in staff member's behalf (PATCH and\n    DELETE cannot come from a form at all).\n\nOrdinary (not async) functions on purpose: FastAPI runs them in a worker thread, so the\npassword hashing at sign-in and the database never hold up other requests.",
     "title": "Shalamar paediatric triage: staff API",
-    "version": "2.0.0"
+    "version": "0.1.1"
   },
   "openapi": "3.1.0",
   "paths": {

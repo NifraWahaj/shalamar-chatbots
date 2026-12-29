@@ -1,22 +1,36 @@
 > <code>
-< (audio language.spoken.ogg)
-< Which language would you like to use?
-آپ کون سی زبان استعمال کرنا چاہیں گے؟
+< (audio description.welcome.ogg)
+< Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!
 
-To change it later, type urdu or english.
-بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+تسیں کیہڑی زبان چاہندے او؟
+
+To change it later, type urdu, punjabi or english.
+بعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔
     [1] English
     [2] Urdu – اردو
+    [3] Punjabi – پنجابی
 > [taps] English
+< (audio 7659c360c2516f13020cb21ac6331082.ogg)
+< Would you like the questions read out loud as well, as voice notes?
+
+You can stop them at any time by writing: voice off
+    [1] Yes, read them out
+    [2] No, text only
+> [taps] Yes, read them out
 < (audio consent.text.ogg)
-< Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+< This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
-< (audio 8b51061ed7edcec2767d301ad066b9d0.ogg)
-< This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
-
-Questions will also come as voice notes. To stop them, write: voice off
+< (audio study.text.ogg)
+< Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
+    [1] Yes
+    [2] No
+> [taps] Yes
+< (audio consent.thanks.ogg)
+< Thank you.
 
 Is this about Sana (2 years)?
     [1] Yes
@@ -37,7 +51,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
 > voice off
 < The questions will not be read out loud. Write "voice on" if you would like them.
 > yes
-< Does your child vomit up everything, even water?
+< In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -48,7 +62,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
 < (audio signs.vomits_everything.question.ogg)
 < اب ہم اردو میں بات کریں گے۔
 
-کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟
+پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلایا، سب الٹی میں نکل گیا اور پیٹ میں کچھ نہیں ٹھہرا؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
@@ -72,12 +86,15 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   out | choice |  | paediatrics | Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot! /  | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/description.welcome.ogg"}
    in | text |  | paediatrics | 1 | {}
-   out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
+   out | choice |  | paediatrics | Would you like the questions read out loud as well, as voice | {"options": [{"id": "yes", "label": "Yes, read them out"}, {"id": "no", "label": "No, text only"}]}
+   in | text |  | paediatrics | 1 | {}
+   out | choice |  | paediatrics | This chatbot only tells you how urgently your child should b | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
+   in | text |  | paediatrics | 1 | {}
+   out | choice |  | paediatrics | Your answers may be used in a research study, without your p | {"options": [{"id": "study_yes", "label": "Yes"}, {"id": "study_no", "label": "No"}]}
    in | text | <check 1> | paediatrics | 1 | {}
-   out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
-   out | note | <check 1> | paediatrics | Questions will also come as voice notes. To stop them, write | {}
+   out | note | <check 1> | paediatrics | Thank you. | {}
    out | choice | <check 1> | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | question | <check 1> | paediatrics | What has brought you here about Sana today? | {}
@@ -88,12 +105,12 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
    in | text | <check 1> | paediatrics | voice off | {}
    out | note | <check 1> | paediatrics | The questions will not be read out loud. Write "voice on" if | {}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | voice on | {}
    out | note | <check 1> | paediatrics | The questions will be read out loud too. Write "voice off" t | {}
    in | text | <check 1> | paediatrics | Urdu | {"pending": "vomits_everything"}
    out | note | <check 1> | paediatrics | اب ہم اردو میں بات کریں گے۔ | {}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.convulsions.question.ogg"}
 == Audit Log
@@ -101,7 +118,9 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
    access_granted |  |  | 
    child_code_accepted | <child 1> |  | 
    language_chosen |  | en | 
+   read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
+   study_agreed |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
    read_aloud_switched |  | off | 
    read_aloud_switched |  | on | 

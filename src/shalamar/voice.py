@@ -54,12 +54,26 @@ def recording(key: str, language: str | None) -> str | None:
     after (or `voice.menu`, the shared number's menu). A recording of words since changed is never
     played.
     """
-    if not spoken(language) or key not in _have(language):
-        return None
-    one = _by_id(language).get(key)
-    if one is not None and not _current(one, str(language)):
-        return None
-    return f"audio/{folder(language)}/{key}.ogg"
+    for code in _heard_in(key, language):
+        if not spoken(code) or key not in _have(code):
+            continue
+        one = _by_id(code).get(key)
+        if one is not None and not _current(one, code):
+            continue
+        return f"audio/{folder(code)}/{key}.ogg"
+    return None
+
+
+def _heard_in(key: str, language: str | None) -> list[str]:
+    """The languages a line's recording is looked for in: the family's own, and, for a line with no
+    words in it, the language those words go out in instead (languages.chain: "pa" -> "ur"). A line
+    that has its own words is never read aloud in another language's."""
+    if not language:
+        return []
+    entry = next((e for home in languages.homes() if (e := lines.catalogue(home).get(key))), None)
+    if entry is None or entry.get("one_language") or lines.agreed(entry, language) is not None:
+        return [language]
+    return languages.chain(language)
 
 
 def reads_aloud(store, phone: str) -> bool:
@@ -219,6 +233,12 @@ def _line(words: str, language: str) -> Path | None:
     return one.path if one is not None and _current(one, language) else None
 
 
+def _heard(words: str, language: str) -> Path | None:
+    """The recording of these words for a family in this language: its own, else that of the language
+    a line with no words in it goes out in (languages.chain), found by those words."""
+    return next((p for code in languages.chain(language) if spoken(code) and (p := _line(words, code))), None)
+
+
 def for_text(words: str, language: str | None) -> list[Path]:
     """The recordings that read this message aloud, in order: each paragraph, else each of its
     lines, that has one (a heading or a value with none is left unread, never misread). Empty
@@ -227,16 +247,16 @@ def for_text(words: str, language: str | None) -> list[Path]:
         return []
     out: list[Path] = []
     for paragraph in (words or "").split("\n\n"):
-        whole = _line(paragraph, language)
+        whole = _heard(paragraph, language)
         if whole is not None:
             out.append(whole)
             continue
         for line in paragraph.split("\n"):
-            if (p := _line(line, language)) is not None:
+            if (p := _heard(line, language)) is not None:
                 out.append(p)
             elif heading := _HEADED.match(line):
                 # A heading and its words on one line ("*At home:* Keep breastfeeding."): each part.
-                out += [p for part in heading.groups() if (p := _line(part, language)) is not None]
+                out += [p for part in heading.groups() if (p := _heard(part, language)) is not None]
     return out
 
 

@@ -29,6 +29,7 @@ def signed_in(store, phone):
     registration.register(store, STAFF, phone, "", [{"name": "Ali", "dob": "2023-01-01"}])
     store.grant_access(phone)
     store.set_consent(phone, "paediatrics", "agreed")
+    store.set_study(phone, "paediatrics", True)
     home = store.household_for("phone", phone)
     for kid in store.children(home):
         store.accept_child_code(kid.id)
@@ -45,7 +46,7 @@ def test_a_family_can_change_their_language(check, tmp_path):
     signed_in(store, MOTHER)
 
     asked = conv.signup._ask_language(MOTHER, "paediatrics")
-    check("the language question says how to change it later", "type urdu or english" in asked.text, True)
+    check("the language question says how to change it later", "type urdu, punjabi or english" in asked.text, True)
 
     conv.handle("whatsapp", MOTHER, "urdu")
     check("chosen", store.family_language(MOTHER), "ur")

@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from shalamar.signup import SignUp
+from shalamar.signup import VOICE, SignUp
 from shalamar_paediatrics.description import DESCRIPTION as PAEDIATRIC
 from shalamar_paediatrics.rules.engine import Engine
 
@@ -51,7 +51,8 @@ def run_to_outcome(conv, who, answers):
             continue
         sign = state.get("pending")
         spec = e.signs[sign]
-        value = answers.get(sign, (30 if sign == "breaths_per_minute" else 2) if spec["type"] == "number" else False)
+        usual = {"breaths_per_minute": 30, "temperature_f": "not measured"}.get(sign, 2)
+        value = answers.get(sign, usual if spec["type"] == "number" else False)
         if value is None:
             reply = "not sure"
         elif isinstance(value, bool):
@@ -68,10 +69,11 @@ def run_to_outcome(conv, who, answers):
 class Chat:
     """The platform's sign-up (src/shalamar/signup.py), then the paediatric chatbot: what a family
     meets on the shared number with that one chatbot (router.Router does the same). Anything else
-    is the chatbot's own."""
+    is the chatbot's own. "Would you like voice notes?" is answered yes here, for the tests that are not
+    about it, unless `asks_voice`."""
 
-    def __init__(self, conv):
-        self.conv = conv
+    def __init__(self, conv, asks_voice=False):
+        self.conv, self.asks_voice = conv, asks_voice
         self.signup = SignUp(
             conv.store,
             {PAEDIATRIC.programme: PAEDIATRIC},
@@ -83,7 +85,10 @@ class Chat:
         said = self.signup.gate(channel, sender, text)
         if said is None:
             said = self.signup.pending(channel, sender, text, PAEDIATRIC.programme)
-        return self.conv.handle(channel, sender, text) if said is None else said.replies
+        if said is None:
+            return self.conv.handle(channel, sender, text)
+        waiting = (self.conv.store.signup_asking(sender) or "").startswith(VOICE)
+        return self.handle(channel, sender, "yes") if waiting and not self.asks_voice else said.replies
 
     def __getattr__(self, name):
         return getattr(self.conv, name)
@@ -148,6 +153,13 @@ def paediatric_case(store, assessment_id):
     return case, cases.reach(store, calls, case), PAEDIATRIC
 
 
+def in_the_study(store, sender: str) -> None:
+    """The family agreed to the chatbot and said yes to its study, as on WhatsApp: only then are
+    their cases in the study export."""
+    store.set_consent(sender, "paediatrics", "agreed")
+    store.set_study(sender, "paediatrics", True)
+
+
 def case_data(store) -> list[dict]:
     """The Paediatrics de-identified case data (src/shalamar/study.py), as the downloaded file has it."""
     import csv
@@ -209,7 +221,7 @@ def router_for(conv):
 class OnWhatsApp:
     """The paediatric chatbot as families meet it: the whole platform around it, so that staff's stops,
     pauses and doctor chats, sign-up and "voice off" are answered as they are on the shared number. What
-    a message got back is read from the conversation staff see."""
+    a message got back is read from the conversation staff see. Voice notes are said yes to, as in Chat."""
 
     def __init__(self, conv):
         self.conv = conv
@@ -225,6 +237,8 @@ class OnWhatsApp:
             patch.setattr(whatsapp, "send", lambda to, body, store=None: True)
             patch.setattr(whatsapp, "show_typing", lambda wamid: None)
             whatsapp.handle_message(router, message)
+        if (self.conv.store.signup_asking(sender) or "").startswith(VOICE):
+            return self.handle(channel, sender, "yes")
         rows = db.execute(
             "SELECT kind, text, data FROM message WHERE id>? AND sender_id=? AND direction='out' ORDER BY id",
             (last, sender),

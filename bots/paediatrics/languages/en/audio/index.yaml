@@ -25,8 +25,8 @@ checkins.fever_questions.fever_gone.text: Has the fever gone?
 checkins.fever_questions.stiff_neck_now.text: Does your child have a stiff neck?
 checkins.general.able_to_drink_now.text: In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
 checkins.general.fit_since_now.text: Has your child had a fit or convulsion since we last spoke?
-checkins.general.sleepy_now.text: Is your child unusually sleepy or hard to wake?
-checkins.general.vomits_everything_now.text: Does your child vomit up everything, even water?
+checkins.general.sleepy_now.text: Is your child so sleepy that they are hard to wake, or do they not respond to you when awake?
+checkins.general.vomits_everything_now.text: In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
 checkins.improved: Good. your child is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.
 checkins.not_improved.pink: Take your child to Shalamar emergency now. If you cannot get there, call one one two two.
 checkins.not_improved.yellow: Your child should be seen at Shalamar O P D today. Please bring them in.
@@ -46,8 +46,8 @@ child_codes.switching: Switching to the other child. What you told us about the 
 consent.agree: I agree
 consent.decline: I don't agree
 consent.declined: No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on zero four two, one one one, two zero five, two zero five or come to Shalamar emergency. If you change your mind, send Hi.
-consent.text: Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
-consent.thanks: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+consent.text: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?
+consent.thanks: Thank you.
 conversation.closing: You're welcome. If you are worried about your child again, send Hi to start a new check.
 description.menu_line: Paediatrics, 2 months to 5 years,
 description.register_line: Please register at Shalamar's paediatrics desk first.
@@ -111,13 +111,12 @@ out_of_scope.now: This chatbot cannot assess what you wrote. Please bring your c
 picture.here: Here is a picture to help.
 picture.unsure: Have a look at this picture, then answer again.
 picture.video_unsure: Have a look at this video, then answer again.
-read_aloud.on_by_default: Questions will also come as voice notes. To stop them, write. voice off
 result.care_heading.green: 'At home:'
 result.care_heading.yellow: 'Until you are seen:'
 result.cautious: Some questions could not be answered, so this advice is cautious on purpose.
 result.changed: Updated recommendation, based on your change. If you are still worried, take your child to Shalamar emergency anyway.
 result.come_at_once: 'Go to Shalamar Emergency at once if your child:'
-result.footer: This is triage, not a diagnosis.
+result.footer: This is triage, not a diagnosis. If you are worried, always come to Shalamar.
 result.headline.green: Home care. you can look after your child at home.
 result.headline.pink: Emergency. your child needs a doctor now.
 result.headline.yellow: Clinic visit today. bring your child to Shalamar O P D.
@@ -142,6 +141,7 @@ resume.restarted: Starting again. Nothing you told me is lost. it stays on the r
 retry.need_number: Sorry, I need a number for that one. or just say you are not sure.
 retry.not_right: That does not look right for this question. Please check again or say you are not sure.
 retry.tap_option: Sorry, I did not follow. Please tap an option. Yes, No or Not sure.
+retry.temperature: Please send the number on the thermometer, or tap Not measured.
 return_advice.check_up_later: Please also bring your child to Shalamar for a check-up on the day written in this message.
 return_advice.check_up_soon: Please bring your child back to Shalamar for a check-up after the time written in this message, even if they are better.
 return_advice.immediately.by_module.cough.0: has fast breathing
@@ -170,13 +170,14 @@ signs.dengue_keeps_vomiting.question: Does your child keep vomiting?
 signs.dengue_skin_spots.question: Are there tiny red or purple spots on your child's skin?
 signs.dengue_tummy_pain.question: Does your child have tummy pain that does not go away?
 signs.diarrhoea.question: Does your child have diarrhoea, loose or watery stools?
+signs.diarrhoea_any_vomiting.question: Has your child vomited at all in the last 6 hours?
 signs.diarrhoea_duration_days.question: How many days has the diarrhoea been going on?
 signs.drinking_eagerly_thirsty.question: Do they drink eagerly, as if very thirsty?
 signs.ear_discharge.question: Is there pus or fluid draining from your child's ear?
 signs.ear_discharge_days.question: How many days has fluid been draining from the ear?
 signs.ear_pain.question: Is your child complaining of ear pain, or pulling at their ear?
 signs.ear_problem.question: Does your child have ear pain, or fluid coming from the ear?
-signs.fever.question: Does your child have a fever, feels hot to touch, or a temperature of 99.5 degrees Fahrenheit or above?
+signs.fever.question: Has your child had a fever during this illness, or does your child feel hot to touch now?
 signs.fever_cause_hot_swelling.question: Is there a hot, painful swelling anywhere on your child's body?
 signs.fever_cause_limb.question: Does your child have a painful arm or leg, or refuse to use it?
 signs.fever_cause_lower_tummy.question: Does your child have pain low in the tummy?
@@ -184,7 +185,7 @@ signs.fever_cause_skin.question: Is there red, painful skin or a boil anywhere o
 signs.fever_cause_urine.question: Does your child cry or complain of pain when passing urine?
 signs.fever_duration_days.question: How many days has the fever been going on?
 signs.fever_every_day.question: Has your child had the fever every day?
-signs.lethargic_or_unconscious.question: Is your child unusually sleepy or hard to wake?
+signs.lethargic_or_unconscious.question: Is your child so sleepy that they are hard to wake, or do they not respond to you when awake?
 signs.measles_rash.question: Does your child have a rash all over the body?
 signs.measles_within_3_months.question: Has your child had measles in the last 3 months?
 signs.mouth_ulcers.question: Are there sores, ulcers, in your child's mouth?
@@ -194,8 +195,8 @@ signs.oedema_both_feet.question: Are both of your child's feet swollen?
 signs.other_worry.question: Is anything else worrying you about your child?
 signs.palms_pale.question: Look at the skin of your child's palm and compare it with your own. Is your child's palm paler than yours?
 signs.palms_very_pale.question: Is it very pale, almost white?
-signs.pus_from_eye.question: Is pus coming from your child's eye?
-signs.recurrent_wheeze.question: Does your child often get a whistling sound when breathing out, again and again?
+signs.pus_from_eye.question: Is there pus coming from your child's eye?
+signs.recurrent_wheeze.question: Does your child often get a whistling sound when breathing out, wheeze, again and again?
 signs.red_eyes.question: Are your child's eyes red?
 signs.restless_irritable.question: Is your child restless or irritable, and hard to settle?
 signs.runny_nose.question: Does your child have a runny nose?
@@ -205,14 +206,16 @@ signs.stiff_neck.question: Ask your child to look down at their tummy, or gently
 signs.stridor.question: Listen to your child while they are calm. Do you hear a harsh or noisy sound when they breathe in?
 signs.stridor.retry: Please try once more if you can. somewhere quiet, hold your ear close to their mouth and nose. You are listening for a rough or whistling sound as they breathe IN, not out.
 signs.sunken_eyes.question: Do your child's eyes look sunken?
-signs.temperature_f.question: If you have a thermometer, put it under your child's arm for a minute. What is the temperature in degrees Fahrenheit? If you cannot measure it now, type no.
+signs.temperature_f.question: If you have a thermometer, put it in your child's armpit until it beeps, or for as long as its instructions say. What is your child's temperature in Fahrenheit? If you have not measured it, tap Not measured.
 signs.tender_swelling_behind_ear.question: Gently press the bone just behind your child's ear. Is it swollen, or painful when you press it?
 signs.unable_to_drink.question: Offer your child a drink, or breastfeed if they still do. In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
-signs.vomits_everything.question: Does your child vomit up everything, even water?
+signs.vomits_everything.question: In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
 staff_messages.call_us.text: Please call Shalamar on zero four two, one one one, two zero five, two zero five to speak to a member of staff.
 staff_messages.come_today.text: Please bring your child to Shalamar to be seen today.
 staff_messages.emergency.text: Please take your child to Shalamar emergency now. If you cannot get there, call one one two two.
 staff_messages.will_contact.text: A member of Shalamar staff will contact you shortly.
+study.declined: No problem, your answers will not be used in the study.
+study.text: Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
 supplements.both: Every child needs vitamin A, and a dee-worming medicine every 6 months. If your child has not had them in the last 6 months, ask for them at Shalamar.
 supplements.vitamin_a: Every child needs a dose of vitamin A every 6 months from 6 months of age. If your child has not had one in the last 6 months, ask for it at Shalamar.
 tiers.contact: 'Shalamar, 24 hours. zero four two, one one one, two zero five, two zero five

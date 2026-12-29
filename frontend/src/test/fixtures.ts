@@ -244,7 +244,26 @@ export const childForm: Schemas['RegisterForm'] = {
     { id: 'dob', label: 'Date of birth', kind: 'date', required: true, options: [] },
     { id: 'mr', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
-  ask_first: ['Do you agree, for your child?', 'کیا آپ متفق ہیں؟'],
+  ask_first: [
+    { language: 'en', right_to_left: false, text: 'Do you agree, for your child?' },
+    { language: 'ur', right_to_left: true, text: 'کیا آپ متفق ہیں؟' },
+    { language: 'pa', right_to_left: true, text: 'کی تسیں متفق او؟' },
+  ],
+  study: true,
+  sheet: [
+    {
+      language: 'en',
+      name: 'English',
+      right_to_left: false,
+      points: [{ heading: '1. Why?', text: 'To try out a sample.' }],
+    },
+    {
+      language: 'pa',
+      name: 'پنجابی',
+      right_to_left: true,
+      points: [{ heading: '1۔ کیوں؟', text: 'نمونہ ازمان لئی۔' }],
+    },
+  ],
   slip_line: ['Sample chatbot on WhatsApp', 'نمونہ واٹس ایپ چیٹ بوٹ'],
 };
 
@@ -258,7 +277,9 @@ export const clinicForm: Schemas['RegisterForm'] = {
     { id: 'name', label: 'Name', kind: 'text', required: true, options: [] },
     { id: 'hospital_no', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
-  ask_first: ['', ''],
+  ask_first: [],
+  study: false,
+  sheet: [],
   slip_line: ['', ''],
 };
 
@@ -282,6 +303,11 @@ export const opened = (extra: Partial<Schemas['RegisteredNumber']> = {}): Schema
   state: 'active',
   relation: 'Mother',
   language: 'ur',
+  languages: [
+    { id: 'en', name: 'English' },
+    { id: 'ur', name: 'Urdu' },
+    { id: 'pa', name: 'Punjabi' },
+  ],
   registered_by: 'Saad Consultant',
   registered_at: '2025-10-20T10:00:00+00:00',
   elsewhere: false,

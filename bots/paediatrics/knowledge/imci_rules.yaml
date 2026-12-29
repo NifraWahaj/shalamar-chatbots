@@ -119,9 +119,22 @@ out_of_scope:
           peela pan, peelapan, pila pan, yarqan, yarkan, یرقان, پیلا پن, daant dard, dant dard,
           دانت درد, دانت میں درد, khujli, kharish, خارش, کھجلی]
 
-# An injury, burn, bite, poisoning or swallowed object in the first message: an emergency at once,
-# with no questions (it was "seen today"). Whole words or phrases, in English,
-# Roman Urdu and Urdu. Only the first message: "cut" or "fell" in a later answer is not read.
+# Everyday words as parents misspell them, or say them in Punjabi, by the word the chatbot knows. Read as
+# that word when their first messages are read for what is wrong; what they wrote is kept as written, and an
+# answer to a question is never respelt. From 2.11.6; the Punjabi is for a Punjabi speaker to confirm (28 Dec).
+spellings:
+  fever: [fevr, fevar, feaver, feever, temprature, tempreture, bukar, bokar, bukaar, bokaar, bokhar, buhar, bhukhar, taap, تاپ]
+  cough: [coff, cogh, kansi, khanci, khansee, khang, khangh, کھنگ, کھنگھ]
+  vomiting: [vomting, vommit, vomitting]
+  loose motions: [loos motion, loos motions, tattiyan, tatian, ٹٹیاں]
+  ear pain: [earpain]
+  nazla: [nazlah]
+  tummy pain: [pait dard, pet dard, pet me dard, pet mein dard, colic, ڈھڈ پیڑ]
+
+# An injury, burn, bite, poisoning or swallowed object, written at any step (28 Dec; before, only in
+# the first message): an emergency at once, with no more questions. Whole words or phrases, in English,
+# Roman Urdu and Urdu. After the first message, the ordinary phrases below (`not_these`) are set aside
+# before looking; the rest of the message is still read.
 injury:
   words:
     # English
@@ -325,6 +338,100 @@ injury:
     - surf
     - vim
     - سرف
+    # A blow to the head (28 Dec)
+    - hit his head
+    - hit her head
+    - hit their head
+    - hit the head
+    - hit head
+  # Hold an injury word and are not one. Only clear ones: a "no" read wrongly could hide an injury.
+  not_these:
+    - he cut his hair
+    - we burn wood at home
+    - fell asleep
+    - fallen asleep
+    - fell sick
+    - fell ill
+    - fever fell
+    - fever has fallen
+    - fever has broken
+    - fever is broken
+    - temperature fell
+    - temperature has fallen
+    - weight fell
+    - hair fell
+    - broken sleep
+    - broken thermometer
+    - thermometer is broken
+    - thermometer battery
+    - acid reflux
+    - mosquito bite
+    - cut his teeth
+    - cut her teeth
+    - cut his nails
+    - cut her nails
+    - no injury
+    - not injured
+    - bukhar gir gaya
+    - bukhaar gir gaya
+    - bukhar toot gaya
+    - temperature gir gaya
+    - wazan gir gaya
+    - weight gir gaya
+    - baal gir gaye
+    - neend toot gayi
+    - machar ne kaat liya
+    - macchar ne kaat liya
+    - machhar ne kaat liya
+    - munh mein zakhm      # mouth sores, asked about with measles
+    - munh me zakhm
+    - muh mein zakhm
+    - koi chot nahi
+    - chot nahi lagi
+    - بخار گر گیا
+    - بخار ٹوٹ گیا
+    - وزن گر گیا
+    - بال گر گئے
+    - نیند ٹوٹ گئی
+    - مچھر نے کاٹ لیا
+    - ناخن کاٹ لیا
+    - منہ میں زخم
+    - کوئی چوٹ نہیں
+    - چوٹ نہیں لگی
+  # Also set aside while the questions are asked: "has your child been able to drink?" is answered
+  # "yes, he drank something".
+  not_these_when_asking:
+    - ate something
+    - drank something
+    - swallowed a little
+    - swallowed a bit
+    - swallowed a sip
+    - swallowed a few
+    - swallowed something
+    - kuch kha liya
+    - kuch pee liya
+    - کچھ کھا لیا
+    - کچھ پی لیا
+  # Also set aside in a "no" to the harm question, which names them ("no, he did not drink kerosene").
+  # "No, but ..." is read in full.
+  not_these_when_denied:
+    - injury
+    - injured
+    - burnt
+    - poison
+    - kerosene
+    - battery
+    - bleach
+    - swallowed a
+    - swallowed something
+    - ate something
+    - drank something
+    - chot
+    - zehar
+    - mitti ka tel
+    - چوٹ
+    - زہر
+    - مٹی کا تیل
 
 # Asked once, before the questions, when the parent's words name nothing the chatbot knows (no
 # symptom it asks about, no problem it knows it cannot assess): a danger nobody listed is not
@@ -414,22 +521,29 @@ home_care:
         - !line home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0
 
 consent:
-  # Asked once, the first time a family uses the chatbot (after their code).
-  # The liability line  is in the middle; the result footer is its short form.
-  # Short, in the family's own language (asked first). The liability line is in the thanks.
+  # Asked once, the first time a family uses the chatbot (after their code), in the family's own
+  # language (asked first): what the chatbot is and is not (the result footer is its short form);
+  # a family that does not agree is asked nothing more.
   text: !line consent.text
   agree: !line consent.agree
   decline: !line consent.decline
   thanks: !line consent.thanks
   declined: !line consent.declined
-
-# The questions read aloud, as voice notes, for a parent who cannot read
-# (media/README.md). On from the start for every family whose language has recordings,
-# so a parent who cannot read is never asked to read a question about it. Said once, right after
-# the consent is agreed, below its thanks (`on_by_default`, itself read aloud). A parent can change their mind at
-# any time by writing "voice off" or "voice on": WhatsApp has no settings screen to find.
-read_aloud:
-  on_by_default: !line read_aloud.on_by_default
+  # Then the study, optional: either answer carries on; only a yes is in the study export.
+  study: !line study.text
+  study_yes: !line answer.yes
+  study_no: !line answer.no
+  study_declined: !line study.declined
+  # What staff read to the parent at the desk before a child is registered: the seven points of the
+  # study's information for families, in each language that has all of them.
+  sheet:
+    - {heading: !line desk.sheet.why.heading, text: !line desk.sheet.why.text}
+    - {heading: !line desk.sheet.asked.heading, text: !line desk.sheet.asked.text}
+    - {heading: !line desk.sheet.risks.heading, text: !line desk.sheet.risks.text}
+    - {heading: !line desk.sheet.benefit.heading, text: !line desk.sheet.benefit.text}
+    - {heading: !line desk.sheet.information.heading, text: !line desk.sheet.information.text}
+    - {heading: !line desk.sheet.choice.heading, text: !line desk.sheet.choice.text}
+    - {heading: !line desk.sheet.contact.heading, text: !line desk.sheet.contact.text}
 
 # Children's own codes (bots/paediatrics/src/shalamar_paediatrics/child_codes.py): one sent in the middle of another child's
 # check, and the children still locked at the end. Codes themselves are the platform's
@@ -590,6 +704,7 @@ emergency:
     - "can't breath"
     - "cannot breath"
     - "difficulty breathing badly"
+    - "breathing problems"
     - "unconscious"
     - "unresponsive"
     - "not responding"
@@ -705,6 +820,7 @@ conversation:
 confidence:
   asked_parent: 0.95     # they looked and told us
   asked_coached: 0.70    # they performed a technique, taught in one message
+  from_reading: 0.70     # worked out from a reading they took themselves
   extracted: 0.85        # read from their own words, quote verified
   carried: 0.99          # from an earlier assessment on record
   default: 0.80
@@ -749,13 +865,14 @@ signs:
     type: bool
     polarity: "yes"
     means: >-
-      TRUE if the child vomits back everything they take, including water or
-      milk. Occasional vomiting while still keeping some fluids down is FALSE.
+      TRUE if in the last 6 hours the child vomited back everything they took,
+      every feed and every drink. Vomiting while some of it stays down is FALSE.
     question: !line signs.vomits_everything.question
     question_note: >-
-      One question, and yes is an emergency. As two questions (the second asking whether
-      anything was kept down in the last 6 hours), a parent who answered yes to the first
-      could be missed.
+      One question, with the last 6 hours in it, and yes is an emergency. As two questions
+      (the second asking whether anything was kept down in the last 6 hours), a parent who
+      answered yes to the first could be missed. The booklet (p.4) gives no time limit.
+      Any vomiting at all is a question of its own (diarrhoea_any_vomiting).
     reportable: parent
 
   convulsions:
@@ -856,6 +973,15 @@ signs:
     reportable: parent
     gates: diarrhoea
 
+  diarrhoea_any_vomiting:
+    type: bool
+    polarity: "yes"
+    record_only: true     # for the doctor: the booklet's dehydration table (p.6) does not count vomiting
+    ask_after: diarrhoea  # no rule needs it, so asked once the parent says yes or not sure to diarrhoea
+    means: "TRUE if the child vomited at all in the last 6 hours."
+    question: !line signs.diarrhoea_any_vomiting.question
+    reportable: parent
+
   diarrhoea_duration_days:
     type: number
     range: [0, 60]
@@ -946,8 +1072,13 @@ signs:
     type: bool
     polarity: "yes"
     means: >-
-      TRUE if the child has a fever, feels hot to touch, or a temperature
-      of 99.5 F (37.5 C) or above was measured.
+      TRUE if the child has had a fever during this illness, feels hot to touch now,
+      or a temperature of 99.5 F (37.5 C) or above was measured.
+    question_note: >-
+      The booklet (p.7) defines fever as "by history or feels hot or temperature 37.5 C or
+      above": any one is enough, so this is asked after a lower reading too. A reading at
+      the cut-off answers it (temperature_f, `opens`). The booklet gives no number of days
+      for "by history", so the question says "during this illness".
     question: !line signs.fever.question
     reportable: parent
     gates: fever
@@ -1038,8 +1169,9 @@ signs:
     picture: thermometer.jpg   # offered with a Show picture button
     type: number
     unit: temperature
-    record_only: true   # a reading for the doctor; the fever question decides triage
-    ask_after: fever    # no rule needs it, so asked once the parent says yes to fever
+    record_only: true   # a reading for the doctor; no rule reads it, only `opens` below
+    ask_before: fever   # asked first, then the fever question
+    opens: {sign: fever, at_least: 99.5}   # 37.5 C (booklet p.7): fever is yes, and is not asked
     range: [93.2, 110.3]   # 34-43.5 C
     if_unknown: absent
     means: >-
@@ -1047,8 +1179,35 @@ signs:
       is given; a Celsius reading is converted.
     instruction: !line signs.temperature_f.instruction
     question: !line signs.temperature_f.question
-    # "no" (or "no thermometer"...) means not measured: taken as not known and never asked again.
-    # "Not sure" is asked once more, with the thermometer picture.
+    # The button, and what a family may type for it: not known, and not asked again. "Not sure" is
+    # asked once more, with the thermometer picture. `words` are the whole message; `says` may be part
+    # of a sentence ("sorry, we don't have a thermometer"), unless it also gives a reading.
+    not_measured:
+      button: !line answer.not_measured
+      words: [not measured, didnt measure, did not measure, havent measured, have not measured, "no",
+              no thermometer, dont have a thermometer, do not have a thermometer, cant measure,
+              can not measure, cannot measure, no i cant, no cant, unable,
+              nahi, nahin, nai, nahi mapa, nahin mapa, nahi napa, nahin napa, nai napya, nai naapya,
+              thermometer nahi hai, thermometer nahin hai,
+              نہیں, نہیں ماپا, نہیں ناپا, تھرمامیٹر نہیں ہے, نئیں, نئیں ناپیا, تھرمامیٹر نئیں اے]
+      says: [not measured, didnt measure, did not measure, havent measured, have not measured, not been measured,
+             cant measure, can not measure, cannot measure, couldnt measure, could not measure,
+             not able to measure, unable to measure, didnt check, did not check, havent checked, have not checked,
+             no thermometer, dont have thermometer, dont have a thermometer, dont have any thermometer,
+             dont have the thermometer, dont have our thermometer, dont own a thermometer,
+             do not have thermometer, do not have a thermometer, do not have any thermometer,
+             havent got a thermometer, have not got a thermometer, without a thermometer,
+             dont have one, do not have one, thermometer is broken, thermometer is not working,
+             thermometer isnt working, thermometer not working,
+             nahi mapa, nahin mapa, nai mapa, nahi napa, nahin napa, nai napa, nai napya, nahi napya, nai naapya,
+             mapa nahi, mapa nahin, napa nahi, napa nahin, thermometer nahi hai, thermometer nahin hai,
+             thermometer nai hai, thermometer nai ae, paas thermometer nahi, paas thermometer nahin,
+             kol thermometer nai, koi thermometer nahi, koi thermometer nahin, thermometer kharab,
+             نہیں ماپا, نہیں ناپا, ماپا نہیں, ناپا نہیں, نہیں ماپ, نہیں ناپ, تھرمامیٹر نہیں ہے, پاس تھرمامیٹر نہیں,
+             کوئی تھرمامیٹر نہیں, تھرمامیٹر موجود نہیں, تھرمامیٹر خراب,
+             نئیں ناپیا, نئیں ماپیا, ناپیا نئیں, نئیں ناپ, تھرمامیٹر نئیں اے, کول تھرمامیٹر نئیں, کوئی تھرمامیٹر نئیں]
+    unclear: !line retry.temperature   # said when the reply is not a number
+    unclear_twice: not sure            # then taken as not sure, and the check moves on
     reportable: coached
 
   runny_nose:
@@ -1614,7 +1773,7 @@ display:
     OTHER_WORRY: "Something else is worrying the parent - outside the guideline, needs emergency care"
   signs:
     unable_to_drink: "the child cannot drink or breastfeed"
-    vomits_everything: "the child vomits everything"
+    vomits_everything: "the child vomited everything in the last 6 hours"
     convulsions: "the child has had a fit"
     lethargic_or_unconscious: "the child is unusually sleepy or hard to wake"
     cough_or_difficult_breathing: "the child has a cough or trouble breathing"
@@ -1623,6 +1782,7 @@ display:
     chest_indrawing: "the skin below the ribs pulls in"
     stridor: "there is a harsh sound when breathing in"
     diarrhoea: "the child has diarrhoea"
+    diarrhoea_any_vomiting: "the child has vomited in the last 6 hours"
     diarrhoea_duration_days: "how many days the diarrhoea has lasted"
     blood_in_stool: "there is blood in the stool"
     restless_irritable: "the child is restless and hard to settle"
@@ -1631,7 +1791,7 @@ display:
     drinking_eagerly_thirsty: "the child drinks eagerly, as if very thirsty"
     skin_pinch_very_slow: "a pinch of skin takes over 2 seconds to flatten"
     skin_pinch_slow: "a pinch of skin is slow to flatten"
-    fever: "the child has a fever"
+    fever: "the child has a fever, or had one during this illness"
     fever_duration_days: "how many days the fever has lasted"
     fever_every_day: "the fever has been there every day"
     stiff_neck: "the child cannot bend their chin to their chest"
@@ -1679,5 +1839,7 @@ display:
   sources:
     asked_parent: "Parent answered the question"
     asked_coached: "Parent checked this themselves, following instructions - less certain"
+    not_measured: "Parent has not measured it"
+    from_reading: "From the temperature reading"
     extracted: "Understood from the parent's own words"
     carried: "Already on record"

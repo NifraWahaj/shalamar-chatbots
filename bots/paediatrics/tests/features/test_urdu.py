@@ -33,7 +33,7 @@ def test_every_question_has_its_urdu(check):
     check("nothing for a question that is gone", sorted(set(URDU["signs"]) - set(asked)), [])
     intros = {m["id"] for m in e.modules if m.get("intro")}
     check("every section intro", sorted(intros - set(URDU["modules"])), [])
-    check("the answer buttons", sorted(URDU["buttons"]), ["no", "not sure", "yes"])
+    check("the answer buttons", sorted(URDU["buttons"]), ["no", "not measured", "not sure", "yes"])
 
 
 def test_written_in_urdu(check):
@@ -56,7 +56,7 @@ def urdu_family(tmp_path, language="Urdu – اردو"):
     out = registration.register(
         store, {"name": "N", "username": "n"}, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}]
     )
-    for text in (out["codes"][0]["code"], language, "I agree"):
+    for text in (out["codes"][0]["code"], language, "I agree", "Yes"):
         conv.handle(CH, PHONE, text)
     conv.handle(CH, PHONE, "Yes")
     return store, conv
@@ -149,12 +149,12 @@ FILL = {
 KEPT = re.compile(
     r"\"[^\"]*\"|Zara|Dr\. Test|Amoxicillin|she fell|cough|ml\b|Shalamar Hospital, 2 Shalimar Link Road.*54000|https://\S+"
 )
-# Rulebook parts the family never reads: ids, word lists, sources, staff labels, vaccine names.
+# Rulebook parts the family never reads: ids, word lists, sources, staff labels, vaccine names, and the sheet staff read out.
 NOT_SAID = re.compile(
     r"\.(source|id|words|when|phrases|whole_message|match|not_if|unless|key|sign|improved_if|if_not|if_unsure|"
     r"skip_if|not_with|only_with|visit|colour|image|picture|video|emoji|name|urgent_source|behind_source|vaccines|"
     r"food|pause_reasons|label|already_has|classifications)\b|^language\.|^staff_messages\[\d\]\.label|"
-    r"^result\.location\.|^emergency\.(?!response)|^injury\.(?!response)|^out_of_scope\.(?!now)"
+    r"^result\.location\.|^consent\.sheet|^emergency\.(?!response)|^injury\.(?!response)|^out_of_scope\.(?!now)"
 )
 FAMILY_FACING = (
     "tiers", "return_advice", "result", "not_covered", "out_of_scope", "injury", "immunisation",

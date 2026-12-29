@@ -93,7 +93,7 @@ class Phone:
         if enrol:
             code = registration.register(self.store, STAFF, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}])
             signing = Chat(self.conv)  # the platform's sign-up, without the router (no route yet)
-            for text in (code["codes"][0]["code"], "English", "I agree"):
+            for text in (code["codes"][0]["code"], "English", "I agree", "Yes"):
                 signing.handle(whatsapp.CHANNEL, PHONE, text)
 
     def say(self, text: str, tap: str | None = None, row: str | None = None) -> list[str]:
@@ -408,7 +408,7 @@ def test_consent_per_programme(check, tmp_path, monkeypatch):
     check(
         "agreed: its thanks, then it opens",
         phone.say("I agree"),
-        [SAMPLE_DESCRIPTION.consent_thanks, "sample: first question"],
+        ["(audio)", SAMPLE_DESCRIPTION.consent_thanks, "sample: first question"],  # read aloud first
     )
     check("kept for the programme", phone.store.consent(PHONE, SAMPLE), "agreed")
     phone.say("menu")

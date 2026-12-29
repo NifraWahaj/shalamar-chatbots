@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable, Mapping
+from functools import cache
 
 from shalamar import languages
 
@@ -29,6 +31,36 @@ def _tidy(text: str) -> str:
         return t
     t = re.sub(r"[.,!۔،]+", " ", t).replace("'", "")
     return " ".join(t.split()).strip("?؟ ") or t.strip()
+
+
+@cache
+def _whole_words(phrases: tuple[str, ...]) -> re.Pattern[str]:
+    """Any of these words or phrases, whole, as one pattern (a chatbot's list can be long)."""
+    return re.compile(rf"\b(?:{'|'.join(re.escape(p) for p in phrases)})\b", re.IGNORECASE)
+
+
+def phrase_with(text: str, words: Iterable[str], *, aside: Iterable[str] = (), limit: int = 80) -> str | None:
+    """The part of a message that holds one of these words, as the family wrote it ("fell off the bed"),
+    or None. Whole words only, so "cut" is not found in "cute". `aside`: ordinary phrases that only look
+    like one, taken out before looking ("fell asleep"); the rest of the message is still read. For any
+    chatbot's own list of words, such as what is an emergency only to it."""
+    look, skip = tuple(words), tuple(aside)
+    if not look:
+        return None
+    for part in re.split(r"[.!?;\n]+", text):
+        phrase = " ".join(part.split())
+        rest = _whole_words(skip).sub(" ", phrase) if skip else phrase
+        if _whole_words(look).search(rest):
+            return phrase if len(phrase) <= limit else phrase[: limit - 1].rstrip() + "…"
+    return None
+
+
+def respelt(text: str, spellings: Mapping[str, Iterable[str]]) -> str:
+    """The message with each listed misspelling as the word it stands for (`{fever: [fevr, fevar]}`), so
+    that a chatbot's own reader finds it. Whole words only. For reading, never for what is kept or quoted."""
+    for word, typed in spellings.items():
+        text = _whole_words(tuple(typed)).sub(word, text)
+    return text
 
 
 def wants_voice(text: str) -> bool | None:

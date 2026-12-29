@@ -13,10 +13,11 @@ from shalamar.typed import _tidy
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.steps import emergency, next_question
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.answers import _NOT_MEASURED, _asked_source, _OutOfRange, parse_answer
+from shalamar_paediatrics.reading.answers import _asked_source, _not_measured, _OutOfRange, parse_answer
 from shalamar_paediatrics.reading.commands import _PICTURE_WORDS
 from shalamar_paediatrics.reading.symptoms import _mentioned
 from shalamar_paediatrics.rules.engine import Engine
+from shalamar_paediatrics.rules.logic import FROM_READING, NOT_MEASURED
 from shalamar_paediatrics.rules.questions import collect_signs
 from shalamar_paediatrics.store import Place, in_check
 from shalamar_paediatrics.wording.question_replies import _aloud, _key, _picture
@@ -66,13 +67,12 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
         return [Reply("picture", data={"image": _picture(spec)})]
 
     retried = state["retried"]
-    # A temperature they cannot measure now ("no", "no thermometer"): not known, and
-    # not asked again - "not sure" is the one that is asked once more.
-    if spec.get("unit") == "temperature" and _tidy(text) in _NOT_MEASURED:
-        retried = retried | {pending}
-        turn.move(retried=retried)
+    # A temperature they have not measured (the button, "no", "we don't have a thermometer"): kept as
+    # that, and not asked again - "not sure" is the one that is asked once more.
+    if _not_measured(spec, text):
         turn.audit("not_measured", detail=f"{check} {pending}")
-        text = "not sure"
+        turn.store.record_fact(check, pending, None, NOT_MEASURED)
+        return next_question.next_step(turn)
 
     value, understood = parse_answer(spec, text)
     read = Reading(check, pending, spec, text, value, understood, retried)
@@ -87,6 +87,10 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
     # something they can simply see is not the same as a parent performing a technique taught in
     # one message, and the rulebook prices those differently.
     turn.store.record_fact(check, pending, value if understood else None, _asked_source(spec))
+    # A reading that answers another question by itself (99.5 °F or above is fever): it is not asked.
+    opens = spec.get("opens")
+    if opens and understood and value is not None and value >= opens["at_least"]:
+        turn.store.record_fact(check, opens["sign"], True, FROM_READING)
     return next_question.next_step(turn)
 
 
@@ -188,12 +192,14 @@ def show_when_unsure(turn: Turn, state: Place, read: Reading) -> list[Reply] | N
 def not_understood(turn: Turn, state: Place, read: Reading) -> list[Reply] | None:
     """A sentence instead of an answer: asked again, with how to answer. A danger sign answered
     unclearly twice ("no he is having fits", then something just as mixed) counts as not sure, which
-    for a danger sign is an emergency: a parent is never left going round the same question. None: it
-    counts as not sure."""
-    if read.sign in danger_signs(turn.engine):
+    for a danger sign is an emergency: a parent is never left going round the same question. So does a
+    question the rulebook says it of (`unclear_twice`: the temperature). None: it counts as not sure."""
+    danger = read.sign in danger_signs(turn.engine)
+    if danger or read.spec.get("unclear_twice") == "not sure":
         unclear = "unclear:" + read.sign
         if unclear in read.retried:
-            turn.audit("unclear_danger_sign", detail=read.where)
+            if danger:
+                turn.audit("unclear_danger_sign", detail=read.where)
             return None
         turn.move(retried=read.retried | {unclear})
     if isinstance(read.value, _OutOfRange):
@@ -202,7 +208,7 @@ def not_understood(turn: Turn, state: Place, read: Reading) -> list[Reply] | Non
         # breathing types 0.
         hint = say("retry.not_right")
     elif read.spec["type"] == "number":
-        hint = say("retry.need_number")
+        hint = read.spec.get("unclear") or say("retry.need_number")
     else:
         hint = say("retry.tap_option")
     return [Reply("note", hint), prompts.question(turn.engine, read.sign)]

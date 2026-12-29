@@ -1,6 +1,6 @@
 [project]
 name = "shalamar-paediatrics"
-version = "2.0.0"
+version = "0.1.1"
 description = "The paediatric chatbot on Shalamar's shared WhatsApp number: IMNCI triage of a sick child, 2 months to 5 years (Pakistan IMNCI Chart Booklet, 2019)."
 requires-python = ">=3.13,<3.14"
 license = { text = "Proprietary" }

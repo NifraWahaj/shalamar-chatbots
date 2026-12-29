@@ -7,7 +7,7 @@ from shalamar.plug import Description, Field, Outcome, Registers, Reminders, Sou
 from shalamar_paediatrics.paths import KNOWLEDGE, LANGUAGES, MEDIA
 from shalamar_paediatrics.rules import guideline
 from shalamar_paediatrics.rules.engine import Engine
-from shalamar_paediatrics.words import pair, say
+from shalamar_paediatrics.words import in_each, say
 
 PROGRAMME = "paediatrics"
 # The booklet the rules come from, opened at a page from the "?" beside a question.
@@ -80,6 +80,7 @@ def _study_columns(sign_names: list[str]) -> tuple[str, ...]:
 DESCRIPTION = Description(
     programme=PROGRAMME,
     name="Paediatrics",
+    welcome=say("description.welcome"),
     menu_line=say("description.menu_line"),
     button=say("description.button"),
     pick_words=frozenset({"child", "child's illness", "pediatrics"}),
@@ -90,6 +91,10 @@ DESCRIPTION = Description(
     consent_decline=_CONSENT["decline"],
     consent_thanks=_CONSENT["thanks"],
     consent_declined=_CONSENT["declined"],
+    study_question=_CONSENT["study"],
+    study_yes=_CONSENT["study_yes"],
+    study_no=_CONSENT["study_no"],
+    study_declined=_CONSENT["study_declined"],
     outcomes=(
         Outcome(
             "emergency",
@@ -147,8 +152,9 @@ DESCRIPTION = Description(
             Field("dob", "Date of birth", "date"),
             Field("mr", "MR number", "mr", required=False),
         ),
-        ask_first=pair("desk.ask_first"),
-        slip_line=pair("desk.slip_line"),
+        ask_first=in_each("desk.ask_first"),
+        sheet=tuple((point["heading"], point["text"]) for point in _RULES["consent"]["sheet"]),
+        slip_line=in_each("desk.slip_line"),
     ),
     # Its own lines in every language, and its pictures, clips and voice notes.
     languages=LANGUAGES,

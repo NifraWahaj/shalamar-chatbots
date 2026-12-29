@@ -1,22 +1,36 @@
 > <code>
-< (audio language.spoken.ogg)
-< Which language would you like to use?
-آپ کون سی زبان استعمال کرنا چاہیں گے؟
+< (audio description.welcome.ogg)
+< Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!
 
-To change it later, type urdu or english.
-بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+تسیں کیہڑی زبان چاہندے او؟
+
+To change it later, type urdu, punjabi or english.
+بعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔
     [1] English
     [2] Urdu – اردو
+    [3] Punjabi – پنجابی
 > [taps] Urdu – اردو
+< (audio d86f4da037980d84a161aaae9f4b0bac.ogg)
+< کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟
+
+آپ کسی بھی وقت "آواز بند" لکھ کر انہیں روک سکتے ہیں۔
+    [1] ہاں
+    [2] نہیں
+> [taps] ہاں
 < (audio consent.text.ogg)
-< یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
+< یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟
     [1] میں متفق ہوں
     [2] میں متفق نہیں ہوں
 > [taps] میں متفق ہوں
-< (audio 75543486dc7c9b61a2de6fd8e77cc4f0.ogg)
-< یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔
-
-سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
+< (audio study.text.ogg)
+< آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟
+    [1] ہاں
+    [2] نہیں
+> [taps] ہاں
+< (audio consent.thanks.ogg)
+< شکریہ۔
 
 کیا یہ Sana (2 سال) کے بارے میں ہے؟
     [1] ہاں
@@ -36,7 +50,7 @@ To change it later, type urdu or english.
     [not sure] پتہ نہیں
 > جی ہاں
 < (audio signs.vomits_everything.question.ogg)
-< کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟
+< پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلایا، سب الٹی میں نکل گیا اور پیٹ میں کچھ نہیں ٹھہرا؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
@@ -48,7 +62,7 @@ To change it later, type urdu or english.
     [not sure] پتہ نہیں
 > نہیں
 < (audio signs.lethargic_or_unconscious.question.ogg)
-< کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
+< کیا آپ کے بچے کو جگانا مشکل ہے، یا جاگتے ہوئے بھی آپ کو کوئی جواب نہیں ملتا؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
@@ -103,8 +117,16 @@ To change it later, type urdu or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
+< (audio signs.temperature_f.question.ogg)
+< اگر آپ کے پاس تھرمامیٹر ہے تو اسے بچے کی بغل میں رکھیں، جب تک بیپ کی آواز نہ آئے، یا جتنی دیر اس کی ہدایات میں لکھا ہو۔
+
+آپ کے بچے کا درجہ حرارت فارن ہائیٹ (°F) میں کتنا ہے؟ اگر نہیں ماپا تو "نہیں ماپا" پر ٹیپ کریں۔
+    [not measured] نہیں ماپا
+< 🖼️
+    [show picture] تصویر دکھائیں
+> نہیں
 < (audio signs.fever.question.ogg)
-< کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ حرارت 99.5 °F یا اس سے زیادہ ہے)؟
+< کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر جسم گرم لگتا ہے؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
@@ -144,7 +166,7 @@ To change it later, type urdu or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > [taps] ہاں
-< (audio 6e8ed8a03c458b2e564c483a5da68f3a.ogg)
+< (audio 24c42ef527d386e5635efbe4b850cde0.ogg)
 < *🟢 گھر پر دیکھ بھال: آپ Sana کی دیکھ بھال گھر پر کر سکتے ہیں۔*
 
 *فوراً شالامار ایمرجنسی جائیں اگر Sana:*
@@ -159,8 +181,8 @@ To change it later, type urdu or english.
 شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور
 https://share.google/bXdQycIbHPGZ53SRE
 
-یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔
-< (audio ca597be291c7d443dea3a34527efcee9.ogg)
+یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔ اگر آپ پریشان ہوں تو ہمیشہ شالامار آئیں۔
+< (audio b17646f028c94b8256072fb357add461.ogg)
 < اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہیں۔
 
 ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں Sana کو یہ نہیں ملیں تو شالامار میں مانگیں۔
@@ -193,6 +215,7 @@ https://share.google/bXdQycIbHPGZ53SRE
    <check 1> | cough_duration_days | 2.0 | asked_parent | 
    <check 1> | recurrent_wheeze | false | asked_parent | 
    <check 1> | diarrhoea | false | asked_parent | 
+   <check 1> | temperature_f | null | not_measured | 
    <check 1> | fever | false | asked_parent | 
    <check 1> | ear_problem | false | asked_parent | 
    <check 1> | oedema_both_feet | false | asked_coached | 
@@ -203,16 +226,19 @@ https://share.google/bXdQycIbHPGZ53SRE
 == findings
    <check 1> | COUGH_OR_COLD | green | 1 | rule matched | 1.0 | 
 == check-ins
-   <check 1> | scheduled | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "Does {name} vomit up everything, even water?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} unusually sleepy or hard to wake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "better_now", "text": "Is {name} better than when we last spoke?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | 
+   <check 1> | scheduled | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "In the last 6 hours, has {name} vomited up everything, every feed and every drink, so that nothing stayed down?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "better_now", "text": "Is {name} better than when we last spoke?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | 
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   out | choice |  | paediatrics | Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot! /  | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/description.welcome.ogg"}
    in | text |  | paediatrics | 2 | {}
-   out | choice |  | paediatrics | یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جواب | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
+   out | choice |  | paediatrics | کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟ /  / آپ کسی بھ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
+   in | text |  | paediatrics | 1 | {}
+   out | choice |  | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
+   in | text |  | paediatrics | 1 | {}
+   out | choice |  | paediatrics | آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے می | {"options": [{"id": "study_yes", "label": "\u06c1\u0627\u06ba"}, {"id": "study_no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
    in | text | <check 1> | paediatrics | 1 | {}
-   out | note | <check 1> | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {}
-   out | note | <check 1> | paediatrics | سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز ب | {}
+   out | note | <check 1> | paediatrics | شکریہ۔ | {}
    out | choice | <check 1> | paediatrics | کیا یہ Sana (2 سال) کے بارے میں ہے؟ | {"options": [{"id": "<child 1>", "label": "\u06c1\u0627\u06ba"}, {"id": "__other__", "label": "\u0646\u06c1\u06cc\u06ba"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | question | <check 1> | paediatrics | آج Sana کے بارے میں کیا پریشانی ہے؟ | {}
@@ -221,11 +247,11 @@ https://share.google/bXdQycIbHPGZ53SRE
    out | instruction | <check 1> | paediatrics | اپنے بچے کو کچھ پینے کو دیں، یا ماں کا دودھ پلائیں۔ | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "convulsions"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا م | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.lethargic_or_unconscious.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
+   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو جگانا مشکل ہے، یا جاگتے ہوئے بھی آپ کو کوئی | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.lethargic_or_unconscious.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "lethargic_or_unconscious"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کو کھانسی ہے، یا سانس لینے میں مشکل ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.cough_or_difficult_breathing.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "cough_or_difficult_breathing"}
@@ -244,7 +270,10 @@ https://share.google/bXdQycIbHPGZ53SRE
    in | text | <check 1> | paediatrics | نہیں | {"pending": "recurrent_wheeze"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "diarrhoea"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ  | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever.question.ogg"}
+   out | instruction | <check 1> | paediatrics | اگر آپ کے پاس تھرمامیٹر ہے تو اسے بچے کی بغل میں رکھیں، جب ت | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | آپ کے بچے کا درجہ حرارت فارن ہائیٹ (°F) میں کتنا ہے؟ اگر نہی | {"options": [{"id": "not measured", "label": "\u0646\u06c1\u06cc\u06ba \u0645\u0627\u067e\u0627"}], "audio": "audio/ur-female/signs.temperature_f.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   in | text | <check 1> | paediatrics | نہیں | {"pending": "temperature_f"}
+   out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "fever"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کے کان میں درد ہے، یا کان سے پانی بہہ رہا ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.ear_problem.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "ear_problem"}
@@ -257,7 +286,7 @@ https://share.google/bXdQycIbHPGZ53SRE
    in | text | <check 1> | paediatrics | نہیں | {"pending": "other_worry"}
    out | question | <check 1> | paediatrics | ایک اور بات۔ اب تک Sana کو پیدائش، 6 ہفتے، 10 ہفتے، 14 ہفتے، | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}]}
    in | text | <check 1> | paediatrics | yes | {}
-   out | result | <check 1> | paediatrics |  | {"colour": "green", "header": "\u06af\u06be\u0631 \u067e\u0631 \u062f\u06cc\u06a9\u06be \u0628\u06be\u0627\u0644: \u0622\u067e Sana \u06a9\u06cc \u062f\u06cc\u06a9\u06be \u0628\u06be\u0627\u0644 \u06af\u06be\u0631 \u067e\u0631 \u06a9\u0631 \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba\u06d4", "action": "\u0634\u0627\u0644\u0627\u0645\u0627\u0631 (24 \u06af\u06be\u0646\u0679\u06d2): \u200e042-111-205-205\n\u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u06c1\u0633\u067e\u062a\u0627\u0644\u060c 2 \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0646\u06a9 \u0631\u0648\u0688\u060c \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0627\u0631\u06cc\u06a9\u0633 \u06a9\u0627\u0644\u0648\u0646\u06cc\u060c \u0644\u0627\u06c1\u0648\u0631\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "cough or cold", "certain": true, "detail": "", "confidence": 1.0, "low_confidence": false, "confidence_note": ""}], "notes": [], "escalated": false, "cautious": false, "home_care": null, "advice": {"heading": "\u0641\u0648\u0631\u0627\u064b \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc \u062c\u0627\u0626\u06cc\u06ba \u0627\u06af\u0631 Sana:", "signs": ["\u06a9\u0686\u06be \u067e\u06cc \u0646\u06c1 \u0633\u06a9\u06d2 \u06cc\u0627 \u0645\u0627\u06ba \u06a9\u0627 \u062f\u0648\u062f\u06be \u0646\u06c1 \u067e\u06cc \u0633\u06a9\u06d2", "\u0632\u06cc\u0627\u062f\u06c1 \u0628\u06cc\u0645\u0627\u0631 \u06c1\u0648 \u062c\u0627\u0626\u06d2", "\u0628\u062e\u0627\u0631 \u0645\u06cc\u06ba \u0645\u0628\u062a\u0644\u0627 \u06c1\u0648 \u062c\u0627\u0626\u06d2", "\u062a\u06cc\u0632 \u062a\u06cc\u0632 \u0633\u0627\u0646\u0633 \u0644\u06cc\u0646\u06d2 \u0644\u06af\u06d2", "\u0645\u0634\u06a9\u0644 \u0633\u06d2 \u0633\u0627\u0646\u0633 \u0644\u06cc\u0646\u06d2 \u0644\u06af\u06d2"]}, "follow_up": {"lines": ["\u0634\u0627\u0644\u0627\u0645\u0627\u0631 3 \u062f\u0646 \u0628\u0639\u062f Sana \u06a9\u06cc \u062e\u06cc\u0631\u06cc\u062a \u0645\u0639\u0644\u0648\u0645 \u06a9\u0631\u06d2 \u06af\u0627\u06d4 \u0627\u06af\u0631 72 \u06af\u06be\u0646\u0679\u0648\u06ba \u0645\u06cc\u06ba Sana \u06a9\u06cc \u0637\u0628\u06cc\u0639\u062a \u0628\u06c1\u062a\u0631 \u0646\u06c1 \u06c1\u0648 \u062a\u0648 \u062f\u06a9\u06be\u0627\u0646\u06d2 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0644\u0627\u0626\u06cc\u06ba\u06d4"]}, "emoji": "\ud83d\udfe2", "footer": "\u06cc\u06c1 \u0635\u0631\u0641 \u0627\u0633 \u0628\u0627\u062a \u06a9\u0627 \u0627\u0646\u062f\u0627\u0632\u06c1 \u06c1\u06d2 \u06a9\u06c1 \u0628\u0686\u06d2 \u06a9\u0648 \u06a9\u062a\u0646\u06cc \u062c\u0644\u062f\u06cc \u062f\u06a9\u06be\u0627\u0646\u0627 \u06c1\u06d2\u060c \u062a\u0634\u062e\u06cc\u0635 \u0646\u06c1\u06cc\u06ba\u06d4", "why": null}
+   out | result | <check 1> | paediatrics |  | {"colour": "green", "header": "\u06af\u06be\u0631 \u067e\u0631 \u062f\u06cc\u06a9\u06be \u0628\u06be\u0627\u0644: \u0622\u067e Sana \u06a9\u06cc \u062f\u06cc\u06a9\u06be \u0628\u06be\u0627\u0644 \u06af\u06be\u0631 \u067e\u0631 \u06a9\u0631 \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba\u06d4", "action": "\u0634\u0627\u0644\u0627\u0645\u0627\u0631 (24 \u06af\u06be\u0646\u0679\u06d2): \u200e042-111-205-205\n\u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u06c1\u0633\u067e\u062a\u0627\u0644\u060c 2 \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0646\u06a9 \u0631\u0648\u0688\u060c \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0627\u0631\u06cc\u06a9\u0633 \u06a9\u0627\u0644\u0648\u0646\u06cc\u060c \u0644\u0627\u06c1\u0648\u0631\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "cough or cold", "certain": true, "detail": "", "confidence": 1.0, "low_confidence": false, "confidence_note": ""}], "notes": [], "escalated": false, "cautious": false, "home_care": null, "advice": {"heading": "\u0641\u0648\u0631\u0627\u064b \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc \u062c\u0627\u0626\u06cc\u06ba \u0627\u06af\u0631 Sana:", "signs": ["\u06a9\u0686\u06be \u067e\u06cc \u0646\u06c1 \u0633\u06a9\u06d2 \u06cc\u0627 \u0645\u0627\u06ba \u06a9\u0627 \u062f\u0648\u062f\u06be \u0646\u06c1 \u067e\u06cc \u0633\u06a9\u06d2", "\u0632\u06cc\u0627\u062f\u06c1 \u0628\u06cc\u0645\u0627\u0631 \u06c1\u0648 \u062c\u0627\u0626\u06d2", "\u0628\u062e\u0627\u0631 \u0645\u06cc\u06ba \u0645\u0628\u062a\u0644\u0627 \u06c1\u0648 \u062c\u0627\u0626\u06d2", "\u062a\u06cc\u0632 \u062a\u06cc\u0632 \u0633\u0627\u0646\u0633 \u0644\u06cc\u0646\u06d2 \u0644\u06af\u06d2", "\u0645\u0634\u06a9\u0644 \u0633\u06d2 \u0633\u0627\u0646\u0633 \u0644\u06cc\u0646\u06d2 \u0644\u06af\u06d2"]}, "follow_up": {"lines": ["\u0634\u0627\u0644\u0627\u0645\u0627\u0631 3 \u062f\u0646 \u0628\u0639\u062f Sana \u06a9\u06cc \u062e\u06cc\u0631\u06cc\u062a \u0645\u0639\u0644\u0648\u0645 \u06a9\u0631\u06d2 \u06af\u0627\u06d4 \u0627\u06af\u0631 72 \u06af\u06be\u0646\u0679\u0648\u06ba \u0645\u06cc\u06ba Sana \u06a9\u06cc \u0637\u0628\u06cc\u0639\u062a \u0628\u06c1\u062a\u0631 \u0646\u06c1 \u06c1\u0648 \u062a\u0648 \u062f\u06a9\u06be\u0627\u0646\u06d2 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0644\u0627\u0626\u06cc\u06ba\u06d4"]}, "emoji": "\ud83d\udfe2", "footer": "\u06cc\u06c1 \u0635\u0631\u0641 \u0627\u0633 \u0628\u0627\u062a \u06a9\u0627 \u0627\u0646\u062f\u0627\u0632\u06c1 \u06c1\u06d2 \u06a9\u06c1 \u0628\u0686\u06d2 \u06a9\u0648 \u06a9\u062a\u0646\u06cc \u062c\u0644\u062f\u06cc \u062f\u06a9\u06be\u0627\u0646\u0627 \u06c1\u06d2\u060c \u062a\u0634\u062e\u06cc\u0635 \u0646\u06c1\u06cc\u06ba\u06d4 \u0627\u06af\u0631 \u0622\u067e \u067e\u0631\u06cc\u0634\u0627\u0646 \u06c1\u0648\u06ba \u062a\u0648 \u06c1\u0645\u06cc\u0634\u06c1 \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0622\u0626\u06cc\u06ba\u06d4", "why": null}
    out | advice | <check 1> | paediatrics | اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہ | {}
    out | advice | <check 1> | paediatrics | ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہی | {}
    in | text |  | paediatrics | شکریہ | {}
@@ -270,7 +299,10 @@ https://share.google/bXdQycIbHPGZ53SRE
    access_granted |  |  | 
    child_code_accepted | <child 1> |  | 
    language_chosen |  | ur | 
+   read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
+   study_agreed |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
+   not_measured |  | <check 1> temperature_f | 
    immunisation | <child 1> | <check 1> True | 
    completed_assessment | <child 1> | <check 1> green | 

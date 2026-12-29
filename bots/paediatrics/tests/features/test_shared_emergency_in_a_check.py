@@ -44,3 +44,9 @@ def test_every_emergency_word_of_its_own_is_shared(check, monkeypatch):
     own = Engine().rules["emergency"]
     missed = [w for w in (*own["phrases"], *own["whole_message"]) if not emergencies.found(w)]
     check("so it is answered at the menu too", missed, [])
+
+
+def test_every_shared_emergency_word_is_its_own(check):
+    """A word added only to the shared list would get the platform's reply and leave the check open."""
+    own = {emergencies._plain(w) for w in Engine().rules["emergency"]["phrases"]}
+    check("so its own reply closes the check", sorted(REAL_WORDS()[0] - own), [])

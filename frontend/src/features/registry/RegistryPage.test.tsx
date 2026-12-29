@@ -33,6 +33,7 @@ async function openForm(user: User) {
   const form = await screen.findByRole('dialog', { name: 'Register a family' });
   expect(within(form).getByRole('button', { name: 'Register and issue code' })).toBeDisabled();
   await user.click(within(form).getByRole('checkbox', { name: 'The family agreed: Sample' }));
+  await user.click(within(form).getByRole('checkbox', { name: 'Also agreed to the study: Sample' }));
 }
 
 async function fill(user: User, child: string) {
@@ -93,6 +94,7 @@ describe('Patient Registry', () => {
         programme: 'sample',
         values: { name: 'Ali', dob: '2025-01-10', mr: '' },
         agreed: true,
+        study: true,
         to_existing: false,
         confirm_duplicate: false,
       },
@@ -316,6 +318,21 @@ describe('Patient Registry', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Change chatbot language to English' }));
     await user.click(await screen.findByRole('button', { name: 'Change to English' }));
     await vi.waitFor(() => expect(sent).toEqual({ phone: '923001112223', language: 'en' }));
+  });
+
+  // The study's sheet is read out in the family's own language.
+  it('shows the sheet to read out, by language, beside the tick', async () => {
+    const { user } = renderApp('/families');
+    await openForm(user);
+    expect(await screen.findByRole('region', { name: 'Sheet: English' })).toHaveTextContent(
+      'To try out a sample.',
+    );
+    await user.click(screen.getByRole('tab', { name: 'پنجابی' }));
+    expect(await screen.findByRole('region', { name: 'Sheet: پنجابی' })).toHaveAttribute('dir', 'rtl');
+    // Then the question itself, in all three.
+    expect(screen.getByText('Do you agree, for your child?')).toHaveAttribute('lang', 'en');
+    expect(screen.getByText('کیا آپ متفق ہیں؟')).toHaveAttribute('lang', 'ur');
+    expect(screen.getByText('کی تسیں متفق او؟')).toHaveAttribute('lang', 'pa');
   });
 
   // A family has one number, so a wrong digit sends every code to a stranger: staff must be

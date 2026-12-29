@@ -1628,6 +1628,18 @@ export interface components {
             /** Error */
             error: string;
         };
+        /**
+         * AskFirst
+         * @description What staff read to a family before it agrees, in one language.
+         */
+        AskFirst: {
+            /** Language */
+            language: string;
+            /** Right To Left */
+            right_to_left: boolean;
+            /** Text */
+            text: string;
+        };
         /** Assignment */
         Assignment: {
             /** Assigned At */
@@ -2226,6 +2238,13 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** ChatbotLanguage */
+        ChatbotLanguage: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** ChatbotPause */
         ChatbotPause: {
             /** Name */
@@ -2802,7 +2821,7 @@ export interface components {
         LanguageIn: {
             /**
              * Language
-             * @description en or ur.
+             * @description One of languages/languages.yaml, by its code.
              */
             language: string;
             /** Phone */
@@ -2999,9 +3018,9 @@ export interface components {
         NumberProgramme: {
             /**
              * Ask First
-             * @description What staff read to the family first: English, Urdu; or blank.
+             * @description What staff read to the family first, by language; or empty.
              */
-            ask_first: string[];
+            ask_first: components["schemas"]["AskFirst"][];
             /** Consent */
             consent: string | null;
             /**
@@ -3037,10 +3056,20 @@ export interface components {
              */
             several: boolean;
             /**
+             * Sheet
+             * @description The longer sheet read out before it, by language; or empty.
+             */
+            sheet: components["schemas"]["Sheet"][];
+            /**
              * Slip Line
-             * @description The slip's line for this chatbot: English, Urdu; or blank.
+             * @description The slip's line for this chatbot: English, then each other language (blank where not agreed).
              */
             slip_line: string[];
+            /**
+             * Study
+             * @description It asks families about its study, apart from using it.
+             */
+            study: boolean;
         };
         /** Ok */
         Ok: {
@@ -3364,9 +3393,9 @@ export interface components {
         RegisterForm: {
             /**
              * Ask First
-             * @description What staff read to the family first: English, Urdu; or blank.
+             * @description What staff read to the family first, by language; or empty.
              */
-            ask_first: string[];
+            ask_first: components["schemas"]["AskFirst"][];
             /** Fields */
             fields: components["schemas"]["RegisterField"][];
             /** Many */
@@ -3386,10 +3415,20 @@ export interface components {
              */
             several: boolean;
             /**
+             * Sheet
+             * @description The longer sheet read out before it, by language; or empty.
+             */
+            sheet: components["schemas"]["Sheet"][];
+            /**
              * Slip Line
-             * @description The slip's line for this chatbot: English, Urdu; or blank.
+             * @description The slip's line for this chatbot: English, then each other language (blank where not agreed).
              */
             slip_line: string[];
+            /**
+             * Study
+             * @description It asks families about its study, apart from using it.
+             */
+            study: boolean;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -3437,6 +3476,12 @@ export interface components {
              * @enum {string}
              */
             relation?: "" | "Mother" | "Father" | "Guardian";
+            /**
+             * Study
+             * @description The family also agreed to its study (optional).
+             * @default false
+             */
+            study?: boolean;
             /**
              * To Existing
              * @description Add to a number already registered.
@@ -3492,6 +3537,11 @@ export interface components {
             elsewhere: boolean;
             /** Language */
             language: string | null;
+            /**
+             * Languages
+             * @description Those the chatbot can write in.
+             */
+            languages: components["schemas"]["ChatbotLanguage"][];
             /** Phone */
             phone: string;
             /** Programmes */
@@ -3608,6 +3658,30 @@ export interface components {
             ok: true;
             /** Sent */
             sent: string | null;
+        };
+        /**
+         * Sheet
+         * @description What staff read to a family before registering them, in one language.
+         */
+        Sheet: {
+            /** Language */
+            language: string;
+            /**
+             * Name
+             * @description The language's name in itself.
+             */
+            name: string;
+            /** Points */
+            points: components["schemas"]["SheetPoint"][];
+            /** Right To Left */
+            right_to_left: boolean;
+        };
+        /** SheetPoint */
+        SheetPoint: {
+            /** Heading */
+            heading: string;
+            /** Text */
+            text: string;
         };
         /**
          * Sibling

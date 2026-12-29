@@ -74,11 +74,16 @@ class Registers:
     many: str = "patients"
     several: bool = False  # more than one on a number
     fields: tuple[Field, ...] = (Field("name", "Name"),)
-    # What staff read to the family before ticking that they agree, and the line under the hospital's
-    # name on the slip they are given with the code: in English and, agreed, in Urdu. None: the tick
-    # alone, and the chatbot's name.
-    ask_first: tuple[str, str] = ("", "")
-    slip_line: tuple[str, str] = ("", "")
+    # What staff read to the family before ticking that they agree: in English, then in each other
+    # language, in the order of languages/languages.yaml ("" where it is not agreed). None: the tick alone.
+    ask_first: tuple[str, ...] = ("", "")
+    # The longer sheet read out before it, if its study has one: each point's heading and words, as lines
+    # of its catalogue, shown in every language that has them all.
+    sheet: tuple[tuple[str, str], ...] = ()
+    # The line under the hospital's name on the slip they are given with the code: in English, then in
+    # each other language, in the order of languages/languages.yaml ("" where it is not agreed). None:
+    # the chatbot's name.
+    slip_line: tuple[str, ...] = ("", "")
 
 
 @dataclass(frozen=True)
@@ -157,7 +162,8 @@ class Area:
     title: str
     questions: tuple[str, ...]  # ids in its Description.questions, each in one area only
     results: Mapping[str, Result] = dataclass_field(default_factory=dict)  # by an id of the chatbot's own
-    gated: bool = False  # the first question decides whether the others are asked
+    gated: bool = False  # one question decides whether those after it are asked: the first, or
+    gate_at: int = 0  # the one with this many before it, which are asked whatever its answer
 
 
 # The buttons under each of a reminder's questions, by what it asks; "stop" asks the stop question.
@@ -263,14 +269,25 @@ class Description:
     pick_words: frozenset[str]  # what picks it from the menu besides its number and its button
     register_line: str  # what a number not registered for it is told when it picks it
     case_prefix: str  # its case numbers: P-0001
-    # Its research consent (each chatbot is its own study), asked by the platform the first time a
-    # number uses it (src/shalamar/signup.py): the question, its two buttons, and what follows.
+    # What a family agrees to before using it, asked by the platform the first time a number uses it
+    # (src/shalamar/signup.py): the question, its two buttons, the thanks once they are signed up, and
+    # what a family that does not agree is told (nothing more is asked).
     consent: str
     consent_agree: str
     consent_decline: str
     consent_thanks: str
     consent_declined: str
     time_limit: float = 20.0  # seconds it may take over one message
+    # Its research study, optional: asked after `consent` is agreed, with its two buttons and what a
+    # family that says no is told. Either answer carries on; only a yes puts the family's cases in
+    # the study export (src/shalamar/study.py). "": no study question.
+    study_question: str = ""
+    study_yes: str = ""
+    study_no: str = ""
+    study_declined: str = ""
+    # Its greeting, above the language question the first time that is asked: sent as it is, since the
+    # family has not chosen a language yet. "": the question alone.
+    welcome: str = ""
     # For its cases on the staff pages (src/shalamar/cases.py), all optional: every result a case can
     # come to, as many as it has, most urgent first; what a family is told when staff stop the chatbot
     # for them, and when it answers them again; and the agreed messages staff may send
@@ -373,6 +390,10 @@ def description_problem(d: object) -> str | None:
     ):
         if not str(getattr(d, field) or "").strip():
             return f"{field} is empty"
+    if d.study_question and not all(
+        str(getattr(d, f) or "").strip() for f in ("study_yes", "study_no", "study_declined")
+    ):
+        return "study needs study_yes, study_no and study_declined"
     # WhatsApp's limits for where each line is shown (src/shalamar/items.py), in English and, as
     # sent, in every language: words are never cut, so a description that does not fit is refused here.
     shown_as = {
@@ -381,6 +402,11 @@ def description_problem(d: object) -> str | None:
         "consent_agree": items.BUTTON_MAX,
         "consent_decline": items.BUTTON_MAX,
         "consent": items.BUTTONS_BODY_MAX,
+        "study_yes": items.BUTTON_MAX,
+        "study_no": items.BUTTON_MAX,
+        "study_question": items.BUTTONS_BODY_MAX,
+        "study_declined": items.TEXT_MAX,
+        "welcome": 200,  # above the language question, in one message with it
         "register_line": items.TEXT_MAX,
         "consent_thanks": items.TEXT_MAX,
         "consent_declined": items.TEXT_MAX,
@@ -559,6 +585,8 @@ def path_problem(d: Description) -> str | None:
     for area in d.path:
         if not isinstance(area, Area) or not area.title.strip() or not area.questions:
             return "path: each must be a plug.Area with a title and at least one question"
+        if not 0 <= area.gate_at < len(area.questions):
+            return f"path: gate_at, in {area.title!r}, is not the place of one of its questions"
         for q in area.questions:
             if q not in d.questions:
                 return f"path: {q!r}, in {area.title!r}, is not one of its questions"
@@ -609,6 +637,8 @@ def registers_problem(r: Registers | None) -> str | None:
         return "registers: several on a number needs fields to tell them apart"
     if any(len(w) > 600 for w in r.ask_first) or any(len(w) > 60 for w in r.slip_line):
         return "registers: ask_first is at most 600 characters, slip_line 60"
+    if any(not 1 <= len(heading) <= 100 or not 1 <= len(text) <= 1000 for heading, text in r.sheet):
+        return "registers: each point of the sheet needs a heading of at most 100 characters and words of at most 1000"
     ids = [f.id for f in r.fields]
     if len(set(ids)) < len(ids):
         return "registers: a field is there twice"

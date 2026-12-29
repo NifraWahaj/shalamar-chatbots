@@ -8,7 +8,7 @@ under **?** on each page.
 ## 1. The Paediatrics chatbot
 
 A family sends a WhatsApp message about a sick child aged **2 months to 5 years**. The chatbot asks the
-questions of the **Pakistan IMNCI Chart Booklet (2019)** one at a time, in English or Urdu, with voice
+questions of the **Pakistan IMNCI Chart Booklet (2019)** one at a time, in English, Urdu or Punjabi, with voice
 notes, pictures and short clips. It then gives one of three results:
 
 | Result | Advice to the family |
@@ -30,18 +30,25 @@ by a Shalamar doctor, which is repeated exactly as the doctor entered it.
   decided by artificial intelligence.
 - The four danger signs are asked about for every child. The questions for each symptom that the child
   has (cough, diarrhoea, fever, ear problem) follow, and then the questions on nutrition and anaemia.
+- The temperature is asked before the fever question. A reading of 99.5 °F or above counts as fever. After a
+  lower reading, or if it was not measured, the parent is asked whether the child has had a fever during this
+  illness or feels hot to touch.
+- The danger sign "vomits everything" is asked about the last 6 hours. With diarrhoea, the parent is also asked
+  whether the child has vomited at all in the last 6 hours. This is recorded for the doctor and does not
+  change the result.
 - The most urgent finding determines the result.
 - Any danger sign, or the answer "not sure" to a danger sign, gives Emergency immediately.
 - The answer "not sure" to any other sign also gives Emergency if "yes" would do so, for example for a
   stiff neck. Where a picture or video exists, the question is first repeated once with it.
-- The following also give Emergency: emergency words in any message ("not breathing", "fitting"); an
-  injury, burn, bite or poisoning; a baby under 2 months; and the answer "something else worrying you".
+- The following also give Emergency: emergency words in any message ("not breathing", "fainted"); an
+  injury, burn, bite or poisoning written at any point; a baby under 2 months; and the answer "something else worrying you".
 
 ### Differences from the booklet
 
 | Booklet | Chatbot |
 |---|---|
 | A health worker examines the child | The parent observes the child, guided by an instruction and a picture or clip |
+| "Does the child vomit everything?", with no time limit | Asked about the last 6 hours |
 | Malaria risk depends on the area | Lahore is treated as high risk: fever without a severe sign gives a clinic visit today |
 | Cough for more than 14 days, or recurrent wheeze: non-urgent referral | Clinic visit today |
 | Follow-up after 3 to 30 days | Check-in within 72 hours; the family is told about later check-ups |
@@ -84,27 +91,35 @@ System Administrators work in every programme.
 1. Open **Patient Registry** and select **Register a family**. Enter the mobile number that the family
    uses on WhatsApp and state whose number it is. If the number is already registered, select **Open it**
    instead.
-2. If several chatbots are offered, tick each one that the family needs. **Read the sentence for each
-   chatbot to the family**, then tick **The family agreed**. Each chatbot requires its own tick, and the
-   Audit Log records who ticked it.
-3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name, date of birth
-   and MR number of each child.
+2. If several chatbots are offered, tick each one that the family needs. **Read the text for each
+   chatbot to the family**, in their language, then tick **The family agreed to use the chatbot**. Each
+   chatbot requires its own tick, and the Audit Log records who ticked it. The Paediatrics chatbot has the
+   study's sheet in English, Urdu and Punjabi: select the tab for the family's language. The question to ask
+   after it is shown in all three languages. If the family also agrees to take part in the study, tick **The
+   family also agreed to the study (optional)**. Registration does not need it. The Audit Log records the
+   answer, but the answer the family gives on WhatsApp is the one that decides whether their checks are in
+   the study export.
+3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name and date of
+   birth of each child. The MR number is optional: enter it if the child has one.
 4. Select **Register and issue code**. Each code is shown **once**, with a QR code. Read the code to the
-   family, let them scan it, or select **Print slip**. The family sends the code on WhatsApp from the
-   registered number. A code can be used once and expires after 24 hours.
+   family, let them scan it, or select **Print slip**. The slip is in English, with Urdu or Punjabi under
+   it: choose the family's language beside **Print slip** first. The family sends the code on WhatsApp from
+   the registered number. A code can be used once and expires after 24 hours.
 
 **Warning:** Until the family sends the code, the chatbot answers every message, including an emergency,
 only with "Please send your Shalamar code". Ask the family to send the code before they leave the desk.
 
 ### After the code is sent
 
-1. The chatbot asks which language the family prefers, English or Urdu.
-2. The Paediatrics chatbot then asks for consent in one short message in that language. The message
-   states that the chatbot is part of a research study, that the answers are saved for Shalamar doctors
-   and used without names, that taking part is the family's choice, and that they can stop at any time by
-   contacting Shalamar.
-3. If the family agrees, one more message states that the chatbot does not diagnose or replace a doctor.
-   If the family does not agree, the chatbot asks no questions.
+1. The chatbot asks which language the family prefers: English, Urdu or Punjabi.
+2. It asks once whether the family wants voice notes as well.
+3. The Paediatrics chatbot then asks the family to agree to use it, in one short message in that
+   language. The message states that the chatbot only tells them how urgently the child should be seen,
+   that it does not diagnose or replace a doctor, and that the answers are saved for Shalamar doctors. If
+   the family does not agree, the chatbot asks no questions.
+4. If the family agrees, the chatbot asks whether their answers may be used in the study, without names.
+   The answer is optional: after yes or no, the check goes on in the same way. Only the checks of a family
+   that said yes are in the study export.
 
 ### Finding and correcting a family
 
@@ -145,9 +160,11 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
    answer. **Path** shows the route through the questions to the result.
 3. Select **Take case** to show colleagues who is responsible for the case. Select **Mark case reviewed**
    when the review is complete.
-4. To write to the family directly, select **Stop chatbot**, which sends a prepared message, and then
-   write to the family. If the family uses several chatbots, choose whether to stop only this one or all
-   of them. Only chatbots of the staff member's own programmes can be stopped.
+4. To write to the family directly, select **Stop chatbot**. It stops at once, and the family is told it
+   is not available. You may also send a prepared message. Then write to the family under **Message the
+   family**. Select **Resume** to hand the family back to the chatbot. If the family uses several
+   chatbots, choose whether to stop only this one or all of them. Only chatbots of the staff member's own
+   programmes can be stopped.
 5. Select **Check in now** to send a waiting check-in early.
 6. Use **Medicine follow-up** to add a prescribed medicine. The family receives dose reminders exactly as
    the medicine was entered. The family can stop the reminders, and the Audit Log then records "Family
@@ -180,7 +197,9 @@ filters of the list can show one programme only.
 **Hospital announcements.** Write the message and, if required, a heading. If there are several chatbots,
 select the recipients: all families, or the families of one chatbot of the staff member's own programmes.
 Only staff who work in every programme can write to all families. WhatsApp allows a free message only
-within 24 hours of a family's last message. Families outside this period are listed as not sent.
+within 24 hours of a family's last message. Families outside this period are listed as not sent. The
+opening line ("Shalamar Hospital notice", and any of the fixed headings) reaches each family in the language
+they chose. The message itself is sent as written, so write it in the language the families read.
 
 **Chatbot availability** (account menu). Pause a chatbot of the staff member's own programmes for every
 family, and make it available again. Before an update, the server pauses all chatbots automatically and
@@ -245,7 +264,7 @@ alerts that arrive together play one sound, that of the most serious.
 | Urgent (red) | Two falling tones | Emergency result | Phone the family |
 | | | Emergency: the family wrote an emergency in the chat | Phone the family |
 | | | Emergency: swallowed something harmful or hurt | Phone the family |
-| | | Emergency: an injury in the first message | Phone the family |
+| | | Emergency: the family wrote about an injury | Phone the family |
 | | | The family sent an emergency message: phone them now | Phone the family |
 | | | Sent to emergency, family can't get there: phone them | Phone the family |
 | | | Check-in: not improving, emergency now | Phone the family |
@@ -325,11 +344,13 @@ The reply to an emergency that a family types depends on the state of the family
 - **Withdrawal does not delete any records.** Messages, check-ins and reminders from the chatbot stop, and
   the family is excluded from the study export. Earlier messages and answers are kept. To delete them, use
   **Remove family**.
-- **Staff cannot reverse a withdrawal.** If the family writes again, the chatbot asks for consent again.
-  If the family agrees, their earlier checks are included in the study export again. If the family
-  refuses, the checks remain excluded.
+- **Staff cannot reverse a withdrawal.** If the family writes again, the chatbot asks both questions
+  again. If the family agrees and says yes to the study, their earlier checks are included in the study
+  export again. Otherwise, the checks remain excluded.
 - **A family that refuses consent is asked no questions**, and is told to call Shalamar if the child is
   unwell.
+- **A family that says no to the study is checked as usual.** Their checks appear on the case pages but
+  never in the study export.
 
 ### Messages from staff
 
@@ -355,7 +376,8 @@ The reply to an emergency that a family types depends on the state of the family
 
 ### Voice notes
 
-- **Every message with a recording is also read aloud**, in the language of the family. A family can write
+- **Every message with a recording is also read aloud**, in the language of the family, unless the family
+  chose "No, text only" when it signed up. A family can write
   "voice off" or "voice on" (آواز بند, آواز آن) at any time.
 - Names, dates and numbers are not spoken. The voice note says "your child" or "written in this message"
   instead.
@@ -375,6 +397,7 @@ The reply to an emergency that a family types depends on the state of the family
 
 ### Languages and children
 
+- **Punjabi is a draft.** Some lines have no Punjabi yet and reach those families in Urdu, without a voice note.
 - **Some text reaches Urdu-speaking families in English:** a medicine as the doctor entered it, and any
   line whose Urdu has not yet been agreed.
 - **Families cannot add a child themselves.** Only Shalamar staff can add a child.

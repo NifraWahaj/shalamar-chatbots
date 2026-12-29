@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from shalamar.typed import _tidy
+from shalamar.typed import _tidy, _whole_words
 from shalamar_paediatrics.reading.ages import parse_age, parse_duration_days
 
 # A question as the rulebook writes it (`signs`).
@@ -33,26 +33,6 @@ class _OutOfRange:
 
 
 _NUMBERED = {"1": "yes", "2": "no", "3": "not sure"}
-
-
-_NOT_MEASURED = {
-    "no",
-    "nahi",
-    "nahin",
-    "نہیں",
-    "no thermometer",
-    "dont have a thermometer",
-    "do not have a thermometer",
-    "cant measure",
-    "can not measure",
-    "cannot measure",
-    "not measured",
-    "didnt measure",
-    "did not measure",
-    "no i cant",
-    "no cant",
-    "unable",
-}
 
 
 _UNSURE = {
@@ -110,6 +90,7 @@ _UNSURE = {
     "ہو سکتی ہے",
     "ہو سکتے ہیں",
 }
+_UNSURE |= {"پتہ نئیں", "پتا نئیں", "نئیں پتہ", "نہیں پتا", "کی پتہ", "کیہ پتہ", "معلوم نئیں"}  # Punjabi
 
 
 _YES = {
@@ -153,6 +134,7 @@ _YES = {
     "جی ہاں",
     "بالکل",
 }
+_YES |= {"aho", "aaho", "aho ji", "آہو", "آہو جی", "ہان"}  # Punjabi
 
 
 _NO = {
@@ -199,6 +181,7 @@ _NO = {
     "نا",
     "بالکل نہیں",
 }
+_NO |= {"نئیں", "نئیں جی", "جی نئیں", "نئی", "نہی", "نہ"}  # Punjabi
 
 
 # A degree of yes: the parent saw it, just not much of it. Doubt
@@ -245,6 +228,19 @@ def _asked_source(spec: dict[str, Any]) -> str:
     talked through first.
     """
     return "asked_coached" if spec.get("reportable") == "coached" else "asked_parent"
+
+
+def _not_measured(spec: Spec, text: str) -> bool:
+    """Whether this says the measurement asked for has not been taken, in the rulebook's own words for
+    it (`not_measured`): the whole message (`words`), or part of a sentence that gives no reading (`says`)."""
+    said = spec.get("not_measured", {})
+    if _tidy(text) in {_tidy(w) for w in said.get("words", [])}:
+        return True
+    parts = [_tidy(p) for p in re.split(r"[.,!?;\n،۔؟]+", text)]
+    if not said.get("says") or not any(_whole_words(tuple(said["says"])).search(p) for p in parts):
+        return False
+    value, understood = parse_answer(spec, text)
+    return not understood or value is None
 
 
 _NEITHER = object()

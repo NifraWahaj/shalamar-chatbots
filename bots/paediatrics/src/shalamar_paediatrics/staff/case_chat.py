@@ -7,7 +7,7 @@ from typing import Any
 
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.rules.guideline import OUTCOME_OF
-from shalamar_paediatrics.rules.logic import Facts, Rules
+from shalamar_paediatrics.rules.logic import NOT_MEASURED, Facts, Rules
 from shalamar_paediatrics.store import PaediatricStore
 
 Mark = dict[str, Any]
@@ -84,7 +84,8 @@ class Taken:
 
     def _note(self, kind: str, sign: str) -> dict[str, Any]:
         phrases = self.engine.rules.get("display", {}).get("signs", {})
-        value = _sign_value(self.engine.signs[sign], self.facts.get(sign))
+        source = self.answers[sign]["source"] if sign in self.answers else ""
+        value = "not measured" if source == NOT_MEASURED else _sign_value(self.engine.signs[sign], self.facts.get(sign))
         return {"kind": kind, "label": phrases.get(sign, sign.replace("_", " ")), "value": value}
 
 

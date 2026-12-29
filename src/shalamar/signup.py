@@ -10,18 +10,20 @@ Signing a number up, for every chatbot on the shared number: the platform's, not
 3. **Once in:** what cannot wait is answered before anything else is asked. If every chatbot whose code
    is accepted is stopped for the family or paused, they are told that (`not_available`, the router's);
    otherwise one that is on may answer an emergency.
-4. **Each chatbot's consent** (each is its own study), the first time the number uses it: its own
-   words, from its description (src/shalamar/plug.py); the number's language is asked just before
-   the first one, once, in every language together.
+4. **Each chatbot's consent**, the first time the number uses it: its own words, from its description
+   (src/shalamar/plug.py). A family that does not agree is asked nothing more. Then, if it has a
+   study, the study question: yes or no, the chatbot carries on either way, and only a yes puts
+   the family in the study export. The number's language is asked just before the first consent,
+   once, in every language together, and then, once, whether they want what the chatbot writes
+   read aloud too (only in a language with recordings).
 
 A chatbot takes part through optional hooks, each answered by its own words:
-`answer_first(channel, number, text)`, `subject_label(subject)`, `after_language(channel, number,
-language)`, `begin(channel, number)` after its consent, `codes_accepted(channel, number, subjects)`
+`answer_first(channel, number, text)`, `subject_label(subject)`, `begin(channel, number)` after its consent, `codes_accepted(channel, number, subjects)`
 once signed up, `wrong_code(channel, number)` for a wrong code sent while signed up, and
 `case_now(channel, number)`: the case the number is on now, which sign-up's messages are kept under.
 
 Each answer says which programme it is about (`Said.programme`): the one whose hook spoke, or whose
-language or consent is asked; else the number's first. The router lays it out and tags its buttons
+language, voice notes or consent is asked; else the number's first. The router lays it out and tags its buttons
 as that chatbot does (src/shalamar/router.py).
 """
 
@@ -37,11 +39,13 @@ from shalamar.codes import codes_in
 from shalamar.paths import ROOT
 from shalamar.plug import Description
 from shalamar.replies import _LANGUAGE, _READ_ALOUD, Reply
-from shalamar.typed import _tidy, _wants_language
+from shalamar.typed import _tidy, _wants_language, wants_voice
 
 WORDS = lines.load((ROOT / "knowledge" / "platform.yaml").read_text(encoding="utf-8"), ROOT / "languages")
 LANGUAGE = "language"
+VOICE = "voice:"  # + the programme
 CONSENT = "consent:"  # + the programme
+STUDY = "study:"  # + the programme
 # A message the chatbot cannot open (a voice note, a photo) while a sign-up question waits: said
 # above the question, asked again.
 UNREADABLE_MID_CHECK = lines.line(ROOT / "languages", "signup.unreadable")
@@ -67,6 +71,9 @@ _AGREE_WORDS = (
     "ہاں",
     "جی",
     "جی ہاں",
+    "aho",
+    "aaho",
+    "آہو",
 )
 _DECLINE_WORDS = (
     "2",
@@ -82,6 +89,7 @@ _DECLINE_WORDS = (
     "متفق نہیں",
     "میں متفق نہیں ہوں",
     "i don't agree / نہیں",
+    "نئیں",
 )
 
 
@@ -130,18 +138,20 @@ class SignUp:
         return self._speaking(number, self._first(number), lambda: self._gate(channel, number, text, what))
 
     def pending(self, channel: str, number: str, text: str | None, programme: str, what: str = "") -> Said | None:
-        """The language, then this programme's consent, while either is still to be given: the
-        whole answer. None once both are."""
+        """The language and the voice notes, then this programme's consent, while any is still to be
+        given: the whole answer. None once they are."""
         if not self.require_enrolment or self.signed_up(number, programme):
             return None
         return self._speaking(number, programme, lambda: self._pending(channel, number, text, programme, what))
 
     def signed_up(self, number: str, programme: str) -> bool:
-        """Its consent agreed (the language is asked on the way to it, so a number that agreed
-        before the language was asked is not asked it now)."""
+        """Its consent agreed and its study question answered, if it has one (the language is asked on
+        the way to them, so a number that agreed before the language was asked is not asked it now)."""
         if not self.require_enrolment:
             return True
-        return self.store.consent(number, programme) == "agreed"
+        if self.store.consent(number, programme) != "agreed":
+            return False
+        return not self.described[programme].study_question or self.store.study(number, programme) is not None
 
     # ---- the steps -----------------------------------------------------------------------------
     def _speaking(self, number: str, about: str | None, answer: Callable[[], list[Reply] | None]) -> Said | None:
@@ -368,7 +378,8 @@ class SignUp:
     # ---- the language, then the consent ----------------------------------------------------------
     def _pending(self, channel: str, number: str, text: str | None, programme: str, what: str) -> list[Reply]:
         asking = self.store.signup_asking(number) or ""
-        if text is None and asking in (CONSENT + programme, f"{LANGUAGE}:{programme}", LANGUAGE):
+        waiting = (CONSENT + programme, STUDY + programme, VOICE + programme, f"{LANGUAGE}:{programme}", LANGUAGE)
+        if text is None and asking in waiting:
             return self._unreadable(channel, number, what)
         text = text if text is not None else f"({what})"
         if self.store.family_language(number) is None:
@@ -381,6 +392,14 @@ class SignUp:
                 answer = _wants_language(text) is not None or _consent_answer(text, d) is not None
                 kept = text if answer else chatlog.BEFORE_CONSENT
                 replies = self._consent(channel, number, text, programme)
+            elif asking == STUDY + programme:
+                answer = _wants_language(text) is not None or _study_answer(text, self.described[programme]) is not None
+                kept = text if answer else chatlog.BEFORE_CONSENT
+                replies = self._study(channel, number, text, programme)
+            elif asking == VOICE + programme:
+                answer = _wants_language(text) is not None or _voice_answer(text) is not None
+                kept = text if answer else chatlog.BEFORE_CONSENT
+                replies = self._voice(channel, number, text, programme)
             else:
                 kept = chatlog.BEFORE_CONSENT
                 replies = self._ask_next(channel, number, programme)
@@ -393,7 +412,7 @@ class SignUp:
         (the first time for this question only)."""
         asking = self.store.signup_asking(number) or ""
         programme = asking.split(":", 1)[1] if ":" in asking else self._first(number)
-        if asking.startswith(CONSENT) and programme:
+        if asking.startswith((CONSENT, STUDY, VOICE)) and programme:
             question = self._ask_next(channel, number, programme)
         else:
             question = [self._ask_language(number, programme)]
@@ -411,8 +430,12 @@ class SignUp:
         consent in every language together was too much to read)."""
         if self.store.family_language(number) is None:
             return [self._ask_language(number, programme)]
+        if self.store.family_read_aloud(number) is None and voice.spoken(self.store.family_language(number)):
+            return [self._ask_voice(number, programme)]
         d = self.described[programme]
         _ABOUT.set(programme)
+        if self.store.consent(number, programme) == "agreed":
+            return [self._ask_study(number, programme)]
         self.store.set_signup_asking(number, CONSENT + programme)
         options = [
             translation.button({"id": "agree", "label": d.consent_agree}, _LANGUAGE.get()),
@@ -420,8 +443,39 @@ class SignUp:
         ]
         return [Reply("choice", d.consent, {"options": options})]
 
+    def _ask_study(self, number: str, programme: str) -> Reply:
+        """The chatbot's study question, once its consent is agreed: either answer carries on."""
+        d = self.described[programme]
+        self.store.set_signup_asking(number, STUDY + programme)
+        options = [
+            translation.button({"id": "study_yes", "label": d.study_yes}, _LANGUAGE.get()),
+            translation.button({"id": "study_no", "label": d.study_no}, _LANGUAGE.get()),
+        ]
+        return Reply("choice", d.study_question, {"options": options})
+
+    def _study(self, channel: str, number: str, text: str, programme: str) -> list[Reply]:
+        """The answer to the study question, then the chatbot opens: a no is told it is kept out of
+        the study, and nothing else changes."""
+        d = self.described[programme]
+        _ABOUT.set(programme)
+        if switched := self._switched(channel, number, text):
+            return [switched, self._ask_study(number, programme)]
+        answer = _study_answer(text, d)
+        if answer is None:
+            return [self._ask_study(number, programme)]
+        self.store.set_study(number, programme, answer)
+        self.store.set_signup_asking(number, None)
+        self.store.audit(
+            "study_agreed" if answer else "study_declined", channel=channel, sender_id=number, detail=programme
+        )
+        said = d.consent_thanks if answer else d.study_declined
+        return [Reply("note", said), *(self._said_by(programme, "begin", channel, number) or [])]
+
     def _ask_language(self, number: str, programme: str | None = None) -> Reply:
         block = WORDS["language"]
+        # The chatbot's greeting, the first time only: not again when the question is repeated.
+        again = (self.store.signup_asking(number) or "").startswith(LANGUAGE)
+        welcome = self.described[programme].welcome if programme and not again else ""
         if programme:
             _ABOUT.set(programme)
         self.store.set_signup_asking(number, LANGUAGE + (f":{programme}" if programme else ""))
@@ -432,11 +486,44 @@ class SignUp:
         question = translation.in_every_language(block["question"])
         data: dict = {"options": options}
         # Read aloud with it, for a parent who cannot read the question: the first language but
-        # English that has its recording.
-        spoken = (voice.recording(block["spoken"].id, code) for code in languages.others())
+        # English that has its recording. The chatbot's greeting, when it has one of its own, instead.
+        ids = [i for i in (getattr(welcome, "id", None), block["spoken"].id) if i]
+        spoken = (voice.recording(i, code) for i in ids for code in languages.others())
         if sound := next((s for s in spoken if s), None):
             data["audio"] = sound
-        return Reply("choice", f"{question}\n\n{block['explain']}", data)
+        return Reply("choice", "\n\n".join(x for x in (welcome, question, block["explain"]) if x), data)
+
+    def _ask_voice(self, number: str, programme: str) -> Reply:
+        """Whether they want voice notes as well: asked once, in their language, and itself read aloud
+        (nothing chosen is on), for a parent who cannot read it."""
+        block = WORDS["read_aloud"]
+        _ABOUT.set(programme)
+        self.store.set_signup_asking(number, VOICE + programme)
+        options = [translation.button({"id": i, "label": block[i]}, _LANGUAGE.get()) for i in ("yes", "no")]
+        return Reply("choice", f"{block['question']}\n\n{block['explain']}", {"options": options})
+
+    def _voice(self, channel: str, number: str, text: str, programme: str) -> list[Reply]:
+        """The answer to it, then the consent."""
+        if switched := self._switched(channel, number, text):
+            return [switched, self._ask_voice(number, programme)]
+        wanted = _voice_answer(text)
+        if wanted is None:
+            return [Reply("note", WORDS["read_aloud"]["retry"]), self._ask_voice(number, programme)]
+        self.store.set_family_read_aloud(number, wanted)
+        self.store.audit("read_aloud_chosen", channel=channel, sender_id=number, detail="on" if wanted else "off")
+        _READ_ALOUD.set(wanted)
+        return self._ask_next(channel, number, programme)
+
+    def _switched(self, channel: str, number: str, text: str) -> Reply | None:
+        """ "urdu" or "english" typed at a sign-up question: the number's language from here, and the line
+        that says so. None if it is not that."""
+        if (language := _wants_language(text)) is None:
+            return None
+        self.store.set_family_language(number, language)
+        self.store.audit("language_switched", channel=channel, sender_id=number, detail=language)
+        _LANGUAGE.set(language)
+        picked = next(o for o in language_options() if o["id"] == language)
+        return Reply("note", WORDS["language"]["switched"].format(language=picked["in_this"]))
 
     def _language(self, channel: str, number: str, text: str, programme: str | None = None) -> list[Reply]:
         """The answer to the language question (asked first if it was not)."""
@@ -458,8 +545,7 @@ class SignUp:
         replies: list[Reply] = []
         if programme:
             _ABOUT.set(programme)
-            replies += self._said_by(programme, "after_language", channel, number, picked["id"]) or []
-            if self.store.consent(number, programme) != "agreed":
+            if not self.signed_up(number, programme):
                 return replies + self._ask_next(channel, number, programme)
             replies += self._said_by(programme, "begin", channel, number) or []
         return replies
@@ -471,21 +557,15 @@ class SignUp:
     def _consent(self, channel: str, number: str, text: str, programme: str) -> list[Reply]:
         d = self.described[programme]
         _ABOUT.set(programme)
-        if (language := _wants_language(text)) is not None:
-            # "urdu" / "english" typed at the consent: asked again, in that language.
-            self.store.set_family_language(number, language)
-            self.store.audit("language_switched", channel=channel, sender_id=number, detail=language)
-            _LANGUAGE.set(language)
-            picked = next(o for o in language_options() if o["id"] == language)
-            return [
-                Reply("note", WORDS["language"]["switched"].format(language=picked["in_this"])),
-                *self._ask_next(channel, number, programme),
-            ]
+        if switched := self._switched(channel, number, text):
+            return [switched, *self._ask_next(channel, number, programme)]  # again, in that language
         answer = _consent_answer(text, d)
         if answer == "agreed":
             self.store.set_consent(number, programme, "agreed")
             self.store.set_signup_asking(number, None)
             self.store.audit("consent_given", channel=channel, sender_id=number, detail=programme)
+            if d.study_question and self.store.study(number, programme) is None:
+                return [self._ask_study(number, programme)]
             # The thanks says what the chatbot is, so its usual opening line is not repeated.
             return [Reply("note", d.consent_thanks), *(self._said_by(programme, "begin", channel, number) or [])]
         if answer == "declined":
@@ -519,6 +599,32 @@ def _language_choice(text: str) -> dict | None:
         (o for o in language_options() if t in (o["id"], _tidy(o["label"]), *[_tidy(w) for w in o["words"]])),
         None,
     )
+
+
+def _voice_answer(text: str) -> bool | None:
+    """Whether they want the voice notes, if this answers it: a button, yes or no in any language, or
+    "voice on" and "voice off" themselves."""
+    if (written := wants_voice(text)) is not None:
+        return written
+    t = _tidy(text)
+    for wanted, option, plain in ((True, "yes", _AGREE_WORDS), (False, "no", _DECLINE_WORDS)):
+        # Yes and no alone: "I agree" is for the consent, which has not been read yet.
+        words = [w for w in plain if not any(part in w for part in ("agree", "decline", "متفق"))]
+        line = str(WORDS["read_aloud"][option])
+        labels = {_tidy(line), *(_tidy(translation.say(line, code)) for code in languages.others())}
+        if t in (option, *words) or t in labels:
+            return wanted
+    return None
+
+
+def _study_answer(text: str, d: Any) -> bool | None:
+    """Yes or no to the study, if this answers it: its buttons, in any language, or yes and no."""
+    t = _tidy(text)
+    for answer, label, plain in ((True, d.study_yes, _AGREE_WORDS), (False, d.study_no, _DECLINE_WORDS)):
+        labels = {_tidy(label), *(_tidy(translation.say(label, code)) for code in languages.others())}
+        if t in labels or t in (*(_tidy(w) for w in plain), "study_yes" if answer else "study_no"):
+            return answer
+    return None
 
 
 def _consent_answer(text: str, d: Any) -> str | None:

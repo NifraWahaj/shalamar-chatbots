@@ -1,0 +1,173 @@
+answer.no: نئیں
+answer.not_sure: پتہ نئیں
+answer.yes: ہاں
+availability.paused_all: پیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے دستیاب نئیں اے۔ تکلیف لئی معافی۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔
+availability.resumed: پیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ تہاڈے لئی فیر دستیاب اے۔ تسیں اپنے بچے دی صحت بارے کسے ویلے وی میسج بھیج سکدے او۔
+availability.stopped: پیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے تہاڈے لئی دستیاب نئیں اے۔ ساڈے سٹاف دا کوئی بندہ تہاڈے نال رابطہ کر سکدا اے۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔
+back.nothing: پچھے کوئی جواب نئیں۔
+back.redo: ٹھیک اے، ایہہ سوال فیر۔
+buttons.stale: ایہہ بٹن اوس سوال دا اے جیہدا جواب تسیں پہلاں دے چکے او۔ مہربانی کر کے آخری سوال دا جواب دیو۔
+buttons.stale_done: ایہہ بٹن اک مکمل ہو چکی جانچ دا اے۔ نویں جانچ شروع کرن لئی Hi بھیجو۔
+cannot_attend.pink: جے اوتھے نئیں پہنچ سکدے تے ایمبولینس لئی 1122 تے کال کرو۔
+checkins.by_classification.DYSENTERY.questions.less_abdominal_pain.text: کی ڈھڈ دا درد گھٹ اے؟
+checkins.by_classification.DYSENTERY.questions.less_blood.text: کی پاخانے وچ خون گھٹ اے؟
+checkins.by_classification.MEASLES_EYE_OR_MOUTH_COMPLICATIONS.questions.mouth_worse_or_smell.text: کی چھالے ودھ گئے نیں، یاں مونہہ وچوں بہت بھیڑی بو آؤندی اے؟
+checkins.by_classification.PERSISTENT_DIARRHOEA.questions.diarrhoea_stopped.text: کی دست رک گئے نیں, دن وچ 3 توں گھٹ پتلے پاخانے؟
+checkins.by_classification.PNEUMONIA.improved_text: دوائی ڈاکٹر دے دسے طریقے نال، مکن تک دیندے رہو۔
+checkins.fever_questions.fever_gone.text: کی بخار لہہ گیا اے؟
+checkins.general.vomits_everything_now.text: پچھلے 6 گھنٹیاں وچ کی بچے نوں جو کجھ وی کھوایا یاں پلایا، سارا الٹی وچ نکل گیا تے ڈھڈ وچ کجھ نئیں ٹھہریا؟
+checkins.retry: ہاں، نئیں، یاں پتہ نئیں؟
+checkins.shared.ear_pain_or_discharge_now.text: کی کن وچ ہن وی درد اے یاں کن وچوں پیپ آ رہی اے؟
+checkins.shared.less_fever.text: کی بخار گھٹ اے, یاں بالکل نئیں؟
+child_codes.finishing: ایہو جانچ جاری اے۔ ایہہ مکمل ہون توں بعد دوجے بچے دی جانچ لئی Hi بھیجو۔
+consent.agree: میں راضی آں
+consent.decline: میں راضی نئیں
+consent.declined: کوئی گل نئیں، چیٹ بوٹ کوئی سوال نئیں پچھے گا۔ جے تہاڈا بچہ بیمار ہووے تے شالامار نوں 042-111-205-205 تے کال کرو یاں شالامار ایمرجنسی آؤ۔ جے تہاڈا ارادہ بدل جاوے تے Hi بھیجو۔
+consent.text: ایہہ چیٹ بوٹ صرف ایہہ دسدا اے کہ تہاڈے بچے نوں کنی چھیتی وکھانا ضروری اے۔ ایہہ تشخیص نئیں کردا تے ڈاکٹر دا متبادل نئیں، تے صرف ایہدے مشورے تے کیتے گئے فیصلیاں دی ذمہ داری شالامار ہسپتال تے نئیں۔ تہاڈے جواب محفوظ کیتے جاندے نیں تاں جے شالامار دے ڈاکٹر اوہناں نوں ویکھ سکن۔ کی تسیں متفق او؟
+consent.thanks: تہاڈی مہربانی۔
+conversation.closing: کوئی گل نئیں۔ جے تہانوں دوبارہ اپنے بچے بارے فکر ہووے تے نویں جانچ شروع کرن لئی Hi بھیجو۔
+description.menu_line: پیڈیاٹرکس, 2 مہینے توں 5 سال,
+description.register_line: مہربانی کر کے پہلاں شالامار دے بچیاں دے شعبے دے ڈیسک تے رجسٹر کرواؤ۔
+doctor_chat.back: واپس تہاڈے بچے بارے سوالاں ول۔
+doctor_chat.ended: شالامار دے سٹاف نے گل مکمل کر لئی اے۔ اپنے بچے بارے سوال جاری رکھن لئی Hi بھیجو۔
+emergency.extra.0: بچہ ساہ نہ لوے تے کول کوئی مصنوعی ساہ دینا جاندا ہووے تے کال دے نال ای شروع کرے۔
+harm_check.question: سوالاں توں پہلاں. کی تہاڈے بچے نے کوئی نقصان والی چیز نگلی یاں پیتی اے, دوائی، مٹی دا تیل، صفائی دا محلول، بیٹری، یاں اوہنوں سٹ لگی اے یاں اوہ سڑیا اے؟
+harm_check.retry: ہاں یاں نئیں دباؤ۔
+harm_check.why: ہو سکدا اے تہاڈے بچے نے کوئی نقصان والی چیز نگل یاں پی لئی ہووے، یاں اوہنوں سٹ لگی ہووے
+home_care.by_classification.COUGH_OR_COLD.steps.0.text: ماں دا دودھ وار وار پلاندیاں رہو. ایہہ گلے نوں آرام دیندا اے۔
+home_care.by_classification.NO_DEHYDRATION.steps.0: جنا بچہ لوے، ودھ پلاؤ. ماں دا دودھ زیادہ وار تے ہر وار زیادہ چر۔
+home_care.by_classification.NO_DEHYDRATION.steps.1: صرف ماں دا دودھ پیندا ہووے تے نال او آر ایس یاں صاف پانی دیو۔ نئیں تے او آر ایس، یخنی، چولاں دا پانی، لسی یاں صاف پانی دیو۔
+home_care.by_classification.NO_DEHYDRATION.steps.2: ہر پتلے پاخانے توں بعد ہور پلاؤ. 2 سال توں چھوٹا بچہ 50 توں 100 ملی لیٹر، 2 سال یاں وڈا 100 توں 200 ملی لیٹر۔ کپ نال نکے گھٹ دیو۔ الٹی ہووے تے 10 منٹ رکو، فیر ہولی دیو۔
+home_care.by_classification.NO_DEHYDRATION.steps.3: دست رکن تک ودھ پلاندے رہو، تے کھواندے رہو۔
+home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0: 2 سال تک جنی وار بچہ چاہوے ماں دا دودھ پلاؤ، تے روز دا کھانا وی دیو۔
+home_care.by_classification.breastfeeding_under_6_months.steps.0: دن رات، جنی وار بچہ چاہوے ماں دا دودھ پلاؤ، 24 گھنٹیاں وچ گھٹو گھٹ 8 وار۔ صرف ماں دا دودھ. کوئی ہور کھانا یاں پانی نئیں۔ فیڈر یاں چوسنی نئیں۔
+home_care.by_classification.breastfeeding_under_6_months_with_diarrhoea.steps.0: جنی واری بچہ چاہوے، دن رات، 24 گھنٹیاں وچ گھٹو گھٹ 8 واری ماں دا دودھ پلاؤ۔ دست لئی او آر ایس یاں پانی توں علاوہ صرف ماں دا دودھ دیو. کوئی ہور خوراک نئیں۔ فیڈر یاں چوسنی نہ ورتو۔
+home_care.by_classification.ear_discharge.steps.0: دن وچ گھٹو گھٹ 3 وار کن سکاؤ. صاف کپڑے یاں پکے ٹشو دی بتی بناؤ، کن وچ رکھو، گلی ہو جائے تے کڈھ لوو۔
+home_care.by_classification.ear_discharge.steps.1: نویں صاف بتی رکھو، کن سکن تک ایہو کرو۔
+home_care.heading: 'گھر وچ:'
+identify.intro: ایہہ چیٹ بوٹ دسدا اے کہ بچے نوں کنی چھیتی ڈاکٹر نوں وکھانا اے۔ بیماری دا ناں نئیں دسدا۔
+identify.not_caught: سمجھ نئیں آئی، کیہڑا بچہ؟
+identify.not_registered: ایہہ صرف شالامار وچ رجسٹرڈ بچیاں دی جانچ کردا اے۔ بچے نوں اج شالامار لیاؤ، یاں رجسٹر کروان لئی 042-111-205-205 تے کال کرو۔
+identify.send_code: شروع کرن لئی بچے دا شالامار والا کوڈ بھیجو۔
+identify.who: کیہڑا بچہ؟
+immunisation.complete: چنگا۔ چیٹ بوٹ جنہاں ٹیکیاں بارے پچھدا اے، اوہ سارے لگ چکے نیں۔
+medicine.all: کورس مکن تک دوائی دیندے رہو، بھاویں تہاڈا بچہ بہتر لگے۔
+medicine.already: ایہہ پہلاں ای درج ہو چکیا اے۔
+medicine.how.daily: دن وچ اک وار پچھیا جاوے گا۔
+medicine.missed: چھیتی یاد آیا تے ہنے دے دیو۔ اگلی ڈوز دا ویلا نیڑے ہووے تے ایہہ چھڈ دیو۔ دو ڈوز اکٹھیاں کدی نہ دیو۔
+medicine.missed_dose: ڈوز رہ جائے تے یاد آؤندیاں ای دے دیو۔ اگلی ڈوز دا ویلا نیڑے ہووے تے ایہہ چھڈ دیو۔ دو ڈوز اکٹھیاں کدی نہ دیو۔
+medicine.noted: نوٹ کر لیا گیا۔
+medicine.precautions.0: ڈاکٹر دے آکھے مطابق دیو. اونی ای مقدار، اوہناں ای ویلیاں تے۔
+medicine.precautions.3: نال والی سرنج یاں کپ نال ناپو، کچن والے چمچ نال نئیں۔
+medicine.precautions.4: ایہہ دوائی کسے ہور نوں نہ دیو، بعد لئی نہ رکھو۔
+medicine.precautions_heading: 'یاد رکھو:'
+medicine.started: شالامار نے تہاڈے بچے لئی اک دوائی لکھی اے۔ اوہدا ناں تے اوہنوں دین دے دن ایس میسج وچ لکھے نیں۔
+medicine.stop_ask: کی تہاڈے بچے دی دوائی دے ریمائنڈر بند کر دئیے؟
+medicine.stop_done: ریمائنڈر بند کر دتے گئے نیں۔ دوائی فیر وی ڈاکٹر دے آکھے مطابق سارے دن دیندے رہو۔
+medicine.stop_kept: ریمائنڈر جاری رہن گے۔
+modules.danger_signs.intro: جے تہاڈے کولوں غلط جواب چنیا جاوے تے 'واپس' یاں 'go back' لکھو۔ تصویر یاں ویڈیو ویکھن لئی سوال دے تھلے والا بٹن دباؤ۔
+not_covered.action: ایہہ چیٹ بوٹ صرف کھانسی، دست، بخار تے کن دے مسئلے ویکھدا اے، سٹ، دانے یاں درد نئیں۔
+not_covered.action_named: ایہہ چیٹ بوٹ صرف کھانسی، دست، بخار تے کن دے مسئلے ویکھدا اے۔ تسیں جو لکھیا اے، ایہہ اوہدی جانچ نئیں کر سکدا، ایس لئی مہربانی کر کے اپنے بچے نوں اج ای شالامار وکھان لیاؤ۔
+not_covered.header: خطرے دی کوئی نشانی نئیں ملی
+picture.here: ایہہ تصویر ویکھو۔
+picture.unsure: تصویر ویکھ کے فیر جواب دیو۔
+picture.video_unsure: ویڈیو ویکھ کے فیر جواب دیو۔
+result.care_heading.green: 'گھر وچ:'
+result.care_heading.yellow: 'ڈاکٹر نوں وکھان تک:'
+result.cautious: کجھ جواب نئیں ملے، ایس لئی احتیاط وجوں ایہہ مشورہ اے۔
+result.changed: بدلے ہوئے جواب مطابق نویں ہدایت۔ فیر وی پریشان او تے بچے نوں شالامار ایمرجنسی لے جاؤ۔
+result.footer: ایہہ صرف ایہہ دسدا اے کہ بچے نوں کنی چھیتی وکھانا اے، بیماری دا ناں نئیں دسدا۔ فکر ہووے تے ہمیشہ شالامار آؤ۔
+result.on_the_way.heading: 'راہ وچ:'
+result.too_few_breaths: تہاڈے بچے دا ساہ بہت ہولی چل رہیا اے
+result.unnamed.headline: ایمرجنسی. تہاڈے بچے نوں ہنے ڈاکٹر دی لوڑ اے۔
+result.unnamed.keep_warm: رستے وچ اپنے بچے نوں گرم رکھو۔
+result.unnamed.todo: اپنے بچے نوں ہنے شالامار ایمرجنسی لے جاؤ۔ ایتھے ہور میسجاں دی اڈیک نہ کرو۔ جے اوتھے نئیں پہنچ سکدے تے ایمبولینس لئی 1122 تے کال کرو۔
+result.until_seen.0.text: وار وار ماں دا دودھ پلاؤ۔ صرف ماں دا دودھ. کوئی ہور کھانا یاں پانی نئیں۔
+result.until_seen.1.text: ماں دا دودھ زیادہ وار، زیادہ چر پلاؤ۔ یخنی، چولاں دا پانی، لسی یاں صاف پانی زیادہ دیو۔
+result.until_seen.2.text: یخنی، چولاں دا پانی، لسی یاں صاف پانی زیادہ دیو۔
+result.why: 'وجہ:'
+result.you_told_us: تسیں جو دسیا، اوہ ایس میسج وچ لکھیا اے۔
+resume.ask: جیہڑی جانچ چل رہی اے اوہنوں جاری رکھو، یاں نویں شروع کرو؟
+resume.ask_new: اک جانچ پہلاں توں چل رہی اے۔ اوہنوں جاری رکھو یاں نویں شروع کرو؟
+resume.carrying_on: جاری رکھدے آں۔
+resume.restarted: نویں جانچ شروع۔ تہاڈی دسی ہر گل ریکارڈ وچ محفوظ اے۔
+retry.need_number: ایتھے اک نمبر لکھو، یاں 'پتہ نئیں' لکھو۔
+retry.not_right: ایہہ ایس سوال لئی ٹھیک نئیں لگدا۔ مہربانی کر کے دوبارہ ویکھو یاں دس دیو کہ تہانوں پتہ نئیں۔
+retry.tap_option: سمجھ نئیں آئی۔ اک آپشن دباؤ. ہاں، نئیں یاں پتہ نئیں۔
+retry.temperature: تھرمامیٹر دا نمبر لکھو، یاں "نئیں ناپیا" دباؤ۔
+return_advice.immediately.by_module.cough.0: ساہ تیز چلن لگ جائے
+return_advice.immediately.by_module.cough.1: ساہ لین وچ اوکھ ہووے
+return_advice.immediately.by_module.diarrhoea_dehydration.0: پاخانے وچ خون آئے
+return_advice.immediately.by_module.diarrhoea_dehydration.1: بہت گھٹ پیوے
+return_advice.immediately.heading: 'بچے نوں ایہہ ہووے تے فوراً واپس لیاؤ:'
+return_advice.immediately.signs.0: کجھ نہ پی سکے، ماں دا دودھ وی نئیں
+return_advice.immediately.signs.1: ہور بیمار ہو جائے
+return_advice.immediately.signs.2: بخار ہو جائے
+return_advice.no_better: 72 گھنٹیاں وچ بچہ ٹھیک نہ ہووے تے شالامار لیاؤ۔
+signs.age_months.question: بچے دی عمر کنی اے؟ ہفتے، مہینے یاں سال وچ دسو۔
+signs.blood_in_stool.question: کی پاخانے وچ خون اے؟
+signs.breaths_per_minute.question: بچہ آرام نال ہووے تے چھاتی یاں ڈھڈ ویکھ کے اک منٹ ساہ گنو۔ کنے ساہ گنے؟
+signs.breaths_per_minute.retry: ایہہ بہت ضروری اے۔ فون دی گھڑی ویکھو، پورا اک منٹ گنو۔ ڈھڈ اک وار اُتے اٹھے تے اک ساہ۔ بچہ آرام نال ہووے، رو نہ رہیا ہووے۔
+signs.chest_indrawing.question: ساہ اندر کھچدیاں ویلے بچے دی چھاتی ویکھو۔ کی پسلیاں دے بالکل تھلے چمڑی اندر نوں کھچدی اے؟
+signs.chest_indrawing.retry: ہو سکے تے فیر ویکھو۔ قمیض اُتے کرو۔ ساہ اندر کھچدیاں ویلے پسلیاں دے بالکل تھلے ویکھو. چمڑی اندر نوں کھچدی اے؟, باہر نوں نئیں,
+signs.clouding_of_cornea.question: کی کسے اکھ دا سامنے والا صاف حصہ دھندلا لگدا اے؟
+signs.convulsions.question: ایس بیماری وچ کی بچے نوں جھٹکے, دورہ, پئے؟
+signs.cough_duration_days.question: کھانسی کنے دناں توں اے؟
+signs.cough_or_difficult_breathing.question: کی بچے نوں کھانسی اے، یاں ساہ لین وچ اوکھ؟
+signs.dengue_black_stool_vomit.question: کی پاخانہ یاں الٹی کالی اے؟
+signs.dengue_bleeding_nose_gums.question: کی نک یاں مسوڑیاں وچوں خون آ رہیا اے؟
+signs.dengue_blood_stool_vomit.question: کی پاخانے یاں الٹی وچ خون اے؟
+signs.dengue_keeps_vomiting.question: کی وار وار الٹی آ رہی اے؟
+signs.dengue_skin_spots.question: کی چمڑی تے نکے لال یاں جامنی دھبے نیں؟
+signs.dengue_tummy_pain.question: کی ڈھڈ وچ اجیہا درد اے جیہڑا جاندا نئیں؟
+signs.diarrhoea.question: کی بچے نوں دست, پتلا یاں پانی ورگا پاخانہ, لگے نیں؟
+signs.diarrhoea_any_vomiting.question: کی پچھلے 6 گھنٹیاں وچ بچے نوں اک واری وی الٹی آئی اے؟
+signs.diarrhoea_duration_days.question: دست کنے دناں توں نیں؟
+signs.drinking_eagerly_thirsty.question: کی بچہ بہت شوق نال پیندا اے، جیویں بہت پیاس لگی ہووے؟
+signs.ear_discharge.question: کی کن وچوں پیپ یاں پانی وگ رہیا اے؟
+signs.ear_discharge_days.question: کن کنے دناں توں وگ رہیا اے؟
+signs.ear_pain.question: کی بچہ کن درد دی شکایت کردا اے، یاں کن کھچدا اے؟
+signs.ear_problem.question: کی کن وچ درد اے، یاں کن وچوں پانی یاں پیپ نکل رہی اے؟
+signs.fever.question: کی ایس بیماری وچ بچے نوں بخار ہویا اے، یاں ہنے ہتھ لان تے پنڈا گرم لگدا اے؟
+signs.fever_cause_hot_swelling.question: کی جسم تے کِتے گرم، درد والی سوج اے؟
+signs.fever_cause_limb.question: کی بانہہ یاں لت وچ درد اے، یاں بچہ اوہنوں ورتدا نئیں؟
+signs.fever_cause_lower_tummy.question: کی ڈھڈ دے تھلے والے حصے وچ درد اے؟
+signs.fever_cause_skin.question: کی جسم تے کِتے لال، درد والی چمڑی یاں پھوڑا اے؟
+signs.fever_cause_urine.question: کی پیشاب کردیاں بچہ روندا اے یاں درد دسدا اے؟
+signs.fever_duration_days.question: بخار کنے دناں توں اے؟
+signs.fever_every_day.question: کی ہر روز بخار رہیا؟
+signs.lethargic_or_unconscious.question: کی بچہ اینا سست یاں نیند وچ اے کہ جگانا اوکھا ہووے، یاں جاگ کے وی تہاڈی آواز یاں ہتھ لان تے اکھ نہ کھولے، نہ تہاڈے ول ویکھے؟
+signs.measles_rash.question: کی سارے جسم تے دانے نیں؟
+signs.measles_within_3_months.question: کی پچھلے 3 مہینیاں وچ خسرہ ہویا؟
+signs.mouth_ulcers.question: کی مونہہ وچ چھالے, زخم, نیں؟
+signs.mouth_ulcers_deep.question: کی چھالے ڈونگھے یاں بہت سارے نیں؟
+signs.not_drinking_or_drinking_poorly.question: بچے نوں تھوڑا پانی دیو۔ کی اوہ پین توں انکار کردا اے، یاں بس تھوڑا پیندا اے؟
+signs.oedema_both_feet.question: کی دوویں پیر سجے ہوئے نیں؟
+signs.other_worry.question: کی تہانوں اپنے بچے بارے کوئی ہور گل پریشان کر رہی اے؟
+signs.palms_pale.question: بچے دے ہتھ دی تلی اپنے ہتھ دی تلی نال ملا کے ویکھو۔ کی بچے دے ہتھ دی تلی تہاڈے ہتھ دی تلی نالوں زیادہ پھکی, چٹی جہی, اے؟
+signs.palms_very_pale.question: کی بہت پھکی، لگ بھگ چٹی اے؟
+signs.pus_from_eye.question: کی اکھ وچوں پیپ آ رہی اے؟
+signs.recurrent_wheeze.question: کی بچے نوں اکثر، وار وار، ساہ باہر کڈھدیاں ویلے سیٹی ورگی آواز آؤندی اے؟
+signs.red_eyes.question: کی اکھاں لال نیں؟
+signs.restless_irritable.question: کی بچہ بے چین یاں چڑچڑا اے، تے مشکل نال چپ کردا اے؟
+signs.runny_nose.question: کی نک وگ رہیا اے؟
+signs.skin_pinch_slow.question: کی چمڑی ہولی برابر ہوئی، پر 2 سیکنڈ توں گھٹ وچ؟
+signs.skin_pinch_very_slow.question: ڈھڈ دی چمڑی دو انگلاں نال ہولی جیہی چونڈی وچ پھڑ کے چھڈو۔ کی چمڑی 2 سیکنڈ توں ودھ وچ برابر ہوندی اے؟
+signs.stiff_neck.question: بچے نوں آکھو تھلے ڈھڈ ول ویکھے، یاں ہولی جیہی سر اگے جھکاؤ۔ کی ٹھوڈی چھاتی نال لگ جاندی اے؟
+signs.stridor.question: بچہ آرام نال ہووے تے ساہ دی آواز سنو۔ کی ساہ اندر کھچدیاں ویلے گلے چوں سخت، کھردری آواز, خرخر, آؤندی اے؟
+signs.stridor.retry: ہو سکے تے فیر سنو۔ چپ چاپ تھاں تے کن بچے دے مونہہ تے نک کول رکھو۔ ساہ اندر کھچدیاں ویلے کھردری یاں سیٹی ورگی آواز آؤندی اے؟, باہر کڈھدیاں ویلے نئیں,
+signs.sunken_eyes.question: کی اکھاں اندر نوں دھسیاں لگدیاں نیں؟
+signs.temperature_f.question: تھرمامیٹر ہووے تے بچے دی بغل وچ رکھو، جدوں تک beep دی آواز نہ آوے، یاں جنی دیر اوہدیاں ہدایتاں وچ لکھیا ہووے۔ بچے دا ٹمپریچر فارن ہائیٹ وچ کنا اے؟ جے نئیں ناپیا تے "نئیں ناپیا" دباؤ۔
+signs.tender_swelling_behind_ear.question: کن دے بالکل پچھے والی ہڈی ہولی جیہی دباؤ۔ کی اوتھے سوج اے، یاں دبان تے درد؟
+signs.unable_to_drink.question: بچے نوں کجھ پِین نوں دیو، یاں ماں دا دودھ پیندا ہووے تے پلاؤ۔ پچھلے 6 گھنٹیاں وچ کی بچے نے کجھ وی پیتا اے، یاں ماں دا دودھ پیتا اے، بھاویں تھوڑا جیہا ای؟
+signs.vomits_everything.question: پچھلے 6 گھنٹیاں وچ کی بچے نوں جو کجھ وی کھوایا یاں پلایا، سارا الٹی وچ نکل گیا تے ڈھڈ وچ کجھ نئیں ٹھہریا؟
+staff_messages.call_us.text: سٹاف نال گل لئی 042-111-205-205 تے کال کرو۔
+staff_messages.come_today.text: اج ای بچے نوں شالامار لیاؤ۔
+staff_messages.emergency.text: بچے نوں ہنے شالامار ایمرجنسی لے جاؤ۔ نہ اپڑ سکو تے 1122 تے کال کرو۔
+staff_messages.will_contact.text: شالامار دا سٹاف چھیتی تہاڈے نال رابطہ کرے گا۔
+tiers.contact: 'شالامار, 24 گھنٹے. 042-111-205-205
+
+  شالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور'
+tiers.green.action: گھر وچ دیکھ بھال ہو سکدی اے۔ خطرے دیاں نشانیاں تے نظر رکھو۔
+unreadable.ask: ایہہ چیٹ بوٹ ایس ویلے صرف لکھے ہوئے میسج پڑھ سکدا اے. تصویراں، وائس نوٹ یاں دستاویزاں نئیں کھول سکدا۔ لکھ کے دسو کہ تہانوں اپنے بچے بارے کیہ پریشانی اے۔
+unreadable.urgent: جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔

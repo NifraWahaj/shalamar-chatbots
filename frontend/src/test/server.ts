@@ -28,6 +28,8 @@ export const handlers = [
   http.get(`${V2}/parts`, () => HttpResponse.json<Schemas['BotPart'][]>([])),
   http.get(`${V2}/programmes/without-cases`, () => HttpResponse.json<string[]>([])),
   http.get(`${V2}/programmes`, () => HttpResponse.json([sample])),
+  // No help video has been added yet.
+  http.head('/help-videos/:file', () => new HttpResponse(null, { status: 404 })),
 ];
 
 export const server = setupServer(...handlers);

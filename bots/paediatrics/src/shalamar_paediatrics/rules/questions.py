@@ -33,14 +33,17 @@ def needed_questions(engine: Engine, facts: Facts) -> Iterator[tuple[str, str]]:
         if gate:
             if gate not in facts and engine.signs.get(gate, {}).get("asked") is False:
                 continue  # an area only the parent's words open, and they did not
+            # A measurement asked before the area's opening question (the temperature, before fever).
+            if gate not in facts and (first := _beside(engine, facts, "ask_before", gate)):
+                yield module["id"], first
+                return
             if gate not in facts:
                 yield module["id"], gate
                 return
             if facts[gate] is False:
                 continue  # "not sure" still goes through the area's questions
-            # A reading no rule needs (the temperature), asked once its area applies.
-            extra = next((s for s, sp in engine.signs.items() if sp.get("ask_after") == gate and s not in facts), None)
-            if extra:
+            # An answer no rule needs (any vomiting, with diarrhoea), asked once its area applies.
+            if extra := _beside(engine, facts, "ask_after", gate):
                 yield module["id"], extra
                 return
         for classification in module["classifications"]:
@@ -54,6 +57,11 @@ def needed_questions(engine: Engine, facts: Facts) -> Iterator[tuple[str, str]]:
                     continue
                 yield module["id"], sign_id
                 return
+
+
+def _beside(engine: Engine, facts: Facts, when: str, gate: str) -> str | None:
+    """The sign still to ask that the rulebook puts beside this opening question (`ask_before`, `ask_after`)."""
+    return next((s for s, spec in engine.signs.items() if spec.get(when) == gate and s not in facts), None)
 
 
 def collect_signs(

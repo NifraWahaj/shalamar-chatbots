@@ -37,7 +37,7 @@ def test_language_asked_first_then_consent(check, tmp_path):
     check(
         "first: which language",
         [o["label"] for o in accepted[-1].data["options"]],
-        ["English", "Urdu – اردو"],
+        ["English", "Urdu – اردو", "Punjabi – پنجابی"],
     )
     urdu = conv.handle(CH, PHONE, "Urdu – اردو")
     check("the choice is kept", store.family_language(PHONE), "ur")
@@ -52,7 +52,8 @@ def test_english_goes_straight_on(check, tmp_path):
     store, conv, code = registered(tmp_path, "en.db")
     conv.handle(CH, PHONE, code)
     conv.handle(CH, PHONE, "English")
-    out = conv.handle(CH, PHONE, "I agree")
+    conv.handle(CH, PHONE, "I agree")
+    out = conv.handle(CH, PHONE, "Yes")  # yes to the study
     check("no 'being developed' note", "being developed" in words(out), False)
     check("kept", store.family_language(PHONE), "en")
     check("then straight into the check: no voice-note question", "read out loud" in words(out), False)
@@ -63,6 +64,7 @@ def test_drinking_is_one_question(check, tmp_path):
     conv.handle(CH, PHONE, code)
     conv.handle(CH, PHONE, "English")
     conv.handle(CH, PHONE, "I agree")
+    conv.handle(CH, PHONE, "Yes")  # yes to the study
     conv.handle(CH, PHONE, "Yes")  # is this about Zara?
     conv.handle(CH, PHONE, "cough since yesterday")
     check("the drinking question comes first", store.get_conversation(CH, PHONE)["pending"], "unable_to_drink")
@@ -76,6 +78,7 @@ def test_cannot_drink_is_emergency(check, tmp_path):
     conv.handle(CH, PHONE, code)
     conv.handle(CH, PHONE, "English")
     conv.handle(CH, PHONE, "I agree")
+    conv.handle(CH, PHONE, "Yes")  # yes to the study
     conv.handle(CH, PHONE, "Yes")  # is this about Zara?
     conv.handle(CH, PHONE, "cough since yesterday")
     out = conv.handle(CH, PHONE, "no")

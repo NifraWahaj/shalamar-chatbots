@@ -27,16 +27,15 @@ export function useNumberActions() {
     switchOn(phone: string) {
       access.mutate({ phone, on: true }, { onError: failed });
     },
-    /** English or Urdu. Not confirmed: it changes only how the chatbot writes, and one more
+    /** Not confirmed: it changes only how the chatbot writes, and one more
      *  click puts it back. A family can do this themselves by writing "urdu" or "english",
      *  but a family who cannot read the language they are in cannot be told that. */
-    setLanguage(phone: string, lang: 'en' | 'ur') {
+    setLanguage(phone: string, lang: { id: string; name: string }) {
       language.mutate(
-        { phone, language: lang },
+        { phone, language: lang.id },
         {
           onError: failed,
-          onSuccess: () =>
-            toast.success(`The chatbot will write to this family in ${lang === 'ur' ? 'Urdu' : 'English'}.`),
+          onSuccess: () => toast.success(`The chatbot will write to this family in ${lang.name}.`),
         },
       );
     },

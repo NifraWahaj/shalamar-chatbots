@@ -20,6 +20,7 @@ dose, except a medicine a Shalamar doctor prescribed, repeated exactly as the do
 |---|---|
 | `src/shalamar_paediatrics/` | Its code: the conversation, the rule engine, check-ins, medicine reminders, its own staff pages' data |
 | `knowledge/imci_rules.yaml` | The booklet as rules |
+| `knowledge/maaboli_phrases.yaml` | The Maaboli dataset: phrases families use for a child's symptoms. It tells that a message is about the child's health, and most of its danger phrases are an Emergency. It still needs to be reviewed by a clinician |
 | `languages/lines.yaml` | Every message families receive, in English and its agreed Urdu |
 | `languages/<code>/audio/` | Its voice notes |
 | `media/` | Its pictures and clips |

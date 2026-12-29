@@ -39,10 +39,10 @@ EVENTS: dict[str, tuple[Any, ...]] = {
     "off_topic": ("First message not about the child: asked again", "assess"),
     "duplicate_overridden": ("Possible duplicate child registered anyway", "families", "warn"),
     "picture_shown": ("Family asked to see a picture", "assess"),
-    "not_measured": ("Temperature could not be measured", "assess"),
+    "not_measured": ("Temperature not measured", "assess"),
     "picture_after_unsure": ('Picture shown after "not sure"', "assess"),
     "emergency_bypass": ("Emergency answered for an unregistered number", "problems", "bad"),
-    "injury_emergency": ("Injury in the first message: sent to emergency", "assess", "bad"),
+    "injury_emergency": ("Injury in the family's words: sent to emergency", "assess", "bad"),
     "answer_undone": ("Parent went back to change an answer", "assess"),
     "restarted": ("Parent started again", "assess"),
     "resume_offered": ("Offered to carry on an unfinished assessment", "assess"),
@@ -101,7 +101,7 @@ DETAILS = {
     "immunisation": "vaccine question answered",
     "picture_shown": "picture sent on WhatsApp",
     "picture_after_unsure": "picture sent after \u201cnot sure\u201d",
-    "not_measured": "temperature could not be measured",
+    "not_measured": "temperature not measured",
 }
 
 
@@ -127,7 +127,9 @@ def _plain(action: str, text: str, child: str, signs: dict[str, str]) -> str:
     if action == "answer_undone":
         m = re.match(r"(\w+)=(.*)", text)
         if m:
-            was = {"true": "yes", "false": "no", "null": "not sure"}.get(m.group(2), m.group(2))
+            was = {"true": "yes", "false": "no", "null": "not sure", '"not_measured"': "not measured"}.get(
+                m.group(2), m.group(2)
+            )
             return f"typed \u201cgo back\u201d to change: {signs.get(m.group(1), m.group(1).replace('_', ' '))} (was {was})"
     if action == "outcome_changed":
         m = re.match(r"(\w+)->(\w+)", text)

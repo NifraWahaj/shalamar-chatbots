@@ -10,6 +10,8 @@ They are read in every language, whatever the family's own: a parent who chose E
 an emergency in Roman Urdu. **Every word is agreed by the project lead first.** The
 first were agreed on 24 December 2026: those the Paediatrics chatbot uses.
 
+Ordinary phrases that only look like one ("not breathing fast") are set aside (languages/danger.yaml).
+
 It reads words, not meaning, and misses what is not listed: a safety net, never a promise.
 """
 
@@ -20,6 +22,7 @@ from functools import cache
 
 import yaml
 
+from shalamar import danger
 from shalamar.paths import ROOT
 
 FILE = "emergencies.yaml"
@@ -47,4 +50,6 @@ def found(text: str | None) -> bool:
     """Whether these typed words hold a shared emergency."""
     said = _plain(text or "")
     phrases, whole = words()
-    return bool(said) and (said in whole or any(f" {p} " in f" {said} " for p in phrases))
+    if not said:
+        return False
+    return said in whole or any(f" {p} " in f" {said} " and danger.still_said(text or "", p) for p in phrases)
