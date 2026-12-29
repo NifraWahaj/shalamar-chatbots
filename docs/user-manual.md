@@ -91,8 +91,8 @@ System Administrators work in every programme.
    agrees to take part in the study, tick **The family also agreed to the study (optional)**. Registration
    does not need it. The Audit Log records the answer, but the answer the family gives on WhatsApp is the
    one that decides whether their checks are in the study export.
-3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name, date of birth
-   and MR number of each child.
+3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name and date of
+   birth of each child. The MR number is optional: enter it if the child has one.
 4. Select **Register and issue code**. Each code is shown **once**, with a QR code. Read the code to the
    family, let them scan it, or select **Print slip**. The family sends the code on WhatsApp from the
    registered number. A code can be used once and expires after 24 hours.
@@ -151,9 +151,11 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
    answer. **Path** shows the route through the questions to the result.
 3. Select **Take case** to show colleagues who is responsible for the case. Select **Mark case reviewed**
    when the review is complete.
-4. To write to the family directly, select **Stop chatbot**, which sends a prepared message, and then
-   write to the family. If the family uses several chatbots, choose whether to stop only this one or all
-   of them. Only chatbots of the staff member's own programmes can be stopped.
+4. To write to the family directly, select **Stop chatbot**. It stops at once, and the family is told it
+   is not available. You may also send a prepared message. Then write to the family under **Message the
+   family**. Select **Resume** to hand the family back to the chatbot. If the family uses several
+   chatbots, choose whether to stop only this one or all of them. Only chatbots of the staff member's own
+   programmes can be stopped.
 5. Select **Check in now** to send a waiting check-in early.
 6. Use **Medicine follow-up** to add a prescribed medicine. The family receives dose reminders exactly as
    the medicine was entered. The family can stop the reminders, and the Audit Log then records "Family
