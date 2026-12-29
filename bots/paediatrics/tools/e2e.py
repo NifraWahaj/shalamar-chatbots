@@ -30,6 +30,8 @@ def ensure(store) -> None:
         store.grant_access(phone)
         if store.consent(phone, "paediatrics") != "agreed":
             store.set_consent(phone, "paediatrics", "agreed")  # test families: consent taken as given
+        if store.study(phone, "paediatrics") is None:
+            store.set_study(phone, "paediatrics", True)  # and yes to the study
         home = store.household_for("phone", phone)
         for name, months, child_mr in kids:
             dob = clock.today() - timedelta(days=round(months * 30.4375))

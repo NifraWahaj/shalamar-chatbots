@@ -102,7 +102,8 @@ def test_a_late_no_to_is_this_about(check, tmp_path):
     code = out["codes"][0]["code"]
     conv.handle(CH, PHONE, code)
     conv.handle(CH, PHONE, "English")
-    out = conv.handle(CH, PHONE, "I agree")
+    conv.handle(CH, PHONE, "I agree")
+    out = conv.handle(CH, PHONE, "Yes")  # yes to the study
     check("asked whether it is about her", out[-1].text.startswith("Is this about Khadija"), True)
     conv.handle(CH, PHONE, "yes")
 

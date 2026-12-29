@@ -32,6 +32,7 @@ def signed_in(store, phone):
     registration.register(store, STAFF, phone, "", [{"name": "Ali", "dob": "2023-01-01"}])
     store.grant_access(phone)
     store.set_consent(phone, "paediatrics", "agreed")
+    store.set_study(phone, "paediatrics", True)
     for kid in store.children(store.household_for("phone", phone)):
         store.accept_child_code(kid.id)
 

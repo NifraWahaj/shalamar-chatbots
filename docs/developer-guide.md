@@ -138,7 +138,8 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
    number must be registered and a code accepted. Until then, every message receives only the
    sign-up reply. The same applies to a chatbot whose code was replaced, until the family sends the
    new code. The family then chooses a language and gives each chatbot's consent the first time it
-   is used (`plug.Description`). The router (`router.py`) passes every later message to the chatbot
+   is used (`plug.Description`). A chatbot with a study question (`study_question`) asks it next:
+   either answer carries on, and only a yes puts the family in the study export (`study.py`). The router (`router.py`) passes every later message to the chatbot
    through its hooks (`router.Bot`), in the same way for every chatbot, including Paediatrics
    (`shalamar_paediatrics.bot`). If a chatbot fails or exceeds its time limit, the family receives
    the platform's "not available" line (`knowledge/platform.yaml`) and the chatbot's staff receive an
@@ -466,6 +467,10 @@ DESCRIPTION = Description(
     consent_decline="I don't agree",
     consent_thanks="Thank you.",
     consent_declined="No problem. You can write again at any time.",
+    # Optional: a study question after the consent; either answer carries on, and only a yes is in
+    # the study export. study_yes and study_no are buttons, at most 20 characters.
+    # study_question="May we use your answers in a study, without your name?",
+    # study_yes="Yes", study_no="No", study_declined="No problem, they will not be used.",
     # For the staff pages: every result a case can come to, most urgent first.
     outcomes=(
         Outcome("emergency", "Emergency", "red"),

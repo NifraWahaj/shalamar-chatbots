@@ -35,7 +35,7 @@ def words(replies) -> str:
 
 def into_a_check(store, conv, phone, code):
     """The first child's code, the consent, English, then into the check with a cough."""
-    for text in (code, "English", "I agree", "yes"):
+    for text in (code, "English", "I agree", "Yes", "yes"):
         conv.handle(CH, phone, text)
     conv.handle(CH, phone, "he has a cough")
     assert store.get_conversation(CH, phone)["stage"] == "asking"
@@ -62,7 +62,8 @@ def test_several_codes_in_one_message(check, tmp_path):
     check("both accepted at once", out[0].text, signup.WORDS["codes"]["accepted_many"].format(names="Ali and Sara"))
     check("then the language", out[-1].data["options"][0]["id"], "en")
     conv.handle(CH, "923000009001", "English")
-    who = conv.handle(CH, "923000009001", "I agree")
+    conv.handle(CH, "923000009001", "I agree")
+    who = conv.handle(CH, "923000009001", "Yes")  # yes to the study
     check("both children offered", [o["label"].split(" (")[0] for o in who[-1].data["options"]][:2], ["Ali", "Sara"])
 
 
@@ -109,7 +110,7 @@ def test_a_child_still_locked_at_the_end(check, tmp_path):
 def test_nothing_said_when_all_unlocked(check, tmp_path):
     store, conv, (ali, sara) = family(tmp_path, "923000009006")
     conv.handle(CH, "923000009006", f"{ali} {sara}")
-    for text in ("English", "I agree", "Ali"):
+    for text in ("English", "I agree", "Yes", "Ali"):
         conv.handle(CH, "923000009006", text)
     conv.handle(CH, "923000009006", "he has a cough")
     out = finish(store, conv, "923000009006")

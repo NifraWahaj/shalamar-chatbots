@@ -93,7 +93,7 @@ class Phone:
         if enrol:
             code = registration.register(self.store, STAFF, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}])
             signing = Chat(self.conv)  # the platform's sign-up, without the router (no route yet)
-            for text in (code["codes"][0]["code"], "English", "I agree"):
+            for text in (code["codes"][0]["code"], "English", "I agree", "Yes"):
                 signing.handle(whatsapp.CHANNEL, PHONE, text)
 
     def say(self, text: str, tap: str | None = None, row: str | None = None) -> list[str]:

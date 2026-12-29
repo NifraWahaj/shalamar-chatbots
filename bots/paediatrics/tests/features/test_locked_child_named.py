@@ -44,6 +44,7 @@ def family(tmp_path, monkeypatch):
         say("English")
         say("yes")  # voice notes
         say("1")  # I agree
+        say("1")  # yes to the study
         for name in open_[1:]:
             say(codes[name])
         return kids

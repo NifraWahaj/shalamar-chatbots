@@ -41,7 +41,8 @@ class Phone:
         return codes.issue(self.store, programme, subject, phone, by="desk")
 
     def ready(self, programmes_: set[str], phone: str = PHONE, language: str = "en") -> None:
-        """Signed up: each programme's code accepted, language chosen, each programme's consent given."""
+        """Signed up: each programme's code accepted, language chosen, each programme's consent given
+        and yes to its study."""
         self.register(programmes_, phone)
         self.store.grant_access(phone)
         for p in programmes_:
@@ -49,6 +50,7 @@ class Phone:
         self.store.set_family_language(phone, language)
         for p in programmes_:
             self.store.set_consent(phone, p, "agreed")
+            self.store.set_study(phone, p, True)
 
     def unlock(self, programme: str, phone: str = PHONE) -> None:
         """One of this programme's codes accepted on the number (as if the family had sent it)."""

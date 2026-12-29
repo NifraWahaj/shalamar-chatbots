@@ -36,9 +36,8 @@ def test_in_the_consent(check, tmp_path):
         store, {"name": "D", "username": "d"}, "03000004333", "MR-1", [{"name": "Ali", "dob": "2024-01-01"}]
     )
     conv.handle(CH, "923000004333", out["codes"][0]["code"])
-    conv.handle(CH, "923000004333", "English")
-    # Said in full straight after agreeing (the consent itself is kept short).
-    asked = conv.handle(CH, "923000004333", "I agree")
+    # Said in full in the consent itself, before they agree.
+    asked = conv.handle(CH, "923000004333", "English")
     check("the consent says it in full", FULL in text(asked), True)
     check("and that it does not replace a doctor", "does not diagnose or replace a doctor" in text(asked), True)
 

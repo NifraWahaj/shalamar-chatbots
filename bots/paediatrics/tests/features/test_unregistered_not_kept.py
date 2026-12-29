@@ -72,7 +72,7 @@ def test_a_registered_familys_words_are_still_kept(check, tmp_path):
     conv.handle(CH, FAMILY, code["codes"][0]["code"])
     # Before the consent, only that a code was sent and that it was right (chatlog.BEFORE_CONSENT).
     check("the code: whether it was right, never the code", texts(store, FAMILY)[0], ("in", "(sent a code: accepted)"))
-    for said in ("English", "I agree"):
+    for said in ("English", "I agree", "Yes"):
         conv.handle(CH, FAMILY, said)
     conv.handle(CH, FAMILY, "he has a cough")
     check("after the consent, kept as written", ("in", "he has a cough") in texts(store, FAMILY), True)

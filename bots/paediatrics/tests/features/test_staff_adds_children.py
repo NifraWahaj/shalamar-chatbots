@@ -23,6 +23,7 @@ def signed_in(store, phone, children):
     registration.register(store, STAFF, phone, "", children)
     store.grant_access(phone)
     store.set_consent(phone, "paediatrics", "agreed")
+    store.set_study(phone, "paediatrics", True)
     home = store.household_for("phone", phone)
     for kid in store.children(home):
         store.accept_child_code(
@@ -63,6 +64,7 @@ def test_staff_adds_children(check, tmp_path):
     store.enrol(empty, "", "", acc.otp_expiry(), programmes={"paediatrics"})
     store.grant_access(empty)
     store.set_consent(empty, "paediatrics", "agreed")
+    store.set_study(empty, "paediatrics", True)
     check(
         "no child on the list: told to call", "to have them added" in words(conv.handle("whatsapp", empty, "hi")), True
     )

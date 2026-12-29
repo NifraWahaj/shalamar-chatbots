@@ -34,6 +34,7 @@ def test_a_wrong_digit_can_be_corrected(check, tmp_path):
     registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": "2023-01-01"}])
     store.grant_access(WRONG)
     store.set_consent(WRONG, "paediatrics", "agreed")
+    store.set_study(WRONG, "paediatrics", True)
     store.set_family_language(WRONG, "ur")
     home = store.household_for("phone", WRONG)
     for kid in store.children(home):

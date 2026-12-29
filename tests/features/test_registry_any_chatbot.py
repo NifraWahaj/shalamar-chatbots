@@ -238,7 +238,7 @@ def test_the_audit_log_keeps_ids_and_shows_names(check, desk):
     rows = {r["action"]: r for r in audit_log.rows(phone.store, app.state.calls)}
     check("registered, by name and who did it",
           (rows["person_registered"]["child"], rows["person_registered"]["who"], rows["person_registered"]["detail"]),
-          ("Zara Testname", "desk", "Sample, agreed at registration"))  # fmt: skip
+          ("Zara Testname", "desk", "Sample, agreed at registration (study: no)"))  # fmt: skip
     check("looking is recorded, with who looked", rows["family_opened"]["who"], "desk")
     _open(c)
     looks = [r for r in audit_log.rows(phone.store, app.state.calls) if r["action"] == "family_opened"]

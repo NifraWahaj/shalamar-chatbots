@@ -3916,6 +3916,11 @@
             },
             "title": "Slip Line",
             "type": "array"
+          },
+          "study": {
+            "description": "It asks families about its study, apart from using it.",
+            "title": "Study",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3925,6 +3930,7 @@
           "many",
           "several",
           "ask_first",
+          "study",
           "sheet",
           "slip_line",
           "fields",
@@ -4675,6 +4681,11 @@
             },
             "title": "Slip Line",
             "type": "array"
+          },
+          "study": {
+            "description": "It asks families about its study, apart from using it.",
+            "title": "Study",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4684,6 +4695,7 @@
           "many",
           "several",
           "ask_first",
+          "study",
           "sheet",
           "slip_line",
           "fields"
@@ -4769,6 +4781,12 @@
             ],
             "title": "Relation",
             "type": "string"
+          },
+          "study": {
+            "default": false,
+            "description": "The family also agreed to its study (optional).",
+            "title": "Study",
+            "type": "boolean"
           },
           "to_existing": {
             "default": false,
