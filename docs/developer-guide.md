@@ -1273,7 +1273,18 @@ const pages: BotPages = { parts: { visits: Visits } };
 export default pages;
 ```
 
-`help` in `index.ts` adds the chatbot's own lessons to the Help page.
+`help` in `index.ts` adds the chatbot's own lessons to the Help page, under the chatbot's name.
+
+**Help stays in step with the code.** Each lesson is one task and names the permissions it needs
+(`needs`), so each account sees only its own tasks. Three checks fail when Help falls behind:
+
+- `HelpPage.test.tsx`: every permission in `src/shalamar/permissions.py` is in a lesson's `needs`
+  (or in `NO_LESSON`), and every portal page has an entry in `PAGE_HELP`, the lesson its ? opens.
+- `tools/check_help.sh` (the "Help kept current" check on pull requests): a change to a staff page,
+  a chatbot's staff pages or the permissions also changes Help, or a commit message has the line
+  `Help: unchanged`.
+- A lesson with `video: true` shows its Watch button only once `help-videos/<lesson id>.mp4` exists
+  (see `help-videos/README.md`). Record the video again when a page it shows changes.
 
 - **The platform checks who is asking** before either method is called: signed in, working in this programme, and allowed `needs` (to see it) or `acts` (to do something on it). It writes the Audit Log. `ref` is always one of your own cases, or `None` for a page in the menu.
 - **`where="menu"`** places the part in the account menu, under the chatbot's name.

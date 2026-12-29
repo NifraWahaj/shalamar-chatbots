@@ -89,6 +89,24 @@ jobs:
           /tmp/gitleaks git --no-banner --redact --verbose --log-opts="--full-history HEAD" .
           /tmp/gitleaks dir --no-banner --redact --verbose .
 
+  # A pull request that changes a staff page, a chatbot's staff pages or the permissions also
+  # changes Help, or says in a commit message, on a line of its own, "Help: unchanged".
+  help:
+    name: Help kept current
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Staff pages changed only with Help
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: tools/check_help.sh "$BASE...$HEAD"
+
   python-checks:
     name: Python (lint, types, API contract)
     needs: changes
