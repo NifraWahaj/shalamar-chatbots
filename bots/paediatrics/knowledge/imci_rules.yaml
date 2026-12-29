@@ -529,8 +529,8 @@ consent:
   decline: !line consent.decline
   thanks: !line consent.thanks
   declined: !line consent.declined
-  # What staff read to the parent at the desk before a child is registered: points 1 to 7 of the study's
-  # consent form (version 4), word for word. A change here is a change to the form first.
+  # What staff read to the parent at the desk before a child is registered: the seven points of the
+  # study's information for families, in each language that has all of them.
   sheet:
     - {heading: !line desk.sheet.why.heading, text: !line desk.sheet.why.text}
     - {heading: !line desk.sheet.asked.heading, text: !line desk.sheet.asked.text}

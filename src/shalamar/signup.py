@@ -494,7 +494,9 @@ class SignUp:
         block = WORDS["language"]
         picked = _language_choice(text)
         if picked is None:
-            return [Reply("note", block["retry"]), self._ask_language(number, programme)]
+            # Before a language is chosen: in every language, as the question is.
+            retry = translation.in_every_language(block["retry"])
+            return [Reply("note", retry), self._ask_language(number, programme)]
         self.store.set_family_language(number, picked["id"])
         self.store.set_signup_asking(number, None)
         self.store.audit("language_chosen", channel=channel, sender_id=number, detail=picked["id"])

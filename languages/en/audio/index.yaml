@@ -22,3 +22,4 @@ read_aloud.turned_off: The questions will not be read out loud. Write "voice on"
 read_aloud.turned_on: The questions will be read out loud too. Write "voice off" to stop them.
 signup.unreadable: 'I can only read written messages, not photos, voice notes or documents. Please answer this question:'
 updated: This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
+language.retry: Please tap your language.

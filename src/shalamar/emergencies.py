@@ -10,7 +10,7 @@ They are read in every language, whatever the family's own: a parent who chose E
 an emergency in Roman Urdu. **Every word is agreed by the project lead first.** The
 first were agreed on 24 December 2026: those the Paediatrics chatbot uses.
 
-Wordings no fixed phrase covers ("he had a seizure") are read by patterns, src/shalamar/danger.py.
+Ordinary phrases that only look like one ("not breathing fast") are set aside (languages/danger.yaml).
 
 It reads words, not meaning, and misses what is not listed: a safety net, never a promise.
 """
@@ -52,4 +52,4 @@ def found(text: str | None) -> bool:
     phrases, whole = words()
     if not said:
         return False
-    return said in whole or any(f" {p} " in f" {said} " for p in phrases) or danger.phrase(text or "") is not None
+    return said in whole or any(f" {p} " in f" {said} " and danger.still_said(text or "", p) for p in phrases)

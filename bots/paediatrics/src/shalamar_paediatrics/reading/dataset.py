@@ -1,5 +1,5 @@
 """
-The Maaboli dataset - Bimal (knowledge/maaboli_phrases.yaml): phrases families use for a child's symptoms.
+The Maaboli dataset (knowledge/maaboli_phrases.yaml): phrases families use for a child's symptoms.
 
     in_dataset(text)   whether the message holds one of its phrases
     emergency(text)    the part of the message that holds one of its danger phrases, or None

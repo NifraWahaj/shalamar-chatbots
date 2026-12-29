@@ -3636,11 +3636,6 @@ export interface components {
          * @description What staff read to a family before registering them, in one language.
          */
         Sheet: {
-            /**
-             * Draft
-             * @description Some of its words have not been agreed yet.
-             */
-            draft: boolean;
             /** Language */
             language: string;
             /**

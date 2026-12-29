@@ -13,8 +13,6 @@
 #   units, joins    words put in place of the English inside a filled-in line ("3 days", ", ")
 #   fallback        the language a line goes out in when it has no words in this one (English when none
 #                   is named, or when that one has none either)
-#   show_drafts     its words are said before they are agreed. Only by the project's decision: families
-#                   then read wording nobody has approved. tools/check_languages.py counts what is left
 #   voice           its Piper voice (tools/make_audio.py), free to use for good: MIT or public domain
 #   spoken          how its voice notes are read: digit words, °F, pauses, and words its voice
 #                   says right only when spelt another way (checked by PiperVoice.phonemize)
@@ -79,14 +77,11 @@ ur:
       - [ٹشو, ٹِشُو]
       - [پیپ, پِیپ]
       - ["8", آٹھ]
-# Punjabi in Shahmukhi (the Urdu letters), from the paediatric chatbot 2.11.6. Its words are drafts, shown to
-# families by the project's decision of 28 Dec 2026: a Punjabi-speaking clinician has still to check them,
-# the danger signs first. No free Piper voice speaks it: its voice notes are recorded (tools/make_audio.py --from).
+# Punjabi in Shahmukhi (the Urdu letters). A line with no Punjabi goes in Urdu. No free Piper voice speaks it: its voice notes are recorded (tools/make_audio.py --from).
 pa:
   name: Punjabi
   own_name: پنجابی
   fallback: ur
-  show_drafts: true
   right_to_left: true
   digits: "۰۱۲۳۴۵۶۷۸۹"
   switch: [punjabi, panjabi, punjabi please, in punjabi, punjabi vich, punjabi wich, پنجابی, پنجابی وچ]

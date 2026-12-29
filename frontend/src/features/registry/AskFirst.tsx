@@ -16,11 +16,6 @@ function Sheet({ sheet }: { sheet: RegisterForm['sheet'] }) {
       </TabsList>
       {sheet.map((s) => (
         <TabsContent key={s.language} value={s.language}>
-          {s.draft && (
-            <p role="note" className="mb-2 font-medium">
-              Draft: this wording has not been approved yet.
-            </p>
-          )}
           <div
             className="max-h-64 overflow-y-auto pe-2 text-start"
             dir={s.right_to_left ? 'rtl' : 'ltr'}

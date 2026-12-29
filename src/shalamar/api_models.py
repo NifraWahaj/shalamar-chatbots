@@ -349,7 +349,6 @@ class Sheet(Model):
     language: str
     name: str = Field(description="The language's name in itself.")
     right_to_left: bool
-    draft: bool = Field(description="Some of its words have not been agreed yet.")
     points: list[SheetPoint]
 
 

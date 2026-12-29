@@ -9,8 +9,7 @@ into the platform (src/shalamar/signup.py), except these agreed changes:
 - before a family has chosen a language, each message whose Urdu is all agreed goes in English
   and then Urdu (23 Dec 2026): the not-registered lines, "Too many tries" and the chatbot-paused
   notice;
-- the language question opens with the chatbot's welcome the first time, and its retry is "Please Select
-  Language", in English alone (28 Dec 2026);
+- the language question opens with the chatbot's welcome the first time (28 Dec 2026);
 - Punjabi is a third language, and "Would you like the questions read out loud?" is asked once after the
   language (28 Dec 2026): "yes" in the scenes. Results end "always come to Shalamar".
 

@@ -75,7 +75,7 @@ def played(tmp_path_factory):
 def test_each_recorded_line_plays_its_own_recording(check, played, language):
     mine = {k: v for k, v in played.items() if k[0] == language}
     # Two lines with the same words ("Please tap Yes or No.") each have a recording: either one reads them.
-    same = {(lang, english): {p for l, e, p in _recorded() if (l, e) == (lang, english)} for lang, english in mine}
+    same = {(lang, english): {p for lg, e, p in _recorded() if (lg, e) == (lang, english)} for lang, english in mine}
     missing = sorted(english for key, (_, heard) in mine.items() if not same[key] & set(heard) for english in [key[1]])
     print(f"{language}: expected {len(mine)}, played {len(mine) - len(missing)}")
     check(f"{language}: every recorded line plays (expected {len(mine)})", missing, [])

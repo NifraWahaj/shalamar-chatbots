@@ -38,7 +38,6 @@ from typing import Any
 
 import yaml
 
-from shalamar import languages
 from shalamar.paths import ROOT
 
 FILE = "lines.yaml"
@@ -102,15 +101,6 @@ def agreed(entry: dict[str, Any] | None, language: str | None) -> str | None:
         return str(entry["en"])
     words = entry.get(language)
     return str(words) if words and language in (entry.get("agreed") or []) else None
-
-
-def shown(entry: dict[str, Any] | None, language: str | None) -> str | None:
-    """The words a family in this language is sent: the agreed ones, or a draft in a language that
-    shows its drafts (languages/languages.yaml, `show_drafts`). None: its fallback, then English."""
-    if (words := agreed(entry, language)) is not None or not entry or not language:
-        return words
-    draft = entry.get(language)
-    return str(draft) if draft and languages.shows_drafts(language) else None
 
 
 def lookup(folder: Path):

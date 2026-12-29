@@ -207,7 +207,7 @@ def test_a_mixed_answer_to_a_danger_sign_is_asked_again(check, sign, reply):
     ],
 )
 def test_a_no_that_states_a_fit_is_an_emergency(check, sign, reply):
-    """Since the shared patterns (languages/danger.yaml) read it: the same as "she is not breathing"."""
+    """Since its patterns (knowledge/danger_patterns.yaml) read it: the same as "she is not breathing"."""
     store, conv = family(("Ali", 900))
     to_question(store, conv, sign)
     out = conv.handle(CH, PHONE, reply)

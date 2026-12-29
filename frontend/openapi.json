@@ -5192,11 +5192,6 @@
       "Sheet": {
         "description": "What staff read to a family before registering them, in one language.",
         "properties": {
-          "draft": {
-            "description": "Some of its words have not been agreed yet.",
-            "title": "Draft",
-            "type": "boolean"
-          },
           "language": {
             "title": "Language",
             "type": "string"
@@ -5222,7 +5217,6 @@
           "language",
           "name",
           "right_to_left",
-          "draft",
           "points"
         ],
         "title": "Sheet",

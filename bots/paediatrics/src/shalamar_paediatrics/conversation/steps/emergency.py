@@ -12,11 +12,15 @@ from shalamar.replies import Reply
 from shalamar.typed import phrase_with
 from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.description import PROGRAMME
+from shalamar_paediatrics.paths import KNOWLEDGE
 from shalamar_paediatrics.reading import dataset
 from shalamar_paediatrics.rules.logic import Rules
 from shalamar_paediatrics.store import Place
 from shalamar_paediatrics.wording.results import _emergency_result
 from shalamar_paediatrics.words import say
+
+# Emergencies as families word them, read by the platform's pattern reader (src/shalamar/danger.py).
+PATTERNS = KNOWLEDGE / "danger_patterns.yaml"
 
 # An answer that begins with "no", and "no, but he fell": what follows can still be an injury.
 _NO = re.compile(r"\W*(ji\s+|جی\s+)?(no|nope|nahi|nahin|nai|نہیں)(?!\w)", re.IGNORECASE)
@@ -67,9 +71,11 @@ def stated(turn: Turn, text: str) -> list[Reply] | None:
     t = " ".join(text.lower().replace("-", " ").replace("’", "'").split())
     whole = t.strip(" !.?۔؟")
     # Whole words, so a short Roman Urdu phrase is not found inside a longer word.
-    found = next((p for p in phrases if re.search(rf"(?<!\w){re.escape(p)}(?!\w)", t)), None)
-    found = found or danger.phrase(text)  # as families word it, shared by every chatbot
-    found = found or dataset.emergency(text)  # a danger phrase of the Maaboli dataset - Bimal
+    found = next(
+        (p for p in phrases if re.search(rf"(?<!\w){re.escape(p)}(?!\w)", t) and danger.still_said(t, p)), None
+    )
+    found = found or danger.phrase(text, PATTERNS)  # as families word it
+    found = found or dataset.emergency(text)  # a danger phrase of the Maaboli dataset
     if found is None and whole not in block.get("whole_message", []):
         return None
     said = found or whole

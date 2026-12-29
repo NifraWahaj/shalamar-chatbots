@@ -1,7 +1,8 @@
-"""Emergencies as families word them ("he had a seizure", "saans ruk gayi"), by patterns: the second half
-of the words every chatbot shares (src/shalamar/emergencies.py), for what a fixed phrase cannot cover.
+"""Emergencies as families word them ("he had a seizure", "saans ruk gayi"), by patterns: a reader any chatbot
+can use for what a fixed phrase cannot cover, with patterns of its own (Paediatrics:
+bots/paediatrics/knowledge/danger_patterns.yaml).
 
-The patterns are in `languages/danger.yaml`, by sign, in every language families type. No AI: fixed
+The platform's own file, `languages/danger.yaml`, holds only how they are read, for every chatbot. No AI: fixed
 groups of words. What is denied ("no fits"), long ago ("a fit last year") or only looks like one ("coughing
 fit") is left out. That is never "safe": it only means this reader found nothing.
 """
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import re
 from functools import cache
+from pathlib import Path
 from typing import Any, NamedTuple
 
 import yaml
@@ -27,7 +29,6 @@ _LETTERS = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ة": 
 
 
 class _Lists(NamedTuple):
-    patterns: list[tuple[bool, re.Pattern[str]]]  # (it says "not" itself, the pattern)
     denied: re.Pattern[str]
     not_now: re.Pattern[str]
     not_these: re.Pattern[str]
@@ -64,23 +65,30 @@ def _pattern(template: str, groups: dict[str, str]) -> re.Pattern[str]:
 @cache
 def _lists() -> _Lists:
     listed = yaml.safe_load((ROOT / "languages" / FILE).read_text(encoding="utf-8"))
-    groups = {name: _any_of(words) for name, words in listed["groups"].items()}
     return _Lists(
-        [("{not}" in t, _pattern(t, groups)) for templates in listed["danger"].values() for t in templates],
         _whole(listed["denied"]),
         _whole(listed["not_now"]),
         _whole(listed["not_these"]),
     )
 
 
-def phrase(text: str) -> str | None:
-    """The part of the message that names an emergency, as the family wrote it, or None."""
-    lists = _lists()
+@cache
+def _patterns(path: Path) -> list[tuple[bool, re.Pattern[str]]]:
+    """A chatbot's patterns: (it says "not" itself, the pattern)."""
+    listed = yaml.safe_load(path.read_text(encoding="utf-8"))
+    groups = {name: _any_of(words) for name, words in listed["groups"].items()}
+    return [("{not}" in t, _pattern(t, groups)) for templates in listed["danger"].values() for t in templates]
+
+
+def phrase(text: str, patterns: Path) -> str | None:
+    """The part of the message that names an emergency by one of these patterns, as the family wrote it, or
+    None."""
+    lists, found = _lists(), _patterns(patterns)
     for part in _PARTS.split(text or ""):
         said = " ".join(lists.not_these.sub(" ", plain(part)).split())
         if not said or lists.not_now.search(said):
             continue
-        if any(_says(said, pattern, says_not, lists.denied) for says_not, pattern in lists.patterns):
+        if any(_says(said, pattern, says_not, lists.denied) for says_not, pattern in found):
             quote = " ".join(part.split())
             return quote if len(quote) <= LIMIT else quote[: LIMIT - 1].rstrip() + "…"
     return None
@@ -100,6 +108,13 @@ def phrase_of(text: str, phrases: tuple[str, ...]) -> str | None:
             quote = " ".join(part.split())
             return quote if len(quote) <= LIMIT else quote[: LIMIT - 1].rstrip() + "…"
     return None
+
+
+def still_said(text: str, phrase: str) -> bool:
+    """Whether a fixed emergency phrase found in the message is still there once the ordinary phrases of
+    `not_these` are set aside: "not breathing" in "he is not breathing fast" is not one."""
+    rest = _lists().not_these.sub(" ", plain(text or ""))
+    return re.search(rf"(?<!\w){re.escape(plain(phrase))}(?!\w)", rest) is not None
 
 
 @cache

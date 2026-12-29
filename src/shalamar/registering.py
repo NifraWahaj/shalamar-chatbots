@@ -61,7 +61,7 @@ def forms(user: dict) -> list[dict]:
 
 def _sheet(programme: str) -> list[dict]:
     """The sheet staff read out, in each language that has every point of it: a language with one missing
-    is left out, never filled in from another. `draft`: some of it has not been agreed yet."""
+    is left out, never filled in from another."""
     d = next(d for d in programmes.described() if d.programme == programme)
     points = d.registers.sheet if d.registers else ()
     if not points or not d.languages:
@@ -69,16 +69,14 @@ def _sheet(programme: str) -> list[dict]:
     entries = lines.catalogue(d.languages)
     out = []
     for code in languages.codes():
-        said = [[lines.shown(entries.get(getattr(w, "id", "")), code) for w in point] for point in points]
+        said = [[lines.agreed(entries.get(getattr(w, "id", "")), code) for w in point] for point in points]
         if not all(all(point) for point in said):
             continue
-        agreed = all(lines.agreed(entries[getattr(w, "id", "")], code) for point in points for w in point)
         out.append(
             {
                 "language": code,
                 "name": str(languages.about(code).get("own_name") or languages.name(code)),
                 "right_to_left": languages.right_to_left(code),
-                "draft": not agreed,
                 "points": [{"heading": heading, "text": text} for heading, text in said],
             }
         )

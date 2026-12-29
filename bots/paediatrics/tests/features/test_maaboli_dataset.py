@@ -1,5 +1,5 @@
 """
-The Maaboli dataset - Bimal: phrases families use for a child's symptoms (knowledge/maaboli_phrases.yaml).
+The Maaboli dataset: phrases families use for a child's symptoms (knowledge/maaboli_phrases.yaml).
 
     uv run pytest bots/paediatrics/tests/features/test_maaboli_dataset.py
 
@@ -35,13 +35,18 @@ def test_a_phrase_is_found_as_whole_words_only(check):
 
 def test_every_phrase_keeps_its_review_status(check):
     listed = yaml.safe_load((KNOWLEDGE / "maaboli_phrases.yaml").read_text(encoding="utf-8"))
-    check("the label", listed["label"], "Maaboli dataset - Bimal")
+    check("the label", listed["label"], "Maaboli dataset")
     missing = [p["id"] for p in listed["phrases"] if not (p.get("native_review") and p.get("clinical_review"))]
     check("phrases with no review status", missing, [])
 
 
 def test_a_danger_phrase_is_an_emergency(check):
-    for text in ["he has breathing difficulties", "Saa charheya hoya", "سانس میں دشواری ہے", "chest indrawing since morning"]:
+    for text in [
+        "he has breathing difficulties",
+        "Saa charheya hoya",
+        "سانس میں دشواری ہے",
+        "chest indrawing since morning",
+    ]:
         check(f"{text!r} is an emergency", dataset.emergency(text) is not None, True)
     for text in ["breathing difficulties nahi hain", "سانس میں دشواری نہیں", "he had epileptic seizures last year"]:
         check(f"{text!r} is denied or long past", dataset.emergency(text), None)

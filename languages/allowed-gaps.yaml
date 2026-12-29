@@ -1,3 +1,275 @@
 # Gaps accepted for now, each with its reason. tools/check_languages.py fails on any other.
 # Remove an entry as soon as its Urdu is agreed or its recording made.
-[]
+- owner: paediatrics
+  english: 10 weeks
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 14 weeks
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 15 months
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 6 weeks
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 9 months
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Apart from the ORS or water for the diarrhoea, give only breast milk: no other food. Do not use bottles
+    or pacifiers.'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Carrying on with {current}. When this check is done, send Hi to check {new}.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'Earlier you mentioned "{word}". Just to confirm:'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'Emergency: your child needs a doctor now.'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Good. That is every vaccine the chatbot checks for.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: If you can't get there, call 1122 for an ambulance.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Keep giving it until the course finishes on {end}, even if {name} seems better.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Keep reminders
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Keep your child warm on the way.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send Hi.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Noted.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Paediatrics
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Paediatrics (2 months to 5 years)
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Paediatrics chatbot on WhatsApp
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Please register at Shalamar's paediatrics desk first.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Reminders stopped. Please still give the medicine for all {days} days, as the doctor said.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'Shalamar (24/7): 042-111-205-205
+
+    Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore
+
+    https://share.google/bXdQycIbHPGZ53SRE'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'Shalamar has prescribed this medicine for {name}:
+
+    {medicine}
+
+    For {days} days, {start} to {end}.'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your child's name, date of birth and your phone number so the chatbot can be used. Do you agree?
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your
+    child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Shalamar staff have finished. Send Hi to carry on with the questions about your child.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Stop reminders
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'Stop the reminders for {name}''s medicine?
+
+    {medicine}'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Take your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: That button belongs to a question you have already answered. Please answer the latest question.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: That button is from a check that has finished. To start a new check, send Hi.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: That does not look right for this question. Please check again or say you are not sure.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: That is already recorded.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: The reminders will carry on.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess "{quote}", so please bring your child to Shalamar to be seen today.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Yes, stop
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'You told us: "{quote}"'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: You're welcome. If you are worried about {name} again, send Hi to start a new check.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: your other child
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: '{name} is breathing very slowly'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: '{name} may have swallowed something harmful, or been hurt'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: '*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don''t wait for a reply here.'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: 'I can only read written messages, not photos, voice notes or documents. Please answer this question:'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: 'If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore.'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: Please select the language.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: Reply with the number of your answer.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: Sent to Shalamar staff, who will reply here.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: Shalamar Hospital
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: The Shalamar Hospital chatbot is available again. You can send a message at any time.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: 'The Shalamar Hospital chatbot is being updated and cannot answer for a short time. Do not wait for it in an emergency: go to Shalamar Emergency now or call 1122. For other help, call Shalamar
+    on 042-111-205-205. You will get a message here when it is available again.'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: Too many tries. Please wait {minutes} minutes and try again, or call Shalamar on 042-111-205-205 for help.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: Type menu at any time to come back to this list.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: What would you like help with? Choose below.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: once a day
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: '{n} codes were not right or have expired. Try again, or call Shalamar on 042-111-205-205 for new ones.'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: '{n} times a day'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: platform
+  english: Please tap your language.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'

@@ -1,4 +1,4 @@
-# Maaboli dataset - Bimal: phrases families use for a child's symptoms, in English, Urdu, Roman Urdu and
+# Maaboli dataset: phrases families use for a child's symptoms, in English, Urdu, Roman Urdu and
 # Roman Punjabi.
 #
 # What it is for (src/shalamar_paediatrics/reading/dataset.py):
@@ -15,7 +15,7 @@
 # Each line: the dataset's id, the phrase, its language, its concept and group, whether it is about a child,
 # whether it can mean two things, and the two reviews.
 
-label: "Maaboli dataset - Bimal"
+label: "Maaboli dataset"
 # Danger phrases that are not an Emergency: marked as meaning two things, or also said of something ordinary.
 emergency_not_yet:
   - csp-68364bc417  # بچوں کی پسلی چلتی ہو
@@ -26,6 +26,7 @@ emergency_not_yet:
   - csp-92945ebdae  # سستی (also "laziness")
   - csp-37eb462d88  # خرخراہٹ (also "snoring")
   - csp-d9e4732659  # cannot feed (also "cannot feed himself yet")
+  - csp-74a8aeac36  # shortness of breath (also "when he runs")
 phrases:
   - {id: csp-1c10ef7990, phrase: "not breathing", language: en, concept: not_breathing, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
   - {id: csp-53cdf0bffc, phrase: "بچوں کی سانسیں بند ہورہی تھیں", language: ur, concept: not_breathing, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}

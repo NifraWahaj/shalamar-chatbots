@@ -67,7 +67,7 @@ def _read(engine: Engine, text: str) -> str:
 
 def about_health(engine: Engine, text: str) -> bool:
     """Whether a message says anything about the child's health: a symptom, an everyday health word, a
-    problem outside the guideline, or a phrase of the Maaboli dataset - Bimal (reading/dataset.py)."""
+    problem outside the guideline, or a phrase of the Maaboli dataset (reading/dataset.py)."""
     return bool(
         said_symptoms(engine, text)
         or _HEALTH_WORDS.search(_read(engine, text))

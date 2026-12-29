@@ -16,7 +16,6 @@ Shalamar Triage shares one WhatsApp number and staff portal across chatbots. The
   - [Setting up](#setting-up)
   - [Tests](#tests)
   - [Making changes](#making-changes)
-  - [Versions and change logs](#versions-and-change-logs)
 - [Adding a chatbot](#adding-a-chatbot)
   - [1. Choose the names](#1-choose-the-names)
   - [2. The package file](#2-the-package-file)
@@ -104,7 +103,7 @@ flowchart LR
 | `languages/<code>/` | A folder for each language: the shared emergency words (`emergencies.yaml`) and the voice notes (`audio/`) |
 | `bots/paediatrics/src/shalamar_paediatrics/` | The Paediatrics chatbot (described below), with its store (`store/`, on the platform's connection) and its own migrations (`store/migrations/`) |
 | `bots/paediatrics/knowledge/imci_rules.yaml` | The rulebook: signs (questions), modules, classifications, results, check-ins, every text families see |
-| `bots/paediatrics/knowledge/maaboli_phrases.yaml` | The Maaboli dataset - Bimal: phrases families use for a child's symptoms. It tells that a first message is about the child's health, and most of its danger phrases are an Emergency (`reading/dataset.py`). It still needs to be reviewed by a clinician |
+| `bots/paediatrics/knowledge/maaboli_phrases.yaml` | The Maaboli dataset: phrases families use for a child's symptoms. It tells that a first message is about the child's health, and most of its danger phrases are an Emergency (`reading/dataset.py`). It still needs to be reviewed by a clinician |
 | `bots/paediatrics/languages/` | The same for the chatbot's own lines (`lines.yaml`); a line not agreed in a language is sent in English |
 | `bots/paediatrics/media/` | Its pictures and clips |
 | `bots/paediatrics/tests/` | Its tests: clinical, safety, snapshot and feature tests, played through the platform |
@@ -333,24 +332,6 @@ provides the steps and a small working example.
 - **Permissions.** Define a new permission in `permissions.py` and grant it in `config/access.yaml`.
   The code checks for a permission, never for a role.
 
-### Versions and change logs
-
-The platform and each chatbot are versioned apart. Each has a version in its `pyproject.toml` and a
-`CHANGELOG.md` beside it, in the same form. `tests/features/test_changelogs.py` checks every folder in `bots/`, so
-a new chatbot is covered without changing the test.
-
-| Change | Example | When |
-|---|---|---|
-| Fix | 2.1.0 to 2.1.1 | A mistake corrected, or wording tidied |
-| Feature | 2.1.0 to 2.2.0 | Something new that families or staff can see or use |
-| Big | 2.2.0 to 3.0.0 | Data must be moved, or a chatbot must change to keep working |
-
-- Put an entry where the code is: the platform's log for `src/shalamar/` and the staff portal, the chatbot's own
-  for its folder. A change to both gets an entry in each.
-- Head each version `## 2.1.0 (not released)`, and put the date in the brackets on release.
-- Raise the version in `pyproject.toml` and add its heading in the same commit, then run `uv lock`.
-- The release tag (`v2.1.0`) is the platform's version. It builds the image, with every chatbot in it.
-
 ## Adding a chatbot
 
 ```mermaid
@@ -408,7 +389,6 @@ The layout:
 ```
 bots/appointments/
   pyproject.toml
-  CHANGELOG.md                          what changed in each version
   languages/lines.yaml                  its lines, by id, in English and Urdu
   languages/en, ur/audio/               its recordings, once made
   src/shalamar_appointments/
@@ -450,19 +430,6 @@ filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
 ```
 
 Specify a version range for every other dependency. A test checks each range.
-
-File: `bots/appointments/CHANGELOG.md`
-
-```markdown
-# Change log: Appointments
-
-## 0.1.0 (not released)
-
-- The first version.
-```
-
-Its newest version must be the one in `pyproject.toml`
-([Versions and change logs](#versions-and-change-logs)). A test checks this.
 
 File: `bots/appointments/src/shalamar_appointments/__init__.py`
 
@@ -578,7 +545,7 @@ from shalamar.plug import Description, Field, Registers
 
 - The kinds are `text`, `date`, `mr` and `choice`. No two of your people can share an `mr` number.
 - The `sheet` is shown to staff in every language that has all of its points, one tab each. A language with a
-  point missing is left out. One whose words are not all agreed is marked as a draft.
+  point missing is left out.
 - Without `registers`, staff give one code for the number and there is nothing to fill in.
 - The platform keeps your people. Read them with `platform.people(PROGRAMME, phone)`.
 - **Only if you must keep them in your own tables**, as the Paediatrics chatbot does, write all four:
@@ -1443,7 +1410,9 @@ DESCRIPTION = Description(
 1. **The platform reads every typed message for the shared emergency words, before anything else:** at the menu, during sign-up, and in every chatbot that is on for the family. It asks your `emergency` for a reply if the family is part-way through a check with you, or has only your chatbot. If you give none, or take over 3 seconds, the family gets the platform's general reply and your staff get the platform's alert.
 2. **Your chatbot still looks for its own emergencies** on every message, before anything else: what only your chatbot would know, such as very low sugar. The platform does not look for those, not even at the menu.
 
-**The shared words** are in `languages/<code>/emergencies.yaml`, in English and in Urdu in both scripts. Wordings that no fixed phrase covers ("he had a seizure", "saans ruk gayi") are read by the patterns of `languages/danger.yaml` (`src/shalamar/danger.py`), one file for every language because families mix them. They set aside what is denied ("no fits"), long ago ("a fit last year") or only looks like one ("coughing fit"). They are the words the Paediatrics chatbot uses. A new one needs a yes from the project lead.
+**The shared words** are in `languages/<code>/emergencies.yaml`, in English and in Urdu in both scripts. Ordinary phrases that hold them ("not breathing fast") are set aside by `not_these` in `languages/danger.yaml`. They are the words the Paediatrics chatbot uses. A new one needs a yes from the project lead.
+
+**Patterns** cover wordings no fixed phrase can ("he had a seizure", "saans ruk gayi"): `danger.phrase(text, path)` (`src/shalamar/danger.py`) reads a chatbot's own file of patterns, one file for every language because families mix them, and sets aside what is denied ("no fits"), long ago ("a fit last year") or only looks like one ("coughing fit"), by the platform's words in `languages/danger.yaml`. Paediatrics' patterns are in `bots/paediatrics/knowledge/danger_patterns.yaml`; they are read only inside that chatbot, not at the menu.
 
 **A chatbot with only buttons still receives typed messages.** WhatsApp cannot prevent a family
 from typing. The chatbot determines how to respond, for example by asking the question again.
@@ -2155,7 +2124,6 @@ English. Adding a language needs no code change.
    |---|---|
    | `name`, `own_name` | Its name in English and in itself, as the language question shows them |
    | `fallback` | The language used for a line with no words in this one, before English |
-   | `show_drafts` | `true` to send its words before they are agreed. Only by the project's decision |
    | `voice` | The Piper voice that records its voice notes (`tools/make_audio.py`), if there is one |
    | `right_to_left` | `true` for a language written right to left, such as Urdu |
    | `digits` | Its own digits, if it has them, so a family can answer a question with them |
@@ -2173,11 +2141,9 @@ English. Adding a language needs no code change.
    [Adding a chatbot](#adding-a-chatbot)), then `bots/paediatrics/tools/make_clips.py` for the
    video clips (`-<code>.mp4`).
 5. **Check it.** `uv run tools/check_languages.py` lists each line not agreed in the language and
-   each missing recording. For a language with `show_drafts` it prints a count and does not fail.
+   each missing recording.
 
-**Punjabi is the example of an unfinished language.** Its words came from the paediatric chatbot 2.11.6. They
-are drafts that families do see, by the project's decision of 28 December 2026. A line with no Punjabi goes in
-Urdu. Once a line is agreed, add `pa` to its `agreed`; once all are, remove `show_drafts`.
+**Punjabi** names Urdu as its `fallback`: a line with no Punjabi yet goes in Urdu, with the Urdu voice note.
 
 Before a language is chosen, every listed language is shown, English first, so the language
 question grows with the list.
@@ -2210,22 +2176,17 @@ planning a feature or reporting a bug. The limits were checked against the code 
 
 ### Language coverage
 
-- **Punjabi is shown in draft.** No Punjabi-speaking clinician has checked it. 63 of its 309 lines have no Punjabi
-  and go in Urdu, read aloud with the Urdu recording. All 142 lines read aloud are recorded. `tools/check_languages.py` prints the
-  current count.
-- **The voice changes within a conversation.** Paediatrics' questions are in the Pakistani voice of 2.11.6; every
+- **Punjabi does not have every line yet.** 63 lines have no Punjabi and go in Urdu, read aloud with the Urdu
+  recording. `tools/check_languages.py` lists them.
+- **The voice changes within a conversation.** Paediatrics' questions and buttons are in one recorded Pakistani voice; every
   other line is in the Piper voices.
-- **Nine recordings are waiting to be made** (`languages/allowed-gaps.yaml`). One is the Urdu voice note that helps
-  a parent who cannot read to choose a language.
 - **Some family messages have no agreed Urdu or recording.** The platform sends English when
   Urdu is unavailable and sends text without a voice note when no recording is available. The
   language check lists the gaps; staff are not alerted.
 
 ### Emergencies
 
-- **The patterns in `languages/danger.yaml` are not signed off by the project lead,** nor their Punjabi by a Punjabi
-  speaker.
-- **Words are matched, not meaning.** "She was unconscious last year" sets it off; a spelling that is not listed is missed. In the Paediatrics chatbot "isn't breathing fast" counts as an emergency.
+- **Words are matched, not meaning.** "She was unconscious last year" sets it off; a spelling that is not listed is missed. An ordinary sentence that holds emergency words still sets it off ("she was gasping at the joke") unless it is listed in `not_these` (`languages/danger.yaml`), which "not breathing fast" and "no breathing problems" are.
 - **Voice notes, photos and videos are not understood**, so an emergency sent that way is missed. The family is asked to type.
 - **A chatbot's own emergency words are looked for only inside that chatbot**, and while a doctor is
   talking with the family; not at the menu. The shared words are looked for everywhere, but a family who

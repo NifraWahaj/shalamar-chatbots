@@ -51,7 +51,7 @@ def _words(language: str) -> dict:
     words: dict = {"messages": {}, "signs": {}, "modules": {}, "buttons": {}}
     for home in reversed(languages.homes()):  # the platform's last: its own lines are its own
         for line_id, entry in lines.catalogue(home).items():
-            ready = next((w for code in languages.chain(language) if (w := lines.shown(entry, code))), None)
+            ready = next((w for code in languages.chain(language) if (w := lines.agreed(entry, code))), None)
             if ready is None and language not in entry:
                 continue
             said = {"text": ready or entry[language], "agreed": ready is not None}

@@ -71,7 +71,7 @@ def _heard_in(key: str, language: str | None) -> list[str]:
     if not language:
         return []
     entry = next((e for home in languages.homes() if (e := lines.catalogue(home).get(key))), None)
-    if entry is None or entry.get("one_language") or lines.shown(entry, language) is not None:
+    if entry is None or entry.get("one_language") or lines.agreed(entry, language) is not None:
         return [language]
     return languages.chain(language)
 
@@ -143,7 +143,7 @@ def _said(entry: dict, language: str) -> str | None:
         # Written in several languages at once (or a language's own name): each voice note says
         # only its own part, and a line with no such part is not read aloud.
         said = spoken_words.get(language)
-    elif (words := lines.shown(entry, language)) is not None:
+    elif (words := lines.agreed(entry, language)) is not None:
         said = spoken_words.get(language) or words
     else:
         return None
@@ -166,7 +166,7 @@ def _catalogued(home: Path, language: str) -> tuple[dict[str, _Recorded], list[t
         path = home / language / "audio" / f"{line_id}.ogg"
         if entry is None or not path.is_file():
             continue
-        text = lines.shown(entry, language) if language != languages.BASE else None
+        text = lines.agreed(entry, language) if language != languages.BASE else None
         one = _Recorded(path, entry["en"], text, says or "", entry)
         by_id[line_id] = one
         if entry.get("one_language"):
