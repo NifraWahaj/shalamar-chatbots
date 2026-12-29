@@ -29,13 +29,17 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import programmes
+from shalamar import lines, programmes
+from shalamar.paths import ROOT
 
+# The words are the platform's lines (languages/lines.yaml): a family gets them in its own language
+# as the notice leaves (src/shalamar/translation.py). What staff write under them is sent as written.
+_say = lines.lookup(ROOT / "languages")
 KINDS = {
-    "vaccination": "Vaccination campaign",
-    "service": "New service or clinic",
-    "notice": "Hospital notice",
-    "advice": "Health advice",
+    "vaccination": _say("notice.kind.vaccination"),
+    "service": _say("notice.kind.service"),
+    "notice": _say("notice.kind.notice"),
+    "advice": _say("notice.kind.advice"),
 }
 AUDIENCES = ("all", "programme", "family", "child")
 ONE_FAMILY = ("family", "child")
@@ -176,9 +180,16 @@ def preview(
 
 def message(kind: str, text: str, child: str | None) -> str:
     """What the family receives: clearly from the hospital, not the chatbot."""
-    head = f"Shalamar Hospital notice about {child}" if child else "Shalamar Hospital notice"
     heading = KINDS.get(kind, kind).strip()
-    return f"{head} ({heading}):\n{text.strip()}" if heading else f"{head}:\n{text.strip()}"
+    if child and heading:
+        head = _say("notice.head_about_kind").format(child=child, kind=heading)
+    elif child:
+        head = _say("notice.head_about").format(child=child)
+    elif heading:
+        head = _say("notice.head_kind").format(kind=heading)
+    else:
+        head = _say("notice.head")
+    return f"{head}\n{text.strip()}"
 
 
 def send(

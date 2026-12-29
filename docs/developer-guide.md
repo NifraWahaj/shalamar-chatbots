@@ -544,7 +544,7 @@ from shalamar.plug import Description, Field, Registers
         ),
         ask_first=("What staff read to the family before ticking that they agree.", "", ""),  # English, agreed Urdu, Punjabi
         sheet=(),  # a longer study sheet, if there is one: (heading, words) for each point, as catalogue lines
-        slip_line=("Appointments on WhatsApp", ""),  # under the hospital's name on the printed slip
+        slip_line=("Appointments on WhatsApp", "", ""),  # under the hospital's name on the printed slip: English, Urdu, Punjabi
     ),
 ```
 

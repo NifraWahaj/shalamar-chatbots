@@ -377,7 +377,9 @@ class RegisterForm(Model):
     ask_first: list[AskFirst] = Field(description="What staff read to the family first, by language; or empty.")
     study: bool = Field(description="It asks families about its study, apart from using it.")
     sheet: list[Sheet] = Field(description="The longer sheet read out before it, by language; or empty.")
-    slip_line: list[str] = Field(description="The slip's line for this chatbot: English, Urdu; or blank.")
+    slip_line: list[str] = Field(
+        description="The slip's line for this chatbot: English, then each other language (blank where not agreed)."
+    )
     fields: list[RegisterField]
 
 

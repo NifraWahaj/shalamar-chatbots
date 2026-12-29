@@ -11,8 +11,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 import type { IssuedCode, IssuedCodes } from './codes';
+import { SLIP_LANGUAGES, type SlipLanguage, slipPage } from './slip';
 import { fmtPhone } from './logic';
 
 function CopyButton({ text, label, className }: { text: string; label: string; className?: string }) {
@@ -68,43 +70,8 @@ function QrCode({ url, name }: { url: string; name: string }) {
   );
 }
 
-function esc(t: string): string {
-  return t.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-}
-
-/**
- * A slip to print and hand to the family: the person's name, the code, its QR code and how to use
- * it, in English and Urdu. Printed from this page; nothing is sent anywhere.
- */
-async function printSlips(codes: IssuedCode[], hours: number): Promise<void> {
-  const slips = await Promise.all(
-    codes.map(async (c) => {
-      const qr = c.qr_url
-        ? await QRCode.toString(c.qr_url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
-        : '';
-      return `<section class="slip">
-        <h1>Shalamar Hospital</h1>
-        <p class="ur">شالامار ہسپتال</p>
-        <p class="sub">${esc(c.slip_line[0] || c.chatbot)}${c.slip_line[1] ? `<br><span class="ur">${esc(c.slip_line[1])}</span>` : ''}</p>
-        ${c.name ? `<p class="child">For <b>${esc(c.name)}</b><br><span class="ur"><b>${esc(c.name)}</b> کے لیے</span></p>` : ''}
-        <p class="code">${esc(c.code)}</p>
-        ${
-          qr
-            ? `<div class="qr">${qr}</div><p>Scan with your phone's camera: WhatsApp opens with the code ready.<br><span class="ur">اپنے فون کے کیمرے سے اسکین کریں: واٹس ایپ کوڈ کے ساتھ کھل جائے گا۔</span></p>`
-            : '<p>Send this code to the chatbot on WhatsApp.<br><span class="ur">یہ کوڈ واٹس ایپ پر چیٹ بوٹ کو بھیجیں۔</span></p>'
-        }
-        <p>The code works once, for ${hours} hours.<br><span class="ur">یہ کوڈ صرف ایک بار، ${hours} گھنٹوں کے لیے کام کرتا ہے۔</span></p>
-      </section>`;
-    }),
-  );
-  const page = `<!doctype html><html><head><meta charset="utf-8"><title>Code slip</title>
-    <style>
-      body{font-family:Arial,sans-serif;margin:0}
-      .slip{width:88mm;margin:6mm auto;padding:5mm;border:1px dashed #999;text-align:center;page-break-after:always}
-      h1{font-size:16pt;margin:0} .sub{margin:2px 0 8px;color:#444}
-      .child{font-size:12pt;margin:4px 0} .code{font:bold 30pt monospace;letter-spacing:.18em;margin:6px 0}
-      .qr svg{width:44mm;height:44mm} .ur{direction:rtl;unicode-bidi:isolate;font-size:11pt} p{font-size:10.5pt;margin:4px 0}
-    </style></head><body>${slips.join('')}</body></html>`;
+async function printSlips(codes: IssuedCode[], hours: number, language: SlipLanguage): Promise<void> {
+  const page = await slipPage(codes, hours, language);
   // Printed from a hidden frame on this page: no pop-up to be blocked, and no script in the slip
   // (the page's security policy allows none there).
   const frame = Object.assign(document.createElement('iframe'), { srcdoc: page, title: 'Code slip' });
@@ -137,6 +104,7 @@ export function CodesDialog({
   // With codes for more than one chatbot, each says which it opens.
   const several = new Set(codes.map((c) => c.chatbot)).size > 1;
   const only = codes.length === 1 ? codes[0] : undefined;
+  const [slipLanguage, setSlipLanguage] = useState<SlipLanguage>('ur');
   return (
     <Dialog open={issued !== null} onOpenChange={(open) => !open && onDone()}>
       <DialogContent
@@ -192,16 +160,34 @@ export function CodesDialog({
         <DialogFooter className="flex-wrap justify-center sm:justify-center">
           {only && <CopyButton text={only.code} label="Copy code" />}
           {codes.length > 0 && (
-            <Button
-              variant="outline"
-              onClick={() =>
-                printSlips(codes, issued?.hours ?? 24).catch((e: unknown) =>
-                  toast.error((e as Error).message),
-                )
-              }
-            >
-              Print slip{codes.length > 1 ? 's' : ''}
-            </Button>
+            <span className="inline-flex">
+              <Button
+                variant="outline"
+                className="rounded-r-none"
+                onClick={() =>
+                  printSlips(codes, issued?.hours ?? 24, slipLanguage).catch((e: unknown) =>
+                    toast.error((e as Error).message),
+                  )
+                }
+              >
+                Print slip{codes.length > 1 ? 's' : ''}
+              </Button>
+              <Select value={slipLanguage} onValueChange={(v) => setSlipLanguage(v as SlipLanguage)}>
+                <SelectTrigger
+                  className="-ml-px w-auto rounded-l-none"
+                  aria-label="Slip language, under the English"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(SLIP_LANGUAGES).map(([id, l]) => (
+                    <SelectItem key={id} value={id}>
+                      + {l.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </span>
           )}
           {onAnother && (
             <Button variant="outline" onClick={onAnother}>

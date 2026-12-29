@@ -328,19 +328,13 @@ consent.declined:
 study.text:
   en: "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?"
   ur: "آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟"
-  agreed: [ur]
-study.yes:
-  en: "Yes"
-  ur: "ہاں"
-  agreed: [ur]
-study.no:
-  en: "No"
-  ur: "نہیں"
-  agreed: [ur]
+  pa: "تہاڈے جواب، تہاڈی ذاتی معلومات توں بغیر، اک تحقیقی مطالعے وچ ورتے جا سکدے نیں۔ ایہہ تہاڈی مرضی اے۔ جے تسیں انکار کرو تاں وی چیٹ بوٹ تہاڈی ایسے طرح مدد کرے گا۔ کی تسیں متفق او؟"
+  agreed: [ur, pa]
 study.declined:
   en: "No problem, your answers will not be used in the study."
   ur: "کوئی بات نہیں، آپ کے جوابات تحقیق میں استعمال نہیں ہوں گے۔"
-  agreed: [ur]
+  pa: "کوئی گل نئیں، تہاڈے جواب تحقیق وچ نئیں ورتے جان گے۔"
+  agreed: [ur, pa]
 child_codes.mid_check:
   en: "Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?"
   ur: "کوڈ درست ہے: اب {new} کی جانچ بھی ہو سکتی ہے۔ پہلے {current} کی جانچ مکمل کریں، یا ابھی {new} کی جانچ شروع کریں؟"

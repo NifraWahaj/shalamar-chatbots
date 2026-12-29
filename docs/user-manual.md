@@ -102,8 +102,9 @@ System Administrators work in every programme.
 3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name and date of
    birth of each child. The MR number is optional: enter it if the child has one.
 4. Select **Register and issue code**. Each code is shown **once**, with a QR code. Read the code to the
-   family, let them scan it, or select **Print slip**. The family sends the code on WhatsApp from the
-   registered number. A code can be used once and expires after 24 hours.
+   family, let them scan it, or select **Print slip**. The slip is in English, with Urdu or Punjabi under
+   it: choose the family's language beside **Print slip** first. The family sends the code on WhatsApp from
+   the registered number. A code can be used once and expires after 24 hours.
 
 **Warning:** Until the family sends the code, the chatbot answers every message, including an emergency,
 only with "Please send your Shalamar code". Ask the family to send the code before they leave the desk.
@@ -196,7 +197,9 @@ filters of the list can show one programme only.
 **Hospital announcements.** Write the message and, if required, a heading. If there are several chatbots,
 select the recipients: all families, or the families of one chatbot of the staff member's own programmes.
 Only staff who work in every programme can write to all families. WhatsApp allows a free message only
-within 24 hours of a family's last message. Families outside this period are listed as not sent.
+within 24 hours of a family's last message. Families outside this period are listed as not sent. The
+opening line ("Shalamar Hospital notice", and any of the fixed headings) reaches each family in the language
+they chose. The message itself is sent as written, so write it in the language the families read.
 
 **Chatbot availability** (account menu). Pause a chatbot of the staff member's own programmes for every
 family, and make it available again. Before an update, the server pauses all chatbots automatically and
