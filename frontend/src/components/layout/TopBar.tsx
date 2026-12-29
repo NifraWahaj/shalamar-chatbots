@@ -5,6 +5,7 @@ import { useLocation } from 'react-router';
 import { Logo } from '@/components/Logo';
 import { StatusDot } from '@/components/StatusDot';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { PAGE_HELP } from '@/features/help/content';
 import { partHref, useBotParts } from '@/features/parts/api';
 import { useSystemStatus } from '@/features/system/api';
 import { summarise } from '@/features/system/summary';
@@ -15,17 +16,6 @@ import { AlertsBell } from './AlertsBell';
 import { AppLink } from './AppLink';
 import { ADMIN_LINKS, MAIN_LINKS } from './links';
 import { SystemStatusDialog } from './SystemStatusDialog';
-
-/** Which help lesson the "?" opens on each page (src/features/help/content.ts). */
-const HELP_FOR: Record<string, string> = {
-  '/admin': 'list',
-  '/families': 'register-family',
-  '/announcements': 'announce',
-  '/availability': 'pause',
-  '/audit': 'audit',
-  '/staff': 'roles',
-  '/access': 'roles',
-};
 
 const linkClass = 'rounded-lg px-3 py-[7px] font-medium whitespace-nowrap max-[860px]:px-2';
 const linkOff = 'text-white/85 hover:bg-white/12 hover:text-white';
@@ -111,7 +101,7 @@ export function TopBar() {
         )}
         {me.capabilities.view_training && here !== '/help' && (
           <AppLink
-            href={`/help${HELP_FOR[here] ? `#${HELP_FOR[here]}` : ''}`}
+            href={`/help${PAGE_HELP[here] ? `#${PAGE_HELP[here]}` : ''}`}
             title="Help for this page"
             aria-label="Help for this page"
             className="grid size-9 shrink-0 place-items-center rounded-full text-white/85 hover:bg-white/12 hover:text-white"
