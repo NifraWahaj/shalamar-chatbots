@@ -15,9 +15,9 @@ function Sheet({ sheet }: { sheet: RegisterForm['sheet'] }) {
         ))}
       </TabsList>
       {sheet.map((s) => (
-        <TabsContent key={s.language} value={s.language}>
+        <TabsContent key={s.language} value={s.language} className="max-h-64 overflow-y-auto">
           <div
-            className="max-h-64 overflow-y-auto pe-2 text-start"
+            className="pe-2 text-start"
             dir={s.right_to_left ? 'rtl' : 'ltr'}
             lang={s.language}
             role="region"
