@@ -8,13 +8,15 @@ codes.wrong_many: Some codes were not right or have expired. Try again, or call 
 codes.wrong_one: One code was not right or has expired. Try again, or call Shalamar on zero four two, one one one, two zero five, two zero five for a new one.
 doctor_chat.sent: Sent to Shalamar staff, who will reply here.
 emergency.reply: '*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call one one two two. Don''t wait for a reply here.'
-language.retry: Please tap your language.
 language.switched: We will carry on in the language you chose.
 menu.back: Type menu at any time to come back to this list.
 menu.question: What would you like help with? Choose below.
 not_available: Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on zero four two, one one one, two zero five, two zero five. If this is an emergency, go to Shalamar emergency now or call one one two two.
 not_registered.0: This chatbot is currently available only to Shalamar patients who have been registered for it.
 not_registered.1: If you or your child are unwell, please call Shalamar on zero four two, one one one, two zero five, two zero five or come in to be seen. Shalimar Link Road, Lahore.
+read_aloud.explain: You can stop them at any time by writing. voice off
+read_aloud.question: Would you like the questions read out loud as well, as voice notes?
+read_aloud.retry: Please tap Yes or No.
 read_aloud.turned_off: The questions will not be read out loud. Write "voice on" if you would like them.
 read_aloud.turned_on: The questions will be read out loud too. Write "voice off" to stop them.
 signup.unreadable: 'I can only read written messages, not photos, voice notes or documents. Please answer this question:'

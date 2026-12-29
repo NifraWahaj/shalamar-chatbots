@@ -25,7 +25,7 @@ checkins.fever_questions.fever_gone.text: Has the fever gone?
 checkins.fever_questions.stiff_neck_now.text: Does your child have a stiff neck?
 checkins.general.able_to_drink_now.text: In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?
 checkins.general.fit_since_now.text: Has your child had a fit or convulsion since we last spoke?
-checkins.general.sleepy_now.text: Is your child unusually sleepy or hard to wake?
+checkins.general.sleepy_now.text: Is your child so sleepy that they are hard to wake, or do they not respond to you when awake?
 checkins.general.vomits_everything_now.text: Does your child vomit up everything, even water?
 checkins.improved: Good. your child is getting better. Keep going as you are, and come back straight away if anything on the list we sent gets worse.
 checkins.not_improved.pink: Take your child to Shalamar emergency now. If you cannot get there, call one one two two.
@@ -111,13 +111,12 @@ out_of_scope.now: This chatbot cannot assess what you wrote. Please bring your c
 picture.here: Here is a picture to help.
 picture.unsure: Have a look at this picture, then answer again.
 picture.video_unsure: Have a look at this video, then answer again.
-read_aloud.on_by_default: Questions will also come as voice notes. To stop them, write. voice off
 result.care_heading.green: 'At home:'
 result.care_heading.yellow: 'Until you are seen:'
 result.cautious: Some questions could not be answered, so this advice is cautious on purpose.
 result.changed: Updated recommendation, based on your change. If you are still worried, take your child to Shalamar emergency anyway.
 result.come_at_once: 'Go to Shalamar Emergency at once if your child:'
-result.footer: This is triage, not a diagnosis.
+result.footer: This is triage, not a diagnosis. If you are worried, always come to Shalamar.
 result.headline.green: Home care. you can look after your child at home.
 result.headline.pink: Emergency. your child needs a doctor now.
 result.headline.yellow: Clinic visit today. bring your child to Shalamar O P D.
@@ -184,7 +183,7 @@ signs.fever_cause_skin.question: Is there red, painful skin or a boil anywhere o
 signs.fever_cause_urine.question: Does your child cry or complain of pain when passing urine?
 signs.fever_duration_days.question: How many days has the fever been going on?
 signs.fever_every_day.question: Has your child had the fever every day?
-signs.lethargic_or_unconscious.question: Is your child unusually sleepy or hard to wake?
+signs.lethargic_or_unconscious.question: Is your child so sleepy that they are hard to wake, or do they not respond to you when awake?
 signs.measles_rash.question: Does your child have a rash all over the body?
 signs.measles_within_3_months.question: Has your child had measles in the last 3 months?
 signs.mouth_ulcers.question: Are there sores, ulcers, in your child's mouth?
@@ -194,8 +193,8 @@ signs.oedema_both_feet.question: Are both of your child's feet swollen?
 signs.other_worry.question: Is anything else worrying you about your child?
 signs.palms_pale.question: Look at the skin of your child's palm and compare it with your own. Is your child's palm paler than yours?
 signs.palms_very_pale.question: Is it very pale, almost white?
-signs.pus_from_eye.question: Is pus coming from your child's eye?
-signs.recurrent_wheeze.question: Does your child often get a whistling sound when breathing out, again and again?
+signs.pus_from_eye.question: Is there pus coming from your child's eye?
+signs.recurrent_wheeze.question: Does your child often get a whistling sound when breathing out, wheeze, again and again?
 signs.red_eyes.question: Are your child's eyes red?
 signs.restless_irritable.question: Is your child restless or irritable, and hard to settle?
 signs.runny_nose.question: Does your child have a runny nose?
