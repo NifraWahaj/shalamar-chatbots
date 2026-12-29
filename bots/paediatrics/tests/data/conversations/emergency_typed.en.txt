@@ -19,14 +19,17 @@ You can stop them at any time by writing: voice off
     [1] Yes, read them out
     [2] No, text only
 > [taps] Yes, read them out
+< (audio consent.text.ogg)
 < This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
+< (audio study.text.ogg)
 < Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
     [1] Yes
     [2] No
 > [taps] Yes
+< (audio consent.thanks.ogg)
 < Thank you.
 
 Is this about Sana (2 years)?
@@ -46,6 +49,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [no] No
     [not sure] Not sure
 > yes
+< (audio signs.vomits_everything.question.ogg)
 < In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
@@ -100,7 +104,7 @@ Is this about Sana (2 years)?
    out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | she is not breathing | {}
    out | result | <check 1> | paediatrics |  | {"colour": "pink", "header": "Emergency: Sana needs a doctor now.", "emoji": "\ud83d\udd34", "todo": ["Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.", "If they are not breathing and someone nearby knows rescue breathing, start it while you call."], "why": null, "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "On the way:", "steps": ["Keep Sana warm on the way."]}, "footer": "This is triage, not a diagnosis. If you are worried, always come to Shalamar.", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}}
    out | note |  | paediatrics | I work out how urgently your child needs to be seen. I do no | {}

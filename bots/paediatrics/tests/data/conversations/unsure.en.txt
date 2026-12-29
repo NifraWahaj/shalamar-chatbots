@@ -19,14 +19,17 @@ You can stop them at any time by writing: voice off
     [1] Yes, read them out
     [2] No, text only
 > [taps] Yes, read them out
+< (audio consent.text.ogg)
 < This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
+< (audio study.text.ogg)
 < Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
     [1] Yes
     [2] No
 > [taps] Yes
+< (audio consent.thanks.ogg)
 < Thank you.
 
 Is this about Sana (2 years)?
@@ -46,6 +49,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [no] No
     [not sure] Not sure
 > yes
+< (audio signs.vomits_everything.question.ogg)
 < In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
@@ -129,13 +133,15 @@ How many breaths did you count?
     [no] No
     [not sure] Not sure
 > no
-< If you have a thermometer, put it under your child's arm for a minute.
+< (audio signs.temperature_f.question.ogg)
+< If you have a thermometer, put it in your child's armpit until it beeps, or for as long as its instructions say.
 
-What is your child's temperature in °F? If you have not measured it, tap Not measured.
+What is your child's temperature in Fahrenheit (°F)? If you have not measured it, tap Not measured.
     [not measured] Not measured
 < 🖼️
     [show picture] Show picture
 > no
+< (audio signs.fever.question.ogg)
 < Has your child had a fever during this illness, or does your child feel hot to touch now?
     [yes] Yes
     [no] No
@@ -251,7 +257,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | Has your child had a fit or convulsion during this illness? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "convulsions"}
@@ -280,10 +286,10 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    in | text | <check 1> | paediatrics | no | {"pending": "recurrent_wheeze"}
    out | question | <check 1> | paediatrics | Does your child have diarrhoea (loose or watery stools)? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "diarrhoea"}
-   out | instruction | <check 1> | paediatrics | If you have a thermometer, put it under your child's arm for | {}
-   out | question | <check 1> | paediatrics | What is your child's temperature in °F? If you have not meas | {"options": [{"id": "not measured", "label": "Not measured"}], "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   out | instruction | <check 1> | paediatrics | If you have a thermometer, put it in your child's armpit unt | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | What is your child's temperature in Fahrenheit (°F)? If you  | {"options": [{"id": "not measured", "label": "Not measured"}], "audio": "audio/en-female/signs.temperature_f.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "temperature_f"}
-   out | question | <check 1> | paediatrics | Has your child had a fever during this illness, or does your | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   out | question | <check 1> | paediatrics | Has your child had a fever during this illness, or does your | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "fever"}
    out | question | <check 1> | paediatrics | Does your child have ear pain, or fluid coming from the ear? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.ear_problem.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "ear_problem"}

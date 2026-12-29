@@ -38,6 +38,7 @@ from typing import Any
 
 import yaml
 
+from shalamar import languages
 from shalamar.paths import ROOT
 
 FILE = "lines.yaml"
@@ -149,7 +150,14 @@ def pair(folder: Path, line_id: str, language: str = "ur") -> tuple[Line, str]:
     return english, agreed(catalogue(Path(folder)).get(line_id), language) or str(english)
 
 
-_NAMED_IN_CODE = re.compile(r"""\b(?:say|_say|pair|line)\(\s*(?:[^,()"']+,\s*)?["']([a-z_]+(?:\.[\w]+)+)["']""")
+def in_each(folder: Path, line_id: str) -> tuple[str, ...]:
+    """A line in every language, in the order of languages/languages.yaml: "" in one it is not agreed in.
+    For what staff read out in the family's own language."""
+    entry = catalogue(Path(folder)).get(line_id)
+    return tuple(agreed(entry, code) or "" for code in languages.codes())
+
+
+_NAMED_IN_CODE = re.compile(r"""\b(?:say|_say|pair|in_each|line)\(\s*(?:[^,()"']+,\s*)?["']([a-z_]+(?:\.[\w]+)+)["']""")
 _QUOTED = re.compile(r"""["']([a-z_]+(?:\.[\w]+)+)["']""")
 
 

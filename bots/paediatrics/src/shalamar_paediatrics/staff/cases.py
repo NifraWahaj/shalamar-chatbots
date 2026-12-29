@@ -121,7 +121,7 @@ def case(engine: Engine, store: PaediatricStore, assessment_id: str) -> dict[str
     a = store.assessment(assessment_id)
     if a is None:
         return None
-    rows = _in_chart_order(engine, store.answers(assessment_id))
+    rows = _in_chart_order(store.answers(assessment_id))
     facts = {r["name"]: json.loads(r["value"]) for r in rows}
     sources = {r["name"]: r["source"] for r in rows}
     result = engine.classify(facts, sources)
@@ -192,20 +192,11 @@ def _reason(r: dict[str, Any]) -> dict[str, Any]:
 _PLACE = {sign: i for i, sign in enumerate(q for area in DESCRIPTION.path for q in area.questions)}
 
 
-def _in_chart_order(engine: Engine, rows: list[Any]) -> list[Any]:
+def _in_chart_order(rows: list[Any]) -> list[Any]:
     """Answers in the order the guideline asks for them. Anything read from the parent's first message is
     saved before the questions start, so save order would zig-zag; the "how" line still says it came from
     their words."""
-    return sorted(rows, key=lambda r: _place(engine, r["name"]))
-
-
-def _place(engine: Engine, sign: str) -> float:
-    """Where a question comes in the chart. One the chart leaves out (the temperature) comes where it is
-    asked: just before its area's opening question (`ask_before`)."""
-    spec = engine.signs.get(sign, {})
-    if sign not in _PLACE and "ask_before" in spec:
-        return _PLACE[spec["ask_before"]] - 0.5
-    return _PLACE.get(sign, -1)
+    return sorted(rows, key=lambda r: _PLACE.get(r["name"], -1))
 
 
 def _taken_back(store: PaediatricStore, assessment_id: str) -> dict[str, str]:

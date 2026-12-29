@@ -15,6 +15,7 @@
 - checkins.by_classification.PERSISTENT_DIARRHOEA.questions.diarrhoea_stopped.text
 - checkins.by_classification.PNEUMONIA.improved_text
 - checkins.fever_questions.fever_gone.text
+- checkins.general.vomits_everything_now.text
 - checkins.retry
 - checkins.shared.ear_pain_or_discharge_now.text
 - checkins.shared.less_fever.text
@@ -22,6 +23,8 @@
 - consent.agree
 - consent.decline
 - consent.declined
+- consent.text
+- consent.thanks
 - conversation.closing
 - description.menu_line
 - description.register_line
@@ -63,6 +66,8 @@
 - medicine.stop_done
 - medicine.stop_kept
 - modules.danger_signs.intro
+- not_covered.action
+- not_covered.action_named
 - not_covered.header
 - picture.here
 - picture.unsure
@@ -89,6 +94,7 @@
 - retry.need_number
 - retry.not_right
 - retry.tap_option
+- retry.temperature
 - return_advice.immediately.by_module.cough.0
 - return_advice.immediately.by_module.cough.1
 - return_advice.immediately.by_module.diarrhoea_dehydration.0
@@ -115,12 +121,14 @@
 - signs.dengue_skin_spots.question
 - signs.dengue_tummy_pain.question
 - signs.diarrhoea.question
+- signs.diarrhoea_any_vomiting.question
 - signs.diarrhoea_duration_days.question
 - signs.drinking_eagerly_thirsty.question
 - signs.ear_discharge.question
 - signs.ear_discharge_days.question
 - signs.ear_pain.question
 - signs.ear_problem.question
+- signs.fever.question
 - signs.fever_cause_hot_swelling.question
 - signs.fever_cause_limb.question
 - signs.fever_cause_lower_tummy.question
@@ -149,8 +157,10 @@
 - signs.stridor.question
 - signs.stridor.retry
 - signs.sunken_eyes.question
+- signs.temperature_f.question
 - signs.tender_swelling_behind_ear.question
 - signs.unable_to_drink.question
+- signs.vomits_everything.question
 - staff_messages.call_us.text
 - staff_messages.come_today.text
 - staff_messages.emergency.text

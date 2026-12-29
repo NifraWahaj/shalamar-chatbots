@@ -1628,6 +1628,18 @@ export interface components {
             /** Error */
             error: string;
         };
+        /**
+         * AskFirst
+         * @description What staff read to a family before it agrees, in one language.
+         */
+        AskFirst: {
+            /** Language */
+            language: string;
+            /** Right To Left */
+            right_to_left: boolean;
+            /** Text */
+            text: string;
+        };
         /** Assignment */
         Assignment: {
             /** Assigned At */
@@ -3006,9 +3018,9 @@ export interface components {
         NumberProgramme: {
             /**
              * Ask First
-             * @description What staff read to the family first: English, Urdu; or blank.
+             * @description What staff read to the family first, by language; or empty.
              */
-            ask_first: string[];
+            ask_first: components["schemas"]["AskFirst"][];
             /** Consent */
             consent: string | null;
             /**
@@ -3381,9 +3393,9 @@ export interface components {
         RegisterForm: {
             /**
              * Ask First
-             * @description What staff read to the family first: English, Urdu; or blank.
+             * @description What staff read to the family first, by language; or empty.
              */
-            ask_first: string[];
+            ask_first: components["schemas"]["AskFirst"][];
             /** Fields */
             fields: components["schemas"]["RegisterField"][];
             /** Many */

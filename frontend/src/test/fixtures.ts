@@ -244,7 +244,11 @@ export const childForm: Schemas['RegisterForm'] = {
     { id: 'dob', label: 'Date of birth', kind: 'date', required: true, options: [] },
     { id: 'mr', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
-  ask_first: ['Do you agree, for your child?', 'کیا آپ متفق ہیں؟'],
+  ask_first: [
+    { language: 'en', right_to_left: false, text: 'Do you agree, for your child?' },
+    { language: 'ur', right_to_left: true, text: 'کیا آپ متفق ہیں؟' },
+    { language: 'pa', right_to_left: true, text: 'کی تسیں متفق او؟' },
+  ],
   study: true,
   sheet: [
     {
@@ -273,7 +277,7 @@ export const clinicForm: Schemas['RegisterForm'] = {
     { id: 'name', label: 'Name', kind: 'text', required: true, options: [] },
     { id: 'hospital_no', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
-  ask_first: ['', ''],
+  ask_first: [],
   study: false,
   sheet: [],
   slip_line: ['', ''],

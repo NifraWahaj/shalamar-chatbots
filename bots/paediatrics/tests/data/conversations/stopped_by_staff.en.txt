@@ -19,14 +19,17 @@ You can stop them at any time by writing: voice off
     [1] Yes, read them out
     [2] No, text only
 > [taps] Yes, read them out
+< (audio consent.text.ogg)
 < This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
+< (audio study.text.ogg)
 < Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
     [1] Yes
     [2] No
 > [taps] Yes
+< (audio consent.thanks.ogg)
 < Thank you.
 
 Is this about Sana (2 years)?
@@ -57,6 +60,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
 -- staff: turn it back on
 < [from the staff pages] Dear parent, the Shalamar Hospital chatbot is available to you again. You may send a message at any time about your child's health.
 > yes
+< (audio signs.vomits_everything.question.ogg)
 < In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
@@ -99,7 +103,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is not available  | {}
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is available to y | {"notice": true}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
 == Audit Log
    enrolled |  | 1 child history:1, 1 number by desk | desk
    access_granted |  |  | 

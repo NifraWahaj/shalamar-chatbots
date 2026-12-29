@@ -917,17 +917,18 @@ signs.recurrent_wheeze.question:
   agreed: [ur, pa]
   voice: {ur: "کیا آپ کے بچے کو سانس باہر نکالتے وقت بار بار سیٹی جیسی آواز آتی ہے؟"}
 signs.temperature_f.instruction:
-  en: "If you have a thermometer, put it under your child's arm for a minute."
-  ur: "اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔"
-  pa: "تھرمامیٹر ہووے تے اک منٹ بغل وچ رکھو۔"
+  en: "If you have a thermometer, put it in your child's armpit until it beeps, or for as long as its instructions say."
+  ur: "اگر آپ کے پاس تھرمامیٹر ہے تو اسے بچے کی بغل میں رکھیں، جب تک بیپ کی آواز نہ آئے، یا جتنی دیر اس کی ہدایات میں لکھا ہو۔"
+  pa: "تھرمامیٹر ہووے تے بچے دی بغل وچ رکھو، جدوں تک بیپ دی آواز نہ آوے، یاں جنی دیر اوہدیاں ہدایتاں وچ لکھیا ہووے۔"
   agreed: [ur, pa]
   aloud: false  # said in its question's voice note (voice_first)
 signs.temperature_f.question:
-  en: "What is your child's temperature in °F? If you have not measured it, tap Not measured."
-  ur: "آپ کے بچے کا درجہ حرارت °F میں کتنا ہے؟ اگر نہیں ماپا تو \"نہیں ماپا\" پر ٹیپ کریں۔"
-  pa: "بچے دا ٹمپریچر °F وچ کنا اے؟ جے نئیں ناپیا تے \"نئیں ناپیا\" دباؤ۔"
+  en: "What is your child's temperature in Fahrenheit (°F)? If you have not measured it, tap Not measured."
+  ur: "آپ کے بچے کا درجہ حرارت فارن ہائیٹ (°F) میں کتنا ہے؟ اگر نہیں ماپا تو \"نہیں ماپا\" پر ٹیپ کریں۔"
+  pa: "بچے دا ٹمپریچر فارن ہائیٹ (°F) وچ کنا اے؟ جے نئیں ناپیا تے \"نئیں ناپیا\" دباؤ۔"
   agreed: [ur, pa]
   voice_first: "signs.temperature_f.instruction"
+  voice: {en: "What is your child's temperature in Fahrenheit? If you have not measured it, tap Not measured.", ur: "آپ کے بچے کا درجہ حرارت فارن ہائیٹ میں کتنا ہے؟ اگر نہیں ماپا تو \"نہیں ماپا\" پر ٹیپ کریں۔", pa: "بچے دا ٹمپریچر فارن ہائیٹ وچ کنا اے؟ جے نئیں ناپیا تے \"نئیں ناپیا\" دباؤ۔"}
 signs.runny_nose.question:
   en: "Does your child have a runny nose?"
   ur: "کیا آپ کے بچے کی ناک بہہ رہی ہے؟"

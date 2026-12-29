@@ -67,8 +67,8 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
         return [Reply("picture", data={"image": _picture(spec)})]
 
     retried = state["retried"]
-    # A temperature they have not measured (the button, "no", "no thermometer"): kept as that, and
-    # not asked again - "not sure" is the one that is asked once more.
+    # A temperature they have not measured (the button, "no", "we don't have a thermometer"): kept as
+    # that, and not asked again - "not sure" is the one that is asked once more.
     if _not_measured(spec, text):
         turn.audit("not_measured", detail=f"{check} {pending}")
         turn.store.record_fact(check, pending, None, NOT_MEASURED)

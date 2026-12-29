@@ -56,18 +56,19 @@ def areas(
     colour = {o.id: o.colour for o in outcomes}
     nodes: list[dict] = []
     edges: list[dict] = []
-    lasts: list[tuple[str, str, bool]] = []  # each area's first and last question, and whether it is gated
+    lasts: list[tuple[str, str, str]] = []  # each area's first and last question, and the one that opens it, if any
     for i, area in enumerate(path):
         x = (i + 1) * COL_W
         nodes.append(node(f"a:{i}", "area", area.title, x, 20, page=notes[i] if notes else ""))
         y = TOP
         chain = [f"q:{q}" for q in area.questions]
-        for n, q in enumerate(area.questions):
-            first = {"gate": True} if area.gated and n == 0 else {}
-            nodes.append(node(f"q:{q}", "question", questions[q], x, y, sign=q, **first))
+        gate = chain[area.gate_at] if area.gated else ""
+        for q in area.questions:
+            opens = {"gate": True} if f"q:{q}" == gate else {}
+            nodes.append(node(f"q:{q}", "question", questions[q], x, y, sign=q, **opens))
             y += ROW_H
         for a, b in pairwise(chain):
-            edges.append(edge(a, b, "yes" if a == chain[0] and area.gated else ""))
+            edges.append(edge(a, b, "yes" if a == gate else ""))
         y += 20
         for key, r in area.results.items():
             shown = {"colour": colour[r.outcome], "clinical": r.term, "page": pages[key]}
@@ -75,14 +76,14 @@ def areas(
             edges.append(edge(chain[-1], f"c:{key}", kind="classify"))
             edges.append(edge(f"c:{key}", f"t:{r.outcome}", kind="outcome"))
             y += ROW_H
-        lasts.append((chain[0], chain[-1], area.gated))
+        lasts.append((chain[0], chain[-1], gate))
     if lasts:
         edges.append(edge(after, lasts[0][0], label))
     # One area after another. A gated one answered "no" goes straight on to the next.
-    for (first_q, last_q, gated), (following, _, _) in pairwise(lasts):
+    for (_, last_q, gate), (following, _, _) in pairwise(lasts):
         edges.append(edge(last_q, following, "then", kind="next"))
-        if gated and first_q != last_q:
-            edges.append(edge(first_q, following, "no", kind="skip"))
+        if gate and gate != last_q:
+            edges.append(edge(gate, following, "no", kind="skip"))
     x = (len(path) + 1) * COL_W + 40
     for j, o in enumerate(reversed(outcomes)):
         nodes.append(node(f"t:{o.id}", "tier", o.label, x, TOP + 2 * ROW_H + j * 2 * ROW_H, colour=o.colour))

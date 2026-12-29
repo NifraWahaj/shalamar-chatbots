@@ -19,14 +19,17 @@ To change it later, type urdu, punjabi or english.
     [1] ہاں
     [2] نہیں
 > [taps] ہاں
+< (audio consent.text.ogg)
 < یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟
     [1] میں متفق ہوں
     [2] میں متفق نہیں ہوں
 > [taps] میں متفق ہوں
+< (audio study.text.ogg)
 < آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟
     [1] ہاں
     [2] نہیں
 > [taps] ہاں
+< (audio consent.thanks.ogg)
 < شکریہ۔
 
 کیا یہ Sana (2 سال) کے بارے میں ہے؟
@@ -78,6 +81,7 @@ To change it later, type urdu, punjabi or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > جی ہاں
+< (audio signs.diarrhoea_any_vomiting.question.ogg)
 < کیا پچھلے 6 گھنٹوں میں آپ کے بچے کو ایک بار بھی الٹی ہوئی ہے؟
     [yes] ہاں
     [no] نہیں
@@ -122,13 +126,15 @@ To change it later, type urdu, punjabi or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > نہیں
-< اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل میں رکھیں۔
+< (audio signs.temperature_f.question.ogg)
+< اگر آپ کے پاس تھرمامیٹر ہے تو اسے بچے کی بغل میں رکھیں، جب تک بیپ کی آواز نہ آئے، یا جتنی دیر اس کی ہدایات میں لکھا ہو۔
 
-آپ کے بچے کا درجہ حرارت °F میں کتنا ہے؟ اگر نہیں ماپا تو "نہیں ماپا" پر ٹیپ کریں۔
+آپ کے بچے کا درجہ حرارت فارن ہائیٹ (°F) میں کتنا ہے؟ اگر نہیں ماپا تو "نہیں ماپا" پر ٹیپ کریں۔
     [not measured] نہیں ماپا
 < 🖼️
     [show picture] تصویر دکھائیں
 > نہیں
+< (audio signs.fever.question.ogg)
 < کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر جسم گرم لگتا ہے؟
     [yes] ہاں
     [no] نہیں
@@ -272,7 +278,7 @@ To change it later, type urdu, punjabi or english.
     [no] نہیں
     [not sure] پتہ نہیں
 > [taps] ہاں
-< (audio 0a74bc97d4a71674e7d45cfa0ad38496.ogg)
+< (audio fa4717399d0523f4837692809eee59c9.ogg)
 < *🟡 آج ہی معائنہ: Sana کو شالامار او پی ڈی لائیں۔*
 
 *ڈاکٹر کو دکھانے تک:*
@@ -291,7 +297,7 @@ To change it later, type urdu, punjabi or english.
 
 یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔ اگر آپ پریشان ہوں تو ہمیشہ شالامار آئیں۔
 < (location None)
-< (audio ca597be291c7d443dea3a34527efcee9.ogg)
+< (audio b17646f028c94b8256072fb357add461.ogg)
 < اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہیں۔
 
 ہر بچے کو ہر 6 ماہ بعد وٹامن اے اور پیٹ کے کیڑوں کی دوا چاہیے۔ اگر پچھلے 6 ماہ میں Sana کو یہ نہیں ملیں تو شالامار میں مانگیں۔
@@ -374,7 +380,7 @@ To change it later, type urdu, punjabi or english.
    in | text | <check 1> | paediatrics | نہیں | {"pending": "cough_or_difficult_breathing"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "diarrhoea"}
-   out | question | <check 1> | paediatrics | کیا پچھلے 6 گھنٹوں میں آپ کے بچے کو ایک بار بھی الٹی ہوئی ہے | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}]}
+   out | question | <check 1> | paediatrics | کیا پچھلے 6 گھنٹوں میں آپ کے بچے کو ایک بار بھی الٹی ہوئی ہے | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.diarrhoea_any_vomiting.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "diarrhoea_any_vomiting"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کی آنکھیں اندر کو دھنسی ہوئی لگتی ہیں؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.sunken_eyes.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "sunken_eyes"}
@@ -389,10 +395,10 @@ To change it later, type urdu, punjabi or english.
    in | text | <check 1> | paediatrics | 2 | {"pending": "diarrhoea_duration_days"}
    out | question | <check 1> | paediatrics | کیا آپ کے بچے کے پاخانے میں خون ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.blood_in_stool.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "blood_in_stool"}
-   out | instruction | <check 1> | paediatrics | اگر آپ کے پاس تھرمامیٹر ہے تو اسے ایک منٹ کے لیے بچے کی بغل  | {}
-   out | question | <check 1> | paediatrics | آپ کے بچے کا درجہ حرارت °F میں کتنا ہے؟ اگر نہیں ماپا تو "نہ | {"options": [{"id": "not measured", "label": "\u0646\u06c1\u06cc\u06ba \u0645\u0627\u067e\u0627"}], "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
+   out | instruction | <check 1> | paediatrics | اگر آپ کے پاس تھرمامیٹر ہے تو اسے بچے کی بغل میں رکھیں، جب ت | {"voiced_by_next": true}
+   out | question | <check 1> | paediatrics | آپ کے بچے کا درجہ حرارت فارن ہائیٹ (°F) میں کتنا ہے؟ اگر نہی | {"options": [{"id": "not measured", "label": "\u0646\u06c1\u06cc\u06ba \u0645\u0627\u067e\u0627"}], "audio": "audio/ur-female/signs.temperature_f.question.ogg", "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "\u062a\u0635\u0648\u06cc\u0631 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba"}]}}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "temperature_f"}
-   out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}]}
+   out | question | <check 1> | paediatrics | کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.fever.question.ogg"}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "fever"}
    out | instruction | <check 1> | paediatrics | اپنے بچے سے کہیں کہ اپنے پیٹ کی طرف دیکھے، یا آہستہ سے اس کا | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | کیا بچے کی ٹھوڑی سینے کو چھو جاتی ہے؟ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.stiff_neck.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "\u0648\u06cc\u0688\u06cc\u0648 \u062f\u06cc\u06a9\u06be\u06cc\u06ba"}]}}

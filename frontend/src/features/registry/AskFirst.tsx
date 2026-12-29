@@ -55,21 +55,22 @@ export function AskFirst({
   onStudy: (study: boolean) => void;
   disabled?: boolean;
 }) {
-  const [english, urdu] = form.ask_first;
   return (
     <div className="bg-muted rounded-lg p-3 text-[13px]">
       {form.sheet.length > 0 && <Sheet sheet={form.sheet} />}
-      {english && (
-        <>
-          <b className="block">{form.sheet.length > 0 ? 'Then ask' : 'Read this to the family first'}</b>
-          <p className="mt-1">{english}</p>
-        </>
+      {form.ask_first.length > 0 && (
+        <b className="block">{form.sheet.length > 0 ? 'Then ask' : 'Read this to the family first'}</b>
       )}
-      {urdu && (
-        <p className="mt-1 text-right" dir="rtl" lang="ur">
-          {urdu}
+      {form.ask_first.map((said) => (
+        <p
+          key={said.language}
+          className="mt-1 text-start"
+          dir={said.right_to_left ? 'rtl' : 'ltr'}
+          lang={said.language}
+        >
+          {said.text}
         </p>
-      )}
+      ))}
       <label className="mt-2 flex items-start gap-2 font-medium first:mt-0">
         <input
           type="checkbox"

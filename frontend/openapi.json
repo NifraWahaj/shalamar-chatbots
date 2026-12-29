@@ -625,6 +625,30 @@
         "title": "ApiError",
         "type": "object"
       },
+      "AskFirst": {
+        "description": "What staff read to a family before it agrees, in one language.",
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "right_to_left": {
+            "title": "Right To Left",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "right_to_left",
+          "text"
+        ],
+        "title": "AskFirst",
+        "type": "object"
+      },
       "Assignment": {
         "properties": {
           "assigned_at": {
@@ -3830,9 +3854,9 @@
       "NumberProgramme": {
         "properties": {
           "ask_first": {
-            "description": "What staff read to the family first: English, Urdu; or blank.",
+            "description": "What staff read to the family first, by language; or empty.",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AskFirst"
             },
             "title": "Ask First",
             "type": "array"
@@ -4630,9 +4654,9 @@
         "description": "What staff fill in to register someone for a chatbot, as it declares it. No fields: one code\nfor the number.",
         "properties": {
           "ask_first": {
-            "description": "What staff read to the family first: English, Urdu; or blank.",
+            "description": "What staff read to the family first, by language; or empty.",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AskFirst"
             },
             "title": "Ask First",
             "type": "array"

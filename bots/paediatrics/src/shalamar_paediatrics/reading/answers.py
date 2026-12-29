@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from shalamar.typed import _tidy
+from shalamar.typed import _tidy, _whole_words
 from shalamar_paediatrics.reading.ages import parse_age, parse_duration_days
 
 # A question as the rulebook writes it (`signs`).
@@ -231,9 +231,16 @@ def _asked_source(spec: dict[str, Any]) -> str:
 
 
 def _not_measured(spec: Spec, text: str) -> bool:
-    """Whether this says the measurement asked for has not been taken, in the rulebook's own words
-    for it (`not_measured`). The whole message only."""
-    return _tidy(text) in {_tidy(w) for w in spec.get("not_measured", {}).get("words", [])}
+    """Whether this says the measurement asked for has not been taken, in the rulebook's own words for
+    it (`not_measured`): the whole message (`words`), or part of a sentence that gives no reading (`says`)."""
+    said = spec.get("not_measured", {})
+    if _tidy(text) in {_tidy(w) for w in said.get("words", [])}:
+        return True
+    parts = [_tidy(p) for p in re.split(r"[.,!?;\n،۔؟]+", text)]
+    if not said.get("says") or not any(_whole_words(tuple(said["says"])).search(p) for p in parts):
+        return False
+    value, understood = parse_answer(spec, text)
+    return not understood or value is None
 
 
 _NEITHER = object()

@@ -14,7 +14,9 @@ import json
 import pytest
 from helpers import CH, e
 
+from shalamar import chart
 from shalamar_paediatrics.conversation.flow import Conversation
+from shalamar_paediatrics.description import DESCRIPTION
 from shalamar_paediatrics.rules.engine import _questions_version
 from shalamar_paediatrics.rules.questions import needed_questions
 from shalamar_paediatrics.staff import cases as staff_cases
@@ -119,6 +121,55 @@ def test_not_measured_is_kept_as_that(tmp_path, typed):
     assert check.shown("temperature_f")["answer"] == "Not measured"
     row = next(r for r in study_export.rows(check.store) if r["ref"] == check.state["assessment_id"])
     assert row["values"]["temperature_f"] == "not measured"
+
+
+@pytest.mark.parametrize("typed", [
+    "I don't have a thermometer", "Sorry, we don't have any thermometer at home", "there is no thermometer in the house",
+    "I haven't measured it, but he feels hot", "My thermometer is broken", "not sure, I can't measure it",
+    "mere paas thermometer nahi hai", "ghar mein koi thermometer nahi", "abhi tak nahi mapa ji",
+    "saade kol thermometer nai", "asi nai napya",
+    "میرے پاس تھرمامیٹر نہیں ہے", "ہم نے ابھی تک نہیں ماپا", "ساڈے کول تھرمامیٹر نئیں اے", "اسیں ہالے نئیں ناپیا جی",
+])  # fmt: skip
+def test_not_measured_in_a_sentence_the_first_time(tmp_path, typed):
+    check = Check(tmp_path).to("temperature_f")
+    check.say(typed)
+    assert (check.pending, check.sources["temperature_f"]) == ("fever", "not_measured")
+
+
+@pytest.mark.parametrize(("typed", "kept"), [
+    ("no fever, it was 98.6", 98.6), ("We don't have a thermometer but the clinic found 101.2", 101.2),
+    ("nahi, 99 tha", 99.0), ("نہیں، بخار 101 ہے", 101.0), ("not measured today, yesterday 38", 100.4),
+])  # fmt: skip
+def test_a_reading_in_a_sentence_is_still_a_reading(tmp_path, typed, kept):
+    check = Check(tmp_path).to("temperature_f")
+    check.say(typed)
+    assert (check.facts["temperature_f"], check.sources["temperature_f"]) == (kept, "asked_coached")
+
+
+@pytest.mark.parametrize(
+    "typed", ["no, the thermometer says he is fine", "thermometer nahi bata raha", "he has no fever"]
+)
+def test_other_sentences_are_asked_again(tmp_path, typed):
+    check = Check(tmp_path).to("temperature_f")
+    check.say(typed)
+    assert check.pending == "temperature_f"
+
+
+def test_staff_see_any_vomiting_just_after_diarrhoea(tmp_path):
+    check = Check(tmp_path).to("diarrhoea_duration_days", yes=("diarrhoea",))
+    found = staff_cases.case(e, check.store, check.state["assessment_id"])["answered"]
+    signs = [s["question"] for s in found]
+    assert signs.index("diarrhoea") + 1 == signs.index("diarrhoea_any_vomiting")
+
+
+def test_the_chart_has_the_temperature_above_the_fever_question():
+    drawn = chart.of(DESCRIPTION)
+    lines = {(line["source"], line["target"]): line["label"] for line in drawn["edges"]}
+    assert ("q:temperature_f", "q:fever") in lines
+    opens = [n["sign"] for n in drawn["nodes"] if n.get("gate")]
+    assert "fever" in opens
+    assert "temperature_f" not in opens
+    assert sorted(lines[pair] for pair in lines if pair[0] == "q:fever") == ["no", "yes"]
 
 
 def test_staff_see_the_temperature_just_before_fever(tmp_path):

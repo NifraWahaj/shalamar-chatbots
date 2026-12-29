@@ -542,7 +542,7 @@ from shalamar.plug import Description, Field, Registers
             Field("mr", "MR number", "mr", required=False),
             Field("visit", "Type of visit", "choice", options=("New", "Follow-up")),
         ),
-        ask_first=("What staff read to the family before ticking that they agree.", ""),  # English, agreed Urdu
+        ask_first=("What staff read to the family before ticking that they agree.", "", ""),  # English, agreed Urdu, Punjabi
         sheet=(),  # a longer study sheet, if there is one: (heading, words) for each point, as catalogue lines
         slip_line=("Appointments on WhatsApp", ""),  # under the hospital's name on the printed slip
     ),
@@ -1185,6 +1185,7 @@ DESCRIPTION = Description(
             ("fever", "days"),  # ids in `questions`, in the order they are asked
             {"long_fever": Result("Fever for 3 days or more", "see_today", source="protocol", page=4)},
             gated=True,  # a "no" to the first question skips the rest of the area
+            # gate_at=1: the second question decides instead, and the first is always asked
         ),
     ),
 )
