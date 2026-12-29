@@ -42,7 +42,7 @@ EVENTS: dict[str, tuple[Any, ...]] = {
     "not_measured": ("Temperature could not be measured", "assess"),
     "picture_after_unsure": ('Picture shown after "not sure"', "assess"),
     "emergency_bypass": ("Emergency answered for an unregistered number", "problems", "bad"),
-    "injury_emergency": ("Injury in the first message: sent to emergency", "assess", "bad"),
+    "injury_emergency": ("Injury in the family's words: sent to emergency", "assess", "bad"),
     "answer_undone": ("Parent went back to change an answer", "assess"),
     "restarted": ("Parent started again", "assess"),
     "resume_offered": ("Offered to carry on an unfinished assessment", "assess"),

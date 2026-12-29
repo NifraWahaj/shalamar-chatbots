@@ -245,6 +245,20 @@ export const childForm: Schemas['RegisterForm'] = {
     { id: 'mr', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
   ask_first: ['Do you agree, for your child?', 'کیا آپ متفق ہیں؟'],
+  sheet: [
+    {
+      language: 'en',
+      name: 'English',
+      right_to_left: false,
+      points: [{ heading: '1. Why?', text: 'To try out a sample.' }],
+    },
+    {
+      language: 'pa',
+      name: 'پنجابی',
+      right_to_left: true,
+      points: [{ heading: '1۔ کیوں؟', text: 'نمونہ ازمان لئی۔' }],
+    },
+  ],
   slip_line: ['Sample chatbot on WhatsApp', 'نمونہ واٹس ایپ چیٹ بوٹ'],
 };
 
@@ -259,6 +273,7 @@ export const clinicForm: Schemas['RegisterForm'] = {
     { id: 'hospital_no', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
   ask_first: ['', ''],
+  sheet: [],
   slip_line: ['', ''],
 };
 
@@ -282,6 +297,11 @@ export const opened = (extra: Partial<Schemas['RegisteredNumber']> = {}): Schema
   state: 'active',
   relation: 'Mother',
   language: 'ur',
+  languages: [
+    { id: 'en', name: 'English' },
+    { id: 'ur', name: 'Urdu' },
+    { id: 'pa', name: 'Punjabi' },
+  ],
   registered_by: 'Saad Consultant',
   registered_at: '2025-10-20T10:00:00+00:00',
   elsewhere: false,

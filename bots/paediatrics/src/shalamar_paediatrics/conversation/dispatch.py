@@ -45,7 +45,7 @@ def answer(turn: Turn, text: str) -> list[Reply]:
     # Checked before anything else, at any point in the conversation, for a registered number. A
     # caregiver saying the child is not breathing has told us there is no time for an assessment, and
     # asking their name next would be indefensible.
-    if urgent := emergency.typed(turn, text):
+    if urgent := emergency.typed(turn, text) or emergency.injury(turn, text):
         return urgent
     state = turn.place()
     for check in (before_reading, asked_for):

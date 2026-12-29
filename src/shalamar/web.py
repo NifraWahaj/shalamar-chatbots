@@ -21,7 +21,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, FastAPI, Request
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 
 from shalamar import envfile  # noqa: F401 - reads .env on any OS, before anything below
 
@@ -139,6 +139,11 @@ def _send(code, body, content_type="text/html; charset=utf-8", headers=None) -> 
     )
 
 
+def _send_file(path: Path, content_type: str) -> FileResponse:
+    """A file sent in small pieces: on Windows, a large one (a guideline of 8 MB) sent whole never arrived."""
+    return FileResponse(path, media_type=content_type, headers={"Cache-Control": "no-store"})
+
+
 def _user(request: Request):
     return accounts.current(request.app.state.store, request.cookies.get(api_v2.COOKIE))
 
@@ -186,7 +191,7 @@ def media_file(name: str):
     kind = MEDIA_TYPES.get(path.suffix.lower())
     if not kind or not path.is_file():
         return _send(404, b'{"error": "not found"}', "application/json")
-    return _send(200, path.read_bytes(), kind)
+    return _send_file(path, kind)
 
 
 @router.get("/sources/{programme}/{source_id}")
@@ -203,7 +208,7 @@ def source_file(programme: str, source_id: str, request: Request):
         or not accounts.allowed(user, "view_cases")
     ):
         return error_pages.respond(request, 404)
-    return _send(200, source.file.read_bytes(), "application/pdf")
+    return _send_file(source.file, "application/pdf")
 
 
 def _part_needs(route: str) -> str | None:

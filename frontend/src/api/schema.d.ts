@@ -2226,6 +2226,13 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** ChatbotLanguage */
+        ChatbotLanguage: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** ChatbotPause */
         ChatbotPause: {
             /** Name */
@@ -2802,7 +2809,7 @@ export interface components {
         LanguageIn: {
             /**
              * Language
-             * @description en or ur.
+             * @description One of languages/languages.yaml, by its code.
              */
             language: string;
             /** Phone */
@@ -3036,6 +3043,11 @@ export interface components {
              * @description More than one on a number.
              */
             several: boolean;
+            /**
+             * Sheet
+             * @description The longer sheet read out before it, by language; or empty.
+             */
+            sheet: components["schemas"]["Sheet"][];
             /**
              * Slip Line
              * @description The slip's line for this chatbot: English, Urdu; or blank.
@@ -3386,6 +3398,11 @@ export interface components {
              */
             several: boolean;
             /**
+             * Sheet
+             * @description The longer sheet read out before it, by language; or empty.
+             */
+            sheet: components["schemas"]["Sheet"][];
+            /**
              * Slip Line
              * @description The slip's line for this chatbot: English, Urdu; or blank.
              */
@@ -3492,6 +3509,11 @@ export interface components {
             elsewhere: boolean;
             /** Language */
             language: string | null;
+            /**
+             * Languages
+             * @description Those the chatbot can write in.
+             */
+            languages: components["schemas"]["ChatbotLanguage"][];
             /** Phone */
             phone: string;
             /** Programmes */
@@ -3608,6 +3630,30 @@ export interface components {
             ok: true;
             /** Sent */
             sent: string | null;
+        };
+        /**
+         * Sheet
+         * @description What staff read to a family before registering them, in one language.
+         */
+        Sheet: {
+            /** Language */
+            language: string;
+            /**
+             * Name
+             * @description The language's name in itself.
+             */
+            name: string;
+            /** Points */
+            points: components["schemas"]["SheetPoint"][];
+            /** Right To Left */
+            right_to_left: boolean;
+        };
+        /** SheetPoint */
+        SheetPoint: {
+            /** Heading */
+            heading: string;
+            /** Text */
+            text: string;
         };
         /**
          * Sibling

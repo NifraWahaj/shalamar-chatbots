@@ -214,7 +214,12 @@ class Conversation:
 
     def answer_first(self, channel: str, sender_id: str, text: str) -> list[Reply] | None:
         """What cannot wait for the language or the consent, once the number is in: an emergency typed
-        in the chat. None: nothing to answer."""
+        in the chat, or an injury. None: nothing to answer."""
+        turn, text = self.turn(channel, sender_id), (text or "").strip()
+        return emergency.typed(turn, text) or emergency.injury_in_sign_up(turn, text)
+
+    def emergency(self, channel: str, sender_id: str, text: str) -> list[Reply] | None:
+        """The reply to a typed emergency alone, whatever the family is in the middle of."""
         return emergency.typed(self.turn(channel, sender_id), (text or "").strip())
 
     def subject_label(self, child_id: str) -> str:
@@ -226,12 +231,8 @@ class Conversation:
         self.turn(channel, sender_id).audit("child_code_accepted", child_id=child_id)
 
     def begin(self, channel: str, sender_id: str) -> list[Reply]:
-        """Signed up (its consent agreed): the check begins. First, for a family who has voice notes on,
-        how to stop them: said once, in the same message as the consent's thanks. It names no recording
-        of its own, so the platform reads the whole message aloud, the thanks included."""
-        turn = self.turn(channel, sender_id)
-        on = [Reply("note", self.engine.rules["read_aloud"]["on_by_default"])] if turn.reads_aloud() else []
-        return [*on, *identify.begin(turn)]
+        """Signed up (its consent agreed): the check begins."""
+        return identify.begin(self.turn(channel, sender_id))
 
     def codes_accepted(self, channel: str, sender_id: str, child_ids: list[str], notes: list[Reply]) -> list[Reply]:
         """Children's codes accepted for a signed-up family, `notes` already said about them.

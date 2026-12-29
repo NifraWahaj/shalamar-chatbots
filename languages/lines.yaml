@@ -7,7 +7,8 @@
 not_registered.0:
   en: "This chatbot is currently available only to Shalamar patients who have been registered for it."
   ur: "یہ چیٹ بوٹ فی الحال صرف شالامار کے ان مریضوں کے لیے ہے جن کی اس کے لیے رجسٹریشن ہو چکی ہے۔"
-  agreed: [ur]
+  pa: "ایہہ چیٹ بوٹ ایس ویلے صرف شالامار دے اوہناں مریضاں لئی اے جنہاں نوں ایہدے لئی رجسٹر کیتا گیا اے۔"
+  agreed: [ur, pa]
 not_registered.1:
   en: "If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
   ur: "اگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔"
@@ -15,7 +16,8 @@ not_registered.1:
 codes.accepted_many:
   en: "Codes accepted: {names}."
   ur: "کوڈ درست ہیں: {names}۔"
-  agreed: [ur]
+  pa: "کوڈ منظور ہو گئے: {names}۔"
+  agreed: [ur, pa]
   voice: {en: "Codes accepted.", ur: "کوڈ درست ہیں۔"}
 codes.wrong_one:
   en: "One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one."
@@ -29,16 +31,20 @@ codes.wrong_many:
 language.question:
   en: "Which language would you like to use?"
   ur: "آپ کون سی زبان استعمال کرنا چاہیں گے؟"
-  agreed: [ur]
+  pa: "تسیں کیہڑی زبان چاہندے او؟"
+  agreed: [ur, pa]
   aloud: false  # read aloud as language.spoken
 language.explain:
-  en: "To change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔"
+  en: "To change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔"
   one_language: true
 language.options.en.label:
   en: "English"
   one_language: true
 language.options.ur.label:
   en: "Urdu – اردو"
+  one_language: true
+language.options.pa.label:
+  en: "Punjabi – پنجابی"
   one_language: true
 language.retry:
   en: "Please tap your language."
@@ -47,11 +53,12 @@ language.retry:
 language.switched:
   en: "We will carry on in {language}."
   ur: "اب ہم {language} میں بات کریں گے۔"
-  agreed: [ur]
+  pa: "ہن {language} وچ گل ہووے گی۔"
+  agreed: [ur, pa]
   voice: {en: "We will carry on in the language you chose.", ur: "اب ہم آپ کی چنی ہوئی زبان میں بات کریں گے۔"}
 language.spoken:
-  en: "Tap English or Urdu to choose the language."
-  ur: "زبان منتخب کرنے کے لیے English یا اردو پر ٹیپ کریں۔"
+  en: "Please select the language."
+  ur: "براہِ کرم زبان منتخب کریں۔"
   agreed: [ur]
   aloud: [ur]  # for a parent who cannot read the question; English can read it
 not_available:
@@ -76,14 +83,43 @@ emergency.place.address:
   ur: "2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور"
   agreed: [ur]
   aloud: false  # a piece of other lines
+read_aloud.question:
+  en: "Would you like the questions read out loud as well, as voice notes?"
+  ur: "کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟"
+  pa: "کی تسیں چاہندے او کہ سوال آواز وچ وی سنائے جان؟"
+  agreed: [ur, pa]
+read_aloud.explain:
+  en: "You can stop them at any time by writing: voice off"
+  ur: "آپ کسی بھی وقت \"آواز بند\" لکھ کر انہیں روک سکتے ہیں۔"
+  pa: "تسیں کسے ویلے وی \"آواز بند\" لکھ کے ایہناں نوں روک سکدے او۔"
+  agreed: [ur, pa]
+read_aloud.yes:
+  en: "Yes, read them out"
+  ur: "ہاں"
+  pa: "ہاں"
+  agreed: [ur, pa]
+  aloud: false  # a button
+read_aloud.no:
+  en: "No, text only"
+  ur: "نہیں"
+  pa: "نئیں"
+  agreed: [ur, pa]
+  aloud: false  # a button
+read_aloud.retry:
+  en: "Please tap Yes or No."
+  ur: "براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔"
+  pa: "ہاں یاں نئیں دباؤ۔"
+  agreed: [ur, pa]
 read_aloud.turned_on:
   en: "The questions will be read out loud too. Write \"voice off\" to stop them."
   ur: "سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے \"آواز بند\" لکھیں۔"
-  agreed: [ur]
+  pa: "سوال آواز وچ وی سنائے جان گے۔ بند کرن لئی \"آواز بند\" لکھو۔"
+  agreed: [ur, pa]
 read_aloud.turned_off:
   en: "The questions will not be read out loud. Write \"voice on\" if you would like them."
   ur: "سوال آواز میں نہیں سنائے جائیں گے۔ اگر آپ چاہیں تو \"آواز آن\" لکھیں۔"
-  agreed: [ur]
+  pa: "سوال آواز وچ نئیں سنائے جان گے۔ چاہو تے \"آواز آن\" لکھو۔"
+  agreed: [ur, pa]
 doctor_chat.sent:
   en: "Sent to Shalamar staff, who will reply here."
   ur: "شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔"
@@ -107,7 +143,8 @@ menu.back:
 choice.list_button:
   en: "Choose"
   ur: "منتخب کریں"
-  agreed: [ur]
+  pa: "چنو"
+  agreed: [ur, pa]
   aloud: false  # a button
 choice.number_line:
   en: "Reply with the number of your answer."

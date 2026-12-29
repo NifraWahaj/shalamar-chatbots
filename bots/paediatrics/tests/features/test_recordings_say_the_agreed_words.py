@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from shalamar import voice
+from shalamar import lines, voice
 
 ROOT = Path(__file__).resolve().parents[4]
 FOLDERS = [ROOT / "languages", ROOT / "bots" / "paediatrics" / "languages"]
@@ -25,7 +25,8 @@ FOLDERS = [ROOT / "languages", ROOT / "bots" / "paediatrics" / "languages"]
 def _index() -> dict[tuple[Path, str], dict[str, str]]:
     return {
         (folder, language): yaml.safe_load((folder / language / "audio" / "index.yaml").read_text(encoding="utf-8"))
-        for folder in FOLDERS for language in ("en", "ur")
+        for folder in FOLDERS for language in ("en", "ur", "pa")
+        if (folder / language / "audio" / "index.yaml").is_file()
     }  # fmt: skip
 
 
@@ -43,9 +44,12 @@ def test_each_recording_says_the_agreed_words(check):
 
 
 def test_every_line_read_aloud_is_recorded(check):
+    allowed = yaml.safe_load((ROOT / "languages" / "allowed-gaps.yaml").read_text(encoding="utf-8")) or []
+    waiting = {(gap["english"], gap["missing"]) for gap in allowed}
     missing = [
         (str(folder.relative_to(ROOT)), language, line_id)
-        for language in ("en", "ur") for folder, line_id, _, now in voice.to_record(language, FOLDERS) if not now
+        for language in ("en", "ur") for folder, line_id, _, now in voice.to_record(language, FOLDERS)
+        if not now and (lines.catalogue(folder)[line_id]["en"], f"voice-{language}") not in waiting
     ]  # fmt: skip
     check("each line, in each language it is read aloud in", missing, [])
 

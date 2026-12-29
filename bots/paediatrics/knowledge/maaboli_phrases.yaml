@@ -1,0 +1,294 @@
+# Maaboli dataset: phrases families use for a child's symptoms, in English, Urdu, Roman Urdu and
+# Roman Punjabi.
+#
+# What it is for (src/shalamar_paediatrics/reading/dataset.py):
+# - A first message that holds one of its phrases is understood as being about the child's health, so the
+#   questions start and the family is not asked again.
+# - A phrase of the `danger` group, written at any step, is an Emergency, unless it is denied or long past
+#   (the platform's own "no" words, languages/danger.yaml). The phrases under `emergency_not_yet` are left
+#   out: they can mean something ordinary.
+# No phrase answers a question or changes any other result. Not finding a phrase never means "safe".
+#
+# DRAFT: no phrase has been reviewed yet by a native speaker (`native_review`) or a clinician
+# (`clinical_review`). The dataset still needs to be reviewed by a clinician.
+#
+# Each line: the dataset's id, the phrase, its language, its concept and group, whether it is about a child,
+# whether it can mean two things, and the two reviews.
+
+label: "Maaboli dataset"
+# Danger phrases that are not an Emergency: marked as meaning two things, or also said of something ordinary.
+emergency_not_yet:
+  - csp-68364bc417  # بچوں کی پسلی چلتی ہو
+  - csp-82a2e220c6  # پسلی چلنا
+  - csp-ab5e3596f5  # refuses to drink
+  - csp-a330acf4d7  # bacha fluids lene se inkar karay
+  - csp-27797c3273  # دورے (also "visits")
+  - csp-92945ebdae  # سستی (also "laziness")
+  - csp-37eb462d88  # خرخراہٹ (also "snoring")
+  - csp-d9e4732659  # cannot feed (also "cannot feed himself yet")
+  - csp-74a8aeac36  # shortness of breath (also "when he runs")
+phrases:
+  - {id: csp-1c10ef7990, phrase: "not breathing", language: en, concept: not_breathing, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-53cdf0bffc, phrase: "بچوں کی سانسیں بند ہورہی تھیں", language: ur, concept: not_breathing, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ad697b50fc, phrase: "breathing difficulties", language: en, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2984a41fc9, phrase: "difficulties in breathing", language: en, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-051105033e, phrase: "flaring nostrils", language: en, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-4ae975dbff, phrase: "laboured breathing", language: en, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-668022b80a, phrase: "severe difficulty breathing", language: en, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-74a8aeac36, phrase: "shortness of breath", language: en, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-04466dc4d0, phrase: "Saa charheya hoya", language: pnb-Latn, concept: breathing_difficulty, group: danger, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-a3303067b4, phrase: "دم گھٹ", language: ur, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-1c1b0905eb, phrase: "سانس اکھڑ", language: ur, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3ba7d71c27, phrase: "سانس لینے میں دشواری", language: ur, concept: breathing_difficulty, group: danger, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-00b2892e35, phrase: "سانس لینے کی کوشش میں ہانپ رہا ہو", language: ur, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1cdc0d1654, phrase: "سانس میں دشواری", language: ur, concept: breathing_difficulty, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c6f5ee42ef, phrase: "chest indrawing", language: en, concept: chest_indrawing, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-68364bc417, phrase: "بچوں کی پسلی چلتی ہو", language: ur, concept: chest_indrawing, group: danger, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-89709ef635, phrase: "سینے کا اندر کی جانب جانا", language: ur, concept: chest_indrawing, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-82a2e220c6, phrase: "پسلی چلنا", language: ur, concept: chest_indrawing, group: danger, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-37eb462d88, phrase: "خرخراہٹ", language: ur, concept: stridor_noisy_breathing, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c3dfc5e042, phrase: "blue lips", language: en, concept: blue_lips, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-207ad12b30, phrase: "bluish lips", language: en, concept: blue_lips, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-188602a397, phrase: "bluish skin", language: en, concept: blue_lips, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-67bdb47754, phrase: "جلد نیلی یا گرے (سلیٹی) نظر آتی ہو", language: ur, concept: blue_lips, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-30b1d4cd88, phrase: "نیلے ناخن", language: ur, concept: blue_lips, group: danger, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-102833f63b, phrase: "ہونٹ یا ناخن نیلے پڑ جاتے ہیں", language: ur, concept: blue_lips, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-7c4052115c, phrase: "epileptic seizures", language: en, concept: convulsion, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-515cc87681, phrase: "fever fit", language: en, concept: convulsion, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-a0849e5ee4, phrase: "go stiff, twitch, shake or jerk", language: en, concept: convulsion, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3c9190ed6f, phrase: "stiff with the back arched", language: en, concept: convulsion, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3e1e633c4d, phrase: "بخار کے دورے", language: ur, concept: convulsion, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-e908459ec7, phrase: "جھٹکے لگتے ہیں", language: ur, concept: convulsion, group: danger, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-27797c3273, phrase: "دورے", language: ur, concept: convulsion, group: danger, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-40285e2946, phrase: "دورے پڑتے ہوں", language: ur, concept: convulsion, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-14296fc42b, phrase: "jhatkay", language: ur-Latn, concept: convulsion, group: danger, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d8e970d122, phrase: "اچانک بے ہوش", language: ur, concept: unconscious, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-852606c3f9, phrase: "بچہ بے ہوش ہوجاتا", language: ur, concept: unconscious, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-db8ed27cae, phrase: "بے ہوش ہو کر گر", language: ur, concept: unconscious, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f2127e1696, phrase: "بے ہوش ہوگئی", language: ur, concept: unconscious, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-35ca9969a3, phrase: "بے ہوشی", language: ur, concept: unconscious, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-55794561da, phrase: "جگا نہیں سکتے", language: ur, concept: unconscious, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-7110337ca0, phrase: "difficulty waking", language: en, concept: lethargic, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-a33cc7e289, phrase: "بچہ سست یا غیر متحرک لگے", language: ur, concept: lethargic, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-7d3ab4dabe, phrase: "جگانا مشکل ہو", language: ur, concept: lethargic, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-92945ebdae, phrase: "سستی", language: ur, concept: lethargic, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d52f80381c, phrase: "susti ya unusual neend", language: ur-Latn, concept: lethargic, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d9e4732659, phrase: "cannot feed", language: en, concept: unable_to_drink, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ab5e3596f5, phrase: "refuses to drink", language: en, concept: unable_to_drink, group: danger, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-fa048e1fc5, phrase: "بچہ کھانا پینا چھوڑ دیتا ہے", language: ur, concept: unable_to_drink, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-a330acf4d7, phrase: "bacha fluids lene se inkar karay", language: ur-Latn, concept: unable_to_drink, group: danger, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-4d50fa0078, phrase: "حلق میں پھنس گیا", language: ur, concept: choking, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-fb8e6b7945, phrase: "لقمہ گلے میں پھنس جاتا ہے", language: ur, concept: choking, group: danger, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d5944bf0bf, phrase: "گلے میں پھنسنے", language: ur, concept: choking, group: danger, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f4103f5aa1, phrase: "coughing fits", language: en, concept: cough, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-31f0398917, phrase: "night cough", language: en, concept: cough, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-50aa207d41, phrase: "Mainu khangh hai", language: pnb-Latn, concept: cough, group: illness, about_child: "no", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-db48d6c9cc, phrase: "بلغمی کھانسی", language: ur, concept: cough, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-b4ad92405e, phrase: "خشک کھانسی", language: ur, concept: cough, group: illness, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3042343b2e, phrase: "مسلسل کھانسی", language: ur, concept: cough, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1771bc2a68, phrase: "کھانسی اور بخار", language: ur, concept: cough, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ec8f651c4a, phrase: "کھانسی میں مبتلا", language: ur, concept: cough, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f8ee94d345, phrase: "fast breathing", language: en, concept: fast_breathing, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2297c1d84a, phrase: "بہت تیز تیز سانس لے رہا ہے", language: ur, concept: fast_breathing, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-866f439438, phrase: "سانس تیز", language: ur, concept: fast_breathing, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-21a8c6f141, phrase: "سانس کا تیز تیز چلنا", language: ur, concept: fast_breathing, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-e95e352edb, phrase: "asthma attack", language: en, concept: wheeze, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-06b9f365df, phrase: "Seeti warghi awaz aondi", language: pnb-Latn, concept: wheeze, group: illness, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-146f8a4c85, phrase: "seenay may awaaz", language: ur-Latn, concept: wheeze, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-4db4496a0f, phrase: "common cold", language: en, concept: cold_runny_nose, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-8681093eba, phrase: "Mainu zukaam ho gia hai", language: pnb-Latn, concept: cold_runny_nose, group: illness, about_child: "no", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-7ee78dc2d7, phrase: "عام زکام", language: ur, concept: cold_runny_nose, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ea384922c5, phrase: "ناک بند", language: ur, concept: cold_runny_nose, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-b34e9fa5ba, phrase: "ناک بہنا", language: ur, concept: cold_runny_nose, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1d4f6b3797, phrase: "نزلہ زکام", language: ur, concept: cold_runny_nose, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1342c0c15a, phrase: "نزلہ،زکام اور کھانسی", language: ur, concept: cold_runny_nose, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1a28cff52a, phrase: "Raishey ki wajha say hey", language: ur-Latn, concept: cold_runny_nose, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d0581ea93d, phrase: "difficulty swallowing", language: en, concept: sore_throat, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-36b510ed0e, phrase: "throat infection", language: en, concept: sore_throat, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-bdd2dfac28, phrase: "throat pain", language: en, concept: sore_throat, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-716c782861, phrase: "Gala kharaab", language: pnb-Latn, concept: sore_throat, group: illness, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d4f6f9f301, phrase: "خناق", language: ur, concept: sore_throat, group: illness, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-7e662b7ee1, phrase: "گلے میں خراش", language: ur, concept: sore_throat, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-26be1c2ed0, phrase: "گلے کی خرابی", language: ur, concept: sore_throat, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-a2c365b1a4, phrase: "بچوں میں نمونیا", language: ur, concept: chest_infection, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-4fb2ae4e45, phrase: "بچے کو نمونیا", language: ur, concept: chest_infection, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-82085986e5, phrase: "نمونیا میں مبتلا", language: ur, concept: chest_infection, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-06f810f815, phrase: "nazla seeney pe jam gaya hai", language: ur-Latn, concept: chest_infection, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ff3a8f0021, phrase: "Pneumonia hey", language: ur-Latn, concept: chest_infection, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c1aeab431b, phrase: "acute watery diarrhea", language: en, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-22801d88e9, phrase: "chronic diarrhea", language: en, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-8e559275c3, phrase: "frequent loose or watery stools", language: en, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-bea978c004, phrase: "loose or watery stools", language: en, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c221d4e088, phrase: "loose stools", language: en, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-62e9113cb1, phrase: "severe diarrhoea", language: en, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c5c624191a, phrase: "upset stomach", language: en, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-e8cb95a622, phrase: "اسہال کی بیماری", language: ur, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-51bd3c0fdd, phrase: "بچوں کو موشن ہونا", language: ur, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-9b1753f327, phrase: "دست/ پیچش", language: ur, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-483730951a, phrase: "پانی کی طرح پتلا", language: ur, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-140ad2f109, phrase: "پتلے اور پانی نما پاخانے", language: ur, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-4691c295b7, phrase: "ulti-julab", language: ur-Latn, concept: diarrhoea, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-4c2bf904c9, phrase: "blood in the stool", language: en, concept: blood_in_stool, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-85d98cb733, phrase: "خونی پیچش", language: ur, concept: blood_in_stool, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-bc6280bd42, phrase: "دستوں میں خون", language: ur, concept: blood_in_stool, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1a6c0ee8fe, phrase: "dark urine", language: en, concept: dehydration, group: illness, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-c2a418d0cc, phrase: "dry mouth", language: en, concept: dehydration, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-13b089a4b3, phrase: "no tears when crying", language: en, concept: dehydration, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-57e16641e5, phrase: "دھنسا ہوا تالو", language: ur, concept: dehydration, group: illness, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-2a646c4c49, phrase: "پانی اور نمکیات کی کمی", language: ur, concept: dehydration, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f46c58a4a3, phrase: "Khushak moonh", language: ur-Latn, concept: dehydration, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-78b51d2e61, phrase: "sunken eyes", language: en, concept: sunken_eyes, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-87523c16ee, phrase: "andar dhasi hui ankhein", language: ur-Latn, concept: sunken_eyes, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-324c9093b5, phrase: "excessive thirst", language: en, concept: thirsty, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-375fadbbec, phrase: "پیاس لگنا", language: ur, concept: thirsty, group: illness, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ec14643335, phrase: "persistent vomiting", language: en, concept: vomiting, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-af6eb84b6d, phrase: "vomiting and diarrhea", language: en, concept: vomiting, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ba3c6e400c, phrase: "Ultee", language: pnb-Latn, concept: vomiting, group: illness, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-0f455b4c40, phrase: "اسے الٹیاں شروع ہو گئیں", language: ur, concept: vomiting, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-36e6c87689, phrase: "بار بار الٹی", language: ur, concept: vomiting, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1be415b7ba, phrase: "متلی محسوس", language: ur, concept: vomiting, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3fe18845e4, phrase: "ulti", language: ur-Latn, concept: vomiting, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-75735300c6, phrase: "abdominal cramps", language: en, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-58d84c6f91, phrase: "severe abdominal pain", language: en, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3c54a4993f, phrase: "stomach aches", language: en, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-09d7523f0e, phrase: "stomach pain", language: en, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d2cc668792, phrase: "Mera dhidd dukhda hai", language: pnb-Latn, concept: tummy_pain, group: illness, about_child: "no", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c9a05859de, phrase: "مروڑ", language: ur, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-d800372d92, phrase: "پیٹ میں بل پڑ کر درد", language: ur, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3c3f836cdd, phrase: "پیٹ میں شدید درد", language: ur, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-966edc28e1, phrase: "پیٹ میں گیس", language: ur, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2e19fb40b8, phrase: "Pait ki takleef hey", language: ur-Latn, concept: tummy_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f802f89838, phrase: "a fever with vomiting", language: en, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-cf648bdb79, phrase: "child has a fever", language: en, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-bdd8d38e59, phrase: "fever and cough", language: en, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-e830bdb585, phrase: "fever with chills", language: en, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-a86b31b71b, phrase: "low-grade fever", language: en, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-b518005e7e, phrase: "Mainu bukhaar hai", language: pnb-Latn, concept: fever, group: illness, about_child: "no", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3be20b7217, phrase: "بخار اور نزلہ", language: ur, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-8c8727a398, phrase: "بخار میں مبتلا", language: ur, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-5d327f3cb0, phrase: "بخار کے ساتھ", language: ur, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-75a3ff1042, phrase: "بخار ہے", language: ur, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c5e3048b55, phrase: "معمولی بخار", language: ur, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2e3a648251, phrase: "Taephoed", language: ur-Latn, concept: fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-925136a903, phrase: "child has a high fever", language: en, concept: high_fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-586c105cc9, phrase: "بچے کو تیز بخار", language: ur, concept: high_fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-dc8757122d, phrase: "تیز بخار", language: ur, concept: high_fever, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-0224890b86, phrase: "stiff neck", language: en, concept: stiff_neck, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-7b9ab96cde, phrase: "گردن اکڑ جائے", language: ur, concept: stiff_neck, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-a592c3158b, phrase: "گردن توڑ بخار", language: ur, concept: stiff_neck, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-fdba872d86, phrase: "گردن میں اکڑاؤ", language: ur, concept: stiff_neck, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-b6e52306e4, phrase: "skin rashes", language: en, concept: rash, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-de7062124d, phrase: "جسم پر دانے", language: ur, concept: rash, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-9bf76d9cbc, phrase: "سرخ دھبے", language: ur, concept: rash, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-9ac12762a6, phrase: "پھوڑے پھنسیاں", language: ur, concept: rash, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-0df000338c, phrase: "children with measles", language: en, concept: measles, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c2d7b45de2, phrase: "بچوں میں خسرہ", language: ur, concept: measles, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-bd91a3a678, phrase: "خسرہ", language: ur, concept: measles, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-baba8f3a1e, phrase: "خسرہ نکلے گا", language: ur, concept: measles, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-97ee8d1d68, phrase: "چکن پاکس", language: ur, concept: chickenpox, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1df3c8f595, phrase: "mouth ulcers", language: en, concept: mouth_ulcers, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-159e259f79, phrase: "Nakk choon khoon aona", language: pnb-Latn, concept: bleeding, group: illness, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d8844c7928, phrase: "خون آنا", language: ur, concept: bleeding, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d8842e8ebf, phrase: "خون بہنے", language: ur, concept: bleeding, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-336a36da40, phrase: "ear pain", language: en, concept: ear_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d1edc3c105, phrase: "بار بار کان تک ہاتھ لے جاتا ہے", language: ur, concept: ear_pain, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2a383de9b2, phrase: "discharge from the ear", language: en, concept: ear_discharge, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-8611de0aa2, phrase: "child is pale", language: en, concept: pallor, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-53d87a7bb3, phrase: "خون کی کمی", language: ur, concept: pallor, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-813f266f2d, phrase: "رنگت زرد پڑجانا", language: ur, concept: pallor, group: illness, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-1fe772bf44, phrase: "swelling around the eyes", language: en, concept: swelling_feet, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1a4f59c0ee, phrase: "being underweight", language: en, concept: malnutrition, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-23d04f7b57, phrase: "losing weight", language: en, concept: malnutrition, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d6b089bad4, phrase: "poor weight gain", language: en, concept: malnutrition, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-43eafa7d44, phrase: "severe malnutrition", language: en, concept: malnutrition, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-fd3f364da1, phrase: "severely underweight", language: en, concept: malnutrition, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-4d9fd059ce, phrase: "بہت کمزور اور لاغر نظر آتا ہے", language: ur, concept: malnutrition, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2eefab1ab4, phrase: "سوکھے پن (سوکڑے)", language: ur, concept: malnutrition, group: illness, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-b576ccc114, phrase: "وزن کم ہو", language: ur, concept: malnutrition, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-6ea1c8cb43, phrase: "feeding problems", language: en, concept: poor_feeding, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-5e72042bbf, phrase: "loss of appetite", language: en, concept: poor_feeding, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2291406e33, phrase: "Bhukkh naa laggnaa", language: pnb-Latn, concept: poor_feeding, group: illness, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d5b81e4deb, phrase: "بھوک میں کمی", language: ur, concept: poor_feeding, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-955884e808, phrase: "بھوک نہ لگنا", language: ur, concept: poor_feeding, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2db1ab0bc2, phrase: "بھوک کم", language: ur, concept: poor_feeding, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-dfe3050ce3, phrase: "ایک دم چیخنا", language: ur, concept: restless_crying, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-6499985927, phrase: "بے چین", language: ur, concept: restless_crying, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-b98d028cbc, phrase: "پھر بھی بچہ روتا ہے", language: ur, concept: restless_crying, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d6147ad699, phrase: "bohat zada rona", language: ur-Latn, concept: restless_crying, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-e113e48573, phrase: "extreme tiredness", language: en, concept: weakness, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3c590deffd, phrase: "muscle weakness", language: en, concept: weakness, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-df2a2c7a32, phrase: "بہت کمزور", language: ur, concept: weakness, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-15f40a019e, phrase: "شدید کمزوری", language: ur, concept: weakness, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-18852d4fce, phrase: "کمزوری محسوس", language: ur, concept: weakness, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-33896376ad, phrase: "kamzoor rehna", language: ur-Latn, concept: weakness, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-315660ebf0, phrase: "دانت کچکچانا", language: ur, concept: worms, group: illness, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-d41de068ef, phrase: "بچہ بیمار", language: ur, concept: generally_unwell, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d62400b637, phrase: "طبیعت بگڑ", language: ur, concept: generally_unwell, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1120da32a8, phrase: "طبیعت ناساز", language: ur, concept: generally_unwell, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2d26c0e51d, phrase: "bemar rehna", language: ur-Latn, concept: generally_unwell, group: illness, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-cd448ec855, phrase: "تیزاب", language: ur, concept: poison_chemical, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-7e6dc3798f, phrase: "کیڑے مار دوا کی بوتل میں پانی پینے سے", language: ur, concept: poison_chemical, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-67ef7aa36c, phrase: "بڑوں کی دوائیں", language: ur, concept: poison_medicine, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-8da5248885, phrase: "زہر خورانی", language: ur, concept: poison_other, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d0251cbb72, phrase: "زہریلی چائے پینے سے", language: ur, concept: poison_other, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-6aa9bea651, phrase: "بیٹری نگل لی ہے", language: ur, concept: swallowed_object, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-9035c1050e, phrase: "نگل لیا", language: ur, concept: swallowed_object, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-78ffed2252, phrase: "burn injuries", language: en, concept: burn_scald, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-89aca7b179, phrase: "بری طرح جھلس گئے", language: ur, concept: burn_scald, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-177124442a, phrase: "بچہ جھلس کر شدید زخمی", language: ur, concept: burn_scald, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ef23b30ff0, phrase: "جل گیا", language: ur, concept: burn_scald, group: injury, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f0bc7a34c3, phrase: "جھلس گیا", language: ur, concept: burn_scald, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-00d5b3aad4, phrase: "گرم تیل سے جلد جل جائے", language: ur, concept: burn_scald, group: injury, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-d07f31a7e0, phrase: "بچہ مین ہول میں گر", language: ur, concept: fall, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-66423f02d6, phrase: "زمین پر گر", language: ur, concept: fall, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-77a0165b8e, phrase: "چھت سے گر کر", language: ur, concept: fall, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-af7d88e4fe, phrase: "head injuries", language: en, concept: head_injury, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-91a2cac9de, phrase: "سر اور منہ پر گہری چوٹیں", language: ur, concept: head_injury, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-dadd904c66, phrase: "بچہ زخمی", language: ur, concept: cut_wound, group: injury, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-db06fc6b40, phrase: "شدید زخمی", language: ur, concept: cut_wound, group: injury, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-053d6bf000, phrase: "bitten by a dog", language: en, concept: animal_bite, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-45589dfc9d, phrase: "dog-bite", language: en, concept: animal_bite, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-7905b515bd, phrase: "بچوں کو کاٹ لیا", language: ur, concept: animal_bite, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-a1730b782f, phrase: "جانوروں کے کاٹنے", language: ur, concept: animal_bite, group: injury, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-df37a7b857, phrase: "کتے نے بچے کو کاٹ لیا", language: ur, concept: animal_bite, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c3dc41909b, phrase: "اگر سانپ کاٹ لے", language: ur, concept: snake_scorpion, group: injury, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-efab49e9ec, phrase: "electric shock", language: en, concept: electric_shock, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c02f1d1cb8, phrase: "بجلی کا جھٹکا لگے", language: ur, concept: electric_shock, group: injury, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f74bb5bc3a, phrase: "fell into an open manhole", language: en, concept: drowning, group: injury, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-2d814604c0, phrase: "بچہ ڈوب گیا", language: ur, concept: drowning, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-37ec0eaf88, phrase: "تالاب میں ڈوبنے", language: ur, concept: drowning, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-41169ef5ec, phrase: "نہر میں ڈوب", language: ur, concept: drowning, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-46bea06d22, phrase: "پانی میں ڈوبنے", language: ur, concept: drowning, group: injury, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-428abee285, phrase: "road accident", language: en, concept: road_accident, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-9537cec48a, phrase: "حادثے میں زخمی", language: ur, concept: road_accident, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3a1ffc358d, phrase: "موٹر سائیکل کی ٹکر", language: ur, concept: road_accident, group: injury, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-7889c24845, phrase: "chronic constipation", language: en, concept: constipation, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-00a9667e49, phrase: "hard stools", language: en, concept: constipation, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-15c9550696, phrase: "قبض کی شکایت", language: ur, concept: constipation, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-698a60f9de, phrase: "newborn jaundice", language: en, concept: jaundice, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-3e14e1ef05, phrase: "بچّہ زرد ہونے لگے", language: ur, concept: jaundice, group: outside, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-032f5e72d7, phrase: "چہرہ پیلا", language: ur, concept: jaundice, group: outside, about_child: "yes", ambiguous: "yes", native_review: pending, clinical_review: pending}
+  - {id: csp-bc7477a966, phrase: "Yarqan", language: ur-Latn, concept: jaundice, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-792c429bd4, phrase: "شدید خارش", language: ur, concept: itching, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-76e8e503a0, phrase: "eye infection", language: en, concept: eye_problem, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-de557c05b8, phrase: "red eyes", language: en, concept: eye_problem, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-67967a6685, phrase: "آنکھوں میں جلن", language: ur, concept: eye_problem, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-6123d2e02b, phrase: "آنکھیں سرخ", language: ur, concept: eye_problem, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-12b62b107d, phrase: "blood in urine", language: en, concept: urine_problem, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-2ce11a75d7, phrase: "little urine", language: en, concept: urine_problem, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-324dd46a5a, phrase: "complained of a headache", language: en, concept: headache, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-0a1878c2eb, phrase: "سر درد", language: ur, concept: headache, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f31cb6011a, phrase: "teething pain", language: en, concept: tooth_pain, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-4f83a84a9d, phrase: "دانت نکالنے", language: ur, concept: tooth_pain, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-0fd8a1deb1, phrase: "الرجی ہو", language: ur, concept: allergy, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-5cddd5a8f5, phrase: "low-birth-weight", language: en, concept: newborn_problem, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-e4431a95b1, phrase: "premature birth", language: en, concept: newborn_problem, group: outside, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-ad5cfc6a88, phrase: "آسیب", language: ur, concept: folk_cause, group: folk, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-1b8e7f88ff, phrase: "نظرِ بد", language: ur, concept: folk_cause, group: folk, about_child: "unknown", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-f6496e7724, phrase: "bachay ko nazar lag jaye", language: ur-Latn, concept: folk_cause, group: folk, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-b655f8cdfa, phrase: "bacho ko nazar lag gahe", language: ur-Latn, concept: folk_cause, group: folk, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-08ffd269ad, phrase: "bed wetting", language: en, concept: other, group: other, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-05726c520c, phrase: "swollen glands", language: en, concept: other, group: other, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-c58e488910, phrase: "جسم میں درد", language: ur, concept: other, group: other, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-780dfbb27a, phrase: "شدید چوٹیں آئی ہیں", language: ur, concept: other, group: other, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}
+  - {id: csp-383ae494f9, phrase: "پیٹ پھولنا", language: ur, concept: other, group: other, about_child: "yes", ambiguous: "no", native_review: pending, clinical_review: pending}

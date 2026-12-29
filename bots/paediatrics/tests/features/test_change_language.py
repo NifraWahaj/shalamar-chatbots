@@ -45,7 +45,7 @@ def test_a_family_can_change_their_language(check, tmp_path):
     signed_in(store, MOTHER)
 
     asked = conv.signup._ask_language(MOTHER, "paediatrics")
-    check("the language question says how to change it later", "type urdu or english" in asked.text, True)
+    check("the language question says how to change it later", "type urdu, punjabi or english" in asked.text, True)
 
     conv.handle("whatsapp", MOTHER, "urdu")
     check("chosen", store.family_language(MOTHER), "ur")

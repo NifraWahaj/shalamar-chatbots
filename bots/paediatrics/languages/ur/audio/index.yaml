@@ -25,7 +25,7 @@ checkins.fever_questions.fever_gone.text: کیا بخار اتر گیا ہے؟
 checkins.fever_questions.stiff_neck_now.text: کیا آپ کے بچے کی گردن اکڑی ہوئی ہے؟
 checkins.general.able_to_drink_now.text: پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟
 checkins.general.fit_since_now.text: پچھلی بات کے بعد سے کیا آپ کے بچے کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟
-checkins.general.sleepy_now.text: کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
+checkins.general.sleepy_now.text: کیا آپ کے بچے کو جگانا مشکل ہے، یا جاگتے ہوئے بھی آپ کو کوئی جواب نہیں ملتا؟
 checkins.general.vomits_everything_now.text: کیا آپ کے بچے کو جو کچھ بھی دیں، سب اُلٹی میں نکل جاتا ہے، پانی بھی؟
 checkins.improved: اچھا۔ آپ کے بچے کی طبیعت بہتر ہو رہی ہے۔ اسی طرح جاری رکھیں، اور ہماری بھیجی ہوئی فہرست میں سے کوئی بھی بات بگڑے تو فوراً واپس آئیں۔
 checkins.not_improved.pink: اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ اگر وہاں نہیں پہنچ سکتے تو ایک ایک دو دو پر کال کریں۔
@@ -51,6 +51,7 @@ consent.thanks: یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے ب
 conversation.closing: کوئی بات نہیں۔ اگر آپ کو دوبارہ اپنے بچے کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔
 description.menu_line: پیڈیاٹرکس، 2 ماہ سے 5 سال،
 description.register_line: براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔
+description.welcome: Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot! Please select the language. السلام علیکم۔ شالامار پیڈیاٹرکس چیٹ بوٹ میں خوش آمدید۔ براہِ کرم زبان منتخب کریں۔ السلام علیکم۔ شالامار پیڈیاٹرکس چیٹ بوٹ وچ جی آیاں نوں۔ مہربانی کر کے زبان چنو۔
 doctor_chat.back: واپس آپ کے بچے کے بارے میں سوالات کی طرف۔
 doctor_chat.ended: شالامار کے عملے نے بات مکمل کر لی ہے۔ اپنے بچے کے بارے میں سوالات جاری رکھنے کے لیے Hi بھیجیں۔
 emergency.extra.0: اگر بچے کی سانس نہیں چل رہی اور قریب کوئی مصنوعی سانس دینا جانتا ہو تو کال کرتے ہوئے شروع کر دیں۔
@@ -111,13 +112,12 @@ out_of_scope.now: یہ چیٹ بوٹ آپ کی لکھی ہوئی بات کی ج�
 picture.here: مدد کے لیے یہ تصویر دیکھیں۔
 picture.unsure: یہ تصویر دیکھیں، پھر دوبارہ جواب دیں۔
 picture.video_unsure: یہ ویڈیو دیکھیں، پھر دوبارہ جواب دیں۔
-read_aloud.on_by_default: سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
 result.care_heading.green: 'گھر پر:'
 result.care_heading.yellow: 'ڈاکٹر کو دکھانے تک:'
 result.cautious: کچھ سوالوں کے جواب نہیں مل سکے، اس لیے یہ احتیاطی مشورہ ہے۔
 result.changed: آپ کی تبدیلی کے مطابق نیا مشورہ۔ اگر آپ پھر بھی پریشان ہیں تو اپنے بچے کو پھر بھی شالامار ایمرجنسی لے جائیں۔
 result.come_at_once: 'فوراً شالامار ایمرجنسی جائیں اگر آپ کا بچہ:'
-result.footer: یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔
+result.footer: یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔ اگر آپ پریشان ہوں تو ہمیشہ شالامار آئیں۔
 result.headline.green: گھر پر دیکھ بھال۔ آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔
 result.headline.pink: ایمرجنسی۔ آپ کے بچے کو ابھی ڈاکٹر کی ضرورت ہے۔
 result.headline.yellow: آج ہی مُعاینہ۔ اپنے بچے کو شالامار او پی ڈی لائیں۔
@@ -184,7 +184,7 @@ signs.fever_cause_skin.question: کیا آپ کے بچے کے جسم پر کہی
 signs.fever_cause_urine.question: کیا پیشاب کرتے وقت آپ کے بچے کو درد ہوتا ہے یا رونا آتا ہے؟
 signs.fever_duration_days.question: بخار کتنے دنوں سے ہے؟
 signs.fever_every_day.question: کیا آپ کے بچے کو ہر روز بخار ہوا ہے؟
-signs.lethargic_or_unconscious.question: کیا آپ کے بچے کو معمول سے زیادہ نیند آ رہی ہے یا اسے جگانا مشکل ہے؟
+signs.lethargic_or_unconscious.question: کیا آپ کے بچے کو جگانا مشکل ہے، یا جاگتے ہوئے بھی آپ کو کوئی جواب نہیں ملتا؟
 signs.measles_rash.question: کیا آپ کے بچے کے پورے جسم پر دانے ہیں؟
 signs.measles_within_3_months.question: کیا پچھلے 3 مہینوں میں آپ کے بچے کو خسرہ ہوا ہے؟
 signs.mouth_ulcers.question: کیا آپ کے بچے کے مُو میں چھالے ہیں؟

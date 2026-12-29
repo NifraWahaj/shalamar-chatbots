@@ -51,9 +51,10 @@ def _words(language: str) -> dict:
     words: dict = {"messages": {}, "signs": {}, "modules": {}, "buttons": {}}
     for home in reversed(languages.homes()):  # the platform's last: its own lines are its own
         for line_id, entry in lines.catalogue(home).items():
-            if language not in entry:
+            ready = next((w for code in languages.chain(language) if (w := lines.agreed(entry, code))), None)
+            if ready is None and language not in entry:
                 continue
-            said = {"text": entry[language], "agreed": lines.agreed(entry, language) is not None}
+            said = {"text": ready or entry[language], "agreed": ready is not None}
             part = line_id.split(".")
             if part[0] == "signs" and len(part) == 3:
                 words["signs"].setdefault(part[1], {})[part[2]] = said
@@ -327,7 +328,7 @@ def _data(value, language: str | None, drafts: bool, key: str = ""):
 
 def labelled(image: str, language: str | None) -> str:
     """A comparison picture with its labels in the family's language (media/<name>-ur.jpg or
-    -en.jpg), else in English, else the picture as it is. The Urdu one is made only once every
+    -en.jpg), else its fallback's, else in English, else the picture as it is. The Urdu one is made only once every
     label on it is agreed, so a file there is agreed. A clip likewise comes with its spoken line in
     the family's language (media/<name>-<code>.mp4, from the agreed recordings), else silent as it
     is: never an English voice to a family who chose another language."""
@@ -340,7 +341,7 @@ def labelled(image: str, language: str | None) -> str:
         return own if find_media(own).is_file() else image
     if suffix.lower() not in ("jpg", "jpeg", "png"):
         return image
-    for lang in dict.fromkeys([own_language, languages.BASE]):
+    for lang in dict.fromkeys([*languages.chain(own_language or languages.BASE), languages.BASE]):
         if find_media(f"{stem}-{lang}.jpg").is_file():
             return f"{stem}-{lang}.jpg"
     return image
@@ -377,11 +378,14 @@ def message(body: dict, language: str | None) -> dict:
 
 def in_every_language(text: str) -> str:
     """A message for a family who has not chosen a language yet: the English, then the same in each
-    other language where all of it is agreed there, each under the last (after a blank line where
-    the message has paragraphs of its own). A message already written in several stays as it is."""
+    other language where all of it is agreed there, each under the last (after a blank line where the
+    message has paragraphs of its own). A language that would borrow a line from its fallback is left
+    out: the family has just read that line. A message already written in several stays as it is."""
     out = [text]
+    same = set(text.split("\n"))  # a number or a link alone, the same in all of them
     for language in languages.others():
         said = say(text, language)
-        if said != text and all_agreed(text, language):
+        read = {line for shown in out for line in shown.split("\n")} - same
+        if said not in out and not read & set(said.split("\n")) and all_agreed(text, language):
             out.append(said)
     return ("\n\n" if "\n\n" in text else "\n").join(out)

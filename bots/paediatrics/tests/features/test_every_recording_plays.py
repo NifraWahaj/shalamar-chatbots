@@ -34,7 +34,7 @@ def _recorded() -> list[tuple[str, str, Path]]:
     out = []
     for language in ("en", "ur"):
         for home, line_id, _, current in voice.to_record(language, FOLDERS):
-            if current:
+            if current and line_id != "description.welcome":  # played with the language question (signup.py)
                 out.append(
                     (language, lines.catalogue(home)[line_id]["en"], home / language / "audio" / f"{line_id}.ogg")
                 )
@@ -74,6 +74,8 @@ def played(tmp_path_factory):
 @pytest.mark.parametrize("language", ["en", "ur"])
 def test_each_recorded_line_plays_its_own_recording(check, played, language):
     mine = {k: v for k, v in played.items() if k[0] == language}
-    missing = sorted(english for (_, english), (path, heard) in mine.items() if path not in heard)
+    # Two lines with the same words ("Please tap Yes or No.") each have a recording: either one reads them.
+    same = {(lang, english): {p for lg, e, p in _recorded() if (lg, e) == (lang, english)} for lang, english in mine}
+    missing = sorted(english for key, (_, heard) in mine.items() if not same[key] & set(heard) for english in [key[1]])
     print(f"{language}: expected {len(mine)}, played {len(mine) - len(missing)}")
     check(f"{language}: every recorded line plays (expected {len(mine)})", missing, [])

@@ -8,7 +8,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from shalamar.typed import _tidy
+from shalamar.typed import _tidy, phrase_with, respelt
+from shalamar_paediatrics.reading.dataset import in_dataset
 from shalamar_paediatrics.rules.engine import Engine
 
 
@@ -59,11 +60,27 @@ _CHECKED_URDU = re.compile(
 _CHECKED_MORE = re.compile(r"(?<![a-z])(swell|swollen|pale|thin|weight|eat|eating|food|tummy|stomach)")
 
 
+def _read(engine: Engine, text: str) -> str:
+    """The parent's words tidied, everyday misspellings put right (rulebook `spellings`)."""
+    return _tidy(respelt(text, engine.rules.get("spellings") or {}))
+
+
+def about_health(engine: Engine, text: str) -> bool:
+    """Whether a message says anything about the child's health: a symptom, an everyday health word, a
+    problem outside the guideline, or a phrase of the Maaboli dataset (reading/dataset.py)."""
+    return bool(
+        said_symptoms(engine, text)
+        or _HEALTH_WORDS.search(_read(engine, text))
+        or other_problem(engine, text)
+        or in_dataset(text)
+    )
+
+
 def names_a_checked_symptom(engine: Engine, text: str) -> bool:
     """Whether the parent's words name anything the guideline asks about, in English, Roman
     Urdu or Urdu. When nothing is, the chatbot first asks whether the child swallowed something
     harmful or was hurt (rulebook `harm_check`)."""
-    low = _tidy(text)
+    low = _read(engine, text)
     return bool(
         said_symptoms(engine, text)
         or _CHECKED_WORDS.search(low)
@@ -101,7 +118,7 @@ def opened_by_words(engine: Engine, text: str) -> dict[str, str]:
 
 
 def _mentioned_in(engine: Engine, text: str, names: list[str]) -> dict[str, str]:
-    words = _tidy(text).split()
+    words = _read(engine, text).split()
     areas = [m["gated_by"] for m in engine.modules if m.get("gated_by")]
     symptoms = {str(w).lower() for a in areas for w in engine.signs.get(a, {}).get("mention_words", [])}
     found: dict[str, str] = {}
@@ -131,15 +148,4 @@ def other_problem(engine: Engine, text: str) -> str | None:
     block = engine.rules.get("out_of_scope") or {}
     if not text.strip():
         return None
-    return _out_of_scope_quote(text, block.get("words", []), block.get("max_quote", 80))
-
-
-def _out_of_scope_quote(text: str, words: list[str], limit: int = 80) -> str | None:
-    """The parent's own phrase that names a problem outside the guideline ("fell off the bed,
-    arm swollen"), or None. Whole words only, so "cut" is not found in "cute"."""
-    for part in re.split(r"[.!?;\n]+", text):
-        low = part.lower()
-        if any(re.search(rf"\b{re.escape(w)}\b", low) for w in words):
-            phrase = " ".join(part.split())
-            return phrase if len(phrase) <= limit else phrase[: limit - 1].rstrip() + "…"
-    return None
+    return phrase_with(text, block.get("words", []), limit=block.get("max_quote", 80))

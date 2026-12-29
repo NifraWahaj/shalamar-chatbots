@@ -1975,6 +1975,24 @@
         "title": "ChatOption",
         "type": "object"
       },
+      "ChatbotLanguage": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ChatbotLanguage",
+        "type": "object"
+      },
       "ChatbotPause": {
         "properties": {
           "name": {
@@ -3352,7 +3370,7 @@
         "additionalProperties": false,
         "properties": {
           "language": {
-            "description": "en or ur.",
+            "description": "One of languages/languages.yaml, by its code.",
             "maxLength": 2,
             "title": "Language",
             "type": "string"
@@ -3883,6 +3901,14 @@
             "title": "Several",
             "type": "boolean"
           },
+          "sheet": {
+            "description": "The longer sheet read out before it, by language; or empty.",
+            "items": {
+              "$ref": "#/components/schemas/Sheet"
+            },
+            "title": "Sheet",
+            "type": "array"
+          },
           "slip_line": {
             "description": "The slip's line for this chatbot: English, Urdu; or blank.",
             "items": {
@@ -3899,6 +3925,7 @@
           "many",
           "several",
           "ask_first",
+          "sheet",
           "slip_line",
           "fields",
           "on",
@@ -4633,6 +4660,14 @@
             "title": "Several",
             "type": "boolean"
           },
+          "sheet": {
+            "description": "The longer sheet read out before it, by language; or empty.",
+            "items": {
+              "$ref": "#/components/schemas/Sheet"
+            },
+            "title": "Sheet",
+            "type": "array"
+          },
           "slip_line": {
             "description": "The slip's line for this chatbot: English, Urdu; or blank.",
             "items": {
@@ -4649,6 +4684,7 @@
           "many",
           "several",
           "ask_first",
+          "sheet",
           "slip_line",
           "fields"
         ],
@@ -4888,6 +4924,14 @@
             ],
             "title": "Language"
           },
+          "languages": {
+            "description": "Those the chatbot can write in.",
+            "items": {
+              "$ref": "#/components/schemas/ChatbotLanguage"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
           "phone": {
             "title": "Phone",
             "type": "string"
@@ -4933,6 +4977,7 @@
           "state",
           "relation",
           "language",
+          "languages",
           "registered_by",
           "registered_at",
           "elsewhere",
@@ -5142,6 +5187,57 @@
           "sent"
         ],
         "title": "Sent",
+        "type": "object"
+      },
+      "Sheet": {
+        "description": "What staff read to a family before registering them, in one language.",
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "description": "The language's name in itself.",
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SheetPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "right_to_left": {
+            "title": "Right To Left",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "language",
+          "name",
+          "right_to_left",
+          "points"
+        ],
+        "title": "Sheet",
+        "type": "object"
+      },
+      "SheetPoint": {
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "text"
+        ],
+        "title": "SheetPoint",
         "type": "object"
       },
       "Sibling": {

@@ -14,8 +14,8 @@ covers it.
 
 from helpers import e
 
+from shalamar.typed import phrase_with
 from shalamar_paediatrics.conversation.flow import Conversation
-from shalamar_paediatrics.reading.symptoms import _out_of_scope_quote
 from shalamar_paediatrics.store import SQLiteStore
 
 CH = "whatsapp"
@@ -69,11 +69,9 @@ def test_vomiting_is_one_question(check, tmp_path):
 
 
 def test_out_of_scope_named_back(check, tmp_path):
-    check(
-        "an injury is found", _out_of_scope_quote("she fell off the bed. arm swollen", ["fell"]), "she fell off the bed"
-    )
-    check("whole words only", _out_of_scope_quote("such a cute baby", ["cut"]), None)
-    check("nothing outside the guideline: no line", _out_of_scope_quote("fever and cough", ["burn"]), None)
+    check("an injury is found", phrase_with("she fell off the bed. arm swollen", ["fell"]), "she fell off the bed")
+    check("whole words only", phrase_with("such a cute baby", ["cut"]), None)
+    check("nothing outside the guideline: no line", phrase_with("fever and cough", ["burn"]), None)
 
     conv = Conversation(e, SQLiteStore(tmp_path / "o.db"), require_enrolment=False)
     home = conv.store.household_for(CH, "923000005003")

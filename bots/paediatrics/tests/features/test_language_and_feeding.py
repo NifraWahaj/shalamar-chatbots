@@ -37,7 +37,7 @@ def test_language_asked_first_then_consent(check, tmp_path):
     check(
         "first: which language",
         [o["label"] for o in accepted[-1].data["options"]],
-        ["English", "Urdu – اردو"],
+        ["English", "Urdu – اردو", "Punjabi – پنجابی"],
     )
     urdu = conv.handle(CH, PHONE, "Urdu – اردو")
     check("the choice is kept", store.family_language(PHONE), "ur")

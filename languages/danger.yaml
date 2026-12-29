@@ -1,0 +1,17 @@
+# How the platform reads emergency words (src/shalamar/danger.py), for every chatbot: the words that deny one
+# close by ("no fits"), say it is not now ("last year"), and ordinary phrases that only look like one ("coughing
+# fit", "not breathing fast"). No emergency words of its own: those are in languages/<code>/emergencies.yaml, and a
+# chatbot's own in its folder.
+
+# Before or after a danger word, these say it is NOT so ("no fits", "jhatke nahi lage"). Not used
+# for patterns that hold {not} themselves.
+denied: [no, not, never, without, nahi, nahin, nai, nhi, ni, dont, doesnt, isnt, hasnt, didnt, havent, نہیں, نہی, نئیں]
+# In the same sentence, these say it is not now: the check asks about it instead.
+not_now: [last year, years ago, year ago, months ago, month ago, last month, pichle sal, pichlay sal, pichle mahine,
+          pichlay mahine, sal pehle, sal pehlay, mahine pehle, mahine pehlay, پچھلے سال, سال پہلے, مہینے پہلے, پچھلے مہینے]
+# Ordinary phrases that look like one.
+not_these: [fitting into, collapsed laughing, choked up, no response from, doctor ke daure, doctor ka daura, hospital ka daura, dil ka daura, dil ka dora, دل کا دورہ, ڈاکٹر کا دورہ, ہسپتال کا دورہ, ماں کو دورہ, والد کو دورہ, khansi ka daura, khansi ka dora, khansi ke daure, coughing fit, coughing fits, fit of coughing, کھانسی کا دورہ, کھانسی کے دورے,
+            balgham atak, balgham phans, balgham phansa, resha phansa, resha atka, awaz phans, awaz phansi, بلغم پھنسا, بلغم اٹکا, آواز پھنس,
+            not breathing fast, not breathing quickly, not breathing too fast, no breathing problems, no breathing problem, not have breathing problems, not having breathing problems, no problems breathing, breathing problems are gone, breathing problem is gone, breathing fine, breathing ok, breathing okay, blue shirt, blue eyes, neeli ankhen, neeli ankhein, neela sweater, dora the explorer,
+            naak band, nak band, ناک بند,
+            he walks with a limp, he is not moving his bowels, not at all hard to wake]

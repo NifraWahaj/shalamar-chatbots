@@ -1,4 +1,40 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 import type { RegisterForm } from './api';
+
+/** The study's sheet, one tab for each language it is written in. */
+function Sheet({ sheet }: { sheet: RegisterForm['sheet'] }) {
+  return (
+    <Tabs defaultValue={sheet[0]?.language} className="mb-3">
+      <b className="block">Read this sheet to the family, in their language</b>
+      <TabsList>
+        {sheet.map((s) => (
+          <TabsTrigger key={s.language} value={s.language} lang={s.language}>
+            {s.name}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {sheet.map((s) => (
+        <TabsContent key={s.language} value={s.language} className="max-h-64 overflow-y-auto">
+          <div
+            className="pe-2 text-start"
+            dir={s.right_to_left ? 'rtl' : 'ltr'}
+            lang={s.language}
+            role="region"
+            aria-label={`Sheet: ${s.name}`}
+          >
+            {s.points.map((p) => (
+              <div key={p.heading} className="mb-2">
+                <b className="block">{p.heading}</b>
+                <p>{p.text}</p>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}
 
 /** Consent before anything is stored: what to read out for this chatbot, then the tick. */
 export function AskFirst({
@@ -15,9 +51,10 @@ export function AskFirst({
   const [english, urdu] = form.ask_first;
   return (
     <div className="bg-muted rounded-lg p-3 text-[13px]">
+      {form.sheet.length > 0 && <Sheet sheet={form.sheet} />}
       {english && (
         <>
-          <b className="block">Read this to the family first</b>
+          <b className="block">{form.sheet.length > 0 ? 'Then ask' : 'Read this to the family first'}</b>
           <p className="mt-1">{english}</p>
         </>
       )}

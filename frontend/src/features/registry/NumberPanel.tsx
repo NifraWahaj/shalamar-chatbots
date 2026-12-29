@@ -31,7 +31,6 @@ const STATE: Record<string, { text: string; className: string }> = {
   awaiting_otp: { text: 'Waiting for code', className: 'bg-secondary text-primary' },
   disabled: { text: 'Switched off', className: 'bg-danger-bg text-destructive' },
 };
-const LANGUAGE_NAME: Record<string, string> = { en: 'English', ur: 'Urdu' };
 
 /** Everything about one number, beside the list: each chatbot's people on it and what can be done. */
 export function NumberPanel({
@@ -101,7 +100,7 @@ export function NumberPanel({
               <p className="text-muted-foreground mt-0.5 text-xs">
                 Chatbot language:{' '}
                 <span className="text-foreground">
-                  {n.language ? LANGUAGE_NAME[n.language] : 'not chosen yet'}
+                  {n.languages.find((l) => l.id === n.language)?.name ?? 'not chosen yet'}
                 </span>
               </p>
               {n.elsewhere && (
@@ -233,16 +232,16 @@ function NumberMenu({
   onCorrect: () => void;
 }) {
   const confirm = useConfirm();
-  const other = n.language === 'ur' ? 'en' : 'ur';
-  const switchLanguage = async () => {
+  const others = n.languages.filter((l) => l.id !== n.language);
+  const switchLanguage = async (to: (typeof others)[number]) => {
     const ok = await confirm({
-      title: `Change the chatbot to ${LANGUAGE_NAME[other]}?`,
+      title: `Change the chatbot to ${to.name}?`,
       description:
-        'The family chose their language themselves and can change it by writing "urdu" or "english". ' +
+        'The family chose their language themselves and can change it by writing its name ("urdu"). ' +
         'Only change it for them if they are stuck in a language they cannot read.',
-      confirmLabel: `Change to ${LANGUAGE_NAME[other]}`,
+      confirmLabel: `Change to ${to.name}`,
     });
-    if (ok) actions.setLanguage(n.phone, other);
+    if (ok) actions.setLanguage(n.phone, to);
   };
   return (
     <DropdownMenu>
@@ -265,9 +264,11 @@ function NumberMenu({
             Switch off
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={() => void switchLanguage()}>
-          Change chatbot language to {LANGUAGE_NAME[other]}
-        </DropdownMenuItem>
+        {others.map((l) => (
+          <DropdownMenuItem key={l.id} onSelect={() => void switchLanguage(l)}>
+            Change chatbot language to {l.name}
+          </DropdownMenuItem>
+        ))}
         {canCorrect && (
           <>
             <DropdownMenuSeparator />

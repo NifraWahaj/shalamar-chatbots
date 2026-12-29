@@ -39,20 +39,34 @@
    ]
   ],
   [
-   "161425",
+   "753950",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -69,7 +83,7 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nQuestions will also come as voice notes. To stop them, write: voice off\n\nIs this about Sara (2 years)?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -107,20 +121,34 @@
  ],
  "one child, Urdu": [
   [
-   "846970",
+   "165515",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "Urdu",
+   [
+    [
+     "interactive",
+     "کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟\n\nآپ کسی بھی وقت \"آواز بند\" لکھ کر انہیں روک سکتے ہیں۔",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -137,7 +165,7 @@
    [
     [
      "interactive",
-     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nسوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے \"آواز بند\" لکھیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
      [
       "ہاں",
       "نہیں"
@@ -157,20 +185,34 @@
  ],
  "two codes at once": [
   [
-   "729759 512517",
+   "571278 083813",
    [
     [
      "interactive",
-     "Codes accepted: Sara and Ali.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Codes accepted: Sara and Ali.\n\nAssalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -187,7 +229,7 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nQuestions will also come as voice notes. To stop them, write: voice off\n\nWho is this about?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nWho is this about?",
      [
       "Sara (2 years)",
       "Ali (2 years)"
@@ -198,20 +240,34 @@
  ],
  "one right one wrong": [
   [
-   "763431 000000",
+   "133465 000000",
    [
     [
      "interactive",
-     "One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one.\n\nAssalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -228,7 +284,7 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nQuestions will also come as voice notes. To stop them, write: voice off\n\nIs this about Sara (2 years)?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -284,7 +340,7 @@
    ]
   ],
   [
-   "723939",
+   "984155",
    [
     [
      "text",
@@ -326,14 +382,15 @@
  ],
  "emergency after code, before language": [
   [
-   "619220",
+   "180743",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -343,7 +400,7 @@
    [
     [
      "text",
-     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis."
+     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis. If you are worried, always come to Shalamar."
     ],
     [
      "location"
@@ -353,20 +410,34 @@
  ],
  "emergency at consent": [
   [
-   "879233",
+   "554288",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -383,7 +454,7 @@
    [
     [
      "text",
-     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis."
+     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis. If you are worried, always come to Shalamar."
     ],
     [
      "location"
@@ -393,20 +464,34 @@
  ],
  "decline then change mind": [
   [
-   "804987",
+   "561155",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -445,7 +530,7 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nQuestions will also come as voice notes. To stop them, write: voice off\n\nIs this about Sara (2 years)?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -456,14 +541,15 @@
  ],
  "language retry and switch at consent": [
   [
-   "290829",
+   "219528",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -473,16 +559,30 @@
    [
     [
      "interactive",
-     "Please tap your language.\nبراہِ کرم اپنی زبان پر ٹیپ کریں۔\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Please tap your language.\nبراہِ کرم اپنی زبان پر ٹیپ کریں۔\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -512,7 +612,7 @@
    [
     [
      "interactive",
-     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nسوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے \"آواز بند\" لکھیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
      [
       "ہاں",
       "نہیں"
@@ -523,20 +623,34 @@
  ],
  "second child's code later": [
   [
-   "353911",
+   "596973",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -553,7 +667,7 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nQuestions will also come as voice notes. To stop them, write: voice off\n\nIs this about Sara (2 years)?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -589,7 +703,7 @@
    ]
   ],
   [
-   "224357",
+   "863443",
    [
     [
      "interactive",
@@ -613,20 +727,34 @@
  ],
  "taps at language and consent": [
   [
-   "386676",
+   "828518",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "<tap:ur|Urdu – اردو>",
+   [
+    [
+     "interactive",
+     "کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟\n\nآپ کسی بھی وقت \"آواز بند\" لکھ کر انہیں روک سکتے ہیں۔",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "ہاں",
    [
     [
      "interactive",
@@ -643,7 +771,7 @@
    [
     [
      "interactive",
-     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nسوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے \"آواز بند\" لکھیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
      [
       "ہاں",
       "نہیں"
@@ -654,14 +782,15 @@
  ],
  "paused during sign-up": [
   [
-   "762330",
+   "983742",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -671,7 +800,7 @@
    [
     [
      "text",
-     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔\nپیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے دستیاب نئیں اے۔ تکلیف لئی معافی۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔"
     ]
    ]
   ],
@@ -680,7 +809,7 @@
    [
     [
      "text",
-     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔\nپیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے دستیاب نئیں اے۔ تکلیف لئی معافی۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔"
     ]
    ]
   ]
@@ -696,31 +825,45 @@
    ]
   ],
   [
-   "909309",
+   "789058",
    [
     [
      "text",
-     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔\nپیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے دستیاب نئیں اے۔ تکلیف لئی معافی۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔"
     ]
    ]
   ]
  ],
  "switched off, then an emergency": [
   [
-   "576329",
+   "314113",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -737,7 +880,7 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nQuestions will also come as voice notes. To stop them, write: voice off\n\nIs this about Sara (2 years)?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -788,14 +931,15 @@
  ],
  "voice notes during sign-up": [
   [
-   "442535",
+   "803303",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -805,10 +949,11 @@
    [
     [
      "interactive",
-     "If your child is very unwell, take them to Shalamar emergency now or call 1122.\n\nI can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "If your child is very unwell, take them to Shalamar emergency now or call 1122.\n\nI can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -818,16 +963,30 @@
    [
     [
      "interactive",
-     "I can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "I can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
   ],
   [
    "English",
+   [
+    [
+     "interactive",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
    [
     [
      "interactive",
@@ -870,7 +1029,7 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nQuestions will also come as voice notes. To stop them, write: voice off\n\nIs this about Sara (2 years)?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"

@@ -80,6 +80,7 @@ def _study_columns(sign_names: list[str]) -> tuple[str, ...]:
 DESCRIPTION = Description(
     programme=PROGRAMME,
     name="Paediatrics",
+    welcome=say("description.welcome"),
     menu_line=say("description.menu_line"),
     button=say("description.button"),
     pick_words=frozenset({"child", "child's illness", "pediatrics"}),
@@ -148,6 +149,7 @@ DESCRIPTION = Description(
             Field("mr", "MR number", "mr", required=False),
         ),
         ask_first=pair("desk.ask_first"),
+        sheet=tuple((point["heading"], point["text"]) for point in _RULES["consent"]["sheet"]),
         slip_line=pair("desk.slip_line"),
     ),
     # Its own lines in every language, and its pictures, clips and voice notes.

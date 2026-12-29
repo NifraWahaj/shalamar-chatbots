@@ -149,12 +149,12 @@ FILL = {
 KEPT = re.compile(
     r"\"[^\"]*\"|Zara|Dr\. Test|Amoxicillin|she fell|cough|ml\b|Shalamar Hospital, 2 Shalimar Link Road.*54000|https://\S+"
 )
-# Rulebook parts the family never reads: ids, word lists, sources, staff labels, vaccine names.
+# Rulebook parts the family never reads: ids, word lists, sources, staff labels, vaccine names, and the sheet staff read out.
 NOT_SAID = re.compile(
     r"\.(source|id|words|when|phrases|whole_message|match|not_if|unless|key|sign|improved_if|if_not|if_unsure|"
     r"skip_if|not_with|only_with|visit|colour|image|picture|video|emoji|name|urgent_source|behind_source|vaccines|"
     r"food|pause_reasons|label|already_has|classifications)\b|^language\.|^staff_messages\[\d\]\.label|"
-    r"^result\.location\.|^emergency\.(?!response)|^injury\.(?!response)|^out_of_scope\.(?!now)"
+    r"^result\.location\.|^consent\.sheet|^emergency\.(?!response)|^injury\.(?!response)|^out_of_scope\.(?!now)"
 )
 FAMILY_FACING = (
     "tiers", "return_advice", "result", "not_covered", "out_of_scope", "injury", "immunisation",

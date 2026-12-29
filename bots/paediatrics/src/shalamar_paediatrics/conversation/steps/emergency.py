@@ -7,12 +7,24 @@ import re
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
+from shalamar import danger, signup
 from shalamar.replies import Reply
+from shalamar.typed import phrase_with
 from shalamar_paediatrics.conversation.turn import Turn
-from shalamar_paediatrics.reading.symptoms import _out_of_scope_quote
+from shalamar_paediatrics.description import PROGRAMME
+from shalamar_paediatrics.paths import KNOWLEDGE
+from shalamar_paediatrics.reading import dataset
+from shalamar_paediatrics.rules.logic import Rules
 from shalamar_paediatrics.store import Place
 from shalamar_paediatrics.wording.results import _emergency_result
 from shalamar_paediatrics.words import say
+
+# Emergencies as families word them, read by the platform's pattern reader (src/shalamar/danger.py).
+PATTERNS = KNOWLEDGE / "danger_patterns.yaml"
+
+# An answer that begins with "no", and "no, but he fell": what follows can still be an injury.
+_NO = re.compile(r"\W*(ji\s+|جی\s+)?(no|nope|nahi|nahin|nai|نہیں)(?!\w)", re.IGNORECASE)
+_BUT = re.compile(r"(?<!\w)(but|lekin|magar|لیکن|مگر)(?!\w)", re.IGNORECASE)
 
 
 def typed(turn: Turn, text: str) -> list[Reply] | None:
@@ -28,25 +40,26 @@ def typed(turn: Turn, text: str) -> list[Reply] | None:
     # The family's words, in their own history; not before they have agreed to the consent.
     words = "" if turn.before_consent() else text[:120]
     turn.audit("emergency_bypass", words=words)
-    # Staff are alerted as for any emergency ("not breathing" once got the emergency reply
-    # and no alert). One alert per check under way, or per hour otherwise, so a parent
-    # typing it three times raises it once.
-    now_state: Place = turn.place() or {}
-    aid = now_state.get("assessment_id")
+    tell_staff(turn, "Emergency: the family wrote an emergency in the chat")
+    close(turn)
+    turn.clear()
+    return emergency
+
+
+def tell_staff(turn: Turn, title: str) -> None:
+    """Staff are alerted as for any emergency ("not breathing" once got the emergency reply and no
+    alert). One alert per check under way, or per hour otherwise, so a parent typing it three times
+    raises it once."""
+    state: Place = turn.place() or {}
+    aid = state.get("assessment_id")
     active = aid is not None and turn.store.assessment_active(aid)
     turn.alert(
         "emergency",
-        "Emergency: the family wrote an emergency in the chat",
-        now_state if active else {"child_id": now_state.get("child_id")},
+        title,
+        state if active else {"child_id": state.get("child_id")},
         level="bad",
         key=f"emergency:{aid}" if active else f"emergency_words:{turn.sender_id}:{datetime.now(UTC):%Y%m%d%H}",
     )
-    # Only a check still under way is closed as an emergency: a finished one keeps its own
-    # findings (a new emergency is a new episode, raised by the alert above).
-    if active:
-        close(turn)
-    turn.clear()
-    return emergency
 
 
 def stated(turn: Turn, text: str) -> list[Reply] | None:
@@ -58,7 +71,11 @@ def stated(turn: Turn, text: str) -> list[Reply] | None:
     t = " ".join(text.lower().replace("-", " ").replace("’", "'").split())
     whole = t.strip(" !.?۔؟")
     # Whole words, so a short Roman Urdu phrase is not found inside a longer word.
-    found = next((p for p in phrases if re.search(rf"(?<!\w){re.escape(p)}(?!\w)", t)), None)
+    found = next(
+        (p for p in phrases if re.search(rf"(?<!\w){re.escape(p)}(?!\w)", t) and danger.still_said(t, p)), None
+    )
+    found = found or danger.phrase(text, PATTERNS)  # as families word it
+    found = found or dataset.emergency(text)  # a danger phrase of the Maaboli dataset
     if found is None and whole not in block.get("whole_message", []):
         return None
     said = found or whole
@@ -74,10 +91,11 @@ def stated(turn: Turn, text: str) -> list[Reply] | None:
 
 def close(turn: Turn) -> None:
     """An emergency told at once ends the check under way as an emergency, so the case shows
-    its outcome on the staff pages rather than "in progress" for good."""
+    its outcome on the staff pages rather than "in progress" for good. A finished check keeps its own
+    findings: a new emergency is a new episode, raised by the alert."""
     state = turn.place()
     aid = state.get("assessment_id") if state else None
-    if not aid:
+    if not aid or not turn.store.assessment_active(aid):
         return
     result = SimpleNamespace(colour="pink", action=turn.engine.tiers["pink"]["action"], escalated=False, findings=[])
     turn.store.complete_assessment(aid, result, turn.engine.version)
@@ -113,20 +131,42 @@ def too_few_breaths(turn: Turn, state: Place, pending: str, counted: float) -> l
     return end(turn, why, list(block.get("extra", [])))
 
 
-def injury(turn: Turn, state: Place, text: str) -> list[Reply] | None:
-    """An injury, burn, bite, poisoning or swallowed object in the first message: an
-    emergency at once, with no questions. The parent's words are kept on
-    the assessment for staff, who are alerted as for any emergency."""
+def injury(turn: Turn, text: str) -> list[Reply] | None:
+    """An injury, burn, bite, poisoning or swallowed object, written at any step: an emergency at once,
+    with no more questions. The parent's words are kept on the check for staff, who are alerted as for
+    any emergency. Not while a doctor is talking with them: the doctor reads it."""
     block = turn.engine.rules.get("injury")
-    quote = _out_of_scope_quote(text, block["words"], 80) if block else None
+    if not block or turn.unregistered() or turn.store.doctor_active(turn.channel, turn.sender_id):
+        return None
+    state: Place = turn.place() or {}
+    quote = phrase_with(text, block["words"], aside=ordinary(block, state.get("stage"), text))
     if not quote:
         return None
-    turn.audit("injury_emergency", words=quote)
-    turn.alert(
-        "emergency",
-        "Emergency: an injury in the first message",
-        state,
-        level="bad",
-        key=f"emergency:{state.get('assessment_id')}",
-    )
+    agreed = not turn.before_consent()  # before the consent, their words are not kept
+    aid = state.get("assessment_id")
+    if agreed and aid and turn.store.assessment_active(aid):
+        turn.store.add_parent_words(aid, text)
+    turn.audit("injury_emergency", words=quote if agreed else "")
+    tell_staff(turn, "Emergency: the family wrote about an injury")
     return end(turn, turn.engine.rules["result"]["you_told_us"].format(quote=quote))
+
+
+def ordinary(block: Rules, stage: str | None, text: str) -> list[str]:
+    """The phrases that hold an injury word and are not one, at this step (rulebook, `injury`)."""
+    if stage == "opening":
+        return []  # what is wrong today: every word counts
+    aside = list(block.get("not_these", []))
+    if stage in ("asking", "checkin"):
+        aside += block.get("not_these_when_asking", [])
+    if stage == "harm_check" and _NO.match(text) and not _BUT.search(text):
+        aside += block.get("not_these_when_denied", [])
+    return aside
+
+
+def injury_in_sign_up(turn: Turn, text: str) -> list[Reply] | None:
+    """The same while this chatbot's own language, voice notes or consent question is waiting. At any other time
+    the message may be for another chatbot, so it is read only once it reaches this one."""
+    waiting = (turn.store.signup_asking(turn.sender_id) or "").removeprefix(signup.CONSENT).removeprefix(signup.VOICE)
+    if waiting not in (PROGRAMME, signup.LANGUAGE, f"{signup.LANGUAGE}:{PROGRAMME}"):
+        return None
+    return injury(turn, text)

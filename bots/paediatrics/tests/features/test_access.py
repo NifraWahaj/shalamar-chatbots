@@ -92,9 +92,9 @@ def test_access(check, tmp_path):
     check("wrong code does not let them in", "didn't work" in texts(conv.handle("whatsapp", PHONE, "000000")), True)
     first = conv.handle("whatsapp", PHONE, code)
     check(
-        "right code: the language first, in English and Urdu",
+        "right code: the language first",
         [o["label"] for o in first[-1].data.get("options", [])],
-        ["English", "Urdu – اردو"],
+        ["English", "Urdu – اردو", "Punjabi – پنجابی"],
     )
     asked = conv.handle("whatsapp", PHONE, "English")
     check(
@@ -102,7 +102,6 @@ def test_access(check, tmp_path):
         ("agree" in texts(asked), "کیا آپ متفق ہیں" in texts(asked), [o["label"] for o in asked[-1].data["options"]]),
         (True, False, ["I agree", "I don't agree"]),
     )
-    # Agreeing lets them in (voice notes are on by default: no question about them).
     check("tapping 'I agree': lets them in", "ayesha" in texts(conv.handle("whatsapp", PHONE, "1")), True)
     check("the agreement is recorded", store.consent(PHONE, "paediatrics"), "agreed")
 

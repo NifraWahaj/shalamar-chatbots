@@ -1,0 +1,165 @@
+# Emergencies as families word them, for the Paediatrics chatbot (conversation/steps/emergency.py), in English,
+# Roman Urdu, Urdu and Punjabi, read by the platform's pattern reader (src/shalamar/danger.py). In one file, not by
+# language: families mix them, and a pattern's groups hold all of them. Read at every step inside Paediatrics,
+# not at the shared number's menu: only the shared words (languages/<code>/emergencies.yaml) are read there.
+#
+# A pattern is groups in {braces} and plain words. " .. " allows up to two words between, " . " one.
+# Spelling is made the same first (repeated Latin letters once, Urdu letter forms, no vowel marks), so "saaans"
+# is "sans". Whole words only. What is denied, long ago or only looks like one is set aside by the platform's
+# words (languages/danger.yaml).
+
+groups:
+  fever: [bukhar, bukhaar, بخار, fever]
+  breath: [saa, sanss, saanse, saans, sans, saan, sanse, saansein, saah, sah, breath, سانس, سانسیں, ساہ]
+  not: [nh, nhe, ni, nahee, nahi, nahin, nai, nhi, nahe, nei, na, not, نہیں, نہی, نئیں, نئی, نیں, نہ]
+  take: [le, lay, leta, leti, lenda, laindi, leinda, laina, lainda, aa, aati, ata, ati, aanda, aandi, andi, aunda, aundi, aa rahi,
+         لے, لیتا, لیتی, لیندا, لیندی, آ, آتی, آتا, آرہی, آرہا, آندا, آندی, آؤندا, آؤندی, آ رہیا]
+  stopped: [rukta, rukti, رکتا, رکتی, ruk, ruki, rukh, rok, band, bund, khatam, رک, رکی, بند, ختم]
+  very: [bohat, bohot, boht, bahut, bht, buhat, zyada, ziyada, sakht, shadeed, bari, barri, very, badly, severe, بہت, زیادہ, سخت, شدید, بڑی]
+  hard: [mushkil, mushkal, muskil, takleef, taklif, difficulty, trouble, مشکل, تکلیف, اوکھا]
+  fit: [jhtka, jhtke, jhtky, jhhatke, jhatkon, dauron, جھٹکوں, دوروں, daura, dora, doura, daure, dore, doray, dauray, dauren, jhatka, jhatke, jhatkay, jhatkey, jhatky, chatke, chhatke, chhatkay,
+        دورہ, دورے, دورا, جھٹکا, جھٹکے]
+  happens: [پین, painda, ana, aana, lagna, lagta, lagti, lgta, lgte, lgty, lgay, lge, parna, padna, آنا, لگنا, لگتا, پڑنا, پڑتی, honda, para, pare, par, pad, pada, parh, padh, parte, parta, partay, pai, pay, paya, pe, pey, peya, painday, painde, aa, aya, aaya, aye, aaye, ata, aate, atay, lag, lage, lagay,
+            laga, lagte, lagtay, hua, huay, hue, ho, maar, پڑ, پڑا, پڑے, پڑتے, پڑتا, پڑنے, پے, پیا, پئے, پیندے, آ, آیا, آئے, آتے, لگ, لگے, لگتے, لگا, ہو, ہوا, ہوئے, مار]
+  blue: [neela, neeli, neele, neelay, neley, nela, neli, blue, bluish, نیلا, نیلی, نیلے]
+  blue_part: [جلد, ہونٹوں, honton, rang, hont, honth, hoont, hot, lips, lip, face, skin, chehra, munh, mouth, tongue, zuban, nakhun, nails, baby, رنگ, ہونٹ, چہرہ, منہ, زبان, ناخن, بلھ]
+  turned: [jati, jata, honda, hondi, جاتی, جاتا, tha, ho, hogaya, par, pad, turned, turning, going, gone, went, ہو, پڑ]
+  eyes: [aankh, aankhen, aankhein, ankhen, ankhein, ankh, akhan, akhaan, akh, eyes, آنکھ, آنکھیں, اکھ, اکھاں]
+  open: [khol, kholta, kholti, kholda, kholdi, khul, opening, open, کھول, کھولتا, کھولتی, کھولدا, کھولدی, کھل]
+  move: [hil, hilta, hilti, hilda, harkat, moving, move, ہل, ہلتا, ہلتی, ہلدا, حرکت]
+  throat: [سنگ, sangh, سنگھ, galy, gly, گلہ, gale, galay, galey, gala, halaq, gal, throat, گلے, گلا, حلق]
+  stuck: [پھسی, phasgi, atk, phns, phasi, phansi, پھنسا, پھنسی, اٹکی, atak, atka, attak, phans, phas, phansa, phasa, fas, fasa, phas, stuck, اٹک, پھنس, پھس, اٹکا]
+  senses: [سدھ بدھ, sudh budh, hosh, surat, ہوش, سرت]
+  wake: [uth, uthta, uthti, uthda, utth, jaag, jag, jagta, jagti, jagda, wake, waking, اٹھ, اٹھتا, اٹھتی, اٹھدا, جاگ, جاگتا, جاگتی, جاگدا, جاگدی]
+  fits_en: [fits, a fit, seizure, seizures, a seizure, convulsion, convulsions]
+
+danger:
+  not_breathing:
+    - "stop breathing"
+    - "stops breathing"
+    - "{breath} . rukta"
+    - "{breath} . rukti"
+    - "{breath} . رکتا"
+    - "{breath} . رکتی"
+    - "{breath} . {not} . {take}"
+    - "{breath} . {not} . ho rahi"
+    - "{breath} . {stopped} {turned}"
+    - "{breath} . {stopped} gai"
+    - "{breath} . {stopped} gaya"
+    - "{breath} . {stopped} gya"
+    - "{breath} . {stopped} gayi"
+    - "{breath} . {stopped} rahi"
+    - "{breath} . {stopped} گئی"
+    - "{breath} . {stopped} گیا"
+    - "{breath} . {stopped} رہی"
+    - "{breath} . {stopped} رہا"
+    - "{not} breathing"
+    - "isnt breathing"
+    - "stoped breathing"
+    - "no breath"
+  very_hard_to_breathe:
+    - "{breath} .. {very} {hard}"
+    - "{very} {hard} .. {breath}"
+    - "{very} {hard} breathing"
+    - "struggling to breathe"
+    - "struggling to breath"
+    - "gasping"
+    - "cant breath"
+    - "cannot breath"
+    - "can not breathe"
+    - "unable to breathe"
+  convulsion:
+    - "{fever} .. {fit}"
+    - "having .. {fits_en}"
+    - "fever fit"
+    - "fever fits"
+    - "febrile fit"
+    - "تشنج"
+    - "foam .. .. mouth"
+    - "munh se jhaag"
+    - "muh se jhag"
+    - "منہ سے جھاگ"
+    - "{fit} . {happens}"
+    - "mirgi .. {fit}"
+    - "مرگی .. {fit}"
+    - "having {fits_en}"
+    - "have {fits_en}"
+    - "has {fits_en}"
+    - "had {fits_en}"
+    - "getting {fits_en}"
+    - "got {fits_en}"
+    - "having seizure"
+    - "had seizure"
+    - "is fitting"
+    - "started fitting"
+    - "body is jerking"
+  unconscious:
+    - "{wake} {not} ہو"
+    - "جگا {not} سکتے"
+    - "jaga {not} sakte"
+    - "غشی"
+    - "{senses} . {not}"
+    - "hosh kho"
+    - "ہوش کھو"
+    - "behosh"
+    - "behoush"
+    - "بیہوش"
+    - "بےہوش"
+    - "بے سرت"
+    - "besurat"
+    - "fainted"
+    - "fainting"
+    - "passed out"
+    - "collapsed"
+    - "lost consciousness"
+    - "not conscious"
+    - "{not} waking"
+    - "isnt waking"
+    - "cant wake"
+    - "uth {not} raha"
+    - "{not} . {wake} raha"
+    - "{not} . {wake} rahi"
+    - "{not} . {wake} reha"
+    - "{not} . {wake} رہا"
+    - "{not} . {wake} رہی"
+  very_drowsy_or_floppy:
+    - "hard to wake"
+    - "difficult to wake"
+    - "difficulty waking"
+    - "jagana {hard}"
+    - "جگانا {hard}"
+    - "floppy"
+    - "limp"
+    - "{eyes} . {not} . {open}"
+    - "{not} {open} .. {eyes}"
+    - "{not} moving"
+    - "isnt moving"
+    - "bilkul {not} {move}"
+    - "بالکل {not} {move}"
+    - "{move} {not} raha"
+    - "{move} {not} rahi"
+    - "{not} {move} raha"
+    - "{not} {move} rahi"
+    - "{not} {move} رہا"
+    - "{not} {move} رہی"
+    - "{not} responding"
+    - "isnt responding"
+    - "no response"
+  blue:
+    - "turns blue"
+    - "turned blue"
+    - "turning blue"
+    - "turn blue"
+    - "going blue"
+    - "gone blue"
+    - "went blue"
+    - "bluish"
+    - "{blue} .. lips"
+    - "{blue_part} .. {blue}"
+    - "{blue} {turned}"
+    - "{turned} {blue}"
+    - "{blue} {blue_part}"
+  choking:
+    - "{throat} .. {stuck}"
+    - "{stuck} .. {throat}"
+    - "choked"
