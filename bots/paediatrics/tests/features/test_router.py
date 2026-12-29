@@ -408,7 +408,7 @@ def test_consent_per_programme(check, tmp_path, monkeypatch):
     check(
         "agreed: its thanks, then it opens",
         phone.say("I agree"),
-        [SAMPLE_DESCRIPTION.consent_thanks, "sample: first question"],
+        ["(audio)", SAMPLE_DESCRIPTION.consent_thanks, "sample: first question"],  # read aloud first
     )
     check("kept for the programme", phone.store.consent(PHONE, SAMPLE), "agreed")
     phone.say("menu")
