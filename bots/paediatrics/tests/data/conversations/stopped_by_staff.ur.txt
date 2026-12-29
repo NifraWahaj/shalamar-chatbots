@@ -56,7 +56,7 @@ To change it later, type urdu, punjabi or english.
 < [from the staff pages] محترم والدین، شالامار ہسپتال کا چیٹ بوٹ دوبارہ آپ کے لیے دستیاب ہے۔ آپ اپنے بچے کی صحت کے بارے میں کسی بھی وقت پیغام بھیج سکتے ہیں۔
 > جی ہاں
 < (audio signs.vomits_everything.question.ogg)
-< کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟
+< پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلایا، سب الٹی میں نکل گیا اور پیٹ میں کچھ نہیں ٹھہرا؟
     [yes] ہاں
     [no] نہیں
     [not sure] پتہ نہیں
@@ -96,7 +96,7 @@ To change it later, type urdu, punjabi or english.
    out | note | <check 1> | paediatrics | محترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت آپ کے لیے دست | {}
    out | note | <check 1> | paediatrics | Dear parent, the Shalamar Hospital chatbot is available to y | {"notice": true}
    in | text | <check 1> | paediatrics | جی ہاں | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلا | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}, {"id": "not sure", "label": "\u067e\u062a\u06c1 \u0646\u06c1\u06cc\u06ba"}], "audio": "audio/ur-female/signs.vomits_everything.question.ogg"}
 == Audit Log
    enrolled |  | 1 child history:1, 1 number by desk | desk
    access_granted |  |  | 

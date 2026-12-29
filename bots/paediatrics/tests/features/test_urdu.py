@@ -33,7 +33,7 @@ def test_every_question_has_its_urdu(check):
     check("nothing for a question that is gone", sorted(set(URDU["signs"]) - set(asked)), [])
     intros = {m["id"] for m in e.modules if m.get("intro")}
     check("every section intro", sorted(intros - set(URDU["modules"])), [])
-    check("the answer buttons", sorted(URDU["buttons"]), ["no", "not sure", "yes"])
+    check("the answer buttons", sorted(URDU["buttons"]), ["no", "not measured", "not sure", "yes"])
 
 
 def test_written_in_urdu(check):

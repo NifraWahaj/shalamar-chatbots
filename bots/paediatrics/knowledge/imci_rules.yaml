@@ -815,6 +815,7 @@ conversation:
 confidence:
   asked_parent: 0.95     # they looked and told us
   asked_coached: 0.70    # they performed a technique, taught in one message
+  from_reading: 0.70     # worked out from a reading they took themselves
   extracted: 0.85        # read from their own words, quote verified
   carried: 0.99          # from an earlier assessment on record
   default: 0.80
@@ -859,13 +860,14 @@ signs:
     type: bool
     polarity: "yes"
     means: >-
-      TRUE if the child vomits back everything they take, including water or
-      milk. Occasional vomiting while still keeping some fluids down is FALSE.
+      TRUE if in the last 6 hours the child vomited back everything they took,
+      every feed and every drink. Vomiting while some of it stays down is FALSE.
     question: !line signs.vomits_everything.question
     question_note: >-
-      One question, and yes is an emergency. As two questions (the second asking whether
-      anything was kept down in the last 6 hours), a parent who answered yes to the first
-      could be missed.
+      One question, with the last 6 hours in it, and yes is an emergency. As two questions
+      (the second asking whether anything was kept down in the last 6 hours), a parent who
+      answered yes to the first could be missed. The booklet (p.4) gives no time limit.
+      Any vomiting at all is a question of its own (diarrhoea_any_vomiting).
     reportable: parent
 
   convulsions:
@@ -966,6 +968,15 @@ signs:
     reportable: parent
     gates: diarrhoea
 
+  diarrhoea_any_vomiting:
+    type: bool
+    polarity: "yes"
+    record_only: true     # for the doctor: the booklet's dehydration table (p.6) does not count vomiting
+    ask_after: diarrhoea  # no rule needs it, so asked once the parent says yes or not sure to diarrhoea
+    means: "TRUE if the child vomited at all in the last 6 hours."
+    question: !line signs.diarrhoea_any_vomiting.question
+    reportable: parent
+
   diarrhoea_duration_days:
     type: number
     range: [0, 60]
@@ -1056,8 +1067,13 @@ signs:
     type: bool
     polarity: "yes"
     means: >-
-      TRUE if the child has a fever, feels hot to touch, or a temperature
-      of 99.5 F (37.5 C) or above was measured.
+      TRUE if the child has had a fever during this illness, feels hot to touch now,
+      or a temperature of 99.5 F (37.5 C) or above was measured.
+    question_note: >-
+      The booklet (p.7) defines fever as "by history or feels hot or temperature 37.5 C or
+      above": any one is enough, so this is asked after a lower reading too. A reading at
+      the cut-off answers it (temperature_f, `opens`). The booklet gives no number of days
+      for "by history", so the question says "during this illness".
     question: !line signs.fever.question
     reportable: parent
     gates: fever
@@ -1148,8 +1164,9 @@ signs:
     picture: thermometer.jpg   # offered with a Show picture button
     type: number
     unit: temperature
-    record_only: true   # a reading for the doctor; the fever question decides triage
-    ask_after: fever    # no rule needs it, so asked once the parent says yes to fever
+    record_only: true   # a reading for the doctor; no rule reads it, only `opens` below
+    ask_before: fever   # asked first, then the fever question
+    opens: {sign: fever, at_least: 99.5}   # 37.5 C (booklet p.7): fever is yes, and is not asked
     range: [93.2, 110.3]   # 34-43.5 C
     if_unknown: absent
     means: >-
@@ -1157,8 +1174,18 @@ signs:
       is given; a Celsius reading is converted.
     instruction: !line signs.temperature_f.instruction
     question: !line signs.temperature_f.question
-    # "no" (or "no thermometer"...) means not measured: taken as not known and never asked again.
+    # The button, and what a family may type for it (whole message): not known, and not asked again.
     # "Not sure" is asked once more, with the thermometer picture.
+    not_measured:
+      button: !line answer.not_measured
+      words: [not measured, didnt measure, did not measure, havent measured, have not measured, "no",
+              no thermometer, dont have a thermometer, do not have a thermometer, cant measure,
+              can not measure, cannot measure, no i cant, no cant, unable,
+              nahi, nahin, nai, nahi mapa, nahin mapa, nahi napa, nahin napa, nai napya, nai naapya,
+              thermometer nahi hai, thermometer nahin hai,
+              نہیں, نہیں ماپا, نہیں ناپا, تھرمامیٹر نہیں ہے, نئیں, نئیں ناپیا, تھرمامیٹر نئیں اے]
+    unclear: !line retry.temperature   # said when the reply is not a number
+    unclear_twice: not sure            # then taken as not sure, and the check moves on
     reportable: coached
 
   runny_nose:
@@ -1724,7 +1751,7 @@ display:
     OTHER_WORRY: "Something else is worrying the parent - outside the guideline, needs emergency care"
   signs:
     unable_to_drink: "the child cannot drink or breastfeed"
-    vomits_everything: "the child vomits everything"
+    vomits_everything: "the child vomited everything in the last 6 hours"
     convulsions: "the child has had a fit"
     lethargic_or_unconscious: "the child is unusually sleepy or hard to wake"
     cough_or_difficult_breathing: "the child has a cough or trouble breathing"
@@ -1733,6 +1760,7 @@ display:
     chest_indrawing: "the skin below the ribs pulls in"
     stridor: "there is a harsh sound when breathing in"
     diarrhoea: "the child has diarrhoea"
+    diarrhoea_any_vomiting: "the child has vomited in the last 6 hours"
     diarrhoea_duration_days: "how many days the diarrhoea has lasted"
     blood_in_stool: "there is blood in the stool"
     restless_irritable: "the child is restless and hard to settle"
@@ -1741,7 +1769,7 @@ display:
     drinking_eagerly_thirsty: "the child drinks eagerly, as if very thirsty"
     skin_pinch_very_slow: "a pinch of skin takes over 2 seconds to flatten"
     skin_pinch_slow: "a pinch of skin is slow to flatten"
-    fever: "the child has a fever"
+    fever: "the child has a fever, or had one during this illness"
     fever_duration_days: "how many days the fever has lasted"
     fever_every_day: "the fever has been there every day"
     stiff_neck: "the child cannot bend their chin to their chest"
@@ -1789,5 +1817,7 @@ display:
   sources:
     asked_parent: "Parent answered the question"
     asked_coached: "Parent checked this themselves, following instructions - less certain"
+    not_measured: "Parent has not measured it"
+    from_reading: "From the temperature reading"
     extracted: "Understood from the parent's own words"
     carried: "Already on record"

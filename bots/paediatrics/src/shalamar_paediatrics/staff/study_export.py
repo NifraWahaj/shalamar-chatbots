@@ -10,7 +10,7 @@ study and adds the doctor's own triage. What the Paediatrics chatbot gives for e
     rules_version              the rulebook that result was decided under (blank: before versions)
     checkin_status, checkin_outcome
                                the follow-up check-in, if one was sent
-    one column per question    the parent's answer (yes / no / not sure / a number), blank if not asked
+    one column per question    the parent's answer (yes / no / not sure / not measured / a number), blank if not asked
 
 Left out on purpose: the parent's own opening words (free text that can hold names), dates
 and times (only the duration).
@@ -20,6 +20,8 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
+
+from shalamar_paediatrics.rules.logic import NOT_MEASURED
 
 
 def _minutes(start: str | None, end: str | None) -> str:
@@ -46,7 +48,11 @@ def rows(store: Any) -> list[dict[str, Any]]:
     """Every check, oldest first, as the platform asks for them (`study_rows`)."""
     out = []
     for a in store.study_assessments():
-        facts = {name: _answer(value) for name, value in store.facts(a["id"]).items()}
+        sources = store.sources(a["id"])
+        facts = {
+            name: "not measured" if sources.get(name) == NOT_MEASURED else _answer(value)
+            for name, value in store.facts(a["id"]).items()
+        }
         # The language the household's own number chose, and whether it asked for voice notes.
         phone = (store.household_contact(a["household_id"]) or ("", ""))[1]
         aloud = store.family_read_aloud(phone)

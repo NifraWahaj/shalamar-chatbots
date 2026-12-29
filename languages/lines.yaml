@@ -12,7 +12,8 @@ not_registered.0:
 not_registered.1:
   en: "If you or your child are unwell, please call Shalamar on 042-111-205-205 or come in to be seen: Shalimar Link Road, Lahore."
   ur: "اگر آپ یا آپ کا بچہ بیمار ہے تو براہِ کرم شالامار کو 042-111-205-205 پر کال کریں یا دکھانے کے لیے تشریف لائیں: شالیمار لنک روڈ، لاہور۔"
-  agreed: [ur]
+  pa: "جے تسیں یاں تہاڈا بچہ بیمار اے تے مہربانی کر کے شالامار نوں 042-111-205-205 تے کال کرو یاں وکھان لئی آؤ: شالیمار لنک روڈ، لاہور۔"
+  agreed: [ur, pa]
 codes.accepted_many:
   en: "Codes accepted: {names}."
   ur: "کوڈ درست ہیں: {names}۔"
@@ -22,12 +23,14 @@ codes.accepted_many:
 codes.wrong_one:
   en: "One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one."
   ur: "ایک کوڈ درست نہیں تھا یا اس کی مدت ختم ہو چکی ہے۔ دوبارہ کوشش کریں، یا نئے کوڈ کے لیے شالامار کو 042-111-205-205 پر کال کریں۔"
-  agreed: [ur]
+  pa: "اک کوڈ ٹھیک نئیں سی یاں اوہدی مدت مک گئی اے۔ دوبارہ کوشش کرو، یاں نویں کوڈ لئی شالامار نوں 042-111-205-205 تے کال کرو۔"
+  agreed: [ur, pa]
 codes.wrong_many:
   en: "{n} codes were not right or have expired. Try again, or call Shalamar on 042-111-205-205 for new ones."
   ur: "{n} کوڈ درست نہیں تھے یا ان کی مدت ختم ہو چکی ہے۔ دوبارہ کوشش کریں، یا نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔"
-  agreed: [ur]
-  voice: {en: "Some codes were not right or have expired. Try again, or call Shalamar on 042-111-205-205 for new ones.", ur: "کچھ کوڈ درست نہیں تھے یا ان کی مدت ختم ہو چکی ہے۔ دوبارہ کوشش کریں، یا نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔"}
+  pa: "{n} کوڈ ٹھیک نئیں سن یاں اوہناں دی مدت مک گئی اے۔ دوبارہ کوشش کرو، یاں نویں کوڈاں لئی شالامار نوں 042-111-205-205 تے کال کرو۔"
+  agreed: [ur, pa]
+  voice: {en: "Some codes were not right or have expired. Try again, or call Shalamar on 042-111-205-205 for new ones.", ur: "کچھ کوڈ درست نہیں تھے یا ان کی مدت ختم ہو چکی ہے۔ دوبارہ کوشش کریں، یا نئے کوڈز کے لیے شالامار کو 042-111-205-205 پر کال کریں۔", pa: "کجھ کوڈ ٹھیک نئیں سن یاں اوہناں دی مدت مک گئی اے۔ دوبارہ کوشش کرو، یاں نویں کوڈاں لئی شالامار نوں 042-111-205-205 تے کال کرو۔"}
 language.question:
   en: "Which language would you like to use?"
   ur: "آپ کون سی زبان استعمال کرنا چاہیں گے؟"
@@ -49,7 +52,8 @@ language.options.pa.label:
 language.retry:
   en: "Please tap your language."
   ur: "براہِ کرم اپنی زبان پر ٹیپ کریں۔"
-  agreed: [ur]
+  pa: "مہربانی کر کے اپنی زبان دباؤ۔"
+  agreed: [ur, pa]
 language.switched:
   en: "We will carry on in {language}."
   ur: "اب ہم {language} میں بات کریں گے۔"
@@ -59,29 +63,35 @@ language.switched:
 language.spoken:
   en: "Please select the language."
   ur: "براہِ کرم زبان منتخب کریں۔"
-  agreed: [ur]
+  pa: "مہربانی کر کے زبان چنو۔"
+  agreed: [ur, pa]
   aloud: [ur]  # for a parent who cannot read the question; English can read it
 not_available:
   en: "Sorry, the Shalamar Hospital chatbot is not available at the moment. For help, please call Shalamar on 042-111-205-205. If this is an emergency, go to Shalamar emergency now or call 1122."
   ur: "معذرت، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر یہ ایمرجنسی ہے تو ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔"
-  agreed: [ur]
+  pa: "معاف کرنا، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے دستیاب نئیں اے۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے ایہہ ایمرجنسی اے تے ہنے شالامار ایمرجنسی جاؤ یاں 1122 تے کال کرو۔"
+  agreed: [ur, pa]
 updated:
   en: "This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin."
   ur: "یہ چیٹ بوٹ اپ ڈیٹ ہو گیا ہے، اس لیے آپ کو جانچ دوبارہ شروع کرنی ہوگی۔ آپ کے پہلے دیے گئے جواب استعمال نہیں ہوں گے۔ شروع کرنے کے لیے Hi بھیجیں۔"
-  agreed: [ur]
+  pa: "ایہہ چیٹ بوٹ اپ ڈیٹ ہو گیا اے، ایس لئی تہانوں جانچ دوبارہ شروع کرنی پوے گی۔ تہاڈے پہلاں دتے ہوئے جواب نئیں ورتے جان گے۔ شروع کرن لئی Hi بھیجو۔"
+  agreed: [ur, pa]
 emergency.reply:
   en: "*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call 1122. Don't wait for a reply here."
   ur: "*🔴 یہ ایمرجنسی ہو سکتی ہے۔* ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔ یہاں جواب کا انتظار نہ کریں۔"
-  agreed: [ur]
+  pa: "*🔴 ایہہ ایمرجنسی ہو سکدی اے۔* ہنے شالامار ایمرجنسی جاؤ یاں 1122 تے کال کرو۔ ایتھے جواب دی اڈیک نہ کرو۔"
+  agreed: [ur, pa]
 emergency.place.name:
   en: "Shalamar Hospital"
   ur: "شالامار ہسپتال"
-  agreed: [ur]
+  pa: "شالامار ہسپتال"
+  agreed: [ur, pa]
   aloud: false  # a piece of other lines
 emergency.place.address:
   en: "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"
   ur: "2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور"
-  agreed: [ur]
+  pa: "2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور"
+  agreed: [ur, pa]
   aloud: false  # a piece of other lines
 read_aloud.question:
   en: "Would you like the questions read out loud as well, as voice notes?"
@@ -123,23 +133,28 @@ read_aloud.turned_off:
 doctor_chat.sent:
   en: "Sent to Shalamar staff, who will reply here."
   ur: "شالامار کے عملے کو بھیج دیا گیا ہے، جواب یہیں آئے گا۔"
-  agreed: [ur]
+  pa: "شالامار دے سٹاف نوں بھیج دتا گیا اے، جواب ایتھے ای آوے گا۔"
+  agreed: [ur, pa]
 availability.resumed_all:
   en: "The Shalamar Hospital chatbot is available again. You can send a message at any time."
   ur: "شالامار ہسپتال کا چیٹ بوٹ دوبارہ دستیاب ہے۔ آپ کسی بھی وقت پیغام بھیج سکتے ہیں۔"
-  agreed: [ur]
+  pa: "شالامار ہسپتال دا چیٹ بوٹ دوبارہ دستیاب اے۔ تسیں کسے ویلے وی میسج بھیج سکدے او۔"
+  agreed: [ur, pa]
 availability.updating:
   en: "The Shalamar Hospital chatbot is being updated and cannot answer for a short time. Do not wait for it in an emergency: go to Shalamar Emergency now or call 1122. For other help, call Shalamar on 042-111-205-205. You will get a message here when it is available again."
   ur: "شالامار ہسپتال کا چیٹ بوٹ اپ ڈیٹ ہو رہا ہے اور تھوڑی دیر کے لیے جواب نہیں دے سکے گا۔ ایمرجنسی میں اس کا انتظار نہ کریں: ابھی شالامار ایمرجنسی جائیں یا 1122 پر کال کریں۔ کسی اور مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ چیٹ بوٹ دوبارہ دستیاب ہونے پر آپ کو یہاں پیغام ملے گا۔"
-  agreed: [ur]
+  pa: "شالامار ہسپتال دا چیٹ بوٹ اپ ڈیٹ ہو رہیا اے تے تھوڑی دیر لئی جواب نئیں دے سکے گا۔ ایمرجنسی وچ ایہدی اڈیک نہ کرو: ہنے شالامار ایمرجنسی جاؤ یاں 1122 تے کال کرو۔ کسے ہور مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ چیٹ بوٹ دوبارہ دستیاب ہون تے تہانوں ایتھے میسج ملے گا۔"
+  agreed: [ur, pa]
 menu.question:
   en: "What would you like help with? Choose below."
   ur: "آپ کو کس چیز میں مدد چاہیے؟ نیچے سے منتخب کریں۔"
-  agreed: [ur]
+  pa: "تہانوں کس چیز وچ مدد چاہیدی اے؟ تھلیوں چنو۔"
+  agreed: [ur, pa]
 menu.back:
   en: "Type menu at any time to come back to this list."
   ur: "اس فہرست پر واپس آنے کے لیے کسی بھی وقت menu یا مینو لکھیں۔"
-  agreed: [ur]
+  pa: "ایس فہرست تے واپس آؤن لئی کسے ویلے وی menu یاں مینو لکھو۔"
+  agreed: [ur, pa]
 choice.list_button:
   en: "Choose"
   ur: "منتخب کریں"
@@ -149,7 +164,8 @@ choice.list_button:
 choice.number_line:
   en: "Reply with the number of your answer."
   ur: "اپنے جواب کا نمبر لکھ کر بھیجیں۔"
-  agreed: [ur]
+  pa: "اپنے جواب دا نمبر لکھ کے بھیجو۔"
+  agreed: [ur, pa]
 codes.send:
   en: "Please send your Shalamar code.\nبراہ کرم اپنا شالامار کوڈ بھیجیں۔"
   one_language: true
@@ -161,19 +177,23 @@ codes.wrong:
 codes.too_many_tries:
   en: "Too many tries. Please wait {minutes} minutes and try again, or call Shalamar on 042-111-205-205 for help."
   ur: "بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم {minutes} منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔"
-  agreed: [ur]
-  voice: {en: "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.", ur: "بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔"}
+  pa: "بہت زیادہ کوششاں ہو گئیاں۔ مہربانی کر کے {minutes} منٹ اڈیک کرو تے دوبارہ کوشش کرو، یاں مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔"
+  agreed: [ur, pa]
+  voice: {en: "Too many tries. Please wait 15 minutes and try again, or call Shalamar on 042-111-205-205 for help.", ur: "بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم 15 منٹ انتظار کریں اور دوبارہ کوشش کریں، یا مدد کے لیے شالامار کو 042-111-205-205 پر فون کریں۔", pa: "بہت زیادہ کوششاں ہو گئیاں۔ مہربانی کر کے 15 منٹ اڈیک کرو تے دوبارہ کوشش کرو، یاں مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔"}
 signup.unreadable:
   en: "I can only read written messages, not photos, voice notes or documents. Please answer this question:"
   ur: "یہ چیٹ بوٹ صرف لکھے ہوئے پیغامات پڑھ سکتا ہے، تصویریں، وائس نوٹ یا دستاویزات نہیں۔ براہِ کرم اس سوال کا جواب دیں:"
-  agreed: [ur]
+  pa: "ایہہ چیٹ بوٹ صرف لکھے ہوئے میسج پڑھ سکدا اے، تصویراں، وائس نوٹ یاں دستاویزاں نئیں۔ مہربانی کر کے ایس سوال دا جواب دیو:"
+  agreed: [ur, pa]
 medicine.once_a_day:
   en: "once a day"
   ur: "دن میں ایک بار"
-  agreed: [ur]
+  pa: "دن وچ اک واری"
+  agreed: [ur, pa]
   aloud: false  # a piece of the medicine line
 medicine.times_a_day:
   en: "{n} times a day"
   ur: "دن میں {n} بار"
-  agreed: [ur]
+  pa: "دن وچ {n} واری"
+  agreed: [ur, pa]
   aloud: false  # a piece of the medicine line

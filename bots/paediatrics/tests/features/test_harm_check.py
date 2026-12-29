@@ -96,7 +96,7 @@ def test_named_problem_nothing_found_says_come_today(check, tmp_path):
             break
         asked = " ".join(r.text or "" for r in out if r.kind == "question")
         # No danger sign and no symptom: "yes" only to being able to drink.
-        out = conv.handle(CH, who, "yes" if "drink" in asked else "30" if "breaths" in asked else "no")
+        out = conv.handle(CH, who, "yes" if "able to drink" in asked else "30" if "breaths" in asked else "no")
     result = next(r for r in out if r.kind == "result")
     check(
         "the result keeps it: come today",

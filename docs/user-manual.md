@@ -30,6 +30,12 @@ by a Shalamar doctor, which is repeated exactly as the doctor entered it.
   decided by artificial intelligence.
 - The four danger signs are asked about for every child. The questions for each symptom that the child
   has (cough, diarrhoea, fever, ear problem) follow, and then the questions on nutrition and anaemia.
+- The temperature is asked before the fever question. A reading of 99.5 °F or above counts as fever. After a
+  lower reading, or if it was not measured, the parent is asked whether the child has had a fever during this
+  illness or feels hot to touch.
+- The danger sign "vomits everything" is asked about the last 6 hours. With diarrhoea, the parent is also asked
+  whether the child has vomited at all in the last 6 hours. This is recorded for the doctor and does not
+  change the result.
 - The most urgent finding determines the result.
 - Any danger sign, or the answer "not sure" to a danger sign, gives Emergency immediately.
 - The answer "not sure" to any other sign also gives Emergency if "yes" would do so, for example for a
@@ -42,6 +48,7 @@ by a Shalamar doctor, which is repeated exactly as the doctor entered it.
 | Booklet | Chatbot |
 |---|---|
 | A health worker examines the child | The parent observes the child, guided by an instruction and a picture or clip |
+| "Does the child vomit everything?", with no time limit | Asked about the last 6 hours |
 | Malaria risk depends on the area | Lahore is treated as high risk: fever without a severe sign gives a clinic visit today |
 | Cough for more than 14 days, or recurrent wheeze: non-urgent referral | Clinic visit today |
 | Follow-up after 3 to 30 days | Check-in within 72 hours; the family is told about later check-ups |

@@ -127,7 +127,9 @@ def _plain(action: str, text: str, child: str, signs: dict[str, str]) -> str:
     if action == "answer_undone":
         m = re.match(r"(\w+)=(.*)", text)
         if m:
-            was = {"true": "yes", "false": "no", "null": "not sure"}.get(m.group(2), m.group(2))
+            was = {"true": "yes", "false": "no", "null": "not sure", '"not_measured"': "not measured"}.get(
+                m.group(2), m.group(2)
+            )
             return f"typed \u201cgo back\u201d to change: {signs.get(m.group(1), m.group(1).replace('_', ' '))} (was {was})"
     if action == "outcome_changed":
         m = re.match(r"(\w+)->(\w+)", text)

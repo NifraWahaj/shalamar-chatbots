@@ -15,7 +15,8 @@
 tiers.contact:
   en: "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE"
   ur: "شالامار (24 گھنٹے): 042-111-205-205\nشالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور\nhttps://share.google/bXdQycIbHPGZ53SRE"
-  agreed: [ur]
+  pa: "شالامار (24 گھنٹے): 042-111-205-205\nشالامار ہسپتال، 2 شالیمار لنک روڈ، شالیمار لاریکس کالونی، لاہور\nhttps://share.google/bXdQycIbHPGZ53SRE"
+  agreed: [ur, pa]
 tiers.green.action:
   en: "You can care for your child at home. Watch for warning signs."
   ur: "آپ اپنے بچے کی دیکھ بھال گھر پر کر سکتے ہیں۔ خطرے کی علامات پر نظر رکھیں۔"
@@ -110,13 +111,15 @@ result.why:
 result.you_told_us:
   en: "You told us: \"{quote}\""
   ur: "آپ نے بتایا: \"{quote}\""
-  agreed: [ur]
-  voice: {en: "You told us what is written in this message.", ur: "آپ نے جو بتایا، وہ اس پیغام میں لکھا ہے۔"}
+  pa: "تسیں دسیا: \"{quote}\""
+  agreed: [ur, pa]
+  voice: {en: "You told us what is written in this message.", ur: "آپ نے جو بتایا، وہ اس پیغام میں لکھا ہے۔", pa: "تسیں جو دسیا، اوہ ایس میسج وچ لکھیا اے۔"}
 result.too_few_breaths:
   en: "{name} is breathing very slowly"
   ur: "{name} کی سانس بہت آہستہ چل رہی ہے"
-  agreed: [ur]
-  voice: {en: "Your child is breathing very slowly", ur: "آپ کے بچے کی سانس بہت آہستہ چل رہی ہے"}
+  pa: "{name} دا ساہ بہت ہولی چل رہیا اے"
+  agreed: [ur, pa]
+  voice: {en: "Your child is breathing very slowly", ur: "آپ کے بچے کی سانس بہت آہستہ چل رہی ہے", pa: "تہاڈے بچے دا ساہ بہت ہولی چل رہیا اے"}
 result.care_heading.yellow:
   en: "Until you are seen:"
   ur: "ڈاکٹر کو دکھانے تک:"
@@ -184,12 +187,14 @@ not_covered.header:
 not_covered.action:
   en: "This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain."
   ur: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے، چوٹ، دانے یا درد نہیں۔"
-  agreed: [ur]
+  pa: "ایہہ چیٹ بوٹ صرف کھانسی، دست، بخار تے کن دے مسئلے ویکھدا اے، سٹ، دانے یاں درد نئیں۔"
+  agreed: [ur, pa]
 not_covered.action_named:
   en: "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess \"{quote}\", so please bring your child to Shalamar to be seen today."
   ur: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ یہ \"{quote}\" کا جائزہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔"
-  agreed: [ur]
-  voice: {en: "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess what you wrote, so please bring your child to Shalamar to be seen today.", ur: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ آپ نے جو لکھا ہے، اس کا جائزہ یہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔"}
+  pa: "ایہہ چیٹ بوٹ صرف کھانسی، دست، بخار تے کن دے مسئلے ویکھدا اے۔ ایہہ \"{quote}\" دی جانچ نئیں کر سکدا، ایس لئی مہربانی کر کے اپنے بچے نوں اج ای شالامار وکھان لیاؤ۔"
+  agreed: [ur, pa]
+  voice: {en: "This chatbot only checks for cough, diarrhoea, fever and ear problems. It cannot assess what you wrote, so please bring your child to Shalamar to be seen today.", ur: "یہ چیٹ بوٹ صرف کھانسی، دست، بخار اور کان کے مسائل دیکھتا ہے۔ آپ نے جو لکھا ہے، اس کا جائزہ یہ نہیں لے سکتا، اس لیے براہِ کرم اپنے بچے کو آج ہی شالامار دکھانے لائیں۔", pa: "ایہہ چیٹ بوٹ صرف کھانسی، دست، بخار تے کن دے مسئلے ویکھدا اے۔ تسیں جو لکھیا اے، ایہہ اوہدی جانچ نئیں کر سکدا، ایس لئی مہربانی کر کے اپنے بچے نوں اج ای شالامار وکھان لیاؤ۔"}
 out_of_scope.now:
   en: "This chatbot cannot assess \"{quote}\". Please bring your child to Shalamar to be seen today. I will still check for danger signs and the illnesses I can."
   ur: "یہ چیٹ بوٹ \"{quote}\" کی جانچ نہیں کر سکتا۔ براہِ کرم آج ہی اپنے بچے کو دکھانے کے لیے شالامار لائیں۔ خطرے کی علامات اور جن بیماریوں کی جانچ ہو سکتی ہے، وہ پھر بھی کی جائے گی۔"
@@ -199,7 +204,8 @@ out_of_scope.now:
 harm_check.question:
   en: "Before the questions: has your child swallowed or drunk anything harmful (medicine, kerosene, a cleaning liquid, a battery), or been hurt or burnt?"
   ur: "سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟"
-  agreed: [ur]
+  pa: "سوالاں توں پہلاں: کی تہاڈے بچے نے کوئی نقصان والی چیز نگلی یاں پیتی اے (دوائی، مٹی دا تیل، صفائی دا محلول، بیٹری)، یاں اوہنوں سٹ لگی اے یاں اوہ سڑیا اے؟"
+  agreed: [ur, pa]
 harm_check.retry:
   en: "Please tap Yes or No."
   ur: "براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔"
@@ -208,12 +214,14 @@ harm_check.retry:
 harm_check.why:
   en: "{name} may have swallowed something harmful, or been hurt"
   ur: "ہو سکتا ہے {name} نے کوئی نقصان دہ چیز نگل یا پی لی ہو، یا اسے چوٹ لگی ہو"
-  agreed: [ur]
-  voice: {en: "Your child may have swallowed something harmful, or been hurt", ur: "ہو سکتا ہے آپ کے بچے نے کوئی نقصان دہ چیز نگل یا پی لی ہو، یا اسے چوٹ لگی ہو"}
+  pa: "ہو سکدا اے {name} نے کوئی نقصان والی چیز نگل یاں پی لئی ہووے، یاں اوہنوں سٹ لگی ہووے"
+  agreed: [ur, pa]
+  voice: {en: "Your child may have swallowed something harmful, or been hurt", ur: "ہو سکتا ہے آپ کے بچے نے کوئی نقصان دہ چیز نگل یا پی لی ہو، یا اسے چوٹ لگی ہو", pa: "ہو سکدا اے تہاڈے بچے نے کوئی نقصان والی چیز نگل یاں پی لئی ہووے، یاں اوہنوں سٹ لگی ہووے"}
 cannot_attend.pink:
   en: "If you can't get there, call 1122 for an ambulance."
   ur: "اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔"
-  agreed: [ur]
+  pa: "جے اوتھے نئیں پہنچ سکدے تے ایمبولینس لئی 1122 تے کال کرو۔"
+  agreed: [ur, pa]
 immunisation.question:
   en: "One more thing. By now {name} should have had the vaccines given at {due}. Have they had all of them?"
   ur: "ایک اور بات۔ اب تک {name} کو {due} پر لگنے والے ٹیکے لگ جانے چاہییں تھے۔ کیا سب لگ چکے ہیں؟"
@@ -229,7 +237,8 @@ immunisation.up_to_date:
 immunisation.complete:
   en: "Good. That is every vaccine the chatbot checks for."
   ur: "اچھا۔ چیٹ بوٹ جن ٹیکوں کے بارے میں پوچھتا ہے، وہ سب لگ چکے ہیں۔"
-  agreed: [ur]
+  pa: "چنگا۔ چیٹ بوٹ جنہاں ٹیکیاں بارے پچھدا اے، اوہ سارے لگ چکے نیں۔"
+  agreed: [ur, pa]
 immunisation.behind:
   en: "Please bring {name}'s vaccination card to Shalamar so it can be checked. Missed vaccines can be caught up, and none already given needs repeating."
   ur: "براہِ کرم {name} کا ٹیکوں کا کارڈ شالامار لائیں تاکہ اسے دیکھا جا سکے۔ رہ جانے والے ٹیکے بعد میں لگ سکتے ہیں، اور جو لگ چکے ہیں انہیں دوبارہ لگانے کی ضرورت نہیں۔"
@@ -284,7 +293,8 @@ home_care.by_classification.breastfeeding_under_6_months.steps.0:
 home_care.by_classification.breastfeeding_under_6_months_with_diarrhoea.steps.0:
   en: "Breastfeed as often as your child wants, day and night, at least 8 times in 24 hours. Apart from the ORS or water for the diarrhoea, give only breast milk: no other food. Do not use bottles or pacifiers."
   ur: "جتنی بار بچہ چاہے، دن رات، 24 گھنٹوں میں کم از کم 8 بار ماں کا دودھ پلائیں۔ دست کے لیے او آر ایس یا پانی کے علاوہ صرف ماں کا دودھ دیں: کوئی اور غذا نہیں۔ فیڈر یا چوسنی استعمال نہ کریں۔"
-  agreed: [ur]
+  pa: "جنی واری بچہ چاہوے، دن رات، 24 گھنٹیاں وچ گھٹو گھٹ 8 واری ماں دا دودھ پلاؤ۔ دست لئی او آر ایس یاں پانی توں علاوہ صرف ماں دا دودھ دیو: کوئی ہور خوراک نئیں۔ فیڈر یاں چوسنی نہ ورتو۔"
+  agreed: [ur, pa]
 home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0:
   en: "Keep breastfeeding as often as your child wants, up to 2 years, and keep giving their usual food."
   ur: "2 سال کی عمر تک، جتنی بار بچہ چاہے ماں کا دودھ پلاتے رہیں، اور معمول کی غذا بھی دیتے رہیں۔"
@@ -293,7 +303,8 @@ home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0:
 consent.text:
   en: "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?"
   ur: "یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟"
-  agreed: [ur]
+  pa: "ایہہ چیٹ بوٹ شالامار ہسپتال دی اک تحقیق دا حصہ اے۔ تہاڈے جواب محفوظ کیتے جاندے نیں تاں جے شالامار دے ڈاکٹر اوہناں نوں ویکھ سکن، تے ایس مطالعے وچ تہاڈے ناواں توں بغیر ورتے جان گے۔ ایہدے وچ حصہ لینا تہاڈی مرضی اے، تے جے تسیں انکار کرو تے تہاڈے بچے دے علاج تے کوئی فرق نئیں پوے گا۔ تسیں شالامار نال رابطہ کر کے کسے ویلے وی حصہ لینا بند کر سکدے او۔ کی تسیں متفق او؟"
+  agreed: [ur, pa]
 consent.agree:
   en: "I agree"
   ur: "میں متفق ہوں"
@@ -307,11 +318,13 @@ consent.decline:
 consent.thanks:
   en: "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone."
   ur: "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔"
-  agreed: [ur]
+  pa: "ایہہ چیٹ بوٹ صرف ایہہ دسدا اے کہ تہاڈے بچے نوں کنی چھیتی وکھانا ضروری اے۔ ایہہ تشخیص نئیں کردا تے ڈاکٹر دا متبادل نئیں، تے صرف ایہدے مشورے تے کیتے گئے فیصلیاں دی ذمہ داری شالامار ہسپتال تے نئیں۔"
+  agreed: [ur, pa]
 consent.declined:
   en: "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send Hi."
   ur: "کوئی بات نہیں، چیٹ بوٹ کوئی سوال نہیں پوچھے گا۔ اگر آپ کا بچہ بیمار ہو تو شالامار کو 042-111-205-205 پر کال کریں یا شالامار ایمرجنسی آئیں۔ اگر آپ کا ارادہ بدل جائے تو Hi بھیجیں۔"
-  agreed: [ur]
+  pa: "کوئی گل نئیں، چیٹ بوٹ کوئی سوال نئیں پچھے گا۔ جے تہاڈا بچہ بیمار ہووے تے شالامار نوں 042-111-205-205 تے کال کرو یاں شالامار ایمرجنسی آؤ۔ جے تہاڈا ارادہ بدل جاوے تے Hi بھیجو۔"
+  agreed: [ur, pa]
 child_codes.mid_check:
   en: "Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?"
   ur: "کوڈ درست ہے: اب {new} کی جانچ بھی ہو سکتی ہے۔ پہلے {current} کی جانچ مکمل کریں، یا ابھی {new} کی جانچ شروع کریں؟"
@@ -333,8 +346,9 @@ child_codes.switch:
 child_codes.finishing:
   en: "Carrying on with {current}. When this check is done, send Hi to check {new}."
   ur: "{current} کی جانچ جاری ہے۔ یہ مکمل ہونے کے بعد {new} کی جانچ کے لیے Hi بھیجیں۔"
-  agreed: [ur]
-  voice: {en: "Carrying on with this check. When it is done, send Hi to check the other child.", ur: "یہی جانچ جاری ہے۔ یہ مکمل ہونے کے بعد دوسرے بچے کی جانچ کے لیے Hi بھیجیں۔"}
+  pa: "{current} دی جانچ جاری اے۔ ایہہ مکمل ہون توں بعد {new} دی جانچ لئی Hi بھیجو۔"
+  agreed: [ur, pa]
+  voice: {en: "Carrying on with this check. When it is done, send Hi to check the other child.", ur: "یہی جانچ جاری ہے۔ یہ مکمل ہونے کے بعد دوسرے بچے کی جانچ کے لیے Hi بھیجیں۔", pa: "ایہو جانچ جاری اے۔ ایہہ مکمل ہون توں بعد دوجے بچے دی جانچ لئی Hi بھیجو۔"}
 child_codes.switching:
   en: "Switching to {new}. What you told us about {current} stays on the record."
   ur: "{new} کی جانچ شروع کر رہے ہیں۔ {current} کے بارے میں آپ کی بتائی ہوئی باتیں ریکارڈ میں رہیں گی۔"
@@ -356,11 +370,13 @@ child_codes.locked_many:
 buttons.stale:
   en: "That button belongs to a question you have already answered. Please answer the latest question."
   ur: "یہ بٹن اُس سوال کا ہے جس کا جواب آپ پہلے دے چکے ہیں۔ براہِ کرم آخری سوال کا جواب دیں۔"
-  agreed: [ur]
+  pa: "ایہہ بٹن اوس سوال دا اے جیہدا جواب تسیں پہلاں دے چکے او۔ مہربانی کر کے آخری سوال دا جواب دیو۔"
+  agreed: [ur, pa]
 buttons.stale_done:
   en: "That button is from a check that has finished. To start a new check, send Hi."
   ur: "یہ بٹن ایک مکمل ہو چکی جانچ کا ہے۔ نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔"
-  agreed: [ur]
+  pa: "ایہہ بٹن اک مکمل ہو چکی جانچ دا اے۔ نویں جانچ شروع کرن لئی Hi بھیجو۔"
+  agreed: [ur, pa]
 picture.option:
   en: "Show picture"
   ur: "تصویر دکھائیں"
@@ -403,7 +419,8 @@ supplements.both:
 doctor_chat.ended:
   en: "Shalamar staff have finished. Send Hi to carry on with the questions about your child."
   ur: "شالامار کے عملے نے بات مکمل کر لی ہے۔ اپنے بچے کے بارے میں سوالات جاری رکھنے کے لیے Hi بھیجیں۔"
-  agreed: [ur]
+  pa: "شالامار دے سٹاف نے گل مکمل کر لئی اے۔ اپنے بچے بارے سوال جاری رکھن لئی Hi بھیجو۔"
+  agreed: [ur, pa]
 doctor_chat.back:
   en: "Back to the questions about your child."
   ur: "واپس آپ کے بچے کے بارے میں سوالات کی طرف۔"
@@ -439,8 +456,9 @@ medicine.food.after:
 medicine.started:
   en: "Shalamar has prescribed this medicine for {name}:\n{medicine}\nFor {days} days, {start} to {end}."
   ur: "شالامار نے {name} کے لیے یہ دوا تجویز کی ہے:\n{medicine}\n{days} دن کے لیے، {start} سے {end} تک۔"
-  agreed: [ur]
-  voice: {en: "Shalamar has prescribed a medicine for your child. Its name, and the days to give it, are written in this message.", ur: "شالامار نے آپ کے بچے کے لیے ایک دوا تجویز کی ہے۔ اس کا نام اور اسے دینے کے دن اس پیغام میں لکھے ہیں۔"}
+  pa: "شالامار نے {name} لئی ایہہ دوائی لکھی اے:\n{medicine}\n{days} دن لئی، {start} توں {end} تک۔"
+  agreed: [ur, pa]
+  voice: {en: "Shalamar has prescribed a medicine for your child. Its name, and the days to give it, are written in this message.", ur: "شالامار نے آپ کے بچے کے لیے ایک دوا تجویز کی ہے۔ اس کا نام اور اسے دینے کے دن اس پیغام میں لکھے ہیں۔", pa: "شالامار نے تہاڈے بچے لئی اک دوائی لکھی اے۔ اوہدا ناں تے اوہنوں دین دے دن ایس میسج وچ لکھے نیں۔"}
 medicine.how.dose:
   en: "Shalamar will remind you at each dose ({times})."
   ur: "شالامار آپ کو ہر خوراک کے وقت یاد دلائے گا ({times})۔"
@@ -516,12 +534,14 @@ medicine.dose_options.missed:
 medicine.stop_reminders:
   en: "Stop reminders"
   ur: "ریمائنڈر بند کریں"
-  agreed: [ur]
+  pa: "ریمائنڈر بند کرو"
+  agreed: [ur, pa]
   aloud: false  # a button
 medicine.noted:
   en: "Noted."
   ur: "نوٹ کر لیا گیا۔"
-  agreed: [ur]
+  pa: "نوٹ کر لیا گیا۔"
+  agreed: [ur, pa]
 medicine.missed:
   en: "If you remember soon, give it now. If it is nearly time for the next dose, skip the missed one. Never give two doses together."
   ur: "اگر جلد یاد آ جائے تو ابھی دے دیں۔ اگر اگلی خوراک کا وقت قریب ہو تو رہ جانے والی چھوڑ دیں۔ کبھی دو خوراکیں ایک ساتھ نہ دیں۔"
@@ -554,8 +574,9 @@ medicine.daily_options.stopped:
 medicine.all:
   en: "Keep giving it until the course finishes on {end}, even if {name} seems better."
   ur: "{end} کو کورس ختم ہونے تک دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔"
-  agreed: [ur]
-  voice: {en: "Keep giving it until the course finishes, even if your child seems better.", ur: "کورس ختم ہونے تک دوا دیتے رہیں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔"}
+  pa: "{end} نوں کورس مکن تک دیندے رہو، بھاویں {name} بہتر لگے۔"
+  agreed: [ur, pa]
+  voice: {en: "Keep giving it until the course finishes, even if your child seems better.", ur: "کورس ختم ہونے تک دوا دیتے رہیں، چاہے آپ کے بچے کی طبیعت بہتر لگے۔", pa: "کورس مکن تک دوائی دیندے رہو، بھاویں تہاڈا بچہ بہتر لگے۔"}
 medicine.stopped:
   en: "Please keep giving it for all {days} days, as the doctor said, even if {name} seems better. If you are worried about the medicine, call Shalamar on 042-111-205-205."
   ur: "براہِ کرم ڈاکٹر کے کہنے کے مطابق پورے {days} دن دوا دیتے رہیں، چاہے {name} کی طبیعت بہتر لگے۔ اگر آپ دوا کے بارے میں پریشان ہیں تو شالامار کو 042-111-205-205 پر کال کریں۔"
@@ -583,27 +604,32 @@ medicine.side_options.not_reacted:
 medicine.stop_ask:
   en: "Stop the reminders for {name}'s medicine?\n{medicine}"
   ur: "کیا {name} کی دوا کے ریمائنڈر بند کر دیں؟\n{medicine}"
-  agreed: [ur]
-  voice: {en: "Stop the reminders for your child's medicine?", ur: "کیا آپ کے بچے کی دوا کے ریمائنڈر بند کر دیں؟"}
+  pa: "کی {name} دی دوائی دے ریمائنڈر بند کر دئیے؟\n{medicine}"
+  agreed: [ur, pa]
+  voice: {en: "Stop the reminders for your child's medicine?", ur: "کیا آپ کے بچے کی دوا کے ریمائنڈر بند کر دیں؟", pa: "کی تہاڈے بچے دی دوائی دے ریمائنڈر بند کر دئیے؟"}
 medicine.stop_options.confirm:
   en: "Yes, stop"
   ur: "ہاں، بند کریں"
-  agreed: [ur]
+  pa: "ہاں، بند کرو"
+  agreed: [ur, pa]
   aloud: false  # a button
 medicine.stop_options.keep:
   en: "Keep reminders"
   ur: "جاری رکھیں"
-  agreed: [ur]
+  pa: "جاری رکھو"
+  agreed: [ur, pa]
   aloud: false  # a button
 medicine.stop_done:
   en: "Reminders stopped. Please still give the medicine for all {days} days, as the doctor said."
   ur: "ریمائنڈر بند کر دیے گئے ہیں۔ دوا پھر بھی ڈاکٹر کے کہنے کے مطابق پورے {days} دن دیتے رہیں۔"
-  agreed: [ur]
-  voice: {en: "Reminders stopped. Please still give the medicine for all the days the doctor said.", ur: "ریمائنڈر بند کر دیے گئے ہیں۔ دوا پھر بھی ڈاکٹر کے کہنے کے مطابق تمام دن دیتے رہیں۔"}
+  pa: "ریمائنڈر بند کر دتے گئے نیں۔ دوائی فیر وی ڈاکٹر دے آکھے مطابق پورے {days} دن دیندے رہو۔"
+  agreed: [ur, pa]
+  voice: {en: "Reminders stopped. Please still give the medicine for all the days the doctor said.", ur: "ریمائنڈر بند کر دیے گئے ہیں۔ دوا پھر بھی ڈاکٹر کے کہنے کے مطابق تمام دن دیتے رہیں۔", pa: "ریمائنڈر بند کر دتے گئے نیں۔ دوائی فیر وی ڈاکٹر دے آکھے مطابق سارے دن دیندے رہو۔"}
 medicine.stop_kept:
   en: "The reminders will carry on."
   ur: "ریمائنڈر جاری رہیں گے۔"
-  agreed: [ur]
+  pa: "ریمائنڈر جاری رہن گے۔"
+  agreed: [ur, pa]
 medicine.reaction:
   en: "Stop giving the medicine. Take {name} to Shalamar emergency now, or call 1122."
   ur: "دوا دینا بند کر دیں۔ {name} کو ابھی شالامار ایمرجنسی لے جائیں، یا 1122 پر کال کریں۔"
@@ -613,7 +639,8 @@ medicine.reaction:
 medicine.already:
   en: "That is already recorded."
   ur: "یہ پہلے ہی درج ہو چکا ہے۔"
-  agreed: [ur]
+  pa: "ایہہ پہلاں ای درج ہو چکیا اے۔"
+  agreed: [ur, pa]
 medicine.stopped_by_doctor:
   en: "The doctor has stopped the reminders for {name}'s medicine:\n{medicine}"
   ur: "ڈاکٹر نے {name} کی دوا کے ریمائنڈر بند کر دیے ہیں: {medicine}"
@@ -648,8 +675,9 @@ emergency.extra.0:
 conversation.closing:
   en: "You're welcome. If you are worried about {name} again, send Hi to start a new check."
   ur: "کوئی بات نہیں۔ اگر آپ کو دوبارہ {name} کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔"
-  agreed: [ur]
-  voice: {en: "You're welcome. If you are worried about your child again, send Hi to start a new check.", ur: "کوئی بات نہیں۔ اگر آپ کو دوبارہ اپنے بچے کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔"}
+  pa: "کوئی گل نئیں۔ جے تہانوں دوبارہ {name} بارے فکر ہووے تے نویں جانچ شروع کرن لئی Hi بھیجو۔"
+  agreed: [ur, pa]
+  voice: {en: "You're welcome. If you are worried about your child again, send Hi to start a new check.", ur: "کوئی بات نہیں۔ اگر آپ کو دوبارہ اپنے بچے کے بارے میں فکر ہو تو نئی جانچ شروع کرنے کے لیے Hi بھیجیں۔", pa: "کوئی گل نئیں۔ جے تہانوں دوبارہ اپنے بچے بارے فکر ہووے تے نویں جانچ شروع کرن لئی Hi بھیجو۔"}
 signs.age_months.question:
   en: "How old is your child? You can say it in weeks, months or years."
   ur: "آپ کے بچے کی عمر کتنی ہے؟ آپ ہفتوں، مہینوں یا سالوں میں بتا سکتے ہیں۔"
@@ -668,9 +696,9 @@ signs.unable_to_drink.question:
   agreed: [ur, pa]
   voice_first: "signs.unable_to_drink.instruction"
 signs.vomits_everything.question:
-  en: "Does your child vomit up everything, even water?"
-  ur: "کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟"
-  pa: "کی بچے نوں جو کجھ وی دیو، سارا الٹی وچ نکل جاندا اے، پانی وی؟"
+  en: "In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?"
+  ur: "پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلایا، سب الٹی میں نکل گیا اور پیٹ میں کچھ نہیں ٹھہرا؟"
+  pa: "پچھلے 6 گھنٹیاں وچ کی بچے نوں جو کجھ وی کھوایا یاں پلایا، سارا الٹی وچ نکل گیا تے ڈھڈ وچ کجھ نئیں ٹھہریا؟"
   agreed: [ur, pa]
 signs.convulsions.question:
   en: "Has your child had a fit or convulsion during this illness?"
@@ -748,6 +776,11 @@ signs.diarrhoea.question:
   ur: "کیا آپ کے بچے کو دست لگے ہیں (پتلا یا پانی جیسا پاخانہ)؟"
   pa: "کی بچے نوں دست (پتلا یاں پانی ورگا پاخانہ) لگے نیں؟"
   agreed: [ur, pa]
+signs.diarrhoea_any_vomiting.question:
+  en: "Has your child vomited at all in the last 6 hours?"
+  ur: "کیا پچھلے 6 گھنٹوں میں آپ کے بچے کو ایک بار بھی الٹی ہوئی ہے؟"
+  pa: "کی پچھلے 6 گھنٹیاں وچ بچے نوں اک واری وی الٹی آئی اے؟"
+  agreed: [ur, pa]
 signs.diarrhoea_duration_days.question:
   en: "How many days has the diarrhoea been going on?"
   ur: "دست کتنے دنوں سے ہیں؟"
@@ -803,9 +836,9 @@ signs.skin_pinch_slow.question:
   pa: "کی چمڑی ہولی برابر ہوئی، پر 2 سیکنڈ توں گھٹ وچ؟"
   agreed: [ur, pa]
 signs.fever.question:
-  en: "Does your child have a fever (feels hot to touch, or a temperature of 99.5 °F or above)?"
-  ur: "کیا آپ کے بچے کو بخار ہے (چھونے پر جسم گرم لگتا ہے، یا درجہ حرارت 99.5 °F یا اس سے زیادہ ہے)؟"
-  pa: "کی بچے نوں بخار اے؟ (پنڈا ہتھ لان تے گرم، یاں ٹمپریچر 99.5 °F یاں ودھ)"
+  en: "Has your child had a fever during this illness, or does your child feel hot to touch now?"
+  ur: "کیا اس بیماری میں آپ کے بچے کو بخار ہوا ہے، یا ابھی چھونے پر جسم گرم لگتا ہے؟"
+  pa: "کی ایس بیماری وچ بچے نوں بخار ہویا اے، یاں ہنے ہتھ لان تے پنڈا گرم لگدا اے؟"
   agreed: [ur, pa]
 signs.fever_duration_days.question:
   en: "How many days has the fever been going on?"
@@ -874,9 +907,9 @@ signs.temperature_f.instruction:
   agreed: [ur, pa]
   aloud: false  # said in its question's voice note (voice_first)
 signs.temperature_f.question:
-  en: "What is the temperature in °F? If you cannot measure it now, type no."
-  ur: "درجہ حرارت °F میں کتنا ہے؟ اگر ابھی نہیں ماپ سکتے تو 'نہیں' لکھیں۔"
-  pa: "ٹمپریچر °F وچ کنا اے؟ جے ہنے نئیں ناپ سکدے تے 'نئیں' لکھو۔"
+  en: "What is your child's temperature in °F? If you have not measured it, tap Not measured."
+  ur: "آپ کے بچے کا درجہ حرارت °F میں کتنا ہے؟ اگر نہیں ماپا تو \"نہیں ماپا\" پر ٹیپ کریں۔"
+  pa: "بچے دا ٹمپریچر °F وچ کنا اے؟ جے نئیں ناپیا تے \"نئیں ناپیا\" دباؤ۔"
   agreed: [ur, pa]
   voice_first: "signs.temperature_f.instruction"
 signs.runny_nose.question:
@@ -1004,7 +1037,8 @@ signs.other_worry.question:
 modules.danger_signs.intro:
   en: "If you tap a wrong answer, type 'go back'. To see a picture or video, tap the button under a question."
   ur: "اگر آپ سے غلط جواب منتخب ہو جائے تو 'واپس' یا 'go back' لکھیں۔ تصویر یا ویڈیو دیکھنے کے لیے سوال کے نیچے والا بٹن دبائیں۔"
-  agreed: [ur]
+  pa: "جے تہاڈے کولوں غلط جواب چنیا جاوے تے 'واپس' یاں 'go back' لکھو۔ تصویر یاں ویڈیو ویکھن لئی سوال دے تھلے والا بٹن دباؤ۔"
+  agreed: [ur, pa]
 checkins.scheduled:
   en: "Shalamar will check on {name} in {days}."
   ur: "شالامار {days} بعد {name} کی خیریت معلوم کرے گا۔"
@@ -1024,11 +1058,11 @@ checkins.general.able_to_drink_now.text:
   agreed: [ur, pa]
   voice: {en: "In the last 6 hours, has your child been able to drink or breastfeed at all, even a little?", ur: "پچھلے 6 گھنٹوں میں کیا آپ کے بچے نے کچھ بھی پیا ہے یا ماں کا دودھ پیا ہے، چاہے تھوڑا سا ہی؟"}
 checkins.general.vomits_everything_now.text:
-  en: "Does {name} vomit up everything, even water?"
-  ur: "کیا {name} کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟"
-  pa: "کی {name} نوں جو کجھ وی دیو، سارا الٹی وچ نکل جاندا اے، پانی وی؟"
+  en: "In the last 6 hours, has {name} vomited up everything, every feed and every drink, so that nothing stayed down?"
+  ur: "پچھلے 6 گھنٹوں میں کیا {name} کو جو کچھ بھی کھلایا یا پلایا، سب الٹی میں نکل گیا اور پیٹ میں کچھ نہیں ٹھہرا؟"
+  pa: "پچھلے 6 گھنٹیاں وچ کی {name} نوں جو کجھ وی کھوایا یاں پلایا، سارا الٹی وچ نکل گیا تے ڈھڈ وچ کجھ نئیں ٹھہریا؟"
   agreed: [ur, pa]
-  voice: {en: "Does your child vomit up everything, even water?", ur: "کیا آپ کے بچے کو جو کچھ بھی دیں، سب الٹی میں نکل جاتا ہے، پانی بھی؟"}
+  voice: {en: "In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?", ur: "پچھلے 6 گھنٹوں میں کیا آپ کے بچے کو جو کچھ بھی کھلایا یا پلایا، سب الٹی میں نکل گیا اور پیٹ میں کچھ نہیں ٹھہرا؟", pa: "پچھلے 6 گھنٹیاں وچ کی بچے نوں جو کجھ وی کھوایا یاں پلایا، سارا الٹی وچ نکل گیا تے ڈھڈ وچ کجھ نئیں ٹھہریا؟"}
 checkins.general.fit_since_now.text:
   en: "Has {name} had a fit or convulsion since we last spoke?"
   ur: "پچھلی بات کے بعد سے کیا {name} کو دورہ پڑا ہے یا جھٹکے لگے ہیں؟"
@@ -1181,7 +1215,8 @@ child.other:
   en: "your other child"
   aloud: false  # a piece of other lines
   ur: "دوسرے بچے"
-  agreed: [ur]
+  pa: "دوجے بچے"
+  agreed: [ur, pa]
 resume.ask_new:
   en: "You have an assessment already under way. Carry on with it, or start again?"
   ur: "آپ کی ایک جانچ پہلے سے جاری ہے۔ اسے جاری رکھیں، یا دوبارہ شروع کریں؟"
@@ -1227,6 +1262,12 @@ answer.not_sure:
   ur: "پتہ نہیں"
   pa: "پتہ نئیں"
   agreed: [ur, pa]
+answer.not_measured:
+  en: "Not measured"
+  ur: "نہیں ماپا"
+  pa: "نئیں ناپیا"
+  agreed: [ur, pa]
+  aloud: false  # a button
 opening.not_about_health:
   en: "I can only help with {name}'s health. What is worrying you about {name} today? For example: fever, cough, loose motions, ear pain, or not feeding well."
   ur: "یہ چیٹ بوٹ صرف {name} کی صحت کے بارے میں مدد کر سکتا ہے۔ آج {name} کے بارے میں کیا پریشانی ہے؟ مثلاً: بخار، کھانسی، دست، کان میں درد، یا ٹھیک سے نہ کھانا پینا۔"
@@ -1309,7 +1350,13 @@ back.redo:
 retry.not_right:
   en: "That does not look right for this question. Please check again or say you are not sure."
   ur: "یہ اس سوال کے لیے ٹھیک نہیں لگتا۔ براہِ کرم دوبارہ دیکھیں یا بتا دیں کہ آپ کو پتہ نہیں۔"
-  agreed: [ur]
+  pa: "ایہہ ایس سوال لئی ٹھیک نئیں لگدا۔ مہربانی کر کے دوبارہ ویکھو یاں دس دیو کہ تہانوں پتہ نئیں۔"
+  agreed: [ur, pa]
+retry.temperature:
+  en: "Please send the number on the thermometer, or tap Not measured."
+  ur: "براہِ کرم تھرمامیٹر کا نمبر لکھیں، یا \"نہیں ماپا\" پر ٹیپ کریں۔"
+  pa: "تھرمامیٹر دا نمبر لکھو، یاں \"نئیں ناپیا\" دباؤ۔"
+  agreed: [ur, pa]
 retry.need_number:
   en: "Sorry, I need a number for that one — or just say you are not sure."
   ur: "معذرت، اس کے لیے ایک عدد چاہیے — یا بس بتا دیں کہ آپ کو پتہ نہیں۔"
@@ -1344,20 +1391,24 @@ description.welcome:
 description.menu_line:
   en: "Paediatrics (2 months to 5 years)"
   ur: "پیڈیاٹرکس (2 ماہ سے 5 سال)"
-  agreed: [ur]
+  pa: "پیڈیاٹرکس (2 مہینے توں 5 سال)"
+  agreed: [ur, pa]
 description.button:
   en: "Paediatrics"
   ur: "پیڈیاٹرکس"
-  agreed: [ur]
+  pa: "پیڈیاٹرکس"
+  agreed: [ur, pa]
   aloud: false  # a button
 description.register_line:
   en: "Please register at Shalamar's paediatrics desk first."
   ur: "براہِ کرم پہلے شالامار کے بچوں کے شعبے کے ڈیسک پر رجسٹر کروائیں۔"
-  agreed: [ur]
+  pa: "مہربانی کر کے پہلاں شالامار دے بچیاں دے شعبے دے ڈیسک تے رجسٹر کرواؤ۔"
+  agreed: [ur, pa]
 desk.ask_first:
   en: "Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your child's name, date of birth and your phone number so the chatbot can be used. Do you agree?"
   ur: "شالامار بچوں کے لیے ایک واٹس ایپ چیٹ بوٹ جانچ رہا ہے۔ آپ کی اجازت سے ہم آپ کے بچے کا نام، تاریخِ پیدائش اور آپ کا فون نمبر محفوظ کریں گے تاکہ چیٹ بوٹ استعمال ہو سکے۔ کیا آپ متفق ہیں؟"
-  agreed: [ur]
+  pa: "شالامار بچیاں لئی اک واٹس ایپ چیٹ بوٹ جانچ رہیا اے۔ تہاڈی اجازت نال اسیں تہاڈے بچے دا ناں، جمن دی تاریخ تے تہاڈا فون نمبر محفوظ کراں گے تاں جے چیٹ بوٹ ورتیا جا سکے۔ کی تسیں متفق او؟"
+  agreed: [ur, pa]
   aloud: false  # said by the desk, not sent
 desk.sheet.why.heading:
   en: "1. Why is this study being done?"
@@ -1446,7 +1497,8 @@ desk.sheet.contact.text:
 desk.slip_line:
   en: "Paediatrics chatbot on WhatsApp"
   ur: "پیڈیاٹرکس واٹس ایپ چیٹ بوٹ"
-  agreed: [ur]
+  pa: "پیڈیاٹرکس واٹس ایپ چیٹ بوٹ"
+  agreed: [ur, pa]
   aloud: false  # printed on the slip, not sent
 immunisation.schedule.birth:
   en: "birth"
@@ -1457,41 +1509,50 @@ immunisation.schedule.birth:
 immunisation.schedule.6_weeks:
   en: "6 weeks"
   ur: "6 ہفتے"
-  agreed: [ur]
+  pa: "6 ہفتے"
+  agreed: [ur, pa]
   aloud: false  # a piece of other lines
 immunisation.schedule.10_weeks:
   en: "10 weeks"
   ur: "10 ہفتے"
-  agreed: [ur]
+  pa: "10 ہفتے"
+  agreed: [ur, pa]
   aloud: false  # a piece of other lines
 immunisation.schedule.14_weeks:
   en: "14 weeks"
   ur: "14 ہفتے"
-  agreed: [ur]
+  pa: "14 ہفتے"
+  agreed: [ur, pa]
   aloud: false  # a piece of other lines
 immunisation.schedule.9_months:
   en: "9 months"
   ur: "9 مہینے"
-  agreed: [ur]
+  pa: "9 مہینے"
+  agreed: [ur, pa]
   aloud: false  # a piece of other lines
 immunisation.schedule.15_months:
   en: "15 months"
   ur: "15 مہینے"
-  agreed: [ur]
+  pa: "15 مہینے"
+  agreed: [ur, pa]
   aloud: false  # a piece of other lines
 asking.confirm_mention:
   en: "Earlier you mentioned \"{word}\". Just to confirm:"
   ur: "آپ نے پہلے \"{word}\" کا ذکر کیا تھا۔ تصدیق کے لیے:"
-  agreed: [ur]
+  pa: "تسیں پہلاں \"{word}\" دا ذکر کیتا سی۔ تصدیق لئی:"
+  agreed: [ur, pa]
 result.unnamed.headline:
   en: "Emergency: your child needs a doctor now."
   ur: "ایمرجنسی: آپ کے بچے کو ابھی ڈاکٹر کی ضرورت ہے۔"
-  agreed: [ur]
+  pa: "ایمرجنسی: تہاڈے بچے نوں ہنے ڈاکٹر دی لوڑ اے۔"
+  agreed: [ur, pa]
 result.unnamed.todo:
   en: "Take your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance."
   ur: "اپنے بچے کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔"
-  agreed: [ur]
+  pa: "اپنے بچے نوں ہنے شالامار ایمرجنسی لے جاؤ۔ ایتھے ہور میسجاں دی اڈیک نہ کرو۔ جے اوتھے نئیں پہنچ سکدے تے ایمبولینس لئی 1122 تے کال کرو۔"
+  agreed: [ur, pa]
 result.unnamed.keep_warm:
   en: "Keep your child warm on the way."
   ur: "راستے میں اپنے بچے کو گرم رکھیں۔"
-  agreed: [ur]
+  pa: "رستے وچ اپنے بچے نوں گرم رکھو۔"
+  agreed: [ur, pa]

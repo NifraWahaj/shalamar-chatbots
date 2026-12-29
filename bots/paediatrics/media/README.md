@@ -6,7 +6,7 @@ What the chatbot sends with its questions. Each one is named in the rulebook,
 | Kind | Files | In the rulebook | What the family gets |
 |---|---|---|---|
 | Picture | `<name>.jpg`, with labelled copies `<name>-en.jpg` and `<name>-ur.jpg` | `picture: <name>.jpg` | A "Show picture" button; the labelled copy in the family's language (Punjabi: the Urdu one) |
-| Clip | `<sign>.mp4`, with spoken copies `<sign>-en.mp4` and `<sign>-ur.mp4` (H.264 and AAC, under 30 seconds and 16 MB) | `video: <sign>.mp4` | A "Watch video" button; the copy in the family's language (Punjabi: the silent clip, which has no spoken copy) |
+| Clip | `<sign>.mp4`, with spoken copies `<sign>-en.mp4` and `<sign>-ur.mp4` (H.264 and AAC, under 30 seconds and 16 MB) | `video: <sign>.mp4` | A "Watch video" button; the clip with no words, in every language (the question is read aloud by its voice note); for stridor and wheeze, the copy with the recorded sound alone, `<sign>-sound.mp4` |
 | Voice note | `../languages/en/audio/<line id>.ogg`, `../languages/ur/audio/<line id>.ogg`, `../languages/pa/audio/<line id>.ogg` | none: found by the line's id in `../languages/lines.yaml` | The message read aloud |
 
 If a file is missing, the question is sent without it.
@@ -25,9 +25,9 @@ voice notes change.
 Two clips play a real recording after their spoken question. Both recordings are by James
 Heilman, MD, from Wikimedia Commons, licensed CC BY-SA 3.0
 (https://creativecommons.org/licenses/by-sa/3.0/). Changes: trimmed to 8 seconds, loudness
-evened out, and placed after a spoken question over a picture. The resulting clips
-(`stridor-en.mp4`, `stridor-ur.mp4`, `wheeze-en.mp4`, `wheeze-ur.mp4`) are shared under the
-same licence.
+evened out, and placed over a picture, alone or after a spoken question. The resulting clips
+(`stridor-en.mp4`, `stridor-ur.mp4`, `stridor-sound.mp4`, `wheeze-en.mp4`, `wheeze-ur.mp4`,
+`wheeze-sound.mp4`) are shared under the same licence.
 
 - Stridor, a 13-month-old child with croup: https://commons.wikimedia.org/wiki/File:Stridor_2OGG.ogg
 - Wheeze: https://commons.wikimedia.org/wiki/File:Wheeze2O.ogg

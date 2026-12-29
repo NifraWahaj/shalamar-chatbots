@@ -83,7 +83,7 @@ def children(engine) -> dict[str, dict]:
                     30, fever=True, fever_duration_days=v, fever_every_day=True
                 )
     for age in (2.5, 4, 8, 30):
-        for t in (100.2, 100.4, 102.0, 102.2):
+        for t in (99.4, 99.5, 100.2, 100.4, 102.0, 102.2):
             kids[f"age {age}: temperature {t}"] = child(age, fever=True, temperature_f=t)
     return kids
 

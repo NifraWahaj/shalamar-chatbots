@@ -15,3 +15,7 @@ Condition = str | Rules
 Facts = dict[str, Any]
 # How each answer was obtained: sign -> "asked_parent", "asked_coached"...
 Sources = dict[str, str]
+# Two ways an answer is come by (a source) that the code itself writes, beside those of the rulebook's
+# `confidence`: a measurement the family has not taken, and a sign a reading answered (`opens`).
+NOT_MEASURED = "not_measured"
+FROM_READING = "from_reading"

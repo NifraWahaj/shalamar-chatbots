@@ -44,8 +44,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [no] No
     [not sure] Not sure
 > yes
-< (audio signs.vomits_everything.question.ogg)
-< Does your child vomit up everything, even water?
+< In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -112,8 +111,14 @@ How many breaths did you count?
     [no] No
     [not sure] Not sure
 > no
-< (audio signs.fever.question.ogg)
-< Does your child have a fever (feels hot to touch, or a temperature of 99.5 °F or above)?
+< If you have a thermometer, put it under your child's arm for a minute.
+
+What is your child's temperature in °F? If you have not measured it, tap Not measured.
+    [not measured] Not measured
+< 🖼️
+    [show picture] Show picture
+> no
+< Has your child had a fever during this illness, or does your child feel hot to touch now?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -198,6 +203,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    <check 1> | cough_duration_days | 2.0 | asked_parent | 
    <check 1> | recurrent_wheeze | false | asked_parent | 
    <check 1> | diarrhoea | false | asked_parent | 
+   <check 1> | temperature_f | null | not_measured | 
    <check 1> | fever | false | asked_parent | 
    <check 1> | ear_problem | false | asked_parent | 
    <check 1> | oedema_both_feet | false | asked_coached | 
@@ -208,7 +214,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
 == findings
    <check 1> | COUGH_OR_COLD | green | 1 | rule matched | 1.0 | 
 == check-ins
-   <check 1> | scheduled | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "Does {name} vomit up everything, even water?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "better_now", "text": "Is {name} better than when we last spoke?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | 
+   <check 1> | scheduled | [{"key": "able_to_drink_now", "sign": "unable_to_drink", "text": "In the last 6 hours, has {name} been able to drink or breastfeed at all, even a little?", "improved_if": "yes", "if_not": "pink", "if_unsure": "pink"}, {"key": "vomits_everything_now", "sign": "vomits_everything", "text": "In the last 6 hours, has {name} vomited up everything, every feed and every drink, so that nothing stayed down?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "fit_since_now", "sign": "convulsions", "text": "Has {name} had a fit or convulsion since we last spoke?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "sleepy_now", "sign": "lethargic_or_unconscious", "text": "Is {name} so sleepy that they are hard to wake, or do they not respond to you when awake?", "improved_if": "no", "if_not": "pink", "if_unsure": "pink"}, {"key": "better_now", "text": "Is {name} better than when we last spoke?", "improved_if": "yes", "if_not": "yellow"}] | {} |  | 
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
@@ -227,7 +233,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    out | instruction | <check 1> | paediatrics | Offer your child a drink, or breastfeed if they still do. | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | yes | {"pending": "unable_to_drink"}
-   out | question | <check 1> | paediatrics | Does your child vomit up everything, even water? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | no | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | Has your child had a fit or convulsion during this illness? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "convulsions"}
@@ -250,7 +256,10 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    in | text | <check 1> | paediatrics | no | {"pending": "recurrent_wheeze"}
    out | question | <check 1> | paediatrics | Does your child have diarrhoea (loose or watery stools)? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.diarrhoea.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "diarrhoea"}
-   out | question | <check 1> | paediatrics | Does your child have a fever (feels hot to touch, or a tempe | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.fever.question.ogg"}
+   out | instruction | <check 1> | paediatrics | If you have a thermometer, put it under your child's arm for | {}
+   out | question | <check 1> | paediatrics | What is your child's temperature in °F? If you have not meas | {"options": [{"id": "not measured", "label": "Not measured"}], "offer": {"text": "\ud83d\uddbc\ufe0f", "options": [{"id": "show picture", "label": "Show picture"}]}}
+   in | text | <check 1> | paediatrics | no | {"pending": "temperature_f"}
+   out | question | <check 1> | paediatrics | Has your child had a fever during this illness, or does your | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | no | {"pending": "fever"}
    out | question | <check 1> | paediatrics | Does your child have ear pain, or fluid coming from the ear? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.ear_problem.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "ear_problem"}
@@ -278,5 +287,6 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
+   not_measured |  | <check 1> temperature_f | 
    immunisation | <child 1> | <check 1> True | 
    completed_assessment | <child 1> | <check 1> green | 

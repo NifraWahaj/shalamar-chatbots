@@ -9,6 +9,7 @@ codes.wrong_many: Some codes were not right or have expired. Try again, or call 
 codes.wrong_one: One code was not right or has expired. Try again, or call Shalamar on zero four two, one one one, two zero five, two zero five for a new one.
 doctor_chat.sent: Sent to Shalamar staff, who will reply here.
 emergency.reply: '*🔴 This may be an emergency.* Go to Shalamar Emergency now, or call one one two two. Don''t wait for a reply here.'
+language.retry: Please tap your language.
 language.switched: We will carry on in the language you chose.
 menu.back: Type menu at any time to come back to this list.
 menu.question: What would you like help with? Choose below.
@@ -22,4 +23,3 @@ read_aloud.turned_off: The questions will not be read out loud. Write "voice on"
 read_aloud.turned_on: The questions will be read out loud too. Write "voice off" to stop them.
 signup.unreadable: 'I can only read written messages, not photos, voice notes or documents. Please answer this question:'
 updated: This chatbot has been updated, so your check needs to start again. Your earlier answers will not be used. Send Hi to begin.
-language.retry: Please tap your language.

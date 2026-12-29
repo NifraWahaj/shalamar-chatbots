@@ -12,6 +12,7 @@ into the platform (src/shalamar/signup.py), except these agreed changes:
 - the language question opens with the chatbot's welcome the first time (28 Dec 2026);
 - Punjabi is a third language, and "Would you like the questions read out loud?" is asked once after the
   language (28 Dec 2026): "yes" in the scenes. Results end "always come to Shalamar".
+- the messages sent before a language is chosen have Punjabi too, after the Urdu (29 Dec 2026).
 
 tests/data/sign_up_messages.json holds the messages, recorded from the paediatric chatbot as it was
 (9857362) and those changes. Every scene goes through the real WhatsApp path.

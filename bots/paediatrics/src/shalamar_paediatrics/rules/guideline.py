@@ -148,11 +148,21 @@ def _read_by(engine: Engine, module: Rules, sign: str) -> list[Rule]:
     if module.get("gated_by") == sign:
         area = module["id"].split("_")[0]
         rules.append(_rule(f"A yes opens the {area} questions", "", source))
+        for reading in engine.signs.values():
+            if (opens := reading.get("opens")) and opens["sign"] == sign:
+                rules.append(_rule(f"{_reading(opens)} counts as a yes, and this is not asked", "", source))
+    opens = engine.signs[sign].get("opens")
+    if opens and module.get("gated_by") == opens["sign"]:
+        rules.append(_rule(f"{_reading(opens)} opens the {module['id'].split('_')[0]} questions", "", source))
     for c in module["classifications"]:
         if sign in collect_signs(c["when"], engine):
             name = plain.get(c["name"], c["name"].replace("_", " ").title())
             rules.append(_rule(name, OUTCOME_OF[c["colour"]], c.get("source") or source))
     return rules[::-1]
+
+
+def _reading(opens: Rules) -> str:
+    return f"A temperature of {opens['at_least']:g} °F or above"
 
 
 def _rule(name: str, outcome: str, where: str) -> Rule:
