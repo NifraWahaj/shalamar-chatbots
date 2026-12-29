@@ -11,6 +11,7 @@ added and staff are not asked to approve anything. Children are added only on th
 from helpers import Chat, e
 
 from shalamar import access as acc
+from shalamar import registering
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
@@ -89,3 +90,12 @@ def test_staff_adds_children(check, tmp_path):
         [o["label"].split(" ")[0] for o in listed.data["options"]],
         ["Ali", "Sana"],
     )
+
+
+def test_the_consent_page_is_in_every_language():
+    """The sheet and the question after it: staff read them out in the family's own language."""
+    form = registering._form("paediatrics")
+    every = [("en", False), ("ur", True), ("pa", True)]
+    assert [(said["language"], said["right_to_left"]) for said in form["sheet"]] == every
+    assert [(said["language"], said["right_to_left"]) for said in form["ask_first"]] == every
+    assert len({said["text"] for said in form["ask_first"]}) == 3

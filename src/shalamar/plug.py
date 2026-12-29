@@ -74,13 +74,14 @@ class Registers:
     many: str = "patients"
     several: bool = False  # more than one on a number
     fields: tuple[Field, ...] = (Field("name", "Name"),)
-    # What staff read to the family before ticking that they agree, and the line under the hospital's
-    # name on the slip they are given with the code: in English and, agreed, in Urdu. None: the tick
-    # alone, and the chatbot's name.
-    ask_first: tuple[str, str] = ("", "")
+    # What staff read to the family before ticking that they agree: in English, then in each other
+    # language, in the order of languages/languages.yaml ("" where it is not agreed). None: the tick alone.
+    ask_first: tuple[str, ...] = ("", "")
     # The longer sheet read out before it, if its study has one: each point's heading and words, as lines
     # of its catalogue, shown in every language that has them all.
     sheet: tuple[tuple[str, str], ...] = ()
+    # The line under the hospital's name on the slip they are given with the code: in English and,
+    # agreed, in Urdu. None: the chatbot's name.
     slip_line: tuple[str, str] = ("", "")
 
 
@@ -160,7 +161,8 @@ class Area:
     title: str
     questions: tuple[str, ...]  # ids in its Description.questions, each in one area only
     results: Mapping[str, Result] = dataclass_field(default_factory=dict)  # by an id of the chatbot's own
-    gated: bool = False  # the first question decides whether the others are asked
+    gated: bool = False  # one question decides whether those after it are asked: the first, or
+    gate_at: int = 0  # the one with this many before it, which are asked whatever its answer
 
 
 # The buttons under each of a reminder's questions, by what it asks; "stop" asks the stop question.
@@ -582,6 +584,8 @@ def path_problem(d: Description) -> str | None:
     for area in d.path:
         if not isinstance(area, Area) or not area.title.strip() or not area.questions:
             return "path: each must be a plug.Area with a title and at least one question"
+        if not 0 <= area.gate_at < len(area.questions):
+            return f"path: gate_at, in {area.title!r}, is not the place of one of its questions"
         for q in area.questions:
             if q not in d.questions:
                 return f"path: {q!r}, in {area.title!r}, is not one of its questions"

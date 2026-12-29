@@ -329,6 +329,10 @@ describe('Patient Registry', () => {
     );
     await user.click(screen.getByRole('tab', { name: 'پنجابی' }));
     expect(await screen.findByRole('region', { name: 'Sheet: پنجابی' })).toHaveAttribute('dir', 'rtl');
+    // Then the question itself, in all three.
+    expect(screen.getByText('Do you agree, for your child?')).toHaveAttribute('lang', 'en');
+    expect(screen.getByText('کیا آپ متفق ہیں؟')).toHaveAttribute('lang', 'ur');
+    expect(screen.getByText('کی تسیں متفق او؟')).toHaveAttribute('lang', 'pa');
   });
 
   // A family has one number, so a wrong digit sends every code to a stranger: staff must be

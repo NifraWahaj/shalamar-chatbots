@@ -39,7 +39,7 @@ EVENTS: dict[str, tuple[Any, ...]] = {
     "off_topic": ("First message not about the child: asked again", "assess"),
     "duplicate_overridden": ("Possible duplicate child registered anyway", "families", "warn"),
     "picture_shown": ("Family asked to see a picture", "assess"),
-    "not_measured": ("Temperature could not be measured", "assess"),
+    "not_measured": ("Temperature not measured", "assess"),
     "picture_after_unsure": ('Picture shown after "not sure"', "assess"),
     "emergency_bypass": ("Emergency answered for an unregistered number", "problems", "bad"),
     "injury_emergency": ("Injury in the family's words: sent to emergency", "assess", "bad"),
@@ -101,7 +101,7 @@ DETAILS = {
     "immunisation": "vaccine question answered",
     "picture_shown": "picture sent on WhatsApp",
     "picture_after_unsure": "picture sent after \u201cnot sure\u201d",
-    "not_measured": "temperature could not be measured",
+    "not_measured": "temperature not measured",
 }
 
 

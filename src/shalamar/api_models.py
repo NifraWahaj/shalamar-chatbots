@@ -352,6 +352,14 @@ class Sheet(Model):
     points: list[SheetPoint]
 
 
+class AskFirst(Model):
+    """What staff read to a family before it agrees, in one language."""
+
+    language: str
+    right_to_left: bool
+    text: str
+
+
 class ChatbotLanguage(Model):
     id: str
     name: str
@@ -366,7 +374,7 @@ class RegisterForm(Model):
     one: str = Field(description="What staff call a person registered for it.")
     many: str
     several: bool = Field(description="More than one on a number.")
-    ask_first: list[str] = Field(description="What staff read to the family first: English, Urdu; or blank.")
+    ask_first: list[AskFirst] = Field(description="What staff read to the family first, by language; or empty.")
     study: bool = Field(description="It asks families about its study, apart from using it.")
     sheet: list[Sheet] = Field(description="The longer sheet read out before it, by language; or empty.")
     slip_line: list[str] = Field(description="The slip's line for this chatbot: English, Urdu; or blank.")

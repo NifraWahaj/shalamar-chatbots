@@ -19,14 +19,17 @@ To change it later, type urdu, punjabi or english.
     [1] ہاں
     [2] نہیں
 > [taps] ہاں
+< (audio consent.text.ogg)
 < یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟
     [1] میں متفق ہوں
     [2] میں متفق نہیں ہوں
 > [taps] میں متفق ہوں
+< (audio study.text.ogg)
 < آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟
     [1] ہاں
     [2] نہیں
 > [taps] ہاں
+< (audio consent.thanks.ogg)
 < شکریہ۔
 
 کیا یہ Sana (2 سال) کے بارے میں ہے؟
@@ -56,7 +59,7 @@ To change it later, type urdu, punjabi or english.
 < (audio read_aloud.turned_on.ogg)
 < سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے "آواز بند" لکھیں۔
 > English
-< (audio language.switched.ogg)
+< (audio signs.vomits_everything.question.ogg)
 < We will carry on in English.
 
 In the last 6 hours, has your child vomited up everything, every feed and every drink, so that nothing stayed down?
@@ -107,7 +110,7 @@ In the last 6 hours, has your child vomited up everything, every feed and every 
    out | note | <check 1> | paediatrics | سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے "آواز بند" | {}
    in | text | <check 1> | paediatrics | English | {"pending": "vomits_everything"}
    out | note | <check 1> | paediatrics | We will carry on in English. | {}
-   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
+   out | question | <check 1> | paediatrics | In the last 6 hours, has your child vomited up everything, e | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.vomits_everything.question.ogg"}
    in | text | <check 1> | paediatrics | نہیں | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | Has your child had a fit or convulsion during this illness? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.convulsions.question.ogg"}
 == Audit Log

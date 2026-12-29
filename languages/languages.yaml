@@ -77,6 +77,7 @@ ur:
       - [ٹشو, ٹِشُو]
       - [پیپ, پِیپ]
       - ["8", آٹھ]
+      - [بیپ, beep]  # came out as "bap"
 # Punjabi in Shahmukhi (the Urdu letters). A line with no Punjabi goes in Urdu. No free Piper voice speaks it: its voice notes are recorded (tools/make_audio.py --from).
 pa:
   name: Punjabi
@@ -91,3 +92,7 @@ pa:
           years: سال, hours: گھنٹے, Jan: جنوری, Feb: فروری, Mar: مارچ, Apr: اپریل, May: مئی,
           Jun: جون, Jul: جولائی, Aug: اگست, Sep: ستمبر, Oct: اکتوبر, Nov: نومبر, Dec: دسمبر}
   joins: {", ": "، ", " or ": " یاں ", " and ": " تے "}
+  spoken:
+    fahrenheit: ڈگری فارن ہائیٹ
+    respell:
+      - [بیپ, beep]  # came out as "bap"

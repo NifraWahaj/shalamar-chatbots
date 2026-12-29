@@ -94,10 +94,11 @@ System Administrators work in every programme.
 2. If several chatbots are offered, tick each one that the family needs. **Read the text for each
    chatbot to the family**, in their language, then tick **The family agreed to use the chatbot**. Each
    chatbot requires its own tick, and the Audit Log records who ticked it. The Paediatrics chatbot has the
-   study's sheet in English, Urdu and Punjabi: select the tab for the family's language. If the family also
-   agrees to take part in the study, tick **The family also agreed to the study (optional)**. Registration
-   does not need it. The Audit Log records the answer, but the answer the family gives on WhatsApp is the
-   one that decides whether their checks are in the study export.
+   study's sheet in English, Urdu and Punjabi: select the tab for the family's language. The question to ask
+   after it is shown in all three languages. If the family also agrees to take part in the study, tick **The
+   family also agreed to the study (optional)**. Registration does not need it. The Audit Log records the
+   answer, but the answer the family gives on WhatsApp is the one that decides whether their checks are in
+   the study export.
 3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name and date of
    birth of each child. The MR number is optional: enter it if the child has one.
 4. Select **Register and issue code**. Each code is shown **once**, with a QR code. Read the code to the

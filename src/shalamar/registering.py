@@ -83,6 +83,12 @@ def _sheet(programme: str) -> list[dict]:
     return out
 
 
+def _ask_first(r: Registers) -> list[dict]:
+    """What staff read to the family before they agree, in each language it is agreed in."""
+    said = zip(languages.codes(), r.ask_first, strict=False)
+    return [{"language": c, "right_to_left": languages.right_to_left(c), "text": t} for c, t in said if t]
+
+
 def _form(programme: str) -> dict:
     r = declared(programme)
     return {
@@ -91,7 +97,7 @@ def _form(programme: str) -> dict:
         "one": r.one,
         "many": r.many,
         "several": r.several,
-        "ask_first": list(r.ask_first),
+        "ask_first": _ask_first(r),
         "study": any(d.study_question for d in programmes.described() if d.programme == programme),
         "sheet": _sheet(programme),
         "slip_line": list(r.slip_line),

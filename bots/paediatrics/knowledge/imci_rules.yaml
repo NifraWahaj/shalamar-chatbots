@@ -1179,8 +1179,9 @@ signs:
       is given; a Celsius reading is converted.
     instruction: !line signs.temperature_f.instruction
     question: !line signs.temperature_f.question
-    # The button, and what a family may type for it (whole message): not known, and not asked again.
-    # "Not sure" is asked once more, with the thermometer picture.
+    # The button, and what a family may type for it: not known, and not asked again. "Not sure" is
+    # asked once more, with the thermometer picture. `words` are the whole message; `says` may be part
+    # of a sentence ("sorry, we don't have a thermometer"), unless it also gives a reading.
     not_measured:
       button: !line answer.not_measured
       words: [not measured, didnt measure, did not measure, havent measured, have not measured, "no",
@@ -1189,6 +1190,22 @@ signs:
               nahi, nahin, nai, nahi mapa, nahin mapa, nahi napa, nahin napa, nai napya, nai naapya,
               thermometer nahi hai, thermometer nahin hai,
               نہیں, نہیں ماپا, نہیں ناپا, تھرمامیٹر نہیں ہے, نئیں, نئیں ناپیا, تھرمامیٹر نئیں اے]
+      says: [not measured, didnt measure, did not measure, havent measured, have not measured, not been measured,
+             cant measure, can not measure, cannot measure, couldnt measure, could not measure,
+             not able to measure, unable to measure, didnt check, did not check, havent checked, have not checked,
+             no thermometer, dont have thermometer, dont have a thermometer, dont have any thermometer,
+             dont have the thermometer, dont have our thermometer, dont own a thermometer,
+             do not have thermometer, do not have a thermometer, do not have any thermometer,
+             havent got a thermometer, have not got a thermometer, without a thermometer,
+             dont have one, do not have one, thermometer is broken, thermometer is not working,
+             thermometer isnt working, thermometer not working,
+             nahi mapa, nahin mapa, nai mapa, nahi napa, nahin napa, nai napa, nai napya, nahi napya, nai naapya,
+             mapa nahi, mapa nahin, napa nahi, napa nahin, thermometer nahi hai, thermometer nahin hai,
+             thermometer nai hai, thermometer nai ae, paas thermometer nahi, paas thermometer nahin,
+             kol thermometer nai, koi thermometer nahi, koi thermometer nahin, thermometer kharab,
+             نہیں ماپا, نہیں ناپا, ماپا نہیں, ناپا نہیں, نہیں ماپ, نہیں ناپ, تھرمامیٹر نہیں ہے, پاس تھرمامیٹر نہیں,
+             کوئی تھرمامیٹر نہیں, تھرمامیٹر موجود نہیں, تھرمامیٹر خراب,
+             نئیں ناپیا, نئیں ماپیا, ناپیا نئیں, نئیں ناپ, تھرمامیٹر نئیں اے, کول تھرمامیٹر نئیں, کوئی تھرمامیٹر نئیں]
     unclear: !line retry.temperature   # said when the reply is not a number
     unclear_twice: not sure            # then taken as not sure, and the check moves on
     reportable: coached
