@@ -15,6 +15,7 @@ COOKIE_SECURE=1 then), or passwords would travel in the clear.
 """
 
 import logging
+import re
 import threading
 from collections.abc import Sequence
 from pathlib import Path
@@ -41,6 +42,7 @@ from shalamar import (
     sources,
 )
 from shalamar.media import find as find_media
+from shalamar.paths import ROOT
 from shalamar.store import PlatformStore
 
 log = logging.getLogger("shalamar.web")  # not __name__: run as -m it is "__main__"
@@ -192,6 +194,23 @@ def media_file(name: str):
     if not kind or not path.is_file():
         return _send(404, b'{"error": "not found"}', "application/json")
     return _send_file(path, kind)
+
+
+# Help's videos (frontend/src/features/help): help-videos/<lesson id>.mp4, captions in <lesson id>.vtt.
+HELP_VIDEOS = ROOT / "help-videos"
+_HELP_VIDEO = re.compile(r"[a-z][a-z0-9-]*\.(mp4|vtt)")
+
+
+@router.api_route("/help-videos/{name}", methods=["GET", "HEAD"])
+def help_video(name: str, request: Request):
+    """A Help video or its captions, for signed-in staff who may open Help; 404 until it is added."""
+    user = _user(request)
+    if user is None or not accounts.allowed(user, "view_training"):
+        return _send(404, b'{"error": "not found"}', "application/json")
+    path = HELP_VIDEOS / name
+    if not _HELP_VIDEO.fullmatch(name) or not path.is_file():
+        return _send(404, b'{"error": "not found"}', "application/json")
+    return _send_file(path, MEDIA_TYPES[path.suffix])
 
 
 @router.get("/sources/{programme}/{source_id}")

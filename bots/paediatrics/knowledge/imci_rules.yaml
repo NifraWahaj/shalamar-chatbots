@@ -521,14 +521,19 @@ home_care:
         - !line home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0
 
 consent:
-  # Asked once, the first time a family uses the chatbot (after their code).
-  # The liability line  is in the middle; the result footer is its short form.
-  # Short, in the family's own language (asked first). The liability line is in the thanks.
+  # Asked once, the first time a family uses the chatbot (after their code), in the family's own
+  # language (asked first): what the chatbot is and is not (the result footer is its short form);
+  # a family that does not agree is asked nothing more.
   text: !line consent.text
   agree: !line consent.agree
   decline: !line consent.decline
   thanks: !line consent.thanks
   declined: !line consent.declined
+  # Then the study, optional: either answer carries on; only a yes is in the study export.
+  study: !line study.text
+  study_yes: !line study.yes
+  study_no: !line study.no
+  study_declined: !line study.declined
   # What staff read to the parent at the desk before a child is registered: the seven points of the
   # study's information for families, in each language that has all of them.
   sheet:

@@ -15,7 +15,8 @@ export const lessons: Lesson[] = [
   {
     id: 'paediatrics-case',
     title: 'Read a child’s case',
-    needs: ['view_cases'],
+    needs: ['view_cases', 'record_findings'],
+    video: true,
     steps: [
       'Every check ends in exactly one of the three results, decided by the Pakistan IMNCI chart booklet (2019) and nothing else.',
       'Path shows the route through the IMNCI questions; “Why” names the rule and opens the exact booklet page.',
@@ -41,6 +42,15 @@ export const lessons: Lesson[] = [
     steps: [
       'Send a check-in now instead of waiting for its time, or add a medicine follow-up with dose reminders.',
       'The bell also shows a family who cannot get to hospital, a check-in that is worse, and a family that went quiet.',
+    ],
+  },
+  {
+    id: 'paediatrics-move-check',
+    title: 'Move a check to another child',
+    needs: ['move_case'],
+    steps: [
+      'If a parent answered about a different child in the family, open the case and choose “This check is not about …?”.',
+      'Pick the right child. The case moves to them, and the case shows who moved it and when.',
     ],
   },
 ];

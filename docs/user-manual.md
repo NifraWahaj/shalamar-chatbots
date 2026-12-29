@@ -92,9 +92,12 @@ System Administrators work in every programme.
    uses on WhatsApp and state whose number it is. If the number is already registered, select **Open it**
    instead.
 2. If several chatbots are offered, tick each one that the family needs. **Read the text for each
-   chatbot to the family**, in their language, then tick **The family agreed**. Each chatbot requires its own tick, and the
-   Audit Log records who ticked it. The Paediatrics chatbot has the study's sheet in English, Urdu and
-   Punjabi: select the tab for the family's language. The Punjabi is marked as a draft until it is approved.
+   chatbot to the family**, in their language, then tick **The family agreed to use the chatbot**. Each
+   chatbot requires its own tick, and the Audit Log records who ticked it. The Paediatrics chatbot has the
+   study's sheet in English, Urdu and Punjabi: select the tab for the family's language. If the family also
+   agrees to take part in the study, tick **The family also agreed to the study (optional)**. Registration
+   does not need it. The Audit Log records the answer, but the answer the family gives on WhatsApp is the
+   one that decides whether their checks are in the study export.
 3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name, date of birth
    and MR number of each child.
 4. Select **Register and issue code**. Each code is shown **once**, with a QR code. Read the code to the
@@ -108,12 +111,13 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
 
 1. The chatbot asks which language the family prefers: English, Urdu or Punjabi.
 2. It asks once whether the family wants voice notes as well.
-3. The Paediatrics chatbot then asks for consent in one short message in that language. The message
-   states that the chatbot is part of a research study, that the answers are saved for Shalamar doctors
-   and used without names, that taking part is the family's choice, and that they can stop at any time by
-   contacting Shalamar.
-4. If the family agrees, one more message states that the chatbot does not diagnose or replace a doctor.
-   If the family does not agree, the chatbot asks no questions.
+3. The Paediatrics chatbot then asks the family to agree to use it, in one short message in that
+   language. The message states that the chatbot only tells them how urgently the child should be seen,
+   that it does not diagnose or replace a doctor, and that the answers are saved for Shalamar doctors. If
+   the family does not agree, the chatbot asks no questions.
+4. If the family agrees, the chatbot asks whether their answers may be used in the study, without names.
+   The answer is optional: after yes or no, the check goes on in the same way. Only the checks of a family
+   that said yes are in the study export.
 
 ### Finding and correcting a family
 
@@ -334,11 +338,13 @@ The reply to an emergency that a family types depends on the state of the family
 - **Withdrawal does not delete any records.** Messages, check-ins and reminders from the chatbot stop, and
   the family is excluded from the study export. Earlier messages and answers are kept. To delete them, use
   **Remove family**.
-- **Staff cannot reverse a withdrawal.** If the family writes again, the chatbot asks for consent again.
-  If the family agrees, their earlier checks are included in the study export again. If the family
-  refuses, the checks remain excluded.
+- **Staff cannot reverse a withdrawal.** If the family writes again, the chatbot asks both questions
+  again. If the family agrees and says yes to the study, their earlier checks are included in the study
+  export again. Otherwise, the checks remain excluded.
 - **A family that refuses consent is asked no questions**, and is told to call Shalamar if the child is
   unwell.
+- **A family that says no to the study is checked as usual.** Their checks appear on the case pages but
+  never in the study export.
 
 ### Messages from staff
 

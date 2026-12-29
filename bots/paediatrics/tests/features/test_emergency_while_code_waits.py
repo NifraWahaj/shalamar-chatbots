@@ -51,6 +51,7 @@ def family(tmp_path, monkeypatch):
         say(language, phone)
         say("yes", phone)  # voice notes
         say("1", phone)  # I agree
+        say("1", phone)  # yes to the study
         return kids
 
     def reissue(kid, phone: str = PHONE) -> None:

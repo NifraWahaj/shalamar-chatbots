@@ -45,8 +45,6 @@ child_codes.switching: Switching to the other child. What you told us about the 
 consent.agree: I agree
 consent.decline: I don't agree
 consent.declined: No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on zero four two, one one one, two zero five, two zero five or come to Shalamar emergency. If you change your mind, send Hi.
-consent.text: Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
-consent.thanks: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
 conversation.closing: You're welcome. If you are worried about your child again, send Hi to start a new check.
 description.menu_line: Paediatrics, 2 months to 5 years,
 description.register_line: Please register at Shalamar's paediatrics desk first.

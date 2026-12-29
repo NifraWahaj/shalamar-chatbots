@@ -15,7 +15,7 @@ import { ChoiceSelect } from './ChoiceSelect';
 import type { Checked } from './sections';
 
 type Person = { key: number; values: Record<string, string>; saved: boolean };
-type Part = { agreed: boolean; people: Person[]; error: string | null };
+type Part = { agreed: boolean; study: boolean; people: Person[]; error: string | null };
 /** What is known of the number typed: already this staff member's to open, or another chatbot's. */
 type Known = 'new' | 'ours' | 'elsewhere';
 
@@ -44,7 +44,7 @@ export function RegisterForm({ forms, onClose, onCodes, onOpenNumber, checked }:
   const [error, setError] = useState<string | null>(null);
   const [parts, setParts] = useState<Record<string, Part>>(() =>
     forms.length === 1 && forms[0]
-      ? { [forms[0].programme]: { agreed: false, people: [person(forms[0])], error: null } }
+      ? { [forms[0].programme]: { agreed: false, study: false, people: [person(forms[0])], error: null } }
       : {},
   );
 
@@ -58,7 +58,9 @@ export function RegisterForm({ forms, onClose, onCodes, onOpenNumber, checked }:
 
   const pick = (f: Form, on: boolean) =>
     setParts(({ [f.programme]: was, ...rest }) =>
-      on ? { ...rest, [f.programme]: was ?? { agreed: false, people: [person(f)], error: null } } : rest,
+      on
+        ? { ...rest, [f.programme]: was ?? { agreed: false, study: false, people: [person(f)], error: null } }
+        : rest,
     );
 
   /** Looked up when the number is typed in full, so staff are told before filling in the rest. */
@@ -100,6 +102,7 @@ export function RegisterForm({ forms, onClose, onCodes, onOpenNumber, checked }:
               programme: f.programme,
               values: p.values,
               agreed: part.agreed,
+              study: part.study,
               to_existing: existing,
               confirm_duplicate,
             }),
@@ -271,6 +274,8 @@ function PartForm({
         form={f}
         agreed={part.agreed}
         onChange={(agreed) => onChange({ agreed })}
+        study={part.study}
+        onStudy={(study) => onChange({ study })}
         disabled={part.people.some((p) => p.saved)}
       />
       {f.fields.length > 0 &&

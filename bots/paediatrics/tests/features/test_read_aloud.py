@@ -66,7 +66,8 @@ def choose(conv, language, c=None):
     """The language (and yes to voice notes, helpers.Chat), then agreeing. Returns
     everything said from the language on."""
     said = (c or conv).handle(CH, PHONE, language)
-    return said + (c or conv).handle(CH, PHONE, "I agree")
+    said += (c or conv).handle(CH, PHONE, "I agree")
+    return said + (c or conv).handle(CH, PHONE, "Yes")  # yes to the study
 
 
 def first_sign_question(conv, store, replies=None, answer="ہاں"):
@@ -139,6 +140,7 @@ def test_asked_once_after_the_language_and_read_aloud(check, tmp_path):
     check("then the consent", "agree" in [o["id"] for o in after[-1].data.get("options", [])], True)
     check("kept", store.family_read_aloud(PHONE), True)
     conv.handle(CH, PHONE, "I agree")
+    conv.handle(CH, PHONE, "Yes")  # yes to the study
     sign, question = first_sign_question(conv, store)
     check("spoken", question.data.get("audio"), f"audio/ur-{voice.voice()}/signs.{sign}.question.ogg")
 
@@ -153,6 +155,7 @@ def test_text_only(check, tmp_path):
     conv.handle(CH, PHONE, "No, text only")
     check("kept", store.family_read_aloud(PHONE), False)
     conv.handle(CH, PHONE, "I agree")
+    conv.handle(CH, PHONE, "Yes")  # yes to the study
     check("no recording on a question", first_sign_question(conv, store)[1].data.get("audio"), None)
 
 
@@ -298,23 +301,21 @@ def test_language_question_is_asked_in_both_languages(check, tmp_path):
     check("and in Urdu", "آپ کون سی زبان استعمال کرنا چاہیں گے؟" in said, True)
 
 
-def test_consent_says_it_is_a_study(check, tmp_path):
-    """The consent says it is a research study, that taking part is voluntary, and that they can stop."""
-    _store, conv, code = registered(tmp_path)
+def test_the_study_is_asked_apart_and_is_a_choice(check, tmp_path):
+    """After agreeing to use the chatbot: the study, which says it is their choice and that the chatbot
+    helps them the same either way. A no carries on, and is kept out of the study."""
+    store, conv, code = registered(tmp_path)
     conv.handle(CH, PHONE, code)
-    said = words(conv.handle(CH, PHONE, "English"))
-    check("says it is a research study", "research study" in said, True)
-    check("says taking part is their choice", "Taking part is your choice" in said, True)
-    check(
-        "says they can stop taking part by contacting Shalamar",
-        "You can stop taking part at any time by contacting Shalamar." in said,
-        True,
-    )
-    _store2, conv2, code2 = registered(tmp_path, "ur.db")
-    conv2.handle(CH, PHONE, code2)
-    # The Urdu once its new wording is agreed; English until then.
-    urdu_consent = words(conv2.handle(CH, PHONE, "Urdu"))
-    check("in Urdu, for an Urdu family", "تحقیق" in urdu_consent, True)
+    consent = words(conv.handle(CH, PHONE, "English"))
+    check("the consent does not ask about the study", "study" in consent, False)
+    said = words(conv.handle(CH, PHONE, "I agree"))
+    check("then the study", "may be used in a research study" in said, True)
+    check("says it is their choice", "It is your choice." in said, True)
+    check("says no changes nothing", "the chatbot will still help you in the same way" in said, True)
+    after = words(conv.handle(CH, PHONE, "No"))
+    check("a no is told it is kept out", "will not be used in the study" in after, True)
+    check("and the chatbot carries on", "Is this about" in after, True)
+    check("kept as a no", store.study(PHONE, "paediatrics"), False)
 
 
 def test_consent_fits_in_a_whatsapp_button_message(check, tmp_path):

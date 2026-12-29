@@ -138,7 +138,8 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
    number must be registered and a code accepted. Until then, every message receives only the
    sign-up reply. The same applies to a chatbot whose code was replaced, until the family sends the
    new code. The family then chooses a language and gives each chatbot's consent the first time it
-   is used (`plug.Description`). The router (`router.py`) passes every later message to the chatbot
+   is used (`plug.Description`). A chatbot with a study question (`study_question`) asks it next:
+   either answer carries on, and only a yes puts the family in the study export (`study.py`). The router (`router.py`) passes every later message to the chatbot
    through its hooks (`router.Bot`), in the same way for every chatbot, including Paediatrics
    (`shalamar_paediatrics.bot`). If a chatbot fails or exceeds its time limit, the family receives
    the platform's "not available" line (`knowledge/platform.yaml`) and the chatbot's staff receive an
@@ -466,6 +467,10 @@ DESCRIPTION = Description(
     consent_decline="I don't agree",
     consent_thanks="Thank you.",
     consent_declined="No problem. You can write again at any time.",
+    # Optional: a study question after the consent; either answer carries on, and only a yes is in
+    # the study export. study_yes and study_no are buttons, at most 20 characters.
+    # study_question="May we use your answers in a study, without your name?",
+    # study_yes="Yes", study_no="No", study_declined="No problem, they will not be used.",
     # For the staff pages: every result a case can come to, most urgent first.
     outcomes=(
         Outcome("emergency", "Emergency", "red"),
@@ -1268,7 +1273,18 @@ const pages: BotPages = { parts: { visits: Visits } };
 export default pages;
 ```
 
-`help` in `index.ts` adds the chatbot's own lessons to the Help page.
+`help` in `index.ts` adds the chatbot's own lessons to the Help page, under the chatbot's name.
+
+**Help stays in step with the code.** Each lesson is one task and names the permissions it needs
+(`needs`), so each account sees only its own tasks. Three checks fail when Help falls behind:
+
+- `HelpPage.test.tsx`: every permission in `src/shalamar/permissions.py` is in a lesson's `needs`
+  (or in `NO_LESSON`), and every portal page has an entry in `PAGE_HELP`, the lesson its ? opens.
+- `tools/check_help.sh` (the "Help kept current" check on pull requests): a change to a staff page,
+  a chatbot's staff pages or the permissions also changes Help, or a commit message has the line
+  `Help: unchanged`.
+- A lesson with `video: true` shows its Watch button only once `help-videos/<lesson id>.mp4` exists
+  (see `help-videos/README.md`). Record the video again when a page it shows changes.
 
 - **The platform checks who is asking** before either method is called: signed in, working in this programme, and allowed `needs` (to see it) or `acts` (to do something on it). It writes the Audit Log. `ref` is always one of your own cases, or `None` for a page in the menu.
 - **`where="menu"`** places the part in the account menu, under the chatbot's name.

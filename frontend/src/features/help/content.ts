@@ -2,10 +2,11 @@ import type { Schemas } from '@/api/client';
 import type { Capability } from '@/features/auth/api';
 
 /**
- * Help for the staff portal: short lessons written from what the staff pages do today, in four
- * groups. Each lesson names what an account must be allowed to do to need it (`needs`: any one
- * of these); an empty list is for everyone. So any role, including one added later, sees the
- * lessons for what it can do, with no list of roles to keep in step.
+ * Help for the staff portal: one short lesson per task, in four groups under General; each chatbot
+ * adds its own lessons (frontend/src/bots/<programme>/help.ts). Each lesson names what an account
+ * must be allowed to do to need it (`needs`: any one of these); an empty list is for everyone. So
+ * any role, including one added later, sees the lessons for what it can do, with no list of roles
+ * to keep in step. HelpPage.test.tsx fails if a permission or a portal page has no lesson.
  */
 
 export type Lesson = {
@@ -15,6 +16,8 @@ export type Lesson = {
   steps: string[];
   tip?: string;
   results?: Schemas['ProgrammeOutcome'][];
+  /** A short video of the task: help-videos/<id>.mp4. Its Watch button shows once the file is there. */
+  video?: boolean;
 };
 export type Stage = { id: string; title: string; summary: string; lessons: Lesson[] };
 
@@ -34,19 +37,6 @@ export const STAGES: Stage[] = [
           'Sign out from the account menu (your initials, top right) when you leave a shared computer.',
         ],
         tip: 'Never share your password. Every action is recorded in the Audit Log under your name.',
-      },
-      {
-        id: 'roles',
-        title: 'What your account can do',
-        needs: [],
-        steps: [
-          'Your roles show under your name in the account menu (for example Doctor, Registration Officer).',
-          'Doctors see and act on triage cases; Viewers see them read-only.',
-          'Programme Leads do all that Doctors do. They also pause their own chatbots, send announcements, withdraw a family from the study, download its data and read the Audit Log.',
-          'Registration Officers register families, give them their codes and correct phone numbers; they do not see cases.',
-          'System Administrators manage accounts, roles, the chatbot service and the Audit Log, and delete a family’s records on request; they do not see cases.',
-        ],
-        tip: 'If you need a page you cannot see, ask a System Administrator to check your role.',
       },
       {
         id: 'menu',
@@ -69,6 +59,7 @@ export const STAGES: Stage[] = [
         id: 'register-family',
         title: 'Register a family',
         needs: ['use_registry'],
+        video: true,
         steps: [
           'Open Patient Registry and press “Register a family”.',
           'Enter the mobile number the family uses on WhatsApp and whose it is. If it is already registered, press “Open it”.',
@@ -82,6 +73,7 @@ export const STAGES: Stage[] = [
         id: 'codes',
         title: 'Give each person their code',
         needs: ['use_registry'],
+        video: true,
         steps: [
           'After registering, each person’s 6-digit code is shown once. Read it out or copy it for the family.',
           'The family sends the code to Shalamar on WhatsApp from the registered number. It works only from that number.',
@@ -93,7 +85,7 @@ export const STAGES: Stage[] = [
       {
         id: 'records',
         title: 'Keep records right',
-        needs: ['use_registry'],
+        needs: ['use_registry', 'correct_number', 'remove_family'],
         steps: [
           'Open the family, then use the ⋮ menu beside a person to correct their details, give a new code or add an MR number.',
           'To add another chatbot to a family, open them and press Add beside its name. Stop ends one chatbot and keeps its records.',
@@ -131,7 +123,8 @@ export const STAGES: Stage[] = [
       {
         id: 'act',
         title: 'Act on a case',
-        needs: ['act_on_cases'],
+        needs: ['act_on_cases', 'take_cases', 'review_cases'],
+        video: true,
         steps: [
           'Take the case so others know you are looking after it; mark it reviewed when done.',
           'Stop chatbot if a person should handle the family: choose a ready message (for example “A member of staff will contact you”).',
@@ -162,6 +155,7 @@ export const STAGES: Stage[] = [
         id: 'pause',
         title: 'Pause the chatbot for everyone',
         needs: ['pause_chatbot'],
+        video: true,
         steps: [
           'Chatbot availability pauses the chatbot for every family, with a reason (for example maintenance).',
           'With more than one chatbot, choose one of those you work in. Only staff who work in every chatbot can pause all of them.',
@@ -173,6 +167,7 @@ export const STAGES: Stage[] = [
         id: 'announce',
         title: 'Hospital announcements',
         needs: ['send_announcements'],
+        video: true,
         steps: [
           'Open Hospital announcements, add a heading if you want one, and write the message.',
           'With more than one chatbot, choose who it is for: all families, or the families of a chatbot you work in. The page shows how many it reaches now.',
@@ -190,15 +185,51 @@ export const STAGES: Stage[] = [
       },
       {
         id: 'audit',
-        title: 'The Audit Log and privacy',
-        needs: [],
+        title: 'The Audit Log',
+        needs: ['read_audit', 'export_audit', 'read_audit_patients'],
         steps: [
           'Every sign-in, registration, code, case action and announcement is recorded with who did it and when.',
           'The Audit Log shows System Administrators case numbers and family references, not patients’ names, numbers or notes. Programme Leads see those details for their own programmes.',
+          'Export (CSV) downloads the entries shown, for those allowed to export it.',
+        ],
+      },
+      {
+        id: 'privacy',
+        title: 'Privacy',
+        needs: [],
+        steps: [
+          'Every action you take is recorded in the Audit Log under your name.',
           'Look only at the cases you need for your work; patient details stay inside Shalamar.',
           'Report anything unexpected (a wrong result, a message that did not arrive) to the project team.',
         ],
       },
+      {
+        id: 'staff',
+        title: 'Staff accounts and roles',
+        needs: ['manage_staff', 'manage_access'],
+        video: true,
+        steps: [
+          'Staff Accounts: fill in “Add a staff member”, including the job title, and check the roles it starts with.',
+          'In the list, Change beside someone’s roles sets their roles and programmes. Reset password and Deactivate are on the right; Deactivate when they leave.',
+          'Roles and permissions: each role lists what it allows. Use Add role, or change what a role allows, then Review and save.',
+        ],
+        tip: 'Give each person only the roles their work needs.',
+      },
     ],
   },
 ];
+
+/** Permissions no lesson is for: what they give is explained where it shows. */
+export const NO_LESSON: Capability[] = ['view_training', 'all_programmes', 'see_system_details'];
+
+/** Which lesson the ? in the green bar opens on each portal page. */
+export const PAGE_HELP: Record<string, string> = {
+  '/admin': 'list',
+  '/families': 'register-family',
+  '/announcements': 'announce',
+  '/availability': 'pause',
+  '/audit': 'audit',
+  '/staff': 'staff',
+  '/access': 'staff',
+  '/help': '',
+};

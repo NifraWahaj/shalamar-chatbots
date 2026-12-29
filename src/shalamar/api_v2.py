@@ -461,6 +461,7 @@ def register_person(body: m.RegisterPersonIn, user: Registrar, store: Store, cal
             dict(body.values),
             relation=body.relation,
             agreed=body.agreed,
+            study=body.study,
             confirmed=body.confirm_duplicate,
             to_existing=body.to_existing,
         )

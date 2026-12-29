@@ -46,6 +46,7 @@ def asked(kids, language="en"):
     store.enrol(PHONE, "MR-1", "", acc.otp_expiry(), by="test", programmes={"paediatrics"})
     store.grant_access(PHONE)
     store.set_consent(PHONE, "paediatrics", "agreed")
+    store.set_study(PHONE, "paediatrics", True)
     store.set_family_language(PHONE, language)
     store.set_programmes(PHONE, {"paediatrics"})
     home = store.household_for("phone", PHONE)

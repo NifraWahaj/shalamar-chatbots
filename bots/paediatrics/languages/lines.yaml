@@ -301,9 +301,9 @@ home_care.by_classification.breastfeeding_6_months_to_2_years.steps.0:
   pa: "2 سال تک جنی وار بچہ چاہوے ماں دا دودھ پلاؤ، تے روز دا کھانا وی دیو۔"
   agreed: [ur, pa]
 consent.text:
-  en: "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?"
-  ur: "یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟"
-  pa: "ایہہ چیٹ بوٹ شالامار ہسپتال دی اک تحقیق دا حصہ اے۔ تہاڈے جواب محفوظ کیتے جاندے نیں تاں جے شالامار دے ڈاکٹر اوہناں نوں ویکھ سکن، تے ایس مطالعے وچ تہاڈے ناواں توں بغیر ورتے جان گے۔ ایہدے وچ حصہ لینا تہاڈی مرضی اے، تے جے تسیں انکار کرو تے تہاڈے بچے دے علاج تے کوئی فرق نئیں پوے گا۔ تسیں شالامار نال رابطہ کر کے کسے ویلے وی حصہ لینا بند کر سکدے او۔ کی تسیں متفق او؟"
+  en: "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?"
+  ur: "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟"
+  pa: "ایہہ چیٹ بوٹ صرف ایہہ دسدا اے کہ تہاڈے بچے نوں کنی چھیتی وکھانا ضروری اے۔ ایہہ تشخیص نئیں کردا تے ڈاکٹر دا متبادل نئیں، تے صرف ایہدے مشورے تے کیتے گئے فیصلیاں دی ذمہ داری شالامار ہسپتال تے نئیں۔ تہاڈے جواب محفوظ کیتے جاندے نیں تاں جے شالامار دے ڈاکٹر اوہناں نوں ویکھ سکن۔ کی تسیں متفق او؟"
   agreed: [ur, pa]
 consent.agree:
   en: "I agree"
@@ -316,15 +316,31 @@ consent.decline:
   pa: "میں راضی نئیں"
   agreed: [ur, pa]
 consent.thanks:
-  en: "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone."
-  ur: "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔"
-  pa: "ایہہ چیٹ بوٹ صرف ایہہ دسدا اے کہ تہاڈے بچے نوں کنی چھیتی وکھانا ضروری اے۔ ایہہ تشخیص نئیں کردا تے ڈاکٹر دا متبادل نئیں، تے صرف ایہدے مشورے تے کیتے گئے فیصلیاں دی ذمہ داری شالامار ہسپتال تے نئیں۔"
+  en: "Thank you."
+  ur: "شکریہ۔"
+  pa: "تہاڈی مہربانی۔"
   agreed: [ur, pa]
 consent.declined:
   en: "No problem, the chatbot will not ask any questions. If your child is unwell, call Shalamar on 042-111-205-205 or come to Shalamar emergency. If you change your mind, send Hi."
   ur: "کوئی بات نہیں، چیٹ بوٹ کوئی سوال نہیں پوچھے گا۔ اگر آپ کا بچہ بیمار ہو تو شالامار کو 042-111-205-205 پر کال کریں یا شالامار ایمرجنسی آئیں۔ اگر آپ کا ارادہ بدل جائے تو Hi بھیجیں۔"
   pa: "کوئی گل نئیں، چیٹ بوٹ کوئی سوال نئیں پچھے گا۔ جے تہاڈا بچہ بیمار ہووے تے شالامار نوں 042-111-205-205 تے کال کرو یاں شالامار ایمرجنسی آؤ۔ جے تہاڈا ارادہ بدل جاوے تے Hi بھیجو۔"
   agreed: [ur, pa]
+study.text:
+  en: "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?"
+  ur: "آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟"
+  agreed: [ur]
+study.yes:
+  en: "Yes"
+  ur: "ہاں"
+  agreed: [ur]
+study.no:
+  en: "No"
+  ur: "نہیں"
+  agreed: [ur]
+study.declined:
+  en: "No problem, your answers will not be used in the study."
+  ur: "کوئی بات نہیں، آپ کے جوابات تحقیق میں استعمال نہیں ہوں گے۔"
+  agreed: [ur]
 child_codes.mid_check:
   en: "Code accepted: {new} can now be checked too. Finish the check for {current} first, or switch to {new} now?"
   ur: "کوڈ درست ہے: اب {new} کی جانچ بھی ہو سکتی ہے۔ پہلے {current} کی جانچ مکمل کریں، یا ابھی {new} کی جانچ شروع کریں؟"
@@ -1405,9 +1421,9 @@ description.register_line:
   pa: "مہربانی کر کے پہلاں شالامار دے بچیاں دے شعبے دے ڈیسک تے رجسٹر کرواؤ۔"
   agreed: [ur, pa]
 desk.ask_first:
-  en: "Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your child's name, date of birth and your phone number so the chatbot can be used. Do you agree?"
-  ur: "شالامار بچوں کے لیے ایک واٹس ایپ چیٹ بوٹ جانچ رہا ہے۔ آپ کی اجازت سے ہم آپ کے بچے کا نام، تاریخِ پیدائش اور آپ کا فون نمبر محفوظ کریں گے تاکہ چیٹ بوٹ استعمال ہو سکے۔ کیا آپ متفق ہیں؟"
-  pa: "شالامار بچیاں لئی اک واٹس ایپ چیٹ بوٹ جانچ رہیا اے۔ تہاڈی اجازت نال اسیں تہاڈے بچے دا ناں، جمن دی تاریخ تے تہاڈا فون نمبر محفوظ کراں گے تاں جے چیٹ بوٹ ورتیا جا سکے۔ کی تسیں متفق او؟"
+  en: "Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your child's name, date of birth and your phone number so the chatbot can be used. What you send is kept even if you stop later. Do you agree?"
+  ur: "شالامار بچوں کے لیے ایک واٹس ایپ چیٹ بوٹ جانچ رہا ہے۔ آپ کی اجازت سے ہم آپ کے بچے کا نام، تاریخِ پیدائش اور آپ کا فون نمبر محفوظ کریں گے تاکہ چیٹ بوٹ استعمال ہو سکے۔ آپ جو بھیجیں گے وہ محفوظ رہے گا، چاہے آپ بعد میں چھوڑ دیں۔ کیا آپ متفق ہیں؟"
+  pa: "شالامار بچیاں لئی اک واٹس ایپ چیٹ بوٹ جانچ رہیا اے۔ تہاڈی اجازت نال اسیں تہاڈے بچے دا ناں، جمن دی تاریخ تے تہاڈا فون نمبر محفوظ کراں گے تاں جے چیٹ بوٹ ورتیا جا سکے۔ تسیں جو بھیجو گے اوہ محفوظ رہوے گا، بھاویں تسیں بعد وچ چھڈ دیو۔ کی تسیں متفق او؟"
   agreed: [ur, pa]
   aloud: false  # said by the desk, not sent
 desk.sheet.why.heading:
@@ -1477,9 +1493,9 @@ desk.sheet.choice.heading:
   agreed: [ur, pa]
   aloud: false  # read out by staff, not sent
 desk.sheet.choice.text:
-  en: "No. Taking part is your choice. Saying no will not change your child's care at Shalamar in any way. You can stop at any time: stop replying, or tell the Shalamar staff. If you ask, all your records will be deleted."
-  ur: "نہیں۔ حصہ لینا آپ کی مرضی ہے۔ انکار کرنے سے شالامار میں بچے کے علاج پر کوئی اثر نہیں پڑے گا۔ آپ کسی بھی وقت چھوڑ سکتے ہیں: جواب دینا بند کر دیں، یا شالامار کے عملے کو بتا دیں۔ آپ کہیں تو آپ کا سارا ریکارڈ مٹا دیا جائے گا۔"
-  pa: "نئیں۔ حصہ لینا تہاڈی مرضی اے۔ انکار کرن نال شالامار وچ بچے دے علاج تے کوئی اثر نئیں پوے گا۔ تسیں کسے ویلے وی چھڈ سکدے او: جواب دینا بند کر دیو، یاں شالامار دے سٹاف نوں دس دیو۔ تسیں کہو تے تہاڈا سارا ریکارڈ مٹا دتا جاوے گا۔"
+  en: "No. Taking part is your choice. Saying no will not change your child's care at Shalamar in any way. You can stop at any time: stop replying, or tell the Shalamar staff."
+  ur: "نہیں۔ حصہ لینا آپ کی مرضی ہے۔ انکار کرنے سے شالامار میں بچے کے علاج پر کوئی اثر نہیں پڑے گا۔ آپ کسی بھی وقت چھوڑ سکتے ہیں: جواب دینا بند کر دیں، یا شالامار کے عملے کو بتا دیں۔"
+  pa: "نئیں۔ حصہ لینا تہاڈی مرضی اے۔ انکار کرن نال شالامار وچ بچے دے علاج تے کوئی اثر نئیں پوے گا۔ تسیں کسے ویلے وی چھڈ سکدے او: جواب دینا بند کر دیو، یاں شالامار دے سٹاف نوں دس دیو۔"
   agreed: [ur, pa]
   aloud: false  # read out by staff, not sent
 desk.sheet.contact.heading:

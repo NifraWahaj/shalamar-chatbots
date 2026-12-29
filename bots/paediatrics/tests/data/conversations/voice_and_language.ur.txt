@@ -19,13 +19,15 @@ To change it later, type urdu, punjabi or english.
     [1] ہاں
     [2] نہیں
 > [taps] ہاں
-< (audio consent.text.ogg)
-< یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
+< یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟
     [1] میں متفق ہوں
     [2] میں متفق نہیں ہوں
 > [taps] میں متفق ہوں
-< (audio consent.thanks.ogg)
-< یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔
+< آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟
+    [1] ہاں
+    [2] نہیں
+> [taps] ہاں
+< شکریہ۔
 
 کیا یہ Sana (2 سال) کے بارے میں ہے؟
     [1] ہاں
@@ -85,9 +87,11 @@ In the last 6 hours, has your child vomited up everything, every feed and every 
    in | text |  | paediatrics | 2 | {}
    out | choice |  | paediatrics | کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟ /  / آپ کسی بھ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
    in | text |  | paediatrics | 1 | {}
-   out | choice |  | paediatrics | یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جواب | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
+   out | choice |  | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
+   in | text |  | paediatrics | 1 | {}
+   out | choice |  | paediatrics | آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے می | {"options": [{"id": "study_yes", "label": "\u06c1\u0627\u06ba"}, {"id": "study_no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
    in | text | <check 1> | paediatrics | 1 | {}
-   out | note | <check 1> | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {}
+   out | note | <check 1> | paediatrics | شکریہ۔ | {}
    out | choice | <check 1> | paediatrics | کیا یہ Sana (2 سال) کے بارے میں ہے؟ | {"options": [{"id": "<child 1>", "label": "\u06c1\u0627\u06ba"}, {"id": "__other__", "label": "\u0646\u06c1\u06cc\u06ba"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | question | <check 1> | paediatrics | آج Sana کے بارے میں کیا پریشانی ہے؟ | {}
@@ -113,6 +117,7 @@ In the last 6 hours, has your child vomited up everything, every feed and every 
    language_chosen |  | ur | 
    read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
+   study_agreed |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
    read_aloud_switched |  | off | 
    read_aloud_switched |  | on | 

@@ -56,7 +56,7 @@ def urdu_family(tmp_path, language="Urdu – اردو"):
     out = registration.register(
         store, {"name": "N", "username": "n"}, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}]
     )
-    for text in (out["codes"][0]["code"], language, "I agree"):
+    for text in (out["codes"][0]["code"], language, "I agree", "Yes"):
         conv.handle(CH, PHONE, text)
     conv.handle(CH, PHONE, "Yes")
     return store, conv

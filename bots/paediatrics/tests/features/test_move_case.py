@@ -35,6 +35,7 @@ def family(tmp_path, name="move.db"):
     )
     store.grant_access(MOTHER)
     store.set_consent(MOTHER, "paediatrics", "agreed")
+    store.set_study(MOTHER, "paediatrics", True)
     home = store.household_for("phone", MOTHER)
     for kid in store.children(home):
         store.accept_child_code(kid.id)
@@ -122,6 +123,7 @@ def test_the_answers_travel_with_it(check, tmp_path):
     )
     store.grant_access(MOTHER)
     store.set_consent(MOTHER, "paediatrics", "agreed")
+    store.set_study(MOTHER, "paediatrics", True)
     home = store.household_for("phone", MOTHER)
     for kid in store.children(home):
         store.accept_child_code(kid.id)

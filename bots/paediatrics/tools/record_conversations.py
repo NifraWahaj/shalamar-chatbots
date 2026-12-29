@@ -163,10 +163,11 @@ class Family:
         return self.store.get_conversation("whatsapp", PHONE) or {}
 
     def sign_up(self) -> None:
-        """The code of every child, the language, yes to voice notes, and the consent."""
+        """The code of every child, the language, yes to voice notes, the consent, and yes to the study."""
         for code in self.codes:
             self._send(code)
         self.tap(LANGUAGES.index(self.language) + 1)
+        self.tap(1)
         self.tap(1)
         self.tap(1)
 

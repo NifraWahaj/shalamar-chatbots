@@ -39,7 +39,7 @@
    ]
   ],
   [
-   "753950",
+   "436987",
    [
     [
      "interactive",
@@ -70,7 +70,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -83,7 +83,20 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Yes",
+   [
+    [
+     "interactive",
+     "Thank you.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -121,7 +134,7 @@
  ],
  "one child, Urdu": [
   [
-   "165515",
+   "657574",
    [
     [
      "interactive",
@@ -152,7 +165,7 @@
    [
     [
      "interactive",
-     "یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟",
+     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟",
      [
       "میں متفق ہوں",
       "میں متفق نہیں ہوں"
@@ -165,7 +178,20 @@
    [
     [
      "interactive",
-     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     "آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Yes",
+   [
+    [
+     "interactive",
+     "شکریہ۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
      [
       "ہاں",
       "نہیں"
@@ -185,7 +211,7 @@
  ],
  "two codes at once": [
   [
-   "571278 083813",
+   "200699 616476",
    [
     [
      "interactive",
@@ -216,7 +242,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -229,10 +255,10 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nWho is this about?",
+     "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?",
      [
-      "Sara (2 years)",
-      "Ali (2 years)"
+      "Yes",
+      "No"
      ]
     ]
    ]
@@ -240,7 +266,7 @@
  ],
  "one right one wrong": [
   [
-   "133465 000000",
+   "941651 000000",
    [
     [
      "interactive",
@@ -271,7 +297,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -284,7 +310,7 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?",
      [
       "Yes",
       "No"
@@ -340,7 +366,7 @@
    ]
   ],
   [
-   "984155",
+   "020689",
    [
     [
      "text",
@@ -382,7 +408,7 @@
  ],
  "emergency after code, before language": [
   [
-   "180743",
+   "116836",
    [
     [
      "interactive",
@@ -410,7 +436,7 @@
  ],
  "emergency at consent": [
   [
-   "554288",
+   "782881",
    [
     [
      "interactive",
@@ -441,7 +467,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -464,7 +490,7 @@
  ],
  "decline then change mind": [
   [
-   "561155",
+   "230513",
    [
     [
      "interactive",
@@ -495,7 +521,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -517,7 +543,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -530,7 +556,20 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Yes",
+   [
+    [
+     "interactive",
+     "Thank you.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -541,7 +580,7 @@
  ],
  "language retry and switch at consent": [
   [
-   "219528",
+   "388534",
    [
     [
      "interactive",
@@ -586,7 +625,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -599,7 +638,7 @@
    [
     [
      "interactive",
-     "اب ہم اردو میں بات کریں گے۔\n\nیہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟",
+     "اب ہم اردو میں بات کریں گے۔\n\nیہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟",
      [
       "میں متفق ہوں",
       "میں متفق نہیں ہوں"
@@ -612,7 +651,7 @@
    [
     [
      "interactive",
-     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     "آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟",
      [
       "ہاں",
       "نہیں"
@@ -623,7 +662,7 @@
  ],
  "second child's code later": [
   [
-   "596973",
+   "449727",
    [
     [
      "interactive",
@@ -654,7 +693,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -667,7 +706,20 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Yes",
+   [
+    [
+     "interactive",
+     "Thank you.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -703,7 +755,7 @@
    ]
   ],
   [
-   "863443",
+   "976908",
    [
     [
      "interactive",
@@ -727,7 +779,7 @@
  ],
  "taps at language and consent": [
   [
-   "828518",
+   "081177",
    [
     [
      "interactive",
@@ -758,7 +810,7 @@
    [
     [
      "interactive",
-     "یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟",
+     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟",
      [
       "میں متفق ہوں",
       "میں متفق نہیں ہوں"
@@ -771,7 +823,20 @@
    [
     [
      "interactive",
-     "یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     "آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے میں استعمال ہو سکتے ہیں۔ یہ آپ کی مرضی ہے۔ اگر آپ انکار کریں تو بھی چیٹ بوٹ آپ کی اسی طرح مدد کرے گا۔ کیا آپ متفق ہیں؟",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Yes",
+   [
+    [
+     "interactive",
+     "شکریہ۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
      [
       "ہاں",
       "نہیں"
@@ -782,7 +847,7 @@
  ],
  "paused during sign-up": [
   [
-   "983742",
+   "982824",
    [
     [
      "interactive",
@@ -825,7 +890,7 @@
    ]
   ],
   [
-   "789058",
+   "332032",
    [
     [
      "text",
@@ -836,7 +901,7 @@
  ],
  "switched off, then an emergency": [
   [
-   "314113",
+   "540181",
    [
     [
      "interactive",
@@ -867,7 +932,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -880,7 +945,20 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Yes",
+   [
+    [
+     "interactive",
+     "Thank you.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -931,7 +1009,7 @@
  ],
  "voice notes during sign-up": [
   [
-   "803303",
+   "959929",
    [
     [
      "interactive",
@@ -990,7 +1068,7 @@
    [
     [
      "interactive",
-     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -1003,7 +1081,7 @@
    [
     [
      "interactive",
-     "If your child is very unwell, take them to Shalamar emergency now or call 1122.\n\nI can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "If your child is very unwell, take them to Shalamar emergency now or call 1122.\n\nI can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nThis chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -1016,7 +1094,7 @@
    [
     [
      "interactive",
-     "I can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "I can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nThis chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -1029,7 +1107,20 @@
    [
     [
      "interactive",
-     "This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.\n\nIs this about Sara (2 years)?",
+     "Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?",
+     [
+      "Yes",
+      "No"
+     ]
+    ]
+   ]
+  ],
+  [
+   "Yes",
+   [
+    [
+     "interactive",
+     "Thank you.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"

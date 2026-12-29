@@ -182,8 +182,9 @@ def _problem(row: Any, study: plug.Study) -> str | None:
 
 
 def _taking_part(store: Any, programme: str, row: dict) -> str | None:
-    """The row's family (their household), or None if they are out of the study: withdrawn on any of
-    their numbers, or the case's own number has since answered no when asked again."""
+    """The row's family (their household), or None if they are out of the study: the case's own number
+    has not said yes to the study, or has since said no to the chatbot, or any of their numbers was
+    withdrawn. Anything but a yes leaves them out."""
     phone = str(row.get("phone") or "")
     home = str(row.get("household") or store.family_of("whatsapp", phone))
     if not home:
@@ -193,4 +194,6 @@ def _taking_part(store: Any, programme: str, row: dict) -> str | None:
     numbers = {p["phone"] for p in store.family_phones(home)} | {n for n in (phone, contact and contact[1]) if n}
     if any(store.consent(n, programme) == "withdrawn" for n in numbers):
         return None
-    return None if store.consent(own[1], programme) in LEFT else home
+    if store.consent(own[1], programme) in LEFT or store.study(own[1], programme) is not True:
+        return None
+    return home

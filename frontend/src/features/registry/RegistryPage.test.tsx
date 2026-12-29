@@ -33,6 +33,7 @@ async function openForm(user: User) {
   const form = await screen.findByRole('dialog', { name: 'Register a family' });
   expect(within(form).getByRole('button', { name: 'Register and issue code' })).toBeDisabled();
   await user.click(within(form).getByRole('checkbox', { name: 'The family agreed: Sample' }));
+  await user.click(within(form).getByRole('checkbox', { name: 'Also agreed to the study: Sample' }));
 }
 
 async function fill(user: User, child: string) {
@@ -93,6 +94,7 @@ describe('Patient Registry', () => {
         programme: 'sample',
         values: { name: 'Ali', dob: '2025-01-10', mr: '' },
         agreed: true,
+        study: true,
         to_existing: false,
         confirm_duplicate: false,
       },

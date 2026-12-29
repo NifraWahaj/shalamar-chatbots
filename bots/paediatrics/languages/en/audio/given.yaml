@@ -45,8 +45,6 @@
 - consent.agree
 - consent.decline
 - consent.declined
-- consent.text
-- consent.thanks
 - conversation.closing
 - description.menu_line
 - description.register_line

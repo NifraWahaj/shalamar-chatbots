@@ -153,6 +153,13 @@ def paediatric_case(store, assessment_id):
     return case, cases.reach(store, calls, case), PAEDIATRIC
 
 
+def in_the_study(store, sender: str) -> None:
+    """The family agreed to the chatbot and said yes to its study, as on WhatsApp: only then are
+    their cases in the study export."""
+    store.set_consent(sender, "paediatrics", "agreed")
+    store.set_study(sender, "paediatrics", True)
+
+
 def case_data(store) -> list[dict]:
     """The Paediatrics de-identified case data (src/shalamar/study.py), as the downloaded file has it."""
     import csv
