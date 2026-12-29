@@ -42,6 +42,7 @@ def family(tmp_path, monkeypatch):
         codes = {name: child_codes.issue(s, PHONE, k.id, "t") for name, k in kids.items()}
         say(codes[open_[0]])
         say("English")
+        say("yes")  # voice notes
         say("1")  # I agree
         for name in open_[1:]:
             say(codes[name])

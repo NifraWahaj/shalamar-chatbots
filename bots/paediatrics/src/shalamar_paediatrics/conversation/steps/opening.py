@@ -10,12 +10,12 @@ from shalamar_paediatrics.conversation.turn import Turn
 from shalamar_paediatrics.reading.answers import _yes_no
 from shalamar_paediatrics.reading.symptoms import (
     _HEALTH_WORDS,
+    about_health,
     names_a_checked_symptom,
     opened_by_words,
     other_problem,
     said_symptoms,
 )
-from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import Child, Place, in_check
 from shalamar_paediatrics.words import say
 
@@ -33,8 +33,6 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
         return again
 
     turn.store.add_parent_words(check, text)
-    if injury := emergency.injury(turn, state, text):
-        return injury
 
     retried = turn.in_place()["retried"]
     # Nothing about the child's health in it ("its raining", "hi", or text trying to give the chatbot
@@ -51,7 +49,7 @@ def answer(turn: Turn, state: Place, text: str) -> list[Reply]:
     # Nothing in the parent's words that the chatbot knows (no symptom it asks about, no problem it
     # knows it cannot assess): ask once whether the child swallowed something harmful or was hurt, so a
     # danger nobody listed ("drank kerosene") is not triaged as an ordinary illness. A yes is an
-    # emergency, as an injury in the first message is.
+    # emergency, as an injury in their own words is (emergency.injury).
     words = turn.store.parent_words(check)
     known = names_a_checked_symptom(turn.engine, words) or other_problem(turn.engine, words)
     if turn.engine.rules.get("harm_check") and "harm:asked" not in retried and not known:
@@ -84,11 +82,6 @@ def which_child(turn: Turn, state: Place, child: Child, text: str) -> list[Reply
         return None
     turn.move(retried=retried | {"opening:confirm"})
     return [prompts.who_prompt([child])]
-
-
-def about_health(engine: Engine, text: str) -> bool:
-    """Whether a message says anything about the child's health."""
-    return bool(said_symptoms(engine, text) or _HEALTH_WORDS.search(_tidy(text)) or other_problem(engine, text))
 
 
 def harm_answer(turn: Turn, state: Place, text: str) -> list[Reply]:

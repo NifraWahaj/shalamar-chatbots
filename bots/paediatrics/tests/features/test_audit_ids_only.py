@@ -68,7 +68,7 @@ def played(tmp_path, monkeypatch):
     other = store.children(store.household_for("phone", B))[0]
     child_records.link_child(store, staff, A, z.id, other.id)
     child_records.unlink_child(store, staff, A, z.id)
-    for text in (out["codes"][0]["code"], "English", "I agree", "yes", "cough and fever", "no", "no"):
+    for text in (out["codes"][0]["code"], "English", "yes", "I agree", "yes", "cough and fever", "no", "no"):
         say(A, text)
     aid = store.db.execute("SELECT id FROM assessment ORDER BY started_at").fetchone()[0]
     say(A, "my child is not breathing")

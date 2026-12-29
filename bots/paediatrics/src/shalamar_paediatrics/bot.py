@@ -227,16 +227,13 @@ class PaediatricBot:
 
     def emergency(self, channel: str, number: str, text: str) -> list[Reply] | None:
         """The emergency reply alone, staff alerted."""
-        return self.conv.answer_first(channel, number, text)
+        return self.conv.emergency(channel, number, text)
 
     def subject_label(self, child_id: str) -> str:
         return self.conv.subject_label(child_id)
 
     def code_accepted(self, channel: str, number: str, child_id: str) -> None:
         self.conv.code_accepted(channel, number, child_id)
-
-    def after_language(self, channel: str, number: str, language: str) -> list[Reply]:
-        return self.conv.after_language(channel, number, language)
 
     def begin(self, channel: str, number: str) -> list[Reply]:
         return self.conv.begin(channel, number)

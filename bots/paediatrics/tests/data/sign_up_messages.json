@@ -39,14 +39,15 @@
    ]
   ],
   [
-   "161425",
+   "753950",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -56,7 +57,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -107,14 +121,15 @@
  ],
  "one child, Urdu": [
   [
-   "846970",
+   "165515",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -124,7 +139,20 @@
    [
     [
      "interactive",
-     "سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے \"آواز بند\" لکھیں۔\n\nیہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟",
+     "کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟\n\nآپ کسی بھی وقت \"آواز بند\" لکھ کر انہیں روک سکتے ہیں۔",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟",
      [
       "میں متفق ہوں",
       "میں متفق نہیں ہوں"
@@ -157,14 +185,15 @@
  ],
  "two codes at once": [
   [
-   "729759 512517",
+   "571278 083813",
    [
     [
      "interactive",
-     "Codes accepted: Sara and Ali.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Codes accepted: Sara and Ali.\n\nAssalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -174,7 +203,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -198,14 +240,15 @@
  ],
  "one right one wrong": [
   [
-   "763431 000000",
+   "133465 000000",
    [
     [
      "interactive",
-     "One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one.\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "One code was not right or has expired. Try again, or call Shalamar on 042-111-205-205 for a new one.\n\nAssalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -215,7 +258,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -284,7 +340,7 @@
    ]
   ],
   [
-   "723939",
+   "984155",
    [
     [
      "text",
@@ -326,14 +382,15 @@
  ],
  "emergency after code, before language": [
   [
-   "619220",
+   "180743",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -343,7 +400,7 @@
    [
     [
      "text",
-     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis."
+     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis. If you are worried, always come to Shalamar."
     ],
     [
      "location"
@@ -353,14 +410,15 @@
  ],
  "emergency at consent": [
   [
-   "879233",
+   "554288",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -370,7 +428,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -383,7 +454,7 @@
    [
     [
      "text",
-     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis."
+     "*🔴 Emergency: your child needs a doctor now.*\nTake your child to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.\nIf they are not breathing and someone nearby knows rescue breathing, start it while you call.\n\nShalamar (24/7): 042-111-205-205\n\n*On the way:* Keep your child warm on the way.\n\nThis is triage, not a diagnosis. If you are worried, always come to Shalamar."
     ],
     [
      "location"
@@ -393,14 +464,15 @@
  ],
  "decline then change mind": [
   [
-   "804987",
+   "561155",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -410,7 +482,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -456,14 +541,15 @@
  ],
  "language retry and switch at consent": [
   [
-   "290829",
+   "219528",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -473,10 +559,11 @@
    [
     [
      "interactive",
-     "Please tap your language.\nبراہِ کرم اپنی زبان پر ٹیپ کریں۔\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Please Select Language\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -486,7 +573,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -523,14 +623,15 @@
  ],
  "second child's code later": [
   [
-   "353911",
+   "596973",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -540,7 +641,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -589,7 +703,7 @@
    ]
   ],
   [
-   "224357",
+   "863443",
    [
     [
      "interactive",
@@ -613,14 +727,15 @@
  ],
  "taps at language and consent": [
   [
-   "386676",
+   "828518",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -630,7 +745,20 @@
    [
     [
      "interactive",
-     "سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے \"آواز بند\" لکھیں۔\n\nیہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟",
+     "کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟\n\nآپ کسی بھی وقت \"آواز بند\" لکھ کر انہیں روک سکتے ہیں۔",
+     [
+      "ہاں",
+      "نہیں"
+     ]
+    ]
+   ]
+  ],
+  [
+   "ہاں",
+   [
+    [
+     "interactive",
+     "یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟",
      [
       "میں متفق ہوں",
       "میں متفق نہیں ہوں"
@@ -654,14 +782,15 @@
  ],
  "paused during sign-up": [
   [
-   "762330",
+   "983742",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -671,7 +800,7 @@
    [
     [
      "text",
-     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔\nپیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے دستیاب نئیں اے۔ تکلیف لئی معافی۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔"
     ]
    ]
   ],
@@ -680,7 +809,7 @@
    [
     [
      "text",
-     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔\nپیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے دستیاب نئیں اے۔ تکلیف لئی معافی۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔"
     ]
    ]
   ]
@@ -696,25 +825,26 @@
    ]
   ],
   [
-   "909309",
+   "789058",
    [
     [
      "text",
-     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔"
+     "Dear parent, the Shalamar Hospital chatbot is not available at the moment. We apologise for the inconvenience. For help, please call Shalamar on 042-111-205-205. If your child is very unwell, please take them to Shalamar emergency now or call 1122.\nمحترم والدین، شالامار ہسپتال کا چیٹ بوٹ اس وقت دستیاب نہیں۔ زحمت کے لیے معذرت۔ مدد کے لیے شالامار کو 042-111-205-205 پر کال کریں۔ اگر آپ کا بچہ بہت بیمار ہے تو اسے ابھی شالامار ایمرجنسی لے جائیں یا 1122 پر کال کریں۔\nپیارے ماپیو، شالامار ہسپتال دا چیٹ بوٹ ایس ویلے دستیاب نئیں اے۔ تکلیف لئی معافی۔ مدد لئی شالامار نوں 042-111-205-205 تے کال کرو۔ جے تہاڈا بچہ بہت بیمار اے تے اوہنوں ہنے شالامار ایمرجنسی لے جاؤ یاں 1122 تے کال کرو۔"
     ]
    ]
   ]
  ],
  "switched off, then an emergency": [
   [
-   "576329",
+   "314113",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -724,7 +854,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"
@@ -788,14 +931,15 @@
  ],
  "voice notes during sign-up": [
   [
-   "442535",
+   "803303",
    [
     [
      "interactive",
-     "Which language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -805,10 +949,11 @@
    [
     [
      "interactive",
-     "If your child is very unwell, take them to Shalamar emergency now or call 1122.\n\nI can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "If your child is very unwell, take them to Shalamar emergency now or call 1122.\n\nI can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -818,10 +963,11 @@
    [
     [
      "interactive",
-     "I can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\n\nTo change it later, type urdu or english.\nبعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔",
+     "I can only read written messages, not photos, voice notes or documents. Please answer this question:\n\nWhich language would you like to use?\nآپ کون سی زبان استعمال کرنا چاہیں گے؟\nتسیں کیہڑی زبان چاہندے او؟\n\nTo change it later, type urdu, punjabi or english.\nبعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔",
      [
       "English",
-      "Urdu – اردو"
+      "Urdu – اردو",
+      "Punjabi – پنجابی"
      ]
     ]
    ]
@@ -831,7 +977,20 @@
    [
     [
      "interactive",
-     "Questions will also come as voice notes. To stop them, write: voice off\n\nShalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
+     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
+     [
+      "Yes, read them out",
+      "No, text only"
+     ]
+    ]
+   ]
+  ],
+  [
+   "yes",
+   [
+    [
+     "interactive",
+     "Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?",
      [
       "I agree",
       "I don't agree"

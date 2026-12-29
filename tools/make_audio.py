@@ -4,6 +4,9 @@ Turn the chatbots' lines into voice notes, for a parent who cannot read.
     uv run python tools/make_audio.py --every-message --piper <voice>.onnx    every line not yet recorded, or reworded
     uv run python tools/make_audio.py --every-message --list                  what that would record
     uv run python tools/make_audio.py --every-message --again --piper ...     every line again
+    uv run python tools/make_audio.py --every-message --language pa --list    the same, for a language with no Piper voice
+    uv run python tools/make_audio.py --every-message --language pa --from recordings/
+                                                              package recordings of those, named <line id>.wav (.mp3, .ogg)
     uv run python tools/make_audio.py --list                  the lines played by a key, and how long
     uv run python tools/make_audio.py --from recordings/      package .wav/.mp3 of those into voice notes
     uv run python tools/make_audio.py --piper <voice>.onnx    speak those with a Piper voice
@@ -20,7 +23,9 @@ Two ways to get the sound itself:
 
 - **A person reads them.** Put one file per line in a folder, named after the line's owner and key
   (platform/voice.menu.wav), and pass --from. --list writes
-  keys.txt there, so whoever records knows the list and the wording.
+  keys.txt there, so whoever records knows the list and the wording. With --every-message the files are
+  named after the line's id (signs.fever.question.wav), and the lines so recorded are listed in
+  audio/given.yaml: Piper leaves them alone, even with --again, until their words change.
 - **A Piper voice speaks them** (--piper). Piper runs on this machine, needs no account and no
   network once the voice is downloaded, and the voices used (each language's `voice` in
   languages/languages.yaml) have free licences,
@@ -52,6 +57,7 @@ import sys
 import tempfile
 import wave
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -81,6 +87,7 @@ WORDS = ROOT / "tools" / "words"
 RECORDED_WORDS = {"چیٹ بوٹ": ("cˈɛʈ bˈaːʈʰ", "chatbot.ur.wav")}
 # 24 kbps mono Opus: about 4.8 KB a second, so the longest line is well inside WhatsApp's 16 MB.
 BITRATE = "24k"
+GIVEN = "given.yaml"  # beside a language's recordings: the ids of those not made by Piper
 SOURCES = (".wav", ".mp3", ".m4a", ".flac", ".ogg")
 # Roughly how fast Urdu is read aloud, for the estimate in --list.
 CHARS_PER_SECOND = 12
@@ -202,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from", dest="source", type=Path, help="folder of recordings, one per line key")
     ap.add_argument("--piper", type=Path, help=f"a Piper voice (.onnx) to speak the lines: {', '.join(piper_voices())}")
-    ap.add_argument("--language", default=languages.others()[0] if languages.others() else languages.BASE,
+    ap.add_argument("--language",
                     choices=languages.codes(), help="which lines to list or package")  # fmt: skip
     ap.add_argument("--list", action="store_true", help="list the lines and write keys.txt, make nothing")
     ap.add_argument("--every-message", action="store_true",
@@ -212,7 +219,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = ap.parse_args(argv)
     if args.every_message:
-        return every_message(args.piper, args.list, args.again)
+        language = piper_voices().get(args.piper.stem) if args.piper else args.language
+        if args.source and not args.list:
+            return given(args.source, language or languages.BASE)
+        return every_message(args.piper, language or languages.BASE, args.list, args.again)
+
+    args.language = args.language or (languages.others() or [languages.BASE])[0]
 
     language = piper_voices().get(args.piper.stem, args.language) if args.piper else args.language
     want = keyed(language)
@@ -265,15 +277,58 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def every_message(model: Path | None, listing: bool, again: bool = False) -> int:
+def _is_voice_note(path: Path) -> bool:
+    """Already mono OGG Opus, so it is copied as it is: encoding it twice only loses sound."""
+    head = path.read_bytes()[:256]
+    at = head.find(b"OpusHead")
+    return at > 0 and head[at + 9] == 1
+
+
+def _yaml(path: Path, empty: type) -> Any:
+    return (yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None) or empty()
+
+
+def _write(path: Path, what: Any) -> None:
+    path.write_text(yaml.safe_dump(what, allow_unicode=True, sort_keys=True, width=1000), encoding="utf-8")
+
+
+def given(source: Path, language: str) -> int:
+    """Recordings somebody made, each named after its line's id, put in the line's folder with the words
+    it says: what is there now must be what the line now says, which only whoever recorded it knows."""
+    if not source.is_dir():
+        sys.exit(f"no such folder: {source}")
+    files = {p.stem: p for p in sorted(source.iterdir()) if p.suffix.lower() in SOURCES}
+    made: dict[Path, dict[str, str]] = {}
+    for home, line_id, says, _ in voice.to_record(language):
+        if (found := files.pop(line_id, None)) is None:
+            continue
+        folder = home / language / "audio"
+        folder.mkdir(parents=True, exist_ok=True)
+        if _is_voice_note(found):
+            shutil.copyfile(found, folder / f"{line_id}.ogg")
+        else:
+            package(ffmpeg(), found, folder / f"{line_id}.ogg")
+        made.setdefault(folder, {})[line_id] = says
+    for folder, said in made.items():
+        _write(folder / "index.yaml", {**_yaml(folder / "index.yaml", dict), **said})
+        _write(folder / GIVEN, sorted({*_yaml(folder / GIVEN, list), *said}))
+    print(
+        f"made {sum(map(len, made.values()))} voice notes in {languages.name(language)}. Listen before a family does."
+    )
+    if files:
+        print(f"not a line read aloud in {languages.name(language)}: {', '.join(files)}")
+    return int(bool(files))
+
+
+def every_message(model: Path | None, language: str, listing: bool, again: bool = False) -> int:
     """Every line a family is sent, read aloud with this Piper voice into its owner's folder for the
     language (the platform's, or the chatbot's), only where agreed in it (voice.to_record): each as
     audio/<id>.ogg, listed in audio/index.yaml as `<id>: <the words it says>`. Only lines never
-    recorded, or reworded since, are spoken again, unless `again`. A recording of a line no longer
+    recorded, or reworded since, are spoken again, unless `again` (never one that was given: `given`). A recording of a line no longer
     read aloud is removed."""
-    language = piper_voices().get(model.stem, languages.BASE) if model else languages.BASE
     catalogued = voice.to_record(language)
-    todo = [one for one in catalogued if again or not one[3]]
+    theirs = {home: set(_yaml(home / language / "audio" / GIVEN, list)) for home in {one[0] for one in catalogued}}
+    todo = [one for one in catalogued if not one[3] or (again and one[1] not in theirs[one[0]])]
     print(f"{len(catalogued)} catalogue lines in {language}, {len(todo)} to record")
     if listing or model is None:
         for home, line_id, says, _ in todo:
@@ -295,7 +350,9 @@ def every_message(model: Path | None, listing: bool, again: bool = False) -> int
                 if old.stem not in index and old.stem not in keep:
                     old.unlink()  # a recording of a line no longer read aloud
             path = folder / "index.yaml"
-            path.write_text(yaml.safe_dump(index, allow_unicode=True, sort_keys=True, width=1000), encoding="utf-8")
+            _write(path, index)
+            if theirs[home]:  # those Piper has just spoken over, their words changed, are no longer given
+                _write(folder / GIVEN, sorted(theirs[home] & set(index) - {i for h, i, *_ in todo if h == home}))
             print(f"wrote {path.relative_to(ROOT)}")
     print(f"voice: {model.name}. Listen before this goes anywhere near a family.")
     return 0

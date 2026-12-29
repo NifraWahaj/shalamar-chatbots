@@ -318,6 +318,19 @@ describe('Patient Registry', () => {
     await vi.waitFor(() => expect(sent).toEqual({ phone: '923001112223', language: 'en' }));
   });
 
+  // The study's sheet is read out in the family's own language, and staff see which wording is a draft.
+  it('shows the sheet to read out, by language, beside the tick', async () => {
+    const { user } = renderApp('/families');
+    await openForm(user);
+    expect(await screen.findByRole('region', { name: 'Sheet: English' })).toHaveTextContent(
+      'To try out a sample.',
+    );
+    expect(screen.queryByText(/^Draft:/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'پنجابی' }));
+    expect(await screen.findByRole('region', { name: 'Sheet: پنجابی' })).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByText(/^Draft:/)).toBeInTheDocument();
+  });
+
   // A family has one number, so a wrong digit sends every code to a stranger: staff must be
   // able to correct it without removing the family and registering them again.
   it('corrects a wrong digit in a number, for staff who may', async () => {

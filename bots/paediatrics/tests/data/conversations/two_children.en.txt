@@ -1,37 +1,48 @@
 > <code>
-< (audio language.spoken.ogg)
-< Which language would you like to use?
-آپ کون سی زبان استعمال کرنا چاہیں گے؟
+< (audio description.welcome.ogg)
+< Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!
 
-To change it later, type urdu or english.
-بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+تسیں کیہڑی زبان چاہندے او؟
+
+To change it later, type urdu, punjabi or english.
+بعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔
     [1] English
     [2] Urdu – اردو
+    [3] Punjabi – پنجابی
 > <code>
 < (audio language.spoken.ogg)
 < Which language would you like to use?
 آپ کون سی زبان استعمال کرنا چاہیں گے؟
+تسیں کیہڑی زبان چاہندے او؟
 
-To change it later, type urdu or english.
-بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+To change it later, type urdu, punjabi or english.
+بعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔
     [1] English
     [2] Urdu – اردو
+    [3] Punjabi – پنجابی
 > [taps] English
-< (audio read_aloud.on_by_default.ogg)
-< Questions will also come as voice notes. To stop them, write: voice off
+< (audio 7659c360c2516f13020cb21ac6331082.ogg)
+< Would you like the questions read out loud as well, as voice notes?
 
-Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+You can stop them at any time by writing: voice off
+    [1] Yes, read them out
+    [2] No, text only
+> [taps] Yes, read them out
+< (audio consent.text.ogg)
+< Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
-< (audio 3d09f9413d457595180b1f98f3b7f17e.ogg)
+< (audio 96c91f097200fc87529b92c04e32bb1f.ogg)
 < This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
 
 Who is this about?
     [1] Sana (2 years)
     [2] Ali (2 years)
 > yes
-< (audio 3d7d3b0dd19a14e6c5df7b2a0276a301.ogg)
+< (audio 123a246c05d9249b936224318d3b5b73.ogg)
 < Sorry, I did not catch which child that was.
 
 Who is this about?
@@ -64,7 +75,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [not sure] Not sure
 > no
 < (audio signs.lethargic_or_unconscious.question.ogg)
-< Is your child unusually sleepy or hard to wake?
+< Is your child so sleepy that they are hard to wake, or do they not respond to you when awake?
     [yes] Yes
     [no] No
     [not sure] Not sure
@@ -132,7 +143,7 @@ Is your child's palm paler than yours?
     [no] No
     [not sure] Not sure
 > [taps] Yes
-< (audio 9791c5316fc8002d2ff416dff52633e7.ogg)
+< (audio accc2afe6bf5553238037f96cb364295.ogg)
 < *🟢 No danger signs found*
 
 *Go to Shalamar Emergency at once if Ali:*
@@ -143,8 +154,8 @@ If Ali is not better within 72 hours, bring them to Shalamar to be seen.
 
 This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain.
 
-This is triage, not a diagnosis.
-< (audio 73762038c0465ef7843fb8217d0f3b9b.ogg)
+This is triage, not a diagnosis. If you are worried, always come to Shalamar.
+< (audio 2677a8a415c1daa086e6fb846a24009b.ogg)
 < Good. That is every vaccine the chatbot checks for.
 
 Every child needs vitamin A and a deworming medicine every 6 months. If Ali has not had them in the last 6 months, ask for them at Shalamar.
@@ -173,11 +184,12 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Ali has 
 == alerts
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   out | choice |  | paediatrics | Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot! /  | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/description.welcome.ogg"}
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/language.spoken.ogg"}
    in | text |  | paediatrics | 1 | {}
-   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/read_aloud.on_by_default.ogg"}
+   out | choice |  | paediatrics | Would you like the questions read out loud as well, as voice | {"options": [{"id": "yes", "label": "Yes, read them out"}, {"id": "no", "label": "No, text only"}]}
+   in | text |  | paediatrics | 1 | {}
    out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
@@ -196,7 +208,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Ali has 
    in | text | <check 1> | paediatrics | no | {"pending": "vomits_everything"}
    out | question | <check 1> | paediatrics | Has your child had a fit or convulsion during this illness? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.convulsions.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "convulsions"}
-   out | question | <check 1> | paediatrics | Is your child unusually sleepy or hard to wake? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.lethargic_or_unconscious.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
+   out | question | <check 1> | paediatrics | Is your child so sleepy that they are hard to wake, or do th | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.lethargic_or_unconscious.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | no | {"pending": "lethargic_or_unconscious"}
    out | question | <check 1> | paediatrics | Does your child have a cough, or trouble breathing? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.cough_or_difficult_breathing.question.ogg"}
    in | text | <check 1> | paediatrics | no | {"pending": "cough_or_difficult_breathing"}
@@ -218,7 +230,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Ali has 
    in | text | <check 1> | paediatrics | no | {"pending": "other_worry"}
    out | question | <check 1> | paediatrics | One more thing. By now Ali should have had the vaccines give | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}]}
    in | text | <check 1> | paediatrics | yes | {}
-   out | result | <check 1> | paediatrics |  | {"colour": "green", "header": "No danger signs found", "action": "This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain.", "reasons": [], "notes": [], "escalated": false, "cautious": false, "home_care": null, "advice": {"heading": "Go to Shalamar Emergency at once if Ali:", "signs": ["is not able to drink or breastfeed", "becomes sicker", "develops a fever"]}, "follow_up": {"lines": ["If Ali is not better within 72 hours, bring them to Shalamar to be seen."]}, "not_covered": true, "emoji": "\ud83d\udfe2", "footer": "This is triage, not a diagnosis.", "why": null}
+   out | result | <check 1> | paediatrics |  | {"colour": "green", "header": "No danger signs found", "action": "This chatbot only checks for cough, diarrhoea, fever and ear problems, not injuries, rashes or pain.", "reasons": [], "notes": [], "escalated": false, "cautious": false, "home_care": null, "advice": {"heading": "Go to Shalamar Emergency at once if Ali:", "signs": ["is not able to drink or breastfeed", "becomes sicker", "develops a fever"]}, "follow_up": {"lines": ["If Ali is not better within 72 hours, bring them to Shalamar to be seen."]}, "not_covered": true, "emoji": "\ud83d\udfe2", "footer": "This is triage, not a diagnosis. If you are worried, always come to Shalamar.", "why": null}
    out | advice | <check 1> | paediatrics | Good. That is every vaccine the chatbot checks for. | {}
    out | advice | <check 1> | paediatrics | Every child needs vitamin A and a deworming medicine every 6 | {}
 == Audit Log
@@ -227,6 +239,7 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Ali has 
    child_code_accepted | <child 1> |  | 
    child_code_accepted | <child 2> |  | 
    language_chosen |  | en | 
+   read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
    started_assessment | <child 2> | <check 1> | 
    rechecked_mention |  | <check 1> cough_or_difficult_breathing history:2 | 

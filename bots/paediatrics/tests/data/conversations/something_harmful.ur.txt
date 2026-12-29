@@ -1,17 +1,26 @@
 > <code>
-< (audio language.spoken.ogg)
-< Which language would you like to use?
-آپ کون سی زبان استعمال کرنا چاہیں گے؟
+< (audio description.welcome.ogg)
+< Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!
 
-To change it later, type urdu or english.
-بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+تسیں کیہڑی زبان چاہندے او؟
+
+To change it later, type urdu, punjabi or english.
+بعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔
     [1] English
     [2] Urdu – اردو
+    [3] Punjabi – پنجابی
 > [taps] Urdu – اردو
-< (audio read_aloud.on_by_default.ogg)
-< سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز بند" لکھیں۔
+< (audio d86f4da037980d84a161aaae9f4b0bac.ogg)
+< کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟
 
-یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
+آپ کسی بھی وقت "آواز بند" لکھ کر انہیں روک سکتے ہیں۔
+    [1] ہاں
+    [2] نہیں
+> [taps] ہاں
+< (audio consent.text.ogg)
+< یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں، اور اس مطالعے میں آپ کے ناموں کے بغیر استعمال ہوں گے۔ اس میں حصہ لینا آپ کی مرضی ہے، اور اگر آپ انکار کریں تو آپ کے بچے کے علاج پر کوئی فرق نہیں پڑے گا۔ آپ شالامار سے رابطہ کر کے کسی بھی وقت حصہ لینا بند کر سکتے ہیں۔ کیا آپ متفق ہیں؟
     [1] میں متفق ہوں
     [2] میں متفق نہیں ہوں
 > [taps] میں متفق ہوں
@@ -30,14 +39,14 @@ To change it later, type urdu or english.
     [yes] ہاں
     [no] نہیں
 > میرے بچے کی طبیعت خراب ہے
-< (audio ed31f5b0ae2b0105415e7a4d2e93541a.ogg)
+< (audio cb60bde07cfcf7d2f34396d2c3346527.ogg)
 < براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔
 
 سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پی ہے (دوائی، مٹی کا تیل، صفائی کا محلول، بیٹری)، یا اسے چوٹ لگی ہے یا وہ جلا ہے؟
     [yes] ہاں
     [no] نہیں
 > اس نے مٹی کا تیل پی لیا
-< (audio 7606dc6855192ac5a71537236ad823c9.ogg)
+< (audio e4eb6ff2e4157dd7a60f66cc5d63e67a.ogg)
 < *🔴 ایمرجنسی: Sana کو ابھی ڈاکٹر کی ضرورت ہے۔*
 ‏Sana کو ابھی شالامار ایمرجنسی لے جائیں۔ یہاں مزید پیغامات کا انتظار نہ کریں۔ اگر وہاں نہیں پہنچ سکتے تو ایمبولینس کے لیے 1122 پر کال کریں۔
 
@@ -46,23 +55,24 @@ To change it later, type urdu or english.
 
 *راستے میں:* راستے میں Sana کو گرم رکھیں۔
 
-یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔
+یہ صرف اس بات کا اندازہ ہے کہ بچے کو کتنی جلدی دکھانا ہے، تشخیص نہیں۔ اگر آپ پریشان ہوں تو ہمیشہ شالامار آئیں۔
 < (location None)
 
 == place in the conversation
 == checks
-   <check 1> | complete | pink | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore / https://share.google/bXdQycIbHPGZ53SRE | 0 | میرے بچے کی طبیعت خراب ہے
+   <check 1> | complete | pink | Shalamar (24/7): 042-111-205-205 / Shalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore / https://share.google/bXdQycIbHPGZ53SRE | 0 | میرے بچے کی طبیعت خراب ہے / اس نے مٹی کا تیل پی لیا
 == answers
    <check 1> | age_months | 26.3 | carried | 
 == findings
 == check-ins
 == alerts
-   emergency | bad | Emergency: swallowed something harmful or hurt | Sana (...5150) | paediatrics | <check 1> | emergency:<check 1>
+   emergency | bad | Emergency: the family wrote about an injury | Sana (...5150) | paediatrics | <check 1> | emergency:<check 1>
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   out | choice |  | paediatrics | Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot! /  | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/description.welcome.ogg"}
    in | text |  | paediatrics | 2 | {}
-   out | note |  | paediatrics | سوال آواز میں بھی سنائے جائیں گے۔ انہیں روکنے کے لیے "آواز ب | {"audio": "audio/ur-female/read_aloud.on_by_default.ogg"}
+   out | choice |  | paediatrics | کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟ /  / آپ کسی بھ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
+   in | text |  | paediatrics | 1 | {}
    out | choice |  | paediatrics | یہ چیٹ بوٹ شالامار ہسپتال کی ایک تحقیق کا حصہ ہے۔ آپ کے جواب | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {}
@@ -75,12 +85,13 @@ To change it later, type urdu or english.
    out | note | <check 1> | paediatrics | براہِ کرم ہاں یا نہیں پر ٹیپ کریں۔ | {}
    out | question | <check 1> | paediatrics | سوالوں سے پہلے: کیا آپ کے بچے نے کوئی نقصان دہ چیز نگلی یا پ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
    in | text |  | paediatrics | اس نے مٹی کا تیل پی لیا | {}
-   out | result |  | paediatrics |  | {"colour": "pink", "header": "\u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc: Sana \u06a9\u0648 \u0627\u0628\u06be\u06cc \u0688\u0627\u06a9\u0679\u0631 \u06a9\u06cc \u0636\u0631\u0648\u0631\u062a \u06c1\u06d2\u06d4", "emoji": "\ud83d\udd34", "todo": ["\u200fSana \u06a9\u0648 \u0627\u0628\u06be\u06cc \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc \u0644\u06d2 \u062c\u0627\u0626\u06cc\u06ba\u06d4 \u06cc\u06c1\u0627\u06ba \u0645\u0632\u06cc\u062f \u067e\u06cc\u063a\u0627\u0645\u0627\u062a \u06a9\u0627 \u0627\u0646\u062a\u0638\u0627\u0631 \u0646\u06c1 \u06a9\u0631\u06cc\u06ba\u06d4 \u0627\u06af\u0631 \u0648\u06c1\u0627\u06ba \u0646\u06c1\u06cc\u06ba \u067e\u06c1\u0646\u0686 \u0633\u06a9\u062a\u06d2 \u062a\u0648 \u0627\u06cc\u0645\u0628\u0648\u0644\u06cc\u0646\u0633 \u06a9\u06d2 \u0644\u06cc\u06d2 1122 \u067e\u0631 \u06a9\u0627\u0644 \u06a9\u0631\u06cc\u06ba\u06d4"], "why": null, "action": "\u0634\u0627\u0644\u0627\u0645\u0627\u0631 (24 \u06af\u06be\u0646\u0679\u06d2): \u200e042-111-205-205\n\u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u06c1\u0633\u067e\u062a\u0627\u0644\u060c 2 \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0646\u06a9 \u0631\u0648\u0688\u060c \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0627\u0631\u06cc\u06a9\u0633 \u06a9\u0627\u0644\u0648\u0646\u06cc\u060c \u0644\u0627\u06c1\u0648\u0631\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "\u0631\u0627\u0633\u062a\u06d2 \u0645\u06cc\u06ba:", "steps": ["\u0631\u0627\u0633\u062a\u06d2 \u0645\u06cc\u06ba Sana \u06a9\u0648 \u06af\u0631\u0645 \u0631\u06a9\u06be\u06cc\u06ba\u06d4"]}, "footer": "\u06cc\u06c1 \u0635\u0631\u0641 \u0627\u0633 \u0628\u0627\u062a \u06a9\u0627 \u0627\u0646\u062f\u0627\u0632\u06c1 \u06c1\u06d2 \u06a9\u06c1 \u0628\u0686\u06d2 \u06a9\u0648 \u06a9\u062a\u0646\u06cc \u062c\u0644\u062f\u06cc \u062f\u06a9\u06be\u0627\u0646\u0627 \u06c1\u06d2\u060c \u062a\u0634\u062e\u06cc\u0635 \u0646\u06c1\u06cc\u06ba\u06d4", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}}
+   out | result |  | paediatrics |  | {"colour": "pink", "header": "\u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc: Sana \u06a9\u0648 \u0627\u0628\u06be\u06cc \u0688\u0627\u06a9\u0679\u0631 \u06a9\u06cc \u0636\u0631\u0648\u0631\u062a \u06c1\u06d2\u06d4", "emoji": "\ud83d\udd34", "todo": ["\u200fSana \u06a9\u0648 \u0627\u0628\u06be\u06cc \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0627\u06cc\u0645\u0631\u062c\u0646\u0633\u06cc \u0644\u06d2 \u062c\u0627\u0626\u06cc\u06ba\u06d4 \u06cc\u06c1\u0627\u06ba \u0645\u0632\u06cc\u062f \u067e\u06cc\u063a\u0627\u0645\u0627\u062a \u06a9\u0627 \u0627\u0646\u062a\u0638\u0627\u0631 \u0646\u06c1 \u06a9\u0631\u06cc\u06ba\u06d4 \u0627\u06af\u0631 \u0648\u06c1\u0627\u06ba \u0646\u06c1\u06cc\u06ba \u067e\u06c1\u0646\u0686 \u0633\u06a9\u062a\u06d2 \u062a\u0648 \u0627\u06cc\u0645\u0628\u0648\u0644\u06cc\u0646\u0633 \u06a9\u06d2 \u0644\u06cc\u06d2 1122 \u067e\u0631 \u06a9\u0627\u0644 \u06a9\u0631\u06cc\u06ba\u06d4"], "why": null, "action": "\u0634\u0627\u0644\u0627\u0645\u0627\u0631 (24 \u06af\u06be\u0646\u0679\u06d2): \u200e042-111-205-205\n\u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u06c1\u0633\u067e\u062a\u0627\u0644\u060c 2 \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0646\u06a9 \u0631\u0648\u0688\u060c \u0634\u0627\u0644\u06cc\u0645\u0627\u0631 \u0644\u0627\u0631\u06cc\u06a9\u0633 \u06a9\u0627\u0644\u0648\u0646\u06cc\u060c \u0644\u0627\u06c1\u0648\u0631\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "\u0631\u0627\u0633\u062a\u06d2 \u0645\u06cc\u06ba:", "steps": ["\u0631\u0627\u0633\u062a\u06d2 \u0645\u06cc\u06ba Sana \u06a9\u0648 \u06af\u0631\u0645 \u0631\u06a9\u06be\u06cc\u06ba\u06d4"]}, "footer": "\u06cc\u06c1 \u0635\u0631\u0641 \u0627\u0633 \u0628\u0627\u062a \u06a9\u0627 \u0627\u0646\u062f\u0627\u0632\u06c1 \u06c1\u06d2 \u06a9\u06c1 \u0628\u0686\u06d2 \u06a9\u0648 \u06a9\u062a\u0646\u06cc \u062c\u0644\u062f\u06cc \u062f\u06a9\u06be\u0627\u0646\u0627 \u06c1\u06d2\u060c \u062a\u0634\u062e\u06cc\u0635 \u0646\u06c1\u06cc\u06ba\u06d4 \u0627\u06af\u0631 \u0622\u067e \u067e\u0631\u06cc\u0634\u0627\u0646 \u06c1\u0648\u06ba \u062a\u0648 \u06c1\u0645\u06cc\u0634\u06c1 \u0634\u0627\u0644\u0627\u0645\u0627\u0631 \u0622\u0626\u06cc\u06ba\u06d4", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}}
 == Audit Log
    enrolled |  | 1 child history:1, 1 number by desk | desk
    access_granted |  |  | 
    child_code_accepted | <child 1> |  | 
    language_chosen |  | ur | 
+   read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
-   harm_reported |  | <check 1> | 
+   injury_emergency |  | history:2 | 

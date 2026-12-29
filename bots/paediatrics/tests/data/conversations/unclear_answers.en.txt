@@ -1,17 +1,26 @@
 > <code>
-< (audio language.spoken.ogg)
-< Which language would you like to use?
-آپ کون سی زبان استعمال کرنا چاہیں گے؟
+< (audio description.welcome.ogg)
+< Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!
 
-To change it later, type urdu or english.
-بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+تسیں کیہڑی زبان چاہندے او؟
+
+To change it later, type urdu, punjabi or english.
+بعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔
     [1] English
     [2] Urdu – اردو
+    [3] Punjabi – پنجابی
 > [taps] English
-< (audio read_aloud.on_by_default.ogg)
-< Questions will also come as voice notes. To stop them, write: voice off
+< (audio 7659c360c2516f13020cb21ac6331082.ogg)
+< Would you like the questions read out loud as well, as voice notes?
 
-Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+You can stop them at any time by writing: voice off
+    [1] Yes, read them out
+    [2] No, text only
+> [taps] Yes, read them out
+< (audio consent.text.ogg)
+< Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
@@ -53,7 +62,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [no] No
     [not sure] Not sure
 > purple bicycle
-< (audio 33ac3176196fea5dc80756a4e17d5e62.ogg)
+< (audio c29ff8eae6eddac1359d66e62e62de58.ogg)
 < *🔴 Emergency: Sana needs a doctor now.*
 Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.
 
@@ -63,10 +72,10 @@ Shalamar (24/7): 042-111-205-205
 
 *On the way:* Keep Sana warm on the way.
 
-This is triage, not a diagnosis.
+This is triage, not a diagnosis. If you are worried, always come to Shalamar.
 < (location None)
 > (a voice note)
-< (audio 779696828a5d5b388ca7eaee564c3e16.ogg)
+< (audio 1283da14bfdba86a5f448236e0fb66dd.ogg)
 < I can only read written messages at the moment — I cannot open photos, voice notes or documents. Please type what is worrying you about your child.
 
 If your child is very unwell, take them to Shalamar emergency now or call 1122.
@@ -110,9 +119,10 @@ Is this about Sana (2 years)?
    emergency | bad | Emergency result | Sana (...5150) | paediatrics | <check 1> | emergency:<check 1>
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   out | choice |  | paediatrics | Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot! /  | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/description.welcome.ogg"}
    in | text |  | paediatrics | 1 | {}
-   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/read_aloud.on_by_default.ogg"}
+   out | choice |  | paediatrics | Would you like the questions read out loud as well, as voice | {"options": [{"id": "yes", "label": "Yes, read them out"}, {"id": "no", "label": "No, text only"}]}
+   in | text |  | paediatrics | 1 | {}
    out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
@@ -132,7 +142,7 @@ Is this about Sana (2 years)?
    out | note | <check 1> | paediatrics | Sorry, I did not follow. Please tap an option: Yes, No or No | {}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | purple bicycle | {"pending": "unable_to_drink"}
-   out | result | <check 1> | paediatrics |  | {"colour": "pink", "header": "Emergency: Sana needs a doctor now.", "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "very severe disease", "certain": false, "detail": "Could not rule out VERY_SEVERE_DISEASE", "confidence": 0.95, "low_confidence": false, "confidence_note": ""}, {"name": "complicated severe acute malnutrition", "certain": false, "detail": "Could not rule out COMPLICATED_SEVERE_ACUTE_MALNUTRITION", "confidence": 0.8, "low_confidence": false, "confidence_note": ""}, {"name": "severe anaemia", "certain": false, "detail": "Could not rule out SEVERE_ANAEMIA", "confidence": 0.8, "low_confidence": false, "confidence_note": ""}, {"name": "other worry", "certain": false, "detail": "Could not rule out OTHER_WORRY", "confidence": 0.8, "low_confidence": false, "confidence_note": ""}], "notes": [], "escalated": true, "cautious": true, "home_care": null, "advice": null, "follow_up": null, "emoji": "\ud83d\udd34", "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}, "footer": "This is triage, not a diagnosis.", "why": null, "todo": ["Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance."], "on_the_way": {"heading": "On the way:", "steps": ["Keep Sana warm on the way."]}, "go_now": ""}
+   out | result | <check 1> | paediatrics |  | {"colour": "pink", "header": "Emergency: Sana needs a doctor now.", "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE", "reasons": [{"name": "very severe disease", "certain": false, "detail": "Could not rule out VERY_SEVERE_DISEASE", "confidence": 0.95, "low_confidence": false, "confidence_note": ""}, {"name": "complicated severe acute malnutrition", "certain": false, "detail": "Could not rule out COMPLICATED_SEVERE_ACUTE_MALNUTRITION", "confidence": 0.8, "low_confidence": false, "confidence_note": ""}, {"name": "severe anaemia", "certain": false, "detail": "Could not rule out SEVERE_ANAEMIA", "confidence": 0.8, "low_confidence": false, "confidence_note": ""}, {"name": "other worry", "certain": false, "detail": "Could not rule out OTHER_WORRY", "confidence": 0.8, "low_confidence": false, "confidence_note": ""}], "notes": [], "escalated": true, "cautious": true, "home_care": null, "advice": null, "follow_up": null, "emoji": "\ud83d\udd34", "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}, "footer": "This is triage, not a diagnosis. If you are worried, always come to Shalamar.", "why": null, "todo": ["Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance."], "on_the_way": {"heading": "On the way:", "steps": ["Keep Sana warm on the way."]}, "go_now": ""}
    in | text | <check 1> | paediatrics | (sent a voice note) | {}
    out | note | <check 1> | paediatrics | I can only read written messages at the moment — I cannot op | {}
    in | text | <check 2> | paediatrics | yes | {}
@@ -151,6 +161,7 @@ Is this about Sana (2 years)?
    access_granted |  |  | 
    child_code_accepted | <child 1> |  | 
    language_chosen |  | en | 
+   read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
    off_topic |  | <check 1> | 

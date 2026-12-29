@@ -53,6 +53,18 @@ def known(code: str | None) -> bool:
     return code in _listed()
 
 
+def shows_drafts(code: str | None) -> bool:
+    """Whether its words are said before they are agreed (`show_drafts`)."""
+    return bool(about(code).get("show_drafts"))
+
+
+def chain(code: str) -> list[str]:
+    """The languages a line is looked for in for a family who chose this one, English apart: its own,
+    then its `fallback` ("pa" -> ["pa", "ur"])."""
+    after = about(code).get("fallback")
+    return [code, str(after)] if after and after != code and known(after) else [code]
+
+
 def right_to_left(code: str | None) -> bool:
     return bool(about(code).get("right_to_left"))
 

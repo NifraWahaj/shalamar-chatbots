@@ -27,7 +27,7 @@ from datetime import date
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import clock, codes, plug, programmes, settings
+from shalamar import clock, codes, languages, lines, plug, programmes, settings
 from shalamar.plug import Field, Registers
 from shalamar.store import normalise_phone
 
@@ -59,6 +59,32 @@ def forms(user: dict) -> list[dict]:
     return [_form(p) for p in programmes.known() if p in mine]
 
 
+def _sheet(programme: str) -> list[dict]:
+    """The sheet staff read out, in each language that has every point of it: a language with one missing
+    is left out, never filled in from another. `draft`: some of it has not been agreed yet."""
+    d = next(d for d in programmes.described() if d.programme == programme)
+    points = d.registers.sheet if d.registers else ()
+    if not points or not d.languages:
+        return []
+    entries = lines.catalogue(d.languages)
+    out = []
+    for code in languages.codes():
+        said = [[lines.shown(entries.get(getattr(w, "id", "")), code) for w in point] for point in points]
+        if not all(all(point) for point in said):
+            continue
+        agreed = all(lines.agreed(entries[getattr(w, "id", "")], code) for point in points for w in point)
+        out.append(
+            {
+                "language": code,
+                "name": str(languages.about(code).get("own_name") or languages.name(code)),
+                "right_to_left": languages.right_to_left(code),
+                "draft": not agreed,
+                "points": [{"heading": heading, "text": text} for heading, text in said],
+            }
+        )
+    return out
+
+
 def _form(programme: str) -> dict:
     r = declared(programme)
     return {
@@ -68,6 +94,7 @@ def _form(programme: str) -> dict:
         "many": r.many,
         "several": r.several,
         "ask_first": list(r.ask_first),
+        "sheet": _sheet(programme),
         "slip_line": list(r.slip_line),
         "fields": [
             {"id": f.id, "label": f.label, "kind": f.kind, "required": f.required, "options": list(f.options)}
@@ -229,6 +256,7 @@ def number(store: Any, calls: plug.Calls, user: dict, phone: str) -> dict:
         "state": acc.state_of(e),
         "relation": store.relation_of(phone),
         "language": store.family_language(phone),
+        "languages": [{"id": code, "name": languages.name(code)} for code in languages.codes()],
         "registered_by": e["enrolled_by"] if e else "",
         "registered_at": e["created_at"] if e else None,
         "elsewhere": bool(has - mine),

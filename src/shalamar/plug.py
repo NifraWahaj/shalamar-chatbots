@@ -78,6 +78,9 @@ class Registers:
     # name on the slip they are given with the code: in English and, agreed, in Urdu. None: the tick
     # alone, and the chatbot's name.
     ask_first: tuple[str, str] = ("", "")
+    # The longer sheet read out before it, if its study has one: each point's heading and words, as lines
+    # of its catalogue, shown in every language that has them all.
+    sheet: tuple[tuple[str, str], ...] = ()
     slip_line: tuple[str, str] = ("", "")
 
 
@@ -271,6 +274,9 @@ class Description:
     consent_thanks: str
     consent_declined: str
     time_limit: float = 20.0  # seconds it may take over one message
+    # Its greeting, above the language question the first time that is asked: sent as it is, since the
+    # family has not chosen a language yet. "": the question alone.
+    welcome: str = ""
     # For its cases on the staff pages (src/shalamar/cases.py), all optional: every result a case can
     # come to, as many as it has, most urgent first; what a family is told when staff stop the chatbot
     # for them, and when it answers them again; and the agreed messages staff may send
@@ -381,6 +387,7 @@ def description_problem(d: object) -> str | None:
         "consent_agree": items.BUTTON_MAX,
         "consent_decline": items.BUTTON_MAX,
         "consent": items.BUTTONS_BODY_MAX,
+        "welcome": 200,  # above the language question, in one message with it
         "register_line": items.TEXT_MAX,
         "consent_thanks": items.TEXT_MAX,
         "consent_declined": items.TEXT_MAX,
@@ -609,6 +616,8 @@ def registers_problem(r: Registers | None) -> str | None:
         return "registers: several on a number needs fields to tell them apart"
     if any(len(w) > 600 for w in r.ask_first) or any(len(w) > 60 for w in r.slip_line):
         return "registers: ask_first is at most 600 characters, slip_line 60"
+    if any(not 1 <= len(heading) <= 100 or not 1 <= len(text) <= 1000 for heading, text in r.sheet):
+        return "registers: each point of the sheet needs a heading of at most 100 characters and words of at most 1000"
     ids = [f.id for f in r.fields]
     if len(set(ids)) < len(ids):
         return "registers: a field is there twice"

@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from shalamar import access as acc
-from shalamar import signup, translation, voice
+from shalamar import signup, translation
 from shalamar.replies import _LANGUAGE, _READ_ALOUD, Reply
 from shalamar_paediatrics.conversation import dispatch
 from shalamar_paediatrics.conversation.steps import (
@@ -214,7 +214,12 @@ class Conversation:
 
     def answer_first(self, channel: str, sender_id: str, text: str) -> list[Reply] | None:
         """What cannot wait for the language or the consent, once the number is in: an emergency typed
-        in the chat. None: nothing to answer."""
+        in the chat, or an injury. None: nothing to answer."""
+        turn, text = self.turn(channel, sender_id), (text or "").strip()
+        return emergency.typed(turn, text) or emergency.injury_in_sign_up(turn, text)
+
+    def emergency(self, channel: str, sender_id: str, text: str) -> list[Reply] | None:
+        """The reply to a typed emergency alone, whatever the family is in the middle of."""
         return emergency.typed(self.turn(channel, sender_id), (text or "").strip())
 
     def subject_label(self, child_id: str) -> str:
@@ -224,15 +229,6 @@ class Conversation:
 
     def code_accepted(self, channel: str, sender_id: str, child_id: str) -> None:
         self.turn(channel, sender_id).audit("child_code_accepted", child_id=child_id)
-
-    def after_language(self, channel: str, sender_id: str, language: str) -> list[Reply]:
-        """Voice notes are on from here for a language with recordings: said once, itself read aloud."""
-        if not self.turn(channel, sender_id).reads_aloud():
-            return []
-        said: dict[str, Any] = {}
-        if sound := voice.recording(self.engine.rules["read_aloud"]["on_by_default"].id, language):
-            said["audio"] = sound
-        return [Reply("note", self.engine.rules["read_aloud"]["on_by_default"], said)]
 
     def begin(self, channel: str, sender_id: str) -> list[Reply]:
         """Signed up (its consent agreed): the check begins."""

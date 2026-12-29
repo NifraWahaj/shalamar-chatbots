@@ -1,17 +1,26 @@
 > <code>
-< (audio language.spoken.ogg)
-< Which language would you like to use?
-آپ کون سی زبان استعمال کرنا چاہیں گے؟
+< (audio description.welcome.ogg)
+< Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot!
 
-To change it later, type urdu or english.
-بعد میں زبان بدلنے کے لیے urdu یا english لکھیں۔
+Which language would you like to use?
+آپ کون سی زبان استعمال کرنا چاہیں گے؟
+تسیں کیہڑی زبان چاہندے او؟
+
+To change it later, type urdu, punjabi or english.
+بعد میں زبان بدلنے کے لیے urdu، punjabi یا english لکھیں۔
     [1] English
     [2] Urdu – اردو
+    [3] Punjabi – پنجابی
 > [taps] English
-< (audio read_aloud.on_by_default.ogg)
-< Questions will also come as voice notes. To stop them, write: voice off
+< (audio 7659c360c2516f13020cb21ac6331082.ogg)
+< Would you like the questions read out loud as well, as voice notes?
 
-Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+You can stop them at any time by writing: voice off
+    [1] Yes, read them out
+    [2] No, text only
+> [taps] Yes, read them out
+< (audio consent.text.ogg)
+< Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
@@ -51,7 +60,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
     [no] No
     [not sure] Not sure
 > she is not breathing
-< (audio 0515fec3e94a145ace4ae10591751d0f.ogg)
+< (audio d49d23030e2ce27694340929c38d5d0e.ogg)
 < *🔴 Emergency: Sana needs a doctor now.*
 Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.
 If they are not breathing and someone nearby knows rescue breathing, start it while you call.
@@ -60,11 +69,11 @@ Shalamar (24/7): 042-111-205-205
 
 *On the way:* Keep Sana warm on the way.
 
-This is triage, not a diagnosis.
+This is triage, not a diagnosis. If you are worried, always come to Shalamar.
 < (location None)
 -- staff: the doctor ends the chat
 > yes
-< (audio 8bf819d648900a02b7bcb0b821e1c8ff.ogg)
+< (audio ad2160aa49646d6f80c40f6fc0df0c11.ogg)
 < I work out how urgently your child needs to be seen. I do not diagnose.
 
 What has brought you here about Sana today?
@@ -87,9 +96,10 @@ What has brought you here about Sana today?
    emergency | bad | Emergency: the family wrote an emergency in the chat | Sana (...5150) | paediatrics | <check 1> | emergency:<check 1>
 == messages
    in | text |  | paediatrics | (sent a code: accepted) | {}
-   out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}], "audio": "audio/ur-female/language.spoken.ogg"}
+   out | choice |  | paediatrics | Assalam O Alaikum. Welcome to Shalamar Paediatrics Chatbot! /  | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/description.welcome.ogg"}
    in | text |  | paediatrics | 1 | {}
-   out | note |  | paediatrics | Questions will also come as voice notes. To stop them, write | {"audio": "audio/en-female/read_aloud.on_by_default.ogg"}
+   out | choice |  | paediatrics | Would you like the questions read out loud as well, as voice | {"options": [{"id": "yes", "label": "Yes, read them out"}, {"id": "no", "label": "No, text only"}]}
+   in | text |  | paediatrics | 1 | {}
    out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
@@ -108,7 +118,7 @@ What has brought you here about Sana today?
    out | note | <check 1> | paediatrics | If your child is very unwell, take them to Shalamar emergenc | {}
    out | question | <check 1> | paediatrics | In the last 6 hours, has your child been able to drink or br | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.unable_to_drink.question.ogg"}
    in | text | <check 1> | paediatrics | she is not breathing | {}
-   out | result | <check 1> | paediatrics |  | {"colour": "pink", "header": "Emergency: Sana needs a doctor now.", "emoji": "\ud83d\udd34", "todo": ["Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.", "If they are not breathing and someone nearby knows rescue breathing, start it while you call."], "why": null, "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "On the way:", "steps": ["Keep Sana warm on the way."]}, "footer": "This is triage, not a diagnosis.", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}}
+   out | result | <check 1> | paediatrics |  | {"colour": "pink", "header": "Emergency: Sana needs a doctor now.", "emoji": "\ud83d\udd34", "todo": ["Take Sana to Shalamar Emergency now. Don't wait for more messages here. If you can't get there, call 1122 for an ambulance.", "If they are not breathing and someone nearby knows rescue breathing, start it while you call."], "why": null, "action": "Shalamar (24/7): 042-111-205-205\nShalamar Hospital, 2 Shalimar Link Road, Shalimar Larechs Colony, Lahore\nhttps://share.google/bXdQycIbHPGZ53SRE", "on_the_way": {"heading": "On the way:", "steps": ["Keep Sana warm on the way."]}, "footer": "This is triage, not a diagnosis. If you are worried, always come to Shalamar.", "reasons": [], "escalated": false, "emergency": true, "location": {"latitude": 31.5752544, "longitude": 74.379832, "name": "Shalamar Hospital", "address": "2 Shalimar Link Road, Shalimar Larechs Colony, Lahore"}}
    out | note | <check 2> | paediatrics | I work out how urgently your child needs to be seen. I do no | {}
    out | choice | <check 2> | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
    in | text | <check 2> | paediatrics | yes | {}
@@ -120,6 +130,7 @@ What has brought you here about Sana today?
    access_granted |  |  | 
    child_code_accepted | <child 1> |  | 
    language_chosen |  | en | 
+   read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
    doctor_message |  | <check 1> by Dr. Test | Dr. Test
