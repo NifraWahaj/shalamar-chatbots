@@ -3053,6 +3053,11 @@ export interface components {
              * @description The slip's line for this chatbot: English, Urdu; or blank.
              */
             slip_line: string[];
+            /**
+             * Study
+             * @description It asks families about its study, apart from using it.
+             */
+            study: boolean;
         };
         /** Ok */
         Ok: {
@@ -3407,6 +3412,11 @@ export interface components {
              * @description The slip's line for this chatbot: English, Urdu; or blank.
              */
             slip_line: string[];
+            /**
+             * Study
+             * @description It asks families about its study, apart from using it.
+             */
+            study: boolean;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -3454,6 +3464,12 @@ export interface components {
              * @enum {string}
              */
             relation?: "" | "Mother" | "Father" | "Guardian";
+            /**
+             * Study
+             * @description The family also agreed to its study (optional).
+             * @default false
+             */
+            study?: boolean;
             /**
              * To Existing
              * @description Add to a number already registered.

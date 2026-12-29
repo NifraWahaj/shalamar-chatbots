@@ -175,6 +175,7 @@ export function AddPerson({
   const register = useRegisterPerson();
   const [values, setValues] = useState(() => blank(s.fields));
   const [agreed, setAgreed] = useState(false);
+  const [study, setStudy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const save = async () => {
@@ -187,6 +188,7 @@ export function AddPerson({
           values,
           relation: '',
           agreed: s.on || agreed,
+          study: !s.on && study,
           to_existing: true,
           confirm_duplicate,
         }),
@@ -211,7 +213,7 @@ export function AddPerson({
       onSave={save}
       onCancel={onDone}
     >
-      {!s.on && <AskFirst form={s} agreed={agreed} onChange={setAgreed} />}
+      {!s.on && <AskFirst form={s} agreed={agreed} onChange={setAgreed} study={study} onStudy={setStudy} />}
       {s.same_person.length > 0 && (
         <div className="rounded-lg border p-2 text-[13px]">
           <b>Same person?</b>

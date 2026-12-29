@@ -37,13 +37,31 @@ class Access(Connection):
         return dict(r) if r else None
 
     def set_consent(self, phone: str, programme: str, answer: str) -> None:
-        """A number's answer to one programme's consent: 'agreed' or 'declined'."""
+        """A number's answer to one programme's consent: 'agreed', 'declined' or 'withdrawn'. Any
+        answer but 'agreed' clears its study answer, so a family that agrees again is asked that again."""
         self.db.execute(
             """INSERT INTO consent (phone, programme, answer, at) VALUES (?,?,?,?)
-               ON CONFLICT(phone, programme) DO UPDATE SET answer=excluded.answer, at=excluded.at""",
+               ON CONFLICT(phone, programme) DO UPDATE SET answer=excluded.answer, at=excluded.at,
+                 study=CASE WHEN excluded.answer='agreed' THEN study END,
+                 study_at=CASE WHEN excluded.answer='agreed' THEN study_at END""",
             (normalise_phone(phone), programme, answer, _now()),
         )
         self.db.commit()
+
+    def set_study(self, phone: str, programme: str, yes: bool) -> None:
+        """A number's answer to one programme's study question, after it agreed to the programme."""
+        self.db.execute(
+            "UPDATE consent SET study=?, study_at=? WHERE phone=? AND programme=?",
+            (int(yes), _now(), normalise_phone(phone), programme),
+        )
+        self.db.commit()
+
+    def study(self, phone: str, programme: str) -> bool | None:
+        """Whether the number said yes to the programme's study; None if it has not been asked."""
+        r = self.db.execute(
+            "SELECT study FROM consent WHERE phone=? AND programme=?", (normalise_phone(phone), programme)
+        ).fetchone()
+        return None if not r or r[0] is None else bool(r[0])
 
     def withdrawn_at(self, phone: str, programme: str) -> str | None:
         """When staff withdrew this number from a programme's study, or None."""

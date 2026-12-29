@@ -110,12 +110,7 @@
   missing: pa
   reason: 'No Punjabi yet: sent in Urdu, its fallback.'
 - owner: paediatrics
-  english: Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your child's name, date of birth and your phone number so the chatbot can be used. Do you agree?
-  missing: pa
-  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
-- owner: paediatrics
-  english: Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your
-    child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+  english: "Shalamar is testing a WhatsApp chatbot for children. With your permission, we will save your child's name, date of birth and your phone number so the chatbot can be used. What you send is kept even if you stop later. Do you agree?"
   missing: pa
   reason: 'No Punjabi yet: sent in Urdu, its fallback.'
 - owner: paediatrics
@@ -273,3 +268,78 @@
   english: Please tap your language.
   missing: pa
   reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'No'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'No'
+  missing: voice-en
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: No problem, your answers will not be used in the study.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: No problem, your answers will not be used in the study.
+  missing: voice-en
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
+  missing: voice-en
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: Thank you.
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: Thank you.
+  missing: voice-en
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+    Your answers are saved so Shalamar doctors can see them. Do you agree?
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+    Your answers are saved so Shalamar doctors can see them. Do you agree?
+  missing: voice-en
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: 'Yes'
+  missing: pa
+  reason: 'No Punjabi yet: sent in Urdu, its fallback.'
+- owner: paediatrics
+  english: 'Yes'
+  missing: voice-en
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: 'No'
+  missing: voice-ur
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: No problem, your answers will not be used in the study.
+  missing: voice-ur
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: Thank you.
+  missing: voice-ur
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+    Your answers are saved so Shalamar doctors can see them. Do you agree?
+  missing: voice-ur
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: 'Yes'
+  missing: voice-ur
+  reason: 'New consent wording: not recorded yet.'
+- owner: paediatrics
+  english: Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
+  missing: voice-ur
+  reason: 'New consent wording: not recorded yet.'

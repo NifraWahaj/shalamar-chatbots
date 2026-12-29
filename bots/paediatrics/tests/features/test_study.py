@@ -5,7 +5,7 @@ the doctor's own triage and findings on the case, so they can be compared.
     uv run pytest tests/features/test_study.py
 """
 
-from helpers import CH, PAEDIATRIC, case_data, e, paediatric_calls, paediatric_case, run_to_outcome
+from helpers import CH, PAEDIATRIC, case_data, e, in_the_study, paediatric_calls, paediatric_case, run_to_outcome
 
 from shalamar import study
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -30,6 +30,7 @@ def test_study(check, tmp_path, monkeypatch):
     store = SQLiteStore(tmp_path / "study.db")
     conv = Conversation(e, store, require_enrolment=False)
     run_to_outcome(conv, "a", {"cough_or_difficult_breathing": True})
+    in_the_study(store, "a")
     aid = store.get_conversation(CH, "a")["assessment_id"]
 
     # The parent's words: "my child is unwell" went before the child was named; then the

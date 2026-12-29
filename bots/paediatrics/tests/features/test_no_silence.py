@@ -89,6 +89,7 @@ def silences(tmp_path):
     conv.handle(CH, p, "English")
     probe(p, "consent")
     conv.handle(CH, p, "I agree")
+    conv.handle(CH, p, "Yes")  # yes to the study
     probe(p, "which child")
     conv.handle(CH, p, "yes")
     probe(p, "the opening question")
@@ -123,7 +124,7 @@ def silences(tmp_path):
     conv.handle(CH, q, code2["codes"][0]["code"])
     conv.handle(CH, q, "I don't agree")
     probe(q, "consent declined")
-    for text in ("hi", "English", "I agree", "yes", "he has fever"):
+    for text in ("hi", "English", "I agree", "Yes", "yes", "he has fever"):
         conv.handle(CH, q, text)
     aid = store.get_conversation(CH, q)["assessment_id"]
     staff_actions.doctor_message(

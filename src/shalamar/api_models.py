@@ -367,6 +367,7 @@ class RegisterForm(Model):
     many: str
     several: bool = Field(description="More than one on a number.")
     ask_first: list[str] = Field(description="What staff read to the family first: English, Urdu; or blank.")
+    study: bool = Field(description="It asks families about its study, apart from using it.")
     sheet: list[Sheet] = Field(description="The longer sheet read out before it, by language; or empty.")
     slip_line: list[str] = Field(description="The slip's line for this chatbot: English, Urdu; or blank.")
     fields: list[RegisterField]
@@ -436,6 +437,7 @@ class RegisterPersonIn(PersonIn):
     agreed: bool = Field(
         default=False, description="The family agreed to this chatbot; needed the first time for each."
     )
+    study: bool = Field(default=False, description="The family also agreed to its study (optional).")
     to_existing: bool = Field(default=False, description="Add to a number already registered.")
 
 

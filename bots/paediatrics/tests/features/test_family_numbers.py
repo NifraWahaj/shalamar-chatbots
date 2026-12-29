@@ -165,6 +165,7 @@ def test_family_numbers(check, tmp_path):
     conv.handle(CH, m, out["codes"][0]["code"])
     conv.handle(CH, m, "English")
     conv.handle(CH, m, "I agree")  # the language question, once after consent
+    conv.handle(CH, m, "Yes")  # yes to the study
 
     # 2. An emergency raises an alert, once
     conv.handle(CH, m, "yes")

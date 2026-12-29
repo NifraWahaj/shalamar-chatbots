@@ -102,8 +102,11 @@ def test_access(check, tmp_path):
         ("agree" in texts(asked), "کیا آپ متفق ہیں" in texts(asked), [o["label"] for o in asked[-1].data["options"]]),
         (True, False, ["I agree", "I don't agree"]),
     )
-    check("tapping 'I agree': lets them in", "ayesha" in texts(conv.handle("whatsapp", PHONE, "1")), True)
+    study = conv.handle("whatsapp", PHONE, "1")
+    check("tapping 'I agree': then the study, optional", "research study" in texts(study), True)
     check("the agreement is recorded", store.consent(PHONE, "paediatrics"), "agreed")
+    check("yes to the study: lets them in", "ayesha" in texts(conv.handle("whatsapp", PHONE, "1")), True)
+    check("and is recorded", store.study(PHONE, "paediatrics"), True)
 
     # A child staff have not registered: only Shalamar adds children.
     home = store.household_for("whatsapp", PHONE)

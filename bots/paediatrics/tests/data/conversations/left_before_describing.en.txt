@@ -19,13 +19,15 @@ You can stop them at any time by writing: voice off
     [1] Yes, read them out
     [2] No, text only
 > [taps] Yes, read them out
-< (audio consent.text.ogg)
-< Shalamar is testing this chatbot in a research study. Your answers are saved so Shalamar doctors can see them, and are used for the study without your names. Taking part is your choice, and your child's care will not change if you say no. You can stop taking part at any time by contacting Shalamar. Do you agree?
+< This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone. Your answers are saved so Shalamar doctors can see them. Do you agree?
     [1] I agree
     [2] I don't agree
 > [taps] I agree
-< (audio consent.thanks.ogg)
-< This chatbot only tells you how urgently your child should be seen. It does not diagnose or replace a doctor, and Shalamar Hospital is not responsible for decisions made on its advice alone.
+< Your answers may be used in a research study, without your personal details. It is your choice. If you say no, the chatbot will still help you in the same way. Do you agree?
+    [1] Yes
+    [2] No
+> [taps] Yes
+< Thank you.
 
 Is this about Sana (2 years)?
     [1] Yes
@@ -70,9 +72,11 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
    in | text |  | paediatrics | 1 | {}
    out | choice |  | paediatrics | Would you like the questions read out loud as well, as voice | {"options": [{"id": "yes", "label": "Yes, read them out"}, {"id": "no", "label": "No, text only"}]}
    in | text |  | paediatrics | 1 | {}
-   out | choice |  | paediatrics | Shalamar is testing this chatbot in a research study. Your a | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
+   out | choice |  | paediatrics | This chatbot only tells you how urgently your child should b | {"options": [{"id": "agree", "label": "I agree"}, {"id": "decline", "label": "I don't agree"}]}
+   in | text |  | paediatrics | 1 | {}
+   out | choice |  | paediatrics | Your answers may be used in a research study, without your p | {"options": [{"id": "study_yes", "label": "Yes"}, {"id": "study_no", "label": "No"}]}
    in | text | <check 1> | paediatrics | 1 | {}
-   out | note | <check 1> | paediatrics | This chatbot only tells you how urgently your child should b | {}
+   out | note | <check 1> | paediatrics | Thank you. | {}
    out | choice | <check 1> | paediatrics | Is this about Sana (2 years)? | {"options": [{"id": "<child 1>", "label": "Yes"}, {"id": "__other__", "label": "No"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | question | <check 1> | paediatrics | What has brought you here about Sana today? | {}
@@ -92,6 +96,7 @@ In the last 6 hours, has your child been able to drink or breastfeed at all, eve
    language_chosen |  | en | 
    read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
+   study_agreed |  | paediatrics | 
    started_assessment | <child 1> | <check 1> | 
    resume_offered |  | <time> | 
    resumed |  |  | 

@@ -92,6 +92,7 @@ def _form(programme: str) -> dict:
         "many": r.many,
         "several": r.several,
         "ask_first": list(r.ask_first),
+        "study": any(d.study_question for d in programmes.described() if d.programme == programme),
         "sheet": _sheet(programme),
         "slip_line": list(r.slip_line),
         "fields": [
@@ -323,13 +324,15 @@ def register(
     *,
     relation: str = "",
     agreed: bool = False,
+    study: bool = False,
     confirmed: bool = False,
     to_existing: bool = False,
 ) -> dict:
     """One person for one programme, on a new number or one already registered (which stays open for
     its other programmes: programmes.add_programmes), and their code, to show once. Someone joins a
     number already registered only when staff say so (`to_existing`): a number typed wrong is never
-    added to a stranger's family. The family agrees once for each programme."""
+    added to a stranger's family. The family agrees once for each programme; to its study too, or
+    not (`study`, kept in the Audit Log: the answer they give on WhatsApp is the one that counts)."""
     if programme not in programmes.of_staff(user):
         return NOT_YOURS
     r = declared(programme)
@@ -364,7 +367,9 @@ def register(
         "person_registered",
         sender_id=phone,
         subject=kept["id"],
-        detail=f"{programmes.name(programme)}, agreed at registration by {user['username']}",
+        detail=f"{programmes.name(programme)}, agreed at registration"
+        + ("" if programme in has else f" (study: {'yes' if study else 'no'})")
+        + f" by {user['username']}",
     )
     return {**_issue(store, programme, kept["id"], phone, user), "warnings": list(kept.get("warnings") or [])}
 

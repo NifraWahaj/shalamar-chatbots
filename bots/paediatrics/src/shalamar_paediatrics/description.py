@@ -91,6 +91,10 @@ DESCRIPTION = Description(
     consent_decline=_CONSENT["decline"],
     consent_thanks=_CONSENT["thanks"],
     consent_declined=_CONSENT["declined"],
+    study_question=_CONSENT["study"],
+    study_yes=_CONSENT["study_yes"],
+    study_no=_CONSENT["study_no"],
+    study_declined=_CONSENT["study_declined"],
     outcomes=(
         Outcome(
             "emergency",

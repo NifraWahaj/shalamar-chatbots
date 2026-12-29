@@ -245,6 +245,7 @@ export const childForm: Schemas['RegisterForm'] = {
     { id: 'mr', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
   ask_first: ['Do you agree, for your child?', 'کیا آپ متفق ہیں؟'],
+  study: true,
   sheet: [
     {
       language: 'en',
@@ -273,6 +274,7 @@ export const clinicForm: Schemas['RegisterForm'] = {
     { id: 'hospital_no', label: 'MR number', kind: 'mr', required: false, options: [] },
   ],
   ask_first: ['', ''],
+  study: false,
   sheet: [],
   slip_line: ['', ''],
 };
