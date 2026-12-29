@@ -119,9 +119,22 @@ out_of_scope:
           peela pan, peelapan, pila pan, yarqan, yarkan, یرقان, پیلا پن, daant dard, dant dard,
           دانت درد, دانت میں درد, khujli, kharish, خارش, کھجلی]
 
-# An injury, burn, bite, poisoning or swallowed object in the first message: an emergency at once,
-# with no questions (it was "seen today"). Whole words or phrases, in English,
-# Roman Urdu and Urdu. Only the first message: "cut" or "fell" in a later answer is not read.
+# Everyday words as parents misspell them, or say them in Punjabi, by the word the chatbot knows. Read as
+# that word when their first messages are read for what is wrong; what they wrote is kept as written, and an
+# answer to a question is never respelt. From 2.11.6; the Punjabi is for a Punjabi speaker to confirm (28 Dec).
+spellings:
+  fever: [fevr, fevar, feaver, feever, temprature, tempreture, bukar, bokar, bukaar, bokaar, bokhar, buhar, bhukhar, taap, تاپ]
+  cough: [coff, cogh, kansi, khanci, khansee, khang, khangh, کھنگ, کھنگھ]
+  vomiting: [vomting, vommit, vomitting]
+  loose motions: [loos motion, loos motions, tattiyan, tatian, ٹٹیاں]
+  ear pain: [earpain]
+  nazla: [nazlah]
+  tummy pain: [pait dard, pet dard, pet me dard, pet mein dard, colic, ڈھڈ پیڑ]
+
+# An injury, burn, bite, poisoning or swallowed object, written at any step (28 Dec; before, only in
+# the first message): an emergency at once, with no more questions. Whole words or phrases, in English,
+# Roman Urdu and Urdu. After the first message, the ordinary phrases below (`not_these`) are set aside
+# before looking; the rest of the message is still read.
 injury:
   words:
     # English
@@ -325,6 +338,100 @@ injury:
     - surf
     - vim
     - سرف
+    # A blow to the head (28 Dec)
+    - hit his head
+    - hit her head
+    - hit their head
+    - hit the head
+    - hit head
+  # Hold an injury word and are not one. Only clear ones: a "no" read wrongly could hide an injury.
+  not_these:
+    - he cut his hair
+    - we burn wood at home
+    - fell asleep
+    - fallen asleep
+    - fell sick
+    - fell ill
+    - fever fell
+    - fever has fallen
+    - fever has broken
+    - fever is broken
+    - temperature fell
+    - temperature has fallen
+    - weight fell
+    - hair fell
+    - broken sleep
+    - broken thermometer
+    - thermometer is broken
+    - thermometer battery
+    - acid reflux
+    - mosquito bite
+    - cut his teeth
+    - cut her teeth
+    - cut his nails
+    - cut her nails
+    - no injury
+    - not injured
+    - bukhar gir gaya
+    - bukhaar gir gaya
+    - bukhar toot gaya
+    - temperature gir gaya
+    - wazan gir gaya
+    - weight gir gaya
+    - baal gir gaye
+    - neend toot gayi
+    - machar ne kaat liya
+    - macchar ne kaat liya
+    - machhar ne kaat liya
+    - munh mein zakhm      # mouth sores, asked about with measles
+    - munh me zakhm
+    - muh mein zakhm
+    - koi chot nahi
+    - chot nahi lagi
+    - بخار گر گیا
+    - بخار ٹوٹ گیا
+    - وزن گر گیا
+    - بال گر گئے
+    - نیند ٹوٹ گئی
+    - مچھر نے کاٹ لیا
+    - ناخن کاٹ لیا
+    - منہ میں زخم
+    - کوئی چوٹ نہیں
+    - چوٹ نہیں لگی
+  # Also set aside while the questions are asked: "has your child been able to drink?" is answered
+  # "yes, he drank something".
+  not_these_when_asking:
+    - ate something
+    - drank something
+    - swallowed a little
+    - swallowed a bit
+    - swallowed a sip
+    - swallowed a few
+    - swallowed something
+    - kuch kha liya
+    - kuch pee liya
+    - کچھ کھا لیا
+    - کچھ پی لیا
+  # Also set aside in a "no" to the harm question, which names them ("no, he did not drink kerosene").
+  # "No, but ..." is read in full.
+  not_these_when_denied:
+    - injury
+    - injured
+    - burnt
+    - poison
+    - kerosene
+    - battery
+    - bleach
+    - swallowed a
+    - swallowed something
+    - ate something
+    - drank something
+    - chot
+    - zehar
+    - mitti ka tel
+    - چوٹ
+    - زہر
+    - مٹی کا تیل
 
 # Asked once, before the questions, when the parent's words name nothing the chatbot knows (no
 # symptom it asks about, no problem it knows it cannot assess): a danger nobody listed is not
@@ -422,14 +529,16 @@ consent:
   decline: !line consent.decline
   thanks: !line consent.thanks
   declined: !line consent.declined
-
-# The questions read aloud, as voice notes, for a parent who cannot read
-# (media/README.md). On from the start for every family whose language has recordings,
-# so a parent who cannot read is never asked to read a question about it. Said once, right after
-# the language is chosen (`on_by_default`, itself read aloud). A parent can change their mind at
-# any time by writing "voice off" or "voice on": WhatsApp has no settings screen to find.
-read_aloud:
-  on_by_default: !line read_aloud.on_by_default
+  # What staff read to the parent at the desk before a child is registered: points 1 to 7 of the study's
+  # consent form (version 4), word for word. A change here is a change to the form first.
+  sheet:
+    - {heading: !line desk.sheet.why.heading, text: !line desk.sheet.why.text}
+    - {heading: !line desk.sheet.asked.heading, text: !line desk.sheet.asked.text}
+    - {heading: !line desk.sheet.risks.heading, text: !line desk.sheet.risks.text}
+    - {heading: !line desk.sheet.benefit.heading, text: !line desk.sheet.benefit.text}
+    - {heading: !line desk.sheet.information.heading, text: !line desk.sheet.information.text}
+    - {heading: !line desk.sheet.choice.heading, text: !line desk.sheet.choice.text}
+    - {heading: !line desk.sheet.contact.heading, text: !line desk.sheet.contact.text}
 
 # Children's own codes (bots/paediatrics/src/shalamar_paediatrics/child_codes.py): one sent in the middle of another child's
 # check, and the children still locked at the end. Codes themselves are the platform's
@@ -590,6 +699,7 @@ emergency:
     - "can't breath"
     - "cannot breath"
     - "difficulty breathing badly"
+    - "breathing problems"
     - "unconscious"
     - "unresponsive"
     - "not responding"

@@ -183,11 +183,8 @@ def to_question(store, conv, target, opening="she has a cough"):
 @pytest.mark.parametrize(
     "sign, reply",
     [
-        ("convulsions", "no he is having fits"),
-        ("convulsions", "no he had a seizure"),
         ("unable_to_drink", "yes he cant"),
         ("vomits_everything", "no he vomits everything"),
-        ("lethargic_or_unconscious", "nahi wo uth nahi raha"),
     ],
 )
 def test_a_mixed_answer_to_a_danger_sign_is_asked_again(check, sign, reply):
@@ -199,6 +196,22 @@ def test_a_mixed_answer_to_a_danger_sign_is_asked_again(check, sign, reply):
     conv.handle(CH, PHONE, reply)
     facts = {r["name"]: r["value"] for r in store.db.execute("SELECT name, value FROM fact")}
     check("unclear twice: recorded as not sure", facts.get(sign), "null")
+
+
+@pytest.mark.parametrize(
+    "sign, reply",
+    [
+        ("convulsions", "no he is having fits"),
+        ("convulsions", "no he had a seizure"),
+        ("lethargic_or_unconscious", "nahi wo uth nahi raha"),
+    ],
+)
+def test_a_no_that_states_a_fit_is_an_emergency(check, sign, reply):
+    """Since the shared patterns (languages/danger.yaml) read it: the same as "she is not breathing"."""
+    store, conv = family(("Ali", 900))
+    to_question(store, conv, sign)
+    out = conv.handle(CH, PHONE, reply)
+    check("at once, not asked again", [r.data.get("colour") for r in out if "colour" in r.data], ["pink"])
 
 
 def test_a_clear_answer_to_a_danger_sign_still_works(check):
@@ -320,17 +333,14 @@ def _checkin_started(store, conv):
     return k["id"]
 
 
-def test_a_mixed_answer_to_a_checkin_danger_sign_is_asked_again(check):
+def test_a_checkin_no_that_states_a_fit_is_an_emergency(check):
     store, conv = family(("Sana", 900))
     kid = _checkin_started(store, conv)
     conv.handle(CH, PHONE, "yes")  # able to drink
     conv.handle(CH, PHONE, "no")  # does not vomit everything
     out = conv.handle(CH, PHONE, "no she had a seizure")
-    check("asked again, not taken as no", "fit_since_now" in store.get_checkin(kid)["answers"], False)
-    check("with the please-tap line", any("Please tap an option" in (r.text or "") for r in out), True)
-    out = conv.handle(CH, PHONE, "no she had a seizure")
-    check("unclear twice: not sure, recorded as such", store.get_checkin(kid)["answers"]["fit_since_now"], None)
-    check("which is the emergency result", [r.data.get("colour") for r in out if "colour" in r.data], ["pink"])
+    check("not taken as no", store.get_checkin(kid)["answers"].get("fit_since_now"), None)
+    check("the emergency result, at once", [r.data.get("colour") for r in out if "colour" in r.data], ["pink"])
 
 
 def test_the_checkin_round_holds_the_family_lock_from_busy_check_to_send(check, monkeypatch):
