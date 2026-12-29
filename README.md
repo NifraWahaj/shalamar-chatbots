@@ -59,6 +59,20 @@ uv run python -m shalamar.whatsapp       # WhatsApp side: port 8001
 
 Before a change is merged, `make check` runs the code checks and the tests.
 
+## What changed
+
+Version 2.0.0 is not released yet. In short:
+
+- Punjabi was added as a third language, in draft.
+- Families are greeted before the language question, and are asked once whether they want voice notes.
+- The questions, their retries and the answer buttons have recorded voice notes in English, Urdu and Punjabi.
+- New voice recordings were created: 183 for English, 83 for Punjabi, 5 for Urdu, and 1 welcome message in all three
+  languages.
+- More ways of wording an emergency are recognised, and an injury is an Emergency at every step.
+- The Maaboli dataset - Bimal was added.
+
+The full lists are in the change logs: [the platform](CHANGELOG.md) and [Paediatrics](bots/paediatrics/CHANGELOG.md).
+
 ## Documentation
 
 | Guide | For |

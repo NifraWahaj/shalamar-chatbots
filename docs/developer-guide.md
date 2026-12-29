@@ -16,6 +16,7 @@ Shalamar Triage shares one WhatsApp number and staff portal across chatbots. The
   - [Setting up](#setting-up)
   - [Tests](#tests)
   - [Making changes](#making-changes)
+  - [Versions and change logs](#versions-and-change-logs)
 - [Adding a chatbot](#adding-a-chatbot)
   - [1. Choose the names](#1-choose-the-names)
   - [2. The package file](#2-the-package-file)
@@ -103,6 +104,7 @@ flowchart LR
 | `languages/<code>/` | A folder for each language: the shared emergency words (`emergencies.yaml`) and the voice notes (`audio/`) |
 | `bots/paediatrics/src/shalamar_paediatrics/` | The Paediatrics chatbot (described below), with its store (`store/`, on the platform's connection) and its own migrations (`store/migrations/`) |
 | `bots/paediatrics/knowledge/imci_rules.yaml` | The rulebook: signs (questions), modules, classifications, results, check-ins, every text families see |
+| `bots/paediatrics/knowledge/maaboli_phrases.yaml` | The Maaboli dataset - Bimal: phrases families use for a child's symptoms. It tells that a first message is about the child's health, and most of its danger phrases are an Emergency (`reading/dataset.py`). It still needs to be reviewed by a clinician |
 | `bots/paediatrics/languages/` | The same for the chatbot's own lines (`lines.yaml`); a line not agreed in a language is sent in English |
 | `bots/paediatrics/media/` | Its pictures and clips |
 | `bots/paediatrics/tests/` | Its tests: clinical, safety, snapshot and feature tests, played through the platform |
@@ -150,8 +152,8 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
 3. **Conversation** (Paediatrics; `conversation/`): `dispatch.py` decides which step answers. Emergency
    words are checked on every message first; then what must be settled (an update, a doctor's chat that has
    ended, a check left hours ago) and what a family may ask for at any point (the other language, to start
-   again, to go back); then the step the family is at (`steps/`), one file each. Injuries are checked in the
-   opening words.
+   again, to go back); then the step the family is at (`steps/`), one file each. Injuries are read on every
+   message in the same place (`steps/emergency.py`), except while a doctor is talking with the family.
 4. **Reading the answer** (Paediatrics; `reading/`): yes / no / not sure / a number, in English,
    Roman Urdu or Urdu.
 5. **Next question** (Paediatrics; `rules/questions.py`): only what the rules still need; a danger sign ends it.
@@ -331,6 +333,24 @@ provides the steps and a small working example.
 - **Permissions.** Define a new permission in `permissions.py` and grant it in `config/access.yaml`.
   The code checks for a permission, never for a role.
 
+### Versions and change logs
+
+The platform and each chatbot are versioned apart. Each has a version in its `pyproject.toml` and a
+`CHANGELOG.md` beside it, in the same form. `tests/features/test_changelogs.py` checks every folder in `bots/`, so
+a new chatbot is covered without changing the test.
+
+| Change | Example | When |
+|---|---|---|
+| Fix | 2.1.0 to 2.1.1 | A mistake corrected, or wording tidied |
+| Feature | 2.1.0 to 2.2.0 | Something new that families or staff can see or use |
+| Big | 2.2.0 to 3.0.0 | Data must be moved, or a chatbot must change to keep working |
+
+- Put an entry where the code is: the platform's log for `src/shalamar/` and the staff portal, the chatbot's own
+  for its folder. A change to both gets an entry in each.
+- Head each version `## 2.1.0 (not released)`, and put the date in the brackets on release.
+- Raise the version in `pyproject.toml` and add its heading in the same commit, then run `uv lock`.
+- The release tag (`v2.1.0`) is the platform's version. It builds the image, with every chatbot in it.
+
 ## Adding a chatbot
 
 ```mermaid
@@ -388,6 +408,7 @@ The layout:
 ```
 bots/appointments/
   pyproject.toml
+  CHANGELOG.md                          what changed in each version
   languages/lines.yaml                  its lines, by id, in English and Urdu
   languages/en, ur/audio/               its recordings, once made
   src/shalamar_appointments/
@@ -430,6 +451,19 @@ filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
 
 Specify a version range for every other dependency. A test checks each range.
 
+File: `bots/appointments/CHANGELOG.md`
+
+```markdown
+# Change log: Appointments
+
+## 0.1.0 (not released)
+
+- The first version.
+```
+
+Its newest version must be the one in `pyproject.toml`
+([Versions and change logs](#versions-and-change-logs)). A test checks this.
+
 File: `bots/appointments/src/shalamar_appointments/__init__.py`
 
 ```python
@@ -455,6 +489,7 @@ DESCRIPTION = Description(
     programme=PROGRAMME,
     name="Appointments",  # what staff read
     menu_line="Questions about an appointment",  # at most 72 characters
+    # welcome="Welcome to ...",  # optional: above the language question, at most 200 characters
     button="Appointments",  # at most 20 characters
     pick_words=frozenset({"appointment"}),  # words that pick it while the menu waits
     register_line="Please register at Shalamar's appointments desk first.",
@@ -536,11 +571,14 @@ from shalamar.plug import Description, Field, Registers
             Field("visit", "Type of visit", "choice", options=("New", "Follow-up")),
         ),
         ask_first=("What staff read to the family before ticking that they agree.", ""),  # English, agreed Urdu
+        sheet=(),  # a longer study sheet, if there is one: (heading, words) for each point, as catalogue lines
         slip_line=("Appointments on WhatsApp", ""),  # under the hospital's name on the printed slip
     ),
 ```
 
 - The kinds are `text`, `date`, `mr` and `choice`. No two of your people can share an `mr` number.
+- The `sheet` is shown to staff in every language that has all of its points, one tab each. A language with a
+  point missing is left out. One whose words are not all agreed is marked as a draft.
 - Without `registers`, staff give one code for the number and there is nothing to fill in.
 - The platform keeps your people. Read them with `platform.people(PROGRAMME, phone)`.
 - **Only if you must keep them in your own tables**, as the Paediatrics chatbot does, write all four:
@@ -1208,7 +1246,7 @@ Add an optional method only when the chatbot needs it.
 | `medicine_started`, `yes_or_no` | Medicine reminders (below) |
 | `study_case`, `study_rows` | Its study (below) |
 | `forget(phones)` | Staff removed the family. Only for a chatbot that keeps records **outside** the platform's database; the example uses `on_forget` instead |
-| `begin`, `after_language`, `code_accepted`, `codes_accepted`, `wrong_code`, `subject_label`, `case_now` | Taking part in sign-up (`signup.py`) |
+| `begin`, `code_accepted`, `codes_accepted`, `wrong_code`, `subject_label`, `case_now` | Taking part in sign-up (`signup.py`) |
 | `staff_part`, `staff_act` | Its own parts of the staff pages (below) |
 | `case_reach`, `case_subject`, `audit_names`, `staff_api` | Where a case's family is and who it is about, for a chatbot that keeps its own patients; its own names in the Audit Log; and routes that check who is asking themselves. The Paediatrics chatbot has them. Use parts instead where possible |
 
@@ -1405,12 +1443,18 @@ DESCRIPTION = Description(
 1. **The platform reads every typed message for the shared emergency words, before anything else:** at the menu, during sign-up, and in every chatbot that is on for the family. It asks your `emergency` for a reply if the family is part-way through a check with you, or has only your chatbot. If you give none, or take over 3 seconds, the family gets the platform's general reply and your staff get the platform's alert.
 2. **Your chatbot still looks for its own emergencies** on every message, before anything else: what only your chatbot would know, such as very low sugar. The platform does not look for those, not even at the menu.
 
-**The shared words** are in `languages/<code>/emergencies.yaml`, in English and in Urdu in both scripts. They are the words the Paediatrics chatbot uses. A new one needs a yes from the project lead.
+**The shared words** are in `languages/<code>/emergencies.yaml`, in English and in Urdu in both scripts. Wordings that no fixed phrase covers ("he had a seizure", "saans ruk gayi") are read by the patterns of `languages/danger.yaml` (`src/shalamar/danger.py`), one file for every language because families mix them. They set aside what is denied ("no fits"), long ago ("a fit last year") or only looks like one ("coughing fit"). They are the words the Paediatrics chatbot uses. A new one needs a yes from the project lead.
 
 **A chatbot with only buttons still receives typed messages.** WhatsApp cannot prevent a family
 from typing. The chatbot determines how to respond, for example by asking the question again.
 
 Every emergency word needs two tests: a message that sets it off, and a close one that does not. Do not copy the shared words into your own list.
+
+**To read your own words,** use `phrase_with(text, words, aside=...)` (`src/shalamar/typed.py`). It gives back the
+family's own phrase, or `None`. Put common misspellings right first with `respelt(text, spellings)`, for reading
+only: keep and quote what the family wrote. `aside` lists ordinary phrases that only look like one ("fell asleep" beside
+"fell"); the rest of the message is still read. Paediatrics reads injuries with it, from the `injury` lists in its
+rulebook.
 
 - **If you ask an open question, families will use the word "emergency" about the department** ("we waited 5 hours in emergency"). Save their words before you finish the case, and test that sentence.
 - Before a family's first code is accepted, it gets only the code message, even in an emergency.
@@ -1499,6 +1543,16 @@ its line is not played.
 uv run python tools/make_audio.py --every-message --list                   # what would be recorded
 uv run python tools/make_audio.py --every-message --piper <voice>.onnx    # record it (needs Piper and ffmpeg)
 ```
+
+**Recordings made by a person or another voice** go in with `--from`. Name each file after its line's id
+(`signs.fever.question.ogg`, `.wav` or `.mp3`), and say exactly the words that `--list` prints:
+
+```bash
+uv run python tools/make_audio.py --every-message --language ur --list
+uv run python tools/make_audio.py --every-message --language ur --from recordings/
+```
+
+They are listed in `audio/given.yaml`, and Piper does not record over them until their words change.
 
 The tool records only the lines never recorded or reworded since, unless given `--again`. Before
 speaking a line it applies `voice.spoken_form`: phone numbers are read digit by digit, dashes,
@@ -2100,7 +2154,9 @@ English. Adding a language needs no code change.
    | Key | Meaning |
    |---|---|
    | `name`, `own_name` | Its name in English and in itself, as the language question shows them |
-   | `voice` | The Piper voice that records its voice notes (`tools/make_audio.py`) |
+   | `fallback` | The language used for a line with no words in this one, before English |
+   | `show_drafts` | `true` to send its words before they are agreed. Only by the project's decision |
+   | `voice` | The Piper voice that records its voice notes (`tools/make_audio.py`), if there is one |
    | `right_to_left` | `true` for a language written right to left, such as Urdu |
    | `digits` | Its own digits, if it has them, so a family can answer a question with them |
    | `switch`, `voice_on`, `voice_off` | The typed words that choose it and turn voice notes on and off |
@@ -2113,10 +2169,15 @@ English. Adding a language needs no code change.
    (`languages/lines.yaml` and each chatbot's), and the code to `agreed` once the project lead has
    agreed it. Add its shared emergency words in `languages/<code>/emergencies.yaml`.
 4. **Its voice notes.** Record them with `uv run python tools/make_audio.py --every-message
-   --language <code> --piper <voice>.onnx`, then `bots/paediatrics/tools/make_clips.py` for the
+   --piper <voice>.onnx`, or add recordings with `--from` (section 8 of
+   [Adding a chatbot](#adding-a-chatbot)), then `bots/paediatrics/tools/make_clips.py` for the
    video clips (`-<code>.mp4`).
 5. **Check it.** `uv run tools/check_languages.py` lists each line not agreed in the language and
-   each missing recording.
+   each missing recording. For a language with `show_drafts` it prints a count and does not fail.
+
+**Punjabi is the example of an unfinished language.** Its words came from the paediatric chatbot 2.11.6. They
+are drafts that families do see, by the project's decision of 28 December 2026. A line with no Punjabi goes in
+Urdu. Once a line is agreed, add `pa` to its `agreed`; once all are, remove `show_drafts`.
 
 Before a language is chosen, every listed language is shown, English first, so the language
 question grows with the list.
@@ -2149,17 +2210,28 @@ planning a feature or reporting a bug. The limits were checked against the code 
 
 ### Language coverage
 
+- **Punjabi is shown in draft.** No Punjabi-speaking clinician has checked it. 63 of its 309 lines have no Punjabi
+  and go in Urdu, read aloud with the Urdu recording. All 142 lines read aloud are recorded. `tools/check_languages.py` prints the
+  current count.
+- **The voice changes within a conversation.** Paediatrics' questions are in the Pakistani voice of 2.11.6; every
+  other line is in the Piper voices.
+- **Nine recordings are waiting to be made** (`languages/allowed-gaps.yaml`). One is the Urdu voice note that helps
+  a parent who cannot read to choose a language.
 - **Some family messages have no agreed Urdu or recording.** The platform sends English when
   Urdu is unavailable and sends text without a voice note when no recording is available. The
   language check lists the gaps; staff are not alerted.
 
 ### Emergencies
 
+- **The patterns in `languages/danger.yaml` are not signed off by the project lead,** nor their Punjabi by a Punjabi
+  speaker.
 - **Words are matched, not meaning.** "She was unconscious last year" sets it off; a spelling that is not listed is missed. In the Paediatrics chatbot "isn't breathing fast" counts as an emergency.
 - **Voice notes, photos and videos are not understood**, so an emergency sent that way is missed. The family is asked to type.
 - **A chatbot's own emergency words are looked for only inside that chatbot**, and while a doctor is
   talking with the family; not at the menu. The shared words are looked for everywhere, but a family who
   words an emergency another way at the menu gets no emergency reply.
+- **The Paediatrics chatbot's injury words are not read at the menu, during a doctor's chat, or after a family refused its consent.** During a chat the doctor reads them.
+- **After the first message, an ordinary phrase with an injury word can still give an Emergency** ("dettol bath") unless it is listed in `injury.not_these`. In the first message, none are set aside: "she fell asleep" gives an Emergency there.
 - **A chatbot has 3 seconds to give its emergency reply.** After that the family gets the platform's general one (`EMERGENCY_WAIT`, `router.py`).
 - **A family that uses two chatbots** may be phoned by both teams.
 - **On purpose:** a number that is not registered, or whose code is not sent, gets no emergency reply and staff no alert. Nor does a family while the chatbot is stopped for them or paused: they are told only that it is not available, to call Shalamar, and in an emergency to go there or call 1122.
@@ -2178,6 +2250,7 @@ planning a feature or reporting a bug. The limits were checked against the code 
   `tools/make_audio.py --every-message --list` to list missing recordings.
 - **A new or changed line goes in English** until its Urdu is agreed and recorded.
 - **A chatbot's own typed words are per language.** Adding a language lists it once for the platform, but each chatbot's typed words (Paediatrics' medical and emergency words) need adding in its own files, and the recorded conversations cover English and Urdu only.
+- **The study sheet that staff read out differs from the chatbot in places.** It promises the reasons for a result and reminders about vaccines, which families do not get here. The sheet is word for word from the consent form, so correcting it needs the ethics committee.
 - **The service keeps the count of one voice note a day for an unknown number in memory.** A
   restart resets the count (`_unknown_heard`, `router.py`).
 - **A message cut off by a stop before its answer was saved is not answered later.** The family is told that the chatbot was not available and staff are alerted. If the service was down for over 24 hours, only staff are. An answer that was saved is sent at the next start.

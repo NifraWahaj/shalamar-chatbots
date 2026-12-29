@@ -8,7 +8,7 @@ under **?** on each page.
 ## 1. The Paediatrics chatbot
 
 A family sends a WhatsApp message about a sick child aged **2 months to 5 years**. The chatbot asks the
-questions of the **Pakistan IMNCI Chart Booklet (2019)** one at a time, in English or Urdu, with voice
+questions of the **Pakistan IMNCI Chart Booklet (2019)** one at a time, in English, Urdu or Punjabi, with voice
 notes, pictures and short clips. It then gives one of three results:
 
 | Result | Advice to the family |
@@ -34,8 +34,8 @@ by a Shalamar doctor, which is repeated exactly as the doctor entered it.
 - Any danger sign, or the answer "not sure" to a danger sign, gives Emergency immediately.
 - The answer "not sure" to any other sign also gives Emergency if "yes" would do so, for example for a
   stiff neck. Where a picture or video exists, the question is first repeated once with it.
-- The following also give Emergency: emergency words in any message ("not breathing", "fitting"); an
-  injury, burn, bite or poisoning; a baby under 2 months; and the answer "something else worrying you".
+- The following also give Emergency: emergency words in any message ("not breathing", "fainted"); an
+  injury, burn, bite or poisoning written at any point; a baby under 2 months; and the answer "something else worrying you".
 
 ### Differences from the booklet
 
@@ -84,9 +84,10 @@ System Administrators work in every programme.
 1. Open **Patient Registry** and select **Register a family**. Enter the mobile number that the family
    uses on WhatsApp and state whose number it is. If the number is already registered, select **Open it**
    instead.
-2. If several chatbots are offered, tick each one that the family needs. **Read the sentence for each
-   chatbot to the family**, then tick **The family agreed**. Each chatbot requires its own tick, and the
-   Audit Log records who ticked it.
+2. If several chatbots are offered, tick each one that the family needs. **Read the text for each
+   chatbot to the family**, in their language, then tick **The family agreed**. Each chatbot requires its own tick, and the
+   Audit Log records who ticked it. The Paediatrics chatbot has the study's sheet in English, Urdu and
+   Punjabi: select the tab for the family's language. The Punjabi is marked as a draft until it is approved.
 3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name, date of birth
    and MR number of each child.
 4. Select **Register and issue code**. Each code is shown **once**, with a QR code. Read the code to the
@@ -98,12 +99,13 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
 
 ### After the code is sent
 
-1. The chatbot asks which language the family prefers, English or Urdu.
-2. The Paediatrics chatbot then asks for consent in one short message in that language. The message
+1. The chatbot asks which language the family prefers: English, Urdu or Punjabi.
+2. It asks once whether the family wants voice notes as well.
+3. The Paediatrics chatbot then asks for consent in one short message in that language. The message
    states that the chatbot is part of a research study, that the answers are saved for Shalamar doctors
    and used without names, that taking part is the family's choice, and that they can stop at any time by
    contacting Shalamar.
-3. If the family agrees, one more message states that the chatbot does not diagnose or replace a doctor.
+4. If the family agrees, one more message states that the chatbot does not diagnose or replace a doctor.
    If the family does not agree, the chatbot asks no questions.
 
 ### Finding and correcting a family
@@ -243,7 +245,7 @@ alerts that arrive together play one sound, that of the most serious.
 | Urgent (red) | Two falling tones | Emergency result | Phone the family |
 | | | Emergency: the family wrote an emergency in the chat | Phone the family |
 | | | Emergency: swallowed something harmful or hurt | Phone the family |
-| | | Emergency: an injury in the first message | Phone the family |
+| | | Emergency: the family wrote about an injury | Phone the family |
 | | | The family sent an emergency message: phone them now | Phone the family |
 | | | Sent to emergency, family can't get there: phone them | Phone the family |
 | | | Check-in: not improving, emergency now | Phone the family |
@@ -353,7 +355,8 @@ The reply to an emergency that a family types depends on the state of the family
 
 ### Voice notes
 
-- **Every message with a recording is also read aloud**, in the language of the family. A family can write
+- **Every message with a recording is also read aloud**, in the language of the family, unless the family
+  chose "No, text only" when it signed up. A family can write
   "voice off" or "voice on" (آواز بند, آواز آن) at any time.
 - Names, dates and numbers are not spoken. The voice note says "your child" or "written in this message"
   instead.
@@ -373,6 +376,7 @@ The reply to an emergency that a family types depends on the state of the family
 
 ### Languages and children
 
+- **Punjabi is a draft.** Some lines have no Punjabi yet and reach those families in Urdu, without a voice note.
 - **Some text reaches Urdu-speaking families in English:** a medicine as the doctor entered it, and any
   line whose Urdu has not yet been agreed.
 - **Families cannot add a child themselves.** Only Shalamar staff can add a child.

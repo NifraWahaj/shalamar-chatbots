@@ -5,9 +5,9 @@ What the chatbot sends with its questions. Each one is named in the rulebook,
 
 | Kind | Files | In the rulebook | What the family gets |
 |---|---|---|---|
-| Picture | `<name>.jpg`, with labelled copies `<name>-en.jpg` and `<name>-ur.jpg` | `picture: <name>.jpg` | A "Show picture" button; the labelled copy in the family's language |
-| Clip | `<sign>.mp4`, with spoken copies `<sign>-en.mp4` and `<sign>-ur.mp4` (H.264 and AAC, under 30 seconds and 16 MB) | `video: <sign>.mp4` | A "Watch video" button; the copy in the family's language |
-| Voice note | `../languages/en/audio/<line id>.ogg`, `../languages/ur/audio/<line id>.ogg` | none: found by the line's id in `../languages/lines.yaml` | The message read aloud |
+| Picture | `<name>.jpg`, with labelled copies `<name>-en.jpg` and `<name>-ur.jpg` | `picture: <name>.jpg` | A "Show picture" button; the labelled copy in the family's language (Punjabi: the Urdu one) |
+| Clip | `<sign>.mp4`, with spoken copies `<sign>-en.mp4` and `<sign>-ur.mp4` (H.264 and AAC, under 30 seconds and 16 MB) | `video: <sign>.mp4` | A "Watch video" button; the copy in the family's language (Punjabi: the silent clip, which has no spoken copy) |
+| Voice note | `../languages/en/audio/<line id>.ogg`, `../languages/ur/audio/<line id>.ogg`, `../languages/pa/audio/<line id>.ogg` | none: found by the line's id in `../languages/lines.yaml` | The message read aloud |
 
 If a file is missing, the question is sent without it.
 
