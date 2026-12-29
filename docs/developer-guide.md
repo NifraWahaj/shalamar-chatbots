@@ -2379,6 +2379,7 @@ planning a feature or reporting a bug. The limits were checked against the code 
 - **Each chatbot manages its own unfinished checks** ([Its tables](#4-its-tables)). The platform
   does not know when a chatbot's questions have changed.
 - **Before an update, "in the middle of a check" means answered within the last 6 hours.** A number that has just signed up also counts, so it can still start a check.
+- **Those families are told just before the services stop** (`tools/update.py`, `tell_unfinished`), and staff phone any that could not be. A family that finishes its check and writes while the services are down is answered only when they start again. An unplanned stop sends nothing beforehand.
 - **Someone with access to the server has to run the update** ([installation guide](installation-guide.md), section 8). It is not on the staff pages, and nothing reminds them to turn new checks back on except the red strip on every page.
 - **A message staff send is marked sent just after it goes.** If the service stops at that moment,
   the family receives it twice.

@@ -263,14 +263,14 @@ def pause_everyone(store, reason: str, by: str, note: str = "", programme: str =
 
 def resume_everyone(store, by: str, case_of: CaseOf = None, programme: str = "") -> dict:
     """End the pause of this programme's chatbot, or of every chatbot (""). Each family told while it
-    was paused is told once that it is available again, the message kept under the case it is on now
-    with the chatbot it is talking to (`case_of`); one whose chatbot has a pause of its own is told
-    when that ends."""
+    was paused, or that an update was about to stop it (tools/update.py), is told once that it is
+    available again, the message kept under the case it is on now with the chatbot it is talking to
+    (`case_of`); one whose chatbot has a pause of its own is told when that ends."""
     was = store.end_pause(programme)
     if was is None:
         return {"error": "The chatbot is not paused."}
     told = set()
-    for n in store.notices("all", was["at"], programme):
+    for n in [*store.notices("all", was["at"], programme), *store.notices("update", was["at"], programme)]:
         store.clear_notice(n)
         if still := store.paused(n["programme"]):
             store.record_notice("all", still["at"], n["channel"], n["sender_id"], n["programme"])

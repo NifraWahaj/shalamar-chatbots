@@ -187,7 +187,9 @@ within 24 hours of a family's last message. Families outside this period are lis
 **Chatbot availability** (account menu). Pause a chatbot of the staff member's own programmes for every
 family, and make it available again. Before an update, the server pauses all chatbots automatically and
 the page states "Families in the middle of a check can finish it". Do not end this pause: it ends when
-the update is complete.
+the update is complete. Families still in the middle of a check when the update begins are told that the
+chatbot is being updated and what to do in an emergency, and are told when it is available again. If one
+could not be told, staff receive the alert "A WhatsApp message could not be delivered": phone that family.
 
 **Withdraw from study** (the **⋮** menu of a case). Use this when a family asks to stop taking part.
 
