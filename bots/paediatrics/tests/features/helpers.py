@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from shalamar.signup import VOICE, SignUp
+from shalamar.signup import SignUp
 from shalamar_paediatrics.description import DESCRIPTION as PAEDIATRIC
 from shalamar_paediatrics.rules.engine import Engine
 
@@ -69,11 +69,10 @@ def run_to_outcome(conv, who, answers):
 class Chat:
     """The platform's sign-up (src/shalamar/signup.py), then the paediatric chatbot: what a family
     meets on the shared number with that one chatbot (router.Router does the same). Anything else
-    is the chatbot's own. "Would you like voice notes?" is answered yes here, for the tests that are not
-    about it, unless `asks_voice`."""
+    is the chatbot's own."""
 
-    def __init__(self, conv, asks_voice=False):
-        self.conv, self.asks_voice = conv, asks_voice
+    def __init__(self, conv):
+        self.conv = conv
         self.signup = SignUp(
             conv.store,
             {PAEDIATRIC.programme: PAEDIATRIC},
@@ -87,8 +86,7 @@ class Chat:
             said = self.signup.pending(channel, sender, text, PAEDIATRIC.programme)
         if said is None:
             return self.conv.handle(channel, sender, text)
-        waiting = (self.conv.store.signup_asking(sender) or "").startswith(VOICE)
-        return self.handle(channel, sender, "yes") if waiting and not self.asks_voice else said.replies
+        return said.replies
 
     def __getattr__(self, name):
         return getattr(self.conv, name)
@@ -237,8 +235,6 @@ class OnWhatsApp:
             patch.setattr(whatsapp, "send", lambda to, body, store=None: True)
             patch.setattr(whatsapp, "show_typing", lambda wamid: None)
             whatsapp.handle_message(router, message)
-        if (self.conv.store.signup_asking(sender) or "").startswith(VOICE):
-            return self.handle(channel, sender, "yes")
         rows = db.execute(
             "SELECT kind, text, data FROM message WHERE id>? AND sender_id=? AND direction='out' ORDER BY id",
             (last, sender),

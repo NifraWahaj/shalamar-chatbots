@@ -111,13 +111,13 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
 
 ### After the code is sent
 
-1. The chatbot asks which language the family prefers: English, Urdu or Punjabi.
-2. It asks once whether the family wants voice notes as well.
-3. The Paediatrics chatbot then asks the family to agree to use it, in one short message in that
+1. The chatbot asks which language the family prefers: English, Urdu or Punjabi. From here, its messages
+   are also read aloud as voice notes.
+2. The Paediatrics chatbot then asks the family to agree to use it, in one short message in that
    language. The message states that the chatbot only tells them how urgently the child should be seen,
    that it does not diagnose or replace a doctor, and that the answers are saved for Shalamar doctors. If
    the family does not agree, the chatbot asks no questions.
-4. If the family agrees, the chatbot asks whether their answers may be used in the study, without names.
+3. If the family agrees, the chatbot asks whether their answers may be used in the study, without names.
    The answer is optional: after yes or no, the check goes on in the same way. Only the checks of a family
    that said yes are in the study export.
 
@@ -377,9 +377,9 @@ The reply to an emergency that a family types depends on the state of the family
 
 ### Voice notes
 
-- **Every message with a recording is also read aloud**, in the language of the family, unless the family
-  chose "No, text only" when it signed up. A family can write
-  "voice off" or "voice on" (آواز بند, آواز آن) at any time.
+- **Every message with a recording is also read aloud**, in the language of the family. Families are not
+  asked: voice notes are on from the start. Once the family has agreed, the chatbot tells them once how to
+  stop them. A family can write "voice off" or "voice on" (آواز بند, آواز آن) at any time.
 - Names, dates and numbers are not spoken. The voice note says "your child" or "written in this message"
   instead.
 - Messages written by doctors are not read aloud.

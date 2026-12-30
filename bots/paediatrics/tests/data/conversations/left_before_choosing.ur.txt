@@ -23,13 +23,6 @@ To change it later, type urdu, punjabi or english.
     [2] Urdu – اردو
     [3] Punjabi – پنجابی
 > [taps] Urdu – اردو
-< (audio d86f4da037980d84a161aaae9f4b0bac.ogg)
-< کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟
-
-آپ کسی بھی وقت "آواز بند" لکھ کر انہیں روک سکتے ہیں۔
-    [1] ہاں
-    [2] نہیں
-> [taps] ہاں
 < (audio consent.text.ogg)
 < یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا ضروری ہے۔ یہ تشخیص نہیں کرتا اور ڈاکٹر کا متبادل نہیں، اور صرف اس کے مشورے پر کیے گئے فیصلوں کی ذمہ داری شالامار ہسپتال پر نہیں۔ آپ کے جوابات محفوظ کیے جاتے ہیں تاکہ شالامار کے ڈاکٹر انہیں دیکھ سکیں۔ کیا آپ متفق ہیں؟
     [1] میں متفق ہوں
@@ -40,8 +33,10 @@ To change it later, type urdu, punjabi or english.
     [1] ہاں
     [2] نہیں
 > [taps] ہاں
-< (audio d7ed1a423768ffe781687bb7d4682f4e.ogg)
+< (audio 710a9c983db043dc4883807cceeb9f44.ogg)
 < شکریہ۔
+
+سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے "آواز بند" لکھیں۔
 
 یہ کس کے بارے میں ہے؟
     [1] Sana (2 سال)
@@ -83,13 +78,12 @@ To change it later, type urdu, punjabi or english.
    in | text |  | paediatrics | (sent a code: accepted) | {}
    out | choice |  | paediatrics | Which language would you like to use? / آپ کون سی زبان استعمال | {"options": [{"id": "en", "label": "English"}, {"id": "ur", "label": "Urdu \u2013 \u0627\u0631\u062f\u0648"}, {"id": "pa", "label": "Punjabi \u2013 \u067e\u0646\u062c\u0627\u0628\u06cc"}], "audio": "audio/ur-female/language.spoken.ogg"}
    in | text |  | paediatrics | 2 | {}
-   out | choice |  | paediatrics | کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟ /  / آپ کسی بھ | {"options": [{"id": "yes", "label": "\u06c1\u0627\u06ba"}, {"id": "no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
-   in | text |  | paediatrics | 1 | {}
    out | choice |  | paediatrics | یہ چیٹ بوٹ صرف یہ بتاتا ہے کہ آپ کے بچے کو کتنی جلدی دکھانا  | {"options": [{"id": "agree", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u06c1\u0648\u06ba"}, {"id": "decline", "label": "\u0645\u06cc\u06ba \u0645\u062a\u0641\u0642 \u0646\u06c1\u06cc\u06ba \u06c1\u0648\u06ba"}]}
    in | text |  | paediatrics | 1 | {}
    out | choice |  | paediatrics | آپ کے جوابات آپ کی ذاتی معلومات کے بغیر ایک تحقیقی مطالعے می | {"options": [{"id": "study_yes", "label": "\u06c1\u0627\u06ba"}, {"id": "study_no", "label": "\u0646\u06c1\u06cc\u06ba"}]}
    in | text | <check 1> | paediatrics | 1 | {}
    out | note | <check 1> | paediatrics | شکریہ۔ | {}
+   out | note | <check 1> | paediatrics | سوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے "آواز بند" | {}
    out | choice | <check 1> | paediatrics | یہ کس کے بارے میں ہے؟ | {"options": [{"id": "<child 1>", "label": "Sana (2 \u0633\u0627\u0644)"}, {"id": "<child 2>", "label": "Ali (2 \u0633\u0627\u0644)"}]}
    in | text | <check 1> | paediatrics | السلام علیکم | {}
    out | choice | <check 1> | paediatrics | آپ کی ایک جانچ پہلے سے جاری ہے۔ اسے جاری رکھیں، یا دوبارہ شر | {"options": [{"id": "continue", "label": "\u062c\u0627\u0631\u06cc \u0631\u06a9\u06be\u06cc\u06ba"}, {"id": "fresh", "label": "\u062f\u0648\u0628\u0627\u0631\u06c1 \u0634\u0631\u0648\u0639 \u06a9\u0631\u06cc\u06ba"}]}
@@ -106,9 +100,9 @@ To change it later, type urdu, punjabi or english.
    child_code_accepted | <child 1> |  | 
    child_code_accepted | <child 2> |  | 
    language_chosen |  | ur | 
-   read_aloud_chosen |  | on | 
    consent_given |  | paediatrics | 
    study_agreed |  | paediatrics | 
+   read_aloud_default |  | on | 
    resume_offered |  | <time> | 
    resumed |  |  | 
    started_assessment | <child 1> | <check 1> | 

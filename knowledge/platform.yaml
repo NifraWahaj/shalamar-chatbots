@@ -58,16 +58,11 @@ emergency:
     name: !line emergency.place.name
     address: !line emergency.place.address
 
-# The voice notes, for every chatbot. Asked once, straight after the language and before the first consent
-# (so a parent who cannot read hears the consent too), only in a language with recordings; the words of
-# src/shalamar/signup.py. Then: said after "voice off" or "voice on" written on its own
+# The voice notes, for every chatbot. On by default in a language with recordings (the consent is read
+# aloud too, for a parent who cannot read it); once signed up, `turned_on` is said once, itself read
+# aloud (src/shalamar/signup.py). Then: said after "voice off" or "voice on" written on its own
 # (src/shalamar/typed.py), each naming the words that change it back.
 read_aloud:
-  question: !line read_aloud.question
-  explain: !line read_aloud.explain
-  "yes": !line read_aloud.yes
-  "no": !line read_aloud.no
-  retry: !line read_aloud.retry
   turned_on: !line read_aloud.turned_on
   turned_off: !line read_aloud.turned_off
 

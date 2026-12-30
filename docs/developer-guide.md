@@ -183,6 +183,10 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
   `voice-notes/` beside the database. If `VOICE_JOIN` is off or joining fails, the service sends
   only the first recording.
 - **Before a language is chosen,** a message goes in every listed language, English first, and its note reads them all.
+- **On by default.** Sign-up does not ask. A family that has not chosen hears voice notes in a language with
+  recordings, the consent included. Once signed up, `signup.py` keeps the choice as on and says
+  `read_aloud.turned_on` once, below the consent's thanks (audit `read_aloud_default`). A family that wrote
+  "voice off" stays off.
 - **"voice off" and "voice on"** stop and start voice notes for every chatbot when sent on their
   own. The platform answers these messages before a chatbot receives them. An unregistered number
   receives at most one note a day.
