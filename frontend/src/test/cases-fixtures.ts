@@ -15,7 +15,6 @@ export const sample: Schemas['ProgrammeInfo'] = {
   name: 'Sample',
   case_prefix: 'S',
   outcomes: [EMERGENCY, SEEN_TODAY, HOME_CARE],
-  study: true,
 };
 /** Another, with more outcomes, two of them in one colour. */
 export const clinic: Schemas['ProgrammeInfo'] = {
@@ -30,7 +29,6 @@ export const clinic: Schemas['ProgrammeInfo'] = {
     { id: 'at_home', label: 'Manage at home', colour: 'green' },
     { id: 'advice', label: 'Advice only', colour: 'blue' },
   ],
-  study: false,
 };
 
 export const summary = (id: string, extra: Partial<Schemas['CaseSummary']> = {}): Schemas['CaseSummary'] => ({

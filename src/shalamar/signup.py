@@ -12,8 +12,8 @@ Signing a number up, for every chatbot on the shared number: the platform's, not
    otherwise one that is on may answer an emergency.
 4. **Each chatbot's consent**, the first time the number uses it: its own words, from its description
    (src/shalamar/plug.py). A family that does not agree is asked nothing more. Then, if it has a
-   study, the study question: yes or no, the chatbot carries on either way, and only a yes puts
-   the family in the study export. The number's language is asked just before the first consent,
+   study, the study question: yes or no, the chatbot carries on either way, and the answer is kept
+   with the number's consent. The number's language is asked just before the first consent,
    once, in every language together, and then, once, whether they want what the chatbot writes
    read aloud too (only in a language with recordings).
 

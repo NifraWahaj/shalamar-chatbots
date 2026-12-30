@@ -25,7 +25,7 @@ from shalamar_paediatrics.reading.answers import parse_answer
 from shalamar_paediatrics.rules.guideline import OUTCOME_OF
 from shalamar_paediatrics.staff import audit as paediatric_audit
 from shalamar_paediatrics.staff import cases as staff_cases
-from shalamar_paediatrics.staff import registration, study_export
+from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.wording import items as paediatric_items
 
 if TYPE_CHECKING:
@@ -150,10 +150,6 @@ class PaediatricBot:
         row = self.conv.store.assessment(ref)
         told = OUTCOME_OF.get(row["colour"]) if row and row["state"] == "complete" else None
         return {"opening": self.conv.store.parent_words(ref), "outcome": told}
-
-    def study_rows(self) -> list[dict[str, Any]]:
-        """Every check, for its de-identified case data."""
-        return study_export.rows(self.conv.store)
 
     def case_reach(self, ref: str) -> tuple[str, str | None, str | None] | None:
         """Where the check's family is: their household, and the channel and number it was on."""

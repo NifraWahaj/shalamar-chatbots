@@ -124,12 +124,9 @@ class Capabilities(Model):
     record_findings: bool
     prescribe_medicine: bool
     read_audit: bool
-    export_audit: bool
-    read_audit_patients: bool
     manage_staff: bool
     pause_chatbot: bool
     withdraw_family: bool
-    export_study: bool
     all_programmes: bool
     manage_access: bool
     see_system_details: bool
@@ -324,7 +321,6 @@ class ProgrammeInfo(Model):
     name: str = Field(description="What staff read.")
     case_prefix: str = Field(description="Its case numbers: P-0001.")
     outcomes: list[ProgrammeOutcome] = Field(description="Every result its cases can come to, most urgent first.")
-    study: bool = Field(description="It has a research study: its case data may be downloaded.")
 
 
 # ---- the patient registry -------------------------------------------------------------------

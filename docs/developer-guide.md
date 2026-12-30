@@ -41,7 +41,7 @@ Shalamar Triage shares one WhatsApp number and staff portal across chatbots. The
   - [Registering](#registering)
   - [Cases](#cases)
   - [Check-ins and medicine reminders](#check-ins-and-medicine-reminders)
-  - [Study and case data](#study-and-case-data)
+  - [Study data](#study-data)
   - [Running it](#running-it)
 
 Hospital staff use the [user manual](user-manual.md), and the server is described in the
@@ -139,7 +139,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
    sign-up reply. The same applies to a chatbot whose code was replaced, until the family sends the
    new code. The family then chooses a language and gives each chatbot's consent the first time it
    is used (`plug.Description`). A chatbot with a study question (`study_question`) asks it next:
-   either answer carries on, and only a yes puts the family in the study export (`study.py`). The router (`router.py`) passes every later message to the chatbot
+   either answer carries on, and the answer is kept with the number's consent (`consent.study`). The router (`router.py`) passes every later message to the chatbot
    through its hooks (`router.Bot`), in the same way for every chatbot, including Paediatrics
    (`shalamar_paediatrics.bot`). If a chatbot fails or exceeds its time limit, the family receives
    the platform's "not available" line (`knowledge/platform.yaml`) and the chatbot's staff receive an
@@ -197,7 +197,7 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
 Staff withdraw a family on a case (`staff_actions.withdraw`). Every number of theirs gets the consent
 `withdrawn` for that programme, and `router.Outbox` sends them nothing more for it. The chatbot's
 `withdrawn(numbers)` hook, if it has one, does its own part: the Paediatrics one cancels check-ins. The platform
-cancels the medicine reminders. The study's case data leaves the family out. Nothing is deleted.
+cancels the medicine reminders. Nothing is deleted.
 
 ### Backend modules
 
@@ -217,7 +217,7 @@ The platform (`src/shalamar/`):
 | `access.py`, `codes.py`, `chatlog.py`, `numbers.py`, `programmes.py` | Who may use the number, sign-in codes, the message log, a registered number, the programmes |
 | `registering.py`, `store/people.py` | The Patient Registry for every chatbot: its form, a number and its people, search, codes; the people of a chatbot that keeps none of its own |
 | `medicine.py`, `store/medicine.py` | Medicine reminders for any chatbot, in that chatbot's own words (`plug.Reminders`) |
-| `study.py`, `store/study.py` | A chatbot's study: the doctor's own triage and findings on a case, and its de-identified case data (`plug.Study`) |
+| `study.py`, `store/study.py` | A chatbot's study: the doctor's own triage and findings on a case (`plug.Study`) |
 | `announcements.py`, `audit_log.py`, `store/audit.py` | Hospital notices; the tamper-evident audit trail |
 | `bot_states.py` | Which chatbots are working, for System status: written by the WhatsApp service to `chatbots.json` beside the database, read by the staff pages |
 | `health.py`, `restore.py`, `logs.py`, `settings.py`, `migrate.py`, `clock.py` | Health, backups, logging, settings, migrations, time |
@@ -232,7 +232,7 @@ The Paediatrics chatbot (`bots/paediatrics/src/shalamar_paediatrics/`):
 | `rules/` | The IMNCI rules: evaluation (`engine.py`), how far the answers can be relied on (`confidence.py`), the next question (`questions.py`), the explanation for staff (`story.py`), the guideline as a chart and what each question is for (`guideline.py`), when to check back and what to ask (`checkin_plan.py`) |
 | `wording/` | What families read: the results (`results.py`), the question buttons (`question_replies.py`), the layout of a reply (`items.py`) |
 | `follow_up/` | Sending the check-ins that are due |
-| `staff/` | The staff routes and their shapes (`api.py`, `models.py`), the cases (`cases.py`, `case_chat.py`), moving a check (`movecase.py`), the Patient Registry (`registration.py`, `child_records.py`, `duplicates.py`), Shalamar's codes API (`integration_api.py`), the Audit Log entries (`audit.py`), the case data (`study_export.py`) |
+| `staff/` | The staff routes and their shapes (`api.py`, `models.py`), the cases (`cases.py`, `case_chat.py`), moving a check (`movecase.py`), the Patient Registry (`registration.py`, `child_records.py`, `duplicates.py`), Shalamar's codes API (`integration_api.py`), the Audit Log entries (`audit.py`) |
 | `child_codes.py` | The children's sign-in codes, used by the conversation and the staff pages |
 | `store/` | Its tables and their queries |
 
@@ -471,8 +471,8 @@ DESCRIPTION = Description(
     consent_decline="I don't agree",
     consent_thanks="Thank you.",
     consent_declined="No problem. You can write again at any time.",
-    # Optional: a study question after the consent; either answer carries on, and only a yes is in
-    # the study export. study_yes and study_no are buttons, at most 20 characters.
+    # Optional: a study question after the consent; either answer carries on, and the answer is kept.
+    # study_yes and study_no are buttons, at most 20 characters.
     # study_question="May we use your answers in a study, without your name?",
     # study_yes="Yes", study_no="No", study_declined="No problem, they will not be used.",
     # For the staff pages: every result a case can come to, most urgent first.
@@ -1221,7 +1221,7 @@ Add an optional method only when the chatbot needs it.
 | `tap_state`, `stale_tap` | Old buttons, which stay tappable for ever. Write both |
 | `due`, `awaits_reply`, `withdrawn` | Check-ins (below) |
 | `medicine_started`, `yes_or_no` | Medicine reminders (below) |
-| `study_case`, `study_rows` | Its study (below) |
+| `study_case` | Its study (below) |
 | `forget(phones)` | Staff removed the family. Only for a chatbot that keeps records **outside** the platform's database; the example uses `on_forget` instead |
 | `begin`, `code_accepted`, `codes_accepted`, `wrong_code`, `subject_label`, `case_now` | Taking part in sign-up (`signup.py`) |
 | `staff_part`, `staff_act` | Its own parts of the staff pages (below) |
@@ -1406,22 +1406,18 @@ DESCRIPTION = Description(..., reminders=REMINDERS)
 
 #### Its study
 
-To compare the chatbot with doctors, a doctor enters on each case the triage they would have given and what they found, and a programme lead downloads the case data without names. **Declare a study only once it has its own ethics approval.** Until then, leave `study` out: there is no box on the case page and no file.
+To compare the chatbot with doctors, a doctor enters on each case the triage they would have given and what they found, and nothing of it can be downloaded from the staff pages: it stays in the database on the server, for the hospital's IT staff. **Declare a study only once it has its own ethics approval.** Until then, leave `study` out: there is no box on the case page.
 
 ```python
 DESCRIPTION = Description(
     ...,
     study=Study(
-        columns=("age", "result", "days", "doctor_result"),
         hospital={"admitted": "Admitted", "sent_home": "Treated and sent home"},  # optional
     ),
 )
 ```
 
-- **The doctor chooses from your own `outcomes`.** `hospital` is what may have happened at the hospital, by the word kept in the file.
-- **`study_rows()`** gives every case, oldest first: `{"ref", "phone" or "household", "values": {"age": 41, ...}}`. Add `subject_ref`, your id for the patient, where a family can have more than one. Without this method the file is empty.
-- **Never put in it** a name, a phone or MR number, a date, or the family's own words. The platform stops the download if it sees a long number, a date, a long text or a column you did not declare. **It cannot recognise a name.**
-- **The platform adds** `study_code`, `check_number`, `doctor_result`, `doctor_findings` and `hospital_outcome`, and leaves out families who left the study. The last three go where you name them in `columns`, or at the end.
+- **The doctor chooses from your own `outcomes`.** `hospital` is what may have happened at the hospital, by the word kept in the database.
 - **`study_case(ref)`**, optional: `{"opening", "outcome"}`, the family's opening words to show the doctor, and the result.
 
 ### 6. Emergencies
@@ -2120,7 +2116,7 @@ The term "Stable" means that no change is planned.
 | Case list, case page, alerts | Stable | `src/shalamar/cases.py` |
 | Check-ins | Stable | `due`, and `Outbox`, `src/shalamar/router.py`; `awaits_reply` |
 | Medicine reminders | Stable | `Reminders`, `src/shalamar/plug.py`; `src/shalamar/medicine.py` |
-| Its study: the doctor's findings, the case data | Stable | `Study`, `src/shalamar/plug.py`; `src/shalamar/study.py` |
+| Its study: the doctor's findings | Stable | `Study`, `src/shalamar/plug.py`; `src/shalamar/study.py` |
 | Tables, removing a family, correcting a number | Stable | `on_forget`, `src/shalamar/store/households.py`; `forget`, `router.py` |
 | Packaging, `CHATBOTS`, checks | Stable | Section 9 |
 | Urdu, spoken versions, recordings | Stable | `Description.languages`; `src/shalamar/languages.py` |
@@ -2277,13 +2273,13 @@ planning a feature or reporting a bug. The limits were checked against the code 
 - **A consultant and a House Officer can do the same things**, because both start as Doctors. A hospital that wants a difference adds a role.
 - **System Administrators can register families as well as delete them.** One permission opens the
   Patient Registry for both.
-- **The Audit Log hides patients from System Administrators, but the Patient Registry does not.** They open it to delete a family's records, so names and phone numbers are visible there.
-- **An account that can change roles can grant itself any permission**, including the permission
-  that shows patient details. The Audit Log records each change to roles or accounts.
-- **Patient details in the Audit Log are shown only for families whose programmes the reader all works in.** A Programme Lead of one chatbot sees a reference for entries about a family that also uses another, apart from their own chatbot's cases. A removed family shows as a reference to them too, unless they work in every programme.
-- **A Programme Lead can read every entry in the Audit Log**, including staff sign-ins, but cannot
-  export it.
-- **An event the platform does not know counts as one about a patient**, so its details are hidden from anyone who may not see them.
+- **The Audit Log hides patients from everyone, but the Patient Registry does not.** They open it to delete a family's records, so names and phone numbers are visible there.
+- **An account that can change roles can grant itself any permission.** The Audit Log records each
+  change to roles or accounts.
+- **A Programme Lead can read every entry in the Audit Log**, including staff sign-ins, by reference.
+- **Nothing about patients can be downloaded from the staff pages**: no case data, no Audit Log file.
+  Patient data leaves only through Shalamar's IT staff, on the server.
+- **An event the platform does not know counts as one about a patient**, so its details are hidden.
 - **Roles saved before the starting roles changed keep their earlier permissions.** "Restore
   default" on Roles and permissions applies the new ones. An account with a role that no longer
   exists must be given another role first.
@@ -2334,14 +2330,11 @@ planning a feature or reporting a bug. The limits were checked against the code 
 - **The platform has no advice of its own.** It cannot tell whether a chatbot's missed-dose line is safe. A doctor of that programme must agree every line.
 - **Medicines are free text.** Names, doses and clashes between medicines are not checked.
 
-### Study and case data
+### Study data
 
-- **The platform cannot check that a study has its ethics approval.** Declaring `study` turns on the doctor's box and the file, so whoever reviews the code must.
-- **The file is refused if a chatbot's own columns hold** a long number, a date, a long text or a column it did not declare. One bad value stops the whole file. **A name is not recognised.**
+- **The platform cannot check that a study has its ethics approval.** Declaring `study` turns on the doctor's box, so whoever reviews the code must.
 - **What doctors type in their findings is not checked.** They are asked not to write names or numbers.
-- **Renaming a question can stop the file:** the Paediatrics chatbot's old answers then have no declared column. List the old name too.
-- **A family that withdrew and later agrees again goes back into the file**, earlier checks included.
-- **The file must be made within the chatbot's `time_limit`** (20 seconds unless it changes it).
+- **Nothing of the study can be downloaded from the staff pages.** Shalamar's IT staff take it out on the server and de-identify it: who is in the study is `consent.study` (1 yes, 0 no), and a withdrawn family has the consent `withdrawn`.
 
 ### Running it
 

@@ -208,26 +208,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/audit/export.csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Audit Export
-         * @description What the page shows this person, as a spreadsheet; recorded.
-         */
-        get: operations["audit_export_api_v2_audit_export_csv_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v2/audit/verify": {
         parameters: {
             query?: never;
@@ -669,7 +649,7 @@ export interface paths {
         /**
          * Case Withdraw
          * @description The family asked Shalamar to stop taking part in this programme's study: no more messages
-         *     for it, and left out of its study export from now on. Their earlier conversations are kept.
+         *     for it, and recorded as withdrawn from its study from now on. Their earlier conversations are kept.
          */
         post: operations["case_withdraw_api_v2_cases__case_id__withdraw_post"];
         delete?: never;
@@ -778,27 +758,6 @@ export interface paths {
          * @description Something a staff member does on a chatbot's own page, recorded in the Audit Log once done.
          */
         post: operations["menu_part_act_api_v2_programmes__programme__parts__part_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v2/programmes/{programme}/study.csv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Study Export
-         * @description One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or
-         *     families' own words, without the families who left the study. Recorded in the Audit Log.
-         */
-        get: operations["study_export_api_v2_programmes__programme__study_csv_get"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1838,10 +1797,6 @@ export interface components {
             all_programmes: boolean;
             /** Correct Number */
             correct_number: boolean;
-            /** Export Audit */
-            export_audit: boolean;
-            /** Export Study */
-            export_study: boolean;
             /** Manage Access */
             manage_access: boolean;
             /** Manage Staff */
@@ -1854,8 +1809,6 @@ export interface components {
             prescribe_medicine: boolean;
             /** Read Audit */
             read_audit: boolean;
-            /** Read Audit Patients */
-            read_audit_patients: boolean;
             /** Record Findings */
             record_findings: boolean;
             /** Remove Family */
@@ -3306,11 +3259,6 @@ export interface components {
              * @description Every result its cases can come to, most urgent first.
              */
             outcomes: components["schemas"]["ProgrammeOutcome"][];
-            /**
-             * Study
-             * @description It has a research study: its case data may be downloaded.
-             */
-            study: boolean;
         };
         /**
          * ProgrammeOutcome
@@ -4577,72 +4525,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditPage"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    audit_export_api_v2_audit_export_csv_get: {
-        parameters: {
-            query?: {
-                /** @description From this moment (ISO), inclusive. */
-                start?: string | null;
-                /** @description Before this moment (ISO). */
-                end?: string | null;
-                tab?: "staff" | "other" | "";
-                category?: string;
-                who?: string;
-                q?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The entries as CSV. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/csv": unknown;
                 };
             };
             /** @description Unauthorized */
@@ -6908,82 +6790,6 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    study_export_api_v2_programmes__programme__study_csv_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                programme: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One row per case, de-identified. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/csv": unknown;
                 };
             };
             /** @description Bad Request */

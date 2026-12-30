@@ -158,19 +158,6 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:programme,case_ref": [1, ["programme", "case_ref"]]},
     }
-    t["study_code"] = {
-        "columns": [
-            ["programme", "TEXT", 1, None, 1],
-            ["number", "INTEGER", 1, None, 2],
-            ["subject", "TEXT", 0, None, 0],
-            ["household_id", "TEXT", 0, None, 0],
-        ],
-        "foreign_keys": [],
-        "indexes": {
-            "auto:programme,number": [1, ["programme", "number"]],
-            "auto:programme,subject": [1, ["programme", "subject"]],
-        },
-    }
     # pf0008: a stop and a pause are each one chatbot's.
     hold, notice = t["hold"], t["unavailable_notice"]
     hold["columns"] = [["household_id", "TEXT", 1, None, 1], ["programme", "TEXT", 1, None, 2], *hold["columns"][1:]]
@@ -375,16 +362,16 @@ def test_a_saved_set_of_roles_keeps_what_each_could_do(check, tmp_path):
         ],
     }
     _database_before_the_starting_roles(path, {"a": "front_desk", "b": "communications"}, before)
-    command.upgrade(migrate._config(path), "head")
+    command.upgrade(migrate._config(path), "pf0009")
 
     def saved():
         with contextlib.closing(sqlite3.connect(path)) as db:
             return json.loads(db.execute("SELECT policy FROM access_policy").fetchone()[0])
 
-    now = permissions.parse(saved())
+    now = saved()
     check(
         "each role's permissions",
-        {rid: sorted(r.grants) for rid, r in now.roles.items()},
+        {rid: sorted(r["grants"]) for rid, r in now["roles"].items()},
         {
             "doctor": ["act_on_cases", "record_findings", "review_cases", "view_cases", "withdraw_family"],
             "registration_officer": ["use_registry"],
@@ -399,7 +386,7 @@ def test_a_saved_set_of_roles_keeps_what_each_could_do(check, tmp_path):
             ],
         },
     )
-    check("the job title starts with the renamed role", now.job_titles[0].roles, ["registration_officer"])
+    check("the job title starts with the renamed role", now["job_titles"][0]["roles"], ["registration_officer"])
     check(
         "an account keeps a role the saved set still has",
         _roles_held(path),
@@ -407,6 +394,12 @@ def test_a_saved_set_of_roles_keeps_what_each_could_do(check, tmp_path):
     )
     command.downgrade(migrate._config(path), "pf0008")
     check("and back", saved(), before)
+    command.upgrade(migrate._config(path), "head")
+    check(
+        "pf0016: no role keeps a permission to download or to read patients in the Audit Log",
+        sorted(permissions.parse(saved()).roles["system_admin"].grants),
+        ["all_programmes", "correct_number", "manage_access", "remove_family"],
+    )
 
 
 @pytest.mark.parametrize("chain", [None, PAEDIATRIC], ids=["platform", "paediatrics"])

@@ -32,7 +32,6 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.responses import Response as RawResponse
 from pydantic import Field
 
 from shalamar import (
@@ -148,8 +147,6 @@ Pauser = Annotated[dict[str, Any], Depends(needs("pause_chatbot"))]
 NumberCorrector = Annotated[dict[str, Any], Depends(needs("correct_number"))]
 FamilyRemover = Annotated[dict[str, Any], Depends(needs("remove_family"))]
 AuditReader = Annotated[dict[str, Any], Depends(needs("read_audit"))]
-AuditExporter = Annotated[dict[str, Any], Depends(needs("export_audit"))]
-StudyExporter = Annotated[dict[str, Any], Depends(needs("export_study"))]
 AccessManager = Annotated[dict[str, Any], Depends(needs("manage_access"))]
 Announcer = Annotated[dict[str, Any], Depends(needs("send_announcements"))]
 SystemAdmin = Annotated[dict[str, Any], Depends(needs("see_system_details"))]
@@ -218,7 +215,6 @@ def programme_list(user: SignedIn):
             "name": d.name,
             "case_prefix": d.case_prefix,
             "outcomes": [{**(sources.outcome(d, o.id) or {}), "told": o.told} for o in d.outcomes],
-            "study": d.study is not None,
         }
         for d in programmes.described()
     ]
@@ -937,39 +933,6 @@ def study_save(user: CaseReader, case: Case, body: m.DoctorFindingsIn, store: St
     return _done(_answering(lambda: study.save(store, calls, described, user, case, **body.model_dump())))
 
 
-@router.get(
-    "/programmes/{programme}/study.csv",
-    tags=["audit"],
-    response_class=RawResponse,
-    responses={
-        **SIGNED_IN,
-        **NO_CASE,
-        **REFUSED,
-        200: {"content": {"text/csv": {}}, "description": "One row per case, de-identified."},
-    },
-)
-def study_export(programme: str, user: StudyExporter, store: Store, calls: Calls):
-    """One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or
-    families' own words, without the families who left the study. Recorded in the Audit Log."""
-    if programme not in programmes.of_staff(user):
-        raise Problem(404, "Page not found.")
-    described = _with_study(programme)
-    out = _done(_answering(lambda: study.export(store, calls, described)))
-    store.audit(
-        "study_exported",
-        detail=f"{described.name}: {out['cases']} case{'' if out['cases'] == 1 else 's'} by {user['username']}",
-        actor=user["username"],
-    )
-    return RawResponse(
-        out["csv"],
-        media_type="text/csv; charset=utf-8",
-        headers={
-            "Content-Disposition": f'attachment; filename="case-data-deidentified-{programme}-{auth.stamp()[:10]}.csv"',
-            "Cache-Control": "no-store",
-        },
-    )
-
-
 def _with_study(programme: str) -> plug.Description:
     if (described := _described(programme)).study is None:
         raise Problem(404, "Page not found.")
@@ -1033,7 +996,7 @@ def case_stop(user: CaseActor, case: Case, body: m.StopIn, store: Store, calls: 
 )
 def case_withdraw(user: Withdrawer, case: Case, store: Store, calls: Calls):
     """The family asked Shalamar to stop taking part in this programme's study: no more messages
-    for it, and left out of its study export from now on. Their earlier conversations are kept."""
+    for it, and recorded as withdrawn from its study from now on. Their earlier conversations are kept."""
     reach = _reach(store, calls, case)
 
     def withdrawn(numbers: list[str]) -> None:
@@ -1141,9 +1104,8 @@ class AuditQuery(m.Input):
 
 
 def _audit(store, calls: plug.Calls, user: dict, f: AuditQuery) -> list[dict]:
-    """The entries, with patient details only for staff who may see them, in the programmes they work in."""
-    named = programmes.of_staff(user) if permissions.has(user, "read_audit_patients") else set()
-    return audit_log.rows(store, calls, f.start, f.end, f.limit, patients_of=named)
+    """The entries, with case numbers and family references only: no patient is named to anyone."""
+    return audit_log.rows(store, calls, f.start, f.end, f.limit, patients_of=set())
 
 
 @router.get("/audit", response_model=m.AuditPage, tags=["audit"], responses=SIGNED_IN)
@@ -1162,26 +1124,6 @@ def audit(user: AuditReader, store: Store, calls: Calls, f: Annotated[AuditQuery
 @router.get("/audit/verify", response_model=m.AuditSeal, tags=["audit"], responses=SIGNED_IN)
 def audit_verify(user: AuditReader, store: Store):
     return store.verify_audit()
-
-
-@router.get(
-    "/audit/export.csv",
-    tags=["audit"],
-    response_class=RawResponse,
-    responses={**SIGNED_IN, 200: {"content": {"text/csv": {}}, "description": "The entries as CSV."}},
-)
-def audit_export(user: AuditExporter, store: Store, calls: Calls, f: Annotated[AuditQuery, Query()]):
-    """What the page shows this person, as a spreadsheet; recorded."""
-    entries = audit_log.matching(_audit(store, calls, user, f), tab=f.tab, category=f.category, who=f.who, q=f.q)
-    store.audit("audit_exported", detail=f"{len(entries)} entries by {user['username']}", actor=user["username"])
-    return RawResponse(
-        audit_log.to_csv(entries),
-        media_type="text/csv; charset=utf-8",
-        headers={
-            "Content-Disposition": f'attachment; filename="audit-log-{auth.stamp()[:10]}.csv"',
-            "Cache-Control": "no-store",
-        },
-    )
 
 
 # ---- putting it on the server ---------------------------------------------------------------

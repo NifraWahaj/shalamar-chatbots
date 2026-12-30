@@ -54,29 +54,6 @@ REMINDERS = Reminders(
 )
 
 
-def _study_columns(sign_names: list[str]) -> tuple[str, ...]:
-    """The file's columns, the doctor's (the platform's) among them, then the questions in rulebook order."""
-    return (
-        "age_months",
-        "channel",
-        "language",
-        "read_aloud",
-        "finished",
-        "minutes",
-        "chatbot_result",
-        "rules_version",
-        "findings",
-        "doctor_result",
-        "doctor_findings",
-        "hospital_outcome",
-        "checkin_status",
-        "checkin_outcome",
-        *(s for s in sign_names if s != "age_months"),
-        "immunisation_through",
-        "immunisation_up_to_date",
-    )
-
-
 DESCRIPTION = Description(
     programme=PROGRAMME,
     name="Paediatrics",
@@ -131,11 +108,9 @@ DESCRIPTION = Description(
     # Its case page's Path tab, and the "?" beside each question.
     path=guideline.path(_ENGINE),
     questions=guideline.questions(_ENGINE),
-    # Its case data (staff/study_export.py); the file keeps the booklet's colours.
+    # Doctors' own triage and findings on its cases (src/shalamar/study.py).
     study=Study(
-        columns=_study_columns(list(_RULES["signs"])),
         hospital={"admitted": "Admitted", "sent_home": "Treated and sent home", "referred": "Referred elsewhere"},
-        written={outcome: colour for colour, outcome in guideline.OUTCOME_OF.items()},
     ),
     checkin_results=(
         Outcome("emergency", "Emergency now", "red"),

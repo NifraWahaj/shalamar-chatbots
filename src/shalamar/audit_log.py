@@ -14,8 +14,7 @@ in words from the family's history ("history:<id>"); "child:<id>", "born:<id>" a
 "childmr:<id>" in an entry are a child's name, name and date of birth, and MR number. A family
 that has been removed shows as such, never as a blank.
 
-Who a patient is, and what an entry says about them, is shown only to staff with the permission
-`read_audit_patients`, and only for families whose programmes they all work in. Everyone else reads
+The staff pages show no one who a patient is, or what an entry says about them: everyone reads
 who did what, when, and to which case or family: the case number and a family reference, with the
 event's general meaning in place of its details (`withheld`). A chatbot's `audit_details` is then given
 no text and no name, and says only what the event means. Nothing is removed from what is stored.
@@ -23,8 +22,6 @@ no text and no name, and says only what the event means. Nothing is removed from
 
 from __future__ import annotations
 
-import csv
-import io
 import re
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
@@ -40,7 +37,6 @@ EVENTS: dict[str, tuple] = {
     "part_used": ("Used a chatbot's own page", "staff"),
     "checkin_brought_forward": ("Check-in sent early", "staff"),
     "doctor_findings": ("Clinician triage and findings recorded", "staff"),
-    "study_exported": ("Case data exported (de-identified)", "accounts"),
     "medicine_started": ("Medicine follow-up started", "staff"),
     "medicine_stopped": ("Medicine follow-up stopped by a doctor", "staff"),
     "medicine_stopped_by_family": ("Family stopped the medicine reminders", "assess"),
@@ -93,7 +89,6 @@ EVENTS: dict[str, tuple] = {
     "alert_seen": ("Alert marked seen", "staff"),
     "delivery_handled": ("Failed WhatsApp messages marked as handled", "staff"),
     "access_denied": ("Message from an unregistered or switched-off number", "families", "warn"),
-    "audit_exported": ("Audit Log exported", "accounts"),
     "access_code_locked": ("Codes locked on WhatsApp after wrong codes", "families", "bad"),
 }
 CATEGORIES = {
@@ -184,7 +179,7 @@ DEFAULT_DETAIL = {
     "access_enabled": "this number can use the chatbot again",
     "consent_given": "consent given on WhatsApp",
     "consent_declined": "consent declined: no questions asked, given Shalamar's number",
-    "study_withdrawn": "withdrawn from the study at the family's request: no more messages, left out of the study export",
+    "study_withdrawn": "withdrawn from the study at the family's request: no more messages, recorded as withdrawn",
     "menu_shown": "the menu of chatbots was sent",
     "menu_choice": "chose a chatbot from the menu",
     "programme_not_registered": "chose a programme this number is not registered for: told to register at the desk",
@@ -475,27 +470,3 @@ def matching(entries: list[dict], *, tab: str = "", category: str = "", who: str
             continue
         out.append(e)
     return out
-
-
-def plain_text(value: object) -> str:
-    """A value a spreadsheet will show rather than run.
-
-    Excel and Numbers treat a cell starting with = + - @ as a formula, and quoting it does not
-    stop them. Some of what goes in this file is typed by whoever is at the keyboard and not
-    signed in yet - a failed sign-in records the username that was tried - so an administrator
-    opening the export could be made to run something. A leading apostrophe is the spreadsheets'
-    own way of saying "this is text"; it is not shown in the cell.
-    """
-    text = "" if value is None else str(value)
-    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
-
-
-def to_csv(entries: list[dict]) -> str:
-    """The entries as a spreadsheet; the byte-order mark lets Excel read the Urdu names right."""
-    buf = io.StringIO()
-    w = csv.writer(buf, quoting=csv.QUOTE_ALL, lineterminator="\n")
-    w.writerow(["When", "Who", "What", "Patient", "Case", "Family", "Family reference", "Details", "Entry"])
-    for e in entries:
-        row = (e["at"], e["who"], e["label"], e["child"], e["case"], e["family"], e["reference"], e["detail"], e["id"])
-        w.writerow([plain_text(v) for v in row])
-    return "\ufeff" + buf.getvalue()

@@ -235,23 +235,14 @@ class Reminders:
         }[kind]
 
 
-# The columns of the case data that the platform fills in, from what doctors enter (src/shalamar/study.py).
-STUDY_DOCTOR = ("doctor_result", "doctor_findings", "hospital_outcome")
-
-
 @dataclass(frozen=True)
 class Study:
     """A chatbot's research study (src/shalamar/study.py): with it, doctors enter their own triage and
-    findings on its cases, and administrators may download its de-identified case data. **Declare it
-    only once the study has its own ethics approval;** without it, neither is there."""
+    findings on its cases. Nothing of it can be downloaded from the staff pages. **Declare it only once
+    the study has its own ethics approval;** without it, it is not there."""
 
-    # What its `study_rows` gives for each case, in the file's order. The platform's own (STUDY_DOCTOR)
-    # may be named among them, for where they go; otherwise they come last.
-    columns: tuple[str, ...]
-    # What a doctor may say happened at the hospital, by the word kept in the file.
+    # What a doctor may say happened at the hospital, by the word kept for it.
     hospital: Mapping[str, str] = dataclass_field(default_factory=dict)
-    # How an outcome is written in the file, by its id, where that is not the id itself.
-    written: Mapping[str, str] = dataclass_field(default_factory=dict)
 
 
 class Refused(Exception):
@@ -279,8 +270,8 @@ class Description:
     consent_declined: str
     time_limit: float = 20.0  # seconds it may take over one message
     # Its research study, optional: asked after `consent` is agreed, with its two buttons and what a
-    # family that says no is told. Either answer carries on; only a yes puts the family's cases in
-    # the study export (src/shalamar/study.py). "": no study question.
+    # family that says no is told. Either answer carries on, and the answer is kept with the
+    # family's consent. "": no study question.
     study_question: str = ""
     study_yes: str = ""
     study_no: str = ""
@@ -327,7 +318,7 @@ class Description:
     checkin_results: tuple[Outcome, ...] = ()
     # Its medicine reminders, for a doctor to add on its cases. None: it has none.
     reminders: Reminders | None = None
-    # Its research study, once approved. None: no doctor's findings and no case data.
+    # Its research study, once approved. None: no doctor's findings.
     study: Study | None = None
 
 
@@ -539,16 +530,11 @@ def study_problem(d: Description) -> str | None:
         return "study must be a plug.Study"
     if not d.outcomes:
         return "study: needs outcomes, for a doctor to choose from"
-    names = [*s.columns, *s.hospital, *s.written.values()]
+    names = [*s.hospital]
     if bad := next((n for n in names if not _REASON_ID.match(str(n))), None):
         return f"study: {bad!r} must be lower-case letters, digits and _"
-    if len(set(s.columns)) != len(s.columns) or {"study_code", "check_number"} & set(s.columns):
-        return "study: a column is there twice, or is one the platform always writes"
     if any(not 1 <= len(str(label).strip()) <= 40 for label in s.hospital.values()):
         return "study: each hospital outcome's label must be 1 to 40 characters"
-    ids = {o.id for o in d.outcomes}
-    if not set(s.written) <= ids or len({s.written.get(i, i) for i in ids}) != len(ids):
-        return "study: written must give its outcomes, each a word of its own"
     return None
 
 

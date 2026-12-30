@@ -1042,14 +1042,6 @@
             "title": "Correct Number",
             "type": "boolean"
           },
-          "export_audit": {
-            "title": "Export Audit",
-            "type": "boolean"
-          },
-          "export_study": {
-            "title": "Export Study",
-            "type": "boolean"
-          },
           "manage_access": {
             "title": "Manage Access",
             "type": "boolean"
@@ -1072,10 +1064,6 @@
           },
           "read_audit": {
             "title": "Read Audit",
-            "type": "boolean"
-          },
-          "read_audit_patients": {
-            "title": "Read Audit Patients",
             "type": "boolean"
           },
           "record_findings": {
@@ -1140,12 +1128,9 @@
           "record_findings",
           "prescribe_medicine",
           "read_audit",
-          "export_audit",
-          "read_audit_patients",
           "manage_staff",
           "pause_chatbot",
           "withdraw_family",
-          "export_study",
           "all_programmes",
           "manage_access",
           "see_system_details",
@@ -4477,19 +4462,13 @@
             },
             "title": "Outcomes",
             "type": "array"
-          },
-          "study": {
-            "description": "It has a research study: its case data may be downloaded.",
-            "title": "Study",
-            "type": "boolean"
           }
         },
         "required": [
           "id",
           "name",
           "case_prefix",
-          "outcomes",
-          "study"
+          "outcomes"
         ],
         "title": "ProgrammeInfo",
         "type": "object"
@@ -6702,164 +6681,6 @@
           }
         },
         "summary": "Audit",
-        "tags": [
-          "audit"
-        ]
-      }
-    },
-    "/api/v2/audit/export.csv": {
-      "get": {
-        "description": "What the page shows this person, as a spreadsheet; recorded.",
-        "operationId": "audit_export_api_v2_audit_export_csv_get",
-        "parameters": [
-          {
-            "description": "From this moment (ISO), inclusive.",
-            "in": "query",
-            "name": "start",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 25,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "From this moment (ISO), inclusive.",
-              "title": "Start"
-            }
-          },
-          {
-            "description": "Before this moment (ISO).",
-            "in": "query",
-            "name": "end",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 25,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Before this moment (ISO).",
-              "title": "End"
-            }
-          },
-          {
-            "in": "query",
-            "name": "tab",
-            "required": false,
-            "schema": {
-              "default": "",
-              "enum": [
-                "staff",
-                "other",
-                ""
-              ],
-              "title": "Tab",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "category",
-            "required": false,
-            "schema": {
-              "default": "",
-              "maxLength": 20,
-              "title": "Category",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "who",
-            "required": false,
-            "schema": {
-              "default": "",
-              "maxLength": 200,
-              "title": "Who",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "q",
-            "required": false,
-            "schema": {
-              "default": "",
-              "maxLength": 200,
-              "title": "Q",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 5000,
-              "maximum": 10000,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "text/csv": {}
-            },
-            "description": "The entries as CSV."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Audit Export",
         "tags": [
           "audit"
         ]
@@ -9142,7 +8963,7 @@
     },
     "/api/v2/cases/{case_id}/withdraw": {
       "post": {
-        "description": "The family asked Shalamar to stop taking part in this programme's study: no more messages\nfor it, and left out of its study export from now on. Their earlier conversations are kept.",
+        "description": "The family asked Shalamar to stop taking part in this programme's study: no more messages\nfor it, and recorded as withdrawn from its study from now on. Their earlier conversations are kept.",
         "operationId": "case_withdraw_api_v2_cases__case_id__withdraw_post",
         "parameters": [
           {
@@ -9709,95 +9530,6 @@
         "summary": "Menu Part Act",
         "tags": [
           "parts"
-        ]
-      }
-    },
-    "/api/v2/programmes/{programme}/study.csv": {
-      "get": {
-        "description": "One chatbot's case data, de-identified: study codes instead of names, no numbers, dates or\nfamilies' own words, without the families who left the study. Recorded in the Audit Log.",
-        "operationId": "study_export_api_v2_programmes__programme__study_csv_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "programme",
-            "required": true,
-            "schema": {
-              "title": "Programme",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "text/csv": {}
-            },
-            "description": "One row per case, de-identified."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Study Export",
-        "tags": [
-          "audit"
         ]
       }
     },

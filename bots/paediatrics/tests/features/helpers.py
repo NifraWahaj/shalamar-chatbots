@@ -158,16 +158,6 @@ def in_the_study(store, sender: str) -> None:
     store.set_study(sender, "paediatrics", True)
 
 
-def case_data(store) -> list[dict]:
-    """The Paediatrics de-identified case data (src/shalamar/study.py), as the downloaded file has it."""
-    import csv
-
-    from shalamar import study
-
-    out = study.export(store.platform, paediatric_calls(store), PAEDIATRIC)
-    return list(csv.DictReader(out["csv"].lstrip("\ufeff").splitlines()))
-
-
 def handed_back(store, assessment_id: str, by: str):
     """What the paediatric chatbot tells a check's family as the doctor hands them back (its
     `doctor_ended`), as the staff pages ask it (src/shalamar/api_v2.py)."""
