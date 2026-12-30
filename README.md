@@ -3,7 +3,7 @@
 > Developed at LUMS with Shalamar Hospital.
 
 Shalamar Triage lets families registered at Shalamar Hospital use the hospital's chatbots on WhatsApp, in
-English or Urdu. All chatbots share one WhatsApp number, and staff follow every case in one portal.
+English, Urdu or Punjabi. All chatbots share one WhatsApp number, and staff follow every case in one portal.
 
 ## How it works
 

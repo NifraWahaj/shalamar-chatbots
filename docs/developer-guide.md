@@ -97,7 +97,7 @@ flowchart LR
 | `src/shalamar/` | The platform (one module per area, described below) |
 | `src/shalamar/store/` | The platform's database access, one file per area (households, sign-up, messages, staff, audit…) |
 | `knowledge/platform.yaml` | What the platform itself says to families, in English |
-| `languages/lines.yaml` | The platform's catalogue of lines: each line by its id, in English and Urdu, with what its voice note says |
+| `languages/lines.yaml` | The platform's catalogue of lines: each line by its id, in English, Urdu and Punjabi, with what its voice note says |
 | `languages/languages.yaml` | The list of languages: each one's name, voice, digits, the words that pick it, and its spoken respellings |
 | `languages/lines.yaml` | The platform's own lines, one id each, in every language |
 | `languages/<code>/` | A folder for each language: the shared emergency words (`emergencies.yaml`) and the voice notes (`audio/`) |
@@ -394,7 +394,7 @@ The layout:
 ```
 bots/appointments/
   pyproject.toml
-  languages/lines.yaml                  its lines, by id, in English and Urdu
+  languages/lines.yaml                  its lines, by id, in English, Urdu and Punjabi
   languages/en, ur/audio/               its recordings, once made
   src/shalamar_appointments/
     __init__.py                         empty
@@ -1427,7 +1427,7 @@ DESCRIPTION = Description(
 1. **The platform reads every typed message for the shared emergency words, before anything else:** at the menu, during sign-up, and in every chatbot that is on for the family. It asks your `emergency` for a reply if the family is part-way through a check with you, or has only your chatbot. If you give none, or take over 3 seconds, the family gets the platform's general reply and your staff get the platform's alert.
 2. **Your chatbot still looks for its own emergencies** on every message, before anything else: what only your chatbot would know, such as very low sugar. The platform does not look for those, not even at the menu.
 
-**The shared words** are in `languages/<code>/emergencies.yaml`, in English and in Urdu in both scripts. Ordinary phrases that hold them ("not breathing fast") are set aside by `not_these` in `languages/danger.yaml`. They are the words the Paediatrics chatbot uses. A new one needs a yes from the project lead.
+**The shared words** are in `languages/<code>/emergencies.yaml`, in English, in Urdu in both scripts, and in Punjabi. Ordinary phrases that hold them ("not breathing fast") are set aside by `not_these` in `languages/danger.yaml`. They are the words the Paediatrics chatbot uses. A new one needs a yes from the project lead.
 
 **Patterns** cover wordings no fixed phrase can ("he had a seizure", "saans ruk gayi"): `danger.phrase(text, path)` (`src/shalamar/danger.py`) reads a chatbot's own file of patterns, one file for every language because families mix them, and sets aside what is denied ("no fits"), long ago ("a fit last year") or only looks like one ("coughing fit"), by the platform's words in `languages/danger.yaml`. Paediatrics' patterns are in `bots/paediatrics/knowledge/danger_patterns.yaml`; they are read only inside that chatbot, not at the menu.
 
@@ -2193,8 +2193,8 @@ planning a feature or reporting a bug. The limits were checked against the code 
 
 ### Language coverage
 
-- **Punjabi does not have every line yet.** 63 lines have no Punjabi and go in Urdu, read aloud with the Urdu
-  recording. `tools/check_languages.py` lists them.
+- **Two Punjabi recordings are missing**: the study question and the reply to "no". Both are sent as text
+  only (`languages/allowed-gaps.yaml`). Every line has agreed Punjabi.
 - **The voice changes within a conversation.** Paediatrics' questions and buttons are in one recorded Pakistani voice; every
   other line is in the Piper voices.
 - **Some family messages have no agreed Urdu or recording.** The platform sends English when
@@ -2228,7 +2228,6 @@ planning a feature or reporting a bug. The limits were checked against the code 
   `tools/make_audio.py --every-message --list` to list missing recordings.
 - **A new or changed line goes in English** until its Urdu is agreed and recorded.
 - **A chatbot's own typed words are per language.** Adding a language lists it once for the platform, but each chatbot's typed words (Paediatrics' medical and emergency words) need adding in its own files, and the recorded conversations cover English and Urdu only.
-- **The study sheet that staff read out differs from the chatbot in places.** It promises the reasons for a result and reminders about vaccines, which families do not get here. The sheet is word for word from the consent form, so correcting it needs the ethics committee.
 - **The service keeps the count of one voice note a day for an unknown number in memory.** A
   restart resets the count (`_unknown_heard`, `router.py`).
 - **A message cut off by a stop before its answer was saved is not answered later.** The family is told that the chatbot was not available and staff are alerted. If the service was down for over 24 hours, only staff are. An answer that was saved is sent at the next start.
@@ -2263,7 +2262,7 @@ planning a feature or reporting a bug. The limits were checked against the code 
 - **On purpose:** a family with one chatbot stopped still receives notices sent to all families.
   The family can type "menu" to use the other chatbot.
 - **A notice to one chatbot's families skips** those it is stopped for, those who declined or withdrew from its study, and those whose code for it has not been accepted. A notice to all families looks at none of these for a single chatbot.
-- **The service sends notices as written in one language**, without a voice note.
+- **A notice's heading is sent in the family's language; the text that staff write is sent as written**, without a voice note.
 - **The check that no chatbot is named in shared code** covers only the chatbots in `bots/`.
 
 ### Roles
@@ -2337,6 +2336,10 @@ planning a feature or reporting a bug. The limits were checked against the code 
 - **Nothing of the study can be downloaded from the staff pages.** Shalamar's IT staff take it out on the server and de-identify it: who is in the study is `consent.study` (1 yes, 0 no), and a withdrawn family has the consent `withdrawn`.
 
 ### Running it
+
+- **The database is not encrypted on the server's disk.** Backups are encrypted before they leave the
+  server; the live database and the copies kept on the server are not (`src/shalamar/store/base.py`).
+  Encryption at rest (SQLCipher or an encrypted disk) is planned before the pilot.
 
 - **The staff portal's sign-in page is reachable from the internet** (decided on 24 December 2026).
   There is no second sign-in step. Anyone who knows a username can keep that account locked by

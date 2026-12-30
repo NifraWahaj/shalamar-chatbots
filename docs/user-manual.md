@@ -72,7 +72,7 @@ number is 042-111 205 205.
 
 | Role | Permissions |
 |---|---|
-| System Administrator | Manage staff accounts, roles, chatbot availability and system alerts; read the Audit Log; delete a family's records. No access to cases |
+| System Administrator | Manage staff accounts, roles, chatbot availability and system alerts; read the Audit Log; register families and delete a family's records. No access to cases |
 | Programme Lead | All permissions of a Doctor. Also: pause the chatbots of their own programmes, send announcements, withdraw a family from the study, and read the Audit Log |
 | Doctor | View and act on cases, record their own triage, manage medicine follow-up, receive alerts |
 | Registration Officer | Register families, issue codes, correct phone numbers. No access to cases |
@@ -232,6 +232,7 @@ on the server, and they de-identify it before it is used.
   the triage recorded by doctors; staff accounts; and the Audit Log.
 - Every night, an encrypted copy of this data is sent to Shalamar's separate backup server. The most recent
   14 copies are kept there.
+- The data on Shalamar's server itself is not yet encrypted on disk. Only the backup copies are encrypted.
 - Photos and files sent by families, locations and payment details are not stored.
 - Data leaves the server only as WhatsApp messages (through Meta), as codes sent to Shalamar's own
   systems, and as the encrypted backup copies. Nothing about patients can be downloaded from the staff
@@ -395,7 +396,8 @@ The reply to an emergency that a family types depends on the state of the family
 
 ### Languages and children
 
-- **Punjabi is a draft.** Some lines have no Punjabi yet and reach those families in Urdu, without a voice note.
+- **Two Punjabi lines have no recording yet**: the study question and the reply to "no". Punjabi-speaking
+  families receive them as text only.
 - **Some text reaches Urdu-speaking families in English:** a medicine as the doctor entered it, and any
   line whose Urdu has not yet been agreed.
 - **Families cannot add a child themselves.** Only Shalamar staff can add a child.
