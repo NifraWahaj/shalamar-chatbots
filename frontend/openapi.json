@@ -3100,11 +3100,17 @@
             },
             "title": "Numbers",
             "type": "array"
+          },
+          "total": {
+            "description": "All numbers registered in this staff member's chatbots.",
+            "title": "Total",
+            "type": "integer"
           }
         },
         "required": [
           "numbers",
-          "more"
+          "more",
+          "total"
         ],
         "title": "FoundNumbers",
         "type": "object"

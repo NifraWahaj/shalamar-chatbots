@@ -123,8 +123,9 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
 
 ### Finding and correcting a family
 
-- **Finding a family.** The Patient Registry first lists families whose code is waiting or has expired,
-  and families registered today. To find any other family, search by number, name or MR number with at
+- **Finding a family.** The Patient Registry shows how many numbers are registered, then lists under
+  "Needs action or registered today" the families whose code is waiting or has expired, and families
+  registered today. To find any other family, search by number, name or MR number with at
   least three characters. The page shows only people registered for the chatbots of the staff member's own
   programmes.
 - **Changing a record.** Select a family to open it. Select **New code** if a code is lost or has expired,

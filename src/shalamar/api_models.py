@@ -433,6 +433,7 @@ class FoundNumber(Model):
 class FoundNumbers(Model):
     numbers: list[FoundNumber]
     more: bool = Field(description="There are more than are given: search more closely.")
+    total: int = Field(description="All numbers registered in this staff member's chatbots.")
 
 
 class PersonIn(Input):

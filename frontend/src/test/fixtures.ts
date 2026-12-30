@@ -333,6 +333,7 @@ export const found: Schemas['FoundNumbers'] = {
     },
   ],
   more: false,
+  total: 2,
 };
 
 export const personCode: Schemas['PersonCode'] = {

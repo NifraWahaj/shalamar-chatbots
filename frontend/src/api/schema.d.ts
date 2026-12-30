@@ -2703,6 +2703,11 @@ export interface components {
             more: boolean;
             /** Numbers */
             numbers: components["schemas"]["FoundNumber"][];
+            /**
+             * Total
+             * @description All numbers registered in this staff member's chatbots.
+             */
+            total: number;
         };
         /** Health */
         Health: {
