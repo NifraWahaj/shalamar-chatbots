@@ -74,7 +74,7 @@ export function AssessPage() {
                 type="button"
                 onClick={clear}
                 aria-label="Clear search"
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2"
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 grid size-6 -translate-y-1/2 place-items-center"
               >
                 <XIcon className="size-4" />
               </button>
@@ -257,7 +257,7 @@ function AssessmentForm({ c, form, onClose }: { c: AssessChild; form: AssessForm
       </DialogHeader>
       <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 font-medium">Clinician triage</legend>
-        <div role="group" aria-label="Clinician triage" className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {form.outcomes.map((o) => (
             <Button
               key={o.id}
@@ -278,7 +278,7 @@ function AssessmentForm({ c, form, onClose }: { c: AssessChild; form: AssessForm
           <legend className="mb-1.5 font-medium">
             Outcome at the hospital <span className="text-muted-foreground font-normal">(if known)</span>
           </legend>
-          <div role="group" aria-label="Outcome at the hospital" className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {form.hospital.map((h) => (
               <Button
                 key={h.id}
