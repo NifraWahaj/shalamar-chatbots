@@ -17,6 +17,8 @@ notes, pictures and short clips. It then gives one of three results:
 | Clinic visit today (yellow) | Bring the child to Shalamar OPD today. |
 | Home care (green) | Care for the child at home, with the signs that require a return and a check-in within 72 hours. |
 
+**Vaccines.** Before a Clinic visit today or Home care result, the chatbot asks once whether the child has had the vaccines due for their age under the national schedule. The answer does not change the result. The case shows "vaccines up to date", "vaccines behind" or "vaccines not sure". A family whose child is behind is asked to bring the vaccination card to Shalamar. The chatbot keeps no vaccine record over time and sends no vaccine reminders.
+
 **Warning:** The chatbot performs triage. It does not diagnose, and it does not replace a doctor or an
 emergency service. The result depends on what the parent reports, so every child who attends must be
 examined, whatever the result.
