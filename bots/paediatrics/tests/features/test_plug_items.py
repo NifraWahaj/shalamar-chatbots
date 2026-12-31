@@ -19,7 +19,7 @@ from shalamar.items import Item
 from shalamar_paediatrics.paths import MEDIA
 
 ROOT = Path(__file__).resolve().parents[4]  # the project folder
-PICTURE = MEDIA / "chest_indrawing.jpg"
+PICTURE = MEDIA / "eye_pus.jpg"
 CLIP = MEDIA / "skin_pinch.mp4"
 
 
@@ -65,7 +65,7 @@ def test_every_kind_as_whatsapp_sends_it(check):
     check(
         "a picture",
         sent(Item("image", file=PICTURE)),
-        [{"type": "image", "image": {"id": "MEDIA-chest_indrawing.jpg"}}],
+        [{"type": "image", "image": {"id": "MEDIA-eye_pus.jpg"}}],
     )
     place = {"latitude": 31.5, "longitude": 74.3, "name": "Shalamar Hospital", "address": "Shalimar Link Road"}
     check("a map pin", sent(Item("location", place=place)), [{"type": "location", "location": place}])

@@ -96,7 +96,7 @@ Does the skin just below the ribs pull inwards?
     [show picture] Watch video
 > not sure
 < (audio signs.chest_indrawing.retry.ogg)
-< (video chest_indrawing.mp4)
+< (video chest_indrawing-en.mp4)
 < (audio signs.chest_indrawing.question.ogg)
 < Please try once more if you can — lift or open their shirt and watch the area just below the ribs as they breathe in. You are looking for the skin being sucked inwards, not moving out.
 
@@ -112,7 +112,7 @@ How many breaths did you count?
 > not sure
 < (audio signs.breaths_per_minute.retry.ogg)
 < This one matters a lot, so please try if you can. Use the clock on your phone. Watch their tummy rise and fall — each rise is one breath. Count for one full minute while they are calm, not crying.
-< (video breaths_per_minute.mp4)
+< (video breaths_per_minute-en.mp4)
 < (audio signs.breaths_per_minute.question.ogg)
 < How many breaths did you count?
 > not sure
@@ -272,13 +272,13 @@ Every child needs vitamin A and a deworming medicine every 6 months. If Sana has
    out | question | <check 1> | paediatrics | Does the skin just below the ribs pull inwards? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "audio": "audio/en-female/signs.chest_indrawing.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | not sure | {"pending": "chest_indrawing"}
    out | instruction | <check 1> | paediatrics | Please try once more if you can — lift or open their shirt a | {"audio": "audio/en-female/signs.chest_indrawing.retry.ogg"}
-   out | question | <check 1> | paediatrics | Does the skin just below the ribs pull inwards? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "image": "chest_indrawing.mp4", "audio": "audio/en-female/signs.chest_indrawing.question.ogg"}
+   out | question | <check 1> | paediatrics | Does the skin just below the ribs pull inwards? | {"options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}, {"id": "not sure", "label": "Not sure"}], "image": "chest_indrawing-en.mp4", "audio": "audio/en-female/signs.chest_indrawing.question.ogg"}
    in | text | <check 1> | paediatrics | not sure | {"pending": "chest_indrawing"}
    out | instruction | <check 1> | paediatrics | When your child is calm, watch their chest or tummy and coun | {"voiced_by_next": true}
    out | question | <check 1> | paediatrics | How many breaths did you count? | {"audio": "audio/en-female/signs.breaths_per_minute.question.ogg", "offer": {"text": "\ud83c\udfa5", "options": [{"id": "show picture", "label": "Watch video"}]}}
    in | text | <check 1> | paediatrics | not sure | {"pending": "breaths_per_minute"}
    out | instruction | <check 1> | paediatrics | This one matters a lot, so please try if you can. Use the cl | {"audio": "audio/en-female/signs.breaths_per_minute.retry.ogg"}
-   out | question | <check 1> | paediatrics | How many breaths did you count? | {"image": "breaths_per_minute.mp4", "audio": "audio/en-female/signs.breaths_per_minute.question.ogg"}
+   out | question | <check 1> | paediatrics | How many breaths did you count? | {"image": "breaths_per_minute-en.mp4", "audio": "audio/en-female/signs.breaths_per_minute.question.ogg"}
    in | text | <check 1> | paediatrics | not sure | {"pending": "breaths_per_minute"}
    out | question | <check 1> | paediatrics | How many days has the cough been going on? | {"audio": "audio/en-female/signs.cough_duration_days.question.ogg"}
    in | text | <check 1> | paediatrics | 2 | {"pending": "cough_duration_days"}
