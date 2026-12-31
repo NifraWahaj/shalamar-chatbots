@@ -47,18 +47,18 @@ def test_video_clips(check, tmp_path, monkeypatch):
     conv.store.save_conversation(CH, "v", stage="asking", pending="skin_pinch_very_slow", retried=set())
     tapped = conv.handle(CH, "v", "show picture")
     check(
-        "tapping it sends just the clip, silent as it is",
+        "tapping it sends just the clip, with its line spoken",
         [(x.kind, x.data.get("image")) for x in tapped],
-        [("picture", "skin_pinch.mp4")],
+        [("picture", "skin_pinch-en.mp4")],
     )
     typed = conv.handle(CH, "v", "Watch video")
     check(
         "typing 'Watch video' sends the clip too",
         [(x.kind, x.data.get("image")) for x in typed],
-        [("picture", "skin_pinch.mp4")],
+        [("picture", "skin_pinch-en.mp4")],
     )
     unsure = conv.handle(CH, "v", "not sure")
-    check("'not sure' asks once more with the clip", unsure[-1].data.get("image"), "skin_pinch.mp4")
+    check("'not sure' asks once more with the clip", unsure[-1].data.get("image"), "skin_pinch-en.mp4")
     check(
         "a sign without a clip still offers its picture",
         prompts.ask(conv.engine, "palms_pale", None)[-1].data["offer"]["options"][0]["label"],
@@ -69,6 +69,6 @@ def test_video_clips(check, tmp_path, monkeypatch):
     monkeypatch.setattr(whatsapp, "upload_file", lambda path: "MEDIA-" + path.name)
     sent = as_messages([Reply("picture", data={"image": "skin_pinch.mp4"})])
     check("a clip is sent as a WhatsApp video", sent, [{"type": "video", "video": {"id": "MEDIA-skin_pinch.mp4"}}])
-    sent = as_messages([Reply("picture", data={"image": "chest_indrawing.jpg"})])
+    sent = as_messages([Reply("picture", data={"image": "eye_pus.jpg"})])
     check("a picture is still an image", sent[0]["type"], "image")
     check("clips can be uploaded", whatsapp._MEDIA_TYPES[".mp4"], "video/mp4")
