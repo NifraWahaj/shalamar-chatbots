@@ -51,7 +51,11 @@ PERMISSIONS: dict[str, Permission] = {
     ),
     "take_cases": Permission(CASES, "Take Case", "Take responsibility for a case."),
     "review_cases": Permission(CASES, "Review Case", "Mark a case as reviewed."),
-    "record_findings": Permission(CASES, "Record Findings", "Enter the doctor's own triage and findings."),
+    "record_findings": Permission(
+        CASES,
+        "Clinician Assessment",
+        "Record and edit their own clinician assessments, without seeing the chatbot's result.",
+    ),
     "move_case": Permission(CASES, "Reassign Case", "Move a completed case to another child in the same family."),
     "prescribe_medicine": Permission(
         CASES, "Manage Medication", "Record prescribed medication and send dose reminders."
@@ -155,6 +159,31 @@ def role_list(roles: list[str] | str | None) -> list[str]:
     return [r for r in (roles or "").split(",") if r]
 
 
+# What shows a chatbot's result. Whoever records blind triage (record_findings) may hold none of
+# these, or the doctor would see the chatbot's colour before giving their own (the Shalamar IRB's
+# letter of 29.12.2026: "without access to the chatbot's recommendation").
+SHOWS_RESULTS = ("view_cases", "see_alerts", "read_audit")
+
+
+def unblinding(granted: frozenset[str] | set[str]) -> list[str]:
+    """The permissions in `granted` that would let a blind assessor see the chatbot's result: none
+    unless it holds record_findings."""
+    if "record_findings" not in granted:
+        return []
+    return [p for p in SHOWS_RESULTS if p in granted]
+
+
+def blind_problem(granted: frozenset[str] | set[str], who: str) -> str | None:
+    """Why `who` may not hold these permissions together, or None."""
+    if clash := unblinding(granted):
+        names = ", ".join(PERMISSIONS[p].name for p in clash)
+        return (
+            f"{who} cannot have {PERMISSIONS['record_findings'].name} together with {names}: "
+            "a clinician assessor must not see the chatbot's result."
+        )
+    return None
+
+
 class PolicyError(Exception):
     """config/access.yaml is not valid: the message says where and why."""
 
@@ -237,6 +266,12 @@ def problems(new: Policy, staff: list[dict], editor: dict) -> list[str]:
     for s in active:
         if missing := [r for r in role_list(s["role"]) if r not in new.roles]:
             out.append(f"{s['name']} holds the role {', '.join(missing)}: give them another role before removing it.")
+    for r in new.roles.values():
+        if problem := blind_problem(set(r.grants), f"The role {r.title}"):
+            out.append(problem)
+    for s in active:
+        if len(role_list(s["role"])) > 1 and (problem := blind_problem(new.permissions(s["role"]), s["name"])):
+            out.append(problem)
     return out
 
 

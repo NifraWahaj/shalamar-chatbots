@@ -37,6 +37,7 @@ ACCOUNTS = [
     ("doctor", "Dr Saad Consultant", ["doctor"], "consultant"),
     ("viewer", "Vania Viewer", ["viewer"], "ms"),
     ("frontdesk", "Fatima Front Desk", ["registration_officer"], "registration_officer"),
+    ("assessor", "Dr Amna Assessor", ["study_assessor"], "medical_officer"),
 ]
 
 

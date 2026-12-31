@@ -571,7 +571,7 @@ def test_reply_shapes(check, monkeypatch):
     out = as_messages([offer])
     check("a button title over 20 characters goes as a list row instead", out[0]["interactive"]["type"], "list")
 
-    out = as_messages([Reply("note", "Look at this"), Reply("picture", "", {"image": "chest_indrawing.jpg"})])
+    out = as_messages([Reply("note", "Look at this"), Reply("picture", "", {"image": "eye_pus.jpg"})])
     check("a picture on its own follows the text before it", [m["type"] for m in out], ["text", "image"])
     out = as_messages([Reply("picture", "")])
     check("a picture with no image named sends nothing", out, [])

@@ -56,19 +56,21 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await close(page);
     });
 
-    test('the doctor’s own triage and the outcome at the hospital', async ({ page }) => {
-      await signIn(page, 'doctor', '/admin');
+    test('the clinician assessment page and its form', async ({ page }) => {
+      await signIn(page, 'assessor', '/assess');
       // Looked at, not saved, so it does not change the case other tests use.
-      await page
-        .getByRole('complementary', { name: 'Conversations' })
-        .getByRole('button')
-        .filter({ hasText: '•••0111' }) // Ahmed's family
+      await page.getByLabel('Search patients').fill('0111');
+      await page.getByLabel('Search patients').press('Enter'); // Ahmed's family
+      const patients = page.getByRole('table', { name: 'Patients' });
+      await expect(patients).toBeVisible();
+      await expectAccessible(page, 'Clinician Assessment');
+      await patients
+        .getByRole('button', { name: /^(Record assessment|Edit)$/ })
         .first()
         .click();
-      await expect(page.getByRole('log', { name: 'Conversation' })).toBeVisible();
-      await page.getByRole('button', { name: /Record clinician triage|Edit clinician triage/ }).click();
-      await expect(page.getByRole('radiogroup', { name: 'Outcome at the hospital' })).toBeVisible();
-      await expectAccessible(page, 'Clinician triage and outcome');
+      await expect(page.getByRole('group', { name: /^Outcome at the hospital/ })).toBeVisible();
+      await expectAccessible(page, 'Record assessment');
+      await close(page);
     });
 
     test('a case’s own controls, and a stopped case', async ({ page }) => {

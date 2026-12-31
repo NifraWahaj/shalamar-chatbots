@@ -161,16 +161,16 @@ def test_labelled_pictures(check):
 
     check("English", translation.labelled("palm_pallor.jpg", None), "palm_pallor-en.jpg")
     check("Urdu, once its labels are agreed", translation.labelled("palm_pallor.jpg", "ur"), "palm_pallor-ur.jpg")
+    check("Punjabi, with its own labels", translation.labelled("palm_pallor.jpg", "pa"), "palm_pallor-pa.jpg")
     check("no labels: as it is", translation.labelled("fever_feels_hot.jpg", None), "fever_feels_hot.jpg")
     check(
-        "a clip goes out silent, as it is, in English", translation.labelled("skin_pinch.mp4", None), "skin_pinch.mp4"
+        "a clip comes with its line spoken in English",
+        translation.labelled("skin_pinch.mp4", None),
+        "skin_pinch-en.mp4",
     )
-    for code in ("ur", "pa"):
-        check(f"and in {code}", translation.labelled("skin_pinch.mp4", code), "skin_pinch.mp4")
-    for code in (None, "ur", "pa"):
-        for clip in ("stridor", "wheeze"):
-            check(
-                f"{clip} comes with its sound and no words ({code})",
-                translation.labelled(f"{clip}.mp4", code),
-                f"{clip}-sound.mp4",
-            )
+    check("and in Urdu for an Urdu family", translation.labelled("skin_pinch.mp4", "ur"), "skin_pinch-ur.mp4")
+    check("and in Punjabi for a Punjabi family", translation.labelled("skin_pinch.mp4", "pa"), "skin_pinch-pa.mp4")
+    check("stridor: the question, then the sound", translation.labelled("stridor.mp4", "pa"), "stridor-pa.mp4")
+    check(
+        "a clip with no recording: silent, as it is", translation.labelled("no_such_clip.mp4", "ur"), "no_such_clip.mp4"
+    )

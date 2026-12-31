@@ -102,6 +102,11 @@ def list_staff(store) -> list[dict]:
     return [p for s in store.staff_list() if (p := _public(s)) is not None]
 
 
+def _blind_problem(chosen: list[str], name: str) -> str | None:
+    """A blind assessor may not also hold a role that shows the chatbot's result (permissions.py)."""
+    return permissions.blind_problem(permissions.policy().permissions(chosen), (name or "This person").strip())
+
+
 def _clean_roles(chosen: list[str]) -> list[str]:
     return list(dict.fromkeys(r.strip() for r in chosen or [] if r and r.strip()))
 
@@ -125,6 +130,8 @@ def create(
     chosen = _clean_roles(chosen)
     if not roles.valid_roles(chosen):
         return {"error": "Choose at least one role."}
+    if problem := _blind_problem(chosen, name):
+        return {"error": problem}
     if not roles.valid_job_title(job_title or ""):
         return {"error": "Choose a job title from the list."}
     if store.staff_by_username(username):
@@ -174,6 +181,8 @@ def change(
         chosen = _clean_roles(chosen)
         if not roles.valid_roles(chosen):
             return {"error": "Choose at least one role."}
+        if problem := _blind_problem(chosen, target["name"]):
+            return {"error": problem}
         fields["role"] = ",".join(chosen)
     if job_title is not None:
         if not roles.valid_job_title(job_title):

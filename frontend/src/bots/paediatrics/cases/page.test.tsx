@@ -33,7 +33,6 @@ const study: Schemas['StudyView'] = {
     { id: 'admitted', label: 'Admitted' },
     { id: 'sent_home', label: 'Treated and sent home' },
   ],
-  can_enter: true,
 };
 
 /** One of its cases, in the list. */
@@ -147,34 +146,13 @@ describe('A Paediatrics case', () => {
     expect(router.state.location.search).toBe('?id=k1&tab=path');
   });
 
-  it('shows the parent’s own words, and a doctor enters their own triage and findings', async () => {
+  it('shows the parent’s own words, and the doctor’s triage read only, as the examining doctor records it elsewhere', async () => {
     serve();
-    let sent: Schemas['DoctorFindingsIn'] | undefined;
-    server.use(
-      http.post('/api/v2/cases/:id/study', async ({ request }) => {
-        sent = (await request.json()) as Schemas['DoctorFindingsIn'];
-        return HttpResponse.json({
-          ...study,
-          doctor: {
-            outcome: HOME_CARE,
-            findings: 'Chest clear',
-            hospital: null,
-            by: 'Dr. A',
-            at: '2025-10-31T10:00:00Z',
-          },
-        });
-      }),
-    );
-    const { user } = renderApp('/admin?id=k1');
+    renderApp('/admin?id=k1');
     const box = await screen.findByRole('region', { name: 'Clinical assessment' });
     expect(within(box).getByText('he is coughing since yesterday')).toBeInTheDocument();
-    expect(within(box).getByText('Not recorded')).toBeInTheDocument();
-    await user.click(within(box).getByRole('button', { name: 'Record clinician triage' }));
-    await user.click(within(box).getByRole('radio', { name: 'Home care' }));
-    await user.click(within(box).getByRole('radio', { name: 'Treated and sent home' }));
-    await user.type(within(box).getByLabelText('Clinical findings'), 'Chest clear');
-    await user.click(within(box).getByRole('button', { name: 'Save' }));
-    expect(sent).toEqual({ outcome: 'home_care', findings: 'Chest clear', hospital: 'sent_home' });
+    expect(within(box).getByText(/Pending/)).toBeInTheDocument();
+    expect(within(box).queryByRole('button')).toBeNull();
   });
 
   it('while a doctor is talking, End chat hands the family back to the chatbot', async () => {

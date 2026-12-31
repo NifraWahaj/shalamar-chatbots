@@ -23,13 +23,15 @@ class Study(Connection):
         findings: str,
         hospital: str | None,
         by: str,
+        by_username: str = "",
     ) -> None:
         self.db.execute(
-            """INSERT INTO doctor_finding (programme, case_ref, household_id, outcome, findings, hospital, by_name, at)
-               VALUES (?,?,?,?,?,?,?,?)
+            """INSERT INTO doctor_finding
+                 (programme, case_ref, household_id, outcome, findings, hospital, by_name, by_username, at)
+               VALUES (?,?,?,?,?,?,?,?,?)
                ON CONFLICT(programme, case_ref) DO UPDATE SET household_id=excluded.household_id,
                  outcome=excluded.outcome, findings=excluded.findings, hospital=excluded.hospital,
-                 by_name=excluded.by_name, at=excluded.at""",
-            (programme, case_ref, household, outcome, findings, hospital, by, _now()),
+                 by_name=excluded.by_name, by_username=excluded.by_username, at=excluded.at""",
+            (programme, case_ref, household, outcome, findings, hospital, by, by_username, _now()),
         )
         self.db.commit()

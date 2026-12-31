@@ -33,7 +33,7 @@ COLUMNS = {
     "announcement": {"id", "kind", "text", "audience", "audience_label", "sent_by", "sent_at"},
     "announcement_delivery": {"announcement_id", "phone", "channel", "status"},
     "api_key": {"id", "name", "key_hash", "created_by", "created_at", "revoked_at", "last_used_at"},
-    "arrived": {"id", "sender_id", "at"},  # pf0005
+    "arrived": {"id", "sender_id", "at", "sent_at"},  # pf0005, pf0017
     "audit": {"id", "at", "channel", "sender_id", "action", "subject", "detail", "actor", "prev_hash", "hash", "family"},
     "case_assignment": {"case_ref", "assignee_id", "assignee_name", "status", "assigned_by", "assigned_at", "reviewed_by", "reviewed_at", "note"},
     "case_number": {"programme", "ref", "number"},
@@ -50,7 +50,7 @@ COLUMNS = {
     "outbox": {"id", "channel", "sender_id", "text", "created_at", "sent_at"},
     "pause": {"programme", "at", "by", "reason", "note", "finishing"},
     "person": {"id", "programme", "phone", "details", "added_by", "added_at"},  # pf0004
-    "doctor_finding": {"programme", "case_ref", "household_id", "outcome", "findings", "hospital", "by_name", "at"},  # pf0007
+    "doctor_finding": {"programme", "case_ref", "household_id", "outcome", "findings", "hospital", "by_name", "by_username", "at"},  # pf0007, pf0018
     "reminder_course": {"id", "programme", "case_ref", "case_number", "subject", "name", "channel", "sender_id", "medicine", "strength", "dose", "per_day", "times", "food", "days", "start_date", "reminder", "prescribed_by", "entered_by", "entered_by_id", "status", "stopped_by", "stopped_at", "created_at"},  # pf0006
     "reminder_message": {"id", "course_id", "kind", "day", "dose_time", "due_at", "status", "answer", "note", "sent_at", "answered_at"},  # pf0006
     "reply": {"id", "channel", "sender_id", "programme", "message_id", "case_ref", "token", "items", "sent", "at", "done_at"},  # pf0012, pf0013

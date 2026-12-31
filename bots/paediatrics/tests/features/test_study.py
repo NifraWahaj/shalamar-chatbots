@@ -7,11 +7,12 @@ the doctor's own triage and findings on the case, so they can be compared.
 
 from helpers import CH, PAEDIATRIC, e, in_the_study, paediatric_calls, paediatric_case, run_to_outcome
 
-from shalamar import study
+from shalamar import assess, study
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
 
-DOCTOR = {"username": "dr.a", "name": "Dr. A", "role": "doctor", "job_title": "medical_officer"}
+DOCTOR = {"username": "dr.a", "name": "Dr. A", "role": "study_assessor", "job_title": "medical_officer"}
+OTHER = {"username": "dr.c", "name": "Dr. C", "role": "study_assessor", "job_title": "medical_officer"}
 NURSE = {"username": "n.b", "name": "Nurse B", "role": "viewer", "job_title": "hod"}
 
 
@@ -21,9 +22,12 @@ def _view(store, user, aid):
 
 
 def _save(store, user, aid, outcome, findings, hospital=None):
+    """Entered blind, on the Clinician Assessment page; then shown on the case page."""
     calls, case = paediatric_calls(store), paediatric_case(store, aid)[0]
-    return study.save(store.platform, calls, PAEDIATRIC, user, case, outcome=outcome, findings=findings,
-                      hospital=hospital)  # fmt: skip
+    out = assess.record(
+        store.platform, calls, PAEDIATRIC, user, case, outcome=outcome, findings=findings, hospital=hospital
+    )
+    return out if "error" in out else study.view(store.platform, calls, PAEDIATRIC, user, case)
 
 
 def test_study(check, tmp_path, monkeypatch):
@@ -42,25 +46,20 @@ def test_study(check, tmp_path, monkeypatch):
     check(
         "the answer came from the parent's tap", store.sources(aid).get("cough_or_difficult_breathing"), "asked_parent"
     )
-    check("a doctor may enter it", v["can_enter"], True)
-    check("a nurse may not", _view(store, NURSE, aid)["can_enter"], False)
 
-    # The doctor's own triage and findings
-    check(
-        "a nurse is refused",
-        _save(store, NURSE, aid, "seen_today", "chest clear"),
-        {"error": "Only doctors can enter clinician triage and findings.", "refused": True},
-    )
+    # The doctor's own triage and findings, entered blind
+    check("a nurse is refused", _save(store, NURSE, aid, "seen_today", "chest clear").get("refused"), True)
     check("a result that is not the chatbot's is refused", "error" in _save(store, DOCTOR, aid, "red", ""), True)
-    check("an empty entry is refused", "error" in _save(store, DOCTOR, aid, None, "  "), True)
+    check("an entry without a triage is refused", "error" in _save(store, DOCTOR, aid, None, "  "), True)
     out = _save(store, DOCTOR, aid, "seen_today", "Fast breathing 52/min, no chest indrawing.")
     check(
         "saved: the doctor's colour, findings and name",
         (out["doctor"]["outcome"]["label"], out["doctor"]["findings"], out["doctor"]["by"]),
         ("Seen today", "Fast breathing 52/min, no chest indrawing.", "Dr. A"),
     )
+    check("another assessor can't change it", _save(store, OTHER, aid, "home_care", "").get("refused"), True)
     _save(store, DOCTOR, aid, "home_care", "On review: 44/min, settled.")
-    check("a later save replaces it", _view(store, DOCTOR, aid)["doctor"]["outcome"]["id"], "home_care")
+    check("the one who recorded it can", _view(store, DOCTOR, aid)["doctor"]["outcome"]["id"], "home_care")
     check(
         "an outcome that is not one of the three is refused",
         "error" in _save(store, DOCTOR, aid, "home_care", "", "discharged"),

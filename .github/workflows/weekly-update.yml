@@ -29,11 +29,11 @@ jobs:
             run: uv run --locked pytest bots/paediatrics/tests
     steps:
       # GitHub runs a schedule on the default branch (main) only, so this checks main's code.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
         with:
           python-version: "3.13"
           version: "0.12.19" # the uv the Docker image installs (Dockerfile); change both together

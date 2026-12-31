@@ -35,7 +35,6 @@ roles:
       - act_on_cases
       - take_cases
       - review_cases
-      - record_findings
       - move_case
       - prescribe_medicine
       - see_alerts
@@ -52,11 +51,16 @@ roles:
       - act_on_cases
       - take_cases
       - review_cases
-      - record_findings
       - move_case
       - prescribe_medicine
       - see_alerts
       - view_training
+  study_assessor:
+    title: Study Assessor
+    description: >-
+      Examines the child and records their own triage on the Assess a child page, without seeing
+      the chatbot's result. Can't open cases, alerts or the Audit Log, and can't hold a role that does.
+    grants: [record_findings, view_training]
   registration_officer:
     title: Registration Officer
     description: Registers families and issues access codes. No access to cases.

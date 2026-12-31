@@ -428,10 +428,37 @@ def show_typing(wamid: str) -> None:
         urllib.request.urlopen(request, timeout=5).read()  # noqa: S310 - a fixed https address
 
 
+# The lock above keeps one family's messages apart, but not in order: two webhooks are picked up by
+# two workers, and the later message's worker may reach the lock first. So a message first waits,
+# outside the lock, while one the family sent before it is still being handled, up to this long (then
+# it goes ahead, so a stuck one never holds the family up for good).
+EARLIER_WAIT_S = 10.0
+_EARLIER_POLL_S = 0.05
+
+
+def _sent_at(message: dict) -> int | None:
+    try:
+        return int(message["timestamp"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _wait_for_earlier(router: Router, message: dict) -> None:
+    sender, wamid, sent_at = message.get("from", ""), message.get("id", ""), _sent_at(message)
+    deadline = time.monotonic() + EARLIER_WAIT_S
+    while router.store.sent_earlier_waiting(sender, wamid, sent_at):
+        if time.monotonic() >= deadline:
+            log.warning("a message went ahead of an earlier one still being handled",
+                        extra={"family": masked(sender)})  # fmt: skip
+            return
+        time.sleep(_EARLIER_POLL_S)
+
+
 def handle_message(router: Router, message: dict) -> None:
     sender = message.get("from", "")
     if not sender:
         return
+    _wait_for_earlier(router, message)
     with _family_lock(sender):
         _handle_message(router, message)
 
@@ -584,7 +611,7 @@ async def receive(request: Request, background: BackgroundTasks):
 
     # Written down first: once Meta is told "received" it never sends the message again, so a
     # service killed before handling it must know, when it starts, whom it left without an answer.
-    arrived = [(m["id"], m["from"]) for m in _to_handle(raw) if m.get("id") and m.get("from")]
+    arrived = [(m["id"], m["from"], _sent_at(m)) for m in _to_handle(raw) if m.get("id") and m.get("from")]
     if arrived:
         try:
             await run_in_threadpool(request.app.state.store.note_arrived, arrived)

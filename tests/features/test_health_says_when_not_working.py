@@ -1,5 +1,5 @@
 """/health answers 503 when families could not be served: no chatbot started, a full disk, or the
-database gone (review L2, 23 Dec 2026). It says no more than that, being on the internet.
+database gone. It says no more than that, being on the internet.
 
     uv run pytest tests/features/test_health_says_when_not_working.py
 """

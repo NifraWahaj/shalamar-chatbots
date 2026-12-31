@@ -42,7 +42,11 @@ export type SlipLanguage = keyof typeof SLIP_LANGUAGES;
  */
 export async function slipPage(codes: IssuedCode[], hours: number, language: SlipLanguage): Promise<string> {
   const w = SLIP_LANGUAGES[language];
-  const two = (en: string, local: string) => `${esc(en)}<span class="rtl">${esc(local)}</span>`;
+  // Each passage in the family's language says which it is (WCAG 3.1.2, language of parts), so a screen
+  // reader does not read it with the page's English.
+  const inLanguage = (text: string, lang: string) =>
+    `<span class="rtl" lang="${lang}" dir="rtl">${esc(text)}</span>`;
+  const two = (en: string, local: string) => `${esc(en)}${inLanguage(local, language)}`;
   const slips = await Promise.all(
     codes.map(async (c) => {
       const qr = c.qr_url
@@ -50,6 +54,7 @@ export async function slipPage(codes: IssuedCode[], hours: number, language: Sli
         : '';
       const line = c.slip_line[0] || c.chatbot;
       const local = c.slip_line[w.index] || c.slip_line[1] || '';
+      const localLang = c.slip_line[w.index] ? language : 'ur'; // a chatbot with no Punjabi line has its Urdu
       const steps = qr
         ? [
             two("Scan the QR code with your phone's camera.", w.scan),
@@ -62,8 +67,8 @@ export async function slipPage(codes: IssuedCode[], hours: number, language: Sli
           ];
       return `<section class="slip">
         <header>
-          <h1>Shalamar Hospital<span class="rtl">${esc(w.hospital)}</span></h1>
-          <p class="sub">${esc(line)}${local ? `<span class="rtl">${esc(local)}</span>` : ''}</p>
+          <h1>Shalamar Hospital${inLanguage(w.hospital, language)}</h1>
+          <p class="sub">${esc(line)}${local ? inLanguage(local, localLang) : ''}</p>
         </header>
         ${c.name ? `<p class="child">${two(`For ${c.name}`, w.for(c.name))}</p>` : ''}
         <div class="codebox"><small>${two('Your code', w.yourCode)}</small><b>${esc(c.code)}</b></div>
