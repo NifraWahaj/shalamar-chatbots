@@ -8,6 +8,7 @@ export const ACCOUNTS = {
   admin: { username: 'admin', name: 'Ayesha Admin' },
   lead: { username: 'lead', name: 'Lubna Lead' },
   doctor: { username: 'doctor', name: 'Dr Saad Consultant' },
+  assessor: { username: 'assessor', name: 'Dr Amna Assessor' },
   viewer: { username: 'viewer', name: 'Vania Viewer' },
   frontdesk: { username: 'frontdesk', name: 'Fatima Front Desk' },
 } as const;

@@ -5,11 +5,11 @@ export const lessons: Lesson[] = [
   {
     id: 'paediatrics-case',
     title: 'Read a child’s case',
-    needs: ['view_cases', 'record_findings'],
+    needs: ['view_cases'],
     video: true,
     steps: [
       'The result comes only from the IMNCI chart booklet. “Why” names the rule and opens its page.',
-      'Record your own triage and findings in the clinical assessment box.',
+      'The doctor’s own triage shows in the clinical assessment box once a Study Assessor has recorded it.',
     ],
   },
   {

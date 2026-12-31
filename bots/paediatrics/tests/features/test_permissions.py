@@ -36,9 +36,9 @@ def test_the_shipped_set(check):
     given = {g for r in pol.roles.values() for g in r.grants}
     check("every permission is given to some role", set(permissions.PERMISSIONS) - given, set())
     check(
-        "the five roles",
+        "the six roles",
         list(pol.roles),
-        ["system_admin", "programme_lead", "doctor", "registration_officer", "viewer"],
+        ["system_admin", "programme_lead", "doctor", "study_assessor", "registration_officer", "viewer"],
     )
 
     def can(roles, p):

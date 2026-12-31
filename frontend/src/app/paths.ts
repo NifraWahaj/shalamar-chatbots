@@ -6,6 +6,7 @@ export const SPA_PATHS = [
   '/',
   '/access',
   '/admin',
+  '/assess',
   '/audit',
   '/availability',
   '/login',

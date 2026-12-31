@@ -24,6 +24,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/', element: <Navigate to="/admin" replace /> },
       { path: '/admin', lazy: () => import('@/features/cases/route') },
+      { path: '/assess', lazy: () => import('@/features/assess/route') },
       { path: '/audit', lazy: () => import('@/features/audit/route') },
       { path: '/availability', lazy: () => import('@/features/availability/route') },
       { path: '/staff', lazy: () => import('@/features/staff/route') },

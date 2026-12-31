@@ -163,6 +163,8 @@ def _today() -> dict:
         "foreign_keys": [],
         "indexes": {"auto:programme,case_ref": [1, ["programme", "case_ref"]]},
     }
+    # pf0018: who recorded it, by username, so that only they may edit it.
+    t["doctor_finding"]["columns"].append(["by_username", "TEXT", 1, "''", 0])
     # pf0008: a stop and a pause are each one chatbot's.
     hold, notice = t["hold"], t["unavailable_notice"]
     hold["columns"] = [["household_id", "TEXT", 1, None, 1], ["programme", "TEXT", 1, None, 2], *hold["columns"][1:]]
@@ -470,3 +472,29 @@ def test_two_services_opening_it_at_once(check, tmp_path):
         t.join()
     check("none fails", errors, [])
     check("the database is migrated, once", migrate.current(path), migrate.head())
+
+
+def test_who_recorded_an_assessment_carries_over_by_username(check, tmp_path):
+    """pf0018: an assessment recorded before takes the username of the one account with its name."""
+    from alembic import command
+
+    from shalamar.store import PlatformStore
+
+    path = tmp_path / "findings.db"
+    PlatformStore(path).close()
+    command.downgrade(migrate._config(path), "pf0017")
+    staff = "INSERT INTO staff (id, username, name, role, password_hash, created_at, programmes) VALUES (?, ?, ?, 'study_assessor', 'x', '2026-12-01', 'paediatrics')"
+    finding = "INSERT INTO doctor_finding (programme, case_ref, household_id, by_name, at) VALUES ('paediatrics', ?, 'h', ?, '2026-12-01')"
+    _sql(
+        path,
+        (staff, ("1", "dr.amna", "Dr Amna")),
+        (staff, ("2", "dr.ali", "Dr Ali")),
+        (staff, ("3", "dr.ali2", "Dr Ali")),
+        (finding, ("c1", "Dr Amna")),
+        (finding, ("c2", "Dr Ali")),
+        (finding, ("c3", "Dr Gone")),
+    )
+    command.upgrade(migrate._config(path), "head")
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        got = db.execute("SELECT case_ref, by_username FROM doctor_finding ORDER BY case_ref").fetchall()
+    check("one account with the name: theirs; two, or none: nobody's", got, [("c1", "dr.amna"), ("c2", ""), ("c3", "")])
