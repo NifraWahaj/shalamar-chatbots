@@ -8,6 +8,7 @@ Releases are tagged `vX.Y.Z`. `v0.1.x` is internal testing; `v1.0.0` is the firs
 
 - A family's messages are answered in the order they were sent, even when their webhooks are picked up out of order.
 - The GitHub checks run with a read-only token and use actions pinned to exact versions.
+- The code slip marks its Urdu and Punjabi text with their language, so screen readers read it correctly.
 - Voice notes are on by default after consent; the sign-up question about voice notes is removed.
 - The staff portal no longer exports patient data: the study and Audit Log CSV downloads, their
   permissions and the study codes are removed. The Audit Log shows case numbers and family references only.
