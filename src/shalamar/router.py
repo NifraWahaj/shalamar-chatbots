@@ -81,7 +81,7 @@ from shalamar.paths import ROOT
 from shalamar.plug import Answer, Calls, Description, Exchange, LeftOut, Loaded
 from shalamar.replies import Reply
 from shalamar.reply_items import to_items
-from shalamar.signup import CONSENT, VOICE, WORDS, Said, SignUp
+from shalamar.signup import CONSENT, WORDS, Said, SignUp
 from shalamar.store.one_save import Save, urgent
 from shalamar.typed import wants_voice
 
@@ -317,8 +317,8 @@ class Router:
             self._after_sign_up(sender)
             return
         asking = self.store.signup_asking(sender) or ""
-        if asking.startswith((CONSENT, VOICE)) and (waiting := asking.split(":", 1)[1]) in self.described:
-            # The answer about the voice notes, or to a chatbot's consent: on to that chatbot, which asks for it.
+        if asking.startswith(CONSENT) and (waiting := asking.split(":", 1)[1]) in self.described:
+            # The answer to a chatbot's consent: on to that chatbot, which asks for it.
             self._to_bot(sender, waiting, message, text)
             return
         if self._reminder_answered(sender, text) or self._voice_switched(sender, text):

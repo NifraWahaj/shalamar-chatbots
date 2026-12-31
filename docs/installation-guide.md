@@ -44,31 +44,31 @@ families pass through Meta (WhatsApp).
 The following commands secure the server, install Docker, copy the release files and start the services.
 
 ```bash
-# Updates, a user for the chatbot that signs in by key only, firewall
+# Updates, key-only sign-in for the chatbot's account, firewall. The chatbot runs as the account
+# `pediatrics`, which Shalamar created with sudo rights.
 sudo apt update && sudo apt full-upgrade -y && sudo apt install -y unattended-upgrades curl
-sudo adduser triage && sudo usermod -aG sudo triage      # its password is for sudo, not for signing in
-#   copy the team's SSH keys to /home/triage/.ssh/authorized_keys, and check that `triage` can sign in
-#   with a key and use sudo BEFORE the next lines. They turn off password sign-in for `triage` only:
-#   the server's other accounts sign in as before. Nobody can sign in as root.
-sudo tee /etc/ssh/sshd_config.d/00-triage.conf <<'END'
+#   copy the team's SSH keys to /home/pediatrics/.ssh/authorized_keys, and check that `pediatrics` can
+#   sign in with a key and use sudo BEFORE the next lines. They turn off password sign-in for `pediatrics`
+#   only: the server's other accounts, including `administrator`, sign in as before. Nobody can sign in as root.
+sudo tee /etc/ssh/sshd_config.d/00-pediatrics.conf <<'END'
 PermitRootLogin no
-Match User triage
+Match User pediatrics
     PasswordAuthentication no
     KbdInteractiveAuthentication no
 END
 sudo sshd -t && sudo systemctl restart ssh
-#   Keep this window open, and check in a second one that `triage` and the server's own administrator
+#   Keep this window open, and check in a second one that `pediatrics` and the server's own administrator
 #   account can both still sign in.
 sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable
 
 # Docker: https://docs.docker.com/engine/install/ubuntu/ , then
-sudo usermod -aG docker triage
+sudo usermod -aG docker pediatrics
 #   sign out and sign in again: the new group applies only after that
 
 # The compose files, proxy settings and scripts of the release (the app itself comes as an image).
-# On the server: sudo mkdir -p /srv/triage && sudo chown triage:triage /srv/triage
+# On the server: sudo mkdir -p /srv/triage && sudo chown pediatrics:pediatrics /srv/triage
 # On a computer with the repository:
-git archive <release> compose.yaml compose.proxy.yaml deploy .env.example | ssh triage@<server> 'tar -x -C /srv/triage'
+git archive <release> compose.yaml compose.proxy.yaml deploy .env.example | ssh pediatrics@<server> 'tar -x -C /srv/triage'
 cd /srv/triage
 
 # Settings
@@ -170,7 +170,7 @@ accepts. That server does not offer SFTP.
 The setup uses the address, user name and password of the FTP server.
 
 1. Install the tools: `sudo apt install -y lftp gnupg`.
-2. Create the encryption passphrase as the user `triage`:
+2. Create the encryption passphrase as the user `pediatrics`:
    `openssl rand -base64 32 > ~/.backup-pass && chmod 600 ~/.backup-pass`.
    **Warning:** Keep a copy of the passphrase in a password manager, not on this server.
    If the server is lost, the backups cannot be opened without the passphrase.
@@ -349,6 +349,8 @@ issues a new code.
   the other by setting a new password.
 - Five incorrect family codes lock the number for 15 minutes.
 - Passwords, codes, sessions and API keys are stored only as hashes.
+- The database is not encrypted on the server's disk; only the copies sent to the FTP server are. Set up
+  encryption at rest (an encrypted disk or volume) before real patient data is stored.
 - The entries of the Audit Log are linked and checked every day, so that a change or deletion is detected.
 - The logs show only the last four digits of a phone number and never the text of a message.
 

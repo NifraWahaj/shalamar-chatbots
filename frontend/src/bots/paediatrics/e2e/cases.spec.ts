@@ -62,12 +62,9 @@ test('a viewer reads cases but cannot act on them', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Stop chatbot' })).toHaveCount(0);
 });
 
-test('a programme lead downloads the case data, de-identified, from Triage Cases', async ({ page }) => {
+test('a programme lead cannot download the case data', async ({ page }) => {
   await signIn(page, 'lead', '/admin');
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Study data' }).click();
-  await page.getByRole('menuitem', { name: 'Paediatrics: case data, de-identified (CSV)' }).click();
-  expect((await download).suggestedFilename()).toMatch(
-    /^case-data-deidentified-paediatrics-\d{4}-\d{2}-\d{2}\.csv$/,
-  );
+  await expect(page.getByRole('complementary', { name: 'Conversations' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Study data' })).toHaveCount(0);
+  expect((await page.request.get('/api/v2/programmes/paediatrics/study.csv')).ok()).toBe(false);
 });

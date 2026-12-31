@@ -1,5 +1,4 @@
-"""Every chatbot's research study (src/shalamar/study.py): what doctors entered on its cases, and the
-code each patient has in its case data."""
+"""Every chatbot's research study (src/shalamar/study.py): what doctors entered on its cases."""
 
 from __future__ import annotations
 
@@ -34,25 +33,3 @@ class Study(Connection):
             (programme, case_ref, household, outcome, findings, hospital, by, _now()),
         )
         self.db.commit()
-
-    def study_codes(self, programme: str, subjects: list[tuple[str, str]]) -> dict[str, int]:
-        """The study number of each patient (their id, and their household), given now, in this order,
-        to any that has none. One whose family was removed is not given again (`forget_phone`)."""
-        have = {
-            r[0]: r[1]
-            for r in self.db.execute(
-                "SELECT subject, number FROM study_code WHERE programme=? AND subject IS NOT NULL", (programme,)
-            )
-        }
-        new = {subject: home for subject, home in subjects if subject not in have}
-        with self.db:
-            top = self.db.execute(
-                "SELECT COALESCE(MAX(number), 0) FROM study_code WHERE programme=?", (programme,)
-            ).fetchone()[0]
-            for number, (subject, home) in enumerate(new.items(), top + 1):
-                self.db.execute(
-                    "INSERT INTO study_code (programme, number, subject, household_id) VALUES (?,?,?,?)",
-                    (programme, number, subject, home),
-                )
-                have[subject] = number
-        return have

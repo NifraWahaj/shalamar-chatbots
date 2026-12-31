@@ -479,39 +479,14 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         True,
     )
     check("the chain of entries is intact", ada.get(V2 + "/audit/verify").json()["ok"], True)
-    check("viewers cannot export it", hod.get(V2 + "/audit/export.csv").status_code, 403)
-    res = ada.get(V2 + "/audit/export.csv", params={"category": "signin"})
     check(
-        "as a CSV of what the page shows, and recorded",
-        (
-            res.headers.get("content-type"),
-            res.text.lstrip("\ufeff").splitlines()[0],
-            ada.get(V2 + "/audit", params={"q": "Audit Log exported"}).json()["counts"]["all"] >= 1,
-        ),
-        (
-            "text/csv; charset=utf-8",
-            '"When","Who","What","Patient","Case","Family","Family reference","Details","Entry"',
-            True,
-        ),
-    )
-
-    check(
-        "viewers cannot export the de-identified case data",
-        hod.get(V2 + "/programmes/paediatrics/study.csv").status_code,
-        403,
-    )
-    check("nor administrators", ada.get(V2 + "/programmes/paediatrics/study.csv").status_code, 403)
-    res = client("lea").get(V2 + "/programmes/paediatrics/study.csv")
-    head = res.text.lstrip("\ufeff").splitlines()[0].split(",")
-    check(
-        "the de-identified case data: one row per check, study codes, no names or numbers, and recorded",
-        (
-            res.headers.get("content-type"),
-            head[:3],
-            any(w in head for w in ("label", "name", "phone", "mr_number", "dob", "parent_words")),
-            ada.get(V2 + "/audit", params={"q": "Case data exported"}).json()["counts"]["all"] >= 1,
-        ),
-        ("text/csv; charset=utf-8", ["study_code", "check_number", "age_months"], False, True),
+        "nothing about patients can be downloaded, by anyone",
+        [
+            c.get(V2 + path).status_code
+            for c in (hod, ada, client("lea"))
+            for path in ("/audit/export.csv", "/programmes/paediatrics/study.csv")
+        ],
+        [404] * 6,
     )
 
     # ---- the React pages ----------------------------------------------------------------------

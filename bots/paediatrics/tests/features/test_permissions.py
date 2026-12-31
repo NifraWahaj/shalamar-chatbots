@@ -56,19 +56,12 @@ def test_the_shipped_set(check):
         (
             set(),
             [
-                "export_study",
                 "pause_chatbot",
                 "read_audit",
-                "read_audit_patients",
                 "send_announcements",
                 "withdraw_family",
             ],
         ),
-    )
-    check(
-        "only a programme lead sees patients' details in the Audit Log",
-        [r for r in pol.roles if can([r], "read_audit_patients")],
-        ["programme_lead"],
     )
     check("a doctor does not manage accounts", can(["doctor"], "manage_staff"), False)
     check(
@@ -92,7 +85,11 @@ def test_the_shipped_set(check):
         [r for r in pol.roles if can([r], "remove_family") and can([r], "use_registry")],
         ["system_admin"],
     )
-    check("nor downloads case data", can(["system_admin"], "export_study"), False)
+    check(
+        "nothing about patients can be downloaded, and no one reads patients in the Audit Log",
+        {"export_study", "export_audit", "read_audit_patients"} & set(permissions.PERMISSIONS),
+        set(),
+    )
     check(
         "only they work in every programme",
         [r for r in pol.roles if can([r], "all_programmes")],

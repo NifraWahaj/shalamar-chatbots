@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { api, call, type Schemas } from '@/api/client';
-import { saveFile } from '@/lib/save-file';
 
 export type AuditEntry = Schemas['AuditEntry'];
 export type AuditFilters = {
@@ -37,15 +36,6 @@ export function useAudit(filters: AuditFilters) {
 /** The chain of entries checked from the first: intact, or where it breaks. */
 export function useAuditSeal() {
   return useQuery({ queryKey: ['audit', 'verify'], queryFn: () => call(api.GET('/api/v2/audit/verify')) });
-}
-
-/** The entries the page shows, as a CSV file (the server records it). */
-export async function downloadCsv(filters: AuditFilters): Promise<void> {
-  const res = await api.GET('/api/v2/audit/export.csv', {
-    params: { query: query(filters) },
-    parseAs: 'blob',
-  });
-  saveFile(res, 'audit-log.csv');
 }
 
 /** A date picked on the page, as the moment its day starts (and the day after ends) in UTC. */

@@ -76,8 +76,6 @@ TYPED = [
     "voice on",
     "I agree",
     "I don't agree",
-    "Yes, read them out",
-    "No, text only",
 ]
 LANGUAGE_WORDS = ["urdu", "english", "اردو", "انگریزی"]
 EMERGENCY = ["he is not breathing", "fit aa raha hai", "she is having a fit", "behosh hai"]

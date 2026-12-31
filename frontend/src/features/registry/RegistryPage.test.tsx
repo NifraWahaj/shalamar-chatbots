@@ -62,13 +62,14 @@ describe('Patient Registry', () => {
         const { words } = (await request.json()) as { words: string };
         asked.push(words);
         return HttpResponse.json(
-          words ? { numbers: words === 'sara' ? [found.numbers[1]] : [], more: false } : found,
+          words ? { numbers: words === 'sara' ? [found.numbers[1]] : [], more: false, total: 2 } : found,
         );
       }),
     );
     const { user } = renderApp('/families');
     await loaded();
-    expect(screen.getByText(/Code waiting or expired, or registered today/)).toBeInTheDocument();
+    expect(screen.getByText('Needs action or registered today')).toBeInTheDocument();
+    expect(screen.getByText(/2 numbers registered./)).toBeInTheDocument();
     expect(within(familyRows()[0]!).getByText('Waiting for code')).toBeInTheDocument();
     await user.type(screen.getByRole('searchbox', { name: 'Search families' }), 'sara');
     await waitFor(() => expect(familyRows()).toHaveLength(1));

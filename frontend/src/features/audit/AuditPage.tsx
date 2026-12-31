@@ -1,10 +1,8 @@
-import { DownloadIcon, SearchIcon, ShieldCheckIcon } from 'lucide-react';
+import { SearchIcon, ShieldCheckIcon } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { AppLink } from '@/components/layout/AppLink';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,7 +14,7 @@ import { whenFull } from '@/lib/format';
 import { useDebounced } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
 
-import { dayAfter, dayStart, downloadCsv, useAudit, useAuditSeal, type AuditFilters } from './api';
+import { dayAfter, dayStart, useAudit, useAuditSeal, type AuditFilters } from './api';
 
 // A select item cannot be empty; "everyone" and "all events" are '' everywhere else.
 const ALL = '__all__';
@@ -59,7 +57,7 @@ function Seal() {
   );
 }
 
-/** The Audit Log, and its export for the accounts that may download it. */
+/** The Audit Log: who did what, and when, with cases and families shown by reference only. */
 export function AuditPage() {
   const me = useCurrentUser();
   const [tab, setTab] = useState<AuditFilters['tab']>('staff');
@@ -72,7 +70,6 @@ export function AuditPage() {
   const filters: AuditFilters = { tab, category, who, q, start: dayStart(from), end: dayAfter(to) };
   const audit = useAudit(filters);
   const data = audit.data;
-  const named = me.capabilities.read_audit_patients;
   const n = data?.entries.length ?? 0;
 
   return (
@@ -106,11 +103,7 @@ export function AuditPage() {
                         type="search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder={
-                          named
-                            ? 'Search by patient, case, family, staff member or detail'
-                            : 'Search by case, family reference, staff member or detail'
-                        }
+                        placeholder="Search by case, family reference, staff member or detail"
                         aria-label="Search the log"
                         className="pl-8"
                       />
@@ -165,27 +158,15 @@ export function AuditPage() {
                         className="w-auto"
                       />
                     </div>
-                    {me.capabilities.export_audit && (
-                      <Button
-                        variant="outline"
-                        onClick={() =>
-                          downloadCsv(filters).catch((e: unknown) => toast.error((e as Error).message))
-                        }
-                      >
-                        <DownloadIcon /> Export (CSV)
-                      </Button>
-                    )}
                   </div>
 
                   <p className="text-muted-foreground mb-2 text-[12.5px]" aria-live="polite">
                     {data &&
                       `${n} event${n === 1 ? '' : 's'}${from || to ? ` between ${from || 'the start'} and ${to || 'today'}` : ' (most recent first)'}`}
                   </p>
-                  {!named && (
-                    <p className="text-muted-foreground mb-2 text-[12.5px]">
-                      Patient details are hidden. Cases and families are shown by reference.
-                    </p>
-                  )}
+                  <p className="text-muted-foreground mb-2 text-[12.5px]">
+                    Patient details are hidden. Cases and families are shown by reference.
+                  </p>
 
                   <Card className="gap-0 overflow-hidden py-0">
                     <Table className="table-fixed" label="Audit Log entries">

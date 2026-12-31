@@ -10,8 +10,9 @@ into the platform (src/shalamar/signup.py), except these agreed changes:
   and then Urdu (23 Dec 2026): the not-registered lines, "Too many tries" and the chatbot-paused
   notice;
 - the language question opens with the chatbot's welcome the first time (28 Dec 2026);
-- Punjabi is a third language, and "Would you like the questions read out loud?" is asked once after the
-  language (28 Dec 2026): "yes" in the scenes. Results end "always come to Shalamar".
+- Punjabi is a third language (28 Dec 2026). Results end "always come to Shalamar".
+- voice notes are on by default in a language with recordings, not asked: once signed up, "The
+  questions will be read out loud too..." is said once (30 Dec 2026).
 - the messages sent before a language is chosen have Punjabi too, after the Urdu (29 Dec 2026).
 
 tests/data/sign_up_messages.json holds the messages, recorded from the paediatric chatbot as it was
@@ -150,15 +151,14 @@ SCENES = {
         (P, "hi"),
         (P, C(0)),
         (P, "English"),
-        (P, "yes"),
         (P, "I agree"),
         (P, "Yes"),
         (P, "yes"),
         (P, "she has a cough"),
     ],
-    "one child, Urdu": [reg(["Sara"]), (P, C(0)), (P, "Urdu"), (P, "yes"), (P, "I agree"), (P, "Yes"), (P, "yes")],
-    "two codes at once": [reg(["Sara", "Ali"]), (P, [C(0), C(1)]), (P, "English"), (P, "yes"), (P, "I agree")],
-    "one right one wrong": [reg(["Sara", "Ali"]), (P, [C(0), "000000"]), (P, "English"), (P, "yes"), (P, "I agree")],
+    "one child, Urdu": [reg(["Sara"]), (P, C(0)), (P, "Urdu"), (P, "I agree"), (P, "Yes"), (P, "yes")],
+    "two codes at once": [reg(["Sara", "Ali"]), (P, [C(0), C(1)]), (P, "English"), (P, "I agree")],
+    "one right one wrong": [reg(["Sara", "Ali"]), (P, [C(0), "000000"]), (P, "English"), (P, "I agree")],
     "wrong codes and lockout": [
         reg(["Sara"]),
         (P, "000000"),
@@ -171,12 +171,11 @@ SCENES = {
     "digits not a code": [reg(["Sara"]), (P, "4444"), (P, "3838h")],
     "emergency before code": [reg(["Sara"]), (P, "my child is not breathing")],
     "emergency after code, before language": [reg(["Sara"]), (P, C(0)), (P, "my child is not breathing")],
-    "emergency at consent": [reg(["Sara"]), (P, C(0)), (P, "English"), (P, "yes"), (P, "she is having a fit")],
+    "emergency at consent": [reg(["Sara"]), (P, C(0)), (P, "English"), (P, "she is having a fit")],
     "decline then change mind": [
         reg(["Sara"]),
         (P, C(0)),
         (P, "English"),
-        (P, "yes"),
         (P, "I don't agree"),
         (P, "hello"),
         (P, "I agree"),
@@ -187,7 +186,6 @@ SCENES = {
         (P, C(0)),
         (P, "French"),
         (P, "English"),
-        (P, "yes"),
         (P, "urdu"),
         (P, "1"),
     ],
@@ -195,7 +193,6 @@ SCENES = {
         reg(["Sara", "Ali"]),
         (P, C(0)),
         (P, "English"),
-        (P, "yes"),
         (P, "I agree"),
         (P, "Yes"),
         (P, "yes"),
@@ -207,7 +204,6 @@ SCENES = {
         reg(["Sara"]),
         (P, C(0)),
         (P, "<tap:ur|Urdu – اردو>"),
-        (P, "ہاں"),
         (P, "<tap:agree|متفق ہوں>"),
         (P, "Yes"),
     ],
@@ -217,7 +213,6 @@ SCENES = {
         reg(["Sara"]),
         (P, C(0)),
         (P, "English"),
-        (P, "yes"),
         (P, "I agree"),
         (P, "Yes"),
         switch_off,
@@ -231,7 +226,6 @@ SCENES = {
         (P, "<voice>"),
         (P, "<voice>"),
         (P, "English"),
-        (P, "yes"),
         (P, "<voice>"),
         (P, "<voice>"),
         (P, "I agree"),

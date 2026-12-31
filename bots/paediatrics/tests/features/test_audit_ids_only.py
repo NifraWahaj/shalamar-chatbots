@@ -139,14 +139,14 @@ def test_the_page_reads_as_before(check, played):
 
 def test_patient_details_are_hidden(check, played):
     """Without the permission, or for another programme's patients: who did what, when and to which case
-    or family, and nothing of who the patient is or what was said about them, on the page and exported."""
+    or family, and nothing of who the patient is or what was said about them, on the page."""
     store, *_ = played
     calls = paediatric_calls(store)
     store.audit("too_new_to_name", detail="Zainab Testname")  # an event the platform does not know
     store.audit("staff_changed", detail="dr.hina: name by boss", actor="boss")
     rows = audit_log.rows(store, calls, patients_of=set())
     full = audit_log.rows(store, calls, patients_of={"paediatrics"})
-    said = audit_log.to_csv(rows)
+    said = repr(rows)
     check("no name, MR number, medicine, note or parent's words", [s for s in SECRETS if s.lower() in said.lower()], [])
     check("no digits of a phone number", [d for d in ("4501", "4502", "4503") if d in said], [])
     check("no clinical result", [w for w in ("OPD", "care at home", "findings") if w in said], [])
@@ -163,7 +163,7 @@ def test_patient_details_are_hidden(check, played):
           (2, references[1]))  # fmt: skip
     check("staff accounts in full", _said(rows, "staff_changed"), _said(full, "staff_changed"))
     check("a hidden name cannot be found by searching", audit_log.matching(rows, q="Zainab"), [])
-    check("the details are still kept", "Spoke to the mother" in audit_log.to_csv(full), True)
+    check("the details are still kept", "Spoke to the mother" in repr(full), True)
     check("the programme's own patients are shown", full, audit_log.rows(store, calls))
 
 

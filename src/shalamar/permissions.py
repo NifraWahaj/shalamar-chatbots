@@ -67,7 +67,6 @@ PERMISSIONS: dict[str, Permission] = {
     "withdraw_family": Permission(
         PROGRAMME, "Withdraw from Study", "Withdraw a family from the study at their request."
     ),
-    "export_study": Permission(PROGRAMME, "Export Study Data", "Download de-identified case data."),
     "all_programmes": Permission(
         ADMINISTRATION, "Access All Programmes", "Work in every programme, including any added later."
     ),
@@ -76,12 +75,6 @@ PERMISSIONS: dict[str, Permission] = {
     "see_system_details": Permission(ADMINISTRATION, "View System Health", "See the result of each system check."),
     "see_admin_alerts": Permission(ADMINISTRATION, "System Alerts", "Receive alerts about the chatbot service."),
     "read_audit": Permission(ADMINISTRATION, "View Audit Log", "See who did what, and when."),
-    "export_audit": Permission(ADMINISTRATION, "Export Audit Log", "Download the Audit Log."),
-    "read_audit_patients": Permission(
-        ADMINISTRATION,
-        "Audit Patient Details",
-        "See names, phone numbers and notes in the Audit Log, for patients in their own programmes.",
-    ),
     "view_training": Permission(GENERAL, "View Help", "Open the staff guide."),
 }
 

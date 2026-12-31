@@ -102,10 +102,7 @@ export const NO_LESSON: Capability[] = [
   'correct_number',
   'remove_family',
   'withdraw_family',
-  'export_study',
   'read_audit',
-  'export_audit',
-  'read_audit_patients',
 ];
 
 /** The lesson the ? in the green bar opens, for each portal page; '' for a page with none. */

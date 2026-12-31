@@ -73,34 +73,9 @@ describe('Triage Cases', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/Cases missing from this page: Sample/);
   });
 
-  it('offers a programme lead the case data of each of their chatbots with a study, and nobody else', async () => {
+  it('offers nobody a download of the case data', async () => {
     serve();
-    const programme = (id: string, name: string, study: boolean) => ({
-      id,
-      name,
-      case_prefix: id[0]!.toUpperCase(),
-      outcomes: [],
-      study,
-    });
-    const all = [
-      programme('one', 'One', true),
-      programme('two', 'Two', false),
-      programme('three', 'Three', true),
-    ];
-    server.use(
-      http.get('/api/v2/programmes', () => HttpResponse.json(all)),
-      http.get('/api/v2/auth/me', () => HttpResponse.json({ ...leadMe, programmes: ['one', 'two'] })),
-    );
-    const { user, unmount } = renderApp('/admin');
-    await user.click(await screen.findByRole('button', { name: 'Study data' }));
-    expect((await screen.findAllByRole('menuitem')).map((i) => i.textContent)).toEqual([
-      'One: case data, de-identified (CSV)',
-    ]);
-    unmount();
-
-    server.use(
-      http.get('/api/v2/auth/me', () => HttpResponse.json({ ...doctorMe, programmes: ['one', 'two'] })),
-    );
+    server.use(http.get('/api/v2/auth/me', () => HttpResponse.json(leadMe)));
     renderApp('/admin');
     await screen.findByRole('heading', { name: 'Conversations' });
     expect(screen.queryByRole('button', { name: 'Study data' })).not.toBeInTheDocument();

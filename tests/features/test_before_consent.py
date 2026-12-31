@@ -54,12 +54,10 @@ def test_the_language_and_the_consent_answer_are_kept_nothing_else(check, phone)
     phone.say(code)
     phone.say("what is this")  # at the language question
     phone.say("English")
-    phone.say("why?")  # at the voice notes
-    phone.say("no")
     phone.say("is it free?")  # at the consent
     phone.say("I agree")
     check("the log", _came_in(phone.store)[1:], [chatlog.BEFORE_CONSENT, "English", chatlog.BEFORE_CONSENT,
-          "no", chatlog.BEFORE_CONSENT, "I agree"])  # fmt: skip
+          "I agree"])  # fmt: skip
     check("and the consent is recorded", phone.store.consent(PHONE, "sample"), "agreed")
 
 
@@ -67,10 +65,9 @@ def test_declining_is_kept_as_the_answer(check, phone):
     phone.register({"sample"})
     phone.say(phone.code("sample"))
     phone.say("English")
-    phone.say("no")
     phone.say(SAMPLE.consent_decline)
     phone.say("why do you need this")
-    check("the answer, then nothing typed", _came_in(phone.store)[3:], [SAMPLE.consent_decline,
+    check("the answer, then nothing typed", _came_in(phone.store)[2:], [SAMPLE.consent_decline,
           chatlog.BEFORE_CONSENT])  # fmt: skip
 
 

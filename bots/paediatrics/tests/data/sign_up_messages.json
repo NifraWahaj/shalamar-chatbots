@@ -39,7 +39,7 @@
    ]
   ],
   [
-   "436987",
+   "190429",
    [
     [
      "interactive",
@@ -54,19 +54,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -96,7 +83,7 @@
    [
     [
      "interactive",
-     "Thank you.\n\nIs this about Sara (2 years)?",
+     "Thank you.\n\nThe questions will be read out loud too. Write \"voice off\" to stop them.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -134,7 +121,7 @@
  ],
  "one child, Urdu": [
   [
-   "657574",
+   "868531",
    [
     [
      "interactive",
@@ -149,19 +136,6 @@
   ],
   [
    "Urdu",
-   [
-    [
-     "interactive",
-     "کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟\n\nآپ کسی بھی وقت \"آواز بند\" لکھ کر انہیں روک سکتے ہیں۔",
-     [
-      "ہاں",
-      "نہیں"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -191,7 +165,7 @@
    [
     [
      "interactive",
-     "شکریہ۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     "شکریہ۔\n\nسوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے \"آواز بند\" لکھیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
      [
       "ہاں",
       "نہیں"
@@ -211,7 +185,7 @@
  ],
  "two codes at once": [
   [
-   "200699 616476",
+   "883889 375919",
    [
     [
      "interactive",
@@ -226,19 +200,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -266,7 +227,7 @@
  ],
  "one right one wrong": [
   [
-   "941651 000000",
+   "873761 000000",
    [
     [
      "interactive",
@@ -281,19 +242,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -366,7 +314,7 @@
    ]
   ],
   [
-   "020689",
+   "366706",
    [
     [
      "text",
@@ -408,7 +356,7 @@
  ],
  "emergency after code, before language": [
   [
-   "116836",
+   "563981",
    [
     [
      "interactive",
@@ -436,7 +384,7 @@
  ],
  "emergency at consent": [
   [
-   "782881",
+   "601937",
    [
     [
      "interactive",
@@ -451,19 +399,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -490,7 +425,7 @@
  ],
  "decline then change mind": [
   [
-   "230513",
+   "843412",
    [
     [
      "interactive",
@@ -505,19 +440,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -569,7 +491,7 @@
    [
     [
      "interactive",
-     "Thank you.\n\nIs this about Sara (2 years)?",
+     "Thank you.\n\nThe questions will be read out loud too. Write \"voice off\" to stop them.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -580,7 +502,7 @@
  ],
  "language retry and switch at consent": [
   [
-   "388534",
+   "570367",
    [
     [
      "interactive",
@@ -609,19 +531,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -662,7 +571,7 @@
  ],
  "second child's code later": [
   [
-   "449727",
+   "226951",
    [
     [
      "interactive",
@@ -677,19 +586,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -719,7 +615,7 @@
    [
     [
      "interactive",
-     "Thank you.\n\nIs this about Sara (2 years)?",
+     "Thank you.\n\nThe questions will be read out loud too. Write \"voice off\" to stop them.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -755,7 +651,7 @@
    ]
   ],
   [
-   "976908",
+   "806996",
    [
     [
      "interactive",
@@ -779,7 +675,7 @@
  ],
  "taps at language and consent": [
   [
-   "081177",
+   "922505",
    [
     [
      "interactive",
@@ -794,19 +690,6 @@
   ],
   [
    "<tap:ur|Urdu – اردو>",
-   [
-    [
-     "interactive",
-     "کیا آپ چاہیں گے کہ سوال آواز میں بھی سنائے جائیں؟\n\nآپ کسی بھی وقت \"آواز بند\" لکھ کر انہیں روک سکتے ہیں۔",
-     [
-      "ہاں",
-      "نہیں"
-     ]
-    ]
-   ]
-  ],
-  [
-   "ہاں",
    [
     [
      "interactive",
@@ -836,7 +719,7 @@
    [
     [
      "interactive",
-     "شکریہ۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
+     "شکریہ۔\n\nسوال آواز میں بھی سنائے جائیں گے۔ بند کرنے کے لیے \"آواز بند\" لکھیں۔\n\nکیا یہ Sara (2 سال) کے بارے میں ہے؟",
      [
       "ہاں",
       "نہیں"
@@ -847,7 +730,7 @@
  ],
  "paused during sign-up": [
   [
-   "982824",
+   "486408",
    [
     [
      "interactive",
@@ -890,7 +773,7 @@
    ]
   ],
   [
-   "332032",
+   "608274",
    [
     [
      "text",
@@ -901,7 +784,7 @@
  ],
  "switched off, then an emergency": [
   [
-   "540181",
+   "219262",
    [
     [
      "interactive",
@@ -916,19 +799,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -958,7 +828,7 @@
    [
     [
      "interactive",
-     "Thank you.\n\nIs this about Sara (2 years)?",
+     "Thank you.\n\nThe questions will be read out loud too. Write \"voice off\" to stop them.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"
@@ -1009,7 +879,7 @@
  ],
  "voice notes during sign-up": [
   [
-   "959929",
+   "346515",
    [
     [
      "interactive",
@@ -1052,19 +922,6 @@
   ],
   [
    "English",
-   [
-    [
-     "interactive",
-     "Would you like the questions read out loud as well, as voice notes?\n\nYou can stop them at any time by writing: voice off",
-     [
-      "Yes, read them out",
-      "No, text only"
-     ]
-    ]
-   ]
-  ],
-  [
-   "yes",
    [
     [
      "interactive",
@@ -1120,7 +977,7 @@
    [
     [
      "interactive",
-     "Thank you.\n\nIs this about Sara (2 years)?",
+     "Thank you.\n\nThe questions will be read out loud too. Write \"voice off\" to stop them.\n\nIs this about Sara (2 years)?",
      [
       "Yes",
       "No"

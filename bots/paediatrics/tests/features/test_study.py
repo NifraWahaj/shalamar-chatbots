@@ -5,7 +5,7 @@ the doctor's own triage and findings on the case, so they can be compared.
     uv run pytest tests/features/test_study.py
 """
 
-from helpers import CH, PAEDIATRIC, case_data, e, in_the_study, paediatric_calls, paediatric_case, run_to_outcome
+from helpers import CH, PAEDIATRIC, e, in_the_study, paediatric_calls, paediatric_case, run_to_outcome
 
 from shalamar import study
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -68,10 +68,7 @@ def test_study(check, tmp_path, monkeypatch):
     )
     out = _save(store, DOCTOR, aid, "home_care", "On review: 44/min, settled.", "sent_home")
     check("the outcome at the hospital is kept", out["doctor"]["hospital"]["label"], "Treated and sent home")
-    row = case_data(store)[0]
-    check("the booklet's colours are kept in the case data", row["doctor_result"], "green")
-    check("and goes into the de-identified case data", row["hospital_outcome"], "sent_home")
-    check("with the channel the family used, not how they are identified", row["channel"], CH)
+    check("and stays on the server", store.platform.doctor_finding("paediatrics", aid)["hospital"], "sent_home")
     audit = [
         r["detail"] for r in store.db.execute("SELECT detail FROM audit WHERE action='doctor_findings' ORDER BY at")
     ]

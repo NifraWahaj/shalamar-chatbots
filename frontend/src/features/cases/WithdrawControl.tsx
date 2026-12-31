@@ -15,7 +15,7 @@ type Props = {
 
 /**
  * The family asked Shalamar to stop taking part in this programme's study: staff withdraw them.
- * They get no more messages for it and are left out of its study export from then on; what they
+ * They get no more messages for it and are recorded as withdrawn from its study; what they
  * said before is kept. Asked once more before it is done: it cannot be undone from here.
  */
 export function WithdrawControl({ c, asking, onAsking }: Props) {
@@ -32,8 +32,8 @@ export function WithdrawControl({ c, asking, onAsking }: Props) {
     <div className="border-danger-line bg-danger-bg/50 grid gap-2 rounded-lg border p-3 text-[13px]">
       <p>
         Withdraw this family from the study? Do this only when they have asked Shalamar to stop taking part.
-        They receive no further messages, check-ins or reminders from this chatbot, and are left out of the
-        study export from now on. Their earlier conversations are kept.
+        They receive no further messages, check-ins or reminders from this chatbot, and are recorded as
+        withdrawn from its study. Their earlier conversations are kept.
       </p>
       <span className="flex gap-2">
         <Button
