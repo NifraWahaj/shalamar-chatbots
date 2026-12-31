@@ -99,7 +99,6 @@ flowchart LR
 | `knowledge/platform.yaml` | What the platform itself says to families, in English |
 | `languages/lines.yaml` | The platform's catalogue of lines: each line by its id, in English, Urdu and Punjabi, with what its voice note says |
 | `languages/languages.yaml` | The list of languages: each one's name, voice, digits, the words that pick it, and its spoken respellings |
-| `languages/lines.yaml` | The platform's own lines, one id each, in every language |
 | `languages/<code>/` | A folder for each language: the shared emergency words (`emergencies.yaml`) and the voice notes (`audio/`) |
 | `bots/paediatrics/src/shalamar_paediatrics/` | The Paediatrics chatbot (described below), with its store (`store/`, on the platform's connection) and its own migrations (`store/migrations/`) |
 | `bots/paediatrics/knowledge/imci_rules.yaml` | The rulebook: signs (questions), modules, classifications, results, check-ins, every text families see |
