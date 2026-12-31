@@ -1,6 +1,5 @@
 """A message Meta was told we received is never lost without a word: if the service is killed before
-handling it, the family is told when it starts again and staff are asked to phone (review L1,
-23 Dec 2026).
+handling it, the family is told when it starts again and staff are asked to phone.
 
     uv run pytest tests/features/test_cut_off_by_a_stop.py
 """

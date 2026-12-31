@@ -1,5 +1,5 @@
 """Who took a case goes with the family it was about, whichever name it was kept under, and another
-chatbot's case with the same id stays (review K3, 23 Dec 2026).
+chatbot's case with the same id stays.
 
     uv run pytest tests/features/test_removed_family_cases.py
 """

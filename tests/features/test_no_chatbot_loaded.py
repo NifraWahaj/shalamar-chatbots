@@ -1,4 +1,4 @@
-"""A service with no chatbot (review A2, 23 Dec 2026).
+"""A service with no chatbot.
 
 - CHATBOTS left empty (an older .env) is a mistake, never meant: the WhatsApp service refuses to
   start, saying what to set.

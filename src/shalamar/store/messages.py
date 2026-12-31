@@ -315,7 +315,7 @@ class Messages(Connection):
         reply. Recording the id is what makes delivery idempotent.
         """
         # OR IGNORE, and always committed: a repeat raising inside the write would leave its
-        # transaction open, holding the database's write lock from every other family (review H1).
+        # transaction open, holding the database's write lock from every other family.
         added = self.db.execute(
             "INSERT OR IGNORE INTO seen_message (id, at) VALUES (?,?)", (message_id, _now())
         ).rowcount
