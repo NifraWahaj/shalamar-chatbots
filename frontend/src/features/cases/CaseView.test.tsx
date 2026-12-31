@@ -168,8 +168,8 @@ describe('A case of any chatbot', () => {
     const box = await screen.findByRole('region', { name: 'Clinical assessment' });
     expect(within(box).queryByText('Presenting complaint')).toBeNull();
     await user.click(within(box).getByRole('button', { name: 'Record clinician triage' }));
-    expect(within(box).queryByRole('radiogroup', { name: 'Outcome at the hospital' })).toBeNull();
-    await user.click(within(box).getByRole('radio', { name: 'Within two days' }));
+    expect(within(box).queryByRole('group', { name: 'Outcome at the hospital' })).toBeNull();
+    await user.click(within(box).getByRole('button', { name: 'Within two days' }));
     await user.click(within(box).getByRole('button', { name: 'Save' }));
     expect(saved).toHaveBeenCalledExactlyOnceWith({ outcome: 'soon', findings: '', hospital: null });
   });
