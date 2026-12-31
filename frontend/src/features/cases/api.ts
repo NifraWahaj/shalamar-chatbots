@@ -6,7 +6,6 @@ export type CaseSummary = Schemas['CaseSummary'];
 export type MedicineView = Schemas['MedicineView'];
 export type CourseIn = Schemas['CourseIn'];
 export type StudyView = Schemas['StudyView'];
-export type DoctorFindingsIn = Schemas['DoctorFindingsIn'];
 /** One case's page (src/shalamar/cases.py). */
 export type CaseDetail = Schemas['CaseDetail'];
 export type AssignmentView = Schemas['AssignmentView'];
@@ -128,10 +127,6 @@ export const useStopMedicine = (id: string) =>
         params: { path: { case_id: id, course_id: courseId } },
       }),
     ),
-  );
-export const useSaveStudy = (id: string) =>
-  useCaseMutation(id, (body: DoctorFindingsIn) =>
-    call(api.POST('/api/v2/cases/{case_id}/study', { ...path(id), body })),
   );
 export const useStop = (id: string) =>
   useCaseMutation(id, (every: boolean) =>

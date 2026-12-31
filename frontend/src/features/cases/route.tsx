@@ -10,12 +10,14 @@ export function Component() {
   const me = useCurrentUser();
   const can = me.capabilities;
   if (can.view_cases) return <CasesPage />;
-  const home = can.manage_staff
-    ? '/staff'
-    : can.use_registry
-      ? '/families'
-      : can.send_announcements
-        ? '/announcements'
-        : '/help';
+  const home = can.record_findings
+    ? '/assess'
+    : can.manage_staff
+      ? '/staff'
+      : can.use_registry
+        ? '/families'
+        : can.send_announcements
+          ? '/announcements'
+          : '/help';
   return <Navigate to={home} replace />;
 }

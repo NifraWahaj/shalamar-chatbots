@@ -34,7 +34,6 @@ const DOCTOR_CAPS: Partial<Caps> = {
   see_alerts: true,
   take_cases: true,
   review_cases: true,
-  record_findings: true,
   prescribe_medicine: true,
 };
 const LEAD_CAPS: Partial<Caps> = {

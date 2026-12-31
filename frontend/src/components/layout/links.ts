@@ -5,6 +5,7 @@ export type NavLink = { href: string; label: string };
 /** The main bar, each for the accounts that may open it. */
 export const MAIN_LINKS: (NavLink & { needs: Capability })[] = [
   { href: '/admin', label: 'Triage Cases', needs: 'view_cases' },
+  { href: '/assess', label: 'Clinician Assessment', needs: 'record_findings' },
   { href: '/families', label: 'Patient Registry', needs: 'use_registry' },
 ];
 

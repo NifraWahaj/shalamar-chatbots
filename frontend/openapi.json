@@ -649,6 +649,208 @@
         "title": "AskFirst",
         "type": "object"
       },
+      "AssessChild": {
+        "description": "A child found on the Clinician Assessment page: who, and when the case started. Never the chatbot's result.",
+        "properties": {
+          "age": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "case_number": {
+            "title": "Case Number",
+            "type": "string"
+          },
+          "patient": {
+            "title": "Patient",
+            "type": "string"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          },
+          "programme_name": {
+            "title": "Programme Name",
+            "type": "string"
+          },
+          "recorded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessRecorded"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A doctor's triage is recorded: by whom and when."
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
+          "who": {
+            "description": "The family number's last four digits.",
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_number",
+          "programme",
+          "programme_name",
+          "patient",
+          "age",
+          "who",
+          "relation",
+          "started_at",
+          "recorded"
+        ],
+        "title": "AssessChild",
+        "type": "object"
+      },
+      "AssessDone": {
+        "properties": {
+          "case_number": {
+            "title": "Case Number",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "case_number"
+        ],
+        "title": "AssessDone",
+        "type": "object"
+      },
+      "AssessForm": {
+        "description": "What a blind assessor chooses from for one chatbot (src/shalamar/assess.py).",
+        "properties": {
+          "hospital": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalOutcome"
+            },
+            "title": "Hospital",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outcomes": {
+            "description": "The chatbot's results, as words: never which one it gave.",
+            "items": {
+              "$ref": "#/components/schemas/Outcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "programme": {
+            "title": "Programme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "programme",
+          "name",
+          "outcomes",
+          "hospital"
+        ],
+        "title": "AssessForm",
+        "type": "object"
+      },
+      "AssessFound": {
+        "properties": {
+          "found": {
+            "items": {
+              "$ref": "#/components/schemas/AssessChild"
+            },
+            "title": "Found",
+            "type": "array"
+          },
+          "today": {
+            "description": "No search: today's patients.",
+            "title": "Today",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "found",
+          "today"
+        ],
+        "title": "AssessFound",
+        "type": "object"
+      },
+      "AssessRecorded": {
+        "description": "A recorded assessment: by whom and when; and, to the assessor who recorded it only, what.",
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "findings": {
+            "description": "Only when mine.",
+            "title": "Findings",
+            "type": "string"
+          },
+          "hospital": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when mine.",
+            "title": "Hospital"
+          },
+          "mine": {
+            "description": "Recorded by this account: it may edit it.",
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when mine.",
+            "title": "Outcome"
+          }
+        },
+        "required": [
+          "by",
+          "at",
+          "mine",
+          "outcome",
+          "findings",
+          "hospital"
+        ],
+        "title": "AssessRecorded",
+        "type": "object"
+      },
       "Assignment": {
         "properties": {
           "assigned_at": {
@@ -5606,10 +5808,6 @@
       "StudyView": {
         "description": "Clinical assessment: the family's opening words, the chatbot's result and the doctor's own, for\nthe chatbot's study (src/shalamar/study.py).",
         "properties": {
-          "can_enter": {
-            "title": "Can Enter",
-            "type": "boolean"
-          },
           "chatbot": {
             "anyOf": [
               {
@@ -5665,8 +5863,7 @@
           "chatbot",
           "doctor",
           "outcomes",
-          "hospital",
-          "can_enter"
+          "hospital"
         ],
         "title": "StudyView",
         "type": "object"
@@ -6521,6 +6718,269 @@
         "summary": "Announcement Recipients",
         "tags": [
           "announcements"
+        ]
+      }
+    },
+    "/api/v2/assess": {
+      "get": {
+        "description": "Today's patients, or those matching a case number, MR, phone number or name: who they are,\nnever the chatbot's result.",
+        "operationId": "assess_find_api_v2_assess_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessFound"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Assess Find",
+        "tags": [
+          "assess"
+        ]
+      }
+    },
+    "/api/v2/assess/forms": {
+      "get": {
+        "description": "What the Clinician Assessment page offers for each of this doctor's chatbots with a study.",
+        "operationId": "assess_forms_api_v2_assess_forms_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssessForm"
+                  },
+                  "title": "Response Assess Forms Api V2 Assess Forms Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Assess Forms",
+        "tags": [
+          "assess"
+        ]
+      }
+    },
+    "/api/v2/assess/{case_id}": {
+      "post": {
+        "description": "The doctor's own triage, without seeing the chatbot's; changed later only by whoever recorded it.\nIn the Audit Log.",
+        "operationId": "assess_record_api_v2_assess__case_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorFindingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessDone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Assess Record",
+        "tags": [
+          "assess"
         ]
       }
     },
@@ -8772,107 +9232,6 @@
           }
         },
         "summary": "Study View",
-        "tags": [
-          "cases"
-        ]
-      },
-      "post": {
-        "description": "The doctor's own triage and what they found (the record_findings permission).",
-        "operationId": "study_save_api_v2_cases__case_id__study_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "title": "Case Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DoctorFindingsIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StudyView"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          }
-        },
-        "summary": "Study Save",
         "tags": [
           "cases"
         ]

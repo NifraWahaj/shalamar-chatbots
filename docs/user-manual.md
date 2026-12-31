@@ -76,13 +76,31 @@ number is 042-111 205 205.
 |---|---|
 | System Administrator | Manage staff accounts, roles, chatbot availability and system alerts; read the Audit Log; register families and delete a family's records. No access to cases |
 | Programme Lead | All permissions of a Doctor. Also: pause the chatbots of their own programmes, send announcements, withdraw a family from the study, and read the Audit Log |
-| Doctor | View and act on cases, record their own triage, manage medicine follow-up, receive alerts |
+| Doctor | View and act on cases, manage medicine follow-up, receive alerts |
+| Study Assessor | Record and edit their own clinician assessments on **Clinician Assessment**, without seeing the chatbot's result. No access to cases, alerts or the Audit Log |
 | Registration Officer | Register families, issue codes, correct phone numbers. No access to cases |
 | Viewer | View cases (read only) |
 
 The job title sets the starting roles. For example, a Head of Department starts as a Programme Lead and
 a House Officer starts as a Doctor. Administrators can change these roles, or add a role, in **Roles and
 permissions**.
+
+**Blind triage: one person, one job.** Shalamar's IRB requires the doctor to assess each child "without
+access to the chatbot's recommendation" (letter SMDC-IRB/OL/458-2026, 29 December 2026). So a Study
+Assessor can never also hold a role that shows the chatbot's result: Doctor, Programme Lead or Viewer
+(anything with View Cases, Clinical Alerts or the Audit Log). The Staff Accounts and
+Roles and permissions pages refuse that combination, and the server refuses such an account on **Clinician
+Assessment** even if the database was changed by hand.
+
+This means **two different people on every shift during the study**:
+
+- a **Study Assessor**, who examines the child and records their triage, and
+- a **Doctor** (or Programme Lead), who watches the cases and the red alerts and acts on them.
+
+A doctor who is on call for red alerts cannot be the Study Assessor in the same period. If someone needs to
+change from one job to the other, an administrator changes their roles; their earlier entries stay as they
+were. Emergencies are never held back by this: red alerts and the family's "go to Emergency now" message
+work as before.
 
 **Programmes.** Each chatbot is a programme, and every account belongs to at least one. An account shows
 only the cases, alerts and patients of its own programmes, and its roles are the same in all of them.
@@ -171,10 +189,9 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
 6. Use **Medicine follow-up** to add a prescribed medicine. The family receives dose reminders exactly as
    the medicine was entered. The family can stop the reminders, and the Audit Log then records "Family
    stopped the medicine reminders".
-7. After seeing the child, select **Record clinician triage**. Enter the doctor's own triage (Emergency,
-   Seen today or Home care), the **outcome** (Admitted, Treated and sent home, or Referred elsewhere)
-   and the findings. The study compares the chatbot's result with this record. Do not enter names in the
-   findings.
+7. The clinician triage is not entered on the case page. The examining doctor (Study Assessor) records it on
+   **Clinician Assessment** (below), without seeing the chatbot's result. The case's **Clinical assessment**
+   box then shows it, read only, beside the chatbot's result. Nobody can edit it from the case page.
 8. If a check was filed under the wrong child, move it to the correct child in the same family.
 9. Withdraw a family from the study only when the family has asked Shalamar to stop taking part. Open one
    of their cases, open the **⋮** menu, select **Withdraw from study** and then **Withdraw**. The
@@ -193,6 +210,20 @@ chatbot. A number is never used again. Use it to identify a case when speaking t
 
 **Several programmes.** For staff who work in several programmes, each case shows its programme, and the
 filters of the list can show one programme only.
+
+### Clinician Assessment (Study Assessors)
+
+1. Examine the patient first.
+2. Open **Clinician Assessment**. Today's patients are listed, with **Pending** (no assessment yet) shown
+   first; **Recorded** and **All** show the rest. The page shows who the patient is and when the check
+   started, never the chatbot's result.
+3. For a patient from another day, search by name, case number (the number alone is enough, for example
+   412), MR number or phone number (the last four digits are enough).
+4. Select **Record assessment**. Choose the **clinician triage** (Emergency, Seen today or Home care), the
+   **outcome at the hospital** if known (Admitted, Treated and sent home, or Referred elsewhere) and enter
+   the clinical findings. Do not include patient names. Select **Save assessment**.
+5. To change an assessment, select **Edit** on its row. Only the doctor who recorded an assessment can edit
+   it. Every change, with the earlier triage, is recorded in the Audit Log.
 
 ## 6. Announcements, availability and the study (Programme Leads)
 

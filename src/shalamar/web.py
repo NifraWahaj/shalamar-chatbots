@@ -61,11 +61,12 @@ PAGES = {
     "/staff": "manage_staff",  # Staff Accounts
     "/access": "manage_access",  # Roles and permissions
     "/announcements": "send_announcements",  # Hospital announcements
+    "/assess": "record_findings",  # Clinician Assessment (blind triage, src/shalamar/assess.py)
     "/help": "view_training",  # Help (the staff training lessons)
     "/training": "view_training",  # its old address: sent on to /help
 }
 # Where an account that may not read cases starts instead, the first it may open.
-HOMES = ("/staff", "/families", "/announcements", "/help")
+HOMES = ("/assess", "/staff", "/families", "/announcements", "/help")
 FRONTEND_DIST = settings.get().frontend_dist
 
 MEDIA_TYPES = {

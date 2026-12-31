@@ -894,7 +894,50 @@ class StudyView(Model):
     doctor: DoctorFindings | None
     outcomes: list[Outcome] = Field(description="What the doctor may choose from: the chatbot's own results.")
     hospital: list[HospitalOutcome] = Field(description="What may have happened at the hospital; none: not asked.")
-    can_enter: bool
+
+
+class AssessForm(Model):
+    """What a blind assessor chooses from for one chatbot (src/shalamar/assess.py)."""
+
+    programme: str
+    name: str
+    outcomes: list[Outcome] = Field(description="The chatbot's results, as words: never which one it gave.")
+    hospital: list[HospitalOutcome]
+
+
+class AssessRecorded(Model):
+    """A recorded assessment: by whom and when; and, to the assessor who recorded it only, what."""
+
+    by: str
+    at: str
+    mine: bool = Field(description="Recorded by this account: it may edit it.")
+    outcome: str | None = Field(description="Only when mine.")
+    findings: str = Field(description="Only when mine.")
+    hospital: str | None = Field(description="Only when mine.")
+
+
+class AssessChild(Model):
+    """A child found on the Clinician Assessment page: who, and when the case started. Never the chatbot's result."""
+
+    case_number: str
+    programme: str
+    programme_name: str
+    patient: str
+    age: str | None
+    who: str = Field(description="The family number's last four digits.")
+    relation: str
+    started_at: str
+    recorded: AssessRecorded | None = Field(description="A doctor's triage is recorded: by whom and when.")
+
+
+class AssessFound(Model):
+    found: list[AssessChild]
+    today: bool = Field(description="No search: today's patients.")
+
+
+class AssessDone(Model):
+    ok: bool
+    case_number: str
 
 
 class DoctorFindingsIn(Input):

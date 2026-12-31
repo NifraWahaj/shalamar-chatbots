@@ -188,6 +188,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/assess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Assess Find
+         * @description Today's patients, or those matching a case number, MR, phone number or name: who they are,
+         *     never the chatbot's result.
+         */
+        get: operations["assess_find_api_v2_assess_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/assess/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Assess Forms
+         * @description What the Clinician Assessment page offers for each of this doctor's chatbots with a study.
+         */
+        get: operations["assess_forms_api_v2_assess_forms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/assess/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assess Record
+         * @description The doctor's own triage, without seeing the chatbot's; changed later only by whoever recorded it.
+         *     In the Audit Log.
+         */
+        post: operations["assess_record_api_v2_assess__case_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/audit": {
         parameters: {
             query?: never;
@@ -605,11 +667,7 @@ export interface paths {
          */
         get: operations["study_view_api_v2_cases__case_id__study_get"];
         put?: never;
-        /**
-         * Study Save
-         * @description The doctor's own triage and what they found (the record_findings permission).
-         */
-        post: operations["study_save_api_v2_cases__case_id__study_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1598,6 +1656,97 @@ export interface components {
             right_to_left: boolean;
             /** Text */
             text: string;
+        };
+        /**
+         * AssessChild
+         * @description A child found on the Clinician Assessment page: who, and when the case started. Never the chatbot's result.
+         */
+        AssessChild: {
+            /** Age */
+            age: string | null;
+            /** Case Number */
+            case_number: string;
+            /** Patient */
+            patient: string;
+            /** Programme */
+            programme: string;
+            /** Programme Name */
+            programme_name: string;
+            /** @description A doctor's triage is recorded: by whom and when. */
+            recorded: components["schemas"]["AssessRecorded"] | null;
+            /** Relation */
+            relation: string;
+            /** Started At */
+            started_at: string;
+            /**
+             * Who
+             * @description The family number's last four digits.
+             */
+            who: string;
+        };
+        /** AssessDone */
+        AssessDone: {
+            /** Case Number */
+            case_number: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /**
+         * AssessForm
+         * @description What a blind assessor chooses from for one chatbot (src/shalamar/assess.py).
+         */
+        AssessForm: {
+            /** Hospital */
+            hospital: components["schemas"]["HospitalOutcome"][];
+            /** Name */
+            name: string;
+            /**
+             * Outcomes
+             * @description The chatbot's results, as words: never which one it gave.
+             */
+            outcomes: components["schemas"]["Outcome"][];
+            /** Programme */
+            programme: string;
+        };
+        /** AssessFound */
+        AssessFound: {
+            /** Found */
+            found: components["schemas"]["AssessChild"][];
+            /**
+             * Today
+             * @description No search: today's patients.
+             */
+            today: boolean;
+        };
+        /**
+         * AssessRecorded
+         * @description A recorded assessment: by whom and when; and, to the assessor who recorded it only, what.
+         */
+        AssessRecorded: {
+            /** At */
+            at: string;
+            /** By */
+            by: string;
+            /**
+             * Findings
+             * @description Only when mine.
+             */
+            findings: string;
+            /**
+             * Hospital
+             * @description Only when mine.
+             */
+            hospital: string | null;
+            /**
+             * Mine
+             * @description Recorded by this account: it may edit it.
+             */
+            mine: boolean;
+            /**
+             * Outcome
+             * @description Only when mine.
+             */
+            outcome: string | null;
         };
         /** Assignment */
         Assignment: {
@@ -3768,8 +3917,6 @@ export interface components {
          *     the chatbot's study (src/shalamar/study.py).
          */
         StudyView: {
-            /** Can Enter */
-            can_enter: boolean;
             /** @description The chatbot's result, once finished. */
             chatbot: components["schemas"]["Outcome"] | null;
             doctor: components["schemas"]["DoctorFindings"] | null;
@@ -4472,6 +4619,218 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    assess_find_api_v2_assess_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessFound"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    assess_forms_api_v2_assess_forms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessForm"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    assess_record_api_v2_assess__case_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoctorFindingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessDone"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6195,86 +6554,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudyView"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unsupported Media Type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-        };
-    };
-    study_save_api_v2_cases__case_id__study_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DoctorFindingsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudyView"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description Unauthorized */

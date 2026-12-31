@@ -38,6 +38,7 @@ from shalamar import (
     access_admin,
     accounts,
     announcements,
+    assess,
     assign,
     audit_log,
     auth,
@@ -921,16 +922,40 @@ def study_view(user: CaseReader, case: Case, store: Store, calls: Calls):
     return _answering(lambda: study.view(store, calls, described, user, case))
 
 
+def _assessor(user: dict = Depends(_signed_in)) -> dict:
+    """A blind assessor (record_findings, and nothing that shows a chatbot's result: assess.py)."""
+    if why := assess.refusal(user):
+        raise Problem(403, why)
+    return user
+
+
+Assessor = Annotated[dict[str, Any], Depends(_assessor)]
+
+
+@router.get("/assess/forms", response_model=list[m.AssessForm], tags=["assess"], responses={**SIGNED_IN, **REFUSED})
+def assess_forms(user: Assessor):
+    """What the Clinician Assessment page offers for each of this doctor's chatbots with a study."""
+    return assess.forms(user)
+
+
+@router.get("/assess", response_model=m.AssessFound, tags=["assess"], responses={**SIGNED_IN, **REFUSED})
+def assess_find(user: Assessor, store: Store, calls: Calls, q: str = ""):
+    """Today's patients, or those matching a case number, MR, phone number or name: who they are,
+    never the chatbot's result."""
+    return _done(_answering(lambda: assess.find(store, calls, user, q)))
+
+
 @router.post(
-    "/cases/{case_id}/study",
-    response_model=m.StudyView,
-    tags=["cases"],
+    "/assess/{case_id}",
+    response_model=m.AssessDone,
+    tags=["assess"],
     responses={**SIGNED_IN, **NO_CASE, **REFUSED},
 )
-def study_save(user: CaseReader, case: Case, body: m.DoctorFindingsIn, store: Store, calls: Calls):
-    """The doctor's own triage and what they found (the record_findings permission)."""
+def assess_record(user: Assessor, case: Case, body: m.DoctorFindingsIn, store: Store, calls: Calls):
+    """The doctor's own triage, without seeing the chatbot's; changed later only by whoever recorded it.
+    In the Audit Log."""
     described = _with_study(case.programme)
-    return _done(_answering(lambda: study.save(store, calls, described, user, case, **body.model_dump())))
+    return _done(_answering(lambda: assess.record(store, calls, described, user, case, **body.model_dump())))
 
 
 def _with_study(programme: str) -> plug.Description:
