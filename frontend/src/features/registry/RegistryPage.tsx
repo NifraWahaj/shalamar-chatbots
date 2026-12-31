@@ -113,8 +113,8 @@ export function RegistryPage() {
         <CardContent>
           {found.data && (
             <p className="mb-2 text-[13px]">
-              {found.data.total === 1 ? '1 number registered.' : `${found.data.total} numbers registered.`} Search
-              by number, name or MR to find one.
+              {found.data.total === 1 ? '1 number registered.' : `${found.data.total} numbers registered.`}{' '}
+              Search by number, name or MR to find one.
             </p>
           )}
           <p className="text-muted-foreground mb-1 text-xs font-medium">
