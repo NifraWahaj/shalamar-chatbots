@@ -315,21 +315,35 @@ class Messages(Connection):
         reply. Recording the id is what makes delivery idempotent.
         """
         # OR IGNORE, and always committed: a repeat raising inside the write would leave its
-        # transaction open, holding the database's write lock from every other family (review H1).
+        # transaction open, holding the database's write lock from every other family.
         added = self.db.execute(
             "INSERT OR IGNORE INTO seen_message (id, at) VALUES (?,?)", (message_id, _now())
         ).rowcount
         self.db.commit()
         return added == 0
 
-    def note_arrived(self, messages: list[tuple[str, str]]) -> None:
-        """These messages (id, sender) are here and about to be handled: written before Meta is told
-        so, since Meta never sends again what it was told arrived."""
+    def note_arrived(self, messages: list[tuple[str, str] | tuple[str, str, int | None]]) -> None:
+        """These messages (id, sender, and when WhatsApp says it was sent, if known) are here and about
+        to be handled: written before Meta is told so, since Meta never sends again what it was told
+        arrived."""
         with self.db:
             self.db.executemany(
-                "INSERT OR IGNORE INTO arrived (id, sender_id, at) VALUES (?,?,?)",
-                [(message_id, sender, _now()) for message_id, sender in messages],
+                "INSERT OR IGNORE INTO arrived (id, sender_id, at, sent_at) VALUES (?,?,?,?)",
+                [(m[0], m[1], _now(), m[2] if len(m) > 2 else None) for m in messages],
             )
+
+    def sent_earlier_waiting(self, sender: str, message_id: str, sent_at: int | None) -> bool:
+        """Whether a message this family sent before this one has arrived and is still being handled.
+        Sent earlier by WhatsApp's own time (whole seconds); in the same second, the one written down
+        first. A message with no time of its own waits for none."""
+        if sent_at is None:
+            return False
+        row = self.db.execute(
+            """SELECT 1 FROM arrived WHERE sender_id=? AND id<>? AND sent_at IS NOT NULL
+               AND (sent_at<? OR (sent_at=? AND rowid<(SELECT rowid FROM arrived WHERE id=?))) LIMIT 1""",
+            (sender, message_id, sent_at, sent_at, message_id),
+        ).fetchone()
+        return row is not None
 
     def arrived_done(self, message_ids: list[str]) -> None:
         """Handled, or answered as one that could not be."""
@@ -339,7 +353,7 @@ class Messages(Connection):
     def cut_off(self) -> dict[str, list[str]]:
         """Messages that arrived and were never finished with, by sender, the oldest first."""
         out: dict[str, list[str]] = {}
-        for r in self.db.execute("SELECT id, sender_id FROM arrived ORDER BY at, rowid"):
+        for r in self.db.execute("SELECT id, sender_id FROM arrived ORDER BY sender_id, coalesce(sent_at, 0), rowid"):
             out.setdefault(r["sender_id"], []).append(r["id"])
         return out
 

@@ -170,8 +170,8 @@ describe('A Paediatrics case', () => {
     expect(within(box).getByText('he is coughing since yesterday')).toBeInTheDocument();
     expect(within(box).getByText('Not recorded')).toBeInTheDocument();
     await user.click(within(box).getByRole('button', { name: 'Record clinician triage' }));
-    await user.click(within(box).getByRole('radio', { name: 'Home care' }));
-    await user.click(within(box).getByRole('radio', { name: 'Treated and sent home' }));
+    await user.click(within(box).getByRole('button', { name: 'Home care' }));
+    await user.click(within(box).getByRole('button', { name: 'Treated and sent home' }));
     await user.type(within(box).getByLabelText('Clinical findings'), 'Chest clear');
     await user.click(within(box).getByRole('button', { name: 'Save' }));
     expect(sent).toEqual({ outcome: 'home_care', findings: 'Chest clear', hospital: 'sent_home' });

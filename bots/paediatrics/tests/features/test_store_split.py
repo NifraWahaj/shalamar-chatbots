@@ -66,7 +66,7 @@ def test_removing_a_family_takes_the_chatbots_records(check, tmp_path):
     store = SQLiteStore(tmp_path / "split.db")
     _home, kid, _aid = _family(store)
     gone = store.platform.forget_phone("923000008801")
-    check("what went, as before, and the numbers (to tell the chatbots, review A9)", gone,
+    check("what went, as before, and the numbers (to tell the chatbots)", gone,
           {"children": 1, "assessments": 1, "messages": 0, "numbers": 1, "phones": ["923000008801"],
            "counted": [(1, "child", "children"), (1, "assessment", "")]})  # fmt: skip
     count = "SELECT COUNT(*) FROM {}"  # the three tables named below, not input

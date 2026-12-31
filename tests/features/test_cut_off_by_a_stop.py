@@ -1,6 +1,5 @@
 """A message Meta was told we received is never lost without a word: if the service is killed before
-handling it, the family is told when it starts again and staff are asked to phone (review L1,
-23 Dec 2026).
+handling it, the family is told when it starts again and staff are asked to phone.
 
     uv run pytest tests/features/test_cut_off_by_a_stop.py
 """
@@ -50,7 +49,7 @@ def test_killed_before_handling(check, phone, monkeypatch):
     check("nothing sent before the stop", phone.got, [])
     check("known", left(phone), ["m1", "m2", "m3"])
     row = dict(phone.store.db.execute("SELECT * FROM arrived WHERE id='m1'").fetchone())
-    check("never its words", (sorted(row), "hello" in str(row)), (["at", "id", "sender_id"], False))
+    check("never its words", (sorted(row), "hello" in str(row)), (["at", "id", "sender_id", "sent_at"], False))
     whatsapp.after_a_stop(phone.router, phone.store.cut_off(), [])
     check("each family told once", [words(b) for b in phone.got], [NOT_AVAILABLE, NOT_AVAILABLE])
     check("staff asked to phone, for each", alerts(phone), 2)

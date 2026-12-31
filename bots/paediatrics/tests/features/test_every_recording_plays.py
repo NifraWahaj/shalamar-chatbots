@@ -1,7 +1,7 @@
 """Every recorded line plays its own recording, in both languages, sent through the real path: the
 words as a family in that language receives them (the chatbot's translation, then the router),
 read aloud by the platform (router._aloud, voice.for_text). Counts what was expected against what
-was sent, so a note that never plays is found (review E1, 23 Dec 2026).
+was sent, so a note that never plays is found.
 
     uv run pytest tests/features/test_every_recording_plays.py
 """

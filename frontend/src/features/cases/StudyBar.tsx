@@ -23,15 +23,14 @@ function Entry({ caseId, v, onDone }: { caseId: string; v: StudyView; onDone: ()
   };
   return (
     <form onSubmit={submit} className="mt-2 grid gap-2">
-      <div role="radiogroup" aria-label="Clinician triage" className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label="Clinician triage" className="flex flex-wrap gap-1.5">
         {v.outcomes.map((o) => (
           <Button
             key={o.id}
             type="button"
             size="sm"
             variant="outline"
-            role="radio"
-            aria-checked={outcome === o.id}
+            aria-pressed={outcome === o.id}
             className={cn(outcome === o.id && LOOK[o.colour].chosen)}
             onClick={() => setOutcome(outcome === o.id ? null : o.id)}
           >
@@ -40,15 +39,14 @@ function Entry({ caseId, v, onDone }: { caseId: string; v: StudyView; onDone: ()
         ))}
       </div>
       {v.hospital.length > 0 && (
-        <div role="radiogroup" aria-label="Outcome at the hospital" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Outcome at the hospital" className="flex flex-wrap gap-1.5">
           {v.hospital.map((h) => (
             <Button
               key={h.id}
               type="button"
               size="sm"
               variant="outline"
-              role="radio"
-              aria-checked={hospital === h.id}
+              aria-pressed={hospital === h.id}
               className={cn(
                 hospital === h.id &&
                   'bg-foreground text-background hover:bg-foreground/90 hover:text-background',

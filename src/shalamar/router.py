@@ -940,7 +940,7 @@ class Router:
         except KeyboardInterrupt:
             raise
         except BaseException:  # whatever the chatbot raises or answers, sys.exit included: the family
-            # is answered, the others carry on (review H5)
+            # is answered, the others carry on
             log.exception("a chatbot could not answer", extra={"family": masked(sender), "bot": bot})
             self._failed(sender, bot, "error", COULD_NOT_ANSWER, came)
             return

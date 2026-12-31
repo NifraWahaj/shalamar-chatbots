@@ -1,5 +1,5 @@
 """Urdu for a number whose chatbots have no `buttons`, `signs` or `modules` section in their Urdu
-file: the English label is kept, and nothing fails (review K1, 23 Dec 2026).
+file: the English label is kept, and nothing fails.
 
     uv run pytest tests/features/test_urdu_sections.py
 """

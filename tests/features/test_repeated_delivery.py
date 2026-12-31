@@ -1,5 +1,5 @@
 """A WhatsApp message delivered twice (Meta repeats deliveries as a matter of course) is answered
-once, and leaves no write open on the database for everyone else (review H1, 23 Dec 2026).
+once, and leaves no write open on the database for everyone else.
 
     uv run pytest tests/features/test_repeated_delivery.py
 """

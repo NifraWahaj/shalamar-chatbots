@@ -67,7 +67,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
         .click();
       await expect(page.getByRole('log', { name: 'Conversation' })).toBeVisible();
       await page.getByRole('button', { name: /Record clinician triage|Edit clinician triage/ }).click();
-      await expect(page.getByRole('radiogroup', { name: 'Outcome at the hospital' })).toBeVisible();
+      await expect(page.getByRole('group', { name: 'Outcome at the hospital' })).toBeVisible();
       await expectAccessible(page, 'Clinician triage and outcome');
     });
 
