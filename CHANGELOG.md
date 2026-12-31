@@ -6,6 +6,7 @@ Releases are tagged `vX.Y.Z`. `v0.1.x` is internal testing; `v1.0.0` is the firs
 
 ### Platform
 
+- A family's messages are answered in the order they were sent, even when their webhooks are picked up out of order.
 - Voice notes are on by default after consent; the sign-up question about voice notes is removed.
 - The staff portal no longer exports patient data: the study and Audit Log CSV downloads, their
   permissions and the study codes are removed. The Audit Log shows case numbers and family references only.

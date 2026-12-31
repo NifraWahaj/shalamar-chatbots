@@ -131,7 +131,9 @@ WhatsApp (Meta webhook) ─▶ whatsapp.py ─┬─▶ conversation/ ─▶ rul
 
 1. **Channel in** (`whatsapp.py`): verifies the caller, turns the message into
    text or a button id. Which message arrived, from whom, is written down before Meta is told
-   (`arrived`), so that one cut off by a stop is known at the next start. A reply left from before a
+   (`arrived`, with the time WhatsApp says it was sent), so that one cut off by a stop is known at the
+   next start. One family's messages are answered one at a time and in the order they were sent: a
+   message waits, up to 10 seconds, while one the family sent before it is still being handled. A reply left from before a
    stop is sent first (`Router.send_waiting`). Then the shared emergency
    words (`emergencies.py`) are looked for, before anything below.
 2. **Sign-up** (`signup.py`, `codes.py`). The platform handles sign-up for every chatbot. The
@@ -2219,6 +2221,7 @@ planning a feature or reporting a bug. The limits were checked against the code 
 
 - **A message that WhatsApp reports as failed raises an alert, whether it says so at once or later** (medicine reminders included, which are then not counted as sent). There is no alert while WhatsApp is still trying: a phone that is off or has no internet gets the message when it is back, and staff see nothing until then.
 - **Several failed messages to one family in the same hour raise one alert.**
+- **One family's messages are put in order by the second WhatsApp says each was sent.** Two sent in the same second are answered in the order they were written down. If a message is still being handled after 10 seconds, the family's next one goes ahead of it.
 - **A check-in, announcement or doctor's message that fails later still shows as sent** where it was sent from. Only the alert, the Audit Log and System status say that it did not arrive.
 - **A family has one language at a time** across all chatbots.
 - **The platform trusts the language a chatbot puts on a message (`lang`).** It cannot check it. A message without one is only logged today; it will be refused later.
