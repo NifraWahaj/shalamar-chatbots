@@ -87,7 +87,7 @@ def test_the_shared_case_actions(check, portal):
           ["Marked case S-0001 reviewed (Sample): seen", "Took case S-0001 (Sample)"])  # fmt: skip
 
 
-def test_a_review_note_is_read_by_the_programmes_lead_and_hidden_from_administrators(check, portal):
+def test_a_review_note_is_never_shown_in_the_audit_log(check, portal):
     phone, _app, signed_in = portal
     phone.bots["sample"].case_subject = lambda ref: "the-patients-id"  # filed under the patient, not the family
     said = "Zainab is better"
@@ -101,10 +101,9 @@ def test_a_review_note_is_read_by_the_programmes_lead_and_hidden_from_administra
         return [e["detail"] for e in entries if e["action"] == "case_reviewed"]
 
     line = "Marked case S-0001 reviewed (Sample)"
-    check("the programme's lead reads the note", details("lead.sample"), [f"{line}: {said}"])
+    check("not even the programme's lead reads the note", details("lead.sample"), [line])
     check("an administrator reads that it was reviewed", details("admin"), [line])
-    check("nor is it in their export", said in signed_in("admin").get(V2 + "/audit/export.csv").text, False)
-    check("a lead cannot export", signed_in("lead.sample").get(V2 + "/audit/export.csv").status_code, 403)
+    check("there is no file of the log", signed_in("admin").get(V2 + "/audit/export.csv").status_code, 404)
 
 
 def test_alerts_go_to_their_programmes_staff(check, portal):

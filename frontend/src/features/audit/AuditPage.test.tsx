@@ -62,7 +62,7 @@ describe('Audit Log', () => {
     expect(screen.getByRole('tab', { name: /Staff actions 1/ })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: /All 3/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Hina' })).toHaveAttribute('href', '/admin?id=P-0001');
-    expect(screen.queryByText(/Patient details are hidden/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Patient details are hidden/)).toBeInTheDocument();
     expect(screen.getByText('Account locked')).toHaveClass('text-destructive');
   });
 
@@ -87,13 +87,7 @@ describe('Audit Log', () => {
     });
   });
 
-  it('offers the export to an account that may download it', async () => {
-    serve();
-    renderApp('/audit');
-    expect(await screen.findByRole('button', { name: 'Export (CSV)' })).toBeInTheDocument();
-  });
-
-  it('is read without the export by an account that may not download it', async () => {
+  it('is read without any export, by any account', async () => {
     serve();
     server.use(
       http.get('/api/v2/auth/me', () =>
@@ -122,7 +116,7 @@ describe('Audit Log', () => {
       http.get('/api/v2/auth/me', () =>
         HttpResponse.json({
           ...adminMe,
-          capabilities: { ...adminMe.capabilities, view_cases: false, read_audit_patients: false },
+          capabilities: { ...adminMe.capabilities, view_cases: false },
         }),
       ),
     );

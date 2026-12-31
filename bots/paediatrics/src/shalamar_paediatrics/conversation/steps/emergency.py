@@ -164,9 +164,9 @@ def ordinary(block: Rules, stage: str | None, text: str) -> list[str]:
 
 
 def injury_in_sign_up(turn: Turn, text: str) -> list[Reply] | None:
-    """The same while this chatbot's own language, voice notes or consent question is waiting. At any other time
+    """The same while this chatbot's own language or consent question is waiting. At any other time
     the message may be for another chatbot, so it is read only once it reaches this one."""
-    waiting = (turn.store.signup_asking(turn.sender_id) or "").removeprefix(signup.CONSENT).removeprefix(signup.VOICE)
+    waiting = (turn.store.signup_asking(turn.sender_id) or "").removeprefix(signup.CONSENT)
     if waiting not in (PROGRAMME, signup.LANGUAGE, f"{signup.LANGUAGE}:{PROGRAMME}"):
         return None
     return injury(turn, text)

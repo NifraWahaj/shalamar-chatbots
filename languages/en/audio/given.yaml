@@ -16,9 +16,6 @@
 - not_available
 - not_registered.0
 - not_registered.1
-- read_aloud.explain
-- read_aloud.question
-- read_aloud.retry
 - read_aloud.turned_off
 - read_aloud.turned_on
 - signup.unreadable

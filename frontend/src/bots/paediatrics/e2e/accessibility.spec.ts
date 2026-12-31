@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { expectAccessible } from '../../../../e2e/axe';
-import { close, openRegister, settle, signIn, SIZES, uniquePhone } from '../../../../e2e/helpers';
+import { close, openRegister, signIn, SIZES, uniquePhone } from '../../../../e2e/helpers';
 
 /** The Paediatrics pages, checked as the shared ones are (e2e/accessibility.spec.ts). */
 for (const [size, viewport] of Object.entries(SIZES)) {
@@ -53,14 +53,6 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await close(page);
       await panel.getByRole('button', { name: /^Actions for 0/ }).click();
       await expectAccessible(page, 'Number menu');
-      await close(page);
-    });
-
-    test('the study data menu', async ({ page }) => {
-      await signIn(page, 'admin', '/admin');
-      await settle(page);
-      await page.getByRole('button', { name: 'Study data' }).click();
-      await expectAccessible(page, 'Triage Cases: study data menu');
       await close(page);
     });
 

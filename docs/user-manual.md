@@ -17,6 +17,8 @@ notes, pictures and short clips. It then gives one of three results:
 | Clinic visit today (yellow) | Bring the child to Shalamar OPD today. |
 | Home care (green) | Care for the child at home, with the signs that require a return and a check-in within 72 hours. |
 
+**Vaccines.** Before a Clinic visit today or Home care result, the chatbot asks once whether the child has had the vaccines due for their age under the national schedule. The answer does not change the result. The case shows "vaccines up to date", "vaccines behind" or "vaccines not sure". A family whose child is behind is asked to bring the vaccination card to Shalamar. The chatbot keeps no vaccine record over time and sends no vaccine reminders.
+
 **Warning:** The chatbot performs triage. It does not diagnose, and it does not replace a doctor or an
 emergency service. The result depends on what the parent reports, so every child who attends must be
 examined, whatever the result.
@@ -72,8 +74,8 @@ number is 042-111 205 205.
 
 | Role | Permissions |
 |---|---|
-| System Administrator | Manage staff accounts, roles, chatbot availability and system alerts; read the Audit Log; delete a family's records. No access to cases |
-| Programme Lead | All permissions of a Doctor. Also: pause the chatbots of their own programmes, send announcements, withdraw a family from the study, download the study's case data, and read the Audit Log with the details of their own patients |
+| System Administrator | Manage staff accounts, roles, chatbot availability and system alerts; read the Audit Log; register families and delete a family's records. No access to cases |
+| Programme Lead | All permissions of a Doctor. Also: pause the chatbots of their own programmes, send announcements, withdraw a family from the study, and read the Audit Log |
 | Doctor | View and act on cases, record their own triage, manage medicine follow-up, receive alerts |
 | Registration Officer | Register families, issue codes, correct phone numbers. No access to cases |
 | Viewer | View cases (read only) |
@@ -97,8 +99,7 @@ System Administrators work in every programme.
    study's sheet in English, Urdu and Punjabi: select the tab for the family's language. The question to ask
    after it is shown in all three languages. If the family also agrees to take part in the study, tick **The
    family also agreed to the study (optional)**. Registration does not need it. The Audit Log records the
-   answer, but the answer the family gives on WhatsApp is the one that decides whether their checks are in
-   the study export.
+   answer, but the answer the family gives on WhatsApp is the one kept for the study.
 3. Enter the details that each chatbot requires. The Paediatrics chatbot requires the name and date of
    birth of each child. The MR number is optional: enter it if the child has one.
 4. Select **Register and issue code**. Each code is shown **once**, with a QR code. Read the code to the
@@ -111,20 +112,21 @@ only with "Please send your Shalamar code". Ask the family to send the code befo
 
 ### After the code is sent
 
-1. The chatbot asks which language the family prefers: English, Urdu or Punjabi.
-2. It asks once whether the family wants voice notes as well.
-3. The Paediatrics chatbot then asks the family to agree to use it, in one short message in that
+1. The chatbot asks which language the family prefers: English, Urdu or Punjabi. From here, its messages
+   are also read aloud as voice notes.
+2. The Paediatrics chatbot then asks the family to agree to use it, in one short message in that
    language. The message states that the chatbot only tells them how urgently the child should be seen,
    that it does not diagnose or replace a doctor, and that the answers are saved for Shalamar doctors. If
    the family does not agree, the chatbot asks no questions.
-4. If the family agrees, the chatbot asks whether their answers may be used in the study, without names.
+3. If the family agrees, the chatbot asks whether their answers may be used in the study, without names.
    The answer is optional: after yes or no, the check goes on in the same way. Only the checks of a family
-   that said yes are in the study export.
+   that said yes are part of the study. The answer is kept on the server.
 
 ### Finding and correcting a family
 
-- **Finding a family.** The Patient Registry first lists families whose code is waiting or has expired,
-  and families registered today. To find any other family, search by number, name or MR number with at
+- **Finding a family.** The Patient Registry shows how many numbers are registered, then lists under
+  "Needs action or registered today" the families whose code is waiting or has expired, and families
+  registered today. To find any other family, search by number, name or MR number with at
   least three characters. The page shows only people registered for the chatbots of the staff member's own
   programmes.
 - **Changing a record.** Select a family to open it. Select **New code** if a code is lost or has expired,
@@ -210,11 +212,10 @@ could not be told, staff receive the alert "A WhatsApp message could not be deli
 
 **Withdraw from study** (the **⋮** menu of a case). Use this when a family asks to stop taking part.
 
-**Study data** (**Triage Cases**, above the conversations). The download contains one row for each check:
-a study code in place of the child, the age, the language, whether the check was finished and how long it
-took, the chatbot's result, the doctor's triage and outcome, the check-in, and every answer. It contains
-no names, phone numbers, MR numbers or dates of its own. The findings that doctors type are included as
-they were written: never type a name or a number there, and read that column before the file is shared.
+**No patient data can be downloaded from the staff pages.** There is no export of cases, study data or
+the Audit Log. The study's data (each family's answer to the study question, every check and the doctors'
+triage and findings) stays in the database on Shalamar's server. Only Shalamar's IT staff can take it out,
+on the server, and they de-identify it before it is used.
 
 ## 7. Administration (System Administrators)
 
@@ -223,7 +224,7 @@ they were written: never type a name or a number there, and read that column bef
 | Staff Accounts | Create, change and disable accounts, and set the programmes of each person |
 | Roles and permissions | Set the permissions of each role |
 | Chatbot availability | Pause all chatbots, for example for maintenance, or one of them if there are several. Families who write are told only that the chatbot is not available and what to do in an emergency |
-| Audit Log | View who did what, when, and to which case. System Administrators see a case number and a family reference; the names, numbers and notes of patients are hidden. **Export (CSV)** downloads the entries shown |
+| Audit Log | View who did what, when, and to which case. Everyone sees a case number and a family reference; the names, numbers and notes of patients are hidden. It cannot be downloaded |
 | Patient Registry → a family → Remove family | Delete a family's records on request. A safety copy is made first and is deleted after 14 days |
 
 ## 8. Data and privacy
@@ -233,14 +234,15 @@ they were written: never type a name or a number there, and read that column bef
   the triage recorded by doctors; staff accounts; and the Audit Log.
 - Every night, an encrypted copy of this data is sent to Shalamar's separate backup server. The most recent
   14 copies are kept there.
+- The data on Shalamar's server itself is not yet encrypted on disk. Only the backup copies are encrypted.
 - Photos and files sent by families, locations and payment details are not stored.
 - Data leaves the server only as WhatsApp messages (through Meta), as codes sent to Shalamar's own
-  systems, as de-identified case data, and as the encrypted backup copies.
+  systems, and as the encrypted backup copies. Nothing about patients can be downloaded from the staff
+  pages.
 - The Audit Log records every case opened and every action.
 - The Audit Log stores references only. It contains no phone numbers, names, MR numbers, words written by
-  parents, medicines or notes. The page shows these details only to staff who are permitted to see them,
-  which are Programme Leads for their own programmes. All other staff see a case number and a family
-  reference. The details of an entry about a family are kept with that family and deleted with it. A
+  parents, medicines or notes, and the page shows none of these to anyone: every reader sees a case number
+  and a family reference. The details of an entry about a family are kept with that family and deleted with it. A
   removed family is shown as "Removed family".
 - Records are not deleted because of their age. They are kept until staff remove the family.
 - System Administrators see the names and numbers of families in the Patient Registry, because they delete
@@ -342,15 +344,14 @@ The reply to an emergency that a family types depends on the state of the family
 ### Withdrawal from the study
 
 - **Withdrawal does not delete any records.** Messages, check-ins and reminders from the chatbot stop, and
-  the family is excluded from the study export. Earlier messages and answers are kept. To delete them, use
+  the family is recorded as withdrawn from the study. Earlier messages and answers are kept. To delete them, use
   **Remove family**.
 - **Staff cannot reverse a withdrawal.** If the family writes again, the chatbot asks both questions
-  again. If the family agrees and says yes to the study, their earlier checks are included in the study
-  export again. Otherwise, the checks remain excluded.
+  again. If the family agrees and says yes to the study, their answer is recorded as yes again.
 - **A family that refuses consent is asked no questions**, and is told to call Shalamar if the child is
   unwell.
-- **A family that says no to the study is checked as usual.** Their checks appear on the case pages but
-  never in the study export.
+- **A family that says no to the study is checked as usual.** Their checks appear on the case pages, and
+  their no is kept on the server.
 
 ### Messages from staff
 
@@ -376,9 +377,9 @@ The reply to an emergency that a family types depends on the state of the family
 
 ### Voice notes
 
-- **Every message with a recording is also read aloud**, in the language of the family, unless the family
-  chose "No, text only" when it signed up. A family can write
-  "voice off" or "voice on" (آواز بند, آواز آن) at any time.
+- **Every message with a recording is also read aloud**, in the language of the family. Families are not
+  asked: voice notes are on from the start. Once the family has agreed, the chatbot tells them once how to
+  stop them. A family can write "voice off" or "voice on" (آواز بند, آواز آن) at any time.
 - Names, dates and numbers are not spoken. The voice note says "your child" or "written in this message"
   instead.
 - Messages written by doctors are not read aloud.
@@ -397,7 +398,8 @@ The reply to an emergency that a family types depends on the state of the family
 
 ### Languages and children
 
-- **Punjabi is a draft.** Some lines have no Punjabi yet and reach those families in Urdu, without a voice note.
+- **Two Punjabi lines have no recording yet**: the study question and the reply to "no". Punjabi-speaking
+  families receive them as text only.
 - **Some text reaches Urdu-speaking families in English:** a medicine as the doctor entered it, and any
   line whose Urdu has not yet been agreed.
 - **Families cannot add a child themselves.** Only Shalamar staff can add a child.

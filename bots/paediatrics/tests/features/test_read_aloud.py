@@ -123,40 +123,34 @@ def test_the_path_on_a_question_is_one_that_really_resolves(check):
         check(f"{language}: WhatsApp will take its type", _MEDIA_TYPES.get(path.suffix), "audio/ogg")
 
 
-def test_asked_once_after_the_language_and_read_aloud(check, tmp_path):
-    """Whether they want voice notes: after the language, before the consent, in their language."""
+def test_on_by_default_and_said_once_after_the_consent(check, tmp_path):
+    """Not asked: on in a language with recordings, the consent read aloud too, and once signed up
+    the family is told, in their language and itself read aloud, how to stop them."""
     store, conv, code = registered(tmp_path)
-    conv.asks_voice = True
     to_language(conv, code)
-    asked = conv.handle(CH, PHONE, "Urdu – اردو")
-    check("the question alone", [r.kind for r in asked], ["choice"])
-    check(
-        "in Urdu, saying how to stop them", "آواز میں بھی سنائے جائیں" in words(asked) and says_how_to_stop(asked), True
-    )
-    check("yes or no", [o["id"] for o in asked[0].data["options"]], ["yes", "no"])
-    check("neither", conv.handle(CH, PHONE, "purple")[-1].text, asked[0].text)
-    check("nothing chosen yet", store.family_read_aloud(PHONE), None)
-    after = conv.handle(CH, PHONE, "yes")
-    check("then the consent", "agree" in [o["id"] for o in after[-1].data.get("options", [])], True)
-    check("kept", store.family_read_aloud(PHONE), True)
+    consent = conv.handle(CH, PHONE, "Urdu – اردو")
+    check("straight to the consent", "agree" in [o["id"] for o in consent[-1].data.get("options", [])], True)
+    check("nothing kept yet", store.family_read_aloud(PHONE), None)
     conv.handle(CH, PHONE, "I agree")
-    conv.handle(CH, PHONE, "Yes")  # yes to the study
-    sign, question = first_sign_question(conv, store)
+    opened = conv.handle(CH, PHONE, "Yes")  # yes to the study
+    check("kept as on", store.family_read_aloud(PHONE), True)
+    check("in Urdu, saying how to stop them", "سوال آواز میں بھی" in words(opened) and says_how_to_stop(opened), True)
+    sign, question = first_sign_question(conv, store, opened)
     check("spoken", question.data.get("audio"), f"audio/ur-{voice.voice()}/signs.{sign}.question.ogg")
+    store.clear_conversation(CH, PHONE)
+    check("said once only", "سوال آواز میں بھی" in words(conv.handle(CH, PHONE, "hi")), False)
 
 
-def test_text_only(check, tmp_path):
+def test_voice_off_before_signing_up_stays_off(check, tmp_path):
     store, conv, code = registered(tmp_path)
-    conv.asks_voice = True
     to_language(conv, code)
     conv.handle(CH, PHONE, "English")
-    changed = conv.handle(CH, PHONE, "urdu")
-    check("another language here: asked again in it", "آواز میں بھی سنائے جائیں" in words(changed), True)
-    conv.handle(CH, PHONE, "No, text only")
-    check("kept", store.family_read_aloud(PHONE), False)
+    store.set_family_read_aloud(PHONE, False)  # as "voice off" keeps it
     conv.handle(CH, PHONE, "I agree")
-    conv.handle(CH, PHONE, "Yes")  # yes to the study
-    check("no recording on a question", first_sign_question(conv, store)[1].data.get("audio"), None)
+    opened = conv.handle(CH, PHONE, "Yes")  # yes to the study
+    check("kept off", store.family_read_aloud(PHONE), False)
+    check("not told they are on", "read out loud too" in words(opened), False)
+    check("no recording on a question", first_sign_question(conv, store, opened)[1].data.get("audio"), None)
 
 
 def test_a_punjabi_family_hears_punjabi(check, tmp_path):
@@ -274,7 +268,6 @@ def test_an_urdu_family_is_told_in_urdu(check):
 
     book = urdu_words()
     for said in (
-        signup.WORDS["read_aloud"]["question"],
         signup.WORDS["read_aloud"]["turned_on"],
         signup.WORDS["language"]["spoken"],
     ):

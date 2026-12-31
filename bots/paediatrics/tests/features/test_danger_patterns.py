@@ -26,6 +26,7 @@ bacha bilkul sust hai aankhen nahi khol raha | baby is floppy and not moving | �
 kuch gale me atak gaya hai | bukhar hai aur jhatke lag rahe hain
 bukhar me jhatke | achanak se jhtka lgta hai | hosh nh rehta | گلے میں چابی پھنس گئی | bachay ko jagana mushkil hai | my baby turns blue when she cries | he suddenly turned blue | منہ سے جھاگ آ رہی ہے
 she is having fits | not waking up | his lips turned blue
+his eyes rolled back | body is stiff and jerking | بچہ جاگ نہیں رہا | aankhen ulat gayi | bacha jaag nahi raha | آنکھیں الٹ گئیں
 """
 
 NOT_DANGER = """
@@ -35,6 +36,7 @@ he had a fit last year | pichlay saal dora para tha | he is fit and fine | saans
 saans nahi phool rahi | she is wearing a blue shirt | neela sweater | jhatke? | dora the explorer dekh raha hai
 naak band hai | bukhar band ho gaya | khansi ruk gayi | is this an emergency? | doodh nahi pi raha | گلا خراب ہے
 dast band ho gaye | سانس ٹھیک ہے | جھٹکے نہیں لگے | دورہ نہیں پڑا | gala kharab hai | wo jaag raha hai | uth gaya hai
+ulti aa rahi hai | bachay ko ultiyan lag rahi hain | الٹی آ رہی ہے | he rolled over | stiff neck | aankh mein kuch hai
 she is fitting into a new dress | he collapsed laughing | no response from the clinic | he has not fainted
 """
 

@@ -195,7 +195,17 @@ def test_the_words_are_read_from_each_languages_folder(check, tmp_path, monkeypa
 
 
 @pytest.mark.parametrize(
-    "said", ["my father is not breathing", "Behosh ho gaya", "سانس نہیں آ رہی", "EMERGENCY!", "ایمرجنسی"]
+    "said",
+    [
+        "my father is not breathing",
+        "Behosh ho gaya",
+        "سانس نہیں آ رہی",
+        "EMERGENCY!",
+        "ایمرجنسی",
+        "saah nai le reya",
+        "بچہ ساہ نئیں لے رہیا",
+        "dora pai gaya ae",
+    ],
 )
 def test_the_real_words_are_answered_at_the_menu(check, phone, monkeypatch, said):
     monkeypatch.setattr(emergencies, "words", REAL_WORDS)
@@ -209,6 +219,32 @@ def test_a_question_about_an_emergency_is_not_one(check, phone, monkeypatch):
     monkeypatch.setattr(emergencies, "words", REAL_WORDS)
     check("only as the whole message", emergencies.found("is this an emergency?"), False)
     check("nor part of a word", emergencies.found("she is choked up"), False)
+
+
+@pytest.mark.parametrize(
+    ("said", "is_one"),
+    [
+        ("mera bacha saah nai lainda", True),
+        ("ساہ نئیں لیندا", True),
+        ("oh uthda nai", True),
+        ("ہوش نئیں", True),
+        ("bull neele ho gaye", True),
+        ("بُلھ نیلے ہو گئے", True),
+        ("جھٹکے پے رہے نیں", True),
+        ("akhan ulat gaiyan", True),
+        ("gal vich phas gaya", True),
+        ("ایمرجنسی اے", True),
+        ("saah theek lainda ae", False),
+        ("ساہ ٹھیک اے", False),
+        ("khansi da dora pai gaya", False),
+        ("dil da dora pai gaya", False),
+        ("neela sweater", False),
+    ],
+)
+def test_the_punjabi_words(check, monkeypatch, said, is_one):
+    """Punjabi, in Shahmukhi and Roman letters (languages/pa/emergencies.yaml)."""
+    monkeypatch.setattr(emergencies, "words", REAL_WORDS)
+    check(said, emergencies.found(said), is_one)
 
 
 def test_the_reply_in_urdu_and_read_aloud(check):

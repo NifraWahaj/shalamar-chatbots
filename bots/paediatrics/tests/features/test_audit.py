@@ -107,32 +107,6 @@ def test_audit(check, tmp_path):
     )
 
 
-def test_the_export_cannot_carry_a_formula(check, tmp_path):
-    """Excel and Numbers run a cell that starts with = + - @, and quoting it does not stop them.
-
-    Nothing reaching the export starts with one of those today: the family column is masked to
-    its last four digits, and a failed sign-in is written as "Username tried: ...", so the typed
-    text is never first in the cell. That is luck rather than design - a staff member or child
-    named with a leading dash would be enough - so the export marks such a value as text.
-    """
-    from shalamar import audit_log
-
-    store = SQLiteStore(tmp_path / "formula.db")
-    accounts.login(store, "=cmd|'/c calc'!A1", "whatever")  # nobody is signed in to type this
-    live = audit_log.to_csv(audit_log.rows(store, paediatric_calls(store)))
-    check("the typed username is kept, so the log is still useful", "cmd|'/c calc'!A1" in live, True)
-    check("and today it was never first in its cell anyway", '"=' in live, False)
-
-    made_up = [
-        {"at": "2025-11-12", "who": "-Ali", "label": "Signed in", "child": "=2+2",
-         "case": "", "family": "+923001234567", "reference": "", "detail": "@SUM(A1)", "id": "1"}
-    ]  # fmt: skip
-    sheet = audit_log.to_csv(made_up)
-    for value in ("-Ali", "=2+2", "+923001234567", "@SUM(A1)"):
-        check(f"{value} is marked as text", f'"\'{value}"' in sheet, True)
-    check("an ordinary value is left alone", '"Signed in"' in sheet, True)
-
-
 def test_the_database_is_not_readable_by_other_accounts(check, tmp_path):
     """Every child's name, phone number and answers are in this file, and a computer may have
     other accounts on it. sqlite leaves its files at 644."""

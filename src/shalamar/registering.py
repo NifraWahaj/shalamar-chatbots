@@ -158,7 +158,8 @@ def _shared_mr(store: Any, programme: str, values: dict[str, str], but: str | No
 def find(store: Any, calls: plug.Calls, user: dict, words: str) -> dict:
     """The numbers in this staff member's programmes that match, newest first: by part of the number
     (written either way), a name or an MR number. No words: those with a code waiting or expired, and
-    those registered today. Never more than FOUND_MAX: `more` says there are."""
+    those registered today. Never more than FOUND_MAX: `more` says there are. `total`:
+    every number in their programmes, so an empty list is not read as nobody registered."""
     mine = programmes.of_staff(user)
     words = " ".join((words or "").split())
     if words and len(words) < SHORTEST:
@@ -169,6 +170,7 @@ def find(store: Any, calls: plug.Calls, user: dict, words: str) -> dict:
     return {
         "numbers": [_found_row(store, calls, mine, e) for e in hits[:FOUND_MAX]],
         "more": len(hits) > FOUND_MAX,
+        "total": len(rows),
     }
 
 

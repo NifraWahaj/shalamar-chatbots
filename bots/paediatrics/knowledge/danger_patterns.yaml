@@ -31,6 +31,7 @@ groups:
   stuck: [پھسی, phasgi, atk, phns, phasi, phansi, پھنسا, پھنسی, اٹکی, atak, atka, attak, phans, phas, phansa, phasa, fas, fasa, phas, stuck, اٹک, پھنس, پھس, اٹکا]
   senses: [سدھ بدھ, sudh budh, hosh, surat, ہوش, سرت]
   wake: [uth, uthta, uthti, uthda, utth, jaag, jag, jagta, jagti, jagda, wake, waking, اٹھ, اٹھتا, اٹھتی, اٹھدا, جاگ, جاگتا, جاگتی, جاگدا, جاگدی]
+  roll: [rolled, rolling, rolls, roll, ulat, ulta, ulti, ultiyan, ultian, الٹ, الٹی, الٹا, الٹیاں]
   fits_en: [fits, a fit, seizure, seizures, a seizure, convulsion, convulsions]
 
 danger:
@@ -93,6 +94,13 @@ danger:
     - "is fitting"
     - "started fitting"
     - "body is jerking"
+    - "stiff and jerking"
+    - "jerking and stiff"
+    - "body went stiff"
+    - "body is stiff"
+    - "{eyes} .. {roll} back"
+    - "{eyes} .. {roll} up"
+    - "{eyes} . {roll}"
   unconscious:
     - "{wake} {not} ہو"
     - "جگا {not} سکتے"
@@ -122,6 +130,13 @@ danger:
     - "{not} . {wake} reha"
     - "{not} . {wake} رہا"
     - "{not} . {wake} رہی"
+    - "{wake} {not} raha"
+    - "{wake} {not} rahi"
+    - "{wake} {not} rahe"
+    - "{wake} {not} reha"
+    - "{wake} {not} رہا"
+    - "{wake} {not} رہی"
+    - "{wake} {not} رہے"
   very_drowsy_or_floppy:
     - "hard to wake"
     - "difficult to wake"

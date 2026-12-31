@@ -13,7 +13,6 @@ import { CaseTabs } from './CaseTabs';
 import { HomeView } from './HomeView';
 import { familyOf } from './logic';
 import { CaseView } from './CaseView';
-import { StudyDownload } from './StudyDownload';
 
 const FOLD_KEY = 'fold-left';
 
@@ -132,7 +131,6 @@ export function CasesPage() {
           <div className="flex items-center justify-between border-b px-3 py-2">
             <h2 className="font-semibold">Conversations</h2>
             <span className="flex items-center gap-1">
-              <StudyDownload />
               <Button
                 variant="ghost"
                 size="icon"

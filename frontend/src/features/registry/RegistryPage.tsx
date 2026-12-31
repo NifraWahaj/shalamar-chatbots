@@ -111,10 +111,14 @@ export function RegistryPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground mb-1 text-xs">
-            {words
-              ? 'Matching your search'
-              : 'Code waiting or expired, or registered today. Search to find other families.'}
+          {found.data && (
+            <p className="mb-2 text-[13px]">
+              {found.data.total === 1 ? '1 number registered.' : `${found.data.total} numbers registered.`}{' '}
+              Search by number, name or MR to find one.
+            </p>
+          )}
+          <p className="text-muted-foreground mb-1 text-xs font-medium">
+            {words ? 'Matching your search' : 'Needs action or registered today'}
           </p>
           {found.isPending ? (
             <p className="text-muted-foreground text-xs">Loading…</p>
@@ -126,7 +130,7 @@ export function RegistryPage() {
             <NumbersList numbers={found.data.numbers} selected={selected} onSelect={select} />
           ) : (
             <p className="text-muted-foreground py-3 text-xs">
-              {words ? 'No families match.' : 'No action needed.'}
+              {words ? 'No families match.' : 'Nothing needs action today.'}
             </p>
           )}
           {found.data?.more && (

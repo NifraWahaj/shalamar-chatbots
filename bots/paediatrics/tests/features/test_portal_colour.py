@@ -7,7 +7,7 @@ the family was told (with the rulebook it was decided under), and a difference w
 rules is listed for a doctor to review ("Would differ today"), never shown as a new colour.
 """
 
-from helpers import CH, begin_check, case_data, e, in_the_study, listed, run_to_outcome
+from helpers import CH, begin_check, e, in_the_study, listed, run_to_outcome
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.staff import cases as staff_cases
@@ -28,8 +28,6 @@ def test_a_new_outcome_is_stamped_with_the_rulebook(check, tmp_path):
     aid = store.get_conversation(CH, "a")["assessment_id"]
     check("the version looks like app+fingerprint", "+" in e.version and len(e.version.split("+")[1]) == 8, True)
     check("and on the case page", staff_cases.case(e, store, aid)["rules_version"], e.version)
-    row = next(r for r in case_data(store) if r["chatbot_result"] == "yellow")
-    check("and in the study export", row["rules_version"], e.version)
     check("nothing differs under the same rules", _listed(store, aid)["differs_today"], None)
 
 

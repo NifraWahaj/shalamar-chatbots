@@ -20,7 +20,6 @@ from shalamar_paediatrics.description import DESCRIPTION
 from shalamar_paediatrics.rules.engine import _questions_version
 from shalamar_paediatrics.rules.questions import needed_questions
 from shalamar_paediatrics.staff import cases as staff_cases
-from shalamar_paediatrics.staff import study_export
 from shalamar_paediatrics.store import SQLiteStore
 
 PHONE = "923000006001"
@@ -119,8 +118,6 @@ def test_not_measured_is_kept_as_that(tmp_path, typed):
     assert check.pending == "fever"
     assert check.facts["temperature_f"] is None
     assert check.shown("temperature_f")["answer"] == "Not measured"
-    row = next(r for r in study_export.rows(check.store) if r["ref"] == check.state["assessment_id"])
-    assert row["values"]["temperature_f"] == "not measured"
 
 
 @pytest.mark.parametrize("typed", [

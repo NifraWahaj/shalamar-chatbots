@@ -36,13 +36,15 @@ def test_a_code_lets_the_number_in_then_language_then_that_programmes_consent(ch
     phone.say("hi")
     asked = phone.say(code)
     check("asked the language first, in both languages", "Which language would you like to use?" in asked[0], True)
-    voice_notes = phone.say("English")
-    check("then, once, whether it wants voice notes", signup.WORDS["read_aloud"]["question"] in voice_notes[0], True)
-    check("a consent word does not answer that", signup.WORDS["read_aloud"]["retry"] in phone.say("I agree")[0], True)
-    consent = phone.say("no")
-    check("kept for every chatbot", phone.store.family_read_aloud(PHONE), False)
-    check("then the programme's own consent, in its words", consent[-1], SAMPLE.consent)
-    check("agreed: its thanks, then it opens", phone.say("I agree"), [SAMPLE.consent_thanks, "Sample: first question"])
+    consent = phone.say("English")
+    check("then the programme's own consent, in its words: voice notes are not asked", consent[-1], SAMPLE.consent)
+    told = signup.WORDS["read_aloud"]["turned_on"]
+    check(
+        "agreed: its thanks, voice notes on and how to stop them, then it opens",
+        phone.say("I agree"),
+        [f"{SAMPLE.consent_thanks}\n\n{told}", "Sample: first question"],
+    )
+    check("voice notes are on, for every chatbot", phone.store.family_read_aloud(PHONE), True)
     check(
         "kept per programme",
         (phone.store.consent(PHONE, "sample"), phone.store.consent(PHONE, "other")),

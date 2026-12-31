@@ -157,7 +157,7 @@ def withdraw(store, case, reach, by: str, withdrawn: Callable[[list[str]], Any] 
     """The family asked Shalamar to stop taking part in this programme's study: every number of
     theirs is withdrawn from it. The platform sends them nothing more for it (router.Outbox), their
     medicine reminders are cancelled, its chatbot is told (`withdrawn(numbers)`: its own check-ins are
-    cancelled, and they are left out of its study export from now on), and the Audit Log records it. What they said
+    cancelled, and they are recorded as withdrawn from its study), and the Audit Log records it. What they said
     before is kept; removing it is a separate request (numbers.remove_family). If they write
     again, the chatbot asks its consent again, as for anyone who has not agreed."""
     if reach is None:

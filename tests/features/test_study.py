@@ -1,10 +1,9 @@
 """The study of any chatbot (src/shalamar/study.py): doctors enter their own triage and findings on its
-cases, in its own results, and programme leads download its de-identified case data. Made-up words.
+cases, in its own results. Nothing of it can be downloaded from the staff pages. Made-up words.
 
     uv run pytest tests/features/test_study.py
 """
 
-import csv
 from dataclasses import replace
 from pathlib import Path
 
@@ -17,8 +16,7 @@ from shalamar import accounts, audit_log, numbers, plug, web
 from shalamar.plug import Outcome, Study, description_problem
 
 PASSWORD = "platform test pw"
-STUDY = Study(columns=("days", "result", "sure"), hospital={"stayed": "Stayed in hospital", "home": "Sent home"},
-              written={"emergency": "red"})  # fmt: skip
+STUDY = Study(hospital={"stayed": "Stayed in hospital", "home": "Sent home"})
 FOUR = (Outcome("emergency", "Go to emergency", "red"), Outcome("soon", "Within two days", "orange"),
         Outcome("week", "This week", "yellow"), Outcome("home", "Care at home", "green"))  # fmt: skip
 STUDIED = replace(SAMPLE, study=STUDY, outcomes=FOUR)
@@ -39,15 +37,9 @@ class Clinic:
             self.phone.ready({"sample", "other"}, number)
             self.bot.seen[number] = ["chest pain"]
         self.bot.done.add(PHONE)
-        self.more: dict = {}
-        self.bot.study_rows = lambda: [self.row(n) for n in self.bot.seen]
         self.doctor = self.signed_in("dr.sample", ["sample"])
         self.doctor.get("/api/v2/cases")
         self.lead = self.signed_in("lead", ["sample", "other"], "programme_lead")
-
-    def row(self, number: str, **values) -> dict:
-        return {"ref": f"c-{number[-4:]}", "phone": number,
-                "values": {"days": 2, "result": "red", "sure": True, **values, **self.more}}  # fmt: skip
 
     def signed_in(self, username: str, works: list[str], role: str = "doctor") -> TestClient:
         boss = {"id": "x", "username": "boss", "name": "Boss"}
@@ -56,11 +48,6 @@ class Clinic:
         c = TestClient(self.app)
         assert c.post("/api/v2/auth/login", json={"username": username, "password": PASSWORD}).status_code == 200
         return c
-
-    def file(self) -> list[dict]:
-        res = self.lead.get(FILE)
-        assert res.status_code == 200, res.text
-        return list(csv.DictReader(res.text.lstrip("\ufeff").splitlines()))
 
 
 @pytest.fixture
@@ -103,74 +90,33 @@ def test_who_may_and_for_which_chatbots(check, clinic):
     check("anyone who may read the case reads it", viewer.get(f"{CASE}/study").json()["can_enter"], False)
     check("only a doctor of that programme writes it",
           [c.post(f"{CASE}/study", json={"outcome": "soon"}).status_code for c in (viewer, other)], [403, 404])  # fmt: skip
-    check("only a programme lead downloads the case data",
-          [c.get(FILE).status_code for c in (clinic.doctor, viewer, clinic.lead)], [403, 403, 200])  # fmt: skip
+    check("nobody downloads the case data, not even a programme lead",
+          [c.get(FILE).status_code for c in (clinic.doctor, viewer, clinic.lead)], [404, 404, 404])  # fmt: skip
     clinic.phone.bots["other"].seen[PHONE] = ["hello"]
     other.get("/api/v2/cases")
     check("a chatbot that declares no study has neither",
           (other.get("/api/v2/cases/O-0001").json()["study"], other.get("/api/v2/cases/O-0001/study").status_code,
-           other.post("/api/v2/cases/O-0001/study", json={"findings": "x"}).status_code,
-           clinic.lead.get("/api/v2/programmes/other/study.csv").status_code), (False, 404, 404, 404))  # fmt: skip
-    check("the pages know which have one",
-          {p["id"]: p["study"] for p in clinic.lead.get("/api/v2/programmes").json()}, {"sample": True, "other": False})  # fmt: skip
+           other.post("/api/v2/cases/O-0001/study", json={"findings": "x"}).status_code), (False, 404, 404))  # fmt: skip
 
     def broken(*_):
         raise RuntimeError("broke")
 
-    clinic.bot.study_rows = clinic.bot.case = broken
+    clinic.bot.case = broken
     check("one that fails says so, and only there",
-          (clinic.lead.get(FILE).status_code, clinic.doctor.get(f"{CASE}/study").status_code,
-           other.get("/api/v2/cases/O-0001").status_code), (503, 503, 200))  # fmt: skip
+          (clinic.doctor.get(f"{CASE}/study").status_code, other.get("/api/v2/cases/O-0001").status_code), (503, 200))  # fmt: skip
 
 
-def test_the_case_data(check, clinic):
-    clinic.doctor.post(f"{CASE}/study", json={"outcome": "emergency", "findings": "=1+1", "hospital": "stayed"})
-    first, second = clinic.file()
-    check("a code for each patient, its columns, and what the doctor entered", first,
-          {"study_code": "K001", "check_number": "1", "days": "2", "result": "red", "sure": "yes",
-           "doctor_result": "red", "doctor_findings": "'=1+1", "hospital_outcome": "stayed"})  # fmt: skip
-    check("blank where nothing was entered", (second["study_code"], second["doctor_result"]), ("K002", ""))
-    entries = audit_log.rows(clinic.store, plug.Calls(clinic.phone.loaded))
-    check("each download is in the Audit Log", next(e["detail"] for e in entries if e["action"] == "study_exported"),
-          "Sample: 2 cases")  # fmt: skip
-    for what, more in {
-        "a phone number": {"days": "0300 1234567"},
-        "a phone number as a number": {"days": 923001234567},
-        "a date": {"days": "2026-12-23"},
-        "more than a short answer": {"days": "x" * 301},
-        "a column it does not declare": {"name": "Zara"},
-        "one of the doctor's own columns": {"doctor_result": "red"},
-        "a list": {"days": [1]},
-    }.items():
-        clinic.more = more
-        res = clinic.lead.get(FILE)
-        check(f"nothing goes out with {what} in it", (res.status_code, "Not downloaded" in res.json()["error"]),
-              (400, True))  # fmt: skip
-
-
-def test_who_is_left_out(check, clinic):
+def test_who_is_in_the_study_is_kept_on_the_server(check, clinic):
     store = clinic.store
-    codes = lambda: [r["study_code"] for r in clinic.file()]  # noqa: E731
-    check("both are in it", codes(), ["K001", "K002"])
+    store.set_study(PHONE, "sample", True)
+    store.set_study(SECOND, "sample", False)
+    check("each number's answer to the study question", (store.study(PHONE, "sample"), store.study(SECOND, "sample")),
+          (True, False))  # fmt: skip
     clinic.lead.post(f"{CASE}/withdraw", json={})
-    check("a withdrawn family is left out; the other keeps its code", codes(), ["K002"])
-    store.set_consent(PHONE, "sample", "declined")
-    check("and still, if they are asked again and say no", codes(), ["K002"])
-    store.set_consent(PHONE, "sample", "agreed")
-    check("asked about the study again: out until they answer", codes(), ["K002"])
-    store.set_study(PHONE, "sample", True)
-    check("back, with the same code, if they say yes", codes(), ["K001", "K002"])
-    store.set_study(PHONE, "sample", False)
-    check("a no to the study alone leaves them out too", codes(), ["K002"])
-    store.set_study(PHONE, "sample", True)
+    check("a family withdrawn by staff is recorded as such", store.consent(PHONE, "sample"), "withdrawn")
     clinic.doctor.post(f"{CASE}/study", json={"findings": "Swollen."})
     numbers.remove_family(store, {"username": "ada"}, PHONE)
     check("removed: what the doctor found goes too", store.doctor_finding("sample", "c-7901"), None)
-    del clinic.bot.seen[PHONE]
-    third = "923000007903"
-    clinic.phone.ready({"sample"}, third)
-    clinic.bot.seen[third] = ["hello"]
-    check("and their code is never given to another", codes(), ["K002", "K003"])
 
 
 def test_a_study_that_cannot_be_used_leaves_the_chatbot_out(check):
@@ -179,11 +125,7 @@ def test_a_study_that_cannot_be_used_leaves_the_chatbot_out(check):
 
     check("the made-up one is fine", problem(), "")
     for what, more in {
-        "a column twice": {"columns": ("days", "days")},
-        "a column the platform writes": {"columns": ("study_code",)},
-        "a column's name": {"columns": ("Days ill",)},
-        "an outcome it does not have": {"written": {"yellow": "y"}},
-        "two outcomes written alike": {"written": {"emergency": "home"}},
+        "a hospital outcome's name": {"hospital": {"Stayed in": "Stayed"}},
         "a label too long": {"hospital": {"stayed": "x" * 41}},
     }.items():
         check(what, problem(**more).startswith("study: "), True)

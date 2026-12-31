@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, call, type Schemas } from '@/api/client';
-import { saveFile } from '@/lib/save-file';
 
 export type CaseSummary = Schemas['CaseSummary'];
 export type MedicineView = Schemas['MedicineView'];
@@ -160,12 +159,3 @@ export const useReview = (id: string) =>
   useCaseMutation(id, (note: string) =>
     call(api.POST('/api/v2/cases/{case_id}/assignment/review', { ...path(id), body: { note } })),
   );
-
-/** One chatbot's case data, de-identified: one row per case (the server records it). */
-export async function downloadStudy(programme: string): Promise<void> {
-  const res = await api.GET('/api/v2/programmes/{programme}/study.csv', {
-    params: { path: { programme } },
-    parseAs: 'blob',
-  });
-  saveFile(res, 'case-data.csv');
-}

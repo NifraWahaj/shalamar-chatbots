@@ -24,7 +24,6 @@ roles:
       - see_system_details
       - see_admin_alerts
       - read_audit
-      - export_audit
       - use_registry
       - remove_family
       - view_training
@@ -43,9 +42,7 @@ roles:
       - pause_chatbot
       - send_announcements
       - withdraw_family
-      - export_study
       - read_audit
-      - read_audit_patients
       - view_training
   doctor:
     title: Doctor
