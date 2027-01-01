@@ -1428,9 +1428,9 @@ desk.sheet.why.heading:
   agreed: [ur, pa]
   aloud: false  # read out by staff, not sent
 desk.sheet.why.text:
-  en: "Shalamar Hospital and LUMS are testing a WhatsApp chatbot that helps parents decide how soon a sick child (aged 2 months to 5 years) should be seen: emergency now, seen at Shalamar today, or care at home. It follows the World Health Organization (WHO) IMNCI guideline for sick children. We want to find out whether its advice is safe and matches the doctor's decision."
-  ur: "شالامار ہسپتال اور لمز ایک واٹس ایپ چیٹ بوٹ آزما رہے ہیں جو والدین کو بتاتا ہے کہ بیمار بچے (2 ماہ سے 5 سال) کو کتنی جلدی دکھانا ہے: ابھی ایمرجنسی، آج ہی شالامار میں، یا گھر پر دیکھ بھال۔ یہ بیمار بچوں کے لیے عالمی ادارۂ صحت (WHO) کی IMNCI ہدایات پر چلتا ہے۔ ہم جاننا چاہتے ہیں کہ اس کا مشورہ محفوظ ہے اور ڈاکٹر کے فیصلے سے ملتا ہے یا نہیں۔"
-  pa: "شالامار ہسپتال تے لمز اک واٹس ایپ چیٹ بوٹ ازما رہے نیں جیہڑا ماپیاں نوں دسدا اے کہ بیمار بچے (2 مہینے توں 5 سال) نوں کنی چھیتی وکھانا اے: ہنے ایمرجنسی، اج ای شالامار وچ، یاں گھر تے دیکھ بھال۔ ایہہ بیمار بچیاں لئی عالمی ادارۂ صحت (WHO) دیاں IMNCI ہدایتاں تے چلدا اے۔ اسیں جاننا چاہندے آں کہ ایہدا مشورہ محفوظ اے تے ڈاکٹر دے فیصلے نال ملدا اے یاں نئیں۔"
+  en: "Shalamar Hospital is testing a WhatsApp chatbot that helps parents decide how soon a sick child (aged 2 months to 5 years) should be seen: emergency now, seen at Shalamar today, or care at home. It follows the World Health Organization (WHO) IMNCI guideline for sick children. We want to compare how well the chatbot's triage works."
+  ur: "شالامار ہسپتال ایک واٹس ایپ چیٹ بوٹ آزما رہا ہے جو والدین کو بتاتا ہے کہ بیمار بچے (2 ماہ سے 5 سال) کو کتنی جلدی دکھانا ہے: ابھی ایمرجنسی، آج ہی شالامار میں، یا گھر پر دیکھ بھال۔ یہ بیمار بچوں کے لیے عالمی ادارۂ صحت (WHO) کی IMNCI ہدایات پر چلتا ہے۔ ہم یہ جانچنا چاہتے ہیں کہ چیٹ بوٹ کا فیصلہ کتنا درست ہے۔"
+  pa: "شالامار ہسپتال اک واٹس ایپ چیٹ بوٹ ازما رہیا اے جیہڑا ماپیاں نوں دسدا اے کہ بیمار بچے (2 مہینے توں 5 سال) نوں کنی چھیتی وکھانا اے: ہنے ایمرجنسی، اج ای شالامار وچ، یاں گھر تے دیکھ بھال۔ ایہہ بیمار بچیاں لئی عالمی ادارۂ صحت (WHO) دیاں IMNCI ہدایتاں تے چلدا اے۔ اسیں ایہہ پرکھنا چاہندے آں کہ چیٹ بوٹ دا فیصلہ کنا ٹھیک اے۔"
   agreed: [ur, pa]
   aloud: false  # read out by staff, not sent
 desk.sheet.asked.heading:
@@ -1464,9 +1464,9 @@ desk.sheet.benefit.heading:
   agreed: [ur, pa]
   aloud: false  # read out by staff, not sent
 desk.sheet.benefit.text:
-  en: "You will be told where and how soon your child should be seen, how to care for your child at home, and the danger signs to watch for. You will not be paid, and there is no cost to you apart from your own internet."
-  ur: "آپ کو بتایا جائے گا کہ بچے کو کہاں اور کتنی جلدی دکھانا ہے، گھر پر دیکھ بھال کیسے کرنی ہے، اور خطرے کی کون سی نشانیاں دیکھنی ہیں۔ آپ کو کوئی پیسے نہیں دیے جائیں گے، اور آپ کا کوئی خرچہ نہیں ہوگا، صرف آپ کا اپنا انٹرنیٹ۔"
-  pa: "تہانوں دسیا جاوے گا کہ بچے نوں کتھے تے کنی چھیتی وکھانا اے، گھر تے دیکھ بھال کیویں کرنی اے، تے خطرے دیاں کیہڑیاں نشانیاں ویکھنیاں نیں۔ تہانوں کوئی پیسے نئیں دتے جان گے، تے تہاڈا کوئی خرچہ نئیں ہووے گا، صرف تہاڈا اپنا انٹرنیٹ۔"
+  en: "You will not receive payment for participating. There is no cost for using the chatbot; however, you remain responsible for your own internet charges, travel expenses, and usual medical care costs."
+  ur: "حصہ لینے پر آپ کو کوئی پیسے نہیں دیے جائیں گے۔ چیٹ بوٹ استعمال کرنے کا کوئی خرچہ نہیں، لیکن اپنے انٹرنیٹ، آنے جانے اور عام علاج کا خرچہ آپ کو خود ہی اٹھانا ہوگا۔"
+  pa: "حصہ لین تے تہانوں کوئی پیسے نئیں دتے جان گے۔ چیٹ بوٹ ورتن دا کوئی خرچہ نئیں، پر اپنے انٹرنیٹ، آن جان تے عام علاج دا خرچہ تہانوں آپ ای چکنا پوے گا۔"
   agreed: [ur, pa]
   aloud: false  # read out by staff, not sent
 desk.sheet.information.heading:
@@ -1476,9 +1476,9 @@ desk.sheet.information.heading:
   agreed: [ur, pa]
   aloud: false  # read out by staff, not sent
 desk.sheet.information.text:
-  en: "We save your phone number, your child's name, date of birth and MR number, and your answers. They are kept on a secure computer run for Shalamar, and only the Shalamar staff looking after your child can see them. The LUMS researchers see them only without names or phone numbers. No names will appear in any report or publication."
-  ur: "ہم آپ کا فون نمبر، بچے کا نام، تاریخِ پیدائش، ایم آر نمبر اور آپ کے جواب محفوظ کرتے ہیں۔ یہ شالامار کے لیے چلائے جانے والے ایک محفوظ کمپیوٹر پر رہتے ہیں، اور صرف بچے کا علاج کرنے والا شالامار کا عملہ انہیں دیکھ سکتا ہے۔ لمز کے محققین یہ معلومات صرف نام اور فون نمبر کے بغیر دیکھیں گے۔ کسی رپورٹ یا اشاعت میں کسی کا نام نہیں ہوگا۔"
-  pa: "اسیں تہاڈا فون نمبر، بچے دا ناں، تاریخِ پیدائش، ایم آر نمبر تے تہاڈے جواب محفوظ کردے آں۔ ایہہ شالامار لئی چلائے جان والے اک محفوظ کمپیوٹر تے رہندے نیں، تے صرف بچے دا علاج کرن والا شالامار دا سٹاف ایہناں نوں ویکھ سکدا اے۔ لمز دے محقق ایہہ معلومات صرف ناں تے فون نمبر توں بغیر ویکھن گے۔ کسے رپورٹ یاں اشاعت وچ کسے دا ناں نئیں ہووے گا۔"
+  en: "We save your phone number, your child's name, date of birth and MR number, and your answers. They are stored on a secure system managed for Shalamar, and only the Shalamar staff caring for your child can see them. Researchers only see de-identified answers, with no names or phone numbers, and no names will ever appear in any report or publication."
+  ur: "ہم آپ کا فون نمبر، بچے کا نام، تاریخِ پیدائش، ایم آر نمبر اور آپ کے جواب محفوظ کرتے ہیں۔ یہ شالامار کے لیے چلائے جانے والے ایک محفوظ نظام میں رکھے جاتے ہیں، اور صرف بچے کا علاج کرنے والا شالامار کا عملہ انہیں دیکھ سکتا ہے۔ محققین صرف جواب دیکھتے ہیں، نام اور فون نمبر کے بغیر، اور کسی رپورٹ یا اشاعت میں کبھی کسی کا نام نہیں آئے گا۔"
+  pa: "اسیں تہاڈا فون نمبر، بچے دا ناں، تاریخِ پیدائش، ایم آر نمبر تے تہاڈے جواب محفوظ کردے آں۔ ایہہ شالامار لئی چلائے جان والے اک محفوظ نظام وچ رکھے جاندے نیں، تے صرف بچے دا علاج کرن والا شالامار دا سٹاف ایہناں نوں ویکھ سکدا اے۔ محقق صرف جواب ویکھدے نیں، ناں تے فون نمبر توں بغیر، تے کسے رپورٹ یاں اشاعت وچ کدی کسے دا ناں نئیں آوے گا۔"
   agreed: [ur, pa]
   aloud: false  # read out by staff, not sent
 desk.sheet.choice.heading:
