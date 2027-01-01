@@ -307,6 +307,46 @@ start, `/health` reports ok, and that chatbot is switched off. `deploy/server-ch
 The services also make copies named `before-migration-*.db`. If one update made two such copies, only the copy
 without the name of a chatbot dates from before the whole update.
 
+### Automatic updates
+
+GitHub can carry out the update above by itself: after the image of a version tag is built, the job
+"deploy" in `.github/workflows/image.yml` connects to the server and runs `deploy/deploy.sh <release>`.
+That script runs the same steps as above, in the same order, and stops at the first one that fails. Until the
+settings below exist, the job does nothing.
+
+**On the server, once** (as `pediatrics`, the deploy account, after section 3):
+
+```bash
+ssh-keygen -t ed25519 -N '' -C github-deploy -f ~/github-deploy     # the deploy key
+# allow that key to run deploy.sh and nothing else: add this line to ~/.ssh/authorized_keys
+#   command="/srv/triage/deploy/deploy.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding <contents of ~/github-deploy.pub>
+ssh-keyscan -t ed25519 <server address>                              # the server's own key, for GitHub
+```
+
+Give the private key (`~/github-deploy`) and the `ssh-keyscan` line to the repository's owner, then delete
+`~/github-deploy`. GitHub must be able to reach the server's SSH port from the internet.
+
+**On GitHub, once** (Settings > Environments > New environment, named `staging`):
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | the server's address |
+| `DEPLOY_USER` | `pediatrics` |
+| `DEPLOY_SSH_KEY` | the private deploy key |
+| `DEPLOY_KNOWN_HOSTS` | the `ssh-keyscan` line |
+
+If the project folder is not `/srv/triage`, add the variable `DEPLOY_PATH`. To make each deploy wait for
+approval, add a required reviewer to the environment.
+
+**To install a release:** `git tag v1.2.0 && git push origin v1.2.0`. The run appears under Actions; the job
+"Install on the server" prints each step. No registry token is kept on the server: GitHub sends one for the
+run, and it expires when the run ends.
+
+**If it fails:** the job's log shows the step. If it failed after `prepare`, new checks stay paused: fix the
+cause, then run `deploy/server-check.sh` and `dc exec web python tools/update.py finish` by hand. To return
+to the previous release, follow "Return to the previous version" above. Running the job again for an older
+tag does not restore the database.
+
 ## 9. Accounts and keys
 
 | Task | Command |
