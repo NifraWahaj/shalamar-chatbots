@@ -82,7 +82,7 @@ number is 042-111 205 205.
 | Viewer | View cases (read only) |
 
 The job title sets the starting roles. For example, a Head of Department starts as a Programme Lead and
-a House Officer starts as a Doctor. Administrators can change these roles, or add a role, in **Roles and
+a House Officer starts as a Doctor. A Study Assessor starts with the Study Assessor role only. Administrators can change these roles, or add a role, in **Roles and
 permissions**.
 
 **Blind triage: one person, one job.** Shalamar's IRB requires the doctor to assess each child "without

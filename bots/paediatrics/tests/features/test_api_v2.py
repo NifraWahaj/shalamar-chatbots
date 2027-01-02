@@ -179,7 +179,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     check(
         "Staff Accounts offers the roles and the job titles",
         ([r["id"] for r in options["roles"]], len(options["job_titles"])),
-        (["system_admin", "programme_lead", "doctor", "study_assessor", "registration_officer", "viewer"], 8),
+        (["system_admin", "programme_lead", "doctor", "study_assessor", "registration_officer", "viewer"], 9),
     )
     listed = ada.get(V2 + "/staff").json()
     check("the list never shows a password hash", "pbkdf2" in json.dumps(listed), False)

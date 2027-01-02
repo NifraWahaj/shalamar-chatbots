@@ -82,5 +82,6 @@ job_titles:
   - {id: senior_registrar, title: Senior Registrar, short: SR, department: paediatrics, rank: 4, roles: [doctor]}
   - {id: medical_officer, title: Medical Officer / PG Trainee, short: MO, department: paediatrics, rank: 5, roles: [doctor]}
   - {id: house_officer, title: House Officer, short: HO, department: paediatrics, rank: 6, roles: [doctor]}
+  - {id: study_assessor, title: Study Assessor, short: Assessor, department: paediatrics, rank: 7, roles: [study_assessor]}
   - {id: registration_officer, title: Registration Officer, short: Registration, department: front_desk, rank: 1, roles: [registration_officer]}
   - {id: it_officer, title: IT Officer, short: IT, department: it, rank: 1, roles: [system_admin]}
