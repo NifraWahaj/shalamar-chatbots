@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-from helpers import Chat, e, registered_for, router_for
+from helpers import Chat, born, e, registered_for, router_for
 
 from shalamar import router, whatsapp
 from shalamar.plug import Description
@@ -91,7 +91,7 @@ class Phone:
             now=lambda: self.clock,
         )
         if enrol:
-            code = registration.register(self.store, STAFF, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}])
+            code = registration.register(self.store, STAFF, PHONE, "", [{"name": "Zara", "dob": born(36)}])
             signing = Chat(self.conv)  # the platform's sign-up, without the router (no route yet)
             for text in (code["codes"][0]["code"], "English", "I agree", "Yes"):
                 signing.handle(whatsapp.CHANNEL, PHONE, text)

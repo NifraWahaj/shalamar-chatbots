@@ -13,7 +13,7 @@ Every button now carries the state it was sent for (conversation.state_token), a
 token no longer matches is answered with a line rather than taken as an answer.
 """
 
-from helpers import Chat, as_messages, e
+from helpers import Chat, as_messages, born, e
 
 from shalamar import items, whatsapp
 from shalamar.replies import Reply
@@ -29,7 +29,7 @@ YES_NO = [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}]
 
 
 def signed_in(store, phone):
-    registration.register(store, STAFF, phone, "", [{"name": "Ali", "dob": "2023-01-01"}])
+    registration.register(store, STAFF, phone, "", [{"name": "Ali", "dob": born(48)}])
     store.grant_access(phone)
     store.set_consent(phone, "paediatrics", "agreed")
     store.set_study(phone, "paediatrics", True)

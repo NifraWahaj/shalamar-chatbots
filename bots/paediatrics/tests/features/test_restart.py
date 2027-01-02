@@ -8,7 +8,7 @@ child who feels trapped stops using the tool, and we never find out.
 
 from datetime import UTC
 
-from helpers import begin_check
+from helpers import begin_check, born
 
 from shalamar import translation
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -157,7 +157,7 @@ def test_carrying_on_asks_the_question_of_the_step_they_left(check, tmp_path):
 
     def left(who, *said, children=("Sana",)):
         for name in children:
-            store.register_child(store.household_for(CH, who), name, dob="2024-01-01")
+            store.register_child(store.household_for(CH, who), name, dob=born(36))
         conv.greeting(CH, who)
         for words in said:
             conv.handle(CH, who, words)

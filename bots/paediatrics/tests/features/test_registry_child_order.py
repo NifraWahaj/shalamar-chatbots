@@ -7,6 +7,8 @@ The youngest are the most at risk, so staff see them first. A child with no date
 last. Only the staff list is ordered this way; the chatbot's own child list is unchanged.
 """
 
+from helpers import born
+
 from shalamar_paediatrics.staff import registration
 from shalamar_paediatrics.store import SQLiteStore
 
@@ -22,9 +24,9 @@ def test_children_youngest_first(check, tmp_path):
         PHONE,
         "MR-300",
         [
-            {"name": "Middle", "dob": "2024-09-15"},
-            {"name": "Oldest", "dob": "2022-01-01"},
-            {"name": "Baby", "dob": "2026-06-19"},
+            {"name": "Middle", "dob": born(28)},
+            {"name": "Oldest", "dob": born(50)},
+            {"name": "Baby", "dob": born(6)},
         ],
     )
     fam = registration.family(store, PHONE)

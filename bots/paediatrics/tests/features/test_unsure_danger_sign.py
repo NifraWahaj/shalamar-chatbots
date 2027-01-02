@@ -4,6 +4,8 @@ not after every remaining question (about three minutes later in a live test); "
     uv run pytest tests/features/test_unsure_danger_sign.py
 """
 
+from helpers import born
+
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.rules.engine import Engine
 from shalamar_paediatrics.store import SQLiteStore
@@ -14,7 +16,7 @@ CH, MUM = "whatsapp", "923000007001"
 def test_not_sure_about_stridor_is_asked_again_with_the_clip_then_an_emergency(check, tmp_path):
     store = SQLiteStore(tmp_path / "stridor.db")
     conv = Conversation(Engine(), store, require_enrolment=False)
-    store.register_child(store.household_for("phone", MUM), "Ali", dob="2024-04-01")
+    store.register_child(store.household_for("phone", MUM), "Ali", dob=born(33))
     conv.greeting(CH, MUM)
     conv.handle(CH, MUM, "yes")
     conv.handle(CH, MUM, "he has a cough")
@@ -34,7 +36,7 @@ def test_not_sure_about_stridor_is_asked_again_with_the_clip_then_an_emergency(c
 def test_not_sure_on_a_fit_is_an_emergency_at_once(check, tmp_path):
     store = SQLiteStore(tmp_path / "unsure.db")
     conv = Conversation(Engine(), store, require_enrolment=False)
-    store.register_child(store.household_for("phone", MUM), "Ali", dob="2024-04-01")
+    store.register_child(store.household_for("phone", MUM), "Ali", dob=born(33))
     conv.greeting(CH, MUM)
     conv.handle(CH, MUM, "yes")
     conv.handle(CH, MUM, "he has a cough")

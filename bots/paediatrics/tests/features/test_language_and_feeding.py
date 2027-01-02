@@ -8,7 +8,7 @@ goes on; Urdu is kept, and the questions are asked in Urdu (tests/features/test_
 "no" is an emergency.
 """
 
-from helpers import Chat, e
+from helpers import Chat, born, e
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.staff import registration
@@ -26,7 +26,7 @@ def words(replies):
 def registered(tmp_path, name="lang.db"):
     store = SQLiteStore(tmp_path / name)
     conv = Chat(Conversation(e, store, require_enrolment=True))
-    out = registration.register(store, STAFF, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}])
+    out = registration.register(store, STAFF, PHONE, "", [{"name": "Zara", "dob": born(36)}])
     return store, conv, out["codes"][0]["code"]
 
 

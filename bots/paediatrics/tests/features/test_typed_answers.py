@@ -7,7 +7,7 @@ Urdu digits) are read as Yes, No and Not sure. Anything else gets "Please tap an
 """
 
 import pytest
-from helpers import e
+from helpers import born, e
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.reading.answers import parse_answer
@@ -56,7 +56,7 @@ def test_left_unread(check, typed):
 def test_a_question_answered_in_urdu(check, tmp_path, monkeypatch):
     conv = Conversation(e, SQLiteStore(tmp_path / "t.db"), require_enrolment=False)
     phone = "923000008001"
-    conv.store.register_child(conv.store.household_for(CH, phone), "Ali", dob="2023-01-01")
+    conv.store.register_child(conv.store.household_for(CH, phone), "Ali", dob=born(48))
     conv.greeting(CH, phone)
     conv.handle(CH, phone, "ji")
     conv.handle(CH, phone, "he has a cough")

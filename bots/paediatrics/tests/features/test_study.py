@@ -5,7 +5,7 @@ the doctor's own triage and findings on the case, so they can be compared.
     uv run pytest tests/features/test_study.py
 """
 
-from helpers import CH, PAEDIATRIC, e, in_the_study, paediatric_calls, paediatric_case, run_to_outcome
+from helpers import CH, PAEDIATRIC, born, e, in_the_study, paediatric_calls, paediatric_case, run_to_outcome
 
 from shalamar import assess, study
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -78,7 +78,7 @@ def test_study(check, tmp_path, monkeypatch):
     )
 
     # Two opening messages: both kept
-    store.register_child(store.household_for(CH, "b"), "Zara", dob="2024-05-01")
+    store.register_child(store.household_for(CH, "b"), "Zara", dob=born(32))
     conv.greeting(CH, "b")
     conv.handle(CH, "b", "yes")
     conv.handle(CH, "b", "its raining")

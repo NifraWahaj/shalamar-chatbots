@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from helpers import born
+
 from shalamar.store import PlatformStore
 from shalamar_paediatrics.store import SQLiteStore
 
@@ -54,7 +56,7 @@ def _family(store):
     store.enrol("923000008801", "", "", "2099-01-01T00:00:00+00:00", by="test", programmes={"paediatrics"})
     home = store.household_for("phone", "923000008801")
     store.link_phone("923000008801", home, "Mother")
-    kid = store.register_child(home, "Sara", dob="2024-01-01")
+    kid = store.register_child(home, "Sara", dob=born(36))
     aid = store.start_assessment(kid.id).id
     store.save_conversation("whatsapp", "923000008801", child_id=kid.id, assessment_id=aid, stage="asking")
     store.set_child_code(kid.id, "h", "2099-01-01T00:00:00+00:00", phone="923000008801")

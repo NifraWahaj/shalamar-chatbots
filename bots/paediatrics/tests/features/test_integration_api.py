@@ -15,7 +15,7 @@ call is in the Audit Log under the name on the key.
 
 import pytest
 from fastapi.testclient import TestClient
-from helpers import Chat, paediatric_calls
+from helpers import Chat, born, paediatric_calls
 
 from shalamar import api_key, audit_log
 from shalamar_paediatrics import child_codes
@@ -33,7 +33,7 @@ MR = "MR-7781"
 def shalamar(staff_app, staff_conv):
     """Their system, with a live key, and one registered child to ask about."""
     store = staff_conv.store
-    registration.register(store, STAFF, PHONE, MR, [{"name": "Hira", "dob": "2023-06-01", "mr": MR}])
+    registration.register(store, STAFF, PHONE, MR, [{"name": "Hira", "dob": born(43), "mr": MR}])
     key, key_id = api_key.make(store, "Shalamar IT", by="a test")
     return TestClient(staff_app), store, key, key_id
 

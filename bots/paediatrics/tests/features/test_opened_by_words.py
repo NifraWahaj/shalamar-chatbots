@@ -6,7 +6,7 @@ is green, as in the booklet. No travel question: Lahore is high malaria risk.
     uv run pytest tests/features/test_opened_by_words.py
 """
 
-from helpers import CH, e
+from helpers import CH, born, e
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
@@ -17,7 +17,7 @@ MEASLES = {"measles_within_3_months", "measles_rash"}
 def play(conv, store, phone, opening, answers):
     """Run a check from `opening`, answering yes to `answers` and no (or a number) to
     everything else. Returns every question asked, and the last replies."""
-    store.register_child(store.household_for("phone", phone), "Sana", dob="2023-01-01")
+    store.register_child(store.household_for("phone", phone), "Sana", dob=born(48))
     conv.greeting(CH, phone)
     conv.handle(CH, phone, "yes")
     out = conv.handle(CH, phone, opening)

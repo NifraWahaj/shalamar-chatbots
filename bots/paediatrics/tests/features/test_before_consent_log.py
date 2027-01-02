@@ -5,7 +5,7 @@ for any emergency, but the family's words are not kept in the log until they hav
     uv run pytest bots/paediatrics/tests/features/test_before_consent_log.py
 """
 
-from helpers import Chat, e
+from helpers import Chat, born, e
 
 from shalamar import chatlog
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -24,7 +24,7 @@ def _came_in(store) -> list[str]:
 def test_an_emergency_before_consent(check, tmp_path):
     store = SQLiteStore(tmp_path / "t.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
-    code = registration.register(store, STAFF, PHONE, "", [{"name": "Ali", "dob": "2024-01-01"}])["codes"][0]["code"]
+    code = registration.register(store, STAFF, PHONE, "", [{"name": "Ali", "dob": born(36)}])["codes"][0]["code"]
     conv.handle(CH, PHONE, code)
     replies = conv.handle(CH, PHONE, "my child is not breathing")
     check("the emergency answer is given", [r.kind for r in replies], ["result"])

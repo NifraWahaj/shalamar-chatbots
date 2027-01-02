@@ -6,7 +6,7 @@ Each code staff are shown comes with the link for its QR code: wa.me, a chat wit
 the code already typed in. With no WHATSAPP_NUMBER set there is no QR code.
 """
 
-from helpers import app_conversation
+from helpers import app_conversation, born
 
 from shalamar import settings
 from shalamar.settings import Settings
@@ -23,14 +23,14 @@ def use(monkeypatch, **values):
 def test_no_qr_without_the_number(check, monkeypatch, tmp_path):
     use(monkeypatch)
     conv = app_conversation(tmp_path / "a.db")
-    code = registration.register(conv.store, STAFF, PHONE, "", [{"name": "Amna", "dob": "2023-03-01"}])["codes"][0]
+    code = registration.register(conv.store, STAFF, PHONE, "", [{"name": "Amna", "dob": born(46)}])["codes"][0]
     check("no WhatsApp number: no QR code", code["qr_url"], "")
 
 
 def test_the_qr_opens_whatsapp_with_the_code(check, monkeypatch, tmp_path):
     use(monkeypatch, whatsapp_number="+1 555 664 4543")
     conv = app_conversation(tmp_path / "b.db")
-    code = registration.register(conv.store, STAFF, PHONE, "", [{"name": "Amna", "dob": "2023-03-01"}])["codes"][0]
+    code = registration.register(conv.store, STAFF, PHONE, "", [{"name": "Amna", "dob": born(46)}])["codes"][0]
     check("wa.me, the code typed in", code["qr_url"], f"https://wa.me/15556644543?text={code['code']}")
     amna = conv.store.children(conv.store.household_for("phone", PHONE))[0]
     again = child_records.new_child_code(conv.store, STAFF, PHONE, amna.id)["codes"][0]
