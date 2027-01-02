@@ -62,16 +62,18 @@ describe('Clinician Assessment', () => {
     };
     serve([ALI, { ...ALI, case_number: 'P-0413', patient: 'Sara', recorded: recordedByOther }], sent);
     const { user } = renderApp('/');
-    const table = await screen.findByRole('table', { name: 'Patients' });
-    expect(within(table).getByText('Ali Khan')).toBeInTheDocument();
-    expect(within(table).queryByText('Sara')).toBeNull();
+    const list = await screen.findByRole('list', { name: 'Patient list' });
+    expect(within(list).queryByText('Sara')).toBeNull();
     expect(screen.getByRole('tab', { name: 'Pending (1)' })).toHaveAttribute('aria-selected', 'true');
-    await user.click(within(table).getByRole('button', { name: 'Record assessment' }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Home care' }));
-    await user.type(within(dialog).getByLabelText('Clinical findings'), 'Chest clear');
-    await user.click(within(dialog).getByRole('button', { name: 'Save assessment' }));
-    expect(sent).toEqual([{ outcome: 'home_care', findings: 'Chest clear', hospital: null }]);
+    await user.click(within(list).getByRole('button', { name: /Ali Khan/ }));
+    const form = await screen.findByRole('form', { name: 'Assessment' });
+    await user.click(within(form).getByRole('button', { name: 'Save assessment' }));
+    expect(within(form).getByRole('alert')).toHaveTextContent('Choose the clinician triage first.');
+    await user.click(within(form).getByLabelText('Home care'));
+    await user.click(within(form).getByLabelText('Treated and sent home'));
+    await user.type(within(form).getByLabelText('Clinical findings'), 'Chest clear');
+    await user.click(within(form).getByRole('button', { name: 'Save assessment' }));
+    expect(sent).toEqual([{ outcome: 'home_care', findings: 'Chest clear', hospital: 'sent_home' }]);
     expect(screen.queryByRole('link', { name: 'Triage Cases' })).toBeNull();
   });
 
@@ -91,19 +93,22 @@ describe('Clinician Assessment', () => {
     ]);
     const { user } = renderApp('/assess');
     await user.click(await screen.findByRole('tab', { name: 'Recorded (2)' }));
-    const table = screen.getByRole('table', { name: 'Patients' });
-    expect(within(table).getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
-    await user.click(within(table).getByRole('button', { name: 'Edit' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('button', { name: 'Emergency' })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(dialog).getByLabelText('Clinical findings')).toHaveValue('Lethargic');
+    const list = screen.getByRole('list', { name: 'Patient list' });
+    await user.click(within(list).getByRole('button', { name: /Sara/ }));
+    expect(await screen.findByText('Only they can edit it.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    await user.click(within(list).getByRole('button', { name: /Ali Khan/ }));
+    expect(await screen.findByText('Lethargic')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const form = await screen.findByRole('form', { name: 'Assessment' });
+    expect(within(form).getByLabelText('Emergency')).toBeChecked();
+    expect(within(form).getByLabelText('Clinical findings')).toHaveValue('Lethargic');
   });
 
   it('searches beyond today', async () => {
     serve([ALI]);
     const { user } = renderApp('/assess');
     await user.type(await screen.findByLabelText('Search patients'), '412');
-    await user.keyboard('{Enter}');
-    expect(await screen.findByText('Search results for “412”')).toBeInTheDocument();
+    expect(await screen.findByText('1 found for “412”')).toBeInTheDocument();
   });
 });

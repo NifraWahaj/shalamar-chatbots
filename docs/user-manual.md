@@ -214,15 +214,15 @@ filters of the list can show one programme only.
 ### Clinician Assessment (Study Assessors)
 
 1. Examine the patient first.
-2. Open **Clinician Assessment**. Today's patients are listed, with **Pending** (no assessment yet) shown
-   first; **Recorded** and **All** show the rest. The page shows who the patient is and when the check
+2. Open **Clinician Assessment**. Today's patients are listed on the left, with **Pending** (no assessment
+   yet) shown first; **Recorded** and **All** show the rest. The page shows who the patient is and when the check
    started, never the chatbot's result.
 3. For a patient from another day, search by name, case number (the number alone is enough, for example
-   412), MR number or phone number (the last four digits are enough).
-4. Select **Record assessment**. Choose the **clinician triage** (Emergency, Seen today or Home care), the
+   412), MR number or phone number (the last four digits are enough). Results appear as you type.
+4. Select the patient. Their details open on the right. Choose the **clinician triage** (Emergency, Seen today or Home care), the
    **outcome at the hospital** if known (Admitted, Treated and sent home, or Referred elsewhere) and enter
    the clinical findings. Do not include patient names. Select **Save assessment**.
-5. To change an assessment, select **Edit** on its row. Only the doctor who recorded an assessment can edit
+5. To change an assessment, select the patient and then **Edit**. Only the doctor who recorded an assessment can edit
    it. Every change, with the earlier triage, is recorded in the Audit Log.
 
 ## 6. Announcements, availability and the study (Programme Leads)

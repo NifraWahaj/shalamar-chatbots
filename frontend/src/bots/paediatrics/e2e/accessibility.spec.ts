@@ -59,18 +59,15 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     test('the clinician assessment page and its form', async ({ page }) => {
       await signIn(page, 'assessor', '/assess');
       // Looked at, not saved, so it does not change the case other tests use.
-      await page.getByLabel('Search patients').fill('0111');
-      await page.getByLabel('Search patients').press('Enter'); // Ahmed's family
-      const patients = page.getByRole('table', { name: 'Patients' });
-      await expect(patients).toBeVisible();
+      await page.getByLabel('Search patients').fill('0111'); // Ahmed's family
+      const patients = page.getByRole('list', { name: 'Patient list' });
+      await expect(patients.getByRole('button')).toHaveCount(1);
       await expectAccessible(page, 'Clinician Assessment');
-      await patients
-        .getByRole('button', { name: /^(Record assessment|Edit)$/ })
-        .first()
-        .click();
+      await patients.getByRole('button').first().click();
+      const edit = page.getByRole('button', { name: 'Edit' });
+      if (await edit.isVisible()) await edit.click();
       await expect(page.getByRole('group', { name: /^Outcome at the hospital/ })).toBeVisible();
       await expectAccessible(page, 'Record assessment');
-      await close(page);
     });
 
     test('a case’s own controls, and a stopped case', async ({ page }) => {
