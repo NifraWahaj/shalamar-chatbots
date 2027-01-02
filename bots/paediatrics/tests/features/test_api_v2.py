@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from helpers import born
 
 from shalamar import accounts, api_v2, permissions
 
@@ -186,7 +187,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     # ---- the patient registry ----------------------------------------------------------------
     family = {
         "numbers": [{"phone": "0300 1112223", "relation": "Mother"}, {"phone": "0301 4445556", "relation": "Father"}],
-        "children": [{"name": "Hina Khan", "dob": "2024-02-01", "mr": "MR-901"}],
+        "children": [{"name": "Hina Khan", "dob": born(35), "mr": "MR-901"}],
     }
     res = sam.post(V2 + "/registry/families", json=family)
     check(
@@ -223,7 +224,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
         json={
             "numbers": [{"phone": "0302 7778889"}],
             "parent_agreed": True,
-            "children": [{"name": "Heena Khan", "dob": "2024-02-01"}],
+            "children": [{"name": "Heena Khan", "dob": born(35)}],
         },
     )
     check(
@@ -237,7 +238,7 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
             "numbers": [{"phone": "0302 7778889"}],
             "confirm_duplicate": True,
             "parent_agreed": True,
-            "children": [{"name": "Heena Khan", "dob": "2024-02-01"}],
+            "children": [{"name": "Heena Khan", "dob": born(35)}],
         },
     )
     check("and registered when staff confirm", res.status_code, 201)
@@ -270,14 +271,14 @@ def test_api_v2(check, client, staff_conv, staff_app, frontend_dist):
     )
 
     res = sam.post(
-        V2 + "/registry/children", json={"family": "923001112223", "child": {"name": "Ali Khan", "dob": "2025-01-10"}}
+        V2 + "/registry/children", json={"family": "923001112223", "child": {"name": "Ali Khan", "dob": born(23)}}
     )
     check("a child is added (201)", res.status_code, 201)
     ali = sam.post(V2 + "/registry/children/family", json=one).json()["children"]
     ali = next(k for k in ali if k["name"] == "Ali Khan")
     res = sam.patch(
         V2 + f"/registry/children/{ali['id']}",
-        json={"family": "923001112223", "child": {"name": "Ali Khan", "dob": "2025-01-10", "mr": "MR-950"}},
+        json={"family": "923001112223", "child": {"name": "Ali Khan", "dob": born(23), "mr": "MR-950"}},
     )
     check("and corrected", res.status_code, 200)
     res = sam.post(

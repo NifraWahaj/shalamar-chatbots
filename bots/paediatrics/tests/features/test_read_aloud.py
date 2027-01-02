@@ -11,7 +11,7 @@ Nothing here is allowed to cost a parent the question: a missing recording, a fa
 a family who wrote "voice off" all end with the question going out as text, exactly as before.
 """
 
-from helpers import Chat, OnWhatsApp, as_messages, e
+from helpers import Chat, OnWhatsApp, as_messages, born, e
 
 from shalamar import signup, translation, voice, whatsapp
 from shalamar.translation import _words
@@ -53,7 +53,7 @@ def says_how_to_start(replies) -> bool:
 def registered(tmp_path, name="aloud.db"):
     store = SQLiteStore(tmp_path / name)
     conv = Chat(Conversation(e, store, require_enrolment=True))
-    out = registration.register(store, STAFF, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}])
+    out = registration.register(store, STAFF, PHONE, "", [{"name": "Zara", "dob": born(36)}])
     return store, conv, out["codes"][0]["code"]
 
 

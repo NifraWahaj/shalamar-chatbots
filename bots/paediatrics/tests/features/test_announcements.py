@@ -10,7 +10,7 @@ or switched off is not sent to, and the reason is recorded. Nothing goes while t
 paused for everyone.
 """
 
-from helpers import notice_subjects
+from helpers import born, notice_subjects
 
 from shalamar import announcements, permissions
 from shalamar_paediatrics.staff import registration
@@ -22,7 +22,7 @@ ACTIVE, OLD, NEW, STOPPED = "923000009001", "923000009002", "923000009003", "923
 
 
 def family(store, phone, child, *, wrote_at=None, signed_in=True):
-    registration.register(store, STAFF, phone, "", [{"name": child, "dob": "2024-01-01"}])
+    registration.register(store, STAFF, phone, "", [{"name": child, "dob": born(36)}])
     if signed_in:
         store.grant_access(phone)
         for kid in store.children(store.household_for("phone", phone)):

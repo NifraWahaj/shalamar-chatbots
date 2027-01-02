@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+from helpers import born
 
 from shalamar import accounts, auth
 
@@ -135,7 +136,7 @@ def test_auth(check, staff_conv, live_server):
         {
             "numbers": [{"phone": "0300 1112223"}],
             "parent_agreed": True,
-            "children": [{"name": "Hina", "dob": "2024-02-01", "mr": "MR-901"}],
+            "children": [{"name": "Hina", "dob": born(35), "mr": "MR-901"}],
         },
     )
     check("staff can register a family", st, 201)
@@ -156,7 +157,7 @@ def test_auth(check, staff_conv, live_server):
             {
                 "numbers": [{"phone": "03001112223"}],
                 "parent_agreed": True,
-                "children": [{"name": "A", "dob": "2024-01-01"}],
+                "children": [{"name": "A", "dob": born(36)}],
             },
         )[0],
         400,
@@ -211,7 +212,7 @@ def test_auth(check, staff_conv, live_server):
         in sam.call(
             "PATCH",
             V2 + "/registry/children/nope",
-            {"family": "923001112223", "child": {"name": "X", "dob": "2024-01-01"}},
+            {"family": "923001112223", "child": {"name": "X", "dob": born(36)}},
         )[1].get("error", ""),
         True,
     )

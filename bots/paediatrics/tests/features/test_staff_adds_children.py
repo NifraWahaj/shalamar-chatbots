@@ -8,7 +8,7 @@ typing "someone else") tells them to bring the child in or call to have them add
 added and staff are not asked to approve anything. Children are added only on the staff portal.
 """
 
-from helpers import Chat, e
+from helpers import Chat, born, e
 
 from shalamar import access as acc
 from shalamar import registering
@@ -40,7 +40,7 @@ def words(replies):
 def test_staff_adds_children(check, tmp_path):
     store = SQLiteStore(tmp_path / "kids.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
-    home = signed_in(store, MOTHER, [{"name": "Ali", "dob": "2023-01-01"}])
+    home = signed_in(store, MOTHER, [{"name": "Ali", "dob": born(48)}])
 
     first = conv.handle("whatsapp", MOTHER, "hi")
     check(
@@ -71,7 +71,7 @@ def test_staff_adds_children(check, tmp_path):
     )
 
     # Staff add a child on the portal: the family sees them once they send that child's code.
-    added = registration.add_child(store, STAFF, MOTHER, {"name": "Sana", "dob": "2024-05-01"})
+    added = registration.add_child(store, STAFF, MOTHER, {"name": "Sana", "dob": born(32)})
     check("staff add a child", added.get("ok"), True)
     check(
         "not offered before the child's code is sent",

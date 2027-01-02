@@ -4,10 +4,11 @@ paediatric chatbot behind the platform's sign-up, as the shared number runs it."
 import json
 import uuid
 import weakref
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
+from shalamar import clock
 from shalamar.signup import SignUp
 from shalamar_paediatrics.description import DESCRIPTION as PAEDIATRIC
 from shalamar_paediatrics.rules.engine import Engine
@@ -241,3 +242,9 @@ def staff_server(conv, **kwargs):
 
     inner = getattr(conv, "conv", conv)
     return web.create_app(inner.store.platform, chatbots=[paediatric_loaded(inner)], **kwargs)
+
+
+def born(months: int) -> str:
+    """A date of birth that makes a child `months` old today (Pakistan time), so a test does not age
+    out of the chatbot's 2 to 59 months as the calendar moves on."""
+    return (clock.today() - timedelta(days=round((months + 0.5) * 30.4375))).isoformat()

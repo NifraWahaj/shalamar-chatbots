@@ -17,7 +17,7 @@ Two properties matter more than the rest:
 
 from pathlib import Path
 
-from helpers import Chat
+from helpers import Chat, born
 
 from shalamar import access as acc
 from shalamar_paediatrics import child_codes
@@ -85,7 +85,7 @@ def test_access(check, tmp_path):
     )
 
     store.enrol(PHONE, "MR-1", "", acc.otp_expiry(), programmes={"paediatrics"})
-    ayesha = store.register_child(store.household_for("whatsapp", PHONE), "Ayesha", dob="2024-01-01")
+    ayesha = store.register_child(store.household_for("whatsapp", PHONE), "Ayesha", dob=born(36))
     code = child_codes.issue(store, PHONE, ayesha.id, "test")
     asked = texts(conv.handle("whatsapp", PHONE, "hello"))
     check("enrolled number is asked for the code", "code" in asked, True)
@@ -121,7 +121,7 @@ def test_access(check, tmp_path):
     # Not agreeing: no questions are asked, and they can change their mind.
     phone2 = "923004349999"
     store.enrol(phone2, "MR-2", "", acc.otp_expiry(), programmes={"paediatrics"})
-    ali = store.register_child(store.household_for("whatsapp", phone2), "Ali", dob="2024-01-01")
+    ali = store.register_child(store.household_for("whatsapp", phone2), "Ali", dob=born(36))
     code2 = child_codes.issue(store, phone2, ali.id, "test")
     conv.handle("whatsapp", phone2, code2)
     conv.handle("whatsapp", phone2, "English")

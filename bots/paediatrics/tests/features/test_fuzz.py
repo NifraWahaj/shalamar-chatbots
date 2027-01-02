@@ -27,7 +27,7 @@ from __future__ import annotations
 import os
 import random
 
-from helpers import CH, e
+from helpers import CH, born, e
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.rules.questions import collect_signs
@@ -87,7 +87,7 @@ def family(tmp_path, seed: int):
     conv = Conversation(e, store, require_enrolment=True)
     phone = f"9230011{seed % 100000:05d}"
     out = registration.register(
-        store, STAFF, phone, "", [{"name": "Ali", "dob": "2023-06-01"}, {"name": "Sara", "dob": "2025-09-01"}]
+        store, STAFF, phone, "", [{"name": "Ali", "dob": born(43)}, {"name": "Sara", "dob": born(16)}]
     )
     return store, conv, phone, [c["code"] for c in out["codes"]]
 

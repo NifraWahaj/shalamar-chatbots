@@ -8,7 +8,7 @@ injury), and a check-in's outcome, whether better or not.
 
 from datetime import UTC, datetime, timedelta
 
-from helpers import Chat, as_messages, e
+from helpers import Chat, as_messages, born, e
 from test_checkins import finish
 
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -33,7 +33,7 @@ def test_in_the_consent(check, tmp_path):
     store = SQLiteStore(tmp_path / "c.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
     out = registration.register(
-        store, {"name": "D", "username": "d"}, "03000004333", "MR-1", [{"name": "Ali", "dob": "2024-01-01"}]
+        store, {"name": "D", "username": "d"}, "03000004333", "MR-1", [{"name": "Ali", "dob": born(36)}]
     )
     conv.handle(CH, "923000004333", out["codes"][0]["code"])
     # Said in full in the consent itself, before they agree.
@@ -54,7 +54,7 @@ def test_on_an_emergency_told_at_once(check, tmp_path):
     store = SQLiteStore(tmp_path / "e.db")
     conv = Conversation(e, store, require_enrolment=False)
     check("emergency words", text(conv.handle(CH, "923000000102", "she is not breathing")).endswith(SHORT), True)
-    store.register_child(store.household_for(CH, "923000000103"), "Sana", dob="2023-01-01")
+    store.register_child(store.household_for(CH, "923000000103"), "Sana", dob=born(48))
     conv.greeting(CH, "923000000103")
     conv.handle(CH, "923000000103", "yes")
     check("an injury", text(conv.handle(CH, "923000000103", "she fell off the bed")).endswith(SHORT), True)

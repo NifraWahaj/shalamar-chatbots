@@ -12,7 +12,7 @@ no longer repeats it with "seen today": the last question, "Is anything else wor
 covers it.
 """
 
-from helpers import e
+from helpers import born, e
 
 from shalamar.typed import phrase_with
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -55,9 +55,9 @@ def colour(replies):
 def test_vomiting_is_one_question(check, tmp_path):
     conv = Conversation(e, SQLiteStore(tmp_path / "v.db"), require_enrolment=False)
     home = conv.store.household_for(CH, "923000005001")
-    conv.store.register_child(home, "Ali", dob="2023-01-01")
+    conv.store.register_child(home, "Ali", dob=born(48))
     home2 = conv.store.household_for(CH, "923000005002")
-    conv.store.register_child(home2, "Sara", dob="2023-01-01")
+    conv.store.register_child(home2, "Sara", dob=born(48))
 
     vomits = run(conv, "923000005001", "she is vomiting", yes={"vomits_everything"})
     check("yes to vomiting everything: emergency", colour(vomits), "pink")
@@ -75,7 +75,7 @@ def test_out_of_scope_named_back(check, tmp_path):
 
     conv = Conversation(e, SQLiteStore(tmp_path / "o.db"), require_enrolment=False)
     home = conv.store.household_for(CH, "923000005003")
-    conv.store.register_child(home, "Musa", dob="2023-01-01")
+    conv.store.register_child(home, "Musa", dob=born(48))
     out = run(
         conv,
         "923000005003",

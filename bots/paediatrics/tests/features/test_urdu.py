@@ -8,7 +8,7 @@ their instructions and retries, the buttons and the danger signs' heading. Typed
 the buttons do, "wapas" goes back, and "nahi" on the temperature means it was not measured.
 """
 
-from helpers import Chat, as_messages, e
+from helpers import Chat, as_messages, born, e
 
 from shalamar.translation import _words
 
@@ -53,9 +53,7 @@ PHONE = "923000007001"
 def urdu_family(tmp_path, language="Urdu – اردو"):
     store = SQLiteStore(tmp_path / "u.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
-    out = registration.register(
-        store, {"name": "N", "username": "n"}, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}]
-    )
+    out = registration.register(store, {"name": "N", "username": "n"}, PHONE, "", [{"name": "Zara", "dob": born(36)}])
     for text in (out["codes"][0]["code"], language, "I agree", "Yes"):
         conv.handle(CH, PHONE, text)
     conv.handle(CH, PHONE, "Yes")
@@ -276,7 +274,7 @@ def test_switching_language_carries_on(check, tmp_path):
     store = SQLiteStore(tmp_path / "switch.db")
     conv = Conversation(e, store, require_enrolment=False)
     who = "923000008801"
-    store.register_child(store.household_for("phone", who), "Ali", dob="2024-04-01")
+    store.register_child(store.household_for("phone", who), "Ali", dob=born(33))
     conv.greeting("whatsapp", who)
     conv.handle("whatsapp", who, "yes")
     out = conv.handle("whatsapp", who, "urdu")

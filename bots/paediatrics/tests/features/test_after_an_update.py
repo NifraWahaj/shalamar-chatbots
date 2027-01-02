@@ -7,7 +7,7 @@ uv run pytest bots/paediatrics/tests/features/test_after_an_update.py
 import copy
 
 import pytest
-from helpers import OnWhatsApp
+from helpers import OnWhatsApp, born
 
 from shalamar import lines, signup, staff_actions
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -35,7 +35,7 @@ def updated(tmp_path):
 @pytest.fixture
 def conv(tmp_path):
     store = SQLiteStore(tmp_path / "update.db")
-    store.register_child(store.household_for("phone", MUM), "Sana", dob="2024-01-01")
+    store.register_child(store.household_for("phone", MUM), "Sana", dob=born(36))
     c = Conversation(Engine(), store, require_enrolment=False)
     c.greeting(CH, MUM)
     return c

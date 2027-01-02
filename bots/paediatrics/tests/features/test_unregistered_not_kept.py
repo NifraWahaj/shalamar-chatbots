@@ -3,7 +3,7 @@
 uv run pytest tests/features/test_unregistered_not_kept.py
 """
 
-from helpers import Chat, e
+from helpers import Chat, born, e
 
 from shalamar.chatlog import NOT_KEPT
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -58,7 +58,7 @@ def test_a_voice_note_from_an_unregistered_number_gets_only_the_register_reply(c
 def test_a_number_waiting_for_its_code_still_gets_the_emergency_reply(check, tmp_path):
     store = SQLiteStore(tmp_path / "u.db")
     conv = Conversation(e, store, require_enrolment=True)
-    registration.register(store, {"name": "N", "username": "n"}, FAMILY, "", [{"name": "Zara", "dob": "2024-01-01"}])
+    registration.register(store, {"name": "N", "username": "n"}, FAMILY, "", [{"name": "Zara", "dob": born(36)}])
     out = conv.handle(CH, FAMILY, "my baby is not breathing")
     check("the emergency reply", [r.data.get("colour") for r in out if r.kind == "result"], ["pink"])
 
@@ -66,9 +66,7 @@ def test_a_number_waiting_for_its_code_still_gets_the_emergency_reply(check, tmp
 def test_a_registered_familys_words_are_still_kept(check, tmp_path):
     store = SQLiteStore(tmp_path / "u.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))  # sign-up, then the chatbot
-    code = registration.register(
-        store, {"name": "N", "username": "n"}, FAMILY, "", [{"name": "Zara", "dob": "2024-01-01"}]
-    )
+    code = registration.register(store, {"name": "N", "username": "n"}, FAMILY, "", [{"name": "Zara", "dob": born(36)}])
     conv.handle(CH, FAMILY, code["codes"][0]["code"])
     # Before the consent, only that a code was sent and that it was right (chatlog.BEFORE_CONSENT).
     check("the code: whether it was right, never the code", texts(store, FAMILY)[0], ("in", "(sent a code: accepted)"))

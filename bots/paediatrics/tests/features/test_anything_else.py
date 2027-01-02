@@ -6,7 +6,7 @@ Asked last, after every guideline question, unless the result is already an emer
 emergency, recorded as outside the guideline (OTHER_WORRY); no leaves the result as it was.
 """
 
-from helpers import e
+from helpers import born, e
 
 from shalamar_paediatrics.conversation import prompts
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -20,7 +20,7 @@ def play(conv, phone, worry, yes=()):
     """A check where the signs in `yes` are present, answering `worry` to the last question.
     Returns (every question asked, the result)."""
     store = conv.store
-    store.register_child(store.household_for(CH, phone), "Sana", dob="2023-01-01")
+    store.register_child(store.household_for(CH, phone), "Sana", dob=born(48))
     conv.greeting(CH, phone)
     out = conv.handle(CH, phone, "yes")
     out += conv.handle(CH, phone, "she has a cough")

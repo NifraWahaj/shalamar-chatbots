@@ -8,6 +8,8 @@ the new outcome says whether the advice changed, and a correction never
 quietly talks a family out of emergency care.
 """
 
+from helpers import born
+
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.reading.commands import _wants_back
 from shalamar_paediatrics.rules.engine import Engine
@@ -33,7 +35,7 @@ def test_go_back(check, tmp_path):
     store = SQLiteStore(tmp)
     e = Engine()
     conv = Conversation(e, store, require_enrolment=False)
-    store.register_child(store.household_for("phone", PHONE), "Sana", dob="2023-01-01")
+    store.register_child(store.household_for("phone", PHONE), "Sana", dob=born(48))
     conv.greeting(CH, PHONE)
     conv.handle(CH, PHONE, "yes")
     conv.handle(CH, PHONE, "she is unwell")

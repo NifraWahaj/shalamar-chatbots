@@ -8,7 +8,7 @@ switch, instead of dropping it. At the end of a check, a child still locked is n
 to unlock them.
 """
 
-from helpers import Chat, e
+from helpers import Chat, born, e
 
 from shalamar import signup
 from shalamar.codes import codes_in
@@ -24,7 +24,7 @@ RULES = e.rules["child_codes"]
 def family(tmp_path, phone, names=("Ali", "Sara")):
     store = SQLiteStore(tmp_path / f"{phone}.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
-    kids = [{"name": n, "dob": "2024-01-01"} for n in names]
+    kids = [{"name": n, "dob": born(36)} for n in names]
     out = registration.register(store, STAFF, phone, "", kids)
     return store, conv, [c["code"] for c in out["codes"]]
 

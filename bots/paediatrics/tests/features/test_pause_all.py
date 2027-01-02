@@ -9,7 +9,7 @@ told once that it is available again, and everything carries on as before.
 
 from datetime import UTC, datetime, timedelta
 
-from helpers import OnWhatsApp, router_for
+from helpers import OnWhatsApp, born, router_for
 
 from shalamar import signup, staff_actions
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -26,8 +26,8 @@ def test_pause_all(check, tmp_path):
     e = Engine()
     rules = {**e.rules["availability"], **signup.WORDS["availability"]}  # resumed_all is the platform's
     conv = OnWhatsApp(Conversation(e, store, require_enrolment=False))
-    store.register_child(store.household_for("phone", SANA_MUM), "Sana", dob="2024-01-01")
-    store.register_child(store.household_for("phone", ALI_MUM), "Ali", dob="2023-01-01")
+    store.register_child(store.household_for("phone", SANA_MUM), "Sana", dob=born(36))
+    store.register_child(store.household_for("phone", ALI_MUM), "Ali", dob=born(48))
     conv.greeting(CH, SANA_MUM)
     conv.handle(CH, SANA_MUM, "yes")
     conv.handle(CH, SANA_MUM, "she has fever")

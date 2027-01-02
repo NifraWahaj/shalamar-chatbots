@@ -12,7 +12,7 @@ shows where it came from, who moved it and when, the way a paper chart is correc
 """
 
 import pytest
-from helpers import Chat, e
+from helpers import Chat, born, e
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.staff import movecase, registration
@@ -31,7 +31,7 @@ def family(tmp_path, name="move.db"):
         STAFF,
         MOTHER,
         "",
-        [{"name": "Hina", "dob": "2023-01-01"}, {"name": "Sara", "dob": "2024-06-01"}],
+        [{"name": "Hina", "dob": born(48)}, {"name": "Sara", "dob": born(31)}],
     )
     store.grant_access(MOTHER)
     store.set_consent(MOTHER, "paediatrics", "agreed")
@@ -82,7 +82,7 @@ def test_the_case_page_shows_the_move(check, tmp_path):
 def test_it_will_not_cross_families(check, tmp_path):
     """The rule that matters: one family's clinical record must never land in another's."""
     store, kids, aid = family(tmp_path, "cross.db")
-    registration.register(store, STAFF, "923000009602", "", [{"name": "Bilal", "dob": "2023-05-05"}])
+    registration.register(store, STAFF, "923000009602", "", [{"name": "Bilal", "dob": born(43)}])
     elsewhere = store.children(store.household_for("phone", "923000009602"))[0]
 
     with pytest.raises(movecase.Refused) as refused:
@@ -119,7 +119,7 @@ def test_the_answers_travel_with_it(check, tmp_path):
         STAFF,
         MOTHER,
         "",
-        [{"name": "Hina", "dob": "2023-01-01"}, {"name": "Sara", "dob": "2024-06-01"}],
+        [{"name": "Hina", "dob": born(48)}, {"name": "Sara", "dob": born(31)}],
     )
     store.grant_access(MOTHER)
     store.set_consent(MOTHER, "paediatrics", "agreed")

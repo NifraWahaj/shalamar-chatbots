@@ -10,7 +10,7 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-from helpers import CH, Chat, e, paediatric_case
+from helpers import CH, Chat, born, e, paediatric_case
 from helpers import handed_back as _handed_back
 
 from shalamar import access as acc
@@ -82,7 +82,7 @@ def test_language_typed_at_the_consent(check, tmp_path):
     store = SQLiteStore(tmp_path / "c.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
     staff = {"id": "", "username": "test", "name": "Test"}
-    code = registration.register(store, staff, "923000005006", "", [{"name": "Zara", "dob": "2026-04-01"}])["codes"][0][
+    code = registration.register(store, staff, "923000005006", "", [{"name": "Zara", "dob": born(9)}])["codes"][0][
         "code"
     ]
     conv.handle(CH, "923000005006", code)
@@ -99,7 +99,7 @@ def test_voice_notes_asked_after_a_no_then_a_yes(check, tmp_path):
     conv = Chat(Conversation(e, store, require_enrolment=True))
     staff = {"id": "", "username": "test", "name": "Test"}
     phone = "923000005007"
-    code = registration.register(store, staff, phone, "", [{"name": "Zara", "dob": "2026-04-01"}])["codes"][0]["code"]
+    code = registration.register(store, staff, phone, "", [{"name": "Zara", "dob": born(9)}])["codes"][0]["code"]
     conv.handle(CH, phone, code)
     conv.handle(CH, phone, "Urdu")
     conv.handle(CH, phone, "nahi")  # does not agree
@@ -117,7 +117,7 @@ def test_a_wrong_code_in_the_middle_of_a_check_is_not_an_answer(check, tmp_path)
     conv = Chat(Conversation(e, store, require_enrolment=True))
     staff = {"id": "", "username": "test", "name": "Test"}
     phone = "923000005008"
-    code = registration.register(store, staff, phone, "", [{"name": "Hamza", "dob": "2024-06-01"}])["codes"][0]["code"]
+    code = registration.register(store, staff, phone, "", [{"name": "Hamza", "dob": born(31)}])["codes"][0]["code"]
     for text in (code, "English", "I agree", "Yes", "yes", "asdf qwer", "zzz"):
         conv.handle(CH, phone, text)
     check("at the harm question", store.get_conversation(CH, phone)["stage"], "harm_check")

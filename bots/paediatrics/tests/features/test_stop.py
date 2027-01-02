@@ -7,7 +7,7 @@ Stopped means: the family's messages are kept, and each one only gets the polite
 emergency included: the notice says what to do in one. They are told once that it is available again.
 """
 
-from helpers import OnWhatsApp, listed, paediatric_case
+from helpers import OnWhatsApp, born, listed, paediatric_case
 
 from shalamar import staff_actions
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -24,7 +24,7 @@ def test_stop(check, tmp_path):
     e = Engine()
     conv = OnWhatsApp(Conversation(e, store, require_enrolment=False))
     home = store.household_for("phone", PHONE)
-    store.register_child(home, "Sana", dob="2024-01-01")
+    store.register_child(home, "Sana", dob=born(36))
 
     conv.greeting(CH, PHONE)
     conv.handle(CH, PHONE, "yes")
