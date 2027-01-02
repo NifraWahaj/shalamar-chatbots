@@ -52,9 +52,9 @@ export const STAGES: Stage[] = [
         title: 'Record a clinician assessment',
         needs: ['record_findings'],
         steps: [
-          'Examine the patient first. Open Clinician Assessment: today’s patients are listed, with those still pending first.',
-          'Select Record assessment, choose the clinician triage, the outcome at the hospital if known, and enter your findings.',
-          'The chatbot result is never shown on this page. You can edit only the assessments you recorded yourself.',
+          'Examine the patient first. Open Clinician Assessment: today’s patients are listed on the left, with those still pending first.',
+          'Select the patient, then choose the clinician triage, the outcome at the hospital if known, and enter your findings.',
+          'The chatbot result is never shown on this page. To change an assessment you recorded yourself, select the patient and then Edit.',
         ],
       },
       {
