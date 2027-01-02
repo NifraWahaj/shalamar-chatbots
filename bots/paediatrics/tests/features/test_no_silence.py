@@ -15,7 +15,7 @@ their further messages in that chat go to the doctor alone, as in any chat with 
 import sqlite3
 
 import pytest
-from helpers import Chat, OnWhatsApp, as_messages, e, paediatric_case
+from helpers import Chat, OnWhatsApp, as_messages, born, e, paediatric_case
 from helpers import handed_back as _handed_back
 
 from shalamar import staff_actions
@@ -78,7 +78,7 @@ def silences(tmp_path):
             return "30" if state["pending"] == "breaths_per_minute" else "2"
         return "no" if spec.get("polarity", "yes") == "yes" else "yes"
 
-    code = registration.register(store, STAFF, "03000004333", "MR-9", [{"name": "Khadija", "dob": "2025-04-01"}])
+    code = registration.register(store, STAFF, "03000004333", "MR-9", [{"name": "Khadija", "dob": born(21)}])
     p = "923000004333"
     probe("923009999999", "an unregistered number")
     probe(p, "registered, before the code")
@@ -119,7 +119,7 @@ def silences(tmp_path):
     conv.start_checkin(store.due_checkins(CH, "2100-01-01T00:00:00")[0])
     probe(p, "a check-in")
 
-    code2 = registration.register(store, STAFF, "03004340334", "MR-10", [{"name": "Ali", "dob": "2024-01-01"}])
+    code2 = registration.register(store, STAFF, "03004340334", "MR-10", [{"name": "Ali", "dob": born(36)}])
     q = "923004340334"
     conv.handle(CH, q, code2["codes"][0]["code"])
     conv.handle(CH, q, "I don't agree")
@@ -150,7 +150,7 @@ def test_doctor_chat_confirmed_once(check, tmp_path):
     store = SQLiteStore(tmp_path / "d.db")
     conv = OnWhatsApp(Conversation(e, store, require_enrolment=False))
     p = "923000001234"
-    store.register_child(store.household_for(CH, p), "Ali", dob="2024-01-01")
+    store.register_child(store.household_for(CH, p), "Ali", dob=born(36))
     conv.greeting(CH, p)
     conv.handle(CH, p, "yes")
     conv.handle(CH, p, "he has fever")
@@ -170,7 +170,7 @@ def test_thanks_after_a_result(check, tmp_path):
     store = SQLiteStore(tmp_path / "t.db")
     conv = Conversation(e, store, require_enrolment=False)
     p = "923000001235"
-    store.register_child(store.household_for(CH, p), "Sana", dob="2024-01-01")
+    store.register_child(store.household_for(CH, p), "Sana", dob=born(36))
     conv.greeting(CH, p)
     conv.handle(CH, p, "yes")
     conv.handle(CH, p, "she has a cough")

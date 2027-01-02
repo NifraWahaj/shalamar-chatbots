@@ -9,7 +9,7 @@ with a fever is not told to come if they "develop a fever", nor a child breathin
 otherwise the 72 hours.
 """
 
-from helpers import e
+from helpers import born, e
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
@@ -42,7 +42,7 @@ def run(conv, phone, first, yes=(), breaths="30"):
 
 def _conv(tmp_path, phone):
     conv = Conversation(e, SQLiteStore(tmp_path / "r.db"), require_enrolment=False)
-    conv.store.register_child(conv.store.household_for(CH, phone), "Bilal", dob="2024-01-01")
+    conv.store.register_child(conv.store.household_for(CH, phone), "Bilal", dob=born(36))
     return conv
 
 

@@ -3,7 +3,7 @@
 uv run pytest tests/features/test_assign.py
 """
 
-from helpers import listed, paediatric_calls
+from helpers import born, listed, paediatric_calls
 
 from shalamar import accounts, assign, cases
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -19,7 +19,7 @@ def test_assign(check, tmp_path):
     store = SQLiteStore(tmp_path / "assign.db")
     e = Engine()
     conv = Conversation(e, store, require_enrolment=False)
-    store.register_child(store.household_for("phone", "923000005001"), "Sana", dob="2024-01-01")
+    store.register_child(store.household_for("phone", "923000005001"), "Sana", dob=born(36))
     conv.greeting("whatsapp", "923000005001")
     conv.handle("whatsapp", "923000005001", "yes")
     conv.handle("whatsapp", "923000005001", "she has fever")

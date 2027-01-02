@@ -7,7 +7,7 @@ phrases that only look like one are not (rulebook, `injury`).
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from helpers import e
+from helpers import born, e
 from test_emergency_while_code_waits import _emergency, family  # noqa: F401 - the fixture
 
 from shalamar_paediatrics import child_codes
@@ -28,7 +28,7 @@ STEPS = {
 @pytest.fixture
 def conv(tmp_path):
     c = Conversation(e, SQLiteStore(tmp_path / "i.db"), require_enrolment=False)
-    c.store.register_child(c.store.household_for(CH, PHONE), "Sana", dob="2023-01-01")
+    c.store.register_child(c.store.household_for(CH, PHONE), "Sana", dob=born(48))
     return c
 
 
@@ -143,7 +143,7 @@ def test_during_sign_up(check, family):  # noqa: F811
     conv, _router, say, _sign_up, _reissue, alerts = family
     store, phone = conv.store, "923000007001"
     store.enrol(phone, "MR-1", "", (datetime.now(UTC) + timedelta(hours=1)).isoformat(), programmes={"paediatrics"})
-    kid = store.register_child(store.household_for("whatsapp", phone), "Ayesha", dob="2024-01-01")
+    kid = store.register_child(store.household_for("whatsapp", phone), "Ayesha", dob=born(36))
     code = child_codes.issue(store, phone, kid.id, "test")
     check("before the code: only the code reply", _emergency(say("she fell off the bed")), False)
     say(code)

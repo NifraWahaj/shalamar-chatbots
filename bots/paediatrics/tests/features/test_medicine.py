@@ -10,7 +10,7 @@ alert, and stops the reminders. Nothing goes out while the chatbot is stopped or
 
 from datetime import UTC, date, datetime, timedelta, timezone
 
-from helpers import listed, paediatric_calls, paediatric_case, router_for
+from helpers import born, listed, paediatric_calls, paediatric_case, router_for
 
 from shalamar import accounts, medicine
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -80,7 +80,7 @@ def test_medicine(check, tmp_path):
     e = Engine()
     rules = e.rules["medicine"]
     conv = Conversation(e, store, require_enrolment=False)
-    store.register_child(store.household_for("phone", MUM), "Ali", dob="2024-04-01")
+    store.register_child(store.household_for("phone", MUM), "Ali", dob=born(33))
     conv.greeting(CH, MUM)
     conv.handle(CH, MUM, "yes")
     conv.handle(CH, MUM, "cough")
@@ -385,7 +385,7 @@ def test_a_reminder_that_could_not_be_sent_is_not_recorded_as_sent(check, tmp_pa
     store = SQLiteStore(tmp_path / "failed.db")
     e = Engine()
     conv = Conversation(e, store, require_enrolment=False)
-    store.register_child(store.household_for("phone", MUM), "Ali", dob="2024-04-01")
+    store.register_child(store.household_for("phone", MUM), "Ali", dob=born(33))
     conv.greeting(CH, MUM)
     conv.handle(CH, MUM, "yes")
     conv.handle(CH, MUM, "cough")
@@ -422,7 +422,7 @@ def test_the_family_can_stop_the_reminders(check, tmp_path):
     e = Engine()
     rules = e.rules["medicine"]
     conv = Conversation(e, store, require_enrolment=False)
-    store.register_child(store.household_for("phone", MUM), "Ali", dob="2024-04-01")
+    store.register_child(store.household_for("phone", MUM), "Ali", dob=born(33))
     conv.greeting(CH, MUM)
     conv.handle(CH, MUM, "yes")
     conv.handle(CH, MUM, "cough")

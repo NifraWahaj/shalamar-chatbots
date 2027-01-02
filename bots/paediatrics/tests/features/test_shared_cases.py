@@ -15,7 +15,7 @@ from typing import ClassVar
 
 import pytest
 from fastapi.testclient import TestClient
-from helpers import paediatric_calls, registered_for
+from helpers import born, paediatric_calls, registered_for
 from test_router import PHONE, SAMPLE, SAMPLE_DESCRIPTION, FakeBot, Phone
 
 from shalamar import accounts, audit_log, cases, plug, programmes, staff_actions
@@ -94,7 +94,7 @@ def portal(staff_app, staff_conv, sample):
     )
     store = staff_conv.store
     registration.register(
-        store, {"id": "x", "username": "nurse", "name": "Nurse"}, PHONE, "", [{"name": "Zara", "dob": "2024-01-01"}]
+        store, {"id": "x", "username": "nurse", "name": "Nurse"}, PHONE, "", [{"name": "Zara", "dob": born(36)}]
     )
     registered_for(store, PHONE, {"paediatrics", SAMPLE})
     for username, works in (("dr.both", ["paediatrics", SAMPLE]), ("dr.peds", ["paediatrics"])):

@@ -4,7 +4,7 @@ first messages that are not about the child.
     uv run pytest tests/features/test_family_numbers.py
 """
 
-from helpers import Chat, OnWhatsApp, paediatric_case
+from helpers import Chat, OnWhatsApp, born, paediatric_case
 from helpers import handed_back as _handed_back
 
 from shalamar import staff_actions
@@ -48,11 +48,11 @@ def test_family_numbers(check, tmp_path):
         {"phone": "03001110001", "relation": "Mother"},
         {"phone": "03001110002", "relation": "Father"},
     ]
-    refused = registration.register(store, STAFF, "", "MR-1", [{"name": "Sana", "dob": "2023-05-01"}], numbers=three)
+    refused = registration.register(store, STAFF, "", "MR-1", [{"name": "Sana", "dob": born(44)}], numbers=three)
     check(
         "a second number is refused", refused.get("error"), "A family has one number: the parent who uses the chatbot."
     )
-    out = registration.register(store, STAFF, "", "MR-1", [{"name": "Sana", "dob": "2023-05-01"}], numbers=three[:1])
+    out = registration.register(store, STAFF, "", "MR-1", [{"name": "Sana", "dob": born(44)}], numbers=three[:1])
     check("one number registered, with its code", len(out.get("codes", [])), 1)
     check("there is no adding a number later", hasattr(registration, "add_number"), False)
     m = "923001110001"
@@ -64,27 +64,25 @@ def test_family_numbers(check, tmp_path):
             STAFF,
             "",
             "MR-2",
-            [{"name": "X", "dob": "2023-01-01"}],
+            [{"name": "X", "dob": born(48)}],
             numbers=[{"phone": "03009990001"}, {"phone": "03009990001"}],
         ),
         True,
     )
     check(
         "a number already in a family is refused",
-        "error" in registration.register(store, STAFF, "03001110001", "MR-3", [{"name": "X", "dob": "2023-01-01"}]),
+        "error" in registration.register(store, STAFF, "03001110001", "MR-3", [{"name": "X", "dob": born(48)}]),
         True,
     )
     # MR numbers belong to children, and are optional until the EMR is linked
-    ok = registration.register(store, STAFF, "03006660001", "", [{"name": "Rida", "dob": "2023-03-01", "mr": "MR-777"}])
+    ok = registration.register(store, STAFF, "03006660001", "", [{"name": "Rida", "dob": born(46), "mr": "MR-777"}])
     check("no family MR is needed", ok.get("ok"), True)
     check(
         "no child MR is needed either",
-        registration.register(store, STAFF, "03006660009", "", [{"name": "Hadi", "dob": "2023-03-01"}]).get("ok"),
+        registration.register(store, STAFF, "03006660009", "", [{"name": "Hadi", "dob": born(46)}]).get("ok"),
         True,
     )
-    dup = registration.register(
-        store, STAFF, "03006660002", "", [{"name": "Rida", "dob": "2023-03-01", "mr": "mr-777"}]
-    )
+    dup = registration.register(store, STAFF, "03006660002", "", [{"name": "Rida", "dob": born(46), "mr": "mr-777"}])
     check(
         "a child MR already on record is refused, pointing to that family",
         "already registered" in dup.get("error", "") and "...0001" in dup.get("error", ""),
@@ -98,14 +96,14 @@ def test_family_numbers(check, tmp_path):
             STAFF,
             "03006660003",
             "",
-            [{"name": "A", "dob": "2023-01-01", "mr": "MR-8"}, {"name": "B", "dob": "2023-01-01", "mr": "MR-8"}],
+            [{"name": "A", "dob": born(48), "mr": "MR-8"}, {"name": "B", "dob": born(48), "mr": "MR-8"}],
         ),
         True,
     )
     check(
         "adding a child whose MR is in another family is refused",
         "error"
-        in registration.add_child(store, STAFF, "923006660009", {"name": "Rida", "dob": "2023-03-01", "mr": "MR-777"}),
+        in registration.add_child(store, STAFF, "923006660009", {"name": "Rida", "dob": born(46), "mr": "MR-777"}),
         True,
     )
     # Without an MR: the same date of birth and a similar name is a possible duplicate
@@ -114,7 +112,7 @@ def test_family_numbers(check, tmp_path):
         STAFF,
         "03005550001",
         "",
-        [{"name": "Ayesha", "dob": "2024-03-02"}],
+        [{"name": "Ayesha", "dob": born(34)}],
         numbers=[{"phone": "03005550001", "relation": "Mother"}],
     )
     d = registration.register(
@@ -122,7 +120,7 @@ def test_family_numbers(check, tmp_path):
         STAFF,
         "03005550002",
         "",
-        [{"name": "Aisha", "dob": "2024-03-02"}],
+        [{"name": "Aisha", "dob": born(34)}],
         numbers=[{"phone": "03005550002", "relation": "Father"}],
     )
     check("same birthday, similar name: staff are asked first", d.get("needs_confirm"), True)
@@ -133,7 +131,7 @@ def test_family_numbers(check, tmp_path):
         STAFF,
         "03005550002",
         "",
-        [{"name": "Aisha", "dob": "2024-03-02"}],
+        [{"name": "Aisha", "dob": born(34)}],
         numbers=[{"phone": "03005550002", "relation": "Father"}],
         confirm_duplicate=True,
     )
@@ -145,19 +143,17 @@ def test_family_numbers(check, tmp_path):
     )
     check(
         "a different name on the same birthday is not flagged",
-        registration.register(store, STAFF, "03005550003", "", [{"name": "Hamza", "dob": "2024-03-02"}]).get("ok"),
+        registration.register(store, STAFF, "03005550003", "", [{"name": "Hamza", "dob": born(34)}]).get("ok"),
         True,
     )
     check(
         "the same name on a different birthday is not flagged",
-        registration.register(store, STAFF, "03005550004", "", [{"name": "Ayesha", "dob": "2022-07-09"}]).get("ok"),
+        registration.register(store, STAFF, "03005550004", "", [{"name": "Ayesha", "dob": born(53)}]).get("ok"),
         True,
     )
     check(
         "adding a likely duplicate child to another family asks first",
-        registration.add_child(store, STAFF, "923005550003", {"name": "Aysha", "dob": "2024-03-02"}).get(
-            "needs_confirm"
-        ),
+        registration.add_child(store, STAFF, "923005550003", {"name": "Aysha", "dob": born(34)}).get("needs_confirm"),
         True,
     )
     fam = registration.family(store, m)

@@ -15,7 +15,7 @@ is a chain of hashes - so the old number stays in the history with an entry sayi
 went. Anything that lets the wrong phone back in is deleted, not moved.
 """
 
-from helpers import Chat, e, paediatric_calls
+from helpers import Chat, born, e, paediatric_calls
 
 from shalamar import audit_log, numbers
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -31,7 +31,7 @@ STAFF = {"name": "Nurse Test", "username": "nurse"}
 def test_a_wrong_digit_can_be_corrected(check, tmp_path):
     store = SQLiteStore(tmp_path / "num.db")
     conv = Chat(Conversation(e, store, require_enrolment=True))
-    registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": "2023-01-01"}])
+    registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": born(48)}])
     store.grant_access(WRONG)
     store.set_consent(WRONG, "paediatrics", "agreed")
     store.set_study(WRONG, "paediatrics", True)
@@ -67,8 +67,8 @@ def test_a_wrong_digit_can_be_corrected(check, tmp_path):
 
 def test_what_it_refuses(check, tmp_path):
     store = SQLiteStore(tmp_path / "num2.db")
-    registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": "2023-01-01"}])
-    registration.register(store, STAFF, OTHER, "MR-200", [{"name": "Sara", "dob": "2022-05-05"}])
+    registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": born(48)}])
+    registration.register(store, STAFF, OTHER, "MR-200", [{"name": "Sara", "dob": born(55)}])
 
     check(
         "a number already registered to someone else",
@@ -90,7 +90,7 @@ def test_what_it_refuses(check, tmp_path):
 
 def test_staff_can_change_a_family_s_language(check, tmp_path):
     store = SQLiteStore(tmp_path / "lang.db")
-    registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": "2023-01-01"}])
+    registration.register(store, STAFF, WRONG, "MR-100", [{"name": "Ali", "dob": born(48)}])
     store.set_family_language(WRONG, "ur")
 
     check("set", numbers.set_language(store, STAFF, WRONG, "en").get("ok"), True)

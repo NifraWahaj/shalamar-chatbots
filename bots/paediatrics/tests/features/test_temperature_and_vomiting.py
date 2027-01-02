@@ -12,7 +12,7 @@ doctor: it never changes a result.
 import json
 
 import pytest
-from helpers import CH, e
+from helpers import CH, born, e
 
 from shalamar import chart
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -41,7 +41,7 @@ class Check:
     def __init__(self, tmp_path, language=None):
         self.store = SQLiteStore(tmp_path / "t.db")
         self.conv = Conversation(e, self.store, require_enrolment=False)
-        self.store.register_child(self.store.household_for(CH, PHONE), "Sana", dob="2023-01-01")
+        self.store.register_child(self.store.household_for(CH, PHONE), "Sana", dob=born(48))
         if language:
             self.store.set_family_language(PHONE, language)
         for text in ("hi", "yes", "she is unwell"):

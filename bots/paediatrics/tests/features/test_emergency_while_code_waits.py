@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from helpers import app_conversation, router_for
+from helpers import app_conversation, born, router_for
 
 from shalamar import access as acc
 from shalamar import whatsapp
@@ -46,7 +46,7 @@ def family(tmp_path, monkeypatch):
         store = conv.store
         store.enrol(phone, "MR-1", "", acc.otp_expiry(), programmes={"paediatrics"})
         home = store.household_for("whatsapp", phone)
-        kids = [store.register_child(home, name, dob="2024-01-01") for name in names]
+        kids = [store.register_child(home, name, dob=born(36)) for name in names]
         say(child_codes.issue(store, phone, kids[0].id, "test"), phone)
         say(language, phone)
         say("1", phone)  # I agree
@@ -91,7 +91,7 @@ def test_never_accepted_gets_only_the_code_reply(check, family):
     conv, _router, say, _sign_up, _reissue, alerts = family
     conv.store.enrol(PHONE, "MR-1", "", acc.otp_expiry(), programmes={"paediatrics"})
     home = conv.store.household_for("whatsapp", PHONE)
-    kid = conv.store.register_child(home, "Ayesha", dob="2024-01-01")
+    kid = conv.store.register_child(home, "Ayesha", dob=born(36))
     child_codes.issue(conv.store, PHONE, kid.id, "test")
     said = say(URGENT)
     check("no emergency reply", _emergency(said), False)

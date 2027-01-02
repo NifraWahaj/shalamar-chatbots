@@ -5,6 +5,8 @@ uv run pytest tests/features/test_checkins.py
 
 from datetime import UTC, datetime, timedelta
 
+from helpers import born
+
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.follow_up import checkins as chk
 from shalamar_paediatrics.rules import checkin_plan
@@ -27,7 +29,7 @@ def reply(sign, spec, given):
 
 
 def finish(conv, store, ch, phone, given, opening="she has fever since 2 days"):
-    store.register_child(store.household_for(ch, phone), "Sana", dob="2023-01-01")
+    store.register_child(store.household_for(ch, phone), "Sana", dob=born(48))
     out = conv.greeting(ch, phone) + conv.handle(ch, phone, "yes") + conv.handle(ch, phone, opening)
     for _ in range(80):
         st = store.get_conversation(ch, phone)

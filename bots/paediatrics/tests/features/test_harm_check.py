@@ -10,7 +10,7 @@
    says to come today, as the parent was told at the start.
 """
 
-from helpers import CH, begin_check, e
+from helpers import CH, begin_check, born, e
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
@@ -113,7 +113,7 @@ def test_an_emergency_told_at_once_closes_the_case_as_an_emergency(check, tmp_pa
         store = SQLiteStore(tmp_path / f"close{i}.db")
         conv = Conversation(e, store, require_enrolment=False)
         who = f"92300000{i}444"
-        store.register_child(store.household_for("phone", who), "Sana", dob="2023-01-01")
+        store.register_child(store.household_for("phone", who), "Sana", dob=born(48))
         conv.greeting(CH, who)
         conv.handle(CH, who, "yes")
         for said in steps:

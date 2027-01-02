@@ -8,7 +8,7 @@ object in the first message is an emergency at once, with no questions.
 """
 
 import pytest
-from helpers import e
+from helpers import born, e
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.store import SQLiteStore
@@ -74,7 +74,7 @@ def test_not_an_emergency(check, conv, said):
 
 def test_emergency_words_mid_check(check, conv):
     phone = "923000007003"
-    conv.store.register_child(conv.store.household_for(CH, phone), "Ali", dob="2023-01-01")
+    conv.store.register_child(conv.store.household_for(CH, phone), "Ali", dob=born(48))
     conv.greeting(CH, phone)
     conv.handle(CH, phone, "yes")
     conv.handle(CH, phone, "he has fever")
@@ -99,7 +99,7 @@ def test_emergency_words_mid_check(check, conv):
 )
 def test_injury_in_the_first_message(check, conv, first):
     phone = "923000007010"
-    conv.store.register_child(conv.store.household_for(CH, phone), "Sana", dob="2023-01-01")
+    conv.store.register_child(conv.store.household_for(CH, phone), "Sana", dob=born(48))
     conv.greeting(CH, phone)
     conv.handle(CH, phone, "yes")
     out = conv.handle(CH, phone, first)
@@ -111,7 +111,7 @@ def test_injury_in_the_first_message(check, conv, first):
 
 def test_injury_quoted_and_words_kept(check, conv):
     phone = "923000007011"
-    conv.store.register_child(conv.store.household_for(CH, phone), "Sana", dob="2023-01-01")
+    conv.store.register_child(conv.store.household_for(CH, phone), "Sana", dob=born(48))
     conv.greeting(CH, phone)
     conv.handle(CH, phone, "yes")
     aid = conv.store.get_conversation(CH, phone)["assessment_id"]
@@ -127,7 +127,7 @@ def test_injury_quoted_and_words_kept(check, conv):
 @pytest.mark.parametrize("first", ["such a cute baby but she has fever", "she has a cough", "his head is hot"])
 def test_not_an_injury(check, conv, first):
     phone = "923000007012"
-    conv.store.register_child(conv.store.household_for(CH, phone), "Sana", dob="2023-01-01")
+    conv.store.register_child(conv.store.household_for(CH, phone), "Sana", dob=born(48))
     conv.greeting(CH, phone)
     conv.handle(CH, phone, "yes")
     check(f"{first!r}: the questions start", emergency(conv.handle(CH, phone, first)), False)

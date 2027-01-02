@@ -8,7 +8,7 @@ them, then asked the question on screen again. Emergencies are still answered fi
 from __future__ import annotations
 
 import pytest
-from helpers import app_conversation, router_for
+from helpers import app_conversation, born, router_for
 
 from shalamar import access as acc
 from shalamar import whatsapp
@@ -38,7 +38,7 @@ def family(tmp_path, monkeypatch):
         s = conv.store
         s.enrol(PHONE, "MR-1", "", acc.otp_expiry(), programmes={"paediatrics"})
         home = s.household_for("whatsapp", PHONE)
-        kids = {name: s.register_child(home, name, dob="2023-06-01") for name in names}
+        kids = {name: s.register_child(home, name, dob=born(43)) for name in names}
         codes = {name: child_codes.issue(s, PHONE, k.id, "t") for name, k in kids.items()}
         say(codes[open_[0]])
         say("English")

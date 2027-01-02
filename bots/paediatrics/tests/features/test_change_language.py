@@ -13,7 +13,7 @@ going back one answer already took واپس. A family stuck in Urdu, writing Urd
 the check again either, so the two faults compounded.
 """
 
-from helpers import Chat, e
+from helpers import Chat, born, e
 
 from shalamar.typed import _wants_language
 from shalamar_paediatrics.conversation.flow import Conversation
@@ -26,7 +26,7 @@ STAFF = {"name": "Nurse Test", "username": "nurse"}
 
 
 def signed_in(store, phone):
-    registration.register(store, STAFF, phone, "", [{"name": "Ali", "dob": "2023-01-01"}])
+    registration.register(store, STAFF, phone, "", [{"name": "Ali", "dob": born(48)}])
     store.grant_access(phone)
     store.set_consent(phone, "paediatrics", "agreed")
     store.set_study(phone, "paediatrics", True)

@@ -3,7 +3,7 @@
 uv run pytest tests/features/test_registered.py
 """
 
-from helpers import Chat
+from helpers import Chat, born
 
 from shalamar_paediatrics.conversation.flow import Conversation
 from shalamar_paediatrics.rules.engine import Engine
@@ -19,9 +19,9 @@ def test_registered(check, tmp_path):
     store = SQLiteStore(tmp)
     conv = Conversation(Engine(), store, require_enrolment=False)
     home = store.household_for("phone", PHONE)
-    ayesha = store.register_child(home, "Ayesha", dob="2024-06-10", emr_id="MR-1")
+    ayesha = store.register_child(home, "Ayesha", dob=born(30), emr_id="MR-1")
 
-    again = store.register_child(home, "Ayesha", dob="2024-06-10", emr_id="MR-1")
+    again = store.register_child(home, "Ayesha", dob=born(30), emr_id="MR-1")
     check("registering again does not duplicate", len(store.children(home)), 1)
     check("same child", again.id, ayesha.id)
     check("marked as on record", ayesha.source, "registered")
@@ -45,7 +45,7 @@ def test_registered(check, tmp_path):
     check("age comes from the record, not asked", src.get("age_months"), "carried")
 
     conv.handle(CH, PHONE, "start again")
-    store.register_child(home, "Ali", dob="2022-01-01")
+    store.register_child(home, "Ali", dob=born(50))
     out = conv.handle(CH, PHONE, "hi")
     labels = [o["label"] for o in out[-1].data.get("options", [])]
     check("two on record: both offered", labels == ["Ayesha (2 years)", "Ali (4 years)"], True)
@@ -58,7 +58,7 @@ def test_registered(check, tmp_path):
     # Starting twice (page load, then a family picked) must not carry the
     # first greeting into the assessment.
     phone2 = "923000009999"
-    store.register_child(store.household_for("phone", phone2), "Sana", dob="2024-01-01")
+    store.register_child(store.household_for("phone", phone2), "Sana", dob=born(36))
     conv.greeting(CH, phone2)
     conv.greeting(CH, phone2)
     conv.handle(CH, phone2, "yes")
@@ -98,7 +98,7 @@ def test_a_late_no_to_is_this_about(check, tmp_path):
     store = SQLiteStore(tmp_path / "late_no.db")
     conv = Chat(Conversation(Engine(), store, require_enrolment=True))
     staff = {"name": "Dr. Test", "username": "drtest"}
-    out = registration.register(store, staff, "03000004333", "MR-9", [{"name": "Khadija", "dob": "2025-04-01"}])
+    out = registration.register(store, staff, "03000004333", "MR-9", [{"name": "Khadija", "dob": born(20)}])
     code = out["codes"][0]["code"]
     conv.handle(CH, PHONE, code)
     conv.handle(CH, PHONE, "English")
